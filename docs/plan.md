@@ -270,8 +270,9 @@ position and are given per wave, because most of them were learned the hard way.
   2. **FAVICON** — `ui.md`. The app's own mark, for the web demo's tab and in place of Tauri's
      stock icon. Drawn next: a pencil stub, then a miniature on its base; the brief and what was
      turned down are in the item.
-  3. **THEME-FOLLOWS-SYSTEM** — `ui.md`, and **APPIMAGE-UPDATE-INFO** — `release.md`. The AppImage
-     catalog lists Charnik and asks for both, so 0.9.0 is not cut without them.
+  3. **THEME-FOLLOWS-SYSTEM** — `ui.md`, with **APPIMAGE-UPDATE-INFO** and **CATALOG-SCREENSHOT**
+     — `release.md`. The AppImage catalog lists Charnik and asks for all three, so 0.9.0 is not cut
+     without them.
 
   **Deliberately not in a wave:** RULES-TEXT, which is transcription from the SRD, not app work.
   DEFENCE-STRIP stays in 0.9.0, waiting on the maintainer's mock.
