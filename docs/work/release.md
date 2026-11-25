@@ -43,6 +43,13 @@
   the `.zsync`, because `tauri-action` uploads only the files it knows. Size: an `env` line and an
   upload step in `release.yml`, then a test release to read the embedded string
   (`--appimage-updateinformation`).
+  The catalog's screenshot of 0.8.3 shows two layers over the main window: the mobile warning,
+  which 0.8.3 showed on any window up to 800px and which now also needs a coarse pointer
+  (`MobileWarning.svelte`), and the first-run data-folder dialog. The catalog's test starts the app
+  and captures without clicking, so a modal first run is always what it shows.
+  **Open, not scheduled — the maintainer decides later:** the first run either starts in the
+  proposed folder with a non-modal notice that leads to Settings ▸ Data, keeps the dialog, or
+  becomes a card inside the Roster.
   The same report says the AppImage links the system's glibc 2.35. That is the 22.04 runner's
   deliberate floor (`release.yml`), and the catalog lists it without asking for a change.
 - [ ] **DISTRIBUTION-EXPANSION · ship through the platform package managers**, beyond GitHub
