@@ -316,6 +316,9 @@ position and are given per wave, because most of them were learned the hard way.
   FEATURE-PASSIVES naming the passive kind. MASTERY-HALF's tail sits here: the properties whose
   rule is still only text. A17's tail sits here too: a Tome warlock casts rituals, and the Book of
   Shadows' own two are still text. So do Mystic Arcanum, SCOPED-BONUS's class and school scopes and E4.
+- **Themes** — `ui.md`: THEME-REDESIGN, then THEME-PACK. Both come after THEME-FOLLOWS-SYSTEM
+  (0.9.0), since a theme's declared kind is what lets it be picked as the light or the dark one.
+  No release is named for them yet.
 - **Deliberately in no wave:** DISTRIBUTION-EXPANSION (the 1.0.0 pre-release, its own session, blocked on
   accounts, not on code), ANY-HOST-PACKAGE-DISTRIBUTION (post-1.0), ONBOARD (its own design session, once the UI
   stops moving), ITEM-AT-THE-TABLE (a stated big goal with its own design session — authoring a custom

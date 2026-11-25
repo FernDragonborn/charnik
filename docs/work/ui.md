@@ -101,6 +101,26 @@
       built-ins in `tokens.css` is redrawn. Two or three rendered variants of each go to
       `design-preview/` for the maintainer to choose from. The light one is what the AppImage
       catalog's screenshot shows on a first start.
+- [ ] **THEME-PACK · more bundled themes, each with a light counterpart.** The maintainer's list,
+      dark: Base16 Default Dark, Base2Tone Desert Dark, Brogrammer, Ciapre, FunForest, Gruvbox
+      Dark, JetBrains Dracula, SeaShells. Light: each one's own light variant where the scheme has
+      one, otherwise a light theme that suits it. They join `BUNDLED_THEMES` in
+      `styles/presetThemes.ts` with a declared kind (THEME-FOLLOWS-SYSTEM).
+      **First, the mapping.** These are terminal and editor schemes, and a terminal scheme is about
+      16 ANSI colours plus background, foreground, cursor and selection. Charnik's theme is 27
+      semantic colour tokens (`THEMEABLE_TOKENS`), such as surface, border, accent, resource, good and
+      danger. So the item first finds out whether a published standard exists for deriving UI roles
+      from such a palette. Base16 and its successors assign each slot a role, and their spec is to be
+      read rather than recalled. The result is written into `internals/ui.md` as one mapping that
+      every bundled theme follows, instead of a judgment call per theme.
+      **Then the data.** Each palette's values are fetched from its published source, never typed
+      from memory, and its licence is checked and credited in `presetThemes.ts`, as Dracula's and
+      Catppuccin's are.
+      **Then the check.** Every theme passes a contrast test: WCAG AA, 4.5:1 for text on its
+      surfaces and 3:1 for borders and controls. The test runs over every bundled theme, so a later
+      theme cannot ship below the line. A palette that fails is adjusted in the mapping's derived
+      shades and the change is noted, never silently. Each theme is then rendered on the play screen
+      and the compendium for the maintainer to look at.
 - [ ] **FAVICON · the web demo's tab has no icon of its own — 0.9.0.** `static/` holds no favicon
       and `app.html` names none, so a browser tab shows its blank default. The desktop app's icon
       set (`src-tauri/icons/`) is still Tauri's stock mark, so this is the app's mark and not only
