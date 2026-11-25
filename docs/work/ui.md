@@ -82,15 +82,25 @@
       catalog (appimage.github.io) lists Charnik and its test asks for a light default, with dark
       only when the system is set to dark or the player picks it. Today `defaults()` in
       `stores/app.svelte.ts` sets `theme: 'dark'`, and nothing reads `prefers-color-scheme`.
-      The change: a third value `system`, the default, that resolves `[data-theme]` from
-      `matchMedia('(prefers-color-scheme: dark)')` and follows its `change` event. WebKitGTK reports
-      the GTK preference through that query. It touches the default, the layout's apply,
-      `toasterTheme`, Settings ▸ General's choice (System · Light · Dark, with uk/en strings), the
-      fallback after a custom theme is deleted, and the first paint in `app.html`, which is dark
-      until the layout mounts. Size: about 60 lines plus a test over both resolved values.
-      A saved snapshot always carries `theme`, so a player who already has `dark` keeps it.
-      **Open:** the topbar's moon/sun flips between Light and Dark. Does a press from System set the
-      opposite of what the screen shows, or step through System · Light · Dark?
+      **The maintainer's model:** the player picks a light theme and a dark theme separately, from
+      every theme of that kind, and a mode chooses between the two: System (the default), Light or
+      Dark. System resolves through `matchMedia('(prefers-color-scheme: dark)')` and follows its
+      `change` event. WebKitGTK reports the GTK preference through that query. The topbar's
+      moon/sun shows which of the two is on screen, and a press switches to the other pick. That
+      makes the press an explicit Light or Dark mode.
+      **What it needs:** a theme declares its kind. `CustomTheme` gains `kind`, an open enum
+      (`light`, `dark`), and the bundled palettes declare theirs. The app state changes from one
+      `theme` field to the mode plus the two picks. A saved `theme` migrates into the pick of its
+      kind with the matching mode, so a player who chose dark keeps dark. The change also touches the
+      layout's apply, `toasterTheme`, Settings ▸ General (the mode and two pickers, with uk/en
+      strings), the fallback after a picked custom theme is deleted (the built-in of the same kind),
+      and the first paint in `app.html`, which stays dark until the layout mounts. Size: about
+      150 lines plus tests over both kinds and the migration.
+- [ ] **THEME-REDESIGN · the built-in light and dark themes are replaced by better-looking
+      ones.** The maintainer's call, made together with THEME-FOLLOWS-SYSTEM: each of the two
+      built-ins in `tokens.css` is redrawn. Two or three rendered variants of each go to
+      `design-preview/` for the maintainer to choose from. The light one is what the AppImage
+      catalog's screenshot shows on a first start.
 - [ ] **FAVICON · the web demo's tab has no icon of its own — 0.9.0.** `static/` holds no favicon
       and `app.html` names none, so a browser tab shows its blank default. The desktop app's icon
       set (`src-tauri/icons/`) is still Tauri's stock mark, so this is the app's mark and not only
