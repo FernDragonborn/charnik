@@ -31,6 +31,20 @@
   reputation from EV, by Microsoft's own page). Azure Artifact Signing (about $10 a month) is ruled out: it takes an
   individual only in the US or Canada and an organisation only in a listed dozen countries (the US,
   Canada, the EU, the UK and a few more), and the maintainer meets neither condition (2026-10-22).
+- [ ] **APPIMAGE-UPDATE-INFO · the AppImage carries no update information — 0.9.0.** The AppImage
+  catalog (appimage.github.io) lists Charnik and its test asks for embedded update information and a
+  `.zsync` beside the AppImage, so AppImageUpdate and similar tools can update it. Tauri's own
+  updater (`latest.json`) is unaffected. The string is
+  `gh-releases-zsync|FernDragonborn|charnik|latest|charnik_*_amd64.AppImage.zsync`. It is embedded
+  at build time, before the updater signs the file, because editing the AppImage afterwards breaks
+  the `.sig`. Tauri bundles through linuxdeploy's AppImage plugin, which reads
+  `LDAI_UPDATE_INFORMATION` and writes the `.zsync`. Whether that variable reaches the plugin
+  through `tauri-action` is the first thing to check on the Linux leg. The release step then uploads
+  the `.zsync`, because `tauri-action` uploads only the files it knows. Size: an `env` line and an
+  upload step in `release.yml`, then a test release to read the embedded string
+  (`--appimage-updateinformation`).
+  The same report says the AppImage links the system's glibc 2.35. That is the 22.04 runner's
+  deliberate floor (`release.yml`), and the catalog lists it without asking for a change.
 - [ ] **DISTRIBUTION-EXPANSION · ship through the platform package managers**, beyond GitHub
   Releases, so users install and update the native way. Target set:
   - **AUR** (Arch) — a `charnik-bin` PKGBUILD pulling the Release AppImage; `git push` to

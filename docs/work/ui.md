@@ -78,6 +78,19 @@
       toast that is gone in seconds and inside a line whose keyboard model is a caret walking
       tokens. That is a decision about the roller, taken with it.
 
+- [ ] **THEME-FOLLOWS-SYSTEM · a first start is dark on a light desktop — 0.9.0.** The AppImage
+      catalog (appimage.github.io) lists Charnik and its test asks for a light default, with dark
+      only when the system is set to dark or the player picks it. Today `defaults()` in
+      `stores/app.svelte.ts` sets `theme: 'dark'`, and nothing reads `prefers-color-scheme`.
+      The change: a third value `system`, the default, that resolves `[data-theme]` from
+      `matchMedia('(prefers-color-scheme: dark)')` and follows its `change` event. WebKitGTK reports
+      the GTK preference through that query. It touches the default, the layout's apply,
+      `toasterTheme`, Settings ▸ General's choice (System · Light · Dark, with uk/en strings), the
+      fallback after a custom theme is deleted, and the first paint in `app.html`, which is dark
+      until the layout mounts. Size: about 60 lines plus a test over both resolved values.
+      A saved snapshot always carries `theme`, so a player who already has `dark` keeps it.
+      **Open:** the topbar's moon/sun flips between Light and Dark. Does a press from System set the
+      opposite of what the screen shows, or step through System · Light · Dark?
 - [ ] **FAVICON · the web demo's tab has no icon of its own — 0.9.0.** `static/` holds no favicon
       and `app.html` names none, so a browser tab shows its blank default. The desktop app's icon
       set (`src-tauri/icons/`) is still Tauri's stock mark, so this is the app's mark and not only
