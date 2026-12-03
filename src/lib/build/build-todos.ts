@@ -38,6 +38,9 @@ export interface BuildTodo {
 	index?: number;
 	slotKey?: string;
 	level?: number;
+	/** The spell list a spells todo is about — a class's, or a feat's (Magic Initiate) — so its link
+	 *  opens that list rather than whichever the pane showed last (audit-ui B9). */
+	profileId?: string;
 }
 
 /** An empty field is required in BOTH modes — Strict vs Free decides whether a CAP is enforced, not
@@ -103,6 +106,7 @@ function spellTodos(d: BuildTodoInput): BuildTodo[] {
 	const named = d.spellPicker.length > 1; // multiclass: say WHICH class owes the pick
 	for (const pc of d.spellPicker) {
 		const values = { class: pc.profile.className };
+		const profileId = pc.profile.classEffectiveId;
 		const canPick = (cantrips: boolean) =>
 			pc.groups.some((g) => cantrips === (g.level === 0) && g.spells.length > 0);
 		const short: [number, string, string, boolean][] = [
@@ -116,10 +120,17 @@ function spellTodos(d: BuildTodoInput): BuildTodo[] {
 					key: named ? `${underKey}For` : underKey,
 					values: { count: delta, ...values },
 					required: pickable,
+					profileId,
 				});
 			// over-cap is a RULE, not an empty field — only Strict cares
 			else if (delta < 0 && d.strict)
-				out.push({ kind: 'spells', key: overKey, values: { count: -delta }, required: true });
+				out.push({
+					kind: 'spells',
+					key: overKey,
+					values: { count: -delta },
+					required: true,
+					profileId,
+				});
 		}
 	}
 	return out;

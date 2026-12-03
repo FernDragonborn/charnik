@@ -108,7 +108,7 @@
 					{#each b.blocking as todo (todo.key + JSON.stringify(todo.values ?? {}))}
 						{@const t = b.todoTarget(todo)}
 						{#if t}
-							<button class="todo" onclick={() => ins.open(t)}>
+							<button class="todo" onclick={() => b.openTodo(todo, ins)}>
 								<Icon name="chevron-right" size={12} />
 								{$_(`build.todo.${todo.key}`, { values: todo.values })}
 							</button>
@@ -135,7 +135,7 @@
 					{#each b.nudges as todo (todo.key + JSON.stringify(todo.values ?? {}))}
 						{@const t = b.todoTarget(todo)}
 						{#if t}
-							<button class="todo nudge" onclick={() => ins.open(t)}>
+							<button class="todo nudge" onclick={() => b.openTodo(todo, ins)}>
 								<Icon name="chevron-right" size={12} />
 								{$_(`build.todo.${todo.key}`, { values: todo.values })}
 							</button>

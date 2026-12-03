@@ -98,8 +98,15 @@
 			</div>
 		</div>
 	{/if}
-	{#if spellChoice}
-		<span class="eyebrow gold">{$_('build.feats.spellsInPane')}</span>
+	{#if spellChoice && ref}
+		<!-- the pane it names, opened on this feat's own list (audit-ui B9) -->
+		<button
+			class="pill-btn"
+			onclick={() => {
+				b.spellPicks.profileId = `${ref}.${choiceKey}`;
+				b.inspector.open({ id: 'spells' });
+			}}>{$_('build.feats.spellsInPane')}</button
+		>
 	{/if}
 {/if}
 

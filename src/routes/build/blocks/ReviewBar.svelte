@@ -23,7 +23,7 @@
 					{@const target = b.todoTarget(todo)}
 					{@const text = $_(`build.todo.${todo.key}`, { values: todo.values })}
 					{#if target}
-						<button class="pill-btn todo" onclick={() => b.inspector.open(target)}>{text}</button>
+						<button class="pill-btn todo" onclick={() => b.openTodo(todo)}>{text}</button>
 					{:else}
 						<span class="pill-btn todo static">{text}</span>
 					{/if}
