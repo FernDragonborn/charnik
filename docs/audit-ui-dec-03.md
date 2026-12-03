@@ -62,20 +62,33 @@ its line in `README.md`, once every box is ticked or the item has moved into a t
       shows it whole.
       **Closed:** the name takes the line's free space first, and where there is none it wraps to a
       second line instead of an ellipsis.
-- [ ] **A16 · minor · removing an effect has no Undo**, and its duration is lost.
+- [x] **A16 · minor · removing an effect has no Undo**, and its duration is lost.
+      **Closed:** the removal is said, and its Undo puts the effect back with the rounds it had left.
 - [x] **A17 · minor · unnamed controls**: the duration stepper's +, short rest's hit-dice ±,
       `.pin-star`, the row-hold menu's top button.
-- [ ] **A18 · minor · light-theme text below 4.5:1**: teal 3.69 at 10px, gold 4.1–4.3 at 10–13px,
+- [x] **A18 · minor · light-theme text below 4.5:1**: teal 3.69 at 10px, gold 4.1–4.3 at 10–13px,
       the "·" separator 1.48.
-- [ ] **A19 · minor · Ukrainian tab labels touch at 320** ("Навички Предмети").
-- [ ] **A20 · minor · notices are a toast over the hit points**; P37 puts them in the log's strip.
-- [ ] **A21 · minor · the last-roll strip cuts the roll's name** ("Gr…") and shows Bless +1d4 with
+      **Closed:** the light theme's teal and gold read at 4.9:1 or more on every ground they stand on,
+      a separator is muted text, and the skip link is text on its surface in both themes.
+- [x] **A19 · minor · Ukrainian tab labels touch at 320** ("Навички Предмети").
+      **Closed:** the tab bar shares its room by the words' widths, each tab a finger wide at least.
+- [x] **A20 · minor · notices are a toast over the hit points**; P37 puts them in the log's strip.
+      **Closed:** in a narrow window a toast stands over the log's strip, above the tab bar.
+- [x] **A21 · minor · the last-roll strip cuts the roll's name** ("Gr…") and shows Bless +1d4 with
       Bane −1d4 as "2d4".
-- [ ] **A22 · minor · "Tap any check…" is said to a mouse** on the desktop layouts.
-- [ ] **A23 · minor · Dash and the other standard actions change nothing visible** out of combat.
-- [ ] **A24 · minor · unpinning a spell takes Arrange, the star and Done.**
-- [ ] **A25 · minor · each ability tile, save and resource pip is a Tab stop** on the wide desktop,
+      **Closed:** on a phone the name is a line over the numbers and the log cue is its glyph; the
+      folded dice count each sign apart ("1d4 − 1d4").
+- [x] **A22 · minor · "Tap any check…" is said to a mouse** on the desktop layouts.
+      **Closed:** a mouse is told to click.
+- [x] **A23 · minor · Dash and the other standard actions change nothing visible** out of combat.
+      **Closed:** out of combat the press says what the action does instead of "action used". The
+      three the app does not model (Dash, Disengage, Dodge) stay as `internals/actions.md` says.
+- [x] **A24 · minor · unpinning a spell takes Arrange, the star and Done.**
+      **Closed:** a pinned spell keeps its star outside Arrange, and the row's menu pins and unpins.
+- [x] **A25 · minor · each ability tile, save and resource pip is a Tab stop** on the wide desktop,
       outside any F6 region.
+      **Closed:** the abilities, each resource and the exhaustion pips are one Tab stop walked by the
+      arrows; the combat block and the abilities are F6 regions.
 
 ## B · the roster, the builder, level-up
 
@@ -122,8 +135,9 @@ its line in `README.md`, once every box is ticked or the item has moved into a t
 - [x] **B17 · major · focus falls to `<body>` after every roster delete or discard.**
 - [ ] **B18 · minor · the level stepper shows no focus ring; each skill costs three Tab stops.**
 - [ ] **B19 · minor · a second Escape neither closes the inspector nor clears its search.**
-- [ ] **B20 · minor · light-theme accent text at 3.5–3.8:1**, and a boosted score drawn in red reads
+- [x] **B20 · minor · light-theme accent text at 3.5–3.8:1**, and a boosted score drawn in red reads
       as a penalty.
+      **Closed:** with A18's colours, and a raised score is drawn in the positive colour.
 - [ ] **B21 · minor · Ukrainian mixes units and languages**: "30 фт (9.1 m)", the species line in
       English, the "ELVEN LINEAGE" eyebrow.
 - [ ] **B22 · minor · rule to verify · Magic Initiate takes a cantrip the character already has**

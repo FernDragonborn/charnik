@@ -4,6 +4,7 @@
 	import Icon from '#lib/components/Icon.svelte';
 	import type { CharacterSheet } from '#lib/character/derive.ts';
 	import { combat } from '../combat-view-model.svelte';
+	import { PLAY_LAYOUT, playLayout } from '../play-layout.svelte';
 	import { why, signed, ABIL } from '#lib/combat/helpers.ts';
 	import {
 		abilityCheckRoll,
@@ -11,6 +12,7 @@
 		type SheetRollSpec,
 	} from '#lib/combat/sheet-roll-specs.ts';
 	import { provenance } from '#lib/actions/provenance.ts';
+	import { rowGrid } from '#lib/actions/rowGrid.ts';
 	import { _ } from '#lib/i18n/index.ts';
 	import { abilityShortLabel } from '#lib/util/format.ts';
 
@@ -36,39 +38,48 @@
 		><em>{$_('combat.section.abilitiesHint')}</em>
 	</div>{/if}
 {#if compact || !collapsed.abilities}
-	<section class="grid" class:compact>
-		{#each ABIL as ab (ab)}
-			{@const a = s.abilities[ab]}
-			{@const prof = a.saveProficient}
-			<!-- a tile is NOT a button (it holds two): a check button + a save button, both keyboard-
+	<!-- the twelve buttons are one Tab stop walked by ←/→ (KEYBOARD-NAV), and on the wide sheet a region
+	     F6 reaches; in a column or a phone's tab the pane around it is already the region -->
+	<div
+		use:rowGrid={'.grid'}
+		data-region={playLayout.current === PLAY_LAYOUT.wide ? '' : undefined}
+		role="group"
+		aria-label={$_('combat.section.abilities')}
+	>
+		<section class="grid" class:compact>
+			{#each ABIL as ab (ab)}
+				{@const a = s.abilities[ab]}
+				{@const prof = a.saveProficient}
+				<!-- a tile is NOT a button (it holds two): a check button + a save button, both keyboard-
 			     reachable — a nested <button> is invalid HTML and drops the save from the tab order -->
-			<div class="ability">
-				<button
-					type="button"
-					class="ability-check"
-					use:provenance={why(a.check, $_)}
-					onclick={(e) => rollSpec(abilityCheckRoll(ab, s), e)}
-				>
-					<span class="ability-name">
-						<b>{abilityShortLabel(ab, $_)}</b> · {a.score.value}
-					</span>
-					<!-- the folded CHECK bonus, not the raw modifier: this button rolls a check, and a row
+				<div class="ability">
+					<button
+						type="button"
+						class="ability-check"
+						use:provenance={why(a.check, $_)}
+						onclick={(e) => rollSpec(abilityCheckRoll(ab, s), e)}
+					>
+						<span class="ability-name">
+							<b>{abilityShortLabel(ab, $_)}</b> · {a.score.value}
+						</span>
+						<!-- the folded CHECK bonus, not the raw modifier: this button rolls a check, and a row
 					     that prints one number and rolls another is the defect, not the tidier layout -->
-					<span class="ability-mod">{signed(a.check.value)}</span>
-				</button>
-				<button
-					type="button"
-					class="ability-save"
-					class:prof
-					use:provenance={why(a.save, $_)}
-					onclick={(e) => rollSpec(savingThrowRoll(ab, s), e)}
-				>
-					<i class="prof-dot" class:on={prof}></i>{$_('combat.section.save')}
-					<b>{signed(a.save.value)}</b>
-				</button>
-			</div>
-		{/each}
-	</section>
+						<span class="ability-mod">{signed(a.check.value)}</span>
+					</button>
+					<button
+						type="button"
+						class="ability-save"
+						class:prof
+						use:provenance={why(a.save, $_)}
+						onclick={(e) => rollSpec(savingThrowRoll(ab, s), e)}
+					>
+						<i class="prof-dot" class:on={prof}></i>{$_('combat.section.save')}
+						<b>{signed(a.save.value)}</b>
+					</button>
+				</div>
+			{/each}
+		</section>
+	</div>
 {/if}
 
 <style>

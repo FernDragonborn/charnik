@@ -27,6 +27,7 @@
 	import { table } from '../../table/table-view-model.svelte';
 	import TableRequestLine from '../../table/TableRequestLine.svelte';
 	import TableRequestAnswers from '../../table/TableRequestAnswers.svelte';
+	import { playLayout } from '../play-layout.svelte';
 
 	// withDice: the narrow layouts keep the dice tray here, beside the log, since their strip has no
 	// room for it (work/play-layout.md ▸ NARROW-DESKTOP)
@@ -116,15 +117,17 @@
 				layout={ROLL_LAYOUT.strip}
 			/>
 		{:else}
-			<span class="no-roll">{$_('combat.log.noRolls')}</span>
+			<span class="no-roll">{$_(playLayout.noRollsKey)}</span>
 		{/if}
+		<!-- a phone gives the roll's name the room: the cue is its glyph, as the tray's is -->
 		<button
 			class="log-cue"
 			onclick={(e) => openMenu('log', e)}
+			aria-label={phone ? $_('combat.log.rollLog') : undefined}
 			use:provenance={$_('combat.log.rollLog')}
-			><DiceIcon size={15} />
-			{$_('combat.log.logCue')}
-			<Icon name="chevron-right" size={12} /></button
+			><DiceIcon size={15} />{#if !phone}
+				{$_('combat.log.logCue')}
+				<Icon name="chevron-right" size={12} />{/if}</button
 		>
 		{#if withDice}
 			<button
@@ -251,6 +254,19 @@
 	/* a phone gives the strip one line: the hint is cut rather than wrapped, the tray is its glyph */
 	.phone .last-roll {
 		min-height: 0;
+	}
+	/* the roll's name is a line of its own over the numbers: beside them it had a few letters left */
+	.phone :global(.roll-row.strip) {
+		flex-wrap: wrap;
+	}
+	.phone :global(.strip .roll-label) {
+		flex-basis: 100%;
+		padding-block-end: 0;
+	}
+	/* the modifier is inside the sum beside it, and the log one tap away spells it out; at 320 it was
+	   the part that wrapped under the dice */
+	.phone :global(.strip .roll-to-hit .roll-modifier) {
+		display: none;
 	}
 	.phone .no-roll {
 		flex: 1;

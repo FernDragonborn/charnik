@@ -22,6 +22,7 @@
 	} from '#lib/combat/helpers.ts';
 	import { sayText } from '#lib/util/say.ts';
 	import { provenance } from '#lib/actions/provenance.ts';
+	import { rowGrid } from '#lib/actions/rowGrid.ts';
 	import { SOURCE_KEY } from '#lib/rules/pipeline.ts';
 
 	let {
@@ -63,7 +64,13 @@
 		>
 	</div>{/if}
 {#if !tiles || !collapsed.combat}
-	<section class="combat-grid" class:has-resources={s.resources.length} class:stacked={!tiles}>
+	<section
+		class="combat-grid"
+		class:has-resources={s.resources.length}
+		class:stacked={!tiles}
+		data-region={tiles ? '' : undefined}
+		aria-label={$_('combat.section.combat')}
+	>
 		{#if tiles}
 			<button
 				class="tile"
@@ -114,7 +121,9 @@
 			<!-- tall Resources block (right column, spans both rows); chips wrap by size to fill it -->
 			<div class="resources-block">
 				<span class="bar-label eyebrow">{$_('combat.section.resources')}</span>
-				<div class="resource-chips">
+				<!-- each resource is a row of the grid: its name and its pips are cells on ←/→, the
+				     resources one Tab stop walked by ↑/↓ (KEYBOARD-NAV) -->
+				<div class="resource-chips" use:rowGrid={'.resource'}>
 					{#each s.resources as r (r.id)}
 						{@const spent = combat.resources.resourceSpent(r.id)}
 						<!-- the chip's NAME is the "use one" action (UBUG-8): when the pool has exactly ONE
@@ -408,7 +417,7 @@
 		margin-inline-end: var(--space-1-5);
 	}
 	.senses-strip .separator-dot {
-		color: var(--color-border-strong);
+		color: var(--color-text-muted);
 	}
 	/* a passive is ±5 under advantage/disadvantage (RAW) — mark it so a low number reads as
 	   "reduced by a debuff", not a bug. The chevron is green up for advantage, red down for disadvantage. */

@@ -70,8 +70,9 @@
 		border-color: var(--color-border);
 		padding: var(--space-2-5) var(--space-1-5);
 	}
+	/* a raised score is good news: the positive colour, never the accent red a penalty reads as */
 	.ability.boosted b {
-		color: var(--color-accent-bright);
+		color: var(--color-good);
 	}
 	.edit-mark {
 		display: inline-flex;
@@ -91,7 +92,7 @@
 		font-family: var(--font-mono);
 		font-size: var(--font-size-micro);
 		font-weight: 600;
-		color: var(--color-accent-bright);
+		color: var(--color-good);
 	}
 	.mod {
 		font-family: var(--font-mono);

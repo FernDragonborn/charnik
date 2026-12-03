@@ -1872,6 +1872,7 @@ A shared class lives in exactly ONE place. Reuse before making a scoped lookalik
 - `type RollLayout`
 - `interface RollToastModel`
 - `function describeAmendments` — * Amendments → the words under the card.
+- `function foldDice` — A pool folded into counts for a one-line strip: `8d6`, and the d20 left out, since the strip * draws it as its own die.
 - `function rollToastModel` — * Build the toast model from completed rolls (the same shape the roll log stores).
 - `function toastRoll` — Toast a completed roll.
 
@@ -2885,4 +2886,4 @@ A shared class lives in exactly ONE place. Reuse before making a scoped lookalik
 - `function didYouMean` — The suffix to append to an error reason: ` — did you mean "x" or "y"?`, or '' if nothing is * close.
 
 ---
-_51 tokens · 116 global classes · 64 components · 1746 exports across 249 modules · 133 duplicate suspects._
+_51 tokens · 116 global classes · 64 components · 1747 exports across 249 modules · 133 duplicate suspects._

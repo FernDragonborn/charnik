@@ -13,6 +13,7 @@
 	import Icon from './Icon.svelte';
 	import {
 		ROLL_LAYOUT,
+		foldDice,
 		type RollLayout,
 		type RollToastModel,
 		type RollToastAttack,
@@ -138,16 +139,7 @@
 
 	const shownChips = (a: RollToastAttack) =>
 		strip ? a.chips.filter((c) => c.sides === 20) : a.chips;
-	const foldedDice = (a: RollToastAttack): string => {
-		if (!strip) return '';
-		const counts = new Map<number, number>();
-		for (const c of a.chips)
-			if (c.sides !== 20) counts.set(c.sides, (counts.get(c.sides) ?? 0) + 1);
-		return [...counts]
-			.sort((x, y) => y[0] - x[0])
-			.map(([sides, n]) => `${n}d${sides}`)
-			.join(' + ');
-	};
+	const foldedDice = (a: RollToastAttack): string => (strip ? foldDice(a.chips) : '');
 </script>
 
 {#snippet hitDice(a: RollToastAttack)}
