@@ -180,11 +180,14 @@
 		border-top: 1px solid var(--color-border);
 		background: var(--color-surface);
 	}
-	/* the bar is the character's tabs spread evenly, each a finger's width at least (P8) */
+	/* the bar is the character's tabs, each a finger's width at least (P8). The free space is shared
+	   out over the words' own widths rather than in equal cells, so a long word such as "Предмети"
+	   keeps a gap to its neighbour at 320 */
 	.phone-tab {
-		flex: 1;
+		flex: 1 1 auto;
+		min-width: 44px;
 		min-height: 44px;
-		padding: var(--space-2) 0;
+		padding: var(--space-2) var(--space-1);
 		background: transparent;
 		border: 0;
 		border-top: 2px solid transparent;

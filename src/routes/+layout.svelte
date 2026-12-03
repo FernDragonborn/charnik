@@ -618,8 +618,11 @@
 	{/if}
 </div>
 
+<!-- in a narrow window the top is the hit points: a notice takes the log's strip over the tab bar
+     instead (P37) -->
 <Toaster
-	position="top-center"
+	position={narrowBar.current ? 'bottom-center' : 'top-center'}
+	mobileOffset={{ bottom: 'var(--space-8)' }}
 	theme={toasterTheme}
 	richColors
 	closeButton

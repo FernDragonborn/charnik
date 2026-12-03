@@ -12,6 +12,7 @@
 	// its own rule. That is the whole use of the group id here — the fact survives a reload, and it
 	// costs no second rendering path, because each throw is still its own ordinary row.
 	import { combat } from '../combat-view-model.svelte';
+	import { playLayout } from '../play-layout.svelte';
 	import { rollToastModel } from '#lib/dice/roll-toast.ts';
 	import { actionRuns, type RollLogEntry } from '#lib/combat/roll.ts';
 	import { isTurnAct, LOG_KIND } from '#lib/character/log-kind.ts';
@@ -130,7 +131,7 @@
 			{/if}
 		</div>
 	{:else}<p class="note" style="padding: 11px 13px">
-			{$_('combat.log.noRolls')}
+			{$_(playLayout.noRollsKey)}
 		</p>{/each}
 </div>
 

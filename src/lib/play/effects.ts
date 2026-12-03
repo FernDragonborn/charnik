@@ -7,6 +7,7 @@
  */
 import type { Character, EffectInstance } from '#lib/character/schema.ts';
 import type { ContentGraph } from '#lib/content/loader.ts';
+import { LOG_KIND } from '#lib/character/log-kind.ts';
 import { remainingRounds } from '#lib/combat/effects-view.ts';
 import { dropEffects, endConcentration } from './concentration';
 import { effectRow, withExhaustion, withoutEffects } from './effect-endings';
@@ -46,13 +47,29 @@ export function addEffect(character: Character, spec: NewEffect, ctx: PlayContex
 	return settled(quietly({ ...character, play: { ...play, effects } }), ctx);
 }
 
-/** Take effects off by instance id — and the concentration one of them was carrying. */
+/** Take effects off by instance id — and the concentration one of them was carrying. Said, so the
+ *  toast offers Undo and its line puts each effect back with the rounds it had left. */
 export function removeEffects(
 	character: Character,
 	iids: readonly string[],
 	ctx: PlayContext,
 ): PlayOutcome {
-	return endEffects(character, (effect) => iids.includes(effect.iid), ctx);
+	const labels = new Set(
+		character.play.effects.filter((effect) => iids.includes(effect.iid)).map((e) => e.label),
+	);
+	const ended = endEffects(character, (effect) => iids.includes(effect.iid), ctx);
+	if (ended.character === character) return ended;
+	return {
+		...ended,
+		undoable: true,
+		notices: [
+			...[...labels].map((name) => ({
+				text: { key: 'combat.log.effectOff', values: { name } },
+				kind: LOG_KIND.effect,
+			})),
+			...ended.notices,
+		],
+	};
 }
 
 /** A dependent state ends when the named effect ends, regardless of how its parent left play. */

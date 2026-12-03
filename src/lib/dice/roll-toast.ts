@@ -146,6 +146,23 @@ export function describeAmendments(
 	});
 }
 
+/** A pool folded into counts for a one-line strip: `8d6`, and the d20 left out, since the strip
+ *  draws it as its own die. Counted per sign — a Bless d4 beside a Bane d4 is `1d4 − 1d4`, never
+ *  `2d4`. */
+export function foldDice(chips: readonly RolledDie[]): string {
+	const counts = new Map<string, { sides: number; sign: 1 | -1; n: number }>();
+	for (const c of chips) {
+		if (c.sides === 20) continue;
+		const key = `${c.sign}d${c.sides}`;
+		const held = counts.get(key) ?? { sides: c.sides, sign: c.sign, n: 0 };
+		counts.set(key, { ...held, n: held.n + 1 });
+	}
+	return [...counts.values()]
+		.sort((x, y) => y.sign - x.sign || y.sides - x.sides)
+		.map(({ sides, sign, n }, i) => `${sign < 0 ? '− ' : i ? '+ ' : ''}${n}d${sides}`)
+		.join(' ');
+}
+
 /** A nat 1 is the ONE miss the app can call without knowing the target's AC — so its damage is shown
  *  struck and left out of every total. Anything else is the DM's call, not the toast's. */
 const landed = (a: RollToastAttack): boolean => a.natural !== 1;

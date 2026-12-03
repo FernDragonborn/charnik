@@ -904,6 +904,7 @@
 			"dismiss": "Dismiss",
 			"heal": "{name} — healing",
 			"logCue": "log",
+			"noRollsClick": "Click any check · save · attack · spell to roll it.",
 			"noRolls": "Tap any check · save · attack · spell to roll it.",
 			"rollAria": "{label} — {total}",
 			"rollAriaDismiss": "{label} — {total}. Dismiss",

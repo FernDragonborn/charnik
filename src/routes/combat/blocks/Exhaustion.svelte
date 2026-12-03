@@ -9,6 +9,7 @@
 	import type { Character } from '#lib/character/schema.ts';
 	import { combat } from '../combat-view-model.svelte';
 	import { _ } from '#lib/i18n/index.ts';
+	import { rowGrid } from '#lib/actions/rowGrid.ts';
 
 	let { c }: { c: Character } = $props();
 	const max = $derived(combat.effects.exhaustionMax);
@@ -19,17 +20,20 @@
 {#if max > 0}
 	<div class="exhaustion">
 		{#if max <= 6}
-			<div class="gauge pips" role="group" aria-label={$_('combat.exhaustion.gauge')}>
-				{#each pips as i (i)}
-					<button
-						type="button"
-						class="pip"
-						class:on={level > i}
-						aria-label={$_('combat.exhaustion.pip', { values: { level: i + 1 } })}
-						aria-pressed={level > i}
-						onclick={() => combat.effects.setExhaustion(level === i + 1 ? i : i + 1)}
-					></button>
-				{/each}
+			<!-- the pips are one Tab stop walked by ←/→ (KEYBOARD-NAV); the steppers beside are the rest -->
+			<div class="gauge-grid" use:rowGrid={'.pips'}>
+				<div class="gauge pips" role="group" aria-label={$_('combat.exhaustion.gauge')}>
+					{#each pips as i (i)}
+						<button
+							type="button"
+							class="pip"
+							class:on={level > i}
+							aria-label={$_('combat.exhaustion.pip', { values: { level: i + 1 } })}
+							aria-pressed={level > i}
+							onclick={() => combat.effects.setExhaustion(level === i + 1 ? i : i + 1)}
+						></button>
+					{/each}
+				</div>
 			</div>
 		{:else}
 			<div
@@ -73,6 +77,9 @@
 		gap: var(--space-2-5);
 	}
 	/* gauge column — tracks match the HP bar: neutral track, solid fill, NO coloured outline */
+	.gauge-grid {
+		display: contents;
+	}
 	.gauge {
 		flex: none;
 		width: 22px;

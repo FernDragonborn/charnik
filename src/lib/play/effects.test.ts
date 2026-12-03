@@ -17,6 +17,9 @@ import {
 	stopConcentrating,
 } from './effects';
 import { exhaustionLadder } from './effect-endings';
+import { playDelta } from './delta';
+import { undoAct } from './undo';
+import { LOG_KIND } from '#lib/character/log-kind.ts';
 import type { PlayContext } from './outcome';
 
 const EDITIONS = {
@@ -76,6 +79,27 @@ describe.each(['5e', '5.5e'] as const)('effect actions · %s', (system) => {
 			concentration: null,
 			effects: [],
 		});
+	});
+
+	it('removing an effect says so and is taken back with the rounds it had left', () => {
+		const c = fighter((x) => {
+			x.play.round = 4;
+			x.play.effects = [
+				{
+					iid: 'h',
+					label: 'Hex',
+					effects: [],
+					positive: false,
+					durationRounds: 10,
+					startedRound: 2,
+				},
+			];
+		});
+		const removed = removeEffects(c, ['h'], ctx());
+		expect(removed.undoable).toBe(true);
+		expect(removed.notices[0]?.kind).toBe(LOG_KIND.effect);
+		const delta = playDelta(c, removed.character);
+		expect(undoAct(removed.character, { delta }).character.play.effects).toEqual(c.play.effects);
 	});
 
 	it('a duration is rounds from now, and 0 is until removed', () => {

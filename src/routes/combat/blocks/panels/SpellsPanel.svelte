@@ -202,7 +202,8 @@
 								use:provenance={blockedReason || (refusal ? sayText(refusal, $_) : '')}
 								onclick={(e) => cast(r, e)}><span class="name-main">{r.name}</span></button
 							>
-							{#if furniture}
+							<!-- a pinned spell keeps its star outside Arrange, so one press unpins it (P23) -->
+							{#if furniture || pinned[r.ref]}
 								<button
 									class="pin-star"
 									class:on={pinned[r.ref]}
@@ -291,7 +292,7 @@
 		color: var(--color-accent-bright);
 	}
 	.cast-separator {
-		color: var(--color-border-strong);
+		color: var(--color-text-muted);
 	}
 	.spell-caster-tag {
 		display: flex;

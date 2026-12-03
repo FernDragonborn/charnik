@@ -490,13 +490,15 @@ class CombatVM {
 			const target = a.skill ? skillRollTarget(a.skill, this.sheet) : undefined;
 			if (typeof input === 'number') this.rolls.rollSwung(name, mod, input, target);
 			else this.rolls.roll(name, mod, input, target);
-		} else
+		} else if (this.character?.play.inCombat)
 			this.notify({
 				text: {
 					key: 'combat.notice.actionUsed',
 					values: { name: a.nameWord },
 				},
 			});
+		// out of combat nothing is charged, so the press says what the action does instead
+		else this.notify({ text: { key: a.nameKey }, description: { key: a.descKey } });
 	};
 	/** Spell casting (slots, upcast, the rolls a cast makes) — see spell-casting.svelte.ts. */
 	casting = new SpellCasting(this);

@@ -3,7 +3,8 @@
  * on the caller's behalf: which rolls count, what the big number is, and how a volley sums up.
  */
 import { describe, it, expect } from 'vitest';
-import { rollToastModel } from './roll-toast';
+import { foldDice, rollToastModel } from './roll-toast';
+import { DIE_ROLE, type RolledDie } from '#lib/rules/dice.ts';
 import { rehydrateLogEntry, type RollLogEntry } from '#lib/combat/roll.ts';
 
 /** A catalog that answers every key with it, so the model is asserted on WHICH sentence it asks for
@@ -156,5 +157,22 @@ describe('rollToastModel', () => {
 			t,
 		);
 		expect(attack.tested).toBe(true);
+	});
+});
+
+describe('foldDice', () => {
+	const die = (sides: number, sign: 1 | -1 = 1): RolledDie => ({
+		sides,
+		value: 1,
+		face: 1,
+		sign,
+		detail: '1',
+		role: DIE_ROLE.bonus,
+	});
+	it('counts a pool and leaves the d20 to its own pill', () => {
+		expect(foldDice([die(20), die(6), die(6), die(8)])).toBe('1d8 + 2d6');
+	});
+	it('keeps a Bane d4 apart from a Bless d4', () => {
+		expect(foldDice([die(4), die(4, -1)])).toBe('1d4 − 1d4');
 	});
 });

@@ -39,6 +39,11 @@ class PlayLayoutWatch {
 		return PLAY_LAYOUT.wide;
 	}
 
+	/** The empty log's hint: tap to a finger, click to a mouse. */
+	get noRollsKey(): string {
+		return this.finger.current ? 'combat.log.noRolls' : 'combat.log.noRollsClick';
+	}
+
 	get groups(): readonly (readonly string[])[] {
 		return this.three.current ? COLUMN_GROUPS.three : COLUMN_GROUPS.two;
 	}
