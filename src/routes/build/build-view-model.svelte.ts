@@ -619,6 +619,13 @@ export class BuildVM {
 
 	/** The inspector target that fixes a todo — so clicking the line opens the control, not a page. */
 	todoTarget = targetForTodo;
+	/** Follow a todo's link: its pane, on the very list it is about. */
+	openTodo = (todo: BuildTodo, inspector: Inspector = this.inspector) => {
+		const target = targetForTodo(todo);
+		if (!target) return;
+		if (todo.profileId) this.spellPicks.profileId = todo.profileId;
+		inspector.open(target);
+	};
 
 	/** Blocking todos — what stands between the draft and a playable character, and the ONLY gate on
 	 *  creating one. Each carries the inspector target that resolves it (`todoTarget`). */

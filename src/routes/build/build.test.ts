@@ -744,6 +744,21 @@ describe('BuildVM · hydrate → assemble round-trip (behavioral)', () => {
 		expect(build.inspector.pick?.blockedKey?.(wizard)).toBeNull();
 	});
 
+	it("a feat's spells todo opens the feat's own list, not the class's (audit-ui B9)", () => {
+		build.classRows.setClass(0, `class:${S}:wizard`);
+		build.pickBackground(`background:${S}:hedge`);
+		build.feats.setFeatSpellAbility(ORIGIN_SLOT_KEY, 'int');
+		const featKey = build.feats.featSpellPicks[0];
+		if (!featKey) throw new Error('the background grants no spell-choosing feat');
+		const featProfile = `${featKey.feat}.${featKey.key}`;
+		const todo = build.todos.find((t) => t.profileId === featProfile);
+		if (!todo) throw new Error('no todo names the feat list');
+		build.spellPicks.profileId = `class:${S}:wizard`;
+		build.openTodo(todo);
+		expect(build.spellPicks.active?.profile.classEffectiveId).toBe(featProfile);
+		expect(build.inspector.target).toEqual({ id: 'spells' });
+	});
+
 	it('every todo points at the control that fixes it (N15)', () => {
 		// the review bar is only useful if its lines are links, and a todo whose target is wrong opens
 		// a pane about something else entirely
