@@ -253,7 +253,9 @@ and a panel's rows share one Tab stop with their controls on the arrows.
   redone*. Dying: the number's line becomes the saves, the roll and healing, and the block keeps its
   height (D7). Stabilized: the verdict in a word and the way back (D8). Dead: the reason on hover, the
   one button the way back (D9). The phone mock photographs today's block (P25b, P40); the hit-point
-  block's options behind its pencil choose which motion plays at 0 (P44).
+  block's options behind its pencil choose which motion plays at 0 (P44). On the phone the head shows
+  "0 / 73" and nothing says dying until the hit points are opened (audit-ui A3); the redraw puts the
+  saves in the head itself.
 
 - [ ] **MULTI-ATTACK-RESULT · two attacks in one action, shown at once** — Eldritch Blast's beams.
   Two variants, picked from the render: **46A** a sentence per attack (hit, an arrow, its damage)
