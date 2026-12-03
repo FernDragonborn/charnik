@@ -71,11 +71,14 @@ its line in `README.md`, once every box is ticked or the item has moved into a t
 
 ## B · the roster, the builder, level-up
 
-- [ ] **B1 · blocker · a picker's card lists raw columns instead of saying what the option is.**
+- [x] **B1 · blocker · a picker's card lists raw columns instead of saying what the option is.**
       High Elf: `SPELLS prestidigitation,detect_magic@3…`, `SPECIES ID elf`; Magic Initiate:
       `SPELLS TAUGHT 0:2,1:1`; a class: `SKILL LIST`, `ASI LEVELS`, `STARTING EQUIPMENT` as cells, its
       labels English in Ukrainian; a subclass card holds `CLASS wizard` and nothing about what it does.
       A subclass is picked blind.
+      **Closed:** references read as names in the reader's language, the engine's columns are left
+      out, a subclass lists its features by level. Left: "Caster full", "Category origin" and the
+      proficiency words read as their cells; class and species names wait on the pack's `name_uk`.
 - [x] **B2 · blocker · a 5e standard array with a score set back to "—" still creates**, at 8, with
       no todo.
 - [x] **B3 · blocker · a 5.5e ASI taken with no ability chosen counts as done.**
@@ -139,6 +142,8 @@ its line in `README.md`, once every box is ticked or the item has moved into a t
 - [ ] **C4 · major · an article lists engine keys and raw cells** (`SKILLS arcana,history`,
       `SAVES int, wis`, `OPTION OF class_feature:…`), labels stay English in Ukrainian, and no id is a
       link.
+      **Partly closed with B1:** the keys and raw cells read as words, the labels in the reader's
+      language. Left: no id is a link.
 - [ ] **C5 · major · the 2014 subclass names have no spaces** ("PathoftheBerserker"), in the content
       pack's `name_en`.
 - [ ] **C6 · major · the web's Settings ▸ Data says "Use Export"** and there is no character export.

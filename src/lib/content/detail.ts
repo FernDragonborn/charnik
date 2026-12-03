@@ -18,6 +18,7 @@ import type { Said, SaidText } from '#lib/util/say.ts';
 import { packNameOf } from './disk';
 import { ITEM_TAG, parseBonusChoices, parseItemTags, type ItemTags } from './item-tags';
 import { resolveItem } from './resolved-item';
+import { columnHidden, columnWords, subclassFeatureWords } from './column-reading';
 
 /** Columns never shown as a meta cell (identity / localization / rendered elsewhere). */
 const COMMON = new Set([
@@ -405,6 +406,17 @@ export interface DetailContext {
 const NO_PROPERTY_ROWS: ReadonlyMap<string, LoadedRow> = new Map();
 
 /** Build the right-pane wiki detail model for a content row. */
+/** A subclass's features, as the one cell that says what the subclass is. */
+function subclassCells(
+	row: LoadedRow,
+	graph: ContentGraph | null | undefined,
+	locale: string,
+): MetaCell[] {
+	if (row.type !== 'subclass') return [];
+	const words = subclassFeatureWords(row, graph, locale);
+	return words ? [[fieldLabel('features'), words]] : [];
+}
+
 export function buildDetail(
 	row: LoadedRow,
 	type: ContentType,
@@ -466,7 +478,7 @@ export function buildDetail(
 			? weaponRange(graph ? resolveItem(graph, row).tags : parseItemTags(row.data.tags))
 			: undefined;
 	const meta = Object.entries(d)
-		.filter(([k, v]) => !skip.has(k) && !PROSE_LOC.test(k) && meaningful(v))
+		.filter(([k, v]) => !skip.has(k) && !columnHidden(k) && !PROSE_LOC.test(k) && meaningful(v))
 		.flatMap(([k, v]): MetaCell[] =>
 			k === 'tags'
 				? tagCells(v, propertyRows, locale, range)
@@ -475,11 +487,14 @@ export function buildDetail(
 					: [
 							[
 								fieldLabel(k),
-								asText(v) === 'true' ? { key: 'contentValue.yes', fallback: 'Yes' } : cellText(v),
+								columnWords(k, v, { from: row, graph, locale }) ??
+									(asText(v) === 'true'
+										? { key: 'contentValue.yes', fallback: 'Yes' }
+										: cellText(v)),
 							],
 						],
 		)
-		.concat(range?.cells ?? [], rungCells);
+		.concat(range?.cells ?? [], rungCells, subclassCells(row, graph, locale));
 	return {
 		...common,
 		eyebrow: [{ key: `contentType.${type}`, fallback: titleCase(type) }],
