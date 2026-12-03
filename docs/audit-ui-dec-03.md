@@ -169,7 +169,7 @@ its line in `README.md`, once every box is ticked or the item has moved into a t
       and "reviewed" is not in the catalog.
 - [x] **C13 · major · translate overflows at 1024 in Ukrainian**: the status control and the stat
       cards are cut.
-- [ ] **C14 · major · a deleted bundled theme cannot be brought back.**
+- [x] **C14 · major · a deleted bundled theme cannot be brought back.**
 - [ ] **C15 · major · the editor's save and delete say nothing**, leaving with unsaved changes closes
       silently, and a homebrew row carries no mark.
 - [ ] **C16 · minor · type-chip counts ignore Shown editions, and small text fails contrast**

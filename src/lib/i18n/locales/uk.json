@@ -2490,6 +2490,7 @@
 			"export": "Експортувати",
 			"import": "Імпортувати тему…",
 			"namePlaceholder": "Назва теми",
+			"restore": "Повернути {name}",
 			"saveFailed": "Тему не збережено",
 			"title": "Теми",
 			"tokenColorLabel": "Колір: {token}"

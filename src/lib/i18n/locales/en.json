@@ -2490,6 +2490,7 @@
 			"export": "Export",
 			"import": "Import theme…",
 			"namePlaceholder": "Theme name",
+			"restore": "Bring back {name}",
 			"saveFailed": "Your theme was not saved",
 			"title": "Themes",
 			"tokenColorLabel": "Colour of {token}"
