@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { spendDismissingPress } from '#lib/actions/spendDismissingPress.ts';
 	import { ROLL_SWING } from '#lib/combat/row-menu.ts';
 	import { FOCUSABLE } from '#lib/actions/trapFocus.ts';
 	// Anchored dropdown menus dispatcher (temp HP, level-up, add-state, custom-effect, show/hide,
@@ -127,6 +128,7 @@
 		const closeOnOutside = (e: PointerEvent) => {
 			const t = e.target as Node;
 			if (popEl?.contains(t) || overlay.anchor?.contains(t)) return;
+			spendDismissingPress(e);
 			combat.overlay = null;
 		};
 		// The first place() measures a menu whose body has not laid out yet, so the clamp above ran

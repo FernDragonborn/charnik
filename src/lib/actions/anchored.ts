@@ -1,3 +1,4 @@
+import { spendDismissingPress } from './spendDismissingPress.ts';
 import type { Action } from 'svelte/action';
 
 export interface AnchoredOptions {
@@ -60,6 +61,7 @@ export const anchored: Action<HTMLElement, AnchoredOptions> = (node, initial) =>
 		if (node.contains(target) || options.anchor.contains(target)) return;
 		if (options.companions && target instanceof Element && target.closest(options.companions))
 			return;
+		spendDismissingPress(event);
 		options.onclose();
 	};
 
