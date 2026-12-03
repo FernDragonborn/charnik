@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { rescueFocus } from '#lib/actions/rescueFocus.ts';
 	// The hit, said as the dice tray says a damage line: one field holding the amount and then the
 	// type that owns it, and the one red press. The type is the tray's own pill and opens the tray's
 	// two-column menu — or is typed without leaving the field (`12 f ↵`), found by the tray's own
@@ -96,6 +97,7 @@
 		} else if (event.code === 'Enter' || event.code === 'NumpadEnter') {
 			event.preventDefault();
 			combat.damage();
+			rescueFocus(event, '.hp-face.down .roll');
 		} else if (event.code === 'Backspace' && said && !word && field?.selectionEnd === 0) {
 			// the caret at the start has nothing left to delete but the type, as on a tray line
 			event.preventDefault();
@@ -167,7 +169,10 @@
 	<button
 		type="button"
 		class="hit-take"
-		onclick={combat.damage}
+		onclick={(event) => {
+			combat.damage();
+			rescueFocus(event, '.hp-face.down .roll');
+		}}
 		aria-label={$_('combat.hp.damageTitle')}
 		use:provenance={$_('combat.hp.damageTitle')}
 	>

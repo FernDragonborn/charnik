@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { rescueFocus } from '#lib/actions/rescueFocus.ts';
 	// The character in one block, for a desktop window dragged small (`work/play-layout.md` ▸
 	// NARROW-DESKTOP, `design-preview/narrow-desktop-variants.html`): who, how hurt, the three numbers
 	// and what is on them. Each opens what stood around it on the wide screen — the name its title line
@@ -161,7 +162,10 @@
 			<span class="chip conc"
 				><Icon name="target" size={11} />{conc.label}<button
 					class="chip-x"
-					onclick={combat.endConcentrationByHand}
+					onclick={(event) => {
+						combat.endConcentrationByHand();
+						rescueFocus(event);
+					}}
 					aria-label={$_('combat.hp.endConcentration', { values: { spell: conc.label } })}
 					use:provenance={$_('combat.hp.endConcentration', { values: { spell: conc.label } })}
 					><Icon name="x" size={10} /></button

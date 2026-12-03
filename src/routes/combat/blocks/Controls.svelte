@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { rescueFocus } from '#lib/actions/rescueFocus.ts';
 	// Combat toolbar: the play-state toggles (Combat / Shield / Concentration), the rest buttons and
 	// the Dice-tray opener — the things a player presses every session. Reads the `combat` view-model
 	// singleton; the non-null character comes in as a prop so the markup stays terse.
@@ -111,7 +112,10 @@
 				{/if}
 				<button
 					class="conc-end"
-					onclick={combat.endConcentrationByHand}
+					onclick={(event) => {
+						combat.endConcentrationByHand();
+						rescueFocus(event);
+					}}
 					use:provenance={$_('combat.hp.endConcentration', { values: { spell: conc.label } })}
 					aria-label={$_('combat.hp.endConcentration', { values: { spell: conc.label } })}
 					><Icon name="x" size={12} /></button
