@@ -185,14 +185,17 @@
 	// the unique effectiveId. Depends only on the URL param + graph (untrack the rest) so
 	// clicking a type chip isn't reverted by this effect.
 	const entryParam = $derived(page.params.entry ?? '');
-	// clicking a row updates the URL so the current entry is shareable (no history spam)
-	function openEntry(row: LoadedRow) {
+	// clicking a row updates the URL so the current entry is shareable. Walking the list REPLACES the
+	// entry (no history spam), but the first entry opened from the bare list, and a linked row followed
+	// out of an article, each PUSH one: Back then returns to the list, or to the parent article, rather
+	// than out of the compendium (audit-ui C3).
+	function openEntry(row: LoadedRow, { follow = false }: { follow?: boolean } = {}) {
 		adding = false;
 		editRow = null;
 		showDrafts = false;
 		selected = row;
 		void goto(compendiumEntryPath(BASE_PATH, row.type, row.source, row.data.id), {
-			replace: true,
+			replace: !follow && entryParam !== '',
 			reset: false,
 		});
 	}
@@ -611,7 +614,7 @@
 								parent={selected}
 								{graph}
 								locale={contentLocale}
-								onopen={openEntry}
+								onopen={(row) => openEntry(row, { follow: true })}
 								onadd={addLinkedRow}
 							/>
 						{/if}
