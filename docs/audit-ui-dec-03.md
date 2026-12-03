@@ -159,6 +159,8 @@ its line in `README.md`, once every box is ticked or the item has moved into a t
       `option-walk.ts` ▸ `jumpKeys` settles after the editable-combobox pattern.
 - [ ] **C10 · major · facet chips show raw values** (`very_rare`, `epic_boon`, English schools in
       Ukrainian) and monster types split into "or small humanoid".
+      **Partly closed:** chips and headings say their catalog words; the monster rows of two sizes
+      are `work/content.md` ▸ STRUCTURE-FROM-TEXT.
 - [ ] **C11 · major · no edition toggle in an article or in search**: both editions stand as two rows;
       deleting a fork falls back to the other edition's row.
 - [ ] **C12 · major · translate shows raw type ids, no edition on its rows**, opens English→English,
