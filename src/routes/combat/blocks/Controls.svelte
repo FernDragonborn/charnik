@@ -165,21 +165,22 @@
 		{/if}
 	{/if}
 	<span class="spacer"></span>
-	<button
-		class="toggle rest"
-		onclick={(e) => combat.startShortRest(e)}
-		use:provenance={$_(
-			combat.shortRestMode === 'half'
-				? 'combat.controls.shortHintHalf'
-				: 'combat.controls.shortHintDice',
-		)}><Icon name="flame-kindling" /> {$_('combat.controls.short')}</button
-	>
-	<button
-		class="toggle rest"
-		onclick={(e) => combat.rests.startLongRest(e)}
-		use:provenance={$_('combat.controls.longHint')}
-		><Icon name="tent" /> {$_('combat.controls.long')}</button
-	>
+	<!-- a narrow strip gives its room to the turn in a fight, and nobody rests mid-fight -->
+	{#if !(compact && c.play.inCombat)}<button
+			class="toggle rest"
+			onclick={(e) => combat.startShortRest(e)}
+			use:provenance={$_(
+				combat.shortRestMode === 'half'
+					? 'combat.controls.shortHintHalf'
+					: 'combat.controls.shortHintDice',
+			)}><Icon name="flame-kindling" /> {$_('combat.controls.short')}</button
+		>
+		<button
+			class="toggle rest"
+			onclick={(e) => combat.rests.startLongRest(e)}
+			use:provenance={$_('combat.controls.longHint')}
+			><Icon name="tent" /> {$_('combat.controls.long')}</button
+		>{/if}
 	{#if !compact}
 		<button class="toggle dice" onclick={openDice}
 			><DiceIcon /> {$_('combat.controls.diceTray')}</button
