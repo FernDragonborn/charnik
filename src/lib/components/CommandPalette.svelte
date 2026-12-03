@@ -110,8 +110,11 @@
 		if (!it) return;
 		closePalette();
 
-		if (it.kind === 'page') void goto(it.href);
-		else void goto(compendiumEntryPath(BASE_PATH, it.type, it.source, it.slug));
+		// the element the palette opened from belongs to the page being left: the focus starts the new
+		// one at its content instead of falling to the document (audit-ui C7)
+		const to =
+			it.kind === 'page' ? it.href : compendiumEntryPath(BASE_PATH, it.type, it.source, it.slug);
+		void goto(to).then(() => document.getElementById('main')?.focus({ preventScroll: true }));
 	}
 
 	function onWindowKeydown(e: KeyboardEvent) {

@@ -755,6 +755,11 @@ the surface — its own list, a rail of chips — moves nothing. A floating part
 — a picker's card — is named to it as a companion, so a press there is not a press outside.
 A finger's press outside is spent on closing (`spendDismissingPress`): the row under the finger
 does not also cast or roll. A mouse click passes through, as on any desktop.
+**The focus never falls to the page.** A control that takes itself off the page — a deleted row's ✕,
+a pane a mode switch redraws — would leave the keyboard on `<body>`, so `keepFocusOnPage` (installed
+once by the layout) moves it to the first control of the nearest region still standing. A surface
+that knows a better place says so itself first: a menu hands it back to its trigger, a hit to 0 puts
+it on Death save (`rescueFocus`), a page the palette opens starts at `main`.
 On the phone there is no room beside the control, so the same picker opens as a bottom sheet.
 **A picker mounted outside the builder brings the builder's stylesheet and its scope with it**
 (`import '#lib/styles/build.css'` and `build-page` on the surface): the round ✓ that takes a row

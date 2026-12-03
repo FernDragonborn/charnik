@@ -150,7 +150,7 @@ its line in `README.md`, once every box is ticked or the item has moved into a t
 - [x] **C5 · major · the 2014 subclass names have no spaces** ("PathoftheBerserker"), in the content
       pack's `name_en`.
 - [x] **C6 · major · the web's Settings ▸ Data says "Use Export"** and there is no character export.
-- [ ] **C7 · major · focus falls to `<body>`** after the palette, the editor's modes, a save, a
+- [x] **C7 · major · focus falls to `<body>`** after the palette, the editor's modes, a save, a
       delete, a theme clone and a linked row.
 - [ ] **C8 · major · Group, Filter and Edit compendium ignore Escape and the arrows.**
 - [ ] **C9 · major · Home and End do nothing in the compendium's search list and the palette**, and
