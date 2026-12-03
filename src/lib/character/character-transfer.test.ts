@@ -1,0 +1,31 @@
+import { describe, expect, it } from 'vitest';
+import { MemoryStorage } from '../storage/memory';
+import { exportCharacters, importCharacters } from './character-transfer';
+import { listCharacters, saveCharacter, SAVE_MODE } from './repository';
+import { buildCharacter } from '../../test-support/fixtures';
+
+describe('characters as a file the player keeps (audit-ui C6)', () => {
+	it('exports every save and imports them back beside the originals, never over them', async () => {
+		const storage = new MemoryStorage();
+		const hero = buildCharacter({ id: 'hero', name: 'Hero', build: { photo: 'photo.png' } });
+		await saveCharacter(storage, hero, SAVE_MODE.overwrite);
+		const { text, count } = await exportCharacters(storage);
+		expect(count).toBe(1);
+
+		const outcome = await importCharacters(storage, text);
+		expect(outcome).toEqual({ imported: ['Hero'], refused: [] });
+		const roster = await listCharacters(storage);
+		expect(roster.map((r) => r.name)).toEqual(['Hero', 'Hero']);
+		expect(new Set(roster.map((r) => r.id)).size).toBe(2);
+	});
+
+	it('reads one bare save, and refuses what is not one with the reason', async () => {
+		const storage = new MemoryStorage();
+		const one = JSON.stringify(buildCharacter({ id: 'solo', name: 'Solo' }));
+		expect((await importCharacters(storage, one)).imported).toEqual(['Solo']);
+		const bad = await importCharacters(storage, '{"nope": true}');
+		expect(bad.imported).toEqual([]);
+		expect(bad.refused).toHaveLength(1);
+		expect((await importCharacters(storage, 'not json')).refused).toHaveLength(1);
+	});
+});

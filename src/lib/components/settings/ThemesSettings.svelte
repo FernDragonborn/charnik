@@ -5,6 +5,7 @@
 	// data dir (via the Storage seam), so a theme is a portable file you can share / hand-edit — like
 	// the CSV content packs. Built-in dark/light are read-only bases you clone from; the bundled
 	// Dracula/Catppuccin presets are worked examples you can add.
+	import { downloadFile } from '#lib/util/download-file.ts';
 	import Icon, { type IconName } from '../Icon.svelte';
 	import ConfirmDialog from '../ConfirmDialog.svelte';
 	import { sayIfFails, toast } from '#lib/toast/toast.ts';
@@ -108,13 +109,7 @@
 
 	// --- export / import as a standalone .json file (sharing) -----------------------------------
 	function exportTheme(theme: CustomTheme) {
-		const blob = new Blob([serializeTheme(theme)], { type: 'application/json' });
-		const url = URL.createObjectURL(blob);
-		const a = document.createElement('a');
-		a.href = url;
-		a.download = `${theme.id}.json`;
-		a.click();
-		URL.revokeObjectURL(url);
+		downloadFile(`${theme.id}.json`, serializeTheme(theme));
 	}
 	async function onImportFile(e: Event) {
 		const input = e.currentTarget as HTMLInputElement;

@@ -149,7 +149,7 @@ its line in `README.md`, once every box is ticked or the item has moved into a t
       language. Left: no id is a link.
 - [x] **C5 · major · the 2014 subclass names have no spaces** ("PathoftheBerserker"), in the content
       pack's `name_en`.
-- [ ] **C6 · major · the web's Settings ▸ Data says "Use Export"** and there is no character export.
+- [x] **C6 · major · the web's Settings ▸ Data says "Use Export"** and there is no character export.
 - [ ] **C7 · major · focus falls to `<body>`** after the palette, the editor's modes, a save, a
       delete, a theme clone and a linked row.
 - [ ] **C8 · major · Group, Filter and Edit compendium ignore Escape and the arrows.**
