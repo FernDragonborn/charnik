@@ -41,6 +41,14 @@ export const contentLabel = (catalog: string, value: unknown, t: Translate): str
 	return key ? t(`${catalog}.${key}`, { default: titleCase(key) }) : '';
 };
 
+/** A spell's `damage` cell ("1d6 acid") with its type in the reader's words: the die stays, the type
+ *  is the catalog's (audit-ui C22). A type the catalog does not know reads as written. */
+const spellDamageWords = (damage: unknown, t: Translate): string => {
+	const cell = asText(damage);
+	const [, dice = cell, type = ''] = cell.match(/^(\S+)\s+(.+)$/) ?? [];
+	return type ? `${dice} ${contentLabel('damageType', type.toLowerCase(), t).toLowerCase()}` : cell;
+};
+
 /** The small sub-line under an entry's name in the list. */
 export function entryMeta(row: LoadedRow, t: Translate): string {
 	if (row.type === 'spell') {
@@ -53,7 +61,7 @@ export function entryMeta(row: LoadedRow, t: Translate): string {
 			// castable this turn. Only the unusual casting time earns the space.
 			PLAIN_ACTION.test(casting) ? '' : casting,
 			d.range ? shortRange(String(d.range)) : '',
-			d.damage ? String(d.damage) : '',
+			spellDamageWords(d.damage, t),
 			d.resolution === 'save' && d.save_ability
 				? t('entryMeta.save', {
 						// the ability's short name is a catalog entry, so a save reads "ряткидок МУД" rather

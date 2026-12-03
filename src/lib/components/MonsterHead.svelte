@@ -26,7 +26,9 @@
 <div class="detail-eyebrow">
 	<span>{$_('contentType.monster')}</span>
 	<span
-		><span class="monster-type">{monster.type.map((part) => say(part, $_)).join(' ')}</span> · {monster.edition}</span
+		><span class="monster-type">{monster.type.map((part) => say(part, $_)).join(' ')}</span
+		>{#if monster.edition}
+			· {monster.edition}{/if}</span
 	>
 </div>
 {#if editable && draft}

@@ -6,6 +6,9 @@
 	// nobody can guess.
 	import { _ } from '#lib/i18n/index.ts';
 	import Icon from './Icon.svelte';
+	import { isReadOnlyContent } from '#lib/config/demo.ts';
+
+	const readOnly = isReadOnlyContent();
 	import { localizedName } from '#lib/content/detail.ts';
 	import { linkOf, linkedLevel, linkedPrefill, linkedRowsOf } from '#lib/content/linked-tables.ts';
 	import type { ContentGraph, LoadedRow } from '#lib/content/loader.ts';
@@ -36,7 +39,14 @@
 	);
 </script>
 
-{#if link}
+<!-- a table with no rows is only the way to add one: where nothing can be added it is not shown,
+     and elsewhere it is the add button alone, with no heading over nothing (audit-ui C22) -->
+{#if link && rows.length === 0 && !readOnly}
+	<button class="hb-btn linked-add-only" onclick={() => onadd(link.child, prefill)}>
+		<Icon name="plus" size={14} />
+		{$_('compendium.addLinked', { values: { type: childLabel.toLocaleLowerCase(locale) } })}
+	</button>
+{:else if link && rows.length}
 	<section class="linked">
 		<div class="linked-head">
 			<span class="eyebrow">{childLabel}</span>
@@ -45,9 +55,7 @@
 				{$_('compendium.addLinked', { values: { type: childLabel.toLocaleLowerCase(locale) } })}
 			</button>
 		</div>
-		{#if rows.length === 0}
-			<p class="muted">{$_('compendium.noLinked')}</p>
-		{:else}
+		{#if rows.length}
 			<ul class="linked-list">
 				{#each rows as r (r.effectiveId)}
 					<li>
@@ -71,6 +79,9 @@
 		margin-top: 22px;
 		border-top: 1px solid var(--color-border);
 		padding-top: var(--space-4);
+	}
+	.linked-add-only {
+		margin-top: var(--space-4);
 	}
 	.linked-head {
 		display: flex;
@@ -109,9 +120,5 @@
 		color: var(--color-text-muted);
 		font-size: var(--font-size-sm);
 		min-width: 4.5em;
-	}
-	.muted {
-		color: var(--color-text-muted);
-		margin: 0;
 	}
 </style>
