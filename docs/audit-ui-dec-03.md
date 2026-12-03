@@ -25,9 +25,11 @@ its line in `README.md`, once every box is ticked or the item has moved into a t
       column tab holds the attacks panel, Arrange offers none, and the "Attack → Attacks" row does
       nothing. D1 puts the attacks at the top of Actions.
       **Closed:** the Actions tab opens on the attacks, as D1 deals it.
-- [ ] **A3 · blocker · on a phone at 0 hit points the death-save controls overlap.** The popover is
+- [x] **A3 · blocker · on a phone at 0 hit points the death-save controls overlap.** The popover is
       166px wide; the centre of "Death save" hits Failure 3 and "Heal · Temp HP" hits Failure 1. The
       top block says only "0 / 73".
+      **Closed:** the 0 hit point block takes the popover's whole width, each control its own; the
+      head that says nothing of dying moves to AT-ZERO-HP (`work/play-layout.md`).
 - [x] **A4 · blocker · on a phone a tap that closes an overlay also acts on the row under it.** Tap
       outside the dice tray onto a spell: the tray closes and the spell is cast, its slot spent. Tap
       outside the log onto an attack: it rolls. P20 draws a backdrop that catches the tap.
