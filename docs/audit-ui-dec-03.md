@@ -47,7 +47,7 @@ its line in `README.md`, once every box is ticked or the item has moved into a t
       after a heal applied with Enter (768, 1280).
 - [ ] **A11 · major · the narrow desktop's hit-point popover takes no typing**: Enter opens it with
       focus on the dialog itself; the condition picker's arrows do not move.
-- [ ] **A12 · major · a concentration save owed pushes Short, Long and the clock off a phone's
+- [x] **A12 · major · a concentration save owed pushes Short, Long and the clock off a phone's
       strip.**
 - [x] **A13 · minor · log lines carry engine keys**: "deathSaves.successes 1 → 0".
 - [ ] **A14 · minor · touch targets off the known list**: end-concentration ✕ 10×10, the damage

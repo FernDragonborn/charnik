@@ -43,27 +43,24 @@
 {/if}
 
 <style>
+	/* one line while it fits; what does not fit takes a second line rather than slipping off the edge,
+	   where a rest or the clock behind a concentration save was lost (audit-ui A12) */
 	.play-strip {
 		flex: none;
 		display: flex;
+		flex-wrap: wrap;
 		align-items: center;
-		gap: var(--space-2);
-		overflow-x: auto;
+		gap: var(--space-1-5) var(--space-2);
 	}
 	.play-strip > :global(*) {
 		flex: none;
 	}
-	.play-strip :global(.controls) {
-		flex-wrap: nowrap;
-		margin-bottom: 0;
+	/* the controls' pills flow in the strip itself, so a line fills before the next one starts */
+	.play-strip > :global(.controls) {
+		display: contents;
 	}
 	/* in a fight the strip BECOMES the turn (P2, D4): the turn takes a line of its own, at full width.
 	   It is a size container, which has no width of its own to give, so it must be handed one */
-	.play-strip.fighting {
-		flex-wrap: wrap;
-		row-gap: var(--space-1-5);
-		overflow-x: visible;
-	}
 	.play-strip.fighting > :global(.turnbar) {
 		flex: 1 1 100%;
 	}
