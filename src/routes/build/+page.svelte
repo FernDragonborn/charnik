@@ -134,7 +134,6 @@
 		const to = leaveTo;
 		leaveTo = null;
 		leaving = true;
-		// eslint-disable-next-line svelte/no-navigation-without-resolve -- a URL the router already resolved
 		if (to) void goto(to);
 	}
 
