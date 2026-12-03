@@ -1,6 +1,7 @@
 <script lang="ts">
 	// Compendium — the same two-pane shape as the Spellbook (d-spellmgr), read-only: a grouped
 	// list of every content row + the wiki detail from its CSV. Reuses EntryList + WikiDetail.
+	import { detailsMenu } from '#lib/actions/detailsMenu.ts';
 	import { foldForSearch } from '#lib/util/search-fold.ts';
 	import Icon from '#lib/components/Icon.svelte';
 	import { _ } from '#lib/i18n/index.ts';
@@ -376,16 +377,6 @@
 		else next.add(v);
 		return next;
 	}
-
-	// close an open <details> dropdown when the user clicks/taps anywhere outside it (native <details>
-	// stays open otherwise). Capture-phase so it fires before inner handlers.
-	function autoClose(node: HTMLDetailsElement) {
-		const onDown = (e: Event) => {
-			if (node.open && !node.contains(e.target as Node)) node.open = false;
-		};
-		document.addEventListener('pointerdown', onDown, true);
-		return { destroy: () => document.removeEventListener('pointerdown', onDown, true) };
-	}
 </script>
 
 <svelte:head><title>{$_('nav.compendium')} — Charnik</title></svelte:head>
@@ -413,7 +404,7 @@
 		</nav>
 
 		<div class="controls">
-			<details class="disclosure" bind:open={groupOpen} use:autoClose>
+			<details class="disclosure" bind:open={groupOpen} use:detailsMenu>
 				<summary class="pill-btn"
 					>{$_('compendium.grouping')} · <b>{groupLabel ? $_(groupLabel) : ''}</b></summary
 				>
@@ -432,7 +423,7 @@
 			</details>
 
 			{#if sources.length > 1 || facetValues.length}
-				<details class="disclosure" use:autoClose>
+				<details class="disclosure" use:detailsMenu>
 					<summary class="pill-btn"
 						>{$_('compendium.filter')}{activeFilters ? ` · ${activeFilters}` : ''}</summary
 					>
@@ -485,7 +476,7 @@
 					{$_('compendium.backToBrowse')}
 				</button>
 			{:else}
-				<details class="mode-picker" bind:open={pickerOpen} use:autoClose>
+				<details class="mode-picker" bind:open={pickerOpen} use:detailsMenu>
 					<summary class="pill-btn accent"
 						><Icon name="book-open" size={13} /> {$_('compendium.editMode')}</summary
 					>

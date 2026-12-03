@@ -52,6 +52,7 @@ reused for genuinely different things) — judge, then either merge or leave.
 - `now` ×3 — src/lib/content/remote/install.ts · src/lib/effects/plugin-registry.ts · src/lib/effects/plugin-sandbox.ts
 - `of` ×3 — src/lib/character/derive-setup.ts · src/lib/content/spellAccess.ts · src/routes/build/inspector-specs.ts
 - `onClick` ×3 — src/lib/actions/provenance.ts · src/lib/components/RollButton.svelte · src/routes/+layout.svelte
+- `onKey` ×3 — src/lib/actions/detailsMenu.ts · src/routes/build/+page.svelte · src/routes/combat/blocks/HpPanel/HitLine.svelte
 - `rather` ×3 — src/lib/dice/roll-lines.ts · src/lib/play/outcome.ts · src/lib/rules/proficiency.ts
 - `refusal` ×3 — src/lib/play/cast.ts · src/lib/play/option-activation.ts · src/lib/play/turn.ts
 - `refused` ×3 — src/routes/dev/page-reach/+page.svelte · src/routes/dev/self-update/+page.svelte · src/routes/dev/table-link/+page.svelte
@@ -102,8 +103,7 @@ reused for genuinely different things) — judge, then either merge or leave.
 - `moved` ×2 — src/lib/components/OrphanDialog.svelte · src/lib/storage/memory.ts
 - `moveOnArrow` ×2 — src/routes/combat/blocks/PanelCard.svelte · src/routes/combat/blocks/RowGrip.svelte
 - `NOTE_KEY` ×2 — src/lib/combat/roll.ts · src/lib/rules/pipeline.ts
-- `onDown` ×2 — src/lib/components/LanguagePicker.svelte · src/routes/compendium/[...entry]/+page.svelte
-- `onKey` ×2 — src/routes/build/+page.svelte · src/routes/combat/blocks/HpPanel/HitLine.svelte
+- `onDown` ×2 — src/lib/actions/detailsMenu.ts · src/lib/components/LanguagePicker.svelte
 - `onTouchStart` ×2 — src/lib/actions/contextAct.ts · src/lib/actions/dragMotion.ts
 - `optionsOf` ×2 — src/lib/content/homebrew.ts · src/lib/content/options.ts
 - `ORDER` ×2 — src/lib/play/delta.ts · src/routes/combat/blocks/panels/FeaturesPanel.svelte
@@ -589,7 +589,7 @@ A shared class lives in exactly ONE place. Reuse before making a scoped lookalik
 - `function simulateUpdateAvailable` — Dev-only: light the update chip without a published release, to preview its styling/states.
 - `function installUpdate` — Download + install the update the last check found, reporting progress; Rust restarts into the * new version when it …
 
-## Library functions & types (230 modules)
+## Library functions & types (231 modules)
 
 ### `src/lib/actions/anchored.ts`
 
@@ -599,6 +599,10 @@ A shared class lives in exactly ONE place. Reuse before making a scoped lookalik
 ### `src/lib/actions/contextAct.ts`
 
 - `const contextAct` — * A row's secondary menu.
+
+### `src/lib/actions/detailsMenu.ts`
+
+- `const detailsMenu` — * A `<details>` used as a dropdown — the compendium's Group, Filter and Edit menus.
 
 ### `src/lib/actions/dismissOnEscape.ts`
 
@@ -2867,4 +2871,4 @@ A shared class lives in exactly ONE place. Reuse before making a scoped lookalik
 - `function didYouMean` — The suffix to append to an error reason: ` — did you mean "x" or "y"?`, or '' if nothing is * close.
 
 ---
-_51 tokens · 114 global classes · 64 components · 1738 exports across 247 modules · 131 duplicate suspects._
+_51 tokens · 114 global classes · 64 components · 1739 exports across 248 modules · 131 duplicate suspects._
