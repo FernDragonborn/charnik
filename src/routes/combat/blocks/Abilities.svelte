@@ -14,22 +14,29 @@
 	import { _ } from '#lib/i18n/index.ts';
 	import { abilityShortLabel } from '#lib/util/format.ts';
 
-	let { s }: { s: CharacterSheet } = $props();
+	let {
+		s,
+		compact = false,
+	}: {
+		s: CharacterSheet;
+		/** A phone's Skills tab (P4): three across, the numbers smaller, no fold — the tab is the fold. */
+		compact?: boolean;
+	} = $props();
 	const collapsed = $derived(combat.layout.collapsed);
 	const { toggle } = combat.layout;
 	const rollSpec = ({ name, mod, target }: SheetRollSpec, e: Event) =>
 		combat.roll(name, mod, e, target);
 </script>
 
-<div class="sectlab">
-	<button class="slabtoggle" onclick={() => toggle('abilities')}
-		><span class="chevron"
-			><Icon name={collapsed.abilities ? 'chevron-right' : 'chevron-down'} size={13} /></span
-		>{$_('combat.section.abilities')}</button
-	><em>{$_('combat.section.abilitiesHint')}</em>
-</div>
-{#if !collapsed.abilities}
-	<section class="grid">
+{#if !compact}<div class="sectlab">
+		<button class="slabtoggle" onclick={() => toggle('abilities')}
+			><span class="chevron"
+				><Icon name={collapsed.abilities ? 'chevron-right' : 'chevron-down'} size={13} /></span
+			>{$_('combat.section.abilities')}</button
+		><em>{$_('combat.section.abilitiesHint')}</em>
+	</div>{/if}
+{#if compact || !collapsed.abilities}
+	<section class="grid" class:compact>
 		{#each ABIL as ab (ab)}
 			{@const a = s.abilities[ab]}
 			{@const prof = a.saveProficient}
@@ -167,5 +174,18 @@
 	.ability .ability-save .prof-dot.on {
 		background: var(--color-resource);
 		border-color: var(--color-resource);
+	}
+	/* after the tiles' own rules, which it overrides */
+	.grid.compact {
+		grid-template-columns: repeat(3, 1fr);
+		gap: var(--space-1-5);
+		margin-bottom: var(--space-3);
+	}
+	.compact .ability {
+		padding: var(--space-1-5) var(--space-1);
+	}
+	.compact .ability .ability-mod {
+		font-size: var(--font-size-xl);
+		margin: var(--space-1) 0;
 	}
 </style>

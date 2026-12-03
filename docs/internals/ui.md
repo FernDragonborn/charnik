@@ -214,6 +214,16 @@ The compact header's Arrange switch reveals row grips, pins, visibility controls
 In Arrange, open a tab and use its visibility switch. Mine on the phone stays visible. Done returns
 the sheet to play. A phone whose only visible tab is Mine gives its space to the sheet.
 
+On the phone the play screen fills `main` to its bottom edge, and the app's top bar is tucked away
+above it. Pulling the sheet down from its top draws the bar out, following the finger, and past
+`PULL_COMMIT_PX` it stays until the tab scrolls again (`pullToReveal`), the way a chat app hides its
+archive. Tab into the bar opens it too. The strip's steps of time wait behind the clock (P36), the
+effects stay one line with the way in pinned at its end, and the last roll is one line.
+
+Phone Skills shows the six abilities three across, the skills under their abilities with tools
+last, and the resources, passives and defenses at the foot (P4). Phone Items opens on one card with
+the load, attunement and the coins in one line, with › choosing which coins stand there (P13).
+
 On the phone, Actions folds by action, bonus action and reaction. Feature rolls and options
 without a turn cost have their own group. The Standard actions row opens a sheet of the
 character's visible, edition-specific actions. One selection uses the action and closes the sheet.

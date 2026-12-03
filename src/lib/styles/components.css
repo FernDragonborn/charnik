@@ -1201,7 +1201,10 @@ svg.hand-drawn {
 	gap: var(--space-2);
 	min-block-size: var(--space-6);
 	color: var(--color-text-muted);
+	font-size: var(--font-size-xs);
 	font-weight: 600;
+	letter-spacing: var(--tracking-label);
+	text-transform: uppercase;
 	cursor: pointer;
 }
 .play-group summary svg {

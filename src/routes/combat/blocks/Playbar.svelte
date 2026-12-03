@@ -66,7 +66,7 @@
 	);
 </script>
 
-<div class="playbar">
+<div class="playbar" class:phone>
 	<!-- said once as it arrives: a live region announces a CHANGE, so it stands here empty before the
 	     request does, rather than arriving with its words already in it -->
 	<span class="visually-hidden" role="status"
@@ -127,8 +127,12 @@
 			<Icon name="chevron-right" size={12} /></button
 		>
 		{#if withDice}
-			<button class="log-cue" onclick={openDice}
-				><DiceIcon size={15} /> {$_('combat.controls.diceTray')}</button
+			<button
+				class="log-cue"
+				onclick={openDice}
+				aria-label={phone ? $_('combat.controls.diceTray') : undefined}
+				><DiceIcon size={15} />{#if !phone}
+					{$_('combat.controls.diceTray')}{/if}</button
 			>
 		{/if}
 	</div>
@@ -243,5 +247,18 @@
 	.log-cue:hover {
 		color: var(--color-text);
 		background: var(--color-surface);
+	}
+	/* a phone gives the strip one line: the hint is cut rather than wrapped, the tray is its glyph */
+	.phone .last-roll {
+		min-height: 0;
+	}
+	.phone .no-roll {
+		flex: 1;
+		min-width: 0;
+		display: block;
+		align-self: center;
+		white-space: nowrap;
+		overflow: hidden;
+		text-overflow: ellipsis;
 	}
 </style>

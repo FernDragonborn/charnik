@@ -128,49 +128,61 @@
 	};
 </script>
 
-<div class="load">
-	<span class="eyebrow">{$_('combat.inventory.load')}</span>
-	<!-- ui.md rule 3 lists carrying capacity among the values that must explain themselves — and the
+<!-- P13: on a phone the load and the purse are one card on top, the coins one line -->
+<div class="holdings" class:phone-holdings={phone}>
+	<div class="load">
+		<span class="eyebrow">{$_('combat.inventory.load')}</span>
+		<!-- ui.md rule 3 lists carrying capacity among the values that must explain themselves — and the
 	     5e encumbrance tiers live ONLY in this value's notes, so without the popover the two thresholds
 	     that change a 2014 character's speed are computed and unreachable -->
-	<span class="load-figure" use:provenance={capacityWhy}>
-		{$_('combat.inventory.weight', {
-			values: { carried: Math.round(inv.carriedLb), capacity: inv.capacityLb },
-		})}
-		<span class="metric">({kilograms(inv.carriedLb)} / {kilograms(inv.capacityLb)})</span>
-	</span>
-	<span class="spacer"></span>
-	<span class="attune" class:full={inv.attunementFull}>
-		{$_('combat.inventory.attuned', {
-			values: { count: inv.attuned, cap: ATTUNEMENT_CAP },
-		})}
-	</span>
-</div>
-<div class="meter" class:good={!inv.overCapacity} class:over={inv.overCapacity}>
-	<span style:width="{inv.load * 100}%"></span>
-</div>
-{#if inv.overCapacity}
-	<p class="note">{$_('combat.inventory.overCapacity')}</p>
-{/if}
+		<span class="load-figure" use:provenance={capacityWhy}>
+			{$_('combat.inventory.weight', {
+				values: { carried: Math.round(inv.carriedLb), capacity: inv.capacityLb },
+			})}
+			<span class="metric">({kilograms(inv.carriedLb)} / {kilograms(inv.capacityLb)})</span>
+		</span>
+		<span class="spacer"></span>
+		<span class="attune" class:full={inv.attunementFull}>
+			{$_('combat.inventory.attuned', {
+				values: { count: inv.attuned, cap: ATTUNEMENT_CAP },
+			})}
+		</span>
+	</div>
+	<div class="meter" class:good={!inv.overCapacity} class:over={inv.overCapacity}>
+		<span style:width="{inv.load * 100}%"></span>
+	</div>
+	{#if inv.overCapacity}
+		<p class="note">{$_('combat.inventory.overCapacity')}</p>
+	{/if}
 
-<!-- The purse. Money is play-state, not an inventory row (`rules/currency.ts` says why), so it sits
+	<!-- The purse. Money is play-state, not an inventory row (`rules/currency.ts` says why), so it sits
      above the items with its own line — and the exchange reference sits with it, because "is 12 sp
      enough" is a question you have while looking at the coins, not one worth a trip elsewhere. -->
-<div class="purse">
-	{#each inv.shownCoins as coin (coin.id)}
-		<label class="coin">
-			<span class="coin-name">{$_(`coinName.${coin.id}`)}</span>
-			<input
-				type="number"
-				min="0"
-				value={inv.coinOf(coin.id)}
-				oninput={(e) => inv.setCoin(coin.id, Number(e.currentTarget.value))}
-				aria-label={$_(`coinNameLong.${coin.id}`)}
-			/>
-		</label>
-	{/each}
+	<div class="purse">
+		{#each inv.shownCoins as coin (coin.id)}
+			<label class="coin">
+				<span class="coin-name">{$_(`coinName.${coin.id}`)}</span>
+				<input
+					type="number"
+					min="0"
+					value={inv.coinOf(coin.id)}
+					oninput={(e) => inv.setCoin(coin.id, Number(e.currentTarget.value))}
+					aria-label={$_(`coinNameLong.${coin.id}`)}
+				/>
+			</label>
+		{/each}
+		{#if phone}
+			<!-- which coins stand here: on a wider screen the panel's own header asks it -->
+			<button
+				class="coins-pick"
+				aria-label={$_('combat.panel.coins')}
+				use:provenance={$_('combat.panel.coins')}
+				onclick={(e) => combat.openMenu('coins', e)}><Icon name="chevron-right" size={14} /></button
+			>
+		{/if}
+	</div>
+	{#if !phone}<p class="note rates">{$_('combat.inventory.exchange')}</p>{/if}
 </div>
-<p class="note rates">{$_('combat.inventory.exchange')}</p>
 
 <!-- Adding is a BUILD act done from play, so it is a control here and not only a link away: the
      moment you notice you are carrying something is mid-session, not in the builder. -->
@@ -601,6 +613,34 @@
 	}
 	.rates {
 		margin-top: var(--space-1);
+	}
+	.phone-holdings {
+		padding: var(--space-2) var(--space-3);
+		border: 1px solid var(--color-border);
+		border-radius: var(--radius-lg);
+		background: var(--color-surface);
+	}
+	/* one line where five coins fit, two where they do not */
+	.phone-holdings .purse {
+		align-items: center;
+		gap: var(--space-2);
+		padding-top: var(--space-2);
+		border-top: 1px solid var(--color-border);
+	}
+	.phone-holdings .coin {
+		padding: 0;
+		border: 0;
+		background: transparent;
+	}
+	.coins-pick {
+		margin-inline-start: auto;
+		display: inline-flex;
+		align-items: center;
+		padding: var(--space-1);
+		border: 0;
+		background: transparent;
+		color: var(--color-text-muted);
+		cursor: pointer;
 	}
 
 	.items {
