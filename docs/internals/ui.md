@@ -899,6 +899,12 @@ that misses it sits ON the baseline and floats above the label beside it.
 none, so pass `label` (which becomes `aria-label` plus `role="img"`). Beside a text label, leave
 `label` unset or a screen reader reads it twice.
 
+**The app's own mark is one SVG**, `src/lib/assets/favicon.svg`: a crimson miniature on a gold base
+holding a gold sword, every end of the sword square or pointed, and its hilt one shape. The tab
+uses it as it is; `pnpm tauri icon src/lib/assets/favicon.svg` renders the desktop set in
+`src-tauri/icons/` from it, keeping only the files `tauri.conf.json` names and the store logos beside
+them. The picks and what was turned down are `design-preview/archive/favicon-variants.html`.
+
 **An icon never lives in a string** — not in an i18n catalog, where a translator would carry or drop
 the app's iconography, and not in a status or kind map. Map to an `IconName` and render it.
 

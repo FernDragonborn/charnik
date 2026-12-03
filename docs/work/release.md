@@ -338,7 +338,7 @@
     days without a visit unless it is a Home Screen web app — to confirm against each browser's
     current docs. A pack can be fetched again; a character cannot, so the demo asks for
     persistence, shows whether it got it, and keeps export in sight while it did not.
-  - **Installable.** A manifest and a service worker for an offline shell; the FAVICON mark is
+  - **Installable.** A manifest and a service worker for an offline shell; the app's mark (`internals/ui.md` ▸ Icons) is
     its icon.
   - **Packs.** Fetching goes through Rust on the desktop (`content/remote/` ▸ `tauriFetcher`); the
     web needs a fetcher over `fetch`, which stands on the host's CORS headers — to check for
