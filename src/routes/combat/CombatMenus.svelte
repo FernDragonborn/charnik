@@ -90,21 +90,24 @@
 		let left = r && overlay.left != null ? r.left : overlay.left;
 		let right = r && overlay.right != null ? viewportWidth - r.right : overlay.right;
 		let top = r ? r.bottom + 6 : overlay.top;
+		// a bar fixed along the bottom (the phone's tabs) is not room a menu may cover (audit-ui A5)
+		const floor =
+			document.querySelector('[data-bottom-bar]')?.getBoundingClientRect().top ??
+			window.innerHeight;
 		if (clamp) {
 			// the same reasoning on the other axis: the menu is 300px wide, so a button anywhere near an
 			// edge hangs it off the screen — which a phone viewport hits with almost every button
 			const furthest = viewportWidth - margin - popEl.offsetWidth;
 			if (left != null) left = Math.max(margin, Math.min(left, furthest));
 			if (right != null) right = Math.max(margin, Math.min(right, furthest));
-			if (top + popEl.offsetHeight > window.innerHeight - margin)
-				top = window.innerHeight - margin - popEl.offsetHeight;
+			if (top + popEl.offsetHeight > floor - margin) top = floor - margin - popEl.offsetHeight;
 			if (top < margin) top = margin;
 		}
 		pos = {
 			top,
 			left,
 			right,
-			maxHeight: Math.max(MIN_MENU_HEIGHT, window.innerHeight - margin - top),
+			maxHeight: Math.max(MIN_MENU_HEIGHT, floor - margin - top),
 		};
 	}
 
@@ -123,7 +126,10 @@
 	$effect(() => {
 		if (!overlay || !popEl) return;
 		place(true);
-		const follow = () => place(false);
+		// the menu's OWN list scrolling is no reason to move it: that is the reader inside it
+		const follow = (e: Event) => {
+			if (!(e.target instanceof Node && popEl?.contains(e.target))) place(false);
+		};
 		const reflow = () => place(true);
 		const closeOnOutside = (e: PointerEvent) => {
 			const t = e.target as Node;
