@@ -9,14 +9,16 @@
 	import { sourceLabel } from '#lib/content/detail.ts';
 	import {
 		detectCollisions,
-		sourceConfig,
+		collisionChoice,
 		setCollision,
 		KEEP_ALL,
+		type CollisionGroup,
 	} from '#lib/content/sources.svelte.ts';
+	import { systemShortLabel } from '#lib/rules/pipeline.ts';
 
 	const graph = $derived(content.graph);
 	const collisions = $derived(graph ? detectCollisions(graph) : []);
-	const choiceOf = (key: string) => sourceConfig.collisions[key] ?? KEEP_ALL;
+	const choiceOf = (group: CollisionGroup) => collisionChoice(group, group.system);
 </script>
 
 <section>
@@ -41,11 +43,12 @@
 						>{$_(`contentType.${c.type}`, { default: c.type.replace(/_/g, ' ') })}</span
 					>
 					<span class="c-id">{c.id}</span>
+					<span class="c-type">{systemShortLabel(c.system)}</span>
 				</div>
 				<div class="choices">
 					<button
 						class="choice"
-						class:sel={choiceOf(c.key) === KEEP_ALL}
+						class:sel={choiceOf(c) === KEEP_ALL}
 						onclick={() => setCollision(c.key, KEEP_ALL)}
 					>
 						{$_('settings.collisions.keepAll', { values: { count: c.sources.length } })}
@@ -53,7 +56,7 @@
 					{#each c.sources as src (src)}
 						<button
 							class="choice"
-							class:sel={choiceOf(c.key) === src}
+							class:sel={choiceOf(c) === src}
 							onclick={() => setCollision(c.key, src)}
 						>
 							{$_('settings.collisions.only', { values: { source: sourceLabel(src) } })}

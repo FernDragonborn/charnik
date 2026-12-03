@@ -12,6 +12,7 @@
  * SOURCE tag is enabled. Plus collision resolution: when the same `type:id` exists in several sources
  * that overlap an edition, the user can keep just one source (keep-one) or show them all (keep-all).
  */
+import { HOMEBREW_SOURCE } from './homebrew';
 import { rowName, type ContentGraph, type LoadedRow } from './loader';
 import { readStored } from '#lib/util/persist.ts';
 import { getUserStorage } from '#lib/storage/provider.ts';
@@ -152,59 +153,83 @@ export function toggleSource(source: string): void {
 	persist();
 }
 /** Set a collision group's resolution (which source wins, or 'all'). */
-export function setCollision(articleKey: string, choice: CollisionChoice): void {
-	if (choice === KEEP_ALL) delete sourceConfig.collisions[articleKey];
-	else sourceConfig.collisions[articleKey] = choice;
+export function setCollision(key: string, choice: CollisionChoice): void {
+	// the edition-less key an older config holds would keep answering for the other edition
+	delete sourceConfig.collisions[key.slice(0, key.lastIndexOf('@'))];
+	if (choice === KEEP_ALL) delete sourceConfig.collisions[key];
+	else sourceConfig.collisions[key] = choice;
 	persist();
 }
 
 export const filePath = (row: Pick<LoadedRow, 'root' | 'file'>): string =>
 	`${row.root}/${row.file}`;
-const articleKey = (row: Pick<LoadedRow, 'type' | 'id'>): string => `${row.type}:${row.id}`;
+/** What an article is, whichever source holds it. */
+type ArticleIdentity = { type: string; id: string };
+const articleKey = (row: ArticleIdentity): string => `${row.type}:${row.id}`;
+/** A collision is resolved per EDITION: a 5e fork of a spell competes with the 5e row, never with the
+ *  5.5e one, which is the same article in the other edition (audit-ui C2). */
+const collisionKey = (row: ArticleIdentity, system: string): string =>
+	`${articleKey(row)}@${system}`;
+
+/** What a collision was resolved to in one edition. A key without an edition is what an older
+ *  `collisions.json` holds; it still answers, until that collision is resolved again. */
+export const collisionChoice = (
+	row: ArticleIdentity,
+	system: string,
+	cfg: SourceConfigData = sourceConfig,
+): CollisionChoice =>
+	cfg.collisions[collisionKey(row, system)] ?? cfg.collisions[articleKey(row)] ?? KEEP_ALL;
 
 /** Whether a row is currently shown: its file enabled AND its source enabled AND it isn't the losing
- *  side of a resolved collision. Pure over the reactive config, so any list that filters through it
- *  re-derives when the user flips a toggle — no reload. */
+ *  side of a resolved collision in every edition it is in. Pure over the reactive config, so any list
+ *  that filters through it re-derives when the user flips a toggle — no reload. */
 export function isRowActive(row: LoadedRow, cfg: SourceConfigData = sourceConfig): boolean {
 	if (cfg.disabledFiles.includes(filePath(row))) return false;
 	if (cfg.disabledSources.includes(row.source)) return false;
-	const choice = cfg.collisions[articleKey(row)];
-	if (choice && choice !== KEEP_ALL && choice !== row.source) return false;
-	return true;
+	const lost = (system: string) => {
+		const choice = collisionChoice(row, system, cfg);
+		return choice !== KEEP_ALL && choice !== row.source;
+	};
+	return !row.systems.length || !row.systems.every(lost);
 }
 
 export interface CollisionGroup {
-	key: string; // `${type}:${id}`
+	key: string; // `${type}:${id}@${system}`
 	type: string;
 	id: string;
+	system: string;
 	name: string;
 	sources: string[]; // distinct sources in the group
 	rows: LoadedRow[];
 }
 
-/** Collision groups = the same `type:id` present in 2+ sources whose editions OVERLAP (so both would
- *  be "active" in one edition, an ambiguity worth resolving) — NOT the normal 5e/5.5e SRD pair, whose
- *  editions are disjoint and coexist via the article toggle. */
+/** Collision groups = the same `type:id` held by 2+ sources in ONE edition, so both would be "active"
+ *  there — an ambiguity worth resolving. The normal 5e/5.5e SRD pair never forms one: each edition
+ *  holds one row, and the article's edition toggle is what moves between them. */
+/** A collision the user made on purpose: their own homebrew forking a row. It coexists by default
+ *  (homebrew sorts on top) and is listed, but it is not a problem to count (audit-ui C2). */
+export const isOwnFork = (group: CollisionGroup): boolean =>
+	group.sources.includes(HOMEBREW_SOURCE) && group.sources.length === 2;
+
 export function detectCollisions(graph: ContentGraph): CollisionGroup[] {
 	const out: CollisionGroup[] = [];
-	for (const [key, rows] of graph.articles) {
-		const sources = [...new Set(rows.map((r) => r.source))];
-		if (sources.length < 2) continue;
-		// overlap = some edition appears in 2+ rows (else it's just the disjoint edition pair)
-		const perSystem = new Map<string, number>();
-		for (const r of rows) for (const s of r.systems) perSystem.set(s, (perSystem.get(s) ?? 0) + 1);
-		const overlaps = [...perSystem.values()].some((n) => n >= 2);
-		if (!overlaps) continue;
-		const first = rows[0];
-		if (!first) continue;
-		out.push({
-			key,
-			type: first.type,
-			id: first.id,
-			name: rowName(first),
-			sources,
-			rows,
-		});
+	for (const rows of graph.articles.values()) {
+		const systems = [...new Set(rows.flatMap((r) => r.systems))];
+		for (const system of systems) {
+			const here = rows.filter((r) => r.systems.includes(system));
+			const sources = [...new Set(here.map((r) => r.source))];
+			const first = here[0];
+			if (sources.length < 2 || !first) continue;
+			out.push({
+				key: collisionKey(first, system),
+				type: first.type,
+				id: first.id,
+				system,
+				name: rowName(first),
+				sources,
+				rows: here,
+			});
+		}
 	}
-	return out.sort((a, b) => a.name.localeCompare(b.name));
+	return out.sort((a, b) => a.name.localeCompare(b.name) || a.system.localeCompare(b.system));
 }

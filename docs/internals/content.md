@@ -63,7 +63,11 @@ these into a full-key comparison would break every pack that extends shipped con
 
 Duplicate-group resolutions (keep one, keep all) live in a separate **`collisions.json`** — never in
 `charnik.config.json`, because a decision *between* sources cannot live inside one of them without
-making that one authoritative over the others.
+making that one authoritative over the others. A group is one article in ONE edition, keyed
+`type:id@system`: a 5e fork competes with the 5e row and never with the 5.5e one, which is the same
+article in the other edition. An edition-less key an older file holds still answers until that group
+is resolved again. A group that is the user's own homebrew fork against one other source is listed
+but not counted on the Collisions tab: coexisting with homebrew on top is the default, not a problem.
 
 **Source filtering is two-dimensional.** A row is active only if its **file** is enabled *and* its
 **`source` tag** is enabled. The two toggles are independent and both are managed in the UI.
