@@ -2772,7 +2772,7 @@
 			"namePlaceholder": "Thursday game",
 			"relay": "Reached through",
 			"relayName": {
-				"n0": "the public relays of number 0",
+				"n0": "the free public relays of iroh",
 				"custom": "your relay",
 				"none": "no relay — the local network"
 			},

@@ -57,6 +57,22 @@ describe('DialogShell — the way out', () => {
 		await expect.element(page.getByRole('dialog')).toBeInTheDocument();
 	});
 
+	it('onEscape answers Escape alone: the backdrop stays dead (a GM request, audit-ui C25)', async () => {
+		const onEscape = vi.fn();
+		const screen = await render(DialogShell, {
+			titleId: 'dialog-title',
+			title: 'Title',
+			subtitle: 'Subtitle',
+			width: '400px',
+			children: body,
+			onEscape,
+		});
+		screen.container.querySelector<HTMLElement>('.dialog-backdrop')?.click();
+		expect(onEscape).not.toHaveBeenCalled();
+		pressEscape();
+		expect(onEscape).toHaveBeenCalledOnce();
+	});
+
 	it('is a labelled modal dialog', async () => {
 		await shell(() => {});
 		const dialog = page.getByRole('dialog');

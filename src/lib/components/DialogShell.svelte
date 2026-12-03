@@ -28,6 +28,7 @@
 		bottom = false,
 		initialFocus,
 		onDismiss,
+		onEscape,
 		children,
 	}: {
 		titleId: string;
@@ -51,6 +52,9 @@
 		 *  Escape stops closing it (the FirstRunModal pattern). For a state the player must resolve —
 		 *  being dead — a stray click must not silently dismiss the only way back. */
 		onDismiss?: () => void;
+		/** Escape's answer where a press outside must have none: a deliberate key may answer a question
+		 *  a stray click must not (a GM's request declines on Escape). Defaults to `onDismiss`. */
+		onEscape?: () => void;
 		children: Snippet;
 	} = $props();
 </script>
@@ -65,7 +69,7 @@
 	aria-modal="true"
 	aria-labelledby={titleId}
 	tabindex="-1"
-	use:dismissOnEscape={onDismiss}
+	use:dismissOnEscape={onEscape ?? onDismiss}
 	use:trapFocus={initialFocus}
 	use:focusHalo={{ enterKey: $_(onMac ? 'app.returnKey' : 'app.enterKey') }}
 >
