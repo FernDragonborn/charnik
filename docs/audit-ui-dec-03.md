@@ -54,8 +54,10 @@ its line in `README.md`, once every box is ticked or the item has moved into a t
 - [x] **A12 · major · a concentration save owed pushes Short, Long and the clock off a phone's
       strip.**
 - [x] **A13 · minor · log lines carry engine keys**: "deathSaves.successes 1 → 0".
-- [ ] **A14 · minor · touch targets off the known list**: end-concentration ✕ 10×10, the damage
+- [x] **A14 · minor · touch targets off the known list**: end-concentration ✕ 10×10, the damage
       field 15×21, the damage-type button 24×20, exhaustion ± 25×15.
+      **Closed:** under a finger the ✕ takes the chip's end at 24px, and the damage line and the
+      exhaustion steps are 44px at any width.
 - [ ] **A15 · minor · the narrow desktop cuts the name** to "Karroth the Re" at 512 and 768; D1
       shows it whole.
 - [ ] **A16 · minor · removing an effect has no Undo**, and its duration is lost.
