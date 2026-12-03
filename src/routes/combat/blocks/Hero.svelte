@@ -4,13 +4,11 @@
 	// sheet come in as props.
 	import { provenance } from '#lib/actions/provenance.ts';
 	import Portrait from '#lib/components/Portrait.svelte';
-	import { resolve } from '$app/paths';
-	import { goto } from '$app/navigation';
 	import type { Character } from '#lib/character/schema.ts';
 	import type { CharacterSheet } from '#lib/character/derive.ts';
 	import { combat } from '../combat-view-model.svelte';
 	import { _ } from '#lib/i18n/index.ts';
-	import { saveCharacterToStore } from '#lib/character/store.svelte.ts';
+	import { openInBuilder } from '../open-in-builder';
 	import { signed } from '#lib/combat/helpers.ts';
 	import { systemShortLabel } from '#lib/rules/pipeline.ts';
 	import HpPanel from './HpPanel/HpPanel.svelte';
@@ -42,25 +40,20 @@
 				<!-- Levelling up rides the LEVEL itself rather than a button beside it: the number is what a
 				     player looks at when they think about levelling, and a separate control had to compete
 				     with the line of facts around it for the same attention. -->
-				{#if combat.canLevelUp}
-					<button
-						class="levelup"
-						class:due={xp?.levelDue}
-						use:provenance={$_(xp?.levelDue ? 'combat.hero.levelEarned' : 'combat.hero.levelUpTo', {
-							values: { level: s.level + 1 },
-						})}
-						onclick={async () => {
-							await saveCharacterToStore(c); // persist first (e.g. the demo) so the builder can load it
-							void goto(resolve(`build?levelup=${c.id}`));
-						}}
-					>
-						{$_('combat.hero.level')}
-						<b>{s.level}</b>
-					</button>
-				{:else}
+				<!-- at the cap the same control edits: there is no other way into a level-20 build -->
+				<button
+					class="levelup"
+					class:due={combat.canLevelUp && xp?.levelDue}
+					use:provenance={combat.canLevelUp
+						? $_(xp?.levelDue ? 'combat.hero.levelEarned' : 'combat.hero.levelUpTo', {
+								values: { level: s.level + 1 },
+							})
+						: $_('combat.hero.editCharacter')}
+					onclick={() => openInBuilder(c, combat.canLevelUp ? 'levelup' : 'edit')}
+				>
 					{$_('combat.hero.level')}
 					<b>{s.level}</b>
-				{/if}
+				</button>
 				· <span class="system-badge">{systemShortLabel(c.system)}</span> · {$_(
 					'combat.hero.proficiency',
 				)}

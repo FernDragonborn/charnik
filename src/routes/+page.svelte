@@ -156,6 +156,12 @@
 								>{/if}
 						</span>
 					</button>
+					<a
+						class="roster-delete"
+						href={resolve(`build?edit=${c.id}`)}
+						use:provenance={$_('roster.edit', { values: { name: c.name } })}
+						aria-label={$_('roster.edit', { values: { name: c.name } })}><Icon name="pencil" /></a
+					>
 					<button
 						class="roster-delete"
 						use:provenance={$_('roster.delete', { values: { name: c.name } })}
@@ -361,6 +367,8 @@
 	}
 	.roster-delete {
 		flex: none;
+		display: flex;
+		align-items: center;
 		background: transparent;
 		border: 0;
 		border-inline-start: 1px solid var(--color-border);
