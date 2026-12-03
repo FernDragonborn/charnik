@@ -269,10 +269,7 @@ position and are given per wave, because most of them were learned the hard way.
   1. **DEFENCE-STRIP** — `ui.md`. The strip is one component on both screens, groups named for what
      MOVES and the qualifier in the chip; the `Saves` group has not found its formatting. The
      maintainer redraws the mock, and nothing is built until it exists.
-  2. **FAVICON** — `ui.md`. The app's own mark, for the web demo's tab and in place of Tauri's
-     stock icon. S5 is picked, the miniature with a gold sword; its sword's square-ended redraw is
-     the last pick, and the item holds the brief and what was turned down.
-  3. **THEME-FOLLOWS-SYSTEM** — `ui.md`, with **APPIMAGE-UPDATE-INFO** and **CATALOG-SCREENSHOT**
+  2. **THEME-FOLLOWS-SYSTEM** — `ui.md`, with **APPIMAGE-UPDATE-INFO** and **CATALOG-SCREENSHOT**
      — `release.md`. The AppImage catalog lists Charnik and asks for all three, so 0.9.0 is not cut
      without them.
 

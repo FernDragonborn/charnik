@@ -121,29 +121,6 @@
       theme cannot ship below the line. A palette that fails is adjusted in the mapping's derived
       shades and the change is noted, never silently. Each theme is then rendered on the play screen
       and the compendium for the maintainer to look at.
-- [ ] **FAVICON · the web demo's tab has no icon of its own — 0.9.0.** `static/` holds no favicon
-      and `app.html` names none, so a browser tab shows its blank default. The desktop app's icon
-      set (`src-tauri/icons/`) is still Tauri's stock mark, so this is the app's mark and not only
-      the tab's: one SVG that reads at 16px in a light and a dark browser chrome.
-      **The maintainer's brief:** not the name — no letter, no pun on it; tied to the PROCESS OF
-      PLAY or to the character sheet as a concept, or plainly abstract; and no d20, nor a die of
-      any kind. Shown at tab size and turned down, each for what it reads as rather than for what
-      it meant: a page with a portrait and lines (a document editor's icon), a circle, a triangle
-      and a diamond on a tile (a face), parts converging on a node (a neural network), a 2×2 of
-      resource pips with one spent (unconvincing), an ability box with its modifier bubble (says
-      nothing). So what is drawn next is checked first for what a stranger takes it for.
-      A pencil stub was drawn and dropped as too generic. **The direction is the MINIATURE WITH A
-      SWORD**, a character on the table rather than a chess pawn, under the maintainer's three
-      constraints: the sword carries a dark outline, or at 16px it is two dots; two colours, three at
-      most, the outline not counted; and one colour on transparency is judged in the tab, since a
-      light and a dark browser chrome each eat a different colour.
-      **Picked: S5**, a crimson figure on a gold base holding a gold sword, with one change from the
-      maintainer: the sword has no round end. Its grip, guard and tip are square or pointed, drawn as
-      polygons rather than round-capped strokes. `design-preview/favicon-variants.html` holds S5 as it
-      was and three such redraws (K1 a blade narrowing over its last third, K2 a blade that is one
-      wedge, K3 a wider guard and no pommel); the last pick is among those. Then the SVG goes into
-      `static/` and `app.html`, and `pnpm tauri icon` renders the desktop set from it.
-
 - [ ] **PHONE-ROUTES · the screens other than play, at phone width.** MOBILE-ALPHA proves they do
       not overflow; nothing yet proves they work under a finger. At 393×800 with touch:
       - The builder's name field cuts its own placeholder ("Name your character.").
