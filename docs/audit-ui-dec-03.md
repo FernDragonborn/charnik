@@ -153,8 +153,10 @@ its line in `README.md`, once every box is ticked or the item has moved into a t
 - [x] **C7 · major · focus falls to `<body>`** after the palette, the editor's modes, a save, a
       delete, a theme clone and a linked row.
 - [x] **C8 · major · Group, Filter and Edit compendium ignore Escape and the arrows.**
-- [ ] **C9 · major · Home and End do nothing in the compendium's search list and the palette**, and
+- [x] **C9 · major · Home and End do nothing in the compendium's search list and the palette**, and
       the list's scroll box is a dead Tab stop.
+      **Closed:** neither scroll box is a Tab stop. Home and End stay with the search box's caret, as
+      `option-walk.ts` ▸ `jumpKeys` settles after the editable-combobox pattern.
 - [ ] **C10 · major · facet chips show raw values** (`very_rare`, `epic_boon`, English schools in
       Ukrainian) and monster types split into "or small humanoid".
 - [ ] **C11 · major · no edition toggle in an article or in search**: both editions stand as two rows;

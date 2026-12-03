@@ -188,7 +188,7 @@
 			placeholder={$_('command.placeholder')}
 			autocomplete="off"
 		/>
-		<ul id="cmd-list" class="list" role="listbox">
+		<ul id="cmd-list" class="list" role="listbox" tabindex="-1">
 			{#each items as it, i (it.key)}
 				{@const prev = items[i - 1]}
 				{#if i === 0 || (prev && groupOf(prev) !== groupOf(it))}
