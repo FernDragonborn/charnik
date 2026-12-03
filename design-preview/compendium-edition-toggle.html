@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>Compendium — an article in both editions (audit-ui C11)</title>
+<style>
+	:root { --crimson: #cf2b40; --ink: #e6e8ec; --bg: #0f1116; --panel: #171a21; --raise: #1e222b; --line: #2a2f3a; --muted: #878f9d; }
+	body { margin: 0; padding: 28px; background: var(--bg); color: var(--ink); font: 14px/1.5 system-ui, 'Segoe UI', sans-serif; }
+	h1 { font-size: 20px; margin: 0 0 6px; }
+	p.note { color: var(--muted); max-width: 980px; margin: 0 0 22px; }
+	h2 { font-size: 15px; margin: 34px 0 6px; color: var(--muted); letter-spacing: .06em; text-transform: uppercase; }
+	p.why { color: var(--muted); max-width: 980px; margin: 0 0 12px; font-size: 13px; }
+	.shell { display: grid; grid-template-columns: 300px 1fr; border: 1px solid var(--line); border-radius: 12px; background: var(--panel); max-width: 1040px; overflow: hidden; }
+	.list { border-right: 1px solid var(--line); }
+	.search { padding: 12px 14px; border-bottom: 1px solid var(--line); color: var(--ink); }
+	.group { padding: 10px 14px 6px; font-size: 10px; letter-spacing: .12em; color: var(--muted); text-transform: uppercase; }
+	.row { padding: 10px 14px; border-top: 1px solid var(--line); display: grid; grid-template-columns: 1fr auto; gap: 2px 8px; }
+	.row b { font-size: 13px; }
+	.row small { grid-column: 1; color: var(--muted); font-size: 11px; }
+	.row .ed { grid-row: 1 / span 2; grid-column: 2; align-self: center; color: var(--muted); font-size: 10px; }
+	.row.on { background: var(--raise); box-shadow: inset 3px 0 var(--crimson); }
+	.eds { display: inline-flex; gap: 4px; }
+	.eds span { font-size: 10px; padding: 1px 6px; border: 1px solid var(--line); border-radius: 999px; color: var(--muted); }
+	.eds span.cur { border-color: var(--crimson); color: var(--ink); }
+	.article { padding: 22px 24px; }
+	.eyebrow { color: var(--crimson); font-size: 11px; letter-spacing: .12em; text-transform: uppercase; }
+	.title { display: flex; align-items: center; gap: 14px; margin: 4px 0 14px; }
+	.title h3 { font-size: 28px; margin: 0; }
+	.seg { display: inline-flex; border: 1px solid var(--line); border-radius: 999px; padding: 2px; background: var(--bg); }
+	.seg button { all: unset; cursor: pointer; padding: 3px 12px; border-radius: 999px; font-size: 12px; color: var(--muted); }
+	.seg button[aria-pressed='true'] { background: var(--crimson); color: #fff; }
+	.text { color: #c9ced6; max-width: 620px; }
+	.diff { margin-top: 14px; border-left: 3px solid #e0a339; padding: 8px 12px; background: var(--raise); border-radius: 0 8px 8px 0; font-size: 13px; color: #c9ced6; max-width: 620px; }
+	.diff b { color: #e0a339; }
+	.src { margin-top: 18px; color: var(--muted); font-size: 12px; }
+	.src a { color: var(--ink); }
+</style>
+</head>
+<body>
+<h1>An article in both editions</h1>
+<p class="note">Audit-ui C11: Fireball stands as two rows, and nothing in the article says the other edition exists.
+AGENTS.md asks for an edition toggle in the view and in search; the two rows stay two rows grouped by base slug.
+Three ways to say it — pick by look.</p>
+
+<h2>A · Toggle in the article, list unchanged</h2>
+<p class="why">The list still shows both rows (a search for "fireball" finds two). The article gains a 5e / 5.5e switch beside its
+title; the switch moves the selection to the sibling row and the URL with it. Smallest change; the list stays long.</p>
+<div class="shell">
+	<div class="list">
+		<div class="search">⌕ fireball</div>
+		<div class="group">3rd level</div>
+		<div class="row on"><b>Fireball</b><small>Evocation · 150 ft · 8d6 fire · DEX save</small><span class="ed">5.5e</span></div>
+		<div class="row"><b>Fireball</b><small>Evocation · 150 ft · 8d6 fire · DEX save</small><span class="ed">5e</span></div>
+	</div>
+	<div class="article">
+		<div class="eyebrow">Level 3 · Evocation</div>
+		<div class="title"><h3>Fireball</h3><span class="seg" role="group" aria-label="Edition"><button aria-pressed="false">5e</button><button aria-pressed="true">5.5e</button></span></div>
+		<div class="text">A bright streak flashes from you to a point you choose within range and then blossoms with a low roar into a fiery explosion…</div>
+		<div class="src">Source: 5.5e (2024) · srd-2024 · CC-BY-4.0</div>
+	</div>
+</div>
+
+<h2>B · One row per article, the editions as chips on it</h2>
+<p class="why">The list folds the pair into one row carrying both edition chips; the chip of the shown edition is lit, and
+pressing the other one switches. The article gets the same switch as in A. The list halves for every shared article; the
+row follows the browsing edition (Settings ▸ system) by default.</p>
+<div class="shell">
+	<div class="list">
+		<div class="search">⌕ fireball</div>
+		<div class="group">3rd level</div>
+		<div class="row on"><b>Fireball</b><small>Evocation · 150 ft · 8d6 fire · DEX save</small><span class="ed eds"><span>5e</span><span class="cur">5.5e</span></span></div>
+		<div class="group">7th level</div>
+		<div class="row"><b>Delayed Blast Fireball</b><small>Evocation · 150 ft · 12d6 fire · conc.</small><span class="ed eds"><span>5e</span><span class="cur">5.5e</span></span></div>
+	</div>
+	<div class="article">
+		<div class="eyebrow">Level 3 · Evocation</div>
+		<div class="title"><h3>Fireball</h3><span class="seg" role="group" aria-label="Edition"><button aria-pressed="false">5e</button><button aria-pressed="true">5.5e</button></span></div>
+		<div class="text">A bright streak flashes from you to a point you choose within range and then blossoms with a low roar into a fiery explosion…</div>
+		<div class="src">Source: 5.5e (2024) · srd-2024 · CC-BY-4.0</div>
+	</div>
+</div>
+
+<h2>C · As B, and the article says what changed</h2>
+<p class="why">B, plus a line under the text naming the columns that differ between the two rows (computed from the cells,
+never from prose). Tells a player moving tables what to watch for; empty when the rows agree.</p>
+<div class="shell">
+	<div class="list">
+		<div class="search">⌕ fireball</div>
+		<div class="group">3rd level</div>
+		<div class="row on"><b>Fireball</b><small>Evocation · 150 ft · 8d6 fire · DEX save</small><span class="ed eds"><span>5e</span><span class="cur">5.5e</span></span></div>
+	</div>
+	<div class="article">
+		<div class="eyebrow">Level 3 · Evocation</div>
+		<div class="title"><h3>Fireball</h3><span class="seg" role="group" aria-label="Edition"><button aria-pressed="false">5e</button><button aria-pressed="true">5.5e</button></span></div>
+		<div class="text">A bright streak flashes from you to a point you choose within range and then blossoms with a low roar into a fiery explosion…</div>
+		<div class="diff"><b>Differs in 5e:</b> range · components · text</div>
+		<div class="src">Source: 5.5e (2024) · srd-2024 · CC-BY-4.0</div>
+	</div>
+</div>
+</body>
+</html>

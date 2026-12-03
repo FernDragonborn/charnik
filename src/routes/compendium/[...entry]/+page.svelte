@@ -299,14 +299,36 @@
 	const isHomebrew = (r: LoadedRow | null) => r?.source === HOMEBREW_SOURCE;
 	let confirmDelete = $state<LoadedRow | null>(null); // non-null → the delete-confirm dialog is open
 
-	// remove the row from its homebrew CSV, reload, and clear the view. (A fork coexists with the
-	// shipped original — sort, not hide — so deleting it doesn't affect the original.)
+	// A fork's own row gone, the view lands on the row it was forked from — same id, an edition in
+	// common — and not on whichever edition's row the URL's bare id finds first (audit-ui C11).
+	// No such row (the user's own article) leaves the list with nothing open.
+	async function leaveRemovedRow(row: LoadedRow) {
+		const original =
+			graph
+				?.list(row.type)
+				.find(
+					(r) =>
+						r.id === row.id &&
+						r.source !== row.source &&
+						r.systems.some((s) => row.systems.includes(s)),
+				) ?? null;
+		selected = original;
+		editRow = null;
+		await reloadContent();
+		await goto(
+			original
+				? compendiumEntryPath(BASE_PATH, original.type, original.source, original.data.id)
+				: resolve('compendium'),
+			{ replace: true, reset: false },
+		);
+	}
+
+	// remove the row from its homebrew CSV, reload, and leave it. (A fork coexists with the shipped
+	// original — sort, not hide — so deleting it doesn't affect the original.)
 	async function deleteRow(row: LoadedRow) {
 		await removeHomebrewRow(getUserStorage(), row.type, `${row.root}/${row.file}`, row.id);
 		confirmDelete = null;
-		selected = null;
-		editRow = null;
-		await reloadContent();
+		await leaveRemovedRow(row);
 	}
 
 	// "not ready yet" → move the homebrew row back to an unfinished DRAFT (a new add-draft seeded from
@@ -319,9 +341,7 @@
 			rowToDraft(row),
 		);
 		await removeHomebrewRow(storage, row.type, `${row.root}/${row.file}`, row.id);
-		selected = null;
-		editRow = null;
-		await reloadContent();
+		await leaveRemovedRow(row);
 		showDrafts = true; // land in the drafts list so the user sees where it went
 	}
 
