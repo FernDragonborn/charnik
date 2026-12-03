@@ -165,7 +165,7 @@ its line in `README.md`, once every box is ticked or the item has moved into a t
       deleting a fork falls back to the other edition's row.
       **Partly closed:** a deleted fork lands on the row it was forked from. The toggle awaits a pick
       among `design-preview/compendium-edition-toggle.html` A, B and C.
-- [ ] **C12 · major · translate shows raw type ids, no edition on its rows**, opens English→English,
+- [x] **C12 · major · translate shows raw type ids, no edition on its rows**, opens English→English,
       and "reviewed" is not in the catalog.
 - [ ] **C13 · major · translate overflows at 1024 in Ukrainian**: the status control and the stat
       cards are cut.

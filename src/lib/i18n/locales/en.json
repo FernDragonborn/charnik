@@ -2622,6 +2622,7 @@
 			"notSaved": "Your translation was not saved"
 		},
 		"pickEntry": "Pick an entry to translate.",
+		"progress": "{reviewed} / {total} reviewed",
 		"sameLanguage": "The target language is the same as the source ({language}). Pick a different language above to translate.",
 		"save": "Save translation",
 		"saving": "Saving…",
