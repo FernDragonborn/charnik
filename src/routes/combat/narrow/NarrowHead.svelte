@@ -488,10 +488,17 @@
 	.hp-exhaustion span {
 		margin-inline-end: auto;
 	}
+	/* the 0 hit point block lays its saves out by its own width, and a popover sized to its content
+	   gives it none: it takes the popover's whole width, as P25b draws it */
 	.hp-pop {
 		display: flex;
 		flex-wrap: wrap;
 		gap: var(--space-3);
+		width: 24rem;
+		max-width: 100%;
+	}
+	.hp-pop > :global(*) {
+		flex: 1 1 100%;
 	}
 	.ac-total {
 		margin: 0 0 var(--space-1);
