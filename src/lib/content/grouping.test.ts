@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { groupingsFor, facetFor, distinctValues, groupRows } from './grouping';
+import { groupingsFor, facetFor, distinctValues, groupRows, valueLabel } from './grouping';
 import { row } from './test-utils';
 
 describe('groupingsFor', () => {
@@ -76,5 +76,21 @@ describe('groupRows', () => {
 			{ type: 'spell', t },
 		);
 		expect(g.map((x) => x.rows.length)).toEqual([1, 1]);
+	});
+});
+
+describe('valueLabel (audit-ui C10)', () => {
+	it('says a vocabulary value by its catalog word and leaves data as written', () => {
+		const said = (key: string, o?: { default?: string }) => `${key}|${o?.default ?? ''}`;
+		expect(valueLabel('very_rare', 'rarity', { type: 'item', t: said })).toBe(
+			'itemRarity.very_rare|Very Rare',
+		);
+		expect(valueLabel('Evocation', 'school', { type: 'spell', t: said })).toBe(
+			'spellSchool.evocation|Evocation',
+		);
+		expect(valueLabel('epic_boon', 'category', { type: 'feat', t: said })).toBe(
+			'featCategory.epic_boon|Epic Boon',
+		);
+		expect(valueLabel('humanoid', 'creature_type', { type: 'monster', t: said })).toBe('Humanoid');
 	});
 });

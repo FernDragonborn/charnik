@@ -1356,6 +1356,7 @@ A shared class lives in exactly ONE place. Reuse before making a scoped lookalik
 - `interface Grouping`
 - `function groupingsFor`
 - `function facetFor`
+- `function valueLabel` — * A grouping or facet value as the reader sees it: a source by its friendly label, a class by its * row's name, a voc…
 - `function fieldValues` — * Every value a row has for a grouping or facet key — one, except where the row is several things * at the table.
 - `function distinctValues` — Distinct non-empty values of a field across rows (for filter chips), sorted.
 - `function groupRows` — Group rows by the chosen key into labelled buckets, ordered sensibly.
@@ -2871,4 +2872,4 @@ A shared class lives in exactly ONE place. Reuse before making a scoped lookalik
 - `function didYouMean` — The suffix to append to an error reason: ` — did you mean "x" or "y"?`, or '' if nothing is * close.
 
 ---
-_51 tokens · 114 global classes · 64 components · 1739 exports across 248 modules · 131 duplicate suspects._
+_51 tokens · 114 global classes · 64 components · 1740 exports across 248 modules · 131 duplicate suspects._

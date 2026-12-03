@@ -105,6 +105,34 @@ export function facetFor(type: ContentType): Grouping | null {
 	return FACET[type] ?? null;
 }
 
+/** The app's own word for a value of a column, where it has one: a school, a rarity, a category is
+ *  the app's vocabulary and reads in the reader's language (audit-ui C10). */
+const VALUE_CATALOG: Readonly<Record<string, string>> = {
+	'spell.school': 'spellSchool',
+	'item.rarity': 'itemRarity',
+	'item.category': 'itemCategory',
+	'feat.category': 'featCategory',
+};
+
+/**
+ * A grouping or facet value as the reader sees it: a source by its friendly label, a class by its
+ * row's name, a vocabulary value by its catalog word, anything else as the data wrote it — a
+ * homebrew school reads exactly as its author spelled it.
+ */
+export function valueLabel(
+	value: string,
+	key: string,
+	{ type, t, graph }: { type: ContentType; t: Translate; graph?: ContentGraph | null | undefined },
+): string {
+	if (key === 'source') return sourceLabel(value);
+	if (key === 'class_id') {
+		const row = graph?.list('class').find((r) => r.id === value);
+		if (row) return rowName(row);
+	}
+	const catalog = VALUE_CATALOG[`${type}.${key}`];
+	return catalog ? t(`${catalog}.${value.toLowerCase()}`, { default: cap(value) }) : cap(value);
+}
+
 // The grouping/facet key is a runtime config string, so `r.data` is a union with no shared index —
 // scan entries (rather than index by a dynamic key) to read the cell type-safely, no cast.
 const fieldVal = (r: LoadedRow, key: string): string => {
@@ -178,9 +206,7 @@ export function groupRows(
 				? t('spellLevel.cantrips')
 				: t('spellLevel.group', { values: { level: Number(k) } });
 		if (type === 'monster' && key === 'cr') return t('compendium.groupCR', { values: { cr: k } });
-		if (key === 'source') return sourceLabel(k);
-		// a bucket's own value is DATA — a homebrew school reads exactly as its author wrote it
-		return cap(k);
+		return valueLabel(k, key, { type, t, graph });
 	};
 	return keys.map((k) => ({ label: label(k), rows: homebrewFirst(buckets.get(k) ?? []) }));
 }

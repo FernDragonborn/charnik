@@ -30,6 +30,7 @@
 		distinctValues,
 		fieldValues,
 		byDisplayName,
+		valueLabel,
 	} from '#lib/content/grouping.ts';
 	import EntryList from '#lib/components/EntryList.svelte';
 	import WikiDetail from '#lib/components/WikiDetail.svelte';
@@ -445,7 +446,8 @@
 								{#each facetValues as v (v)}
 									<Chip
 										active={facetFilter.has(v)}
-										onclick={() => (facetFilter = toggle(facetFilter, v))}>{v}</Chip
+										onclick={() => (facetFilter = toggle(facetFilter, v))}
+										>{valueLabel(v, facet.key, { type: selectedType, t: $_, graph })}</Chip
 									>
 								{/each}
 							</div>
