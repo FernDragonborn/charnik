@@ -47,6 +47,7 @@ export class MenuOverlay {
 	overlay = $state<OpenOverlay | null>(null);
 
 	openMenu = (kind: MenuKind, e: Event) => {
+		if (typeof window === 'undefined') return; // no DOM to anchor against (SSR, node tests)
 		const anchor = e.currentTarget;
 		if (anchor instanceof HTMLElement) this.openMenuAt(kind, anchor);
 	};
