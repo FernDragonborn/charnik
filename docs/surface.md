@@ -25,6 +25,7 @@ reused for genuinely different things) — judge, then either merge or leave.
 - `onKeydown` ×7 — src/lib/actions/contextAct.ts · src/lib/actions/dismissOnEscape.ts · src/lib/actions/provenance.ts · src/lib/actions/rowGrid.ts · src/lib/actions/submitOnEnter.ts · src/lib/actions/trapFocus.ts · src/lib/components/RollerLine.svelte
 - `place` ×6 — src/lib/actions/provenance.ts · src/routes/build/blocks/PickerCard.svelte · src/routes/build/blocks/PickerPeek.svelte · src/routes/build/blocks/RarityRange.svelte · src/routes/combat/CombatMenus.svelte · src/routes/dev/storage-edges/+page.svelte
 - `label` ×5 — src/lib/components/settings/ThemesSettings.svelte · src/lib/content/grouping.ts · src/lib/content/homebrew.ts · src/routes/build/blocks/RarityRange.svelte · src/routes/build/rows.ts
+- `SKILLS` ×5 — src/lib/content/column-reading.ts · src/routes/build/blocks/FeatSubChoices.svelte · src/routes/build/blocks/SkillRows.svelte · src/routes/build/blocks/SkillsPane.svelte · src/routes/combat/narrow/PhonePlay.svelte
 - `add` ×4 — src/lib/components/UpcastBuilder.svelte · src/routes/build/ability-allocation.svelte.ts · src/routes/build/blocks/ItemInstanceAsk.svelte · src/routes/build/blocks/OwnEntries.svelte
 - `close` ×4 — src/lib/actions/provenance.ts · src/lib/components/OwnWords.svelte · src/lib/dice/roller.ts · src/routes/combat/narrow/NarrowHead.svelte
 - `files` ×4 — src/lib/character/draft-repository.ts · src/lib/components/settings/PackTranslationBackups.svelte · src/lib/content/review.svelte.ts · src/lib/storage/fetch.ts
@@ -35,7 +36,6 @@ reused for genuinely different things) — judge, then either merge or leave.
 - `rowName` ×4 — src/lib/components/OrphanDialog.svelte · src/lib/content/loader.ts · src/routes/build/rows.ts · src/routes/combat/delta-text.ts
 - `save` ×4 — src/lib/components/ContentMetaModal.svelte · src/lib/components/EditContentForm.svelte · src/lib/components/OwnWords.svelte · src/routes/translate/+page.svelte
 - `says` ×4 — src/lib/character/derive-gather.ts · src/lib/combat/attack-properties.ts · src/routes/combat/blocks/panels/SpellsPanel.svelte · src/routes/combat/sheet-rolls.svelte.ts
-- `SKILLS` ×4 — src/routes/build/blocks/FeatSubChoices.svelte · src/routes/build/blocks/SkillRows.svelte · src/routes/build/blocks/SkillsPane.svelte · src/routes/combat/narrow/PhonePlay.svelte
 - `toggle` ×4 — src/lib/components/ClassPicker.svelte · src/lib/components/settings/PluginsSettings.svelte · src/routes/combat/narrow/NarrowHead.svelte · src/routes/compendium/[...entry]/+page.svelte
 - `cell` ×3 — src/lib/components/UpcastBuilder.svelte · src/lib/content/locale-merge.ts · src/lib/content/migrations.ts
 - `choose` ×3 — src/lib/components/FirstRunModal.svelte · src/lib/components/LanguagePicker.svelte · src/lib/components/settings/TableSettings.svelte
@@ -586,7 +586,7 @@ A shared class lives in exactly ONE place. Reuse before making a scoped lookalik
 - `function simulateUpdateAvailable` — Dev-only: light the update chip without a published release, to preview its styling/states.
 - `function installUpdate` — Download + install the update the last check found, reporting progress; Rust restarts into the * new version when it …
 
-## Library functions & types (225 modules)
+## Library functions & types (226 modules)
 
 ### `src/lib/actions/anchored.ts`
 
@@ -1255,6 +1255,13 @@ A shared class lives in exactly ONE place. Reuse before making a scoped lookalik
 - `const COLUMNS_WINDOW_QUERY` — Below this a mouse-driven play screen deals its panels into columns of tabs * (`work/play-layout.md` ▸ NARROW-DESKTOP…
 - `const THREE_COLUMNS_QUERY` — Wide enough for three columns of tabs rather than two.
 
+### `src/lib/content/column-reading.ts`
+
+- `const columnHidden` — Is this column left out of an article?
+- `interface ColumnContext` — The article a column is read in: its row, the graph its references resolve in, its language.
+- `function columnWords`
+- `function subclassFeatureWords` — A subclass's features by the level they come at — what the subclass IS, since its row carries no * prose of its own.
+
 ### `src/lib/content/content-vocabulary.ts`
 
 - `const HIT_DICE` — * The fixed words content columns take — hit dice, caster kinds, schools, item categories, rarities, * feat categories.
@@ -1301,7 +1308,7 @@ A shared class lives in exactly ONE place. Reuse before making a scoped lookalik
 - `function editionLabel` — Format a row's `systems` array as a short edition label.
 - `interface DetailModel`
 - `interface DetailContext` — What `buildDetail` is told beyond the row — each of it by a caller that has the graph.
-- `function buildDetail` — Build the right-pane wiki detail model for a content row.
+- `function buildDetail`
 
 ### `src/lib/content/disk.ts`
 
@@ -2835,4 +2842,4 @@ A shared class lives in exactly ONE place. Reuse before making a scoped lookalik
 - `function didYouMean` — The suffix to append to an error reason: ` — did you mean "x" or "y"?`, or '' if nothing is * close.
 
 ---
-_51 tokens · 114 global classes · 63 components · 1722 exports across 242 modules · 131 duplicate suspects._
+_51 tokens · 114 global classes · 63 components · 1726 exports across 243 modules · 131 duplicate suspects._

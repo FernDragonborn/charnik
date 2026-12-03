@@ -16,7 +16,11 @@ export type SaidValue =
 	| number
 	| { catalog: string; id: string }
 	| { options: readonly string[] }
-	| { list: readonly string[] };
+	| { list: readonly string[] }
+	| { words: readonly Word[] };
+
+/** A word in a plain list: data as it is, or the app's own word for an id. */
+type Word = string | { catalog: string; id: string };
 
 /** Which sentence, and what goes into it. */
 export interface SaidText {
@@ -56,12 +60,19 @@ export const say = (word: Said, translate?: Translate): string =>
 
 function sayValue(
 	value:
-		{ catalog: string; id: string } | { options: readonly string[] } | { list: readonly string[] },
+		| { catalog: string; id: string }
+		| { options: readonly string[] }
+		| { list: readonly string[] }
+		| { words: readonly Word[] },
 	translate: Translate,
 ): string {
 	const quoted = (items: readonly string[]) =>
 		items.map((option) => translate(OPTION_KEY, { values: { option }, default: `“${option}”` }));
 	if ('options' in value) return quoted(value.options).join(translate(OR_KEY, { default: ' or ' }));
+	if ('words' in value)
+		return value.words
+			.map((word) => (typeof word === 'string' ? word : sayValue(word, translate)))
+			.join(translate(LIST_SEPARATOR_KEY, { default: ', ' }));
 	if ('list' in value)
 		return quoted(value.list).join(translate(LIST_SEPARATOR_KEY, { default: ', ' }));
 	return translate(`${value.catalog}.${value.id}`, { default: value.id });

@@ -336,6 +336,16 @@ drinking is not a modelled event), objects with their own stat block (Mirror of 
 Instant Fortress, Apparatus of the Crab, Iron Flask), and summon items (Horn of Valhalla, Deck of
 Many Things). These are complete as prose.
 
+## What an article shows of its columns
+
+An article — the compendium's page and a picker's card alike — shows a row's prose and, beside it, a
+cell per column a player reads. `content/column-reading.ts` is the one table of how: a reference
+list reads as the names it points at (skills and abilities by the catalog's word, rows by their
+name in the article's own source first, a spell's `@level` as its level), the engine's plumbing
+(`option_of`, `spells_as`, the slot ladders, `ends_if`…) is left out, and any other column reads as
+its cell. A subclass, whose row carries no prose, lists its features by level. A new column a
+player should not read raw is a line in that table.
+
 ## One article, two editions
 
 A single content row is an **article**. When the same article exists in both editions — the same base
