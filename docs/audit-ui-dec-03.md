@@ -43,7 +43,7 @@ its line in `README.md`, once every box is ticked or the item has moved into a t
 - [ ] **A7 · major · dropping to 0 adds or suggests no Unconscious, and concentration ends without a
       word**, at 0 hit points and when Rage starts alike. P38 says the notice names what ended.
       **Partly closed:** a drop to 0, a Rage or Incapacitated now names the spell concentration lost.
-      Unconscious awaits a pick among `design-preview/zero-hp-unconscious.html` A, B and C.
+      Unconscious is `work/mechanics.md` ▸ UNCONSCIOUS-AT-ZERO (variant A picked).
 - [x] **A8 · major · the phone's hit-point popovers overlap**: Heal opens 35px under the first one,
       its header hidden.
 - [x] **A9 · major · phone Spells does not say a cast cannot be paid for** until after the tap. P24.
@@ -165,8 +165,8 @@ its line in `README.md`, once every box is ticked or the item has moved into a t
       are `work/content.md` ▸ STRUCTURE-FROM-TEXT.
 - [ ] **C11 · major · no edition toggle in an article or in search**: both editions stand as two rows;
       deleting a fork falls back to the other edition's row.
-      **Partly closed:** a deleted fork lands on the row it was forked from. The toggle awaits a pick
-      among `design-preview/compendium-edition-toggle.html` A, B and C.
+      **Partly closed:** a deleted fork lands on the row it was forked from. The toggle is `work/ui.md` ▸
+      EDITION-TOGGLE (variant C picked).
 - [x] **C12 · major · translate shows raw type ids, no edition on its rows**, opens English→English,
       and "reviewed" is not in the catalog.
 - [x] **C13 · major · translate overflows at 1024 in Ukrainian**: the status control and the stat
