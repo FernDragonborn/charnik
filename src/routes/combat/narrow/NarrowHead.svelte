@@ -5,12 +5,10 @@
 	// and what is on them. Each opens what stood around it on the wide screen — the name its title line
 	// (D11), the hit points the damage, healing and exhaustion (D5), the armour class what it is made of
 	// and the defenses (D10) — so the block stays one block.
-	import { goto } from '$app/navigation';
-	import { resolve } from '$app/paths';
 	import { provenance } from '#lib/actions/provenance.ts';
 	import type { Character } from '#lib/character/schema.ts';
 	import type { CharacterSheet } from '#lib/character/derive.ts';
-	import { saveCharacterToStore } from '#lib/character/store.svelte.ts';
+	import { openInBuilder } from '../open-in-builder';
 	import { localizedName } from '#lib/content/detail.ts';
 	import { signed, why } from '#lib/combat/helpers.ts';
 	import { contributionText } from '#lib/combat/effects-view.ts';
@@ -204,18 +202,15 @@
 		<dl class="facts">
 			<dt>{$_('combat.hero.level')}</dt>
 			<dd>
-				{#if combat.canLevelUp}
-					<button
-						class="pill-btn"
-						onclick={async () => {
-							await saveCharacterToStore(c);
-							void goto(resolve(`build?levelup=${c.id}`));
-						}}
-						>{s.level} · {$_(xp?.levelDue ? 'combat.hero.levelEarned' : 'combat.hero.levelUpTo', {
-							values: { level: s.level + 1 },
-						})}</button
-					>
-				{:else}{s.level}{/if}
+				<button
+					class="pill-btn"
+					onclick={() => openInBuilder(c, combat.canLevelUp ? 'levelup' : 'edit')}
+					>{s.level} · {combat.canLevelUp
+						? $_(xp?.levelDue ? 'combat.hero.levelEarned' : 'combat.hero.levelUpTo', {
+								values: { level: s.level + 1 },
+							})
+						: $_('combat.hero.editCharacter')}</button
+				>
 			</dd>
 			<dt>{$_('combat.hero.proficiency')}</dt>
 			<dd>{signed(s.proficiencyBonus)}</dd>

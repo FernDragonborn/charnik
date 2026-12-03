@@ -784,6 +784,7 @@
 		"hero": {
 			"level": "Level",
 			"levelUp": "Level up",
+			"editCharacter": "Edit this character",
 			"levelUpTo": "Level up to {level}",
 			"levelEarned": "You have the experience for level {level} — level up",
 			"milestone": "Milestone",
@@ -2123,6 +2124,7 @@
 		"untypedGroup": "damage with no type — it rolls anyway"
 	},
 	"roster": {
+		"edit": "Edit {name}",
 		"loading": "Loading…",
 		"storageError": "Storage error —",
 		"empty": "No characters yet. Create one to get started.",
