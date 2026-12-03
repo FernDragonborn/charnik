@@ -882,6 +882,7 @@ A shared class lives in exactly ONE place. Reuse before making a scoped lookalik
 - `type InventoryEntry`
 - `type InventoryList`
 - `const ATTUNEMENT_CAP` — RAW, both editions: a creature can be attuned to at most three magic items at once.
+- `const WIELDED_CATEGORY` — The category held in hand rather than worn: any number of them are equipped at once.
 - `const isEquippable`
 - `const isConsumable`
 - `const needsAttunement`
@@ -2848,4 +2849,4 @@ A shared class lives in exactly ONE place. Reuse before making a scoped lookalik
 - `function didYouMean` — The suffix to append to an error reason: ` — did you mean "x" or "y"?`, or '' if nothing is * close.
 
 ---
-_51 tokens · 114 global classes · 63 components · 1729 exports across 244 modules · 131 duplicate suspects._
+_51 tokens · 114 global classes · 63 components · 1730 exports across 244 modules · 131 duplicate suspects._

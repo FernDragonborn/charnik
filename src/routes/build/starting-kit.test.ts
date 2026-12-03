@@ -15,7 +15,17 @@ const scope = (allowed: KitScope['allowed'] = () => true): KitScope => ({
 	lines,
 	refOf: (id) => `item:T:${id}`,
 	allowed,
+	wieldAs: (ref) => WIELD[ref.replace('item:T:', '')],
 });
+const WIELD: Record<string, 'armor' | 'shield' | 'weapon'> = {
+	chain_mail: 'armor',
+	leather_armor: 'armor',
+	shield: 'shield',
+	longbow: 'weapon',
+	handaxe: 'weapon',
+};
+const worn = (draft: ReturnType<typeof blankDraft>) =>
+	draft.inventory.filter((e) => e.equipped).map((e) => e.item.replace('item:T:', ''));
 const carried = (draft: ReturnType<typeof blankDraft>) =>
 	draft.inventory.map((e) => (e.qty > 1 ? `${e.item}×${e.qty}` : e.item));
 
@@ -52,6 +62,19 @@ describe('a starting kit in the draft', () => {
 		expect(carried(draft).filter((ref) => ref === 'item:T:flail')).toHaveLength(1);
 		expect(carried(draft)).not.toContain('item:T:longsword');
 		expect(picksOwed(draft.startingKits.class, lines)).toBe(1);
+	});
+
+	it('hands its armour, shield and weapons over ready for use, never over what is worn (audit-ui B10)', () => {
+		const draft = blankDraft();
+		takeAlternative(draft, { source: 'class', scope: scope() }, 2, 0);
+		expect(worn(draft)).toEqual(['chain_mail', 'shield', 'handaxe']);
+		takeAlternative(draft, { source: 'class', scope: scope() }, 0, 1);
+		expect(worn(draft)).toEqual(['shield', 'handaxe', 'leather_armor', 'longbow']);
+
+		const own = blankDraft();
+		own.inventory = [{ ...inventoryRow({ item: 'item:T:leather_armor' }), equipped: true }];
+		takeAlternative(own, { source: 'class', scope: scope() }, 0, 0);
+		expect(worn(own)).toEqual(['leather_armor', 'shield', 'handaxe']); // the chain mail is carried
 	});
 
 	it('putting the kit back takes exactly what it added', () => {
