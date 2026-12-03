@@ -6,6 +6,7 @@
 	// pin-skills, spellbook). The heavier dice-tray + roll-log bodies are their own
 	// components under menus/. Reads the shared `combat` view-model.
 	import { foldForSearch } from '#lib/util/search-fold.ts';
+	import { walkOptions } from '#lib/util/option-walk.ts';
 	import Icon from '#lib/components/Icon.svelte';
 	import { _ } from '#lib/i18n/index.ts';
 	import { takeFocus } from '#lib/actions/takeFocus.ts';
@@ -46,6 +47,21 @@
 			? combat.effects.stateCatalog.filter((p) => foldForSearch(p.label).includes(q))
 			: combat.effects.stateCatalog;
 	});
+	/** The state the arrows stand on, walked from the search box; Enter is its click (ui.md §5). */
+	let stateHighlight = $state<string | null>(null);
+	const stateKey = (p: (typeof matchingStates)[number]) => p.conditionId ?? p.ref ?? p.label;
+	function walkStates(event: KeyboardEvent): void {
+		walkOptions(event, {
+			ids: matchingStates.map(stateKey),
+			previewId: stateHighlight,
+			onpreview: (id) => (stateHighlight = id),
+			onenter: (id) => {
+				const state = matchingStates.find((p) => stateKey(p) === id);
+				if (state) combat.effects.toggleState(state);
+			},
+			jumpKeys: false,
+		});
+	}
 
 	let popEl = $state<HTMLDivElement>();
 	let pos = $state<{
@@ -323,6 +339,8 @@
 				<span class="search-icon"><Icon name="search" size={13} /></span><input
 					placeholder={$_('combat.menu.searchStates')}
 					bind:value={stateQuery}
+					oninput={() => (stateHighlight = matchingStates[0] ? stateKey(matchingStates[0]) : null)}
+					onkeydown={walkStates}
 				/>
 			</div>
 			<!-- ONE list, ONE row shape: a condition the rules name and a buff a player adds are one
@@ -333,13 +351,14 @@
 			     that dismissed the surface it had just changed would make the same control behave two
 			     ways. A row held from elsewhere is `aria-disabled`, never `disabled`: it has to take hover
 			     and focus to say where to end it (ui.md ▸ rule 10), and the editor refuses the press. -->
-			{#each matchingStates as p (p.conditionId ?? p.ref)}
+			{#each matchingStates as p (stateKey(p))}
 				{@const here = combat.effects.presenceOf(p)}
 				{@const mine = here.owned.length > 0}
 				{@const elsewhere = !mine && here.foreign.length > 0}
 				<button
 					class="menu-row"
 					class:is-blocked={elsewhere}
+					class:is-active={stateKey(p) === stateHighlight}
 					aria-pressed={mine || elsewhere}
 					aria-disabled={elsewhere ? true : undefined}
 					use:provenance={elsewhere ? $_('combat.menu.stateHeldElsewhere') : ''}
@@ -910,7 +929,8 @@
 		text-align: start;
 		font: inherit;
 	}
-	.menu-row:hover {
+	.menu-row:hover,
+	.menu-row.is-active {
 		background: var(--color-surface-2);
 	}
 	/* a row the picker does not own states a fact; it is not a control, so it does not offer one */

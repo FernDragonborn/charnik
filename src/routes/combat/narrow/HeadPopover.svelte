@@ -16,9 +16,16 @@
 
 	let box = $state<HTMLDivElement>();
 	// the focus goes to the surface itself, not its first control: a value there would open its own
-	// explanation over the very thing that was just asked to be read; Tab walks on from it
+	// explanation over the very thing that was just asked to be read; Tab walks on from it. A surface
+	// that asks for typing — the hit points' amount — gives it to its field, which explains nothing
+	// and is what the key the player is already pressing is for (audit-ui A11)
 	$effect(() => {
-		if (box && !box.contains(document.activeElement)) box.focus();
+		if (!box || box.contains(document.activeElement)) return;
+		const field = box.querySelector<HTMLInputElement | HTMLTextAreaElement>('input, textarea');
+		if (!field) return box.focus();
+		// what stands in it is replaced by what is typed, not added to
+		field.focus();
+		field.select();
 	});
 	// the anchor is read BEFORE closing: once the caller has let go of what is open, the prop no
 	// longer names the control the focus belongs back on
