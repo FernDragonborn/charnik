@@ -12,6 +12,7 @@
 	import { page } from '$app/state';
 	import { resolve } from '$app/paths';
 	import { build } from './build-view-model.svelte';
+	import { targetKey } from './inspector.svelte';
 	import { loadCharacterBySlug } from '#lib/character/store.svelte.ts';
 	import { loadDraft } from '#lib/character/draft-repository.ts';
 	import { getUserStorage } from '#lib/storage/provider.ts';
@@ -137,6 +138,21 @@
 		if (to) void goto(to);
 	}
 
+	// Under the stacked layout (the media query below) the inspector sits under the whole sheet, so a
+	// press that opens it showed nothing at all (audit-ui B8): a NEW target brings it into view.
+	const STACKED_QUERY = '(max-width: 1100px)';
+	let inspectorEl = $state<HTMLElement>();
+	// undefined until the first run: whatever the page opens on by itself is not a press
+	let shownKey: string | null | undefined;
+	$effect(() => {
+		const target = build.inspector.target;
+		const key = target ? targetKey(target) : null;
+		const opened = shownKey !== undefined && key !== null && key !== shownKey;
+		shownKey = key;
+		if (opened && inspectorEl && matchMedia(STACKED_QUERY).matches)
+			inspectorEl.scrollIntoView({ block: 'start' });
+	});
+
 	async function create() {
 		const wasEdit = Boolean(build.edit);
 		const id = await build.save();
@@ -183,7 +199,7 @@
 				<ReviewBar create={create} />
 			</div>
 
-			<aside class="inspector scrolly" aria-label={$_('build.inspector.label')}>
+			<aside class="inspector scrolly" bind:this={inspectorEl} aria-label={$_('build.inspector.label')}>
 				<Inspector />
 			</aside>
 		</div>
