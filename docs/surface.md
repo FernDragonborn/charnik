@@ -838,6 +838,9 @@ A shared class lives in exactly ONE place. Reuse before making a scoped lookalik
 - `interface FeatureLanguages` — What the class features a character has reached teach them to speak: each language they name, * as the edition's row …
 - `const NO_FEATURE_LANGUAGES`
 - `function featureLanguages`
+- `function originLanguages` — What the character's origin teaches them to speak: the edition's rule for everyone, the species' * and its lineage's …
+- `function languagesStillToChoose` — Languages of choice not chosen yet; a granted one picked by hand does not count as a choice.
+- `function spokenLanguages` — Everything a character speaks without picking it, from the origin and the classes' features, and * every choice eithe…
 - `interface HeldOption` — One option held: the row, and the answer this pick of it was given where the row asks one.
 - `const FEATURE_SECTION` — What section a feature is read under.
 - `type FeatureSection`
@@ -2832,4 +2835,4 @@ A shared class lives in exactly ONE place. Reuse before making a scoped lookalik
 - `function didYouMean` — The suffix to append to an error reason: ` — did you mean "x" or "y"?`, or '' if nothing is * close.
 
 ---
-_51 tokens · 114 global classes · 63 components · 1719 exports across 242 modules · 131 duplicate suspects._
+_51 tokens · 114 global classes · 63 components · 1722 exports across 242 modules · 131 duplicate suspects._

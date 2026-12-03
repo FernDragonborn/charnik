@@ -60,7 +60,7 @@
 	const languages = $derived(
 		[
 			...new Set([
-				...b.languagesFromFeatures.granted.map((g) => rowName(g.row)),
+				...b.languagesGranted.granted.map((g) => rowName(g.row)),
 				...b.draft.selectedLanguages.map((ref) => rowName(b.row(ref))),
 				...b.draft.customLanguages,
 			]),

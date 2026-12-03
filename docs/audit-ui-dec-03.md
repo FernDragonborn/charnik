@@ -83,9 +83,11 @@ its line in `README.md`, once every box is ticked or the item has moved into a t
       silently.
       **Closed (B2–B4):** each is a required todo — array values not given out, background boosts
       not placed, an ASI slot's abilities not chosen — so creation waits for it.
-- [ ] **B5 · blocker · a built character speaks no language**, not even Common, in either edition.
+- [x] **B5 · blocker · a built character speaks no language**, not even Common, in either edition.
       The species rows carry no language column (their languages stand only in `text_en`), and the
       Languages pane says "Chosen 0" with no count to reach.
+      **Closed:** the 2014 species name their languages, 5.5e grants Common and two of choice, and
+      the choices left are a todo. The 5.5e choice is not held to the Standard Languages table yet.
 - [ ] **B6 · major · leaving a level-up halfway loses it without a word**: no prompt and no draft.
 - [ ] **B7 · major · "Point buy" in a strict level-up wipes a played character's scores** to the
       point-buy floor; Strict blocks ± but not the method chips.

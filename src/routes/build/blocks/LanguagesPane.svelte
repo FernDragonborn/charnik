@@ -23,11 +23,10 @@
 	const summary = $derived(
 		[
 			$_('build.languages.chosen', { values: { count: b.draft.selectedLanguages.length } }),
-			b.backgroundLangCount > 0
-				? $_('build.languages.backgroundGrants', { values: { count: b.backgroundLangCount } })
-				: '',
-			b.languagesFromFeatures.choices > 0
-				? $_('build.languages.featureGrants', { values: { count: b.languagesFromFeatures.choices } })
+			b.languagesGranted.choices > 0
+				? $_('build.languages.ofChoice', {
+						values: { count: b.languagesGranted.choices, left: b.languagesOwed },
+					})
 				: '',
 		]
 			.filter(Boolean)
@@ -42,7 +41,7 @@
 			onpreview: (id) => (highlighted = id),
 			// there is no article to open here, so Enter goes straight through to the toggle
 			onenter: (id) => {
-				if (!b.languagesFromFeatures.granted.some((g) => g.row.effectiveId === id))
+				if (!b.languagesGranted.granted.some((g) => g.row.effectiveId === id))
 					b.toggleLanguage(id);
 			},
 		}),
@@ -72,7 +71,7 @@
 	onkeydown={picker.fromOptions}
 >
 	{#each shown as row (row.effectiveId)}
-		{@const grant = b.languagesFromFeatures.granted.find((g) => g.row.id === row.id)}
+		{@const grant = b.languagesGranted.granted.find((g) => g.row.id === row.id)}
 		{@const on = !!grant || b.draft.selectedLanguages.includes(row.effectiveId)}
 		<!-- a language a class feature teaches is locked on, the way a background's tool is: it is not
 		     a pick, and the chip says where it came from -->
@@ -85,7 +84,9 @@
 			class:on
 			class:is-active={row.effectiveId === highlighted}
 			use:provenance={grant
-				? $_('build.languages.fromFeature', { values: { feature: rowName(grant.from) } })
+				? grant.from
+					? $_('build.languages.fromFeature', { values: { feature: rowName(grant.from) } })
+					: $_('build.languages.everyone')
 				: ''}
 			onclick={() => {
 				if (!grant) b.toggleLanguage(row.effectiveId);

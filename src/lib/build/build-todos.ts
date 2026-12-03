@@ -16,6 +16,7 @@ type TodoKind =
 	| 'subclass'
 	| 'abilities'
 	| 'skills'
+	| 'languages'
 	| 'spells'
 	| 'feat'
 	| 'masteries'
@@ -53,6 +54,10 @@ export interface BuildTodoInput {
 	/** Class rows whose subclass is due at their level and still unchosen. */
 	openSubclasses: { index: number; className: string; level: number }[];
 	pointsLeft: number;
+	/** Languages of the player's choice — species, background, edition, features — not chosen yet.
+	 *  Required of a new character; a saved one is only reminded, since its table may have settled
+	 *  its languages as its own entries, and a level-up must not wait on them. */
+	languagesOwed: { count: number; required: boolean };
 	/** Standard-array values not yet given to an ability: an unassigned one sits at the floor. */
 	arrayUnassigned: number;
 	/** Ability boosts the 5.5e background offers and the player has not placed. */
@@ -230,6 +235,13 @@ export function buildTodos(d: BuildTodoInput): BuildTodo[] {
 	const needSkills = d.classSkillCount - d.skillChosenCount;
 	if (needSkills > 0)
 		out.push({ kind: 'skills', key: 'skills', values: { count: needSkills }, required: true });
+	if (d.languagesOwed.count > 0)
+		out.push({
+			kind: 'languages',
+			key: 'languages',
+			values: { count: d.languagesOwed.count },
+			required: d.languagesOwed.required,
+		});
 	if (d.speciesSkillsOwed > 0)
 		out.push({
 			kind: 'skills',

@@ -141,6 +141,7 @@ describe('buildTodos', () => {
 		hasClass: true,
 		openSubclasses: [],
 		pointsLeft: 0,
+		languagesOwed: { count: 0, required: true },
 		arrayUnassigned: 0,
 		backgroundBoostsOwed: 0,
 		asiPicksOwed: [],
@@ -179,6 +180,12 @@ describe('buildTodos', () => {
 			['backgroundBoosts', true],
 			['asiPicks', true],
 		]);
+	});
+	it('languages of choice are required of a new character, a reminder when editing (audit-ui B5)', () => {
+		const owed = (required: boolean) =>
+			buildTodos({ ...done, languagesOwed: { count: 2, required } }).map((t) => [t.key, t.required]);
+		expect(owed(true)).toEqual([['languages', true]]);
+		expect(owed(false)).toEqual([['languages', false]]);
 	});
 	it('an unassigned array value is no debt once the method is another', () => {
 		expect(buildTodos({ ...done, arrayUnassigned: 3 })).toEqual([]);

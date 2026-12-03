@@ -131,7 +131,8 @@ export const LANGUAGE_OF_CHOICE = 'any';
  *  as the edition's row with the feature or option that names it, and how many more are the
  *  player's to choose. A named language the edition has no row for is left out. */
 export interface FeatureLanguages {
-	granted: { row: LoadedRow; from: LoadedRow }[];
+	/** `from` is the row that teaches it, or null for the edition's own rule, which no row carries. */
+	granted: { row: LoadedRow; from: LoadedRow | null }[];
 	choices: number;
 }
 
@@ -148,13 +149,74 @@ export function featureLanguages<Entry extends ClassEntryLike>(
 	for (const f of activeClassFeatures(classes, graph, system)) {
 		const held = heldOptions(graph, f.row, picks).map((h) => h.row);
 		for (const from of [f.row, ...held])
-			for (const word of splitList(from.data.language_grants)) {
-				if (word === LANGUAGE_OF_CHOICE) out.choices += 1;
-				const row = languages.find((language) => language.id === word);
-				if (row) out.granted.push({ row, from });
-			}
+			readLanguageGrants(out, from.data.language_grants, from, languages);
 	}
 	return out;
+}
+
+/** Fold one `language_grants` cell into `out`: each named language the edition has a row for, and
+ *  one more choice per `any`. A language already granted is not granted twice. */
+function readLanguageGrants(
+	out: FeatureLanguages,
+	cell: unknown,
+	from: LoadedRow | null,
+	languages: readonly LoadedRow[],
+): void {
+	for (const word of splitList(cell)) {
+		if (word === LANGUAGE_OF_CHOICE) out.choices += 1;
+		const row = languages.find((language) => language.id === word);
+		if (row && !out.granted.some((g) => g.row.id === row.id)) out.granted.push({ row, from });
+	}
+}
+
+/** What every character of the edition speaks, in `language_grants`' grammar, before species,
+ *  background and class: 5.5e is "Common plus two languages you roll or choose from the Standard
+ *  Languages table" (SRD 5.2.1, p. 20); 5e leaves it to the species and the background. */
+function originLanguageGrants(system: string): string {
+	return system === '5.5e' ? 'common,any,any' : '';
+}
+
+/** What the character's origin teaches them to speak: the edition's rule for everyone, the species'
+ *  and its lineage's `language_grants`, and the background's count of languages of choice. */
+export function originLanguages(
+	graph: ContentGraph,
+	system: string,
+	origin: {
+		species: LoadedRowByType<'species'> | undefined;
+		speciesOption: LoadedRowByType<'species_option'> | undefined;
+		background: LoadedRowByType<'background'> | undefined;
+	},
+): FeatureLanguages {
+	const out: FeatureLanguages = { granted: [], choices: 0 };
+	const languages = graph.list('language', { system });
+	readLanguageGrants(out, originLanguageGrants(system), null, languages);
+	for (const from of [origin.species, origin.speciesOption])
+		if (from) readLanguageGrants(out, from.data.language_grants, from, languages);
+	out.choices += Number(origin.background?.data.languages ?? 0);
+	return out;
+}
+
+/** Languages of choice not chosen yet; a granted one picked by hand does not count as a choice. */
+export function languagesStillToChoose(
+	spoken: FeatureLanguages,
+	chosen: readonly string[],
+): number {
+	const picked = chosen.filter((ref) => !spoken.granted.some((g) => g.row.effectiveId === ref));
+	return Math.max(spoken.choices - picked.length, 0);
+}
+
+/** Everything a character speaks without picking it, from the origin and the classes' features, and
+ *  every choice either leaves. A language both teach is granted once. */
+export function spokenLanguages<Entry extends ClassEntryLike>(
+	graph: ContentGraph,
+	draft: { system: string; classes: readonly Entry[]; options: Character['build']['options'] },
+	origin: Parameters<typeof originLanguages>[2],
+): FeatureLanguages {
+	const out = originLanguages(graph, draft.system, origin);
+	const taught = featureLanguages(draft.classes, graph, draft.system, draft.options);
+	for (const g of taught.granted)
+		if (!out.granted.some((x) => x.row.id === g.row.id)) out.granted.push(g);
+	return { granted: out.granted, choices: out.choices + taught.choices };
 }
 
 /** One option held: the row, and the answer this pick of it was given where the row asks one. */

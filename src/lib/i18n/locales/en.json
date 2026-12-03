@@ -259,8 +259,8 @@
 		},
 		"languages": {
 			"chosen": "Chosen {count}",
-			"backgroundGrants": "your background grants {count}",
-			"featureGrants": "your class features grant {count} of your choice",
+			"ofChoice": "{count} of your choice, {left} still to choose",
+			"everyone": "every character speaks it",
 			"fromFeature": "known from {feature}",
 			"search": "Search languages…"
 		},
@@ -506,6 +506,7 @@
 			"feat": "Level {level}: take a feat or raise an ability.",
 			"featIn": "Level {level} ({class}): take a feat or raise an ability.",
 			"speciesFeat": "{species}: choose the feat it grants.",
+			"languages": "{count, plural, one {Choose # more language.} other {Choose # more languages.}}",
 			"speciesSkills": "{count, plural, one {Choose # more skill from your species.} other {Choose # more skills from your species.}}",
 			"forms": "{count, plural, one {Choose # more known form.} other {Choose # more known forms.}}",
 			"masteries": "{count, plural, one {Choose # more weapon mastery.} other {Choose # more weapon masteries.}}",

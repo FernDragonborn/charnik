@@ -148,6 +148,8 @@ const speciesCastingColumns = {
 
 const speciesSchema = baseRow.extend({
 	...speciesCastingColumns,
+	/** The languages the species teaches, in `language_grants`' grammar (`common,any`). */
+	language_grants: optStr,
 	size: Size,
 	/** Walking speed in feet. */
 	speed: z.coerce.number().int(),
@@ -183,6 +185,8 @@ export const SPECIES_OPTION_KINDS = [
 ] as const;
 const speciesOptionSchema = baseRow.extend({
 	...speciesCastingColumns,
+	/** The languages the lineage adds to its species' (2014 High Elf's extra one). */
+	language_grants: optStr,
 	species_id: reqStr,
 	kind: enumDefault(z.enum(SPECIES_OPTION_KINDS), 'subrace'),
 	option_label: optStr,
