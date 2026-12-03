@@ -33,7 +33,7 @@
 	import { app, inActiveEdition } from '#lib/stores/app.svelte.ts';
 	import { isReadOnlyContent } from '#lib/config/demo.ts';
 	import { errText } from '#lib/util/format.ts';
-	import { _ } from '#lib/i18n/index.ts';
+	import { _, LOCALES } from '#lib/i18n/index.ts';
 
 	// A demo build is read-only for content: browse + preview edits, but saving is blocked (the
 	// shipped SRD isn't writable in the hosted demo). Not a bare platform gate — the real web build
@@ -61,9 +61,9 @@
 	/** Into what, the first time: the reader's own language, unless that is what is read from — then
 	 *  the first other language the content has. No language is named here: they are discovered. */
 	const firstTarget = (): string =>
-		app.activeLocale !== sourceLocale
-			? app.activeLocale
-			: (locales.find((locale) => locale !== sourceLocale) ?? sourceLocale);
+		[app.activeLocale, ...locales, ...LOCALES.map((locale) => locale.id)].find(
+			(locale) => locale !== sourceLocale,
+		) ?? sourceLocale;
 	let targetLocale = $state(savedT.targetLocale ?? firstTarget());
 	// PROSE, not "article": a resource pool's name and a spend-option's label are shown on the sheet
 	// and were untranslatable purely because neither type is browsable
@@ -285,9 +285,15 @@
 			</button>
 			<span class="sep"></span>
 			<select class="type-sel" bind:value={selectedType}>
-				{#each types as t (t)}<option value={t}>{t}</option>{/each}
+				{#each types as t (t)}<option value={t}
+						>{$_(`contentType.${t}`, { default: t.replace(/_/g, ' ') })}</option
+					>{/each}
 			</select>
-			<span class="prog"><b>{reviewedCount}</b> / {pool.length} reviewed</span>
+			<span class="prog"
+				>{$_('translate.progress', {
+					values: { reviewed: reviewedCount, total: pool.length },
+				})}</span
+			>
 			<!-- prose somebody keeps open while they do what it says, so a press pins it (ui.md ▸ rule 3) -->
 			<button
 				class="pill-btn"
@@ -307,7 +313,10 @@
 			<EntryList
 				{groups}
 				bind:searchValue={query}
-				searchPlaceholder="Search…"
+				showEdition={app.activeEditions.length > 1}
+				searchPlaceholder={$_('compendium.searchType', {
+					values: { type: $_(`contentType.${selectedType}`, { default: selectedType }) },
+				})}
 				selectedId={selected?.effectiveId ?? null}
 				onselect={(e) => (selected = e.row)}
 			>
@@ -419,9 +428,6 @@
 		margin-inline-start: auto;
 		font-size: var(--font-size-xs);
 		color: var(--color-text-muted);
-	}
-	.prog b {
-		color: var(--color-good);
 	}
 	.page {
 		display: flex;
