@@ -47,7 +47,7 @@ its line in `README.md`, once every box is ticked or the item has moved into a t
 - [x] **A9 · major · phone Spells does not say a cast cannot be paid for** until after the tap. P24.
 - [x] **A10 · major · focus falls to `<body>`** after ending concentration, after damage to 0 and
       after a heal applied with Enter (768, 1280).
-- [ ] **A11 · major · the narrow desktop's hit-point popover takes no typing**: Enter opens it with
+- [x] **A11 · major · the narrow desktop's hit-point popover takes no typing**: Enter opens it with
       focus on the dialog itself; the condition picker's arrows do not move.
 - [x] **A12 · major · a concentration save owed pushes Short, Long and the clock off a phone's
       strip.**
