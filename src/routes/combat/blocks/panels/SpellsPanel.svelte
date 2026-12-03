@@ -35,6 +35,13 @@
 	const pinned = $derived(combat.pinned);
 	const castingBlock = $derived(spellcastingBlock(s));
 	const blockedReason = $derived(castingBlock ? sayText(castingBlock, $_) : '');
+	/** What each row could not be paid with, said before the tap: such a row greys out, and the reason
+	 *  stands on top, since a phone has no hover to say it on the row (P24, D15). */
+	const refusals = $derived(
+		new Map(groups.flatMap((g) => g.rows).map((r) => [r, combat.slotRefusal(r)] as const)),
+	);
+	const slotRefusal = $derived([...refusals.values()].find((refusal) => refusal !== null));
+	const slotReason = $derived(slotRefusal ? sayText(slotRefusal, $_) : '');
 	const featSpellGaps = $derived(
 		s.deriveIssues.filter((issue) => issue.key === ISSUE_KEY.featSpellOwnershipMissing),
 	);
@@ -95,6 +102,10 @@
 	{#if compact && blockedReason}
 		<div class="armor-block" role="status">
 			<Icon name="triangle-alert" size={13} />{blockedReason}
+		</div>
+	{:else if slotReason}
+		<div class="armor-block" role="status">
+			<Icon name="triangle-alert" size={13} />{slotReason}
 		</div>
 	{/if}
 	<div class="cast-line">
@@ -169,8 +180,10 @@
 					     Tab went row, row, out — prepare, pin, ritual cast and the cast-time note were
 					     reachable by mouse only, and ritual casting by nothing else anywhere in the app. The
 					     NAME is the cast button, so the widest cell of the row still casts on a click. -->
+					{@const refusal = refusals.get(r)}
 					<div
 						class="spell-row"
+						class:unpayable={!!refusal}
 						use:contextAct={{ open: (e) => spellMenu(r, e), touch: !furniture }}
 					>
 						<span class="row-name">
@@ -185,8 +198,8 @@
 							></button>
 							<button
 								class="name-cast"
-								aria-disabled={!!blockedReason}
-								use:provenance={blockedReason}
+								aria-disabled={!!blockedReason || !!refusal}
+								use:provenance={blockedReason || (refusal ? sayText(refusal, $_) : '')}
 								onclick={(e) => cast(r, e)}><span class="name-main">{r.name}</span></button
 							>
 							{#if furniture}
@@ -289,7 +302,8 @@
 		border-radius: var(--radius-sm);
 		margin-block-end: var(--space-1);
 	}
-	.casting-blocked .spell-row {
+	.casting-blocked .spell-row,
+	.spell-row.unpayable {
 		opacity: 0.6;
 	}
 	.spell-rows {

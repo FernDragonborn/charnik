@@ -9,7 +9,7 @@
  */
 import { toast } from '#lib/toast/toast.ts';
 import { t, translator, type Translate } from '#lib/i18n/index.ts';
-import { sayText } from '#lib/util/say.ts';
+import { sayText, type SaidText } from '#lib/util/say.ts';
 import { NOTE_KEY } from '#lib/combat/roll.ts';
 import { canCastWithSlots, spellEntries } from '#lib/character/spellcasting.ts';
 import { upcastPreview } from './spell-roll-name';
@@ -32,7 +32,12 @@ import {
 	type MenuKind,
 	type Attack,
 } from '#lib/combat/helpers.ts';
-import { castablePactLevel, castableSlotLevels, PACT_SLOT_KEY } from '#lib/rules/spellcasting.ts';
+import {
+	castablePactLevel,
+	castableSlotLevels,
+	PACT_SLOT_KEY,
+	slotToSpend,
+} from '#lib/rules/spellcasting.ts';
 import { NO_VARS, withWalkingSpeed } from '#lib/effects/context.ts';
 import {
 	SpellCastRolls,
@@ -180,6 +185,19 @@ export class SpellCasting {
 					this.host.sheet?.spellcasting.pools ?? [],
 					this.host.character?.play.spellSlotsSpent ?? {},
 				);
+
+	/** Why a cast of this row would be refused for want of a slot, said before the tap (P24, D15);
+	 *  null when it can be paid — a cantrip, a pool that covers it, a slot left. */
+	slotRefusal = (r: SpellRow): SaidText | null => {
+		if (r.level === 0 || this.blockedReason || !this.allowsSlots(r)) return null;
+		if (this.castablePools(r).length) return null;
+		const spend = slotToSpend(
+			r.level,
+			this.host.sheet?.spellcasting.pools ?? [],
+			this.host.character?.play.spellSlotsSpent ?? {},
+		);
+		return spend && 'block' in spend ? spend.block : null;
+	};
 
 	castablePools = (r: SpellRow): ResourceDef[] =>
 		r.level === 0 || this.blockedReason

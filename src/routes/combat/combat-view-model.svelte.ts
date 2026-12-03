@@ -510,6 +510,8 @@ class CombatVM {
 		this.casting.castPreview(...args);
 	castableSlots = (...args: Parameters<SpellCasting['castableSlots']>) =>
 		this.casting.castableSlots(...args);
+	slotRefusal = (...args: Parameters<SpellCasting['slotRefusal']>) =>
+		this.casting.slotRefusal(...args);
 	castablePools = (...args: Parameters<SpellCasting['castablePools']>) =>
 		this.casting.castablePools(...args);
 	hasCastChoice = (...args: Parameters<SpellCasting['hasCastChoice']>) =>
