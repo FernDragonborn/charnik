@@ -230,6 +230,21 @@ describe.each(['5e', '5.5e'] as const)('hit-point actions · %s', (system) => {
 		expect(held.character).toBe(c);
 	});
 
+	it('a drop to 0 ends concentration and names the spell it ended', () => {
+		const spell = `spell:${source}:bless`;
+		const c = fighter((x) => {
+			x.play.concentration = spell;
+		});
+		const down = takeDamage(c, { amount: 999, type: null }, ctx());
+		expect(down.character.play.concentration).toBeNull();
+		expect(down.notices).toContainEqual(
+			expect.objectContaining({
+				text: { key: 'combat.notice.concentrationEnded' },
+				rows: { spell },
+			}),
+		);
+	});
+
 	it('revival clears death, floors hit points at 1 and takes one level of exhaustion', () => {
 		const c = fighter((x) => {
 			x.play.hp.current = 0;

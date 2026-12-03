@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>0 hit points — Unconscious (audit-ui A7)</title>
+<style>
+	:root { --crimson: #cf2b40; --ink: #e6e8ec; --bg: #0f1116; --panel: #171a21; --raise: #1e222b; --line: #2a2f3a; --muted: #878f9d; --good: #3fb37f; --warn: #e0a339; }
+	body { margin: 0; padding: 28px; background: var(--bg); color: var(--ink); font: 14px/1.5 system-ui, 'Segoe UI', sans-serif; }
+	h1 { font-size: 20px; margin: 0 0 6px; }
+	p.note { color: var(--muted); max-width: 980px; margin: 0 0 22px; }
+	h2 { font-size: 15px; margin: 34px 0 6px; color: var(--muted); letter-spacing: .06em; text-transform: uppercase; }
+	p.why { color: var(--muted); max-width: 900px; margin: 0 0 12px; font-size: 13px; }
+	.card { width: 560px; border: 1px solid var(--line); border-radius: 12px; background: var(--panel); padding: 16px; }
+	.down { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 12px; padding: 12px; border-radius: 10px;
+		background: linear-gradient(90deg, rgba(63,179,127,.12), transparent 40%, transparent 60%, rgba(207,43,64,.14)); }
+	.dots { display: flex; gap: 6px; } .dots.bad { justify-content: flex-end; }
+	.dot { width: 14px; height: 14px; border-radius: 50%; border: 2px solid var(--good); } .bad .dot { border-color: var(--crimson); }
+	.mid { text-align: center; } .at { font-size: 10px; letter-spacing: .12em; color: var(--muted); text-transform: uppercase; }
+	.roll { margin-top: 6px; display: inline-block; padding: 6px 14px; border-radius: 999px; background: var(--crimson); color: #fff; font-weight: 600; }
+	.state { font-size: 11px; color: var(--warn); letter-spacing: .08em; text-transform: uppercase; margin-top: 4px; }
+	.row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-top: 14px; }
+	.lab { font-size: 10px; letter-spacing: .12em; color: var(--muted); text-transform: uppercase; margin-right: 6px; }
+	.chip { padding: 3px 10px; border-radius: 999px; border: 1px solid var(--line); background: var(--raise); font-size: 12px; }
+	.chip.cond { border-color: var(--warn); color: var(--warn); }
+	.chip small { color: var(--muted); margin-left: 6px; }
+	.chip.ghost { border-style: dashed; color: var(--muted); }
+	.chip.ghost b { color: var(--ink); font-weight: 600; }
+	.chip.locked { border-color: var(--warn); color: var(--warn); background: transparent; }
+	.chip.add { color: var(--muted); }
+	.toast { margin-top: 12px; padding: 8px 12px; border-radius: 8px; background: var(--raise); border-left: 3px solid var(--crimson); font-size: 13px; width: fit-content; }
+	.tip { margin-top: 8px; font-size: 12px; color: var(--muted); max-width: 520px; }
+</style>
+</head>
+<body>
+<h1>Dropping to 0 hit points</h1>
+<p class="note">Audit-ui A7. Both SRDs: at 0 hit points the character falls unconscious, and it ends when they regain any hit point
+(SRD 5.1 "Falling Unconscious"; SRD 5.2.1 "a Stable creature … still has the Unconscious condition"). RAW leaves no choice,
+so it is a <i>settled</i> consequence like concentration ending — the open question is only how it shows. Each variant also shows the
+toast that now names the spell concentration lost (already built).</p>
+
+<h2>A · Added as a condition, taken off by the heal</h2>
+<p class="why">The drop adds Unconscious to the conditions like any other, tagged with why; regaining a hit point removes the one the drop
+added (a Sleep spell's own Unconscious stays). It counts everywhere a condition counts — incapacitated, auto-crit within 5 ft.
+Costs a marker on the stored condition, so the heal knows which one is its.</p>
+<div class="card">
+	<div class="down"><div class="dots"><span class="dot"></span><span class="dot"></span><span class="dot"></span></div>
+		<div class="mid"><div class="at">Hit points 0 / 38</div><span class="roll">🎲 Death save</span></div>
+		<div class="dots bad"><span class="dot"></span><span class="dot"></span><span class="dot"></span></div></div>
+	<div class="row"><span class="lab">Conditions</span><span class="chip cond">Unconscious<small>at 0 HP</small></span><span class="chip cond">Prone</span><span class="chip add">＋</span></div>
+	<div class="toast">Concentration ended — Bless</div>
+</div>
+
+<h2>B · Suggested, the player adds it</h2>
+<p class="why">Nothing is added; the conditions row shows Unconscious as a dashed suggestion the player taps to take. The tracker
+surfaces, the player confirms. Honest to "never auto-applies", but RAW gives no choice here, and an untapped suggestion leaves the
+sheet saying the character can act.</p>
+<div class="card">
+	<div class="down"><div class="dots"><span class="dot"></span><span class="dot"></span><span class="dot"></span></div>
+		<div class="mid"><div class="at">Hit points 0 / 38</div><span class="roll">🎲 Death save</span></div>
+		<div class="dots bad"><span class="dot"></span><span class="dot"></span><span class="dot"></span></div></div>
+	<div class="row"><span class="lab">Conditions</span><span class="chip ghost">＋ <b>Unconscious</b> — you are at 0 HP</span><span class="chip add">＋</span></div>
+	<div class="toast">Concentration ended — Bless</div>
+</div>
+
+<h2>C · Read from the hit points, never stored</h2>
+<p class="why">Nothing is written: the sheet derives Unconscious while hit points are 0 and the character is not dead, the 0 HP block
+says it under its numbers, and the conditions row shows it as a locked chip whose hover says "from 0 hit points — ends when you
+regain one". No marker, no clean-up on heal, cannot drift; it cannot be removed by hand, which RAW agrees with.</p>
+<div class="card">
+	<div class="down"><div class="dots"><span class="dot"></span><span class="dot"></span><span class="dot"></span></div>
+		<div class="mid"><div class="at">Hit points 0 / 38</div><span class="roll">🎲 Death save</span><div class="state">Unconscious</div></div>
+		<div class="dots bad"><span class="dot"></span><span class="dot"></span><span class="dot"></span></div></div>
+	<div class="row"><span class="lab">Conditions</span><span class="chip locked">🔒 Unconscious</span><span class="chip cond">Prone</span><span class="chip add">＋</span></div>
+	<div class="tip">hover: From 0 hit points — ends when you regain one (SRD 5.1, 5.2.1).</div>
+	<div class="toast">Concentration ended — Bless</div>
+</div>
+</body>
+</html>
