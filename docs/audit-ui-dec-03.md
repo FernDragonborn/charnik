@@ -187,8 +187,10 @@ its line in `README.md`, once every box is ticked or the item has moved into a t
       where a token is used.**
 - [ ] **C21 · minor · the editor says "Systems" where the field is "Editions", disables a menu item,
       and widens the page when it opens.**
-- [ ] **C22 · minor · empty sections still show** ("OPTION · Nothing here yet."), a monster subtitle
+- [x] **C22 · minor · empty sections still show** ("OPTION · Nothing here yet."), a monster subtitle
       ends in "·", and Ukrainian keeps "1d6 acid" and "60 ft".
+      **Closed:** an empty linked table is its add button alone, or nothing where content is read-only;
+      the subtitle drops its dot; a damage type reads in the catalog's words. "60 ft" is B21's.
 - [x] **C23 · minor · the palette repeats its group headers out of order** and lists four pages.
       **Closed:** each type is one group, in the order its best match ranks, its heading from the
       catalog. The four pages stay: with an empty query they are the palette's whole use.
