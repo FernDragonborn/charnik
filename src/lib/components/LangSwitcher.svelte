@@ -6,6 +6,15 @@
 	import { _, LOCALES, FALLBACK_LOCALE } from '#lib/i18n/index.ts';
 	import { app } from '#lib/stores/app.svelte.ts';
 
+	/** The language by the start of its own name — "Укр", "Eng" — and not its code: "UK" reads as
+	 *  the United Kingdom (audit-ui C18). */
+	const shortName = $derived(
+		(LOCALES.find((locale) => locale.id === app.activeLocale)?.label ?? app.activeLocale).slice(
+			0,
+			3,
+		),
+	);
+
 	function cycle() {
 		const ids = LOCALES.map((l) => l.id);
 		app.activeLocale = ids[(ids.indexOf(app.activeLocale) + 1) % ids.length] ?? FALLBACK_LOCALE;
@@ -20,5 +29,5 @@
 	use:provenance={$_('settings.language')}
 	aria-label={$_('settings.language')}
 >
-	{app.activeLocale.toUpperCase()}
+	<span lang={app.activeLocale}>{shortName}</span>
 </button>

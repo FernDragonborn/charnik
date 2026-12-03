@@ -178,8 +178,10 @@ its line in `README.md`, once every box is ticked or the item has moved into a t
       (`.count` 2.22:1 light, 2.57:1 dark; `.edition-tag` 3.10:1).
 - [ ] **C17 · minor · Settings' tabs are buttons**: no arrows, no URL, and the Table pane is reached
       only by its link.
-- [ ] **C18 · minor · the language chip reads "UK"** — the United Kingdom to many — and stands in the
+- [x] **C18 · minor · the language chip reads "UK"** — the United Kingdom to many — and stands in the
       corner of every dialog.
+      **Closed:** the chip reads "Укр", "Eng". The dialog corner stays: `internals/ui.md` asks every
+      full-screen dialog to carry the switch, for a reader who cannot read the language it opened in.
 - [ ] **C19 · minor · the topbar's moon and sun drop a custom theme** (THEME-FOLLOWS-SYSTEM).
 - [ ] **C20 · minor · theme cards nest buttons in a `role=button`; the token editor says nothing about
       where a token is used.**
