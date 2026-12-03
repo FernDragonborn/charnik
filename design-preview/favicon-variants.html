@@ -2,7 +2,7 @@
 <html lang="uk">
 <head>
 <meta charset="utf-8" />
-<title>Favicon — pencil stub, miniature</title>
+<title>Favicon — мініатюра з мечем</title>
 <style>
 	:root { --crimson: #cf2b40; --ink: #e6e8ec; --bg: #0f1116; --muted: #878f9d; }
 	* { box-sizing: border-box; }
@@ -15,14 +15,18 @@
 	.card h3 { margin: 0 0 4px; font-size: 14px; }
 	.card .why { color: var(--muted); font-size: 12px; margin: 0 0 4px; min-height: 36px; }
 	.card .risk { color: #e0a339; font-size: 12px; margin: 0 0 12px; min-height: 36px; }
+	.card .colours { color: var(--muted); font-size: 12px; margin: 0 0 10px; }
 	/* two browser chromes, a tab in each, the icon at its real 16px */
 	.tabs { display: grid; gap: 8px; margin-bottom: 12px; }
-	.chrome { display: flex; align-items: flex-end; height: 38px; padding: 0 8px; border-radius: 6px; }
+	.chrome { display: flex; align-items: flex-end; height: 38px; padding: 0 8px; border-radius: 6px; gap: 2px; }
 	.chrome.dark { background: #202124; }
 	.chrome.light { background: #dee1e6; }
-	.tab { display: flex; align-items: center; gap: 8px; height: 30px; padding: 0 12px; border-radius: 8px 8px 0 0; font: 12px system-ui; width: 190px; }
+	.tab { display: flex; align-items: center; gap: 8px; height: 30px; padding: 0 12px; border-radius: 8px 8px 0 0; font: 12px system-ui; width: 150px; }
 	.dark .tab { background: #35363a; color: #e8eaed; }
 	.light .tab { background: #fff; color: #202124; }
+	/* an inactive tab sits on the chrome itself, which is where a transparent icon is tested hardest */
+	.dark .tab.idle { background: transparent; color: #9aa0a6; }
+	.light .tab.idle { background: transparent; color: #5f6368; }
 	.tab svg { width: 16px; height: 16px; flex: none; }
 	.sizes { display: flex; align-items: flex-end; gap: 14px; }
 	.sizes svg { display: block; }
@@ -31,66 +35,59 @@
 </style>
 </head>
 <body>
-<h1>Favicon — два напрями з брифу</h1>
-<p class="note">Кожен варіант — одна SVG 32×32 у кольорах застосунку. Над кожною — вкладка браузера в темній і світлій
-обгортці, де іконка стоїть у справжні 16px; під нею 32 і 64px. Вибирати з вкладки: це місце, де іконку побачать
-найчастіше. Під назвою — для чого вона мала б читатися, а не що в ній намальовано.</p>
+<h1>Favicon — мініатюра з мечем</h1>
+<p class="note">Олівець знято, з мініатюр лишилась фігурка з мечем. Кожен варіант — одна SVG 32×32; меч скрізь з
+темною обводкою, щоб читався на 16px. Кольорів два, щонайбільше три, обводка не в рахунок. Над кожним — активна й
+неактивна вкладка в темній і світлій обгортці, іконка у справжні 16px; під ними 32 і 64px. S13 і S14 — один колір на
+прозорому, щоб побачити, як він виходить на обох обгортках.</p>
 
-<h2>Кінчик олівця · аркуш ведуть олівцем, бо його числа весь час міняються</h2>
-<div class="grid" id="pencils"></div>
+<h2>Точка відліку</h2>
+<div class="grid" id="base"></div>
 
-<h2>Мініатюра на підставці · це твій персонаж на столі</h2>
-<div class="grid" id="minis"></div>
+<h2>З обведеним мечем · два кольори</h2>
+<div class="grid" id="two"></div>
+
+<h2>На плитці · фон сам стає кольором</h2>
+<div class="grid" id="tile"></div>
+
+<h2>Один колір на прозорому</h2>
+<div class="grid" id="one"></div>
 
 <script>
-	// one 32×32 drawing per variant; the crimson is the brand, the ink reads on both chromes because
-	// every shape carries a dark outline
 	const OUT = '#1a1d24';
+	const CRIMSON = '#cf2b40';
+	const INK = '#e6e8ec';
+	const GOLD = '#e0a339';
+
+	const line = (a, b, colour, width) =>
+		`<path d="M${a[0]} ${a[1]} L${b[0]} ${b[1]}" stroke="${colour}" stroke-width="${width}" stroke-linecap="round" fill="none"/>`;
+	/** A sword from its pommel to its tip, the guard across it near the pommel; the dark pass under the
+	 *  coloured one is the outline that keeps it from dissolving into two dots at 16px. */
+	function sword({ pommel, tip, colour, width = 2.4, guard = 5, outline = OUT }) {
+		const [dx, dy] = [tip[0] - pommel[0], tip[1] - pommel[1]];
+		const length = Math.hypot(dx, dy);
+		const [ux, uy] = [dx / length, dy / length];
+		const at = [pommel[0] + ux * 3, pommel[1] + uy * 3];
+		const g1 = [at[0] - uy * guard / 2, at[1] + ux * guard / 2];
+		const g2 = [at[0] + uy * guard / 2, at[1] - ux * guard / 2];
+		const under = outline ? line(pommel, tip, outline, width + 2.2) + line(g1, g2, outline, width + 2) : '';
+		return under + line(pommel, tip, colour, width) + line(g1, g2, colour, width - 0.2);
+	}
+	const figure = ({ x = 16, top = 12, foot = 25.5, half = 3, spread = 6, head = 4, colour, outline = OUT }) =>
+		`<g stroke="${outline}" stroke-width="1.6" stroke-linejoin="round">
+			<path d="M${x - spread} ${foot} L${x - half} ${top} L${x + half} ${top} L${x + spread} ${foot} Z" fill="${colour}"/>
+			<circle cx="${x}" cy="${top - head + 0.3}" r="${head}" fill="${colour}"/></g>`;
+	const base = ({ x = 16, y = 26.5, rx = 11, ry = 3.6, colour, outline = OUT }) =>
+		`<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" fill="${colour}" stroke="${outline}" stroke-width="1.6"/>`;
+	const tile = (colour) => `<rect x="1" y="1" width="30" height="30" rx="7" fill="${colour}"/>`;
+
 	const V = {
-		pencils: [
+		base: [
 			{
-				name: 'P1 · кінчик навскіс',
-				risk: 'Найближче до «олівця» з шести; без корпусу може читатися як «писати / редагувати» взагалі.',
-				why: 'Лише загострений кінець: корпус виходить за край кадру, тож велике лишається тим, що впізнають, — зрізаним деревом і грифелем.',
-				svg: `<g transform="rotate(45 16 16)" stroke="${OUT}" stroke-width="1.6" stroke-linejoin="round">
-					<path d="M9 -6 L23 -6 L23 12 L9 12 Z" fill="#cf2b40"/>
-					<path d="M9 12 Q 11.3 14 13.7 12 Q 16 14 18.3 12 Q 20.7 14 23 12 L16 30 Z" fill="#f1d9b5"/>
-					<path d="M13.6 24 L16 30 L18.4 24 Z" fill="${OUT}"/></g>`,
-			},
-			{
-				name: 'P2 · кінчик, що веде рядок',
-				risk: 'Рядок забирає місце в кінчика, і на 16px той дрібнішає; рядок може читатися як «підпис».',
-				why: 'Той самий кінчик і коротка лінія з-під нього: аркуш саме ведуть, а не редагують документ.',
-				svg: `<path d="M3 29 C 7 27, 9.5 30.5, 13.5 28.5" fill="none" stroke="#878f9d" stroke-width="2.4" stroke-linecap="round"/>
-					<g transform="rotate(45 19 13)" stroke="${OUT}" stroke-width="1.6" stroke-linejoin="round">
-					<path d="M13 -8 L25 -8 L25 9 L13 9 Z" fill="#cf2b40"/>
-					<path d="M13 9 Q 15 10.8 17 9 Q 19 10.8 21 9 Q 23 10.8 25 9 L19 25 Z" fill="#f1d9b5"/>
-					<path d="M17 20 L19 25 L21 20 Z" fill="${OUT}"/></g>`,
-			},
-			{
-				name: 'P3 · кінчик прямо вниз',
-				risk: 'Прямовисний клин на 16px може прочитатися як наконечник пера чи стрілка вниз.',
-				why: 'Найбільший кінчик із трьох: корпус приходить згори з-за краю, зрізане дерево з хвилястим краєм фарби.',
-				svg: `<g stroke="${OUT}" stroke-width="1.6" stroke-linejoin="round">
-					<path d="M7 -2 L25 -2 L25 11 L7 11 Z" fill="#cf2b40"/>
-					<path d="M7 11 Q 10 13.6 13 11 Q 16 13.6 19 11 Q 22 13.6 25 11 L16 30 Z" fill="#f1d9b5"/>
-					<path d="M13.2 24 L16 30 L18.8 24 Z" fill="${OUT}"/></g>`,
-			},
-		],
-		minis: [
-			{
-				name: 'M1 · фігура в плащі на круглій підставці',
-				risk: 'Читається як шаховий пішак — найсильніший ризик із шести.',
-				why: 'Голова й плащ на диску — читається як «фігурка», а не як людина-аватар завдяки підставці.',
-				svg: `<g stroke="${OUT}" stroke-width="1.6" stroke-linejoin="round">
-					<ellipse cx="16" cy="26.5" rx="11" ry="3.6" fill="#cf2b40"/>
-					<path d="M9.5 25.5 L13 11 L19 11 L22.5 25.5 Z" fill="#e6e8ec"/>
-					<circle cx="16" cy="8" r="4.2" fill="#e6e8ec"/></g>`,
-			},
-			{
-				name: 'M2 · фігура з мечем',
-				risk: 'Меч на 16px — дві жовті точки; без нього це той самий пішак.',
-				why: 'Те саме, але піднятий меч: «персонаж у грі», а не шахова фігура.',
+				name: 'M2 · фігура з мечем, як була',
+				colours: 'Червоний, білий, золото',
+				risk: 'Меч без обводки — на 16px дві золоті точки.',
+				why: 'Ідея, що сподобалась: персонаж у грі, а не шахова фігура.',
 				svg: `<g stroke="${OUT}" stroke-width="1.6" stroke-linejoin="round">
 					<ellipse cx="15" cy="26.5" rx="10.5" ry="3.6" fill="#cf2b40"/>
 					<path d="M9 25.5 L12 12 L18 12 L21 25.5 Z" fill="#e6e8ec"/>
@@ -98,14 +95,116 @@
 					<path d="M20 13 L26.5 3.5" stroke="#e0a339" stroke-width="2.6" stroke-linecap="round"/>
 					<path d="M19 11.5 L23 14.5" stroke="${OUT}" stroke-width="2.4" stroke-linecap="round"/></g>`,
 			},
+		],
+		two: [
 			{
-				name: 'M3 · каптур на шестикутній підставці',
-				risk: 'Схоже на привида або кулю з гільзою; шестикутник на 16px не читається.',
-				why: 'Шестикутник — клітинка карти; каптур — найпростіший силует героя, без обличчя.',
-				svg: `<g stroke="${OUT}" stroke-width="1.6" stroke-linejoin="round">
-					<path d="M5 25 L9.5 21.5 L22.5 21.5 L27 25 L22.5 28.5 L9.5 28.5 Z" fill="#cf2b40"/>
-					<path d="M16 3.5 C 9 5, 8.5 14, 9.5 23 L22.5 23 C 23.5 14, 23 5, 16 3.5 Z" fill="#e6e8ec"/>
-					<path d="M12.5 13 C 13 9.5, 19 9.5, 19.5 13 L19 16 L13 16 Z" fill="${OUT}"/></g>`,
+				name: 'S1 · M2 з обведеним білим мечем',
+				colours: 'Червоний + білий',
+				risk: 'Найближче до M2; фігура й меч одного кольору можуть злитися там, де торкаються.',
+				why: 'Мінімальна зміна: той самий силует, меч білий з обводкою.',
+				svg: base({ x: 14, rx: 10.5, colour: CRIMSON }) + figure({ x: 14, colour: INK }) + sword({ pommel: [19, 15], tip: [27.5, 3], colour: INK }),
+			},
+			{
+				name: 'S2 · червона фігура, білий меч',
+				colours: 'Червоний + білий',
+				risk: 'Червоне на темній обгортці темніше за біле — фігура може «провалитися».',
+				why: 'Меч — найсвітліше, тож саме він тягне око на 16px.',
+				svg: base({ x: 14, rx: 10.5, colour: CRIMSON }) + figure({ x: 14, colour: CRIMSON }) + sword({ pommel: [19, 15], tip: [27.5, 3], colour: INK }),
+			},
+			{
+				name: 'S3 · меч угору перед собою',
+				colours: 'Червоний + білий',
+				risk: 'Вертикальний меч по центру ділить фігуру навпіл; може читатися як хрест.',
+				why: 'Поза присяги: меч прямо, вістрям угору, перед тілом.',
+				svg: base({ colour: CRIMSON }) + figure({ colour: CRIMSON }) + sword({ pommel: [16, 22], tip: [16, 1.8], colour: INK, guard: 7 }),
+			},
+			{
+				name: 'S4 · великий меч навскіс через кадр',
+				colours: 'Білий + золото',
+				risk: 'Меч переважує фігуру — читається як «зброя», а не «персонаж».',
+				why: 'Меч найбільший об’єкт, тому на 16px читається першим, фігура його підпирає.',
+				svg: base({ x: 13, rx: 10, colour: GOLD }) + figure({ x: 13, colour: INK }) + sword({ pommel: [16.5, 18], tip: [30, 1.5], colour: GOLD, width: 3, guard: 6 }),
+			},
+			{
+				name: 'S5 · золотий меч, червона фігура',
+				colours: 'Червоний + золото',
+				risk: 'Без білого немає найсвітлішої плями — на світлій вкладці менш контрастне.',
+				why: 'Два теплі кольори: обидва читаються і на світлому, і на темному.',
+				svg: base({ x: 14, rx: 10.5, colour: GOLD }) + figure({ x: 14, colour: CRIMSON }) + sword({ pommel: [19, 15], tip: [27.5, 3], colour: GOLD }),
+			},
+			{
+				name: 'S6 · зі щитом і мечем',
+				colours: 'Червоний + білий',
+				risk: 'Щит на 16px — пляма; деталей більше, ніж вміщає вкладка.',
+				why: 'Щит закриває тіло, меч піднятий — класичний силует воїна.',
+				svg:
+					base({ x: 15, colour: CRIMSON }) +
+					figure({ x: 15, colour: INK }) +
+					sword({ pommel: [20, 15], tip: [28, 3.5], colour: INK }) +
+					`<path d="M6.5 13 L13 13 L13 19 C 13 22, 10 24, 9.75 24.2 C 9.5 24, 6.5 22, 6.5 19 Z" fill="${CRIMSON}" stroke="${OUT}" stroke-width="1.6" stroke-linejoin="round"/>`,
+			},
+			{
+				name: 'S7 · меч уткнутий у підставку',
+				colours: 'Червоний + білий',
+				risk: 'Спокійна поза; меч униз може читатися як хрест на могилі.',
+				why: 'Персонаж спирається на меч — відпочинок між боями, а не атака.',
+				svg: base({ colour: CRIMSON }) + figure({ x: 12.5, colour: CRIMSON }) + sword({ pommel: [20.5, 7], tip: [20.5, 26], colour: INK, guard: 6 }),
+			},
+			{
+				name: 'S8 · крупний план: верх фігури, меч угорі',
+				colours: 'Червоний + білий',
+				risk: 'Без підставки втрачається «мініатюра» — це вже просто воїн.',
+				why: 'Кадр обрізано по пояс, тож голова й меч удвічі більші на 16px.',
+				svg: figure({ x: 13, top: 17, foot: 33, half: 5, spread: 11, head: 6, colour: CRIMSON }) + sword({ pommel: [20, 19], tip: [29.5, 2.5], colour: INK, width: 3, guard: 6 }),
+			},
+			{
+				name: 'S9 · токен згори: коло з силуетом',
+				colours: 'Червоний + білий',
+				risk: 'Коло з фігурою — найпоширеніша форма аватара; мініатюра тут угадується лише за мечем.',
+				why: 'Підставка, яку видно згори, як на карті: коло стає рамкою, усередині — герой із мечем.',
+				svg:
+					`<circle cx="16" cy="16" r="14.2" fill="${CRIMSON}" stroke="${OUT}" stroke-width="1.6"/>` +
+					figure({ x: 14, top: 14, foot: 27.5, half: 2.6, spread: 5.5, head: 3.6, colour: INK }) +
+					sword({ pommel: [18.5, 16.5], tip: [24.5, 6.5], colour: INK, guard: 4.5 }),
+			},
+		],
+		tile: [
+			{
+				name: 'S10 · біла фігура на червоній плитці',
+				colours: 'Червоний + білий',
+				risk: 'Плитка — як в іконок застосунків; на десктопі виглядатиме як «ще одна апка».',
+				why: 'Плитка однакова на світлій і темній обгортці, тож іконку не треба підганяти під тему браузера.',
+				svg: tile(CRIMSON) + base({ x: 14, y: 26, rx: 9, ry: 3, colour: INK }) + figure({ x: 14, top: 12.5, foot: 25, colour: INK }) + sword({ pommel: [18.5, 15], tip: [26.5, 4], colour: INK }),
+			},
+			{
+				name: 'S11 · червона фігура на темній плитці',
+				colours: 'Темний + червоний + білий',
+				risk: 'Темна плитка на темній обгортці зливається з нею — лишається лише фігура.',
+				why: 'Кольори самого застосунку: темний фон, червоний акцент, білий меч.',
+				svg: tile(OUT) + base({ x: 14, y: 26, rx: 9, ry: 3, colour: CRIMSON, outline: CRIMSON }) + figure({ x: 14, top: 12.5, foot: 25, colour: CRIMSON, outline: CRIMSON }) + sword({ pommel: [18.5, 15], tip: [26.5, 4], colour: INK }),
+			},
+			{
+				name: 'S12 · золота плитка, темний силует',
+				colours: 'Золото + темний',
+				risk: 'Золото на світлій вкладці блідне; темний силует — як у знака заборони чи попередження.',
+				why: 'Силует вирізано з плитки: найвищий контраст із дванадцяти.',
+				svg: tile(GOLD) + base({ x: 14, y: 26, rx: 9, ry: 3, colour: OUT }) + figure({ x: 14, top: 12.5, foot: 25, colour: OUT }) + sword({ pommel: [18.5, 15], tip: [26.5, 4], colour: OUT, outline: null }),
+			},
+		],
+		one: [
+			{
+				name: 'S13 · лише червоний на прозорому',
+				colours: 'Червоний (+ обводка)',
+				risk: 'Червоний із темною обводкою на темній обгортці тоншає: лишається червона пляма.',
+				why: 'Найпростіше: один колір, форма сама за себе.',
+				svg: base({ x: 14, rx: 10.5, colour: CRIMSON }) + figure({ x: 14, colour: CRIMSON }) + sword({ pommel: [19, 15], tip: [27.5, 3], colour: CRIMSON }),
+			},
+			{
+				name: 'S14 · лише білий на прозорому',
+				colours: 'Білий (+ обводка)',
+				risk: 'На світлій обгортці біле тримає тільки обводка — силует виходить «контурним».',
+				why: 'Те саме в білому — щоб порівняти, який один колір виживає на обох обгортках.',
+				svg: base({ x: 14, rx: 10.5, colour: INK }) + figure({ x: 14, colour: INK }) + sword({ pommel: [19, 15], tip: [27.5, 3], colour: INK }),
 			},
 		],
 	};
@@ -113,10 +212,10 @@
 	for (const [id, list] of Object.entries(V)) {
 		document.getElementById(id).innerHTML = list
 			.map(
-				(v) => `<div class="card"><h3>${v.name}</h3><p class="why">${v.why}</p><p class="risk">Ризик: ${v.risk}</p>
+				(v) => `<div class="card"><h3>${v.name}</h3><p class="colours">${v.colours}</p><p class="why">${v.why}</p><p class="risk">Ризик: ${v.risk}</p>
 				<div class="tabs">
-					<div class="chrome dark"><div class="tab">${icon(v.svg, 16)} Charnik</div></div>
-					<div class="chrome light"><div class="tab">${icon(v.svg, 16)} Charnik</div></div>
+					<div class="chrome dark"><div class="tab">${icon(v.svg, 16)} Charnik</div><div class="tab idle">${icon(v.svg, 16)} Charnik</div></div>
+					<div class="chrome light"><div class="tab">${icon(v.svg, 16)} Charnik</div><div class="tab idle">${icon(v.svg, 16)} Charnik</div></div>
 				</div>
 				<div class="sizes"><span class="on-dark">${icon(v.svg, 32)}</span><span class="on-light">${icon(v.svg, 32)}</span><span class="on-dark">${icon(v.svg, 64)}</span></div></div>`,
 			)
