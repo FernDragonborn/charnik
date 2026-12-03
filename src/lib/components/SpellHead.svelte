@@ -1,4 +1,5 @@
 <script lang="ts">
+	import type { Snippet } from 'svelte';
 	// The "shapka" of a spell article: eyebrow (level · school · edition), title (+ ritual/concentration
 	// chips), and the effect/casting strip. Structural stats are read-only; only the title is editable
 	// (translate). Prose lives BELOW in ArticleProse; the dispatcher (WikiDetail) stacks them.
@@ -16,11 +17,14 @@
 		spell,
 		editable = false,
 		draft,
+		titleAside,
 	}: {
 		detail: DetailModel;
 		spell: SpellModel;
 		editable?: boolean;
 		draft?: WikiEditDraft | undefined;
+		/** Beside the title: the article's edition switch (`internals/content.md` ▸ One article, two editions). */
+		titleAside?: Snippet | undefined;
 	} = $props();
 
 	/** Has this spell anything to roll? A utility spell had a 116px tile saying "No roll" — a banner
@@ -39,6 +43,7 @@
 	{:else}
 		<h1>{detail.title}</h1>
 	{/if}
+	{@render titleAside?.()}
 	{#if !rolls}<span class="stat-chip {spell.resChip}">{sayText(spell.resLabel, $_)}</span>{/if}
 	{#if spell.ritual}<span class="stat-chip util">{$_('compendium.ritual')}</span>{/if}
 	{#if spell.concentration}<span class="stat-chip save">{$_('compendium.concentration')}</span>{/if}

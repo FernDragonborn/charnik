@@ -345,22 +345,6 @@
 	outline-offset: 1px;
 }
 
-/* segmented toggles (ruleset / enforcement / ASI + boost shapes) */
-.build-page .segment-group {
-	display: flex;
-	border: 1px solid var(--color-border-strong);
-	border-radius: var(--radius);
-	overflow: hidden;
-}
-.build-page .segment-group button {
-	all: unset;
-	font-family: var(--font-display);
-	font-weight: 600;
-	font-size: var(--font-size-xs);
-	padding: var(--space-1-5) var(--space-3);
-	color: var(--color-text-muted);
-	cursor: pointer;
-}
 /* The round ✓ that TAKES a row, as opposed to reading it (ui.md §11: a row's own state sits on the
    left). Shared by the sectioned picker's rows and the feat pane's ability-improvement row; where it
    sits inside a row belongs to that row. */
@@ -394,25 +378,6 @@
 	outline-offset: 2px;
 }
 
-.build-page .segment-group button:hover {
-	color: var(--color-text);
-}
-/* shown and explained, not offered — `aria-disabled`, so the hover still reads why */
-.build-page .segment-group button[aria-disabled='true'] {
-	opacity: 0.4;
-	cursor: not-allowed;
-}
-/* `all: unset` above takes the global focus ring with it, and at (0,2,1) it outranks the `:focus-visible`
-   rule in app.css — so every control that unsets has to put it back (as `.slot`, `.pick-chip`, `.cell`
-   and the rest of the module already do). */
-.build-page .segment-group button:focus-visible {
-	outline: var(--focus-ring);
-	outline-offset: -2px;
-}
-.build-page .segment-group button.on {
-	background: var(--color-good-soft);
-	color: var(--color-good);
-}
 .build-page .segment-group button.free.on {
 	background: var(--color-resource-soft);
 	color: var(--color-resource);

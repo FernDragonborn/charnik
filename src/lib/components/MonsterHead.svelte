@@ -1,4 +1,5 @@
 <script lang="ts">
+	import type { Snippet } from 'svelte';
 	// The "shapka" of a monster stat block: eyebrow, title, the vitals + abilities panels, and the
 	// senses/defenses band. Structural stats are read-only; only the title is editable (translate).
 	import { abilityShortLabel } from '#lib/util/format.ts';
@@ -15,11 +16,14 @@
 		monster,
 		editable = false,
 		draft,
+		titleAside,
 	}: {
 		detail: DetailModel;
 		monster: MonsterModel;
 		editable?: boolean;
 		draft?: WikiEditDraft | undefined;
+		/** Beside the title: the article's edition switch (`internals/content.md` ▸ One article, two editions). */
+		titleAside?: Snippet | undefined;
 	} = $props();
 </script>
 
@@ -34,7 +38,10 @@
 {#if editable && draft}
 	<EditableTitle bind:value={draft.name} placeholder={detail.title} />
 {:else}
-	<h1>{detail.title}</h1>
+	<div class="title-line">
+		<h1>{detail.title}</h1>
+		{@render titleAside?.()}
+	</div>
 {/if}
 <div class="content-cols">
 	<div class="detail-panel">

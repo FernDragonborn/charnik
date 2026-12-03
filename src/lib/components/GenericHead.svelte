@@ -1,4 +1,5 @@
 <script lang="ts">
+	import type { Snippet } from 'svelte';
 	// The "shapka" for every non-spell, non-monster article (species, class, feat, item, …): eyebrow,
 	// title, an optional ability grid, and the generic key/value meta grid. Only the title is editable
 	// (translate); the meta cells are read-only. Play-mode `actions` (Spellbook) render in the
@@ -18,10 +19,13 @@
 		detail,
 		editable = false,
 		draft,
+		titleAside,
 	}: {
 		detail: DetailModel;
 		editable?: boolean;
 		draft?: WikiEditDraft | undefined;
+		/** Beside the title: the article's edition switch (`internals/content.md` ▸ One article, two editions). */
+		titleAside?: Snippet | undefined;
 	} = $props();
 </script>
 
@@ -29,7 +33,10 @@
 {#if editable && draft}
 	<EditableTitle bind:value={draft.name} placeholder={detail.title} />
 {:else}
-	<h1>{detail.title}</h1>
+	<div class="title-line">
+		<h1>{detail.title}</h1>
+		{@render titleAside?.()}
+	</div>
 {/if}
 {#if detail.abilities.length}
 	<div class="abilities">

@@ -7,6 +7,8 @@
 	import { resolve } from '$app/paths';
 	import { BASE_PATH } from '#lib/config/base-path.ts';
 	import { compendiumEntryPath } from '#lib/content/detail.ts';
+	import { HOMEBREW_SOURCE } from '#lib/content/homebrew.ts';
+	import { SYSTEMS } from '#lib/rules/pipeline.ts';
 	import { titleCase } from '#lib/util/format.ts';
 	import { _ } from '#lib/i18n/index.ts';
 	import { app } from '#lib/stores/app.svelte.ts';
@@ -100,10 +102,30 @@
 
 	// ranked results mix their types; each type is one group, in the order its best match ranks, so a
 	// heading is never said twice (audit-ui C23). `sort` is stable: the rank holds inside a group.
+	// an article found in both editions is one result, at its best rank, saying both editions; it
+	// opens the edition that ranked first, and its article switches (`internals/content.md` ▸ One article, two editions).
+	// The player's own fork stays a result of its own.
+	const foldedContent = $derived.by(() => {
+		const byArticle = new Map<string, ContentItem>();
+		const out: ContentItem[] = [];
+		for (const it of contentItems) {
+			const key = `${it.type}:${it.slug}`;
+			const held = it.source === HOMEBREW_SOURCE ? undefined : byArticle.get(key);
+			if (held) {
+				const both = new Set([...held.systems, ...it.systems]);
+				held.systems = SYSTEMS.filter((system) => both.has(system));
+				continue;
+			}
+			const own = { ...it, systems: [...it.systems] };
+			if (it.source !== HOMEBREW_SOURCE) byArticle.set(key, own);
+			out.push(own);
+		}
+		return out;
+	});
 	const groupedContent = $derived.by(() => {
 		const firstAt = new Map<string, number>();
-		for (const it of contentItems) if (!firstAt.has(it.type)) firstAt.set(it.type, firstAt.size);
-		return [...contentItems].sort(
+		for (const it of foldedContent) if (!firstAt.has(it.type)) firstAt.set(it.type, firstAt.size);
+		return [...foldedContent].sort(
 			(a, b) => (firstAt.get(a.type) ?? 0) - (firstAt.get(b.type) ?? 0),
 		);
 	});

@@ -1216,3 +1216,47 @@ svg.hand-drawn {
 .play-group:not([open]) summary:dir(rtl) svg {
 	rotate: 90deg;
 }
+
+/* segmented toggles (the builder's ruleset / enforcement / ASI shapes, an article's editions) */
+.segment-group {
+	display: flex;
+	border: 1px solid var(--color-border-strong);
+	border-radius: var(--radius);
+	overflow: hidden;
+}
+.segment-group button {
+	all: unset;
+	font-family: var(--font-display);
+	font-weight: 600;
+	font-size: var(--font-size-xs);
+	padding: var(--space-1-5) var(--space-3);
+	color: var(--color-text-muted);
+	cursor: pointer;
+}
+.segment-group button:hover {
+	color: var(--color-text);
+}
+/* shown and explained, not offered — `aria-disabled`, so the hover still reads why */
+.segment-group button[aria-disabled='true'] {
+	opacity: 0.4;
+	cursor: not-allowed;
+}
+/* `all: unset` above takes the global focus ring with it, and at (0,1,1) it outranks the `:focus-visible`
+   rule in app.css — so every control that unsets has to put it back (as `.slot`, `.pick-chip`, `.cell`
+   and the rest of the module already do). */
+.segment-group button:focus-visible {
+	outline: var(--focus-ring);
+	outline-offset: -2px;
+}
+.segment-group button.on {
+	background: var(--color-good-soft);
+	color: var(--color-good);
+}
+
+/* an article's title with what stands beside it — the edition switch */
+.title-line {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: var(--space-3);
+}

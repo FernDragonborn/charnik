@@ -3,6 +3,8 @@
 	// list of every content row + the wiki detail from its CSV. Reuses EntryList + WikiDetail.
 	import { detailsMenu } from '#lib/actions/detailsMenu.ts';
 	import { rowGrid } from '#lib/actions/rowGrid.ts';
+	import { differingColumns, editionsOf, foldEditions } from '#lib/content/edition-pairs.ts';
+	import { titleCase } from '#lib/util/format.ts';
 	import { foldForSearch } from '#lib/util/search-fold.ts';
 	import Icon from '#lib/components/Icon.svelte';
 	import { _ } from '#lib/i18n/index.ts';
@@ -20,6 +22,7 @@
 		sourceLabel,
 		compendiumEntryPath,
 		localizedName,
+		editionLabel,
 	} from '#lib/content/detail.ts';
 	import { toEntryGroups } from '#lib/content/entry-list.ts';
 	import { getSpellAccess } from '#lib/content/spellAccess.ts';
@@ -253,9 +256,43 @@
 			})
 			.sort(byDisplayName(localName, contentLocale));
 	});
+	// an article in both editions is ONE row, standing for the edition the reader switched to
+	// (`internals/content.md` ▸ One article, two editions); its editions are the ones the list would show
+	const shownEditions = (row: LoadedRow): LoadedRow[] =>
+		graph ? editionsOf(row, graph).filter((r) => inEdition(r) && isRowActive(r)) : [row];
+	const folded = $derived(foldEditions(rows, selected));
+	const selectedEditions = $derived(selected ? shownEditions(selected) : []);
+	const otherEdition = $derived(
+		selectedEditions.find((r) => r.effectiveId !== selected?.effectiveId) ?? null,
+	);
+	const differences = $derived(
+		selected && otherEdition
+			? differingColumns(selected, otherEdition).map((column) =>
+					$_(`contentField.${column}`, { default: titleCase(column.replace(/_/g, ' ')) }),
+				)
+			: [],
+	);
 
 	const groups = $derived(
-		toEntryGroups(groupRows(rows, groupBy, { type: selectedType, t: $_, graph }), localName, $_),
+		toEntryGroups(
+			groupRows(folded, groupBy, { type: selectedType, t: $_, graph }),
+			localName,
+			$_,
+		).map((group) => ({
+			...group,
+			entries: group.entries.map((entry) => {
+				const editions = shownEditions(entry.row);
+				return editions.length > 1
+					? {
+							...entry,
+							editions: editions.map((r) => ({
+								label: editionLabel(r.systems),
+								current: r === entry.row,
+							})),
+						}
+					: entry;
+			}),
+		})),
 	);
 	// spell "Available to" comes from the reverse UNION access index (inline classes ∪ spell_lists),
 	// NOT the raw column — so a class that gained the spell class-side still shows, with provenance.
@@ -635,7 +672,31 @@
 				{/key}
 			{:else}
 				<WikiDetail {detail}>
+					{#snippet titleAside()}
+						{#if selectedEditions.length > 1}
+							<div class="segment-group" role="group" aria-label={$_('compendium.edition')}>
+								{#each selectedEditions as edition (edition.effectiveId)}
+									<button
+										class:on={edition.effectiveId === selected?.effectiveId}
+										aria-pressed={edition.effectiveId === selected?.effectiveId}
+										onclick={() => openEntry(edition)}>{editionLabel(edition.systems)}</button
+									>
+								{/each}
+							</div>
+						{/if}
+					{/snippet}
 					{#snippet footer()}
+						{#if selected && otherEdition && differences.length}
+							<!-- what a player moving between tables watches for, read from the cells -->
+							<p class="edition-differs">
+								<b
+									>{$_('compendium.differsIn', {
+										values: { edition: editionLabel(otherEdition.systems) },
+									})}</b
+								>
+								{differences.join(' · ')}
+							</p>
+						{/if}
 						{#if graph && selected}
 							<LinkedRows
 								parent={selected}
@@ -850,6 +911,17 @@
 		letter-spacing: 0.04em;
 		color: var(--color-accent-bright);
 		white-space: nowrap;
+	}
+	.edition-differs {
+		margin: var(--space-4) 0 0;
+		padding: var(--space-2) var(--space-3);
+		border-inline-start: 3px solid var(--color-warning);
+		background: var(--color-surface-2);
+		border-radius: 0 var(--radius) var(--radius) 0;
+		font-size: var(--font-size-sm);
+	}
+	.edition-differs b {
+		color: var(--color-warning);
 	}
 	.back-to-browse {
 		margin-inline-start: auto;

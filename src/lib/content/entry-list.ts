@@ -16,6 +16,9 @@ export interface Entry<T> {
 	meta: string;
 	edition: string; // "5e" | "5.5e" | "5e · 5.5e" — shown dimmed when >1 edition is active
 	row: T;
+	/** An article in more than one edition, folded into this one row: each edition, and which one
+	 *  the row stands for (`internals/content.md` ▸ One article, two editions). Absent for a row with one edition. */
+	editions?: { label: string; current: boolean }[];
 }
 
 /** "60 feet" → "60 ft". The one safe swap on free SRD text, and it is on every single row. */
