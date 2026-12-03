@@ -144,7 +144,7 @@ its line in `README.md`, once every box is ticked or the item has moved into a t
       link.
       **Partly closed with B1:** the keys and raw cells read as words, the labels in the reader's
       language. Left: no id is a link.
-- [ ] **C5 · major · the 2014 subclass names have no spaces** ("PathoftheBerserker"), in the content
+- [x] **C5 · major · the 2014 subclass names have no spaces** ("PathoftheBerserker"), in the content
       pack's `name_en`.
 - [ ] **C6 · major · the web's Settings ▸ Data says "Use Export"** and there is no character export.
 - [ ] **C7 · major · focus falls to `<body>`** after the palette, the editor's modes, a save, a

@@ -226,7 +226,9 @@ export const CONTENT_SCHEMA_VERSION = 3;
 // install left at v87 keeps a Rage running until its clock or the ✕, and offers the High Elf none.
 // v89: the 2014 species and the High Elf teach their languages (`language_grants`). An install left
 // at v88 has every 2014 character speak nothing from its species.
-export const CONTENT_SEED_VERSION = 89;
+// v90: the 2014 subclass names keep their spaces ("Path of the Berserker"). An install left at
+// v89 shows them run together.
+export const CONTENT_SEED_VERSION = 90;
 // v2 (E3): content ids migrated kebab→snake, so saved character refs are rewritten forward.
 // v3: the same snaking re-run — the v2-SEEDED demo character still carried kebab refs.
 // v4: a character has a `uid`, and its inventory and class rows an id of their own — a class row
