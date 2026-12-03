@@ -586,7 +586,7 @@ A shared class lives in exactly ONE place. Reuse before making a scoped lookalik
 - `function simulateUpdateAvailable` — Dev-only: light the update chip without a published release, to preview its styling/states.
 - `function installUpdate` — Download + install the update the last check found, reporting progress; Rust restarts into the * new version when it …
 
-## Library functions & types (224 modules)
+## Library functions & types (225 modules)
 
 ### `src/lib/actions/anchored.ts`
 
@@ -659,6 +659,12 @@ A shared class lives in exactly ONE place. Reuse before making a scoped lookalik
 
 - `function wheelSideways`
 
+### `src/lib/build/build-todos.ts`
+
+- `interface BuildTodo`
+- `interface BuildTodoInput` — An empty field is required in BOTH modes — Strict vs Free decides whether a CAP is enforced, not * whether a choice w…
+- `function buildTodos`
+
 ### `src/lib/build/derive.ts`
 
 - `function halfFeatAbilities` — The abilities a half-feat's +1 may be assigned to, from its `ability_choice` column: `any` → all * six (Epic Boons), …
@@ -677,9 +683,6 @@ A shared class lives in exactly ONE place. Reuse before making a scoped lookalik
 - `interface ClassFeatureLine` — One class feature as the sheet lists it: which level handed it over, from which class, and * whether the character ha…
 - `interface ClassFeatureInput` — * Every class feature the drafted classes grant, gained ones first, then a short look-ahead.
 - `function classFeatureLines`
-- `interface BuildTodo`
-- `interface BuildTodoInput` — An empty field is required in BOTH modes — Strict vs Free decides whether a CAP is enforced, not * whether a choice w…
-- `function buildTodos`
 
 ### `src/lib/build/rules.ts`
 
@@ -2829,4 +2832,4 @@ A shared class lives in exactly ONE place. Reuse before making a scoped lookalik
 - `function didYouMean` — The suffix to append to an error reason: ` — did you mean "x" or "y"?`, or '' if nothing is * close.
 
 ---
-_51 tokens · 114 global classes · 63 components · 1719 exports across 241 modules · 131 duplicate suspects._
+_51 tokens · 114 global classes · 63 components · 1719 exports across 242 modules · 131 duplicate suspects._

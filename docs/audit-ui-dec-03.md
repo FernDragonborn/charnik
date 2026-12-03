@@ -76,11 +76,13 @@ its line in `README.md`, once every box is ticked or the item has moved into a t
       `SPELLS TAUGHT 0:2,1:1`; a class: `SKILL LIST`, `ASI LEVELS`, `STARTING EQUIPMENT` as cells, its
       labels English in Ukrainian; a subclass card holds `CLASS wizard` and nothing about what it does.
       A subclass is picked blind.
-- [ ] **B2 · blocker · a 5e standard array with a score set back to "—" still creates**, at 8, with
+- [x] **B2 · blocker · a 5e standard array with a score set back to "—" still creates**, at 8, with
       no todo.
-- [ ] **B3 · blocker · a 5.5e ASI taken with no ability chosen counts as done.**
-- [ ] **B4 · blocker · the 5.5e background's ability boost is never a todo**, so +3 is skipped
+- [x] **B3 · blocker · a 5.5e ASI taken with no ability chosen counts as done.**
+- [x] **B4 · blocker · the 5.5e background's ability boost is never a todo**, so +3 is skipped
       silently.
+      **Closed (B2–B4):** each is a required todo — array values not given out, background boosts
+      not placed, an ASI slot's abilities not chosen — so creation waits for it.
 - [ ] **B5 · blocker · a built character speaks no language**, not even Common, in either edition.
       The species rows carry no language column (their languages stand only in `text_en`), and the
       Languages pane says "Chosen 0" with no count to reach.
