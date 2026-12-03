@@ -18,7 +18,13 @@ import type { Said, SaidText } from '#lib/util/say.ts';
 import { packNameOf } from './disk';
 import { ITEM_TAG, parseBonusChoices, parseItemTags, type ItemTags } from './item-tags';
 import { resolveItem } from './resolved-item';
-import { columnHidden, columnWords, subclassFeatureWords } from './column-reading';
+import {
+	columnHidden,
+	columnLinks,
+	columnWords,
+	subclassFeatureWords,
+	type ColumnLink,
+} from './column-reading';
 
 /** Columns never shown as a meta cell (identity / localization / rendered elsewhere). */
 const COMMON = new Set([
@@ -129,7 +135,7 @@ const PROSE_LOC = new RegExp(`^(?:${PROSE_BASES.join('|')})_${LOCALE_TAG}$`);
 /** One k/v cell: what it is called (always a catalog entry) and what it says — a catalog entry when
  *  the word is the app's own vocabulary, the row's own text when it is data — and, where the words
  *  in it are defined by rows of their own, those rows, for the view to explain the cell with. */
-type MetaCell = [label: SaidText, value: Said, explainedBy?: LoadedRow[]];
+type MetaCell = [label: SaidText, value: Said, explainedBy?: LoadedRow[], links?: ColumnLink[]];
 
 interface AbilityScore {
 	/** The ability id (`str`) — `abilityShortLabel` gives it the reader's word for it. */
@@ -485,13 +491,16 @@ export function buildDetail(
 				: k === 'cost'
 					? [[fieldLabel(k), costSaid(v)]]
 					: [
-							[
-								fieldLabel(k),
-								columnWords(k, v, { from: row, graph, locale }) ??
+							((): MetaCell => {
+								const label = fieldLabel(k);
+								const value =
+									columnWords(k, v, { from: row, graph, locale }) ??
 									(asText(v) === 'true'
 										? { key: 'contentValue.yes', fallback: 'Yes' }
-										: cellText(v)),
-							],
+										: cellText(v));
+								const links = columnLinks(k, v, { from: row, graph, locale });
+								return links ? [label, value, [], links] : [label, value];
+							})(),
 						],
 		)
 		.concat(range?.cells ?? [], rungCells, subclassCells(row, graph, locale));

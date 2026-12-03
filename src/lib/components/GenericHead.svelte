@@ -9,6 +9,8 @@
 	import type { DetailModel } from '#lib/content/detail.ts';
 	import { describedRules } from '#lib/content/overrides.svelte.ts';
 	import { provenance } from '#lib/actions/provenance.ts';
+	import { compendiumEntryPath } from '#lib/content/detail.ts';
+	import { BASE_PATH } from '#lib/config/base-path.ts';
 	import type { WikiEditDraft } from './wikiEdit';
 	import EditableTitle from './EditableTitle.svelte';
 
@@ -43,12 +45,21 @@
 {#if detail.meta.length}
 	<div class="detail-meta">
 		<!-- by place, not by label: a +N item has one "Rarity at +N" cell per rung, one key between them -->
-		{#each detail.meta as [k, v, explainedBy], i (i)}
+		{#each detail.meta as [k, v, explainedBy, links], i (i)}
 			<!-- a cell whose words are defined by rows of their own says what they do on hover and on
 			     focus: `Mastery: Vex` alone is a word, not a rule -->
 			<div class="meta-cell" use:provenance={describedRules(explainedBy ?? [], detail.locale)}>
 				<div class="meta-key eyebrow">{sayText(k, $_)}</div>
-				<div class="meta-value">{say(v, $_)}</div>
+				<div class="meta-value">
+					{#if links}
+						<!-- a row it names opens its own article: a class, a subclass, a spell (audit-ui C4) -->
+						{#each links as link, at (link.row.effectiveId)}{#if at},
+							{/if}<a
+								href={compendiumEntryPath(BASE_PATH, link.row.type, link.row.source, link.row.id)}
+								>{link.label}</a
+							>{/each}
+					{:else}{say(v, $_)}{/if}
+				</div>
 			</div>
 		{/each}
 	</div>
