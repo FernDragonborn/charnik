@@ -47,9 +47,14 @@ export class MenuOverlay {
 	overlay = $state<OpenOverlay | null>(null);
 
 	openMenu = (kind: MenuKind, e: Event) => {
-		if (typeof window === 'undefined') return; // no DOM to anchor against (SSR, node tests)
 		const anchor = e.currentTarget;
-		if (!(anchor instanceof HTMLElement)) return;
+		if (anchor instanceof HTMLElement) this.openMenuAt(kind, anchor);
+	};
+
+	/** The same menu, under a control other than the one pressed — one standing in a surface that
+	 *  closes as the menu opens. */
+	openMenuAt = (kind: MenuKind, anchor: HTMLElement) => {
+		if (typeof window === 'undefined') return; // no DOM to anchor against (SSR, node tests)
 		// the trigger is a TOGGLE: with no backdrop swallowing the click, the button gets it back, and
 		// a menu that only ever opened would be one you can't put away with the control you opened it by
 		if (this.overlay?.kind === kind && this.overlay.anchor === anchor) {
