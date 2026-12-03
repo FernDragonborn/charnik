@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { spendDismissingPress } from '#lib/actions/spendDismissingPress.ts';
 	// The hit-point block. Two faces of one height: on its feet (`HpStanding`) and at 0 hit points or
 	// dead (`HpDown`). Around them, what belongs to the block and not to a face: the pencil that
 	// picks the motion played at 0 hit points, the list it opens, and the light a block two failures
@@ -111,7 +112,9 @@
 	}
 	/** A press outside the block and its list closes the list. */
 	function pressedElsewhere(event: PointerEvent) {
-		if (choosing && !block?.contains(event.target as Node)) choosing = false;
+		if (!choosing || block?.contains(event.target as Node)) return;
+		spendDismissingPress(event);
+		choosing = false;
 	}
 </script>
 

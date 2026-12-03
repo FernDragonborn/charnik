@@ -348,7 +348,7 @@ A shared class lives in exactly ONE place. Reuse before making a scoped lookalik
 | **HashDriftModal** | `items`, `onUpdate`, `onSkip`, `onNeverAsk` | The DATA-DRIFT question (DATA-VER-1): a file's body no longer matches its recorded |
 | **Icon** | `name`, `size`, `fill`, `label` | The app's icon set: Lucide (ISC), one component so a caller writes `<Icon name="x" />` and never |
 | **LangSwitcher** | — | The one canonical language switcher — reused everywhere (topbar, dialogs) so it looks and behaves |
-| **LanguagePicker** | `value`, `locales`, `allowAdd`, `accent` | Searchable language dropdown — one shared control for the translate view's FROM and TO pickers |
+| **LanguagePicker** | `value`, `locales`, `allowAdd`, `accent` |  |
 | **LinkedRows** | `parent`, `graph`, `locale`, `onopen`, `onadd` | The linked half of an article that owns a second table (`linked-tables.ts` says which): the |
 | **Loading** | `message`, `error` | Full-view loading screen shown while the sheet/content is being loaded (the derive can take a |
 | **MissingContentModal** | — | The rules are gone (REL-4). |
@@ -586,7 +586,7 @@ A shared class lives in exactly ONE place. Reuse before making a scoped lookalik
 - `function simulateUpdateAvailable` — Dev-only: light the update chip without a published release, to preview its styling/states.
 - `function installUpdate` — Download + install the update the last check found, reporting progress; Rust restarts into the * new version when it …
 
-## Library functions & types (223 modules)
+## Library functions & types (224 modules)
 
 ### `src/lib/actions/anchored.ts`
 
@@ -637,6 +637,10 @@ A shared class lives in exactly ONE place. Reuse before making a scoped lookalik
 ### `src/lib/actions/rowGrid.ts`
 
 - `const rowGrid`
+
+### `src/lib/actions/spendDismissingPress.ts`
+
+- `function spendDismissingPress` — * A finger's press that closes a surface is spent on closing it: the click it would become must not * reach the row u…
 
 ### `src/lib/actions/submitOnEnter.ts`
 
@@ -2825,4 +2829,4 @@ A shared class lives in exactly ONE place. Reuse before making a scoped lookalik
 - `function didYouMean` — The suffix to append to an error reason: ` — did you mean "x" or "y"?`, or '' if nothing is * close.
 
 ---
-_51 tokens · 114 global classes · 63 components · 1718 exports across 240 modules · 131 duplicate suspects._
+_51 tokens · 114 global classes · 63 components · 1719 exports across 241 modules · 131 duplicate suspects._

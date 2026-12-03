@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { spendDismissingPress } from '#lib/actions/spendDismissingPress.ts';
 	// Searchable language dropdown — one shared control for the translate view's FROM and TO pickers
 	// (shared-ui-controls-one-component). Shows the current value by its native name, opens a panel with
 	// a type-to-filter search over the loaded content locales plus (when `allowAdd`) every other known
@@ -46,8 +47,10 @@
 
 	// close on an outside click/tap (capture phase, before inner handlers)
 	function root(node: HTMLElement) {
-		const onDown = (e: Event) => {
-			if (open && !node.contains(e.target as Node)) open = false;
+		const onDown = (e: PointerEvent) => {
+			if (!open || node.contains(e.target as Node)) return;
+			spendDismissingPress(e);
+			open = false;
 		};
 		document.addEventListener('pointerdown', onDown, true);
 		return { destroy: () => document.removeEventListener('pointerdown', onDown, true) };
