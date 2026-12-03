@@ -152,7 +152,7 @@ its line in `README.md`, once every box is ticked or the item has moved into a t
 - [x] **C6 · major · the web's Settings ▸ Data says "Use Export"** and there is no character export.
 - [x] **C7 · major · focus falls to `<body>`** after the palette, the editor's modes, a save, a
       delete, a theme clone and a linked row.
-- [ ] **C8 · major · Group, Filter and Edit compendium ignore Escape and the arrows.**
+- [x] **C8 · major · Group, Filter and Edit compendium ignore Escape and the arrows.**
 - [ ] **C9 · major · Home and End do nothing in the compendium's search list and the palette**, and
       the list's scroll box is a dead Tab stop.
 - [ ] **C10 · major · facet chips show raw values** (`very_rare`, `epic_boon`, English schools in
