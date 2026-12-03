@@ -6,6 +6,7 @@
 	// the CSV content packs. Built-in dark/light are read-only bases you clone from; the bundled
 	// Dracula/Catppuccin presets are worked examples you can add.
 	import { downloadFile } from '#lib/util/download-file.ts';
+	import { BUNDLED_THEMES } from '#lib/styles/presetThemes.ts';
 	import Icon, { type IconName } from '../Icon.svelte';
 	import ConfirmDialog from '../ConfirmDialog.svelte';
 	import { sayIfFails, toast } from '#lib/toast/toast.ts';
@@ -89,6 +90,12 @@
 	/** The theme asking to be deleted: a theme is a file the user wrote, so it goes only on a yes
 	 *  (audit-oct-27 U7). */
 	let deleting = $state<{ id: string; name: string } | null>(null);
+
+	/** The shipped palettes the user deleted. A deleted one stays deleted across launches (seeding
+	 *  skips an id it seeded once), so this is the only way back. */
+	const deletedBundled = $derived(
+		BUNDLED_THEMES.filter((bundled) => !app.customThemes.some((t) => t.id === bundled.id)),
+	);
 
 	function remove(id: string) {
 		app.customThemes = app.customThemes.filter((t) => t.id !== id);
@@ -253,6 +260,17 @@
 			</div>
 		{/each}
 	</div>
+	{#if deletedBundled.length}
+		<!-- a shipped palette deleted is one press from back: a delete is not a one-way door (audit-ui C14) -->
+		<div class="themes-restore">
+			{#each deletedBundled as t (t.id)}
+				<button class="btn ghost" onclick={() => addTheme(structuredClone(t))}
+					><Icon name="plus" size={13} />
+					{$_('settings.themes.restore', { values: { name: t.name } })}</button
+				>
+			{/each}
+		</div>
+	{/if}
 {:else if editing}
 	<!-- editor -->
 	<div class="editor-head">
@@ -319,6 +337,12 @@
 {/if}
 
 <style>
+	.themes-restore {
+		display: flex;
+		flex-wrap: wrap;
+		gap: var(--space-2);
+		margin-top: var(--space-3);
+	}
 	.themes-toolbar {
 		display: flex;
 		justify-content: flex-end;
