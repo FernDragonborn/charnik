@@ -165,12 +165,31 @@
 		const anchor = overlay.anchor;
 		if (!pop.contains(document.activeElement))
 			(pop.querySelector<HTMLElement>(FOCUSABLE) ?? pop).focus();
+		// whether the focus is in here, followed by events: by the time this effect is torn down the
+		// menu may already be gone from the page, taking the focus with it
+		let holdsFocus = pop.contains(document.activeElement);
+		const focusIn = () => (holdsFocus = true);
 		const closeOnFocusLeaving = (e: FocusEvent) => {
 			const to = e.relatedTarget;
-			if (to instanceof Node && !pop.contains(to) && !anchor?.contains(to)) combat.overlay = null;
+			// focus going nowhere — the control under it removed, a click on nothing — has not left
+			if (!(to instanceof Node) || pop.contains(to)) return;
+			holdsFocus = false;
+			if (!anchor?.contains(to)) combat.overlay = null;
 		};
+		pop.addEventListener('focusin', focusIn);
 		pop.addEventListener('focusout', closeOnFocusLeaving);
-		return () => pop.removeEventListener('focusout', closeOnFocusLeaving);
+		const trigger = overlay.returnFocus ?? anchor;
+		return () => {
+			pop.removeEventListener('focusin', focusIn);
+			pop.removeEventListener('focusout', closeOnFocusLeaving);
+			// a menu that closes with the focus inside it — an Enter that applied it — hands the focus
+			// back to what opened it, rather than letting it fall to the page (audit-ui A10)
+			if (!holdsFocus) return;
+			requestAnimationFrame(() => {
+				const lost = document.activeElement === document.body || !document.activeElement;
+				if (lost && trigger?.isConnected) trigger.focus({ preventScroll: true });
+			});
+		};
 	});
 
 	/** Escape closes the menu and hands the focus back to what opened it. */

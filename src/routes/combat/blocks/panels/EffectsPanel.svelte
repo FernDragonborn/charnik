@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { rescueFocus } from '#lib/actions/rescueFocus.ts';
 	// Effects panel body: active effects grouped into Buffs / Debuffs / Resources (each row shows its
 	// mechanical tags, a duration dropdown + remove), then read-only sections for item/feature-derived
 	// contributions, unrecognized tokens, and L3 plugin notes. Owns the duration-menu local state
@@ -70,8 +71,10 @@
 				<button
 					class="conc-badge"
 					use:provenance={$_('combat.effects.concentrating')}
-					onclick={combat.endConcentrationByHand}
-					><Icon name="target" size={13} /> {$_('combat.effects.concentration')}</button
+					onclick={(event) => {
+						combat.endConcentrationByHand();
+						rescueFocus(event);
+					}}><Icon name="target" size={13} /> {$_('combat.effects.concentration')}</button
 				>
 			{/if}
 			{#each tags as tok (tok)}
