@@ -98,10 +98,19 @@
 			: [],
 	);
 
-	const items = $derived<Item[]>([...pages, ...contentItems]);
-	const typeName = (t: string) => titleCase(t);
+	// ranked results mix their types; each type is one group, in the order its best match ranks, so a
+	// heading is never said twice (audit-ui C23). `sort` is stable: the rank holds inside a group.
+	const groupedContent = $derived.by(() => {
+		const firstAt = new Map<string, number>();
+		for (const it of contentItems) if (!firstAt.has(it.type)) firstAt.set(it.type, firstAt.size);
+		return [...contentItems].sort(
+			(a, b) => (firstAt.get(a.type) ?? 0) - (firstAt.get(b.type) ?? 0),
+		);
+	});
+	const items = $derived<Item[]>([...pages, ...groupedContent]);
+	const typeName = (t: string) => $_(`contentType.${t}`, { default: titleCase(t) });
 	// header shown before the first item of each group (Pages, then each content type)
-	const groupOf = (it: Item) => (it.kind === 'page' ? 'Pages' : typeName(it.type));
+	const groupOf = (it: Item) => (it.kind === 'page' ? $_('nav.pages') : typeName(it.type));
 
 	function closePalette() {
 		ui.commandPaletteOpen = false;

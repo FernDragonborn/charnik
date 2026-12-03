@@ -189,7 +189,9 @@ its line in `README.md`, once every box is ticked or the item has moved into a t
       and widens the page when it opens.**
 - [ ] **C22 · minor · empty sections still show** ("OPTION · Nothing here yet."), a monster subtitle
       ends in "·", and Ukrainian keeps "1d6 acid" and "60 ft".
-- [ ] **C23 · minor · the palette repeats its group headers out of order** and lists four pages.
+- [x] **C23 · minor · the palette repeats its group headers out of order** and lists four pages.
+      **Closed:** each type is one group, in the order its best match ranks, its heading from the
+      catalog. The four pages stay: with an empty query they are the palette's whole use.
 - [ ] **C24 · minor · sixteen type chips are sixteen Tab stops; the compendium has no F6 regions;
       Shown editions refuses to turn off the last one without a word.**
 - [ ] **C25 · minor · the Table's copy**: "the public relays of number 0"; a request prompt that
