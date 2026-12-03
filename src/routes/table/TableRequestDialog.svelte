@@ -18,13 +18,15 @@
 
 {#if pending && request}
 	<!-- keyed by the request: the next one opens as a new dialog, its focus on Decline, so a second
-	     press meant for the first cannot accept what replaced it -->
+	     press meant for the first cannot accept what replaced it. Escape declines, a press outside does
+	     nothing: a deliberate key may answer, a stray click may not (audit-ui C25) -->
 	{#key pending.requestId}
 		<DialogShell
 			titleId="table-request-title"
 			title={$_('table.prompt.title')}
 			subtitle={$_('table.prompt.subtitle')}
 			width="min(460px, calc(100vw - 2 * var(--space-4)))"
+			onEscape={() => void table.asks.decline(pending)}
 		>
 			<div class="dialog-body table-request-body">
 				<p class="table-request-ask">
