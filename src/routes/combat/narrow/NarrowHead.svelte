@@ -513,6 +513,7 @@
 	@container (max-width: 420px) {
 		.headline {
 			flex-wrap: wrap;
+			row-gap: var(--space-1);
 		}
 		.narrow-title {
 			flex-basis: 100%;

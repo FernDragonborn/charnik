@@ -119,7 +119,7 @@
 			<EyeIcon on={true} />
 			{$_('combat.panel.showHide')}
 		</button>
-	{:else if pid === 'inventory'}
+	{:else if pid === 'inventory' && !phone}
 		<button class="pill-btn" onclick={(e) => openMenu('coins', e)}>
 			<Icon name="coins" size={13} />
 			{$_('combat.panel.coins')}

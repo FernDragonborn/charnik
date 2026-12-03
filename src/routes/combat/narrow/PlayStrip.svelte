@@ -1,19 +1,46 @@
 <script lang="ts">
 	// The narrow layouts' one strip (`work/play-layout.md` ▸ NARROW-DESKTOP, PHONE-PLAY): the controls
 	// and the turn or the passing of time side by side, sliding sideways when the window is too narrow
-	// for both rather than taking a second row.
+	// for both rather than taking a second row. On a phone the steps of time wait behind the clock (P36).
 	import type { Character } from '#lib/character/schema.ts';
 	import Controls from '../blocks/Controls.svelte';
 	import Turnbar from '../blocks/Turnbar.svelte';
 	import TimeSkip from '../blocks/TimeSkip.svelte';
+	import HeadPopover from './HeadPopover.svelte';
+	import Icon from '#lib/components/Icon.svelte';
+	import { _ } from '#lib/i18n/index.ts';
 
-	let { c }: { c: Character } = $props();
+	let { c, phone = false }: { c: Character; phone?: boolean } = $props();
+
+	let clock = $state<HTMLButtonElement>();
+	let timeOpen = $state(false);
 </script>
 
-<div class="play-strip">
+<div class="play-strip" class:phone>
 	<Controls {c} compact />
-	{#if c.play.inCombat}<Turnbar {c} />{:else}<TimeSkip />{/if}
+	{#if c.play.inCombat}<Turnbar {c} />
+	{:else if phone}
+		<button
+			bind:this={clock}
+			type="button"
+			class="pill-btn clock"
+			aria-label={$_('combat.timeSkip.title')}
+			aria-expanded={timeOpen}
+			onclick={() => (timeOpen = !timeOpen)}
+			><Icon name="timer" size={15} /><Icon name="chevron-down" size={12} /></button
+		>
+	{:else}<TimeSkip />{/if}
 </div>
+
+{#if timeOpen && clock}
+	<HeadPopover
+		anchor={clock}
+		label={$_('combat.timeSkip.title')}
+		onclose={() => (timeOpen = false)}
+	>
+		<div class="time-steps"><TimeSkip /></div>
+	</HeadPopover>
+{/if}
 
 <style>
 	.play-strip {
@@ -30,17 +57,31 @@
 		flex-wrap: nowrap;
 		margin-bottom: 0;
 	}
+	/* the clock stands at the far end, as the mock draws it */
+	.clock {
+		margin-inline-start: auto;
+		display: inline-flex;
+		align-items: center;
+		gap: var(--space-1);
+		align-self: stretch;
+	}
 	/* one line, as the mock draws it: the controls and the steps side by side, without the bar's own
 	   frame and title, which a wide screen needs to tell its bars apart and one strip does not */
-	.play-strip :global(.combat-bar) {
+	.play-strip :global(.combat-bar),
+	.time-steps :global(.combat-bar) {
 		margin-bottom: 0;
 		padding: 0;
 		background: transparent;
 		border: 0;
 		min-height: 0;
 	}
-	.play-strip :global(.bar-label) {
+	.play-strip :global(.bar-label),
+	.time-steps :global(.bar-label) {
 		display: none;
+	}
+	.time-steps :global(.combat-bar) {
+		flex-wrap: wrap;
+		gap: var(--space-1-5);
 	}
 	.play-strip :global(.spacer) {
 		display: none;

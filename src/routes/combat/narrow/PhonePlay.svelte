@@ -17,8 +17,29 @@
 	import { PLAY_LAYOUT } from '../play-layout.svelte';
 	import { walkInlineOptions } from '#lib/util/option-walk.ts';
 	import ArrangeTab from './ArrangeTab.svelte';
+	import { ui } from '#lib/stores/ui.svelte.ts';
+	import { pullToReveal } from '#lib/actions/pullToReveal.ts';
 
 	let { c, s }: { c: Character; s: CharacterSheet } = $props();
+
+	// the app's top bar waits above the sheet: the maintainer's call, the way a chat app hides its archive
+	let body = $state<HTMLDivElement>();
+	$effect(() => {
+		ui.topbarTucked = true;
+		return () => {
+			ui.topbarTucked = false;
+			ui.topbarPulled = false;
+			ui.topbarPull = 0;
+		};
+	});
+	const pull = {
+		scroller: () => body,
+		onPull: (distance: number) => (ui.topbarPull = distance),
+		onRelease: (committed: boolean) => {
+			ui.topbarPull = 0;
+			if (committed) ui.topbarPulled = true;
+		},
+	};
 
 	/** The tabs, in the mock's order, and the panels each one shows. Mine is the character's own set:
 	 *  until any row can be pinned there (RESOURCE-PIN), it holds the attacks and what is on them. */
@@ -63,12 +84,16 @@
 	}
 </script>
 
-<div class="phone-play">
+<div class="phone-play" use:pullToReveal={pull}>
 	<NarrowHead {c} {s} arrangeTab={on ? tabName(on.id) : ''} />
-	{#if !arranging}<PlayStrip {c} />{/if}
+	{#if !arranging}<PlayStrip {c} phone />{/if}
 	<PluginNeeds issues={s.deriveIssues} />
 
 	<div
+		bind:this={body}
+		onscroll={() => {
+			if (body && body.scrollTop > 0) ui.topbarPulled = false;
+		}}
 		class="phone-body"
 		role="tabpanel"
 		id="phone-body"
@@ -79,10 +104,12 @@
 		{#if arranging && on && on.id !== MINE}
 			<ArrangeTab layout={PLAY_LAYOUT.phone} id={on.id} name={tabName(on.id)} />
 		{/if}
-		{#if on?.id === SKILLS}<Abilities {s} /><CombatStrip {s} tiles={false} />{/if}
+		<!-- P4: the six abilities, their skills under them, and what is looked up last at the foot -->
+		{#if on?.id === SKILLS}<Abilities {s} compact />{/if}
 		{#each on?.panels ?? [] as pid (pid)}
 			<div class="phone-panel"><PanelCard {pid} {c} {s} asTab phone /></div>
 		{/each}
+		{#if on?.id === SKILLS}<div class="phone-foot"><CombatStrip {s} tiles={false} /></div>{/if}
 	</div>
 
 	{#if !arranging}<div class="phone-last"><Playbar withDice phone /></div>{/if}
@@ -122,8 +149,21 @@
 		flex: 1;
 		min-height: 0;
 		overflow: auto;
+		overscroll-behavior-y: contain;
 	}
-	.phone-panel + .phone-panel {
+	/* the effects stay one line, as the mock draws them: they slide sideways and the way in stays at
+	   the end */
+	.phone-play :global(.narrow-head .chips) {
+		flex-wrap: nowrap;
+		overflow-x: auto;
+	}
+	.phone-play :global(.narrow-head .chip.add) {
+		position: sticky;
+		inset-inline-end: 0;
+		background: var(--color-surface);
+	}
+	.phone-panel + .phone-panel,
+	.phone-foot {
 		margin-top: var(--space-3);
 	}
 	.phone-last {

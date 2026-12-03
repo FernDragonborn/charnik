@@ -12,5 +12,7 @@ export function viewportOptions({ width, touch }, height) {
 
 export async function dismissMobileWarning(page) {
 	const button = page.locator('.mobile-warning .continue');
-	if (await button.isVisible()) await button.click();
+	// a dispatched click, not a pointer one: a click parks the mouse mid-screen, and on a touch page
+	// that resting pointer then hovers whatever renders under it, opening popovers no finger asked for
+	if (await button.isVisible()) await button.dispatchEvent('click');
 }

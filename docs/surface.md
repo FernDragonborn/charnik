@@ -586,7 +586,7 @@ A shared class lives in exactly ONE place. Reuse before making a scoped lookalik
 - `function simulateUpdateAvailable` — Dev-only: light the update chip without a published release, to preview its styling/states.
 - `function installUpdate` — Download + install the update the last check found, reporting progress; Rust restarts into the * new version when it …
 
-## Library functions & types (222 modules)
+## Library functions & types (223 modules)
 
 ### `src/lib/actions/anchored.ts`
 
@@ -627,6 +627,12 @@ A shared class lives in exactly ONE place. Reuse before making a scoped lookalik
 - `const CONTROL_HINT_DWELL_MS` — How long the pointer rests on a CONTROL before its hint opens, so a pointer crossing a toolbar * on its way elsewhere…
 - `const HINT_WARM_MS` — While a hint is up, or this soon after one closed, the next opens with no dwell — what every * toolbar does once the …
 - `const provenance`
+
+### `src/lib/actions/pullToReveal.ts`
+
+- `const PULL_COMMIT_PX` — How far a finger draws before a pull commits: a gesture's distance, as TOUCH_HOLD_MS is its time.
+- `interface PullToRevealOptions`
+- `const pullToReveal` — A finger drawing the node down from the top reveals what hides above it, as a chat app's archive.
 
 ### `src/lib/actions/rowGrid.ts`
 
@@ -2819,4 +2825,4 @@ A shared class lives in exactly ONE place. Reuse before making a scoped lookalik
 - `function didYouMean` — The suffix to append to an error reason: ` — did you mean "x" or "y"?`, or '' if nothing is * close.
 
 ---
-_51 tokens · 114 global classes · 63 components · 1715 exports across 239 modules · 131 duplicate suspects._
+_51 tokens · 114 global classes · 63 components · 1718 exports across 240 modules · 131 duplicate suspects._

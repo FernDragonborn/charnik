@@ -418,7 +418,14 @@
 
 <a class="skip-link" href="#main">{$_('nav.skipToContent')}</a>
 
-<header class="topbar" data-region>
+<header
+	class="topbar"
+	class:tucked={ui.topbarTucked && !ui.topbarPulled}
+	style:max-height={ui.topbarTucked && !ui.topbarPulled && ui.topbarPull
+		? `${ui.topbarPull}px`
+		: undefined}
+	data-region
+>
 	<a class="wordmark" href={resolve('')}>Char<span>nik</span></a>
 	<nav class="nav" aria-label={$_('nav.primary')}>
 		{#each nav as item (item.href)}
@@ -732,6 +739,17 @@
 	/* a play screen that is the window's height ends at its bottom edge, its last bar under the thumb */
 	main:has(> :global(.phone-play), > :global(.column-play)) {
 		padding-block-end: 0;
+	}
+	main:has(> :global(.phone-play)) {
+		padding-block-start: var(--space-2);
+	}
+	/* tucked away while its height follows the finger; Tab into it still opens it, so the keyboard
+	   reaches what the finger pulls down */
+	.topbar.tucked:not(:focus-within) {
+		max-height: 0;
+		padding-block: 0;
+		border-bottom-width: 0;
+		overflow: hidden;
 	}
 	/* full-bleed routes (translate): use the whole width, keep only a small edge gutter */
 	main.full-bleed {
