@@ -5,14 +5,14 @@
 	import { foldForSearch } from '#lib/util/search-fold.ts';
 	import Icon from '#lib/components/Icon.svelte';
 	import { _ } from '#lib/i18n/index.ts';
-	import { sayIfFails } from '#lib/toast/toast.ts';
+	import { sayIfFails, toast } from '#lib/toast/toast.ts';
 	import { onMount, untrack } from 'svelte';
 	import { page } from '$app/state';
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
 	import { BASE_PATH } from '#lib/config/base-path.ts';
 	import { content, loadContentStore, reloadContent } from '#lib/content/store.svelte.ts';
-	import type { LoadedRow } from '#lib/content/loader.ts';
+	import { rowName, type LoadedRow } from '#lib/content/loader.ts';
 	import { hasProse, type ContentType } from '#lib/content/schemas.ts';
 	import {
 		buildDetail,
@@ -329,6 +329,7 @@
 		await removeHomebrewRow(getUserStorage(), row.type, `${row.root}/${row.file}`, row.id);
 		confirmDelete = null;
 		await leaveRemovedRow(row);
+		toast($_('compendium.deletedEntry', { values: { name: rowName(row) } }));
 	}
 
 	// "not ready yet" → move the homebrew row back to an unfinished DRAFT (a new add-draft seeded from
@@ -381,7 +382,9 @@
 		// the TYPE the form saved, not `selectedType`: the deep-link effect re-runs on the new graph
 		// and restores the browsed entry's type, so the picker's type can have moved on by now
 		const row = g.get(`${savedType}:Homebrew:${id}`);
-		if (row) openEntry(row);
+		if (!row) return;
+		openEntry(row);
+		toast.success($_('compendium.savedEntry', { values: { name: rowName(row) } }));
 	}
 	// HOMEBREW-LINKED: author a row of the linked table the article being read owns (a subclass's
 	// features, a species' lineages). The join columns are ids nobody can guess, so the form opens
@@ -579,7 +582,12 @@
 				})}
 				selectedId={selected?.effectiveId ?? null}
 				onselect={(e) => openEntry(e.row)}
-			/>
+			>
+				{#snippet trailing(e)}
+					{#if isHomebrew(e.row)}<span class="homebrew-mark">{$_('compendium.homebrewMark')}</span
+						>{/if}
+				{/snippet}
+			</EntryList>
 			{#if showDrafts && graph}
 				<DraftsPane
 					{graph}
@@ -824,6 +832,14 @@
 	}
 	/* both the back button and mode-picker summary use .pill-btn.accent for the crimson look; only
 	   their right-alignment / marker-removal / open-state stay local */
+	/* the player's own row, told apart from the shipped one it may stand beside */
+	.homebrew-mark {
+		flex: none;
+		font-size: var(--font-size-micro);
+		letter-spacing: 0.04em;
+		color: var(--color-accent-bright);
+		white-space: nowrap;
+	}
 	.back-to-browse {
 		margin-inline-start: auto;
 	}

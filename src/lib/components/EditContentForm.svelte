@@ -119,6 +119,13 @@
 		return resumeDraft ? { ...blankDraft(type), ...resumeDraft } : blankDraft(type);
 	}
 	const initialDraft = seedDraft();
+	/** Closing a changed form keeps the work: the autosave holds it in Drafts, and the player is told
+	 *  where it went rather than watching it vanish (audit-ui C15). */
+	function leave() {
+		if (!readOnly && JSON.stringify(draft) !== baseline)
+			toast($_('compendium.keptInDrafts', { values: { name: draft.name_en || '…' } }));
+		oncancel();
+	}
 	let draft = $state(initialDraft);
 	let baseline = $state(JSON.stringify(initialDraft));
 	let issues = $state<string[]>([]);
@@ -488,7 +495,7 @@
 				saving ? 'homebrewForm.saving' : editing ? 'homebrewForm.saveEdit' : 'homebrewForm.saveNew',
 			)}
 		</button>
-		<button type="button" class="cancel" onclick={oncancel}>{$_('homebrewForm.cancel')}</button>
+		<button type="button" class="cancel" onclick={leave}>{$_('homebrewForm.cancel')}</button>
 		{#if editRow?.source === HOMEBREW_SOURCE && ondelete}
 			<button type="button" class="delete-entry" onclick={ondelete}
 				>{$_('compendium.deleteEntry')}</button
