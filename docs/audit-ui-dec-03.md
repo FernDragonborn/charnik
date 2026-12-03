@@ -196,6 +196,8 @@ its line in `README.md`, once every box is ticked or the item has moved into a t
       catalog. The four pages stay: with an empty query they are the palette's whole use.
 - [ ] **C24 · minor · sixteen type chips are sixteen Tab stops; the compendium has no F6 regions;
       Shown editions refuses to turn off the last one without a word.**
+      **Partly closed:** the type chips are one Tab stop walked by the arrows; the last shown edition
+      says why it stays. Left: F6 regions in the compendium.
 - [x] **C25 · minor · the Table's copy**: "the public relays of number 0"; a request prompt that
       Escape does not close.
 

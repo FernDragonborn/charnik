@@ -2,6 +2,7 @@
 	// Compendium — the same two-pane shape as the Spellbook (d-spellmgr), read-only: a grouped
 	// list of every content row + the wiki detail from its CSV. Reuses EntryList + WikiDetail.
 	import { detailsMenu } from '#lib/actions/detailsMenu.ts';
+	import { rowGrid } from '#lib/actions/rowGrid.ts';
 	import { foldForSearch } from '#lib/util/search-fold.ts';
 	import Icon from '#lib/components/Icon.svelte';
 	import { _ } from '#lib/i18n/index.ts';
@@ -418,15 +419,18 @@
 	</div>
 {:else}
 	<div class="page">
-		<nav class="types">
-			{#each types as t (t)}
-				<Chip active={t === selectedType} onclick={() => pick(t)}>
-					{$_(`contentType.${t}`, { default: t.replace(/_/g, ' ') })}
-					<span class="count"
-						>{graph.list(t).filter((r) => inEdition(r) && isRowActive(r)).length}</span
-					>
-				</Chip>
-			{/each}
+		<!-- one Tab stop, the chips walked by the arrows (audit-ui C24) -->
+		<nav class="types" aria-label={$_('compendium.types')} use:rowGrid={'.types-row'}>
+			<div class="types-row">
+				{#each types as t (t)}
+					<Chip active={t === selectedType} onclick={() => pick(t)}>
+						{$_(`contentType.${t}`, { default: t.replace(/_/g, ' ') })}
+						<span class="count"
+							>{graph.list(t).filter((r) => inEdition(r) && isRowActive(r)).length}</span
+						>
+					</Chip>
+				{/each}
+			</div>
 		</nav>
 
 		<div class="controls">
@@ -708,6 +712,10 @@
 		font-size: var(--font-size-h5);
 		color: var(--color-text);
 		margin: 0 0 var(--space-3);
+	}
+	/* the row is the grid's one row; its chips lay out in the bar as if it were not there */
+	.types-row {
+		display: contents;
 	}
 	.types {
 		display: flex;
