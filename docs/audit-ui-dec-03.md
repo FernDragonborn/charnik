@@ -59,7 +59,7 @@ its line in `README.md`, once every box is ticked or the item has moved into a t
 - [ ] **A15 · minor · the narrow desktop cuts the name** to "Karroth the Re" at 512 and 768; D1
       shows it whole.
 - [ ] **A16 · minor · removing an effect has no Undo**, and its duration is lost.
-- [ ] **A17 · minor · unnamed controls**: the duration stepper's +, short rest's hit-dice ±,
+- [x] **A17 · minor · unnamed controls**: the duration stepper's +, short rest's hit-dice ±,
       `.pin-star`, the row-hold menu's top button.
 - [ ] **A18 · minor · light-theme text below 4.5:1**: teal 3.69 at 10px, gold 4.1–4.3 at 10–13px,
       the "·" separator 1.48.
