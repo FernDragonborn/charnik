@@ -110,6 +110,15 @@ export class PickerReading {
 		// one, and a host that has one (a language chip, which has no article to read) would have Enter
 		// cancel the FOCUSED chip's own click and toggle the HIGHLIGHTED one instead.
 		const { onenter: _fromSearchOnly, ...host } = this.host();
+		// …except the second Enter on the option being read, which takes it as it does from the search
+		// box: the focused button's click would only put the card away (audit-ui B16)
+		const focused = event.target instanceof HTMLElement ? event.target.dataset.entry : undefined;
+		const enter = event.code === 'Enter' || event.code === 'NumpadEnter';
+		if (enter && host.ontake && this.reading && focused && focused === host.previewId) {
+			event.preventDefault();
+			host.ontake(focused);
+			return;
+		}
 		if (!walkOptions(event, host)) return;
 		this.search?.focus();
 		this.revealActive();

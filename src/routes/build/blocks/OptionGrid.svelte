@@ -60,6 +60,9 @@
 	const isTaken = (id: string) => id === takenId;
 	let grid = $state<HTMLElement | null>(null);
 	const previewRow = $derived(options.find((o) => o.effectiveId === previewId));
+	// The grid is ONE Tab stop (ui.md ▸ A list of rows is one Tab stop): the highlighted cell holds
+	// it, the first when nothing is highlighted, and the arrows walk the rest (audit-ui B16).
+	const tabStop = $derived(previewRow?.effectiveId ?? options[0]?.effectiveId);
 
 	// reading + the keyboard walk are the same contract in both pickers — see `picker-reading`.
 	// The id scopes this picker's DOM ids when several inspectors share a page.
@@ -106,6 +109,7 @@
 				role="option"
 				aria-selected={isTaken(row.effectiveId)}
 				aria-disabled={why ? true : undefined}
+				tabindex={row.effectiveId === tabStop ? 0 : -1}
 				use:provenance={why}
 				class:is-active={row.effectiveId === previewId}
 				class:is-taken={isTaken(row.effectiveId)}
