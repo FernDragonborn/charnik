@@ -132,14 +132,15 @@
       and a diamond on a tile (a face), parts converging on a node (a neural network), a 2×2 of
       resource pips with one spent (unconvincing), an ability box with its modifier bubble (says
       nothing). So what is drawn next is checked first for what a stranger takes it for.
-      **What is drawn next, in the maintainer's order:** a PENCIL STUB — the most interesting as a
-      concept: a sheet is kept in pencil because its numbers keep changing; then a MINIATURE on
-      its base — it is your character on the table. A GM screen's three panels got no yes. Tally
-      marks and an hourglass for rounds are undrawn and unjudged.
-      **Drawn, waiting on the pick:** `design-preview/favicon-variants.html` — three pencil tips
-      (P1–P3, only the sharpened end, the body leaving the frame) and three miniatures (M1–M3), each in a real 16px tab on a dark and a light chrome, each
-      with the risk of what it reads as. The miniatures run into a chess pawn at tab size. Once one
-      is picked, the SVG goes into `static/` and `app.html`, and `pnpm tauri icon` renders the desktop
+      A pencil stub was drawn and dropped as too generic. **The direction is the MINIATURE WITH A
+      SWORD**, a character on the table rather than a chess pawn, under the maintainer's three
+      constraints: the sword carries a dark outline, or at 16px it is two dots; two colours, three at
+      most, the outline not counted; and one colour on transparency is judged in the tab, since a
+      light and a dark browser chrome each eat a different colour.
+      **Drawn, waiting on the pick:** `design-preview/favicon-variants.html` — fourteen variants
+      (S1–S14, with M2 as the starting point): the sword outlined in several poses, on a tile, and in
+      one colour, each in an active and an idle 16px tab on a dark and a light chrome. Once one is
+      picked, the SVG goes into `static/` and `app.html`, and `pnpm tauri icon` renders the desktop
       set from it.
 
 - [ ] **PHONE-ROUTES · the screens other than play, at phone width.** MOBILE-ALPHA proves they do
