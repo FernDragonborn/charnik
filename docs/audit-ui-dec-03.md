@@ -108,8 +108,9 @@ its line in `README.md`, once every box is ticked or the item has moved into a t
       the check compares the edition, not the base id.
 - [x] **B14 · major · a multiclass prerequisite is invisible while choosing**, and Strict takes the
       class without a word.
-- [ ] **B15 · major · rule to verify · the 5.5e Wizard is never asked for a spellbook**, only for 4
+- [x] **B15 · major · rule to verify · the 5.5e Wizard is never asked for a spellbook**, only for 4
       prepared spells.
+      **Moved:** the rule holds in both SRDs; the work is `work/mechanics.md` ▸ WIZARD-SPELLBOOK.
 - [ ] **B16 · major · the small pickers take no option from the keyboard**: Enter on a card does
       nothing, Take is 13 Tabs away, every grid cell is a Tab stop.
 - [ ] **B17 · major · focus falls to `<body>` after every roster delete or discard.**
