@@ -273,6 +273,7 @@
 		font-weight: 700;
 	}
 	.cast-line b.cast-class {
+		margin-inline-end: var(--space-1);
 		color: var(--color-accent-bright);
 	}
 	.cast-separator {

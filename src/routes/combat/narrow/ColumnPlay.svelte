@@ -99,7 +99,7 @@
 		display: flex;
 		flex-direction: column;
 		gap: var(--space-2);
-		height: calc(100dvh - var(--column-play-top, 7rem));
+		height: 100%;
 		min-height: 24rem;
 	}
 	.panes {
