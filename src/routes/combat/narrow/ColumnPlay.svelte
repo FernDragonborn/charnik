@@ -83,6 +83,10 @@
 						<!-- what the wide screen stands above its panels — the passives, the defenses, the abilities
 					     and their saves — is looked up with the skills, as the mock deals it -->
 						{#if on === 'skills'}<Abilities {s} /><CombatStrip {s} tiles={false} />{/if}
+						<!-- D1: what the character attacks with heads Actions; no column has a tab of its own for it -->
+						{#if on === 'actions'}<div class="pane-attacks">
+								<PanelCard pid="attacks" {c} {s} asTab />
+							</div>{/if}
 						<PanelCard pid={on} {c} {s} asTab compactSpells />
 					</div>
 				</section>
@@ -146,6 +150,9 @@
 		min-height: 0;
 		overflow: auto;
 		padding: 0 var(--space-3) var(--space-2-5);
+	}
+	.pane-attacks {
+		margin-bottom: var(--space-3);
 	}
 	.column-last {
 		flex: none;

@@ -15,13 +15,16 @@ its line in `README.md`, once every box is ticked or the item has moved into a t
 
 ## A · the play screen
 
-- [ ] **A1 · blocker · the turn controls are invisible in combat on every compact layout.** At 393,
+- [x] **A1 · blocker · the turn controls are invisible in combat on every compact layout.** At 393,
       320, 512 and 768 the strip shows "Combat ON · Short · Long" and nothing else: `.turnbar` is a
       size container in a strip whose children do not grow, so its width is 0 (scrollWidth 228). Next
       turn cannot be tapped and still takes Tab. P2 and D4 draw the strip BECOMING the turn.
-- [ ] **A2 · blocker · on the narrow desktop the weapon attacks are nowhere.** At 512 and 768 no
+      **Closed:** in a fight the turn takes a line of its own at full width with the round on it, and
+      the rests leave the strip; Next is under the thumb at 320–768.
+- [x] **A2 · blocker · on the narrow desktop the weapon attacks are nowhere.** At 512 and 768 no
       column tab holds the attacks panel, Arrange offers none, and the "Attack → Attacks" row does
       nothing. D1 puts the attacks at the top of Actions.
+      **Closed:** the Actions tab opens on the attacks, as D1 deals it.
 - [ ] **A3 · blocker · on a phone at 0 hit points the death-save controls overlap.** The popover is
       166px wide; the centre of "Death save" hits Failure 3 and "Heal · Temp HP" hits Failure 1. The
       top block says only "0 / 73".

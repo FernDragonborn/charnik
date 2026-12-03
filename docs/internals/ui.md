@@ -201,7 +201,9 @@ The play screen chooses among three layouts live (`config/narrow-window.ts`, `pl
 
 The two compact layouts share a fixed character block (`NarrowHead`), one line of controls and
 time or turn state (`PlayStrip`), and the last roll with the dice tray. The character block carries
-concentration, and the strip carries it while a save is owed. The root layout uses 800px for its
+concentration, and the strip carries it while a save is owed. In a fight the strip becomes the turn: the turn takes
+a line of its own at full width with the round on it, and the rests leave the strip. The narrow
+desktop's Actions tab opens on the attacks (D1). The root layout uses 800px for its
 compact chrome. A component's own floor, such as 640px for the combat stat grid and settings tabs,
 comes from the component's contents.
 
