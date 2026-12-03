@@ -1,7 +1,7 @@
 <script lang="ts">
 	// The sheet's masthead: who this is, which ruleset they live under, and how hard the app should
 	// hold them to it. Sticky, because the name field and the Strict/Free switch stay relevant while
-	// the sheet below scrolls. The `.segment-group` toggles are styled by build.css (.build-page).
+	// the sheet below scrolls. The `.segment-group` toggles are the shared style in components.css.
 	//
 	// There is deliberately no "guided vs full sheet" switch: only the full sheet exists (see
 	// docs/work/ui.md ▸ N3). A guided flow becomes a second entry point onto this view-model.

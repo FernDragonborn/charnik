@@ -21,6 +21,7 @@
 		detail,
 		actions,
 		footer,
+		titleAside,
 		editable = false,
 		draft,
 	}: {
@@ -28,6 +29,8 @@
 		actions?: Snippet;
 		/** Rendered at the bottom of the article (e.g. homebrew manage buttons), inside its padding/scroll. */
 		footer?: Snippet;
+		/** Beside the article's title — the compendium's edition switch (`internals/content.md` ▸ One article, two editions). */
+		titleAside?: Snippet;
 		editable?: boolean;
 		/** Mutated in place (its properties are bound); the parent owns the $state object. */
 		draft?: WikiEditDraft;
@@ -56,11 +59,11 @@
 		<p class="pick">{$_('compendium.pickAnEntry')}</p>
 	{:else}
 		{#if detail.spell}
-			<SpellHead {detail} spell={detail.spell} {editable} {draft} />
+			<SpellHead {detail} spell={detail.spell} {editable} {draft} {titleAside} />
 		{:else if detail.monster}
-			<MonsterHead {detail} monster={detail.monster} {editable} {draft} />
+			<MonsterHead {detail} monster={detail.monster} {editable} {draft} {titleAside} />
 		{:else}
-			<GenericHead {detail} {editable} {draft} />
+			<GenericHead {detail} {editable} {draft} {titleAside} />
 		{/if}
 
 		{#if actions}<div class="dactions">{@render actions()}</div>{/if}

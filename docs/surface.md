@@ -8,7 +8,7 @@ BEFORE writing a CSS class or a TS helper, so existing ones get reused instead o
 Regenerate with `pnpm surface`. Covers `src/lib` only (routes/tests excluded),
 EXCEPT the duplicate-suspects section, which scans all of `src`.
 
-## Duplicate suspects (131)
+## Duplicate suspects (133)
 
 Review list, NOT a gate: same names / identical bodies / identical literal arrays in
 2+ files. Before adding to it, check whether the shared home already exists; before
@@ -27,6 +27,7 @@ reused for genuinely different things) — judge, then either merge or leave.
 - `label` ×5 — src/lib/components/settings/ThemesSettings.svelte · src/lib/content/grouping.ts · src/lib/content/homebrew.ts · src/routes/build/blocks/RarityRange.svelte · src/routes/build/rows.ts
 - `SKILLS` ×5 — src/lib/content/column-reading.ts · src/routes/build/blocks/FeatSubChoices.svelte · src/routes/build/blocks/SkillRows.svelte · src/routes/build/blocks/SkillsPane.svelte · src/routes/combat/narrow/PhonePlay.svelte
 - `add` ×4 — src/lib/components/UpcastBuilder.svelte · src/routes/build/ability-allocation.svelte.ts · src/routes/build/blocks/ItemInstanceAsk.svelte · src/routes/build/blocks/OwnEntries.svelte
+- `cell` ×4 — src/lib/components/UpcastBuilder.svelte · src/lib/content/edition-pairs.ts · src/lib/content/locale-merge.ts · src/lib/content/migrations.ts
 - `close` ×4 — src/lib/actions/provenance.ts · src/lib/components/OwnWords.svelte · src/lib/dice/roller.ts · src/routes/combat/narrow/NarrowHead.svelte
 - `files` ×4 — src/lib/character/draft-repository.ts · src/lib/components/settings/PackTranslationBackups.svelte · src/lib/content/review.svelte.ts · src/lib/storage/fetch.ts
 - `nameOf` ×4 — src/routes/build/blocks/OptionsPane.svelte · src/routes/combat/blocks/panels/ActionsPanel.svelte · src/routes/combat/blocks/panels/FeaturesPanel.svelte · src/routes/combat/play-outcomes.ts
@@ -37,7 +38,6 @@ reused for genuinely different things) — judge, then either merge or leave.
 - `save` ×4 — src/lib/components/ContentMetaModal.svelte · src/lib/components/EditContentForm.svelte · src/lib/components/OwnWords.svelte · src/routes/translate/+page.svelte
 - `says` ×4 — src/lib/character/derive-gather.ts · src/lib/combat/attack-properties.ts · src/routes/combat/blocks/panels/SpellsPanel.svelte · src/routes/combat/sheet-rolls.svelte.ts
 - `toggle` ×4 — src/lib/components/ClassPicker.svelte · src/lib/components/settings/PluginsSettings.svelte · src/routes/combat/narrow/NarrowHead.svelte · src/routes/compendium/[...entry]/+page.svelte
-- `cell` ×3 — src/lib/components/UpcastBuilder.svelte · src/lib/content/locale-merge.ts · src/lib/content/migrations.ts
 - `choose` ×3 — src/lib/components/FirstRunModal.svelte · src/lib/components/LanguagePicker.svelte · src/lib/components/settings/TableSettings.svelte
 - `cleanup` ×3 — src/routes/dev/characters-write/+page.svelte · src/routes/dev/packs-write/+page.svelte · src/routes/dev/storage-edges/+page.svelte
 - `fieldLabel` ×3 — src/lib/components/EditContentForm.svelte · src/lib/components/OrphanDialog.svelte · src/lib/content/detail.ts
@@ -64,6 +64,7 @@ reused for genuinely different things) — judge, then either merge or leave.
 - `answerOf` ×2 — src/lib/actions/focusHalo.ts · src/routes/build/blocks/StartingEquipmentPane.svelte
 - `answerReask` ×2 — src/routes/build/blocks/SheetInventory.svelte · src/routes/combat/blocks/panels/InventoryPanel.svelte
 - `ARROW_MOVE` ×2 — src/routes/combat/blocks/PanelCard.svelte · src/routes/combat/blocks/RowGrip.svelte
+- `articleKey` ×2 — src/lib/content/edition-pairs.ts · src/lib/content/sources.svelte.ts
 - `because` ×2 — src/lib/actions/dragMotion.ts · src/lib/content/remote/pack-update-state.svelte.ts
 - `blankDraft` ×2 — src/lib/content/homebrew.ts · src/routes/build/draft.ts
 - `carrier` ×2 — src/lib/effects/plugin.bench.ts · src/test-support/plugin-fixtures.ts
@@ -80,6 +81,7 @@ reused for genuinely different things) — judge, then either merge or leave.
 - `DEPTH` ×2 — src/lib/play/delta.ts · src/routes/build/draft-history.svelte.ts
 - `DIR` ×2 — src/routes/dev/characters-write/+page.svelte · src/routes/dev/durable-write/+page.svelte
 - `DRAFTS_DIR` ×2 — src/lib/character/draft-repository.ts · src/lib/drafts/store.ts
+- `editionRank` ×2 — src/lib/content/edition-pairs.ts · src/lib/content/grouping.ts
 - `EFFECT_KINDS` ×2 — src/lib/content/schemas.ts · src/lib/effects/token-parser.ts
 - `entryOf` ×2 — src/lib/components/EntryList.svelte · src/routes/combat/roll-journal.svelte.ts
 - `errorOf` ×2 — src/routes/dev/locked-seed/+page.svelte · src/routes/dev/storage-edges/+page.svelte
@@ -146,7 +148,7 @@ reused for genuinely different things) — judge, then either merge or leave.
 **Identical one-liner body, different names:**
 
 - `isRecord` (src/lib/character/migrations.ts) = `isPlainRecord` (src/lib/character/schema.ts) = `isRecord` (src/lib/play/delta.ts)
-- `optionParentKey` (src/lib/content/options.ts) = `articleKey` (src/lib/content/sources.svelte.ts)
+- `articleKey` (src/lib/content/edition-pairs.ts) = `optionParentKey` (src/lib/content/options.ts) = `articleKey` (src/lib/content/sources.svelte.ts)
 - `where` (src/lib/content/resource-joins.ts) = `filePath` (src/lib/content/sources.svelte.ts)
 
 **Identical literal array:**
@@ -189,7 +191,7 @@ Style **only** through these — never hardcode a color/size. Names are semantic
 
 **the light a moving surface catches: a spark, a shaft, a bright edge** — `--color-overlay`, `--color-accent`, `--color-accent-bright`, `--color-accent-deep`, `--color-accent-soft`, `--color-resource`, `--color-good`, `--color-good-line`, `--color-resource-line`, `--color-warning-text`, `--color-danger-soft`, `--color-death`, `--color-glint`
 
-## Global CSS classes (114)
+## Global CSS classes (116)
 
 A shared class lives in exactly ONE place. Reuse before making a scoped lookalike.
 
@@ -288,6 +290,7 @@ A shared class lives in exactly ONE place. Reuse before making a scoped lookalik
 | `.sec-head` | components.css | --- settings-tab section chrome (shared by every Settings panel: Content-health / Sources / Collisions) — one heading… |
 | `.sec-note` | components.css |  |
 | `.sectlab` | components.css | section label (with trailing rule) |
+| `.segment-group` | components.css | segmented toggles (the builder's ruleset / enforcement / ASI shapes, an article's editions) |
 | `.setting-label` | components.css |  |
 | `.setting-options` | components.css |  |
 | `.setting-row` | components.css | settings option rows (label + pill options / value), shared by the General + Data tabs and the dev previews — one row… |
@@ -302,6 +305,7 @@ A shared class lives in exactly ONE place. Reuse before making a scoped lookalik
 | `.table-rows` | components.css |  |
 | `.table-section` | components.css | --- the Table screen: a section's heading, and the rows of what was asked or rolled at the table, shared by the scree… |
 | `.text-field` | components.css | text-input / textarea field base (edit forms, inline editors). |
+| `.title-line` | components.css | an article's title with what stands beside it — the edition switch |
 | `.toggle-track` | components.css | --- toggle-track: the pill on/off switch knob (Switch component, combat menus) --- |
 | `.trace` | components.css | --- small shared bits --- |
 | `.turn-pip` | components.css | The same slot keeps its shape in the turn strip and the groups beneath it. |
@@ -345,7 +349,7 @@ A shared class lives in exactly ONE place. Reuse before making a scoped lookalik
 | **FileCompare** | `left`, `right`, `groups`, `keepsLabel`, `toggleLabel` | One side of a compared file: when it was written, and anything else worth a glance. |
 | **FirstRunModal** | `defaultDir`, `pickFolder`, `onConfirm` | First-run, full-screen modal: asks WHERE to keep the user's data (characters + content) before |
 | **GeneralSettings** | — |  |
-| **GenericHead** | `detail`, `editable`, `draft` | The "shapka" for every non-spell, non-monster article (species, class, feat, item, …): eyebrow, |
+| **GenericHead** | `detail`, `editable`, `draft`, `titleAside` |  |
 | **HashDriftModal** | `items`, `onUpdate`, `onSkip`, `onNeverAsk` | The DATA-DRIFT question (DATA-VER-1): a file's body no longer matches its recorded |
 | **Icon** | `name`, `size`, `fill`, `label` | The app's icon set: Lucide (ISC), one component so a caller writes `<Icon name="x" />` and never |
 | **LangSwitcher** | — | The one canonical language switcher — reused everywhere (topbar, dialogs) so it looks and behaves |
@@ -354,7 +358,7 @@ A shared class lives in exactly ONE place. Reuse before making a scoped lookalik
 | **Loading** | `message`, `error` | Full-view loading screen shown while the sheet/content is being loaded (the derive can take a |
 | **MissingContentModal** | — | The rules are gone (REL-4). |
 | **MobileWarning** | — |  |
-| **MonsterHead** | `detail`, `monster`, `editable`, `draft` | The "shapka" of a monster stat block: eyebrow, title, the vitals + abilities panels, and the |
+| **MonsterHead** | `detail`, `monster`, `editable`, `draft`, `titleAside` |  |
 | **NoCharacter** | — | Shared empty state for the play views (Combat / Spellbook) when there's no active character — |
 | **OrphanDialog** | `orphans`, `startAt`, `graph`, `onDone` | A draft whose entry is gone — deleted, renamed, or its source switched off. |
 | **OwnWords** | `rowId`, `original`, `inMenu`, `rewriting` | "Say it the way your table says it." Any article's description can be replaced with the |
@@ -375,13 +379,13 @@ A shared class lives in exactly ONE place. Reuse before making a scoped lookalik
 | **SchemaDiscardDialog** | `drafts`, `unreadable`, `onDiscard`, `onKeep` |  |
 | **SlotPips** | `full`, `spent`, `title`, `onpick` | A spell-slot pool as pips: the ones left lit, the spent ones dim. |
 | **SourceManager** | — | Two-dimensional source filtering (PLAN invariant): a row shows iff its FILE is enabled AND its |
-| **SpellHead** | `detail`, `spell`, `editable`, `draft` | The "shapka" of a spell article: eyebrow (level · school · edition), title (+ ritual/concentration |
+| **SpellHead** | `detail`, `spell`, `editable`, `draft`, `titleAside` |  |
 | **StorageSettings** | — | Where Charnik keeps your data (characters + content). |
 | **Switch** | `on`, `lock`, `title`, `onclick` |  |
 | **TableSettings** | `embedded` | Settings ▸ Table: which relay servers a table THIS app opens is reached through. |
 | **ThemesSettings** | — | Settings ▸ Themes — author custom colour themes without a rebuild. |
 | **UpcastBuilder** | `value` | The `upcast` cell, built rather than typed. |
-| **WikiDetail** | `detail`, `actions`, `footer`, `editable`, `draft` | Right-pane wiki detail: a thin DISPATCHER. |
+| **WikiDetail** | `detail`, `actions`, `footer`, `titleAside`, `editable`, `draft` | Right-pane wiki detail: a thin DISPATCHER. |
 
 ## Stores & reactive state (17 modules)
 
@@ -589,7 +593,7 @@ A shared class lives in exactly ONE place. Reuse before making a scoped lookalik
 - `function simulateUpdateAvailable` — Dev-only: light the update chip without a published release, to preview its styling/states.
 - `function installUpdate` — Download + install the update the last check found, reporting progress; Rust restarts into the * new version when it …
 
-## Library functions & types (231 modules)
+## Library functions & types (232 modules)
 
 ### `src/lib/actions/anchored.ts`
 
@@ -1343,6 +1347,12 @@ A shared class lives in exactly ONE place. Reuse before making a scoped lookalik
 - `function discoverContentRoots` — * Every installed content pack, discovered by SCANNING `content/` — a pack is a folder, so the * folder listing is th…
 - `function isProtectedFromOverwrite` — * May the app overwrite this on-disk file, or is it the user's now?
 - `function isProtectedText` — The same question asked of bytes already in hand — for a caller that has just read the file for * another reason (the…
+
+### `src/lib/content/edition-pairs.ts`
+
+- `function editionsOf` — Every edition's row of this row's article, oldest edition first — the row itself among them, and * alone when it is t…
+- `function foldEditions` — * The list with each article's editions folded into one row, in the list's own order.
+- `function differingColumns` — * The columns two editions of an article disagree on, by name — prose compared in English alone, so * a translation p…
 
 ### `src/lib/content/entry-list.ts`
 
@@ -2875,4 +2885,4 @@ A shared class lives in exactly ONE place. Reuse before making a scoped lookalik
 - `function didYouMean` — The suffix to append to an error reason: ` — did you mean "x" or "y"?`, or '' if nothing is * close.
 
 ---
-_51 tokens · 114 global classes · 64 components · 1743 exports across 248 modules · 131 duplicate suspects._
+_51 tokens · 116 global classes · 64 components · 1746 exports across 249 modules · 133 duplicate suspects._

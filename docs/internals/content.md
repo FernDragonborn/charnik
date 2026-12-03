@@ -357,6 +357,14 @@ slug under `SRD 5.1` and `SRD 5.2.1` — the article view and the search results
 toggle, and the loader's `articles` index groups them by that base slug. They remain two distinct
 rows: `type:source:id` differs, `systems` differs, and neither is a translation of the other.
 
+The compendium list folds the pair into one row carrying both edition chips, the one it stands for
+lit — the edition the reader switched to, otherwise the newest. The article puts the switch beside its
+title; it moves the selection and the URL to the sibling row. Under the text a line names the columns
+the two rows disagree on, read from the cells (prose compared in English alone, so a translation
+present for one edition is not a rules difference), and absent when they agree. The palette folds the
+same way: one result saying both editions. A homebrew fork shares the id but is the player's own
+article, never folded in. `content/edition-pairs.ts` holds the folding and the comparison.
+
 That toggle is **per-article and local**, unrelated to the global active system, which only sets the
 browsing context.
 

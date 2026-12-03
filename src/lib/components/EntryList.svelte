@@ -100,7 +100,15 @@
 					<span class="entry-name"
 						><b>{e.name}</b>{#if e.meta}<small>{e.meta}</small>{/if}</span
 					>
-					{#if showEdition && e.edition}<span class="edition-tag">{e.edition}</span>{/if}
+					{#if e.editions}
+						<!-- marks, not buttons: an option holds no control; the article switches (`internals/content.md` ▸ One article, two editions) -->
+						<span class="edition-chips">
+							{#each e.editions as edition (edition.label)}<span
+									class="edition-chip"
+									class:current={edition.current}>{edition.label}</span
+								>{/each}
+						</span>
+					{:else if showEdition && e.edition}<span class="edition-tag">{e.edition}</span>{/if}
 					{#if trailing}{@render trailing(e)}{/if}
 				</div>
 			{:else}
@@ -177,6 +185,24 @@
 		display: flex;
 		gap: var(--space-1);
 		flex: none;
+	}
+	.edition-chips {
+		flex: none;
+		display: inline-flex;
+		gap: var(--space-1);
+	}
+	.edition-chip {
+		font-family: var(--font-mono);
+		font-size: var(--font-size-micro);
+		color: var(--color-text-muted);
+		border: 1px solid var(--color-border);
+		border-radius: var(--radius-full);
+		padding: 0 var(--space-1-5);
+		white-space: nowrap;
+	}
+	.edition-chip.current {
+		color: var(--color-text);
+		border-color: var(--color-accent);
 	}
 	.edition-tag {
 		flex: none;

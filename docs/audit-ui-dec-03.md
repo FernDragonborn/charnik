@@ -163,10 +163,11 @@ its line in `README.md`, once every box is ticked or the item has moved into a t
       Ukrainian) and monster types split into "or small humanoid".
       **Partly closed:** chips and headings say their catalog words; the monster rows of two sizes
       are `work/content.md` ▸ STRUCTURE-FROM-TEXT.
-- [ ] **C11 · major · no edition toggle in an article or in search**: both editions stand as two rows;
+- [x] **C11 · major · no edition toggle in an article or in search**: both editions stand as two rows;
       deleting a fork falls back to the other edition's row.
-      **Partly closed:** a deleted fork lands on the row it was forked from. The toggle is `work/ui.md` ▸
-      EDITION-TOGGLE (variant C picked).
+      **Closed:** a deleted fork lands on the row it was forked from; an article in both editions is
+      one row and one search result, with a switch beside its title and a line naming what differs
+      (variant C, `internals/content.md` ▸ One article, two editions).
 - [x] **C12 · major · translate shows raw type ids, no edition on its rows**, opens English→English,
       and "reviewed" is not in the catalog.
 - [x] **C13 · major · translate overflows at 1024 in Ukrainian**: the status control and the stat
