@@ -3,6 +3,7 @@
 	// layered on top of them (5.5e background choice, a 5e species' floating ASI). Each row shows its
 	// own provenance line, so a total that isn't what you typed says why.
 	import Icon from '#lib/components/Icon.svelte';
+	import { provenance } from '#lib/actions/provenance.ts';
 	import { _ } from '#lib/i18n/index.ts';
 	import { build, rowName } from '../build-view-model.svelte';
 	import { ABILITIES } from '#lib/character/schema.ts';
@@ -25,6 +26,8 @@
 		<button
 			class="pick-chip"
 			class:on={b.draft.method === m.id}
+			aria-disabled={b.abilities.methodLocked ? true : undefined}
+			use:provenance={b.abilities.methodLocked ? $_('build.strictSettled') : ''}
 			onclick={() => b.abilities.setMethod(m.id)}
 		>
 			{$_(`build.abilities.${m.labelKey}`)}

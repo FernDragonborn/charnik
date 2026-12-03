@@ -94,7 +94,7 @@ its line in `README.md`, once every box is ticked or the item has moved into a t
       **Closed:** the 2014 species name their languages, 5.5e grants Common and two of choice, and
       the choices left are a todo. The 5.5e choice is not held to the Standard Languages table yet.
 - [ ] **B6 · major · leaving a level-up halfway loses it without a word**: no prompt and no draft.
-- [ ] **B7 · major · "Point buy" in a strict level-up wipes a played character's scores** to the
+- [x] **B7 · major · "Point buy" in a strict level-up wipes a played character's scores** to the
       point-buy floor; Strict blocks ± but not the method chips.
 - [ ] **B8 · major · at 1024 the inspector opens 2,750px below the click**, so a press shows nothing.
 - [ ] **B9 · major · "Choose 1 more Magic Initiate spell" opens the Wizard's list**, which is full,
