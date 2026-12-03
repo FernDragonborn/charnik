@@ -71,18 +71,6 @@ stay semi-manual.
   you later get to choose again", and applies to EVERY shared option, not only styles. To check: is
   "once per character" right for every option that may be shared later, or should a row say so?
 
-- [ ] **UNCONSCIOUS-AT-ZERO · dropping to 0 hit points puts on Unconscious.** RAW, both editions:
-  at 0 hit points the character falls unconscious, and it ends when they regain any hit point
-  (SRD 5.1 "Falling Unconscious"; SRD 5.2.1 "a Stable creature … still has the Unconscious
-  condition"). Today nothing adds or suggests it (audit-ui A7; the concentration it ends is already
-  named). **The maintainer's pick is variant A** of `design-preview/zero-hp-unconscious.html`: the
-  drop STORES Unconscious as an ordinary condition, tagged with its cause, so it counts wherever a
-  condition counts; regaining a hit point takes off only the one the drop put on (a Sleep spell's own
-  stays); and it stays an ordinary condition the player or a homebrew rule may take off, because
-  Unconscious also comes from elsewhere. It is put on at the drop, from above 0 to 0, not by a rule
-  that keeps it there, so one taken off by hand stays off until the next drop. Size: an open-enum
-  `cause` on the effect instance (`characters.md`), the drop in `takeDamage` and any other path to 0,
-  the removal in `settle.ts`, and their tests — about 80 lines.
 - [ ] **EXCEPT-DAMAGE · "resistance to all damage except X" has no form.** `damage_sensitivity`
   names ONE type or `all`; the exclusion in between is unsayable, so 2024 Superior Defense (all
   damage except Force) degrades to a note. The cheap shape is a subtractive relation

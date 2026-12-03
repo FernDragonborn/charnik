@@ -40,10 +40,10 @@ its line in `README.md`, once every box is ticked or the item has moved into a t
       line's advantage and ×2 buttons are named. P20's bottom sheet itself is PHONE-PLAY's.
 - [x] **A6 · major · the phone's effect chips open nothing.** Hex, Bless and Poisoned are spans; off
       Mine, nothing says what an effect does or how long it lasts. P27.
-- [ ] **A7 · major · dropping to 0 adds or suggests no Unconscious, and concentration ends without a
+- [x] **A7 · major · dropping to 0 adds or suggests no Unconscious, and concentration ends without a
       word**, at 0 hit points and when Rage starts alike. P38 says the notice names what ended.
       **Partly closed:** a drop to 0, a Rage or Incapacitated now names the spell concentration lost.
-      Unconscious is `work/mechanics.md` ▸ UNCONSCIOUS-AT-ZERO (variant A picked).
+      the drop puts on Unconscious (variant A), as `internals/characters.md` says.
 - [x] **A8 · major · the phone's hit-point popovers overlap**: Heal opens 35px under the first one,
       its header hidden.
 - [x] **A9 · major · phone Spells does not say a cast cannot be paid for** until after the tap. P24.

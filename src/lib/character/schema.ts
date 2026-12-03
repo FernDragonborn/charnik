@@ -220,6 +220,13 @@ const buildSchema = z.object({
 
 /** A runtime effect/condition instance: a catalog ref or a custom text effect, with an
  *  optional duration in rounds that a round counter auto-expires. */
+/** What put an effect on, when a rule did rather than the player — so the rule that ends it takes
+ *  off its own and nothing else. An open enum: more rules put states on. */
+export const EFFECT_CAUSE = {
+	/** The drop to 0 hit points: Unconscious, until a hit point comes back. */
+	zeroHp: 'zero_hp',
+} as const;
+
 const effectInstance = z.object({
 	iid: z.string().min(1),
 	label: z.string().min(1),
@@ -233,6 +240,8 @@ const effectInstance = z.object({
 	/** Absent = indefinite; else expires after N rounds from `startedRound`. */
 	durationRounds: z.number().int().min(0).optional(),
 	startedRound: z.number().int().min(0).optional(),
+	/** The rule that put it on (`EFFECT_CAUSE`); absent for one the player added. */
+	cause: z.string().optional(),
 });
 
 /**

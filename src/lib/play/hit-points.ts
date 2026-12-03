@@ -21,7 +21,18 @@ import {
 	type RollName,
 	type SensitivityBucket,
 } from '#lib/combat/helpers.ts';
-import type { Character, CharacterPlay, DeathCause } from '#lib/character/schema.ts';
+import {
+	EFFECT_CAUSE,
+	type Character,
+	type CharacterPlay,
+	type DeathCause,
+	type EffectInstance,
+} from '#lib/character/schema.ts';
+import { conditionRow } from '#lib/content/states.ts';
+import { rowName } from '#lib/content/loader.ts';
+import { titleCase } from '#lib/util/format.ts';
+import type { System } from '#lib/rules/pipeline.ts';
+import { effectInstanceOf } from './effects';
 import type { CharacterSheet } from '#lib/character/derive.ts';
 import { endConcentration } from './concentration';
 import { leaveForm } from './form';
@@ -170,6 +181,7 @@ export function takeDamage(character: Character, hit: DamagePart, ctx: PlayConte
 	// both editions run the 5.1 text. docs/internals/rules-core.md ▸ RAW, RAI, and saying which
 	if (play.hp.current === 0 && left - before >= hitPointMaximum(character, sheet))
 		play = dead(play, 'massive_damage');
+	if (before > 0 && play.hp.current === 0) play = fallUnconscious(play, character.system, ctx);
 	// RAW, both editions: damage taken while ALREADY at 0 HP is a death-save failure, and a stable
 	// creature "stops being stable, and must start making death saving throws again". Unconditional
 	// in the book, so it is applied rather than offered. `taken`, not `left`: the text says "any
@@ -202,6 +214,35 @@ export function takeDamage(character: Character, hit: DamagePart, ctx: PlayConte
 		},
 		ctx,
 	);
+}
+
+/** The condition the drop to 0 puts on, by the id both packs give it. */
+const UNCONSCIOUS_CONDITION_ID = 'unconscious';
+
+/**
+ * RAW, both editions: at 0 hit points the character falls unconscious, until they regain one (SRD
+ * 5.1 "Falling Unconscious"; SRD 5.2.1 "a Stable creature … still has the Unconscious condition").
+ * Put on at the DROP and stored as an ordinary condition tagged with its cause, so it counts where
+ * any condition counts and the player may still take it off: nothing puts it back until the next
+ * drop. Regaining a hit point takes off this one alone (`settle.ts`). A death in the same blow
+ * leaves it off — the verdict says more.
+ */
+function fallUnconscious(play: CharacterPlay, system: System, ctx: PlayContext): CharacterPlay {
+	if (play.death) return play;
+	const row = conditionRow(ctx.graph, system, UNCONSCIOUS_CONDITION_ID);
+	const fallen: EffectInstance = {
+		...effectInstanceOf(
+			{
+				label: row ? rowName(row) : titleCase(UNCONSCIOUS_CONDITION_ID),
+				tokens: [`apply_condition:${UNCONSCIOUS_CONDITION_ID}`],
+				positive: false,
+				durationRounds: 0,
+			},
+			play.round,
+		),
+		cause: EFFECT_CAUSE.zeroHp,
+	};
+	return { ...play, effects: [...play.effects, fallen] };
 }
 
 /**

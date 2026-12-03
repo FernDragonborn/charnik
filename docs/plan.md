@@ -265,9 +265,9 @@ position and are given per wave, because most of them were learned the hard way.
   Every new surface follows KEYBOARD-NAV's standard (`ui.md`) from its first line; the play
   screen's own repair is that item's.
   **The UI audit's blockers** (`audit-ui-dec-03.md`: A1–A4, B1–B5, C1) are the release gate's
-  first two clauses and go first; its majors follow, then its minors. Two of its majors were design
-  picks and are items of their own: **UNCONSCIOUS-AT-ZERO** — `mechanics.md` (variant A) and
-  **EDITION-TOGGLE** — `ui.md` (variant C); they go with the majors, before the minors.
+  first two clauses and go first; its majors follow, then its minors. One of its majors was a design
+  pick and is an item of its own: **EDITION-TOGGLE** — `ui.md` (variant C); it goes with the
+  majors, before the minors.
   1. **DEFENCE-STRIP** — `ui.md`. The strip is one component on both screens, groups named for what
      MOVES and the qualifier in the chip; the `Saves` group has not found its formatting. The
      maintainer redraws the mock, and nothing is built until it exists.

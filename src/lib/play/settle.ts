@@ -8,7 +8,7 @@
  */
 import { LOG_KIND } from '#lib/character/log-kind.ts';
 import { effectiveHpMax } from '#lib/rules/core.ts';
-import type { Character } from '#lib/character/schema.ts';
+import { EFFECT_CAUSE, type Character } from '#lib/character/schema.ts';
 import type { CharacterSheet } from '#lib/character/derive.ts';
 import { endConcentration } from './concentration';
 import { leaveForm } from './form';
@@ -38,6 +38,12 @@ function settleHitPoints(character: Character, sheet: CharacterSheet): Character
 	const tracked = play.deathSaves.successes > 0 || play.deathSaves.failures > 0;
 	if (!play.death && play.hp.current > 0 && tracked)
 		play = { ...play, deathSaves: { successes: 0, failures: 0 } };
+	// the Unconscious the drop put on ends with a hit point back; one from anywhere else stays
+	if (play.hp.current > 0 && play.effects.some((effect) => effect.cause === EFFECT_CAUSE.zeroHp))
+		play = {
+			...play,
+			effects: play.effects.filter((effect) => effect.cause !== EFFECT_CAUSE.zeroHp),
+		};
 	return play === character.play ? character : { ...character, play };
 }
 
