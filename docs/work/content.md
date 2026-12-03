@@ -85,6 +85,13 @@
   `ability_choices`), and a monster's saves, resistances, immunities, condition immunities,
   vulnerabilities, senses and skills are columns. What is left, in order — every value typed by
   hand from the local source (SRD-TRANSCRIPTION):
+  - **A monster of two sizes reads as one, its other size in its type.** SRD 5.2.1 prints 36 stat
+    blocks "Medium or Small Humanoid" (the Assassin, the Mage, the werecreatures…); the 2024 pack
+    has `size` `medium` and `creature_type` `or small humanoid`, which the compendium's type filter
+    lists as a type of its own (audit-ui C10). Monster `size` becomes a list of `Size` (`medium,small`,
+    read through `splitList`), the 36 rows get it and a bare `creature_type`, and the article says
+    both sizes. Nothing derives from a monster's size today, so the readers are the schema, the
+    article line and the list's meta — a few dozen lines and one content commit with a seed bump.
   - **An Armor Class's own note has no column.** "13 (natural armor)", "12 (15 with mage armor)":
     `ac` is a number. The 116 appendix rows of the 2014 pack keep that one line at the top of their
     text, which is all that is left of the stat block they used to repeat there; the 201 chapter
