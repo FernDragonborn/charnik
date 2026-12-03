@@ -1357,6 +1357,8 @@
 			"pactNone": "У вас немає комірок Магії пакту."
 		},
 		"delta": {
+			"deathSuccesses": "Успіхи рятівних кидків від смерті {from} → {to}",
+			"deathFailures": "Провали рятівних кидків від смерті {from} → {to}",
 			"hp": "ХП {from} → {to}",
 			"tempHp": "Тимчасові ХП {from} → {to}",
 			"hitDice": "{die} витрачено {from} → {to}",

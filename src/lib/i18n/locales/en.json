@@ -1357,6 +1357,8 @@
 			"pactNone": "You have no Pact Magic slots."
 		},
 		"delta": {
+			"deathSuccesses": "Death save successes {from} → {to}",
+			"deathFailures": "Death save failures {from} → {to}",
 			"hp": "HP {from} → {to}",
 			"tempHp": "Temp HP {from} → {to}",
 			"hitDice": "{die} spent {from} → {to}",

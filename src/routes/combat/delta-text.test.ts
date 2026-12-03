@@ -33,4 +33,15 @@ describe('a delta as the phrases its log line shows', () => {
 			'removed(dagger)',
 		]);
 	});
+
+	it('says a death save by its name, never by its field (audit-ui A13)', () => {
+		const phrases = deltaPhrases(
+			[
+				{ path: ['play', 'deathSaves', 'successes'], from: 1, to: 0 },
+				{ path: ['play', 'deathSaves', 'failures'], from: 2, to: 0 },
+			],
+			words,
+		);
+		expect(phrases).toEqual(['deathSuccesses(1,0)', 'deathFailures(2,0)']);
+	});
 });
