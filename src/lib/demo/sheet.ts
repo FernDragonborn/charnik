@@ -25,6 +25,8 @@ const S = 'SRD 5.2.1';
 /** The demo character's stable id — referenced by the seeding logic (`seedDemoIfFirstRun`,
  *  `ensureActiveCharacter`) without having to build the whole character just to read its id. */
 export const DEMO_ID = 'karroth';
+/** Fixed, so the level-4 feat slot it keys is the same on every restore. */
+const WARLOCK_ROW = 'c4e2a7d1-5f38-4b9e-a061-2d7f9e3b8c15';
 
 /** The demo's runtime effects (buffs/debuffs/conditions) — static play-state, layered by the effects
  *  engine regardless of content, so they demonstrate the token vocabulary (flat bonus, dice bonus,
@@ -74,8 +76,14 @@ export function demoCharacter(): Character {
 	// Warlock is class[0] → the multiclass save set comes from IT only (wis, cha). Both classes are ≥3
 	// so each carries its subclass (subclass_level = 3 for both).
 	c.build.classes = [
-		classRow({ class: `class:${S}:warlock`, level: 5, subclass: `subclass:${S}:fiend_patron` }),
 		classRow({
+			rowId: WARLOCK_ROW,
+			class: `class:${S}:warlock`,
+			level: 5,
+			subclass: `subclass:${S}:fiend_patron`,
+		}),
+		classRow({
+			rowId: '6b0f3a52-8d1e-4c47-9f2a-3e5d7c1b9a04',
 			class: `class:${S}:barbarian`,
 			level: 3,
 			subclass: `subclass:${S}:path_of_the_berserker`,
@@ -85,13 +93,28 @@ export function demoCharacter(): Character {
 	// separate so point-buy validation and the boost's provenance both survive).
 	c.build.abilities = { str: 15, dex: 13, con: 14, int: 8, wis: 10, cha: 15 };
 	c.build.abilityBoosts = { con: 2, str: 1 }; // Soldier (2024): +2/+1 across STR/DEX/CON
-	c.build.skills = ['arcana', 'deception', 'athletics', 'intimidation'];
+	// warlock picks two, Soldier grants two, Barbarian 3's Primal Knowledge one more from its list
+	c.build.skills = ['arcana', 'deception', 'athletics', 'intimidation', 'perception'];
+	c.build.masteries = ['greataxe', 'handaxe']; // Barbarian's Weapon Mastery: two melee kinds
+	// five invocations at Warlock 5 (`choose` 1@1, 2@2, 2@5); none that needs a pact or a pick of its own
+	c.build.options = {
+		warlock_eldritch_invocations: [
+			'agonizing_blast',
+			'armor_of_shadows',
+			'devils_sight',
+			'eldritch_mind',
+			'mask_of_many_faces',
+		],
+	};
+	c.build.languages = [`language:${S}:common`, `language:${S}:infernal`, `language:${S}:orc`];
 	c.build.saves = ['wis', 'cha']; // warlock (first class) saving-throw proficiencies
 	c.build.tools = ['gaming_set']; // Soldier's tool proficiency (RAW: one kind of Gaming Set)
 	// alert = a live derive token (flat_bonus:initiative+proficiency_bonus); savage_attacker = the
 	// Soldier background's origin feat (RAW) and the demo vehicle for the N2 once-per-turn weapon-damage
 	// reroll (its `damage_reroll` marker → the post-roll Savage Attacker offer in combat).
 	c.build.feats = [`feat:${S}:alert`, `feat:${S}:savage_attacker`];
+	// Alert fills Warlock 4's Ability Score Improvement — "or another feat … for which you qualify"
+	c.build.slotPicks.feats = { [`${WARLOCK_ROW}:4`]: `feat:${S}:alert` };
 	c.build.inventory = [
 		inventoryRow({ item: `item:${S}:leather_armor`, qty: 1, equipped: true, attuned: false }),
 		inventoryRow({ item: `item:${S}:greataxe`, qty: 1, equipped: true, attuned: false }), // barbarian martial
@@ -106,10 +129,14 @@ export function demoCharacter(): Character {
 	// Warlock (Pact Magic, CHA) spells — all list `warlock` in the shipped SRD spell rows.
 	c.build.spells = [
 		spell('eldritch_blast', false, true), // signature cantrip
+		spell('minor_illusion'),
+		spell('prestidigitation'),
 		spell('hex'), // 1st-level concentration — the active concentration below
 		spell('hold_person'),
 		spell('invisibility'),
 		spell('darkness'),
+		spell('misty_step'),
+		spell('counterspell'),
 	];
 	c.play.hp = { current: 38, max: undefined, temp: 6 };
 	c.play.hitDiceSpent = { d8: 1, d12: 1 }; // mixed pool (warlock d8 + barbarian d12), one of each spent

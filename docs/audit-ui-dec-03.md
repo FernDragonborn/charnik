@@ -101,7 +101,7 @@ its line in `README.md`, once every box is ticked or the item has moved into a t
       and the pane that says "pick them in Spells" has no way there.
 - [x] **B10 · major · the starting kit arrives unequipped**: a Fighter's chain mail and shield leave
       AC 11, and no weapon reaches Attacks.
-- [ ] **B11 · major · the demo character opens level-up on six open todos.**
+- [x] **B11 · major · the demo character opens level-up on six open todos.**
 - [ ] **B12 · major · a character is edited only through its "Level N" button**, whose hint says
       "Level up to 2"; at level 20 there is no way in at all.
 - [x] **B13 · major · switching a draft's edition claims Human and Rogue have no match** in 5e;
