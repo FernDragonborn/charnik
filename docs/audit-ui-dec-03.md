@@ -36,7 +36,7 @@ its line in `README.md`, once every box is ticked or the item has moved into a t
       **Closed:** a finger's press outside a popover, a menu, the log or the tray only closes it.
 - [ ] **A5 · major · the phone dice tray.** The Roll button hangs below the tray over the tab bar;
       the line input is 7×20px; a 30×30 button carries no label. P20 has a full-width Roll.
-- [ ] **A6 · major · the phone's effect chips open nothing.** Hex, Bless and Poisoned are spans; off
+- [x] **A6 · major · the phone's effect chips open nothing.** Hex, Bless and Poisoned are spans; off
       Mine, nothing says what an effect does or how long it lasts. P27.
 - [ ] **A7 · major · dropping to 0 adds or suggests no Unconscious, and concentration ends without a
       word**, at 0 hit points and when Rage starts alike. P38 says the notice names what ended.
