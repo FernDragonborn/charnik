@@ -49,6 +49,8 @@ Open the one whose subject you are about to touch, before the recommendation and
   rules, play state, player data, packs and UI. Each finding says whether it is closed (and the test
   or probe that holds it) or open (and the tracker item it lives in); it also keeps what was ruled out
   and where the reading stopped.
+- [Audit — the UI, for use](audit-ui-dec-03.md) — what a player meets on every screen: broken,
+  unreachable or unclear controls, a box per finding until it is fixed, and what no mock covers.
 
 Design research sits in [research/](research/) — including
 [where an unknown app loses a table](research/adoption-friction.md): the drop-off points a new

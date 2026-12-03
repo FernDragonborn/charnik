@@ -1,0 +1,189 @@
+# Audit — the UI, for use (2026-12-03)
+
+What a player meets on every screen: what is broken, cut off, unreachable, unclear, or takes more
+steps than it should, and what the mocks do not cover. Read on `d8cbd3aa`, web build, three zones in
+parallel: **A** the play screen in its three layouts (phone 393 and 320 with touch, narrow desktop
+512 and 768, wide 1280 and 1536); **B** the roster, the builder and level-up (desktop 1024–1536);
+**C** the compendium and its editor, Settings, the Table screen, translate, and a first start
+(desktop). The builder and the compendium have no phone layout yet, so they were not read on a phone.
+
+Each finding was reproduced by a Playwright drive against the running app, and carries the
+measurement where one was taken. **blocker** — a task cannot be finished, or a number or a row is wrong; **major** — a real
+player struggles or misreads; **minor** — friction and polish. A finding is closed in the commit that
+fixes it, and its box ticks by the rule in `internals/work-artifacts.md`. The file is deleted, with
+its line in `README.md`, once every box is ticked or the item has moved into a tracker.
+
+## A · the play screen
+
+- [ ] **A1 · blocker · the turn controls are invisible in combat on every compact layout.** At 393,
+      320, 512 and 768 the strip shows "Combat ON · Short · Long" and nothing else: `.turnbar` is a
+      size container in a strip whose children do not grow, so its width is 0 (scrollWidth 228). Next
+      turn cannot be tapped and still takes Tab. P2 and D4 draw the strip BECOMING the turn.
+- [ ] **A2 · blocker · on the narrow desktop the weapon attacks are nowhere.** At 512 and 768 no
+      column tab holds the attacks panel, Arrange offers none, and the "Attack → Attacks" row does
+      nothing. D1 puts the attacks at the top of Actions.
+- [ ] **A3 · blocker · on a phone at 0 hit points the death-save controls overlap.** The popover is
+      166px wide; the centre of "Death save" hits Failure 3 and "Heal · Temp HP" hits Failure 1. The
+      top block says only "0 / 73".
+- [ ] **A4 · blocker · on a phone a tap that closes an overlay also acts on the row under it.** Tap
+      outside the dice tray onto a spell: the tray closes and the spell is cast, its slot spent. Tap
+      outside the log onto an attack: it rolls. P20 draws a backdrop that catches the tap.
+- [ ] **A5 · major · the phone dice tray.** The Roll button hangs below the tray over the tab bar;
+      the line input is 7×20px; a 30×30 button carries no label. P20 has a full-width Roll.
+- [ ] **A6 · major · the phone's effect chips open nothing.** Hex, Bless and Poisoned are spans; off
+      Mine, nothing says what an effect does or how long it lasts. P27.
+- [ ] **A7 · major · dropping to 0 adds or suggests no Unconscious, and concentration ends without a
+      word**, at 0 hit points and when Rage starts alike. P38 says the notice names what ended.
+- [ ] **A8 · major · the phone's hit-point popovers overlap**: Heal opens 35px under the first one,
+      its header hidden.
+- [ ] **A9 · major · phone Spells does not say a cast cannot be paid for** until after the tap. P24.
+- [ ] **A10 · major · focus falls to `<body>`** after ending concentration, after damage to 0 and
+      after a heal applied with Enter (768, 1280).
+- [ ] **A11 · major · the narrow desktop's hit-point popover takes no typing**: Enter opens it with
+      focus on the dialog itself; the condition picker's arrows do not move.
+- [ ] **A12 · major · a concentration save owed pushes Short, Long and the clock off a phone's
+      strip.**
+- [ ] **A13 · minor · log lines carry engine keys**: "deathSaves.successes 1 → 0".
+- [ ] **A14 · minor · touch targets off the known list**: end-concentration ✕ 10×10, the damage
+      field 15×21, the damage-type button 24×20, exhaustion ± 25×15.
+- [ ] **A15 · minor · the narrow desktop cuts the name** to "Karroth the Re" at 512 and 768; D1
+      shows it whole.
+- [ ] **A16 · minor · removing an effect has no Undo**, and its duration is lost.
+- [ ] **A17 · minor · unnamed controls**: the duration stepper's +, short rest's hit-dice ±,
+      `.pin-star`, the row-hold menu's top button.
+- [ ] **A18 · minor · light-theme text below 4.5:1**: teal 3.69 at 10px, gold 4.1–4.3 at 10–13px,
+      the "·" separator 1.48.
+- [ ] **A19 · minor · Ukrainian tab labels touch at 320** ("Навички Предмети").
+- [ ] **A20 · minor · notices are a toast over the hit points**; P37 puts them in the log's strip.
+- [ ] **A21 · minor · the last-roll strip cuts the roll's name** ("Gr…") and shows Bless +1d4 with
+      Bane −1d4 as "2d4".
+- [ ] **A22 · minor · "Tap any check…" is said to a mouse** on the desktop layouts.
+- [ ] **A23 · minor · Dash and the other standard actions change nothing visible** out of combat.
+- [ ] **A24 · minor · unpinning a spell takes Arrange, the star and Done.**
+- [ ] **A25 · minor · each ability tile, save and resource pip is a Tab stop** on the wide desktop,
+      outside any F6 region.
+
+## B · the roster, the builder, level-up
+
+- [ ] **B1 · blocker · a picker's card lists raw columns instead of saying what the option is.**
+      High Elf: `SPELLS prestidigitation,detect_magic@3…`, `SPECIES ID elf`; Magic Initiate:
+      `SPELLS TAUGHT 0:2,1:1`; a class: `SKILL LIST`, `ASI LEVELS`, `STARTING EQUIPMENT` as cells, its
+      labels English in Ukrainian; a subclass card holds `CLASS wizard` and nothing about what it does.
+      A subclass is picked blind.
+- [ ] **B2 · blocker · a 5e standard array with a score set back to "—" still creates**, at 8, with
+      no todo.
+- [ ] **B3 · blocker · a 5.5e ASI taken with no ability chosen counts as done.**
+- [ ] **B4 · blocker · the 5.5e background's ability boost is never a todo**, so +3 is skipped
+      silently.
+- [ ] **B5 · blocker · a built character speaks no language**, not even Common, in either edition.
+      The species rows carry no language column (their languages stand only in `text_en`), and the
+      Languages pane says "Chosen 0" with no count to reach.
+- [ ] **B6 · major · leaving a level-up halfway loses it without a word**: no prompt and no draft.
+- [ ] **B7 · major · "Point buy" in a strict level-up wipes a played character's scores** to the
+      point-buy floor; Strict blocks ± but not the method chips.
+- [ ] **B8 · major · at 1024 the inspector opens 2,750px below the click**, so a press shows nothing.
+- [ ] **B9 · major · "Choose 1 more Magic Initiate spell" opens the Wizard's list**, which is full,
+      and the pane that says "pick them in Spells" has no way there.
+- [ ] **B10 · major · the starting kit arrives unequipped**: a Fighter's chain mail and shield leave
+      AC 11, and no weapon reaches Attacks.
+- [ ] **B11 · major · the demo character opens level-up on six open todos.**
+- [ ] **B12 · major · a character is edited only through its "Level N" button**, whose hint says
+      "Level up to 2"; at level 20 there is no way in at all.
+- [ ] **B13 · major · switching a draft's edition claims Human and Rogue have no match** in 5e;
+      the check compares the edition, not the base id.
+- [ ] **B14 · major · a multiclass prerequisite is invisible while choosing**, and Strict takes the
+      class without a word.
+- [ ] **B15 · major · rule to verify · the 5.5e Wizard is never asked for a spellbook**, only for 4
+      prepared spells.
+- [ ] **B16 · major · the small pickers take no option from the keyboard**: Enter on a card does
+      nothing, Take is 13 Tabs away, every grid cell is a Tab stop.
+- [ ] **B17 · major · focus falls to `<body>` after every roster delete or discard.**
+- [ ] **B18 · minor · the level stepper shows no focus ring; each skill costs three Tab stops.**
+- [ ] **B19 · minor · a second Escape neither closes the inspector nor clears its search.**
+- [ ] **B20 · minor · light-theme accent text at 3.5–3.8:1**, and a boosted score drawn in red reads
+      as a penalty.
+- [ ] **B21 · minor · Ukrainian mixes units and languages**: "30 фт (9.1 m)", the species line in
+      English, the "ELVEN LINEAGE" eyebrow.
+- [ ] **B22 · minor · rule to verify · Magic Initiate takes a cantrip the character already has**
+      without a note.
+- [ ] **B23 · minor · counters that say nothing**: "known 0/0", "Feats 0/0 slots" beside an origin
+      feat, a 5.5e unarmed strike showing "Bludgeoning" without a number.
+- [ ] **B24 · minor · the kit's weapon choice is a native select starting on "Base item not set"**,
+      with no damage or properties.
+- [ ] **B25 · minor · copy**: "Create them" with no antecedent, "lineage" vs "Subrace" in 5e, an
+      "ability boosts (5.5e)" chip on a 5e background, "Calligraphers Supplies".
+- [ ] **B26 · minor · drafts look alike in the roster**: no time, and "Discard this draft" without
+      a name.
+- [ ] **B27 · minor · the change preview leaves out senses and proficiencies.**
+
+## C · the compendium, Settings, the Table, translate, a first start
+
+- [ ] **C1 · blocker · the compendium list stops at 500 rows without saying so.** Spells end at
+      Prismatic Wall and items after P, while the chip says 658 and 853; the rest are reached only by
+      search (`rows.slice(0, 500)`).
+- [ ] **C2 · major · "Only 5e" in Collisions hides every 5.5e copy**, the shipped row with it: a
+      5e/5.5e pair is one article in two editions, not a collision. A plain fork lights an amber badge.
+- [ ] **C3 · major · Back leaves the compendium**: an entry replaces the history entry, and a linked
+      row has no way back to its parent.
+- [ ] **C4 · major · an article lists engine keys and raw cells** (`SKILLS arcana,history`,
+      `SAVES int, wis`, `OPTION OF class_feature:…`), labels stay English in Ukrainian, and no id is a
+      link.
+- [ ] **C5 · major · the 2014 subclass names have no spaces** ("PathoftheBerserker"), in the content
+      pack's `name_en`.
+- [ ] **C6 · major · the web's Settings ▸ Data says "Use Export"** and there is no character export.
+- [ ] **C7 · major · focus falls to `<body>`** after the palette, the editor's modes, a save, a
+      delete, a theme clone and a linked row.
+- [ ] **C8 · major · Group, Filter and Edit compendium ignore Escape and the arrows.**
+- [ ] **C9 · major · Home and End do nothing in the compendium's search list and the palette**, and
+      the list's scroll box is a dead Tab stop.
+- [ ] **C10 · major · facet chips show raw values** (`very_rare`, `epic_boon`, English schools in
+      Ukrainian) and monster types split into "or small humanoid".
+- [ ] **C11 · major · no edition toggle in an article or in search**: both editions stand as two rows;
+      deleting a fork falls back to the other edition's row.
+- [ ] **C12 · major · translate shows raw type ids, no edition on its rows**, opens English→English,
+      and "reviewed" is not in the catalog.
+- [ ] **C13 · major · translate overflows at 1024 in Ukrainian**: the status control and the stat
+      cards are cut.
+- [ ] **C14 · major · a deleted bundled theme cannot be brought back.**
+- [ ] **C15 · major · the editor's save and delete say nothing**, leaving with unsaved changes closes
+      silently, and a homebrew row carries no mark.
+- [ ] **C16 · minor · type-chip counts ignore Shown editions, and small text fails contrast**
+      (`.count` 2.22:1 light, 2.57:1 dark; `.edition-tag` 3.10:1).
+- [ ] **C17 · minor · Settings' tabs are buttons**: no arrows, no URL, and the Table pane is reached
+      only by its link.
+- [ ] **C18 · minor · the language chip reads "UK"** — the United Kingdom to many — and stands in the
+      corner of every dialog.
+- [ ] **C19 · minor · the topbar's moon and sun drop a custom theme** (THEME-FOLLOWS-SYSTEM).
+- [ ] **C20 · minor · theme cards nest buttons in a `role=button`; the token editor says nothing about
+      where a token is used.**
+- [ ] **C21 · minor · the editor says "Systems" where the field is "Editions", disables a menu item,
+      and widens the page when it opens.**
+- [ ] **C22 · minor · empty sections still show** ("OPTION · Nothing here yet."), a monster subtitle
+      ends in "·", and Ukrainian keeps "1d6 acid" and "60 ft".
+- [ ] **C23 · minor · the palette repeats its group headers out of order** and lists four pages.
+- [ ] **C24 · minor · sixteen type chips are sixteen Tab stops; the compendium has no F6 regions;
+      Shown editions refuses to turn off the last one without a word.**
+- [ ] **C25 · minor · the Table's copy**: "the public relays of number 0"; a request prompt that
+      Escape does not close.
+
+## What no screen covers
+
+- **At 0 hit points**: Unconscious, the concentration that ended, the effects still on. No notice
+  for any end the player did not ask for (Rage, 0 hit points, a duration running out).
+- **A tap outside a sheet** must not reach the row under it — only P20 draws it.
+- **A phone strip with a concentration save owed**, and the phone's death saves beyond a photograph.
+- **What a standard action does to the sheet** after the tap.
+- **Editing a character** other than through level-up, and a level-up kept as a draft.
+- **The builder between 1100px and a phone.**
+- **Starting languages**: the rule and the count.
+- **The roster**: search, sort, duplicate, rename.
+- **About and attribution**: no screen states the SRD's CC-BY attribution; an article's footer says
+  only `srd-2024 · CC-BY-4.0`.
+- **Character export and import on the web**, the way back to the bundled themes, the compendium's
+  history, a fork tied to the row it forks, and "Restore demo character" on an empty roster.
+
+## Where the reading stopped
+
+A 5e character in play; F6, drags and Arrange; Wild Shape, coins, rituals and upcasting; table
+requests on a real table; the desktop-only panes (content updates, plugins, the data folder, file
+watching); the content-health and drift dialogs; RTL; a screen reader; hover timing; a real phone.
