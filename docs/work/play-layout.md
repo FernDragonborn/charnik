@@ -79,6 +79,8 @@ and a panel's rows share one Tab stop with their controls on the arrows.
   ritual casting, per-profile DC and attack, and the global casting block above greyed rows
   (D12–D15). [to audit]
   **Left:** the D4 turn strip needs enough width for its controls inside the compact header.
+  A column does not scroll on its own: at 512×700 its rows (`.dnd-rows`, 963px) spill past the
+  window and the whole document scrolls to 1463px, so the last-roll line leaves the screen.
   - **D1–D3 · a third of the screen, 512px: two columns, six panels.** Actions beside Skills (what
     the character does on the left, what is looked up on the right; neither scrolls), Spells beside
     Effects (concentration, bonus action and reaction marked; an action carries no mark), Items
@@ -121,6 +123,18 @@ and a panel's rows share one Tab stop with their controls on the arrows.
   the item detail's Pin to Mine; Bio's About /
   Features / Notes (P16–P16c); and every *new idea* frame,
   which are their own items.
+  **Where the built screen departs from the mock, measured at 393×800 with touch:**
+  - The tab's content gets 368px of the 800. The app's top bar (49px, its navigation cut off at
+    "Compen…"), `main`'s top padding (24px), the top block, the time strip and a two-line last-roll
+    hint ("Tap any check · save · attack · spell to roll it.") stand above it. The mock draws no app
+    top bar, so how a phone reaches the roster and the compendium is a question for the maintainer
+    before the bar can go.
+  - The time strip scrolls sideways with `+10 min` cut at the edge, and the effects row's `+` wraps
+    onto a line of its own.
+  - Skills is the desktop's Skills panel, not P4: a 4+2 grid of ability tiles, then resources,
+    passives and defenses, and the skills last, not grouped under their abilities.
+  - Items opens on a Coins button and the coin row both, and its categories are cards with Unequip
+    buttons rather than P13's one line per item.
   - **The tabs.** *Mine* is the character's pinned set — RESOURCE-PIN's answer (P1). Out of combat,
     combat, rests and time sit under the vitals on every tab (P1); in combat that strip becomes the
     turn — round, movement, Next, ✕ ends combat (P2). *Actions* lists what this character does by

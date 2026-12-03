@@ -142,6 +142,14 @@
       is picked, the SVG goes into `static/` and `app.html`, and `pnpm tauri icon` renders the desktop
       set from it.
 
+- [ ] **PHONE-ROUTES · the screens other than play, at phone width.** MOBILE-ALPHA proves they do
+      not overflow; nothing yet proves they work under a finger. At 393×800 with touch:
+      - **The builder opens with a provenance popover already showing** ("Base score +8", over the
+        AC tile), on a fresh load with no input. The root cause is not yet found.
+      - The builder's name field cuts its own placeholder ("Name your character.").
+      - The compendium spends its first 230px on the type chips and keeps the desktop's list and
+        detail split, so "Select an entry to see its detail." holds half the screen under five rows.
+
 - [ ] **DAMAGE-GLYPHS · three of the thirteen damage glyphs are redrawn.** A damage type is its
       `DamageIcon` and never a word wherever room is scarce (`../internals/ui.md` ▸ the hit line),
       so a glyph a player cannot name is a type they cannot pick. The maintainer's reading of the
