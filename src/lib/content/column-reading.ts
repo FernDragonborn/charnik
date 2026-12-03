@@ -104,14 +104,52 @@ export function columnWords(
 		if (entry === LANGUAGE_OF_CHOICE && column === 'language_grants')
 			return { catalog: 'contentValue', id: 'ofChoice' };
 		if ('catalog' in reading) return { catalog: reading.catalog, id: entry };
-		const [id = entry, level] = entry.split('@');
-		const rows = graph?.list(reading.rows) ?? [];
-		const row =
-			rows.find((r) => r.id === id && r.source === from.source) ?? rows.find((r) => r.id === id);
-		const name = row ? localizedProse(row, 'name', locale) || id : id;
-		return level ? `${name} (${level})` : name;
+		return namedEntry(entry, reading.rows, { from, graph, locale }).label;
 	});
 	return listOf(words);
+}
+
+/** One entry of a reference column: the row it names, read in the article's own source first, and
+ *  what it reads as — a spell's `@level` as the level it comes at, an id with no row as itself. */
+function namedEntry(
+	entry: string,
+	type: ContentType,
+	{ from, graph, locale }: ColumnContext,
+): { label: string; row: LoadedRow | null } {
+	const [id = entry, level] = entry.split('@');
+	const rows = graph?.list(type) ?? [];
+	const row =
+		rows.find((r) => r.id === id && r.source === from.source) ??
+		rows.find((r) => r.id === id) ??
+		null;
+	const name = row ? localizedProse(row, 'name', locale) || id : id;
+	return { label: level ? `${name} (${level})` : name, row };
+}
+
+/** A name in an article that opens the row it names. */
+export interface ColumnLink {
+	label: string;
+	row: LoadedRow;
+}
+
+/**
+ * The rows a reference column names, each to be a link to its own article (audit-ui C4) — or null
+ * when the column names no rows, or names one the graph does not hold, which then reads as words.
+ */
+export function columnLinks(
+	column: string,
+	cell: unknown,
+	context: ColumnContext,
+): ColumnLink[] | null {
+	const reading = COLUMN_READING[column];
+	if (!reading || reading === 'hidden' || !('rows' in reading)) return null;
+	const links: ColumnLink[] = [];
+	for (const entry of splitList(cell)) {
+		const { label, row } = namedEntry(entry, reading.rows, context);
+		if (!row) return null;
+		links.push({ label, row });
+	}
+	return links.length ? links : null;
 }
 
 /** Words said as one list; with no catalog to hand, a catalog word falls back to its id. */

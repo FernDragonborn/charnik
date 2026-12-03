@@ -1283,6 +1283,8 @@ A shared class lives in exactly ONE place. Reuse before making a scoped lookalik
 - `const columnHidden` — Is this column left out of an article?
 - `interface ColumnContext` — The article a column is read in: its row, the graph its references resolve in, its language.
 - `function columnWords`
+- `interface ColumnLink` — A name in an article that opens the row it names.
+- `function columnLinks` — * The rows a reference column names, each to be a link to its own article (audit-ui C4) — or null * when the column n…
 - `function subclassFeatureWords` — A subclass's features by the level they come at — what the subclass IS, since its row carries no * prose of its own.
 
 ### `src/lib/content/content-vocabulary.ts`
@@ -2872,4 +2874,4 @@ A shared class lives in exactly ONE place. Reuse before making a scoped lookalik
 - `function didYouMean` — The suffix to append to an error reason: ` — did you mean "x" or "y"?`, or '' if nothing is * close.
 
 ---
-_51 tokens · 114 global classes · 64 components · 1740 exports across 248 modules · 131 duplicate suspects._
+_51 tokens · 114 global classes · 64 components · 1742 exports across 248 modules · 131 duplicate suspects._
