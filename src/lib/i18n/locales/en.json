@@ -270,6 +270,12 @@
 		"nameLabel": "Character name",
 		"namePlaceholder": "Name your character…",
 		"notChosen": "Not chosen",
+		"leave": {
+			"ask": "Leave without saving",
+			"unnamed": "This character",
+			"message": "The changes made here are not saved, and an edit keeps no draft to come back to.",
+			"confirm": "Leave"
+		},
 		"notice": {
 			"createFailed": "Couldn't create this character",
 			"created": "Character created.",

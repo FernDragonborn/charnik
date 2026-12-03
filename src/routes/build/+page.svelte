@@ -7,7 +7,7 @@
 	// A thin shell composing src/routes/build/blocks/*; each block reads the shared `build` view-model.
 	// Shared builder CSS lives in #lib/styles/build.css (confined to `.build-page`); block-local CSS
 	// stays scoped inside its block.
-	import { goto, afterNavigate } from '$app/navigation';
+	import { goto, afterNavigate, beforeNavigate } from '$app/navigation';
 	import { toast } from '#lib/toast/toast.ts';
 	import { page } from '$app/state';
 	import { resolve } from '$app/paths';
@@ -20,6 +20,7 @@
 	import { ui } from '#lib/stores/ui.svelte.ts';
 	import { _ } from '#lib/i18n/index.ts';
 	import Loading from '#lib/components/Loading.svelte';
+	import ConfirmDialog from '#lib/components/ConfirmDialog.svelte';
 	import '#lib/styles/build.css';
 	import BuildHead from './blocks/BuildHead.svelte';
 	import SheetOrigin from './blocks/SheetOrigin.svelte';
@@ -54,6 +55,7 @@
 	// the last edit).
 	afterNavigate(async ({ shallow, type }) => {
 		if (shallow && type === 'goto') return;
+		leaving = false;
 
 		// The graph is loaded HERE rather than beside this in `onMount`, because hydrate needs it and
 		// two unawaited starts race: `hydrate` subtracts the boosts the restored feat slots re-derive,
@@ -115,8 +117,26 @@
 		return () => window.removeEventListener('keydown', onKey);
 	});
 
-	// There is no leave guard any more. It existed because walking away lost the build; the draft is
-	// now on disk and waiting in the roster, so a dialog saying otherwise would simply be wrong.
+	// A NEW build needs no leave guard: its draft is on disk and waiting in the roster. An edit or a
+	// level-up writes no draft — the character's own save is its record — so walking away from one
+	// with changes in it asks first (audit-ui B6). A closing tab gets the browser's own question.
+	let leaving = false;
+	let leaveTo = $state<string | null>(null);
+	beforeNavigate((nav) => {
+		if (leaving || !build.edit) return;
+		build.history.record(); // a change still inside the autosave's delay is a change
+		if (!build.history.canUndo) return;
+		nav.cancel();
+		if (nav.type !== 'leave' && nav.to) leaveTo = nav.to.url.pathname + nav.to.url.search;
+	});
+	function leaveUnsaved(): void {
+		const to = leaveTo;
+		leaveTo = null;
+		leaving = true;
+		// eslint-disable-next-line svelte/no-navigation-without-resolve -- a URL the router already resolved
+		if (to) void goto(to);
+	}
+
 	async function create() {
 		const wasEdit = Boolean(build.edit);
 		const id = await build.save();
@@ -124,6 +144,7 @@
 		// a save that only navigates leaves the player guessing whether it took — the failure path has
 		// said so all along, and the success path said nothing (playtest feedback)
 		toast.success($_(wasEdit ? 'build.notice.saved' : 'build.notice.created'));
+		leaving = true;
 		void goto(resolve(`combat`));
 	}
 </script>
@@ -167,6 +188,18 @@
 			</aside>
 		</div>
 	</section>
+{/if}
+
+{#if leaveTo}
+	<ConfirmDialog
+		ask={$_('build.leave.ask')}
+		title={b.draft.name || $_('build.leave.unnamed')}
+		message={$_('build.leave.message')}
+		confirmLabel={$_('build.leave.confirm')}
+		danger
+		onConfirm={leaveUnsaved}
+		onCancel={() => (leaveTo = null)}
+	/>
 {/if}
 
 <style>
