@@ -59,6 +59,7 @@ import {
 	draftFromCharacter,
 	selectedRefs,
 	allSelectedRefs,
+	remapRefs,
 	parseDraftState,
 	type DraftState,
 	type EditContext,
@@ -286,17 +287,29 @@ export class BuildVM {
 
 	// --- the edition this character is built in --------------------------------
 	/**
-	 * What switching to `system` would drop: every pick whose row does not exist in that edition.
-	 *
-	 * A ref that resolves to nothing at all is left out — that pick is already broken, and switching
-	 * is not what broke it.
+	 * The row a pick becomes in `system`: itself when it is there, else the row of the same type and
+	 * id the other edition ships (a 5e Rogue is the 5.5e Rogue's counterpart, audit-ui B13), else
+	 * nothing. A ref that resolves to nothing at all stays as it is — that pick is already broken,
+	 * and switching is not what broke it.
 	 */
+	private counterpartIn(system: SystemId, ref: string): { row: LoadedRow | null; ref: string } {
+		const row = this.graph?.get(ref);
+		if (!row || row.systems.includes(system)) return { row: row ?? null, ref };
+		const there = this.graph
+			?.list(row.type)
+			.find((r) => r.id === row.id && r.systems.includes(system));
+		return { row: there ?? null, ref: there?.effectiveId ?? ref };
+	}
+
+	/** What switching to `system` would drop: every pick with no counterpart in that edition. */
 	picksLostBySwitching = (system: SystemId): { type: ContentType; ref: string; name: string }[] => {
 		const graph = this.graph;
 		if (!graph) return [];
 		return allSelectedRefs(this.draft).flatMap(({ type, ref }) => {
 			const row = graph.get(ref);
-			return row && !row.systems.includes(system) ? [{ type, ref, name: rowName(row) }] : [];
+			return row && !this.counterpartIn(system, ref).row
+				? [{ type, ref, name: rowName(row) }]
+				: [];
 		});
 	};
 
@@ -311,6 +324,7 @@ export class BuildVM {
 	switchSystem = (system: SystemId) => {
 		const dropped = new Set(this.picksLostBySwitching(system).map((p) => p.ref));
 		this.draft.system = system;
+		remapRefs(this.draft, (_type, ref) => this.counterpartIn(system, ref).ref);
 		if (!dropped.size) return;
 		if (this.draft.speciesId && dropped.has(this.draft.speciesId)) this.pickSpecies(null);
 		if (this.draft.speciesOptionId && dropped.has(this.draft.speciesOptionId))
