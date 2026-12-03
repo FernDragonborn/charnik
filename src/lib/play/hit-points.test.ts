@@ -7,7 +7,7 @@
 import { describe, it, expect, beforeAll } from 'vitest';
 import { loadPacks } from '../../test-support/real-content';
 import { rngSequence } from '../../test-support/rng';
-import { newCharacter, type Character, classRow } from '#lib/character/schema.ts';
+import { EFFECT_CAUSE, newCharacter, type Character, classRow } from '#lib/character/schema.ts';
 import { deriveSheet } from '#lib/character/derive.ts';
 import type { ContentGraph } from '#lib/content/loader.ts';
 import {
@@ -228,6 +228,37 @@ describe.each(['5e', '5.5e'] as const)('hit-point actions · %s', (system) => {
 		expect(missed.character.play.effects).toEqual([]);
 		const held = rollConcentrationSave(c, {}, ctx(face(20)));
 		expect(held.character).toBe(c);
+	});
+
+	it('a drop to 0 puts on Unconscious; a hit point back takes off that one alone', () => {
+		const sleep = {
+			iid: 'sleep',
+			label: 'Sleep',
+			effects: ['apply_condition:unconscious'],
+			positive: false,
+		};
+		const full = fighter();
+		const down = takeDamage(full, { amount: maxOf(full), type: null }, ctx()).character;
+		const fallen = down.play.effects.filter((effect) => effect.cause === EFFECT_CAUSE.zeroHp);
+		expect(down.play.hp.current).toBe(0);
+		expect(fallen).toHaveLength(1);
+		expect(fallen[0]?.effects).toEqual(['apply_condition:unconscious']);
+		expect(deriveSheet(down, graphs[system]).facts.conditions).toContain('unconscious');
+
+		// a hit at 0 is no new drop, and one taken off by hand stays off until the next
+		const byHand = { ...down, play: { ...down.play, effects: [] } };
+		expect(takeDamage(byHand, { amount: 1, type: null }, ctx()).character.play.effects).toEqual([]);
+
+		const asleep = { ...down, play: { ...down.play, effects: [...down.play.effects, sleep] } };
+		const healed = heal(asleep, { amount: 3 }, ctx()).character;
+		expect(healed.play.effects.map((effect) => effect.iid)).toEqual(['sleep']);
+	});
+
+	it('a blow that kills outright puts on no Unconscious', () => {
+		const c = fighter();
+		const dead = takeDamage(c, { amount: maxOf(c) * 3, type: null }, ctx()).character;
+		expect(dead.play.death).not.toBeNull();
+		expect(dead.play.effects).toEqual([]);
 	});
 
 	it('a drop to 0 ends concentration and names the spell it ended', () => {

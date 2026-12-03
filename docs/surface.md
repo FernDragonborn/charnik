@@ -1000,6 +1000,7 @@ A shared class lives in exactly ONE place. Reuse before making a scoped lookalik
 - `const abilityScores`
 - `const EXHAUSTION_MAX` — The tallest exhaustion ladder a character may carry.
 - `const inventoryEntry`
+- `const EFFECT_CAUSE` — What put an effect on, when a rule did rather than the player — so the rule that ends it takes * off its own and noth…
 - `type DeathCause`
 - `const SHORT_REST_MODES` — Short-rest healing model (per-character rules variant): `dice` = RAW Hit-Dice spend, `half` = the * ½-max-HP video-ga…
 - `type ShortRestMode`
@@ -2874,4 +2875,4 @@ A shared class lives in exactly ONE place. Reuse before making a scoped lookalik
 - `function didYouMean` — The suffix to append to an error reason: ` — did you mean "x" or "y"?`, or '' if nothing is * close.
 
 ---
-_51 tokens · 114 global classes · 64 components · 1742 exports across 248 modules · 131 duplicate suspects._
+_51 tokens · 114 global classes · 64 components · 1743 exports across 248 modules · 131 duplicate suspects._
