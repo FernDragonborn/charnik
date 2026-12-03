@@ -422,7 +422,9 @@
 			{#each types as t (t)}
 				<Chip active={t === selectedType} onclick={() => pick(t)}>
 					{$_(`contentType.${t}`, { default: t.replace(/_/g, ' ') })}
-					<span class="count">{graph.list(t).length}</span>
+					<span class="count"
+						>{graph.list(t).filter((r) => inEdition(r) && isRowActive(r)).length}</span
+					>
 				</Chip>
 			{/each}
 		</nav>
@@ -714,8 +716,9 @@
 		/* no page title — pull the type tabs up under the nav for max content room */
 		margin: calc(-1 * var(--space-3)) 0 var(--space-3);
 	}
+	/* the chip's own colour, lighter in weight: a faded count failed contrast (audit-ui C16) */
 	.types .count {
-		opacity: 0.55;
+		font-weight: 400;
 	}
 	.controls {
 		display: flex;
