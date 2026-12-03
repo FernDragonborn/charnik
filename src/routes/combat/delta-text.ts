@@ -47,6 +47,10 @@ const COUNTS: Record<string, (key: string, words: DeltaWords) => [string, Record
 		resourcesSpent: (key, words) => ['combat.delta.resource', { name: words.resource(key) }],
 	};
 const HP_KEYS: Record<string, string> = { current: 'combat.delta.hp', temp: 'combat.delta.tempHp' };
+const DEATH_SAVE_KEYS: Record<string, string> = {
+	successes: 'combat.delta.deathSuccesses',
+	failures: 'combat.delta.deathFailures',
+};
 
 function phrase(change: PlayChange, words: DeltaWords): string | null {
 	const [, field = '', key = ''] = change.path;
@@ -55,8 +59,9 @@ function phrase(change: PlayChange, words: DeltaWords): string | null {
 	const name = rowName(change, words);
 	if (name !== null) return rowPhrase(change, name, words);
 	const moved = { from: countOf(change.from), to: countOf(change.to) };
-	const hp = field === 'hp' ? HP_KEYS[key] : undefined;
-	if (hp) return words.t(hp, moved);
+	const named =
+		field === 'hp' ? HP_KEYS[key] : field === 'deathSaves' ? DEATH_SAVE_KEYS[key] : undefined;
+	if (named) return words.t(named, moved);
 	const count = COUNTS[field];
 	if (count && key) {
 		const [catalog, values] = count(key, words);
