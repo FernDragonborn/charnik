@@ -517,9 +517,11 @@ A shared class lives in exactly ONE place. Reuse before making a scoped lookalik
 - `function toggleSource` — Toggle a source tag on/off.
 - `function setCollision` — Set a collision group's resolution (which source wins, or 'all').
 - `const filePath`
+- `const collisionChoice` — What a collision was resolved to in one edition.
 - `function isRowActive` — Whether a row is currently shown: its file enabled AND its source enabled AND it isn't the losing * side of a resolve…
 - `interface CollisionGroup`
-- `function detectCollisions` — Collision groups = the same `type:id` present in 2+ sources whose editions OVERLAP (so both would * be "active" in on…
+- `const isOwnFork` — A collision the user made on purpose: their own homebrew forking a row.
+- `function detectCollisions`
 
 ### `src/lib/content/store.svelte.ts`
 
@@ -2849,4 +2851,4 @@ A shared class lives in exactly ONE place. Reuse before making a scoped lookalik
 - `function didYouMean` — The suffix to append to an error reason: ` — did you mean "x" or "y"?`, or '' if nothing is * close.
 
 ---
-_51 tokens · 114 global classes · 63 components · 1730 exports across 244 modules · 131 duplicate suspects._
+_51 tokens · 114 global classes · 63 components · 1732 exports across 244 modules · 131 duplicate suspects._

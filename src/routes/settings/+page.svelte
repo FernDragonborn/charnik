@@ -5,7 +5,7 @@
 	import { onMount } from 'svelte';
 	import { page } from '$app/state';
 	import { loadContentStore, content } from '#lib/content/store.svelte.ts';
-	import { detectCollisions } from '#lib/content/sources.svelte.ts';
+	import { detectCollisions, isOwnFork } from '#lib/content/sources.svelte.ts';
 	import GeneralSettings from '#lib/components/settings/GeneralSettings.svelte';
 	import StorageSettings from '#lib/components/settings/StorageSettings.svelte';
 	import ContentHealth from '#lib/components/settings/ContentHealth.svelte';
@@ -52,7 +52,9 @@
 		(graph ? graph.issues.length + graph.metaIssues.length + graph.driftItems.length : 0) +
 			deriveHealth.issues.length,
 	);
-	const collisionCount = $derived(graph ? detectCollisions(graph).length : 0);
+	const collisionCount = $derived(
+		graph ? detectCollisions(graph).filter((group) => !isOwnFork(group)).length : 0,
+	);
 
 	// a tab's NAME derives from its id (`settings.tab.<id>`), so a tab is spelled in one place
 	const TABS = $derived<{ id: Tab; badge?: () => number }[]>([
