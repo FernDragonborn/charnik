@@ -751,6 +751,8 @@ keyboard starts inside and goes back to the control. Placement is one action, `a
 and travelling with the control while the page scrolls, on the side it opened on. A scroll inside
 the surface — its own list, a rail of chips — moves nothing. A floating part that lives in the body
 — a picker's card — is named to it as a companion, so a press there is not a press outside.
+A finger's press outside is spent on closing (`spendDismissingPress`): the row under the finger
+does not also cast or roll. A mouse click passes through, as on any desktop.
 On the phone there is no room beside the control, so the same picker opens as a bottom sheet.
 **A picker mounted outside the builder brings the builder's stylesheet and its scope with it**
 (`import '#lib/styles/build.css'` and `build-page` on the surface): the round ✓ that takes a row

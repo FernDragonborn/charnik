@@ -28,9 +28,10 @@ its line in `README.md`, once every box is ticked or the item has moved into a t
 - [ ] **A3 · blocker · on a phone at 0 hit points the death-save controls overlap.** The popover is
       166px wide; the centre of "Death save" hits Failure 3 and "Heal · Temp HP" hits Failure 1. The
       top block says only "0 / 73".
-- [ ] **A4 · blocker · on a phone a tap that closes an overlay also acts on the row under it.** Tap
+- [x] **A4 · blocker · on a phone a tap that closes an overlay also acts on the row under it.** Tap
       outside the dice tray onto a spell: the tray closes and the spell is cast, its slot spent. Tap
       outside the log onto an attack: it rolls. P20 draws a backdrop that catches the tap.
+      **Closed:** a finger's press outside a popover, a menu, the log or the tray only closes it.
 - [ ] **A5 · major · the phone dice tray.** The Roll button hangs below the tray over the tab bar;
       the line input is 7×20px; a 30×30 button carries no label. P20 has a full-width Roll.
 - [ ] **A6 · major · the phone's effect chips open nothing.** Hex, Bless and Poisoned are spans; off
