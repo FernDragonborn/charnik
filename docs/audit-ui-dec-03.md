@@ -42,7 +42,7 @@ its line in `README.md`, once every box is ticked or the item has moved into a t
       word**, at 0 hit points and when Rage starts alike. P38 says the notice names what ended.
 - [x] **A8 · major · the phone's hit-point popovers overlap**: Heal opens 35px under the first one,
       its header hidden.
-- [ ] **A9 · major · phone Spells does not say a cast cannot be paid for** until after the tap. P24.
+- [x] **A9 · major · phone Spells does not say a cast cannot be paid for** until after the tap. P24.
 - [ ] **A10 · major · focus falls to `<body>`** after ending concentration, after damage to 0 and
       after a heal applied with Enter (768, 1280).
 - [ ] **A11 · major · the narrow desktop's hit-point popover takes no typing**: Enter opens it with
