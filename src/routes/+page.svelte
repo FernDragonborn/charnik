@@ -1,7 +1,7 @@
 <script lang="ts">
 	// Roster (home) — the saved characters. Open one into Combat, delete, or create a new one.
 	import { provenance } from '#lib/actions/provenance.ts';
-	import { onMount } from 'svelte';
+	import { onMount, tick } from 'svelte';
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
 	import Icon from '#lib/components/Icon.svelte';
@@ -48,8 +48,27 @@
 		title: string;
 		body: string;
 		label: string;
-		run: () => void;
+		run: () => Promise<unknown>;
+		/** Which card asked, so the focus can stay in the list once that card is gone. */
+		card: number;
 	} | null>(null);
+	let list = $state<HTMLElement>();
+
+	/** The card a press came from, counted among the list's cards. */
+	const cardOf = (event: Event): number => {
+		const item = event.currentTarget instanceof Element ? event.currentTarget.closest('li') : null;
+		return item && list ? [...list.children].indexOf(item) : 0;
+	};
+
+	/** The card now standing where a removed one was — the next, else the new last — or, with the
+	 *  list empty, the way to start one (audit-ui B17). */
+	async function focusNear(card: number): Promise<void> {
+		await tick();
+		const opens = list ? [...list.querySelectorAll<HTMLElement>('.roster-open')] : [];
+		const target =
+			opens[Math.min(card, opens.length - 1)] ?? document.querySelector<HTMLElement>('.new-btn');
+		target?.focus();
+	}
 
 	async function discardDraft(guid: string) {
 		await deleteDraft(getUserStorage(), guid);
@@ -107,7 +126,7 @@
 	{:else if characters.roster.length === 0 && drafts.length === 0}
 		<p class="muted">{$_('roster.empty')}</p>
 	{:else}
-		<ul class="list">
+		<ul class="list" bind:this={list}>
 			<!-- An unfinished character uses the same card; clicking it resumes the build. -->
 			{#each drafts as d (d.guid)}
 				<li class="card roster-card is-draft">
@@ -125,14 +144,15 @@
 						class="roster-delete"
 						use:provenance={$_('roster.discardDraft')}
 						aria-label={$_('roster.discardDraft')}
-						onclick={() => {
+						onclick={(event) => {
 							const name = d.summary.name || $_('roster.draftUnnamed');
 							confirming = {
 								ask: $_('roster.discardDraftAsk'),
 								title: name,
 								body: $_('roster.discardDraftBody'),
 								label: $_('roster.discardDraftConfirm'),
-								run: () => sayIfFails($_('app.actionFailed'), discardDraft(d.guid)),
+								run: () => discardDraft(d.guid),
+								card: cardOf(event),
 							};
 						}}
 					>
@@ -166,13 +186,14 @@
 						class="roster-delete"
 						use:provenance={$_('roster.delete', { values: { name: c.name } })}
 						aria-label={$_('roster.delete', { values: { name: c.name } })}
-						onclick={() => {
+						onclick={(event) => {
 							confirming = {
 								ask: $_('roster.deleteAsk'),
 								title: c.name,
 								body: $_('roster.deleteBody'),
 								label: $_('roster.deleteConfirm'),
-								run: () => sayIfFails($_('app.actionFailed'), removeCharacter(c.id)),
+								run: () => removeCharacter(c.id),
+								card: cardOf(event),
 							};
 						}}
 					>
@@ -191,8 +212,13 @@
 			confirmLabel={confirming.label}
 			danger
 			onConfirm={() => {
-				confirming?.run();
+				const asked = confirming;
 				confirming = null;
+				if (asked)
+					sayIfFails(
+						$_('app.actionFailed'),
+						asked.run().then(() => focusNear(asked.card)),
+					);
 			}}
 			onCancel={() => (confirming = null)}
 		/>
