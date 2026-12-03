@@ -208,6 +208,7 @@ class CombatVM {
 		this.menus.overlay = v;
 	}
 	openMenu = (...a: Parameters<MenuOverlay['openMenu']>) => this.menus.openMenu(...a);
+	openMenuAt = (...a: Parameters<MenuOverlay['openMenuAt']>) => this.menus.openMenuAt(...a);
 	openDice = (...a: Parameters<MenuOverlay['openDice']>) => this.menus.openDice(...a);
 	registerTray = () => this.menus.registerTray();
 	// read the shared reactive content store → a live content refresh (reloadContent) re-derives the

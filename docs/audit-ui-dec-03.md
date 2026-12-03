@@ -40,7 +40,7 @@ its line in `README.md`, once every box is ticked or the item has moved into a t
       Mine, nothing says what an effect does or how long it lasts. P27.
 - [ ] **A7 · major · dropping to 0 adds or suggests no Unconscious, and concentration ends without a
       word**, at 0 hit points and when Rage starts alike. P38 says the notice names what ended.
-- [ ] **A8 · major · the phone's hit-point popovers overlap**: Heal opens 35px under the first one,
+- [x] **A8 · major · the phone's hit-point popovers overlap**: Heal opens 35px under the first one,
       its header hidden.
 - [ ] **A9 · major · phone Spells does not say a cast cannot be paid for** until after the tap. P24.
 - [ ] **A10 · major · focus falls to `<body>`** after ending concentration, after damage to 0 and

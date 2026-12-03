@@ -44,6 +44,11 @@
 		open = open?.what === what ? null : { what, anchor };
 	};
 	const close = () => (open = null);
+	function healFromHead(): void {
+		const anchor = open?.anchor;
+		close();
+		if (anchor) combat.openMenuAt('restore', anchor);
+	}
 
 	const hp = $derived(c.play.hp);
 	/** At 0 hit points, or dead: the hit-point popover is the whole block with its saves. */
@@ -228,7 +233,9 @@
 			     behind the green one, and exhaustion as a stepper -->
 			<div class="hp-quick">
 				<HitLine />
-				<button type="button" class="hp-heal" onclick={(event) => combat.openMenu('restore', event)}
+				<!-- one popover at a time on a narrow screen: the hit points step aside for healing (audit-ui
+				     A8), which opens under the same hit-point block -->
+				<button type="button" class="hp-heal" onclick={healFromHead}
 					><Icon name="plus" size={13} />{$_('combat.hp.healOrTemp')}</button
 				>
 				{#if exhaustionMax > 0}
