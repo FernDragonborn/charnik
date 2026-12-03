@@ -111,7 +111,7 @@ its line in `README.md`, once every box is ticked or the item has moved into a t
 - [x] **B15 · major · rule to verify · the 5.5e Wizard is never asked for a spellbook**, only for 4
       prepared spells.
       **Moved:** the rule holds in both SRDs; the work is `work/mechanics.md` ▸ WIZARD-SPELLBOOK.
-- [ ] **B16 · major · the small pickers take no option from the keyboard**: Enter on a card does
+- [x] **B16 · major · the small pickers take no option from the keyboard**: Enter on a card does
       nothing, Take is 13 Tabs away, every grid cell is a Tab stop.
 - [ ] **B17 · major · focus falls to `<body>` after every roster delete or discard.**
 - [ ] **B18 · minor · the level stepper shows no focus ring; each skill costs three Tab stops.**
