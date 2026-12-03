@@ -25,6 +25,7 @@
 	import Exhaustion from '../blocks/Exhaustion.svelte';
 	import HeadPopover from './HeadPopover.svelte';
 	import HitLine from '../blocks/HpPanel/HitLine.svelte';
+	import PanelCard from '../blocks/PanelCard.svelte';
 	import { MediaQuery } from 'svelte/reactivity';
 	import { THREE_COLUMNS_QUERY } from '#lib/config/narrow-window.ts';
 
@@ -35,7 +36,7 @@
 	}: { c: Character; s: CharacterSheet; arrangeTab?: string } = $props();
 	const arranging = $derived(combat.layout.arranging);
 
-	const OPEN = { title: 'title', hp: 'hp', ac: 'ac' } as const;
+	const OPEN = { title: 'title', hp: 'hp', ac: 'ac', effects: 'effects' } as const;
 	type Open = (typeof OPEN)[keyof typeof OPEN];
 	let open = $state<{ what: Open; anchor: HTMLElement } | null>(null);
 	const toggle = (what: Open, e: MouseEvent) => {
@@ -174,9 +175,15 @@
 				})}</span
 			>
 		{/if}
+		<!-- P27: every chip opens the whole list, what each effect does and how long it lasts, on any tab -->
 		{#each c.play.effects as effect (effect.iid)}
-			<span class="chip" class:good={effect.positive} class:bad={!effect.positive}
-				>{effect.label}</span
+			<button
+				type="button"
+				class="chip"
+				class:good={effect.positive}
+				class:bad={!effect.positive}
+				aria-expanded={open?.what === OPEN.effects}
+				onclick={(e) => toggle(OPEN.effects, e)}>{effect.label}</button
 			>
 		{/each}
 		<button
@@ -260,6 +267,10 @@
 				{/if}
 			</div>
 		{/if}
+	</HeadPopover>
+{:else if open?.what === OPEN.effects}
+	<HeadPopover anchor={open.anchor} label={$_('combat.panel.effects')} onclose={close}>
+		<div class="effects-pop"><PanelCard pid="effects" {c} {s} asTab /></div>
 	</HeadPopover>
 {:else if open?.what === OPEN.ac}
 	<HeadPopover anchor={open.anchor} label={$_('combat.narrow.ac')} onclose={close}>
@@ -419,6 +430,13 @@
 		color: var(--color-text-muted);
 		font-size: var(--font-size-xs);
 		white-space: nowrap;
+	}
+	button.chip {
+		cursor: pointer;
+	}
+	.effects-pop {
+		width: 24rem;
+		max-width: 100%;
 	}
 	.chip.conc,
 	.chip.bad {
