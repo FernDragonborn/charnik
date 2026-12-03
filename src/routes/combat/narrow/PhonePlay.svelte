@@ -116,6 +116,7 @@
 
 	{#if barShown}<div
 			class="phone-tabs"
+			data-bottom-bar
 			role="tablist"
 			data-region
 			aria-label={$_('combat.phone.tabs')}

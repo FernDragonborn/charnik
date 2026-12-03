@@ -494,6 +494,7 @@
 			type="button"
 			class="roller-state advantage {cue}"
 			title={$_('roller.advantageCycle')}
+			aria-label={$_('roller.advantageCycle')}
 			onclick={() => diceTray.cycleAdvantage(index)}
 		>
 			<span class="advantage-cue advantage-cue-{cue}"></span>
@@ -504,6 +505,8 @@
 			class="roller-state crit"
 			class:on={line.crit}
 			title={$_('roller.critHint')}
+			aria-label={$_('roller.critHint')}
+			aria-pressed={line.crit}
 			onclick={() => diceTray.toggleCrit(index)}>×2</button
 		>
 	{/if}
