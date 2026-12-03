@@ -140,7 +140,7 @@ its line in `README.md`, once every box is ticked or the item has moved into a t
       **Closed:** the list shows every row; 853 items render in a quarter of a second.
 - [x] **C2 · major · "Only 5e" in Collisions hides every 5.5e copy**, the shipped row with it: a
       5e/5.5e pair is one article in two editions, not a collision. A plain fork lights an amber badge.
-- [ ] **C3 · major · Back leaves the compendium**: an entry replaces the history entry, and a linked
+- [x] **C3 · major · Back leaves the compendium**: an entry replaces the history entry, and a linked
       row has no way back to its parent.
 - [ ] **C4 · major · an article lists engine keys and raw cells** (`SKILLS arcana,history`,
       `SAVES int, wis`, `OPTION OF class_feature:…`), labels stay English in Ukrainian, and no id is a
