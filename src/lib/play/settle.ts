@@ -127,6 +127,15 @@ export function settlePlay(character: Character, ctx: PlayContext): PlayOutcome 
 		notices.push(...formed.notices);
 		const unbroken =
 			formed.character === settling ? endBrokenConcentration(settling, sheet) : formed.character;
+		// the spell a drop to 0, a Rage or an Incapacitated state took is named: all the screen shows
+		// is a chip gone, and the player has to know what to stop describing (P38, audit-ui A7)
+		const lost = settling.play.concentration;
+		if (lost && unbroken !== formed.character && !unbroken.play.concentration)
+			notices.push({
+				text: { key: 'combat.notice.concentrationEnded' },
+				rows: { spell: lost },
+				kind: LOG_KIND.concentration,
+			});
 		const ended = unbroken === settling ? endStatedEffects(settling, sheet, ctx.graph) : unbroken;
 		const next = ended === settling ? settleHitPoints(settling, sheet) : ended;
 		if (next === settling) break;
