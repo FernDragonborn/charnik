@@ -16,7 +16,7 @@
 	let timeOpen = $state(false);
 </script>
 
-<div class="play-strip" class:phone>
+<div class="play-strip" class:phone class:fighting={c.play.inCombat}>
 	<Controls {c} compact />
 	{#if c.play.inCombat}<Turnbar {c} />
 	{:else if phone}
@@ -57,6 +57,23 @@
 		flex-wrap: nowrap;
 		margin-bottom: 0;
 	}
+	/* in a fight the strip BECOMES the turn (P2, D4): the turn takes a line of its own, at full width.
+	   It is a size container, which has no width of its own to give, so it must be handed one */
+	.play-strip.fighting {
+		flex-wrap: wrap;
+		row-gap: var(--space-1-5);
+		overflow-x: visible;
+	}
+	.play-strip.fighting > :global(.turnbar) {
+		flex: 1 1 100%;
+	}
+	/* the round is what a turn line is FOR; Next stands at the far end, under the thumb */
+	.play-strip.fighting :global(.turnbar .bar-label) {
+		display: inline;
+	}
+	.play-strip.fighting :global(.turnbar) {
+		gap: var(--space-1);
+	}
 	/* the clock stands at the far end, as the mock draws it */
 	.clock {
 		margin-inline-start: auto;
@@ -83,7 +100,7 @@
 		flex-wrap: wrap;
 		gap: var(--space-1-5);
 	}
-	.play-strip :global(.spacer) {
+	.play-strip :global(.controls .spacer) {
 		display: none;
 	}
 	/* the mock's pills: words without their glyphs, and less air, so the line fits a third of a screen */
