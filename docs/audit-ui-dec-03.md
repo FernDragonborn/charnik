@@ -163,10 +163,10 @@ its line in `README.md`, once every box is ticked or the item has moved into a t
       the list's scroll box is a dead Tab stop.
       **Closed:** neither scroll box is a Tab stop. Home and End stay with the search box's caret, as
       `option-walk.ts` ▸ `jumpKeys` settles after the editable-combobox pattern.
-- [ ] **C10 · major · facet chips show raw values** (`very_rare`, `epic_boon`, English schools in
+- [x] **C10 · major · facet chips show raw values** (`very_rare`, `epic_boon`, English schools in
       Ukrainian) and monster types split into "or small humanoid".
-      **Partly closed:** chips and headings say their catalog words; the monster rows of two sizes
-      are `work/content.md` ▸ STRUCTURE-FROM-TEXT.
+      **Closed:** chips and headings say their catalog words. **Moved:** the monster rows of two
+      sizes are `work/content.md` ▸ STRUCTURE-FROM-TEXT.
 - [x] **C11 · major · no edition toggle in an article or in search**: both editions stand as two rows;
       deleting a fork falls back to the other edition's row.
       **Closed:** a deleted fork lands on the row it was forked from; an article in both editions is
@@ -187,7 +187,8 @@ its line in `README.md`, once every box is ticked or the item has moved into a t
       corner of every dialog.
       **Closed:** the chip reads "Укр", "Eng". The dialog corner stays: `internals/ui.md` asks every
       full-screen dialog to carry the switch, for a reader who cannot read the language it opened in.
-- [ ] **C19 · minor · the topbar's moon and sun drop a custom theme** (THEME-FOLLOWS-SYSTEM).
+- [x] **C19 · minor · the topbar's moon and sun drop a custom theme.**
+      **Moved:** `work/ui.md` ▸ THEME-FOLLOWS-SYSTEM, whose press switches between the two picks.
 - [ ] **C20 · minor · theme cards nest buttons in a `role=button`; the token editor says nothing about
       where a token is used.**
 - [ ] **C21 · minor · the editor says "Systems" where the field is "Editions", disables a menu item,
