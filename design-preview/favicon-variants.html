@@ -38,20 +38,13 @@
 <h1>Favicon — мініатюра з мечем</h1>
 <p class="note">Олівець знято, з мініатюр лишилась фігурка з мечем. Кожен варіант — одна SVG 32×32; меч скрізь з
 темною обводкою, щоб читався на 16px. Кольорів два, щонайбільше три, обводка не в рахунок. Над кожним — активна й
-неактивна вкладка в темній і світлій обгортці, іконка у справжні 16px; під ними 32 і 64px. S13 і S14 — один колір на
-прозорому, щоб побачити, як він виходить на обох обгортках.</p>
+неактивна вкладка в темній і світлій обгортці, іконка у справжні 16px; під ними 32 і 64px. Обрано S5; нижче — той самий S5 з мечем без заокруглень: прямокутні навершя, руків’я й гарда, гостре вістря.</p>
 
-<h2>Точка відліку</h2>
+<h2>Обрано · S5 як був</h2>
 <div class="grid" id="base"></div>
 
-<h2>З обведеним мечем · два кольори</h2>
-<div class="grid" id="two"></div>
-
-<h2>На плитці · фон сам стає кольором</h2>
-<div class="grid" id="tile"></div>
-
-<h2>Один колір на прозорому</h2>
-<div class="grid" id="one"></div>
+<h2>S5 · меч без заокруглень</h2>
+<div class="grid" id="angular"></div>
 
 <script>
 	const OUT = '#1a1d24';
@@ -81,130 +74,57 @@
 		`<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" fill="${colour}" stroke="${outline}" stroke-width="1.6"/>`;
 	const tile = (colour) => `<rect x="1" y="1" width="30" height="30" rx="7" fill="${colour}"/>`;
 
+	/** The same sword as polygons, every end square or pointed: a pommel, a grip, a guard bar and a
+	 *  blade that narrows to its tip. `taper` is how much of the blade narrows (1 = all of it). */
+	function bladeSword({ pommel, tip, colour, blade = 1.5, guard = 6, grip = 0.9, taper = 0.35, pommelSize = 1.3, outline = OUT }) {
+		const [dx, dy] = [tip[0] - pommel[0], tip[1] - pommel[1]];
+		const length = Math.hypot(dx, dy);
+		const [ux, uy] = [dx / length, dy / length];
+		const [nx, ny] = [-uy, ux];
+		const at = (along, across) => [pommel[0] + ux * along + nx * across, pommel[1] + uy * along + ny * across];
+		const poly = (points) => `<path d="M${points.map((pt) => pt.map((v) => v.toFixed(2)).join(' ')).join(' L')} Z" fill="${colour}"/>`;
+		const gripEnd = 3.2, guardEnd = 4.4, narrowFrom = length - (length - guardEnd) * taper;
+		const parts = [
+			pommelSize ? poly([at(0, -pommelSize), at(pommelSize * 1.4, -pommelSize), at(pommelSize * 1.4, pommelSize), at(0, pommelSize)]) : '',
+			poly([at(pommelSize ? pommelSize * 1.4 : 0, -grip), at(gripEnd, -grip), at(gripEnd, grip), at(pommelSize ? pommelSize * 1.4 : 0, grip)]),
+			poly([at(gripEnd, -guard / 2), at(guardEnd, -guard / 2), at(guardEnd, guard / 2), at(gripEnd, guard / 2)]),
+			poly([at(guardEnd, -blade), at(narrowFrom, -blade), at(length, 0), at(narrowFrom, blade), at(guardEnd, blade)]),
+		].join('');
+		return `<g stroke="${outline}" stroke-width="1.4" stroke-linejoin="miter" paint-order="stroke">${parts}</g>`;
+	}
+	const S5 = (sw) => base({ x: 14, rx: 10.5, colour: GOLD }) + figure({ x: 14, colour: CRIMSON }) + sw;
+
 	const V = {
 		base: [
 			{
-				name: 'M2 · фігура з мечем, як була',
-				colours: 'Червоний, білий, золото',
-				risk: 'Меч без обводки — на 16px дві золоті точки.',
-				why: 'Ідея, що сподобалась: персонаж у грі, а не шахова фігура.',
-				svg: `<g stroke="${OUT}" stroke-width="1.6" stroke-linejoin="round">
-					<ellipse cx="15" cy="26.5" rx="10.5" ry="3.6" fill="#cf2b40"/>
-					<path d="M9 25.5 L12 12 L18 12 L21 25.5 Z" fill="#e6e8ec"/>
-					<circle cx="15" cy="8.5" r="4" fill="#e6e8ec"/>
-					<path d="M20 13 L26.5 3.5" stroke="#e0a339" stroke-width="2.6" stroke-linecap="round"/>
-					<path d="M19 11.5 L23 14.5" stroke="${OUT}" stroke-width="2.4" stroke-linecap="round"/></g>`,
-			},
-		],
-		two: [
-			{
-				name: 'S1 · M2 з обведеним білим мечем',
-				colours: 'Червоний + білий',
-				risk: 'Найближче до M2; фігура й меч одного кольору можуть злитися там, де торкаються.',
-				why: 'Мінімальна зміна: той самий силует, меч білий з обводкою.',
-				svg: base({ x: 14, rx: 10.5, colour: CRIMSON }) + figure({ x: 14, colour: INK }) + sword({ pommel: [19, 15], tip: [27.5, 3], colour: INK }),
-			},
-			{
-				name: 'S2 · червона фігура, білий меч',
-				colours: 'Червоний + білий',
-				risk: 'Червоне на темній обгортці темніше за біле — фігура може «провалитися».',
-				why: 'Меч — найсвітліше, тож саме він тягне око на 16px.',
-				svg: base({ x: 14, rx: 10.5, colour: CRIMSON }) + figure({ x: 14, colour: CRIMSON }) + sword({ pommel: [19, 15], tip: [27.5, 3], colour: INK }),
-			},
-			{
-				name: 'S3 · меч угору перед собою',
-				colours: 'Червоний + білий',
-				risk: 'Вертикальний меч по центру ділить фігуру навпіл; може читатися як хрест.',
-				why: 'Поза присяги: меч прямо, вістрям угору, перед тілом.',
-				svg: base({ colour: CRIMSON }) + figure({ colour: CRIMSON }) + sword({ pommel: [16, 22], tip: [16, 1.8], colour: INK, guard: 7 }),
-			},
-			{
-				name: 'S4 · великий меч навскіс через кадр',
-				colours: 'Білий + золото',
-				risk: 'Меч переважує фігуру — читається як «зброя», а не «персонаж».',
-				why: 'Меч найбільший об’єкт, тому на 16px читається першим, фігура його підпирає.',
-				svg: base({ x: 13, rx: 10, colour: GOLD }) + figure({ x: 13, colour: INK }) + sword({ pommel: [16.5, 18], tip: [30, 1.5], colour: GOLD, width: 3, guard: 6 }),
-			},
-			{
-				name: 'S5 · золотий меч, червона фігура',
+				name: 'S5 · як був',
 				colours: 'Червоний + золото',
-				risk: 'Без білого немає найсвітлішої плями — на світлій вкладці менш контрастне.',
-				why: 'Два теплі кольори: обидва читаються і на світлому, і на темному.',
-				svg: base({ x: 14, rx: 10.5, colour: GOLD }) + figure({ x: 14, colour: CRIMSON }) + sword({ pommel: [19, 15], tip: [27.5, 3], colour: GOLD }),
-			},
-			{
-				name: 'S6 · зі щитом і мечем',
-				colours: 'Червоний + білий',
-				risk: 'Щит на 16px — пляма; деталей більше, ніж вміщає вкладка.',
-				why: 'Щит закриває тіло, меч піднятий — класичний силует воїна.',
-				svg:
-					base({ x: 15, colour: CRIMSON }) +
-					figure({ x: 15, colour: INK }) +
-					sword({ pommel: [20, 15], tip: [28, 3.5], colour: INK }) +
-					`<path d="M6.5 13 L13 13 L13 19 C 13 22, 10 24, 9.75 24.2 C 9.5 24, 6.5 22, 6.5 19 Z" fill="${CRIMSON}" stroke="${OUT}" stroke-width="1.6" stroke-linejoin="round"/>`,
-			},
-			{
-				name: 'S7 · меч уткнутий у підставку',
-				colours: 'Червоний + білий',
-				risk: 'Спокійна поза; меч униз може читатися як хрест на могилі.',
-				why: 'Персонаж спирається на меч — відпочинок між боями, а не атака.',
-				svg: base({ colour: CRIMSON }) + figure({ x: 12.5, colour: CRIMSON }) + sword({ pommel: [20.5, 7], tip: [20.5, 26], colour: INK, guard: 6 }),
-			},
-			{
-				name: 'S8 · крупний план: верх фігури, меч угорі',
-				colours: 'Червоний + білий',
-				risk: 'Без підставки втрачається «мініатюра» — це вже просто воїн.',
-				why: 'Кадр обрізано по пояс, тож голова й меч удвічі більші на 16px.',
-				svg: figure({ x: 13, top: 17, foot: 33, half: 5, spread: 11, head: 6, colour: CRIMSON }) + sword({ pommel: [20, 19], tip: [29.5, 2.5], colour: INK, width: 3, guard: 6 }),
-			},
-			{
-				name: 'S9 · токен згори: коло з силуетом',
-				colours: 'Червоний + білий',
-				risk: 'Коло з фігурою — найпоширеніша форма аватара; мініатюра тут угадується лише за мечем.',
-				why: 'Підставка, яку видно згори, як на карті: коло стає рамкою, усередині — герой із мечем.',
-				svg:
-					`<circle cx="16" cy="16" r="14.2" fill="${CRIMSON}" stroke="${OUT}" stroke-width="1.6"/>` +
-					figure({ x: 14, top: 14, foot: 27.5, half: 2.6, spread: 5.5, head: 3.6, colour: INK }) +
-					sword({ pommel: [18.5, 16.5], tip: [24.5, 6.5], colour: INK, guard: 4.5 }),
+				risk: 'Руків’я, гарда й вістря заокруглені.',
+				why: 'Обраний; точка відліку для меча.',
+				svg: S5(sword({ pommel: [19, 15], tip: [27.5, 3], colour: GOLD })),
 			},
 		],
-		tile: [
+		angular: [
 			{
-				name: 'S10 · біла фігура на червоній плитці',
-				colours: 'Червоний + білий',
-				risk: 'Плитка — як в іконок застосунків; на десктопі виглядатиме як «ще одна апка».',
-				why: 'Плитка однакова на світлій і темній обгортці, тож іконку не треба підганяти під тему браузера.',
-				svg: tile(CRIMSON) + base({ x: 14, y: 26, rx: 9, ry: 3, colour: INK }) + figure({ x: 14, top: 12.5, foot: 25, colour: INK }) + sword({ pommel: [18.5, 15], tip: [26.5, 4], colour: INK }),
+				name: 'K1 · клинок звужується на останню третину',
+				colours: 'Червоний + золото',
+				risk: 'На 16px вістря — 2–3 пікселі, гостроту видно з 32px.',
+				why: 'Прямокутні навершя, руків’я й гарда; клинок рівний, а потім сходиться в точку.',
+				svg: S5(bladeSword({ pommel: [18.6, 15.6], tip: [28, 2.6], colour: GOLD })),
 			},
 			{
-				name: 'S11 · червона фігура на темній плитці',
-				colours: 'Темний + червоний + білий',
-				risk: 'Темна плитка на темній обгортці зливається з нею — лишається лише фігура.',
-				why: 'Кольори самого застосунку: темний фон, червоний акцент, білий меч.',
-				svg: tile(OUT) + base({ x: 14, y: 26, rx: 9, ry: 3, colour: CRIMSON, outline: CRIMSON }) + figure({ x: 14, top: 12.5, foot: 25, colour: CRIMSON, outline: CRIMSON }) + sword({ pommel: [18.5, 15], tip: [26.5, 4], colour: INK }),
+				name: 'K2 · клинок-трикутник від гарди',
+				colours: 'Червоний + золото',
+				risk: 'Клинок тоншає одразу — на 16px легший, може читатися як спис.',
+				why: 'Найгостріший силует: увесь клинок — один довгий клин.',
+				svg: S5(bladeSword({ pommel: [18.6, 15.6], tip: [28, 2.6], colour: GOLD, blade: 1.8, taper: 1 })),
 			},
 			{
-				name: 'S12 · золота плитка, темний силует',
-				colours: 'Золото + темний',
-				risk: 'Золото на світлій вкладці блідне; темний силует — як у знака заборони чи попередження.',
-				why: 'Силует вирізано з плитки: найвищий контраст із дванадцяти.',
-				svg: tile(GOLD) + base({ x: 14, y: 26, rx: 9, ry: 3, colour: OUT }) + figure({ x: 14, top: 12.5, foot: 25, colour: OUT }) + sword({ pommel: [18.5, 15], tip: [26.5, 4], colour: OUT, outline: null }),
-			},
-		],
-		one: [
-			{
-				name: 'S13 · лише червоний на прозорому',
-				colours: 'Червоний (+ обводка)',
-				risk: 'Червоний із темною обводкою на темній обгортці тоншає: лишається червона пляма.',
-				why: 'Найпростіше: один колір, форма сама за себе.',
-				svg: base({ x: 14, rx: 10.5, colour: CRIMSON }) + figure({ x: 14, colour: CRIMSON }) + sword({ pommel: [19, 15], tip: [27.5, 3], colour: CRIMSON }),
-			},
-			{
-				name: 'S14 · лише білий на прозорому',
-				colours: 'Білий (+ обводка)',
-				risk: 'На світлій обгортці біле тримає тільки обводка — силует виходить «контурним».',
-				why: 'Те саме в білому — щоб порівняти, який один колір виживає на обох обгортках.',
-				svg: base({ x: 14, rx: 10.5, colour: INK }) + figure({ x: 14, colour: INK }) + sword({ pommel: [19, 15], tip: [27.5, 3], colour: INK }),
+				name: 'K3 · ширша гарда, без навершя',
+				colours: 'Червоний + золото',
+				risk: 'Без навершя руків’я коротке, меч трохи схожий на хрест.',
+				why: 'Гарда — найширша пряма деталь, тому меч читається як меч навіть на 16px.',
+				svg: S5(bladeSword({ pommel: [18.8, 15.4], tip: [28, 2.6], colour: GOLD, guard: 7.5, pommelSize: 0, grip: 1, taper: 0.3 })),
 			},
 		],
 	};

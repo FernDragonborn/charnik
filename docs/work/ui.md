@@ -137,11 +137,23 @@
       constraints: the sword carries a dark outline, or at 16px it is two dots; two colours, three at
       most, the outline not counted; and one colour on transparency is judged in the tab, since a
       light and a dark browser chrome each eat a different colour.
-      **Drawn, waiting on the pick:** `design-preview/favicon-variants.html` — fourteen variants
-      (S1–S14, with M2 as the starting point): the sword outlined in several poses, on a tile, and in
-      one colour, each in an active and an idle 16px tab on a dark and a light chrome. Once one is
-      picked, the SVG goes into `static/` and `app.html`, and `pnpm tauri icon` renders the desktop
-      set from it.
+      **Picked: S5**, a crimson figure on a gold base holding a gold sword, with one change from the
+      maintainer: the sword has no round end. Its grip, guard and tip are square or pointed, drawn as
+      polygons rather than round-capped strokes. `design-preview/favicon-variants.html` holds S5 as it
+      was and three such redraws (K1 a blade narrowing over its last third, K2 a blade that is one
+      wedge, K3 a wider guard and no pommel); the last pick is among those. Then the SVG goes into
+      `static/` and `app.html`, and `pnpm tauri icon` renders the desktop set from it.
+
+- [ ] **EDITION-TOGGLE · an article in both editions reads as one, with a switch between them.**
+      AGENTS.md asks for it; today Fireball stands as two rows in the list and in search, and its
+      article does not say the other exists (audit-ui C11). **The maintainer's pick is variant C** of
+      `design-preview/compendium-edition-toggle.html`: the list folds the pair into one row carrying
+      both edition chips, the shown one lit, the browsing edition first by default; the article puts
+      a 5e / 5.5e switch beside its title, which moves the selection and the URL to the sibling row;
+      and under the text a line names the columns that differ between the two rows, computed from
+      the cells, never from prose, and absent when they agree. The two rows stay two rows grouped by
+      base slug (`graph.articles`). Size: the list's folding and its chips ~80 lines, the article's
+      switch ~40, the differing columns ~50, the palette folding the same way ~30.
 
 - [ ] **PHONE-ROUTES · the screens other than play, at phone width.** MOBILE-ALPHA proves they do
       not overflow; nothing yet proves they work under a finger. At 393×800 with touch:

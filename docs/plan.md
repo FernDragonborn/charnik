@@ -265,13 +265,15 @@ position and are given per wave, because most of them were learned the hard way.
   Every new surface follows KEYBOARD-NAV's standard (`ui.md`) from its first line; the play
   screen's own repair is that item's.
   **The UI audit's blockers** (`audit-ui-dec-03.md`: A1–A4, B1–B5, C1) are the release gate's
-  first two clauses and go first; its majors follow, then its minors.
+  first two clauses and go first; its majors follow, then its minors. Two of its majors were design
+  picks and are items of their own: **UNCONSCIOUS-AT-ZERO** — `mechanics.md` (variant A) and
+  **EDITION-TOGGLE** — `ui.md` (variant C); they go with the majors, before the minors.
   1. **DEFENCE-STRIP** — `ui.md`. The strip is one component on both screens, groups named for what
      MOVES and the qualifier in the chip; the `Saves` group has not found its formatting. The
      maintainer redraws the mock, and nothing is built until it exists.
   2. **FAVICON** — `ui.md`. The app's own mark, for the web demo's tab and in place of Tauri's
-     stock icon. Drawn next: a pencil stub, then a miniature on its base; the brief and what was
-     turned down are in the item.
+     stock icon. S5 is picked, the miniature with a gold sword; its sword's square-ended redraw is
+     the last pick, and the item holds the brief and what was turned down.
   3. **THEME-FOLLOWS-SYSTEM** — `ui.md`, with **APPIMAGE-UPDATE-INFO** and **CATALOG-SCREENSHOT**
      — `release.md`. The AppImage catalog lists Charnik and asks for all three, so 0.9.0 is not cut
      without them.
