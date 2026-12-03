@@ -96,7 +96,7 @@ its line in `README.md`, once every box is ticked or the item has moved into a t
 - [x] **B6 · major · leaving a level-up halfway loses it without a word**: no prompt and no draft.
 - [x] **B7 · major · "Point buy" in a strict level-up wipes a played character's scores** to the
       point-buy floor; Strict blocks ± but not the method chips.
-- [ ] **B8 · major · at 1024 the inspector opens 2,750px below the click**, so a press shows nothing.
+- [x] **B8 · major · at 1024 the inspector opens 2,750px below the click**, so a press shows nothing.
 - [ ] **B9 · major · "Choose 1 more Magic Initiate spell" opens the Wizard's list**, which is full,
       and the pane that says "pick them in Spells" has no way there.
 - [ ] **B10 · major · the starting kit arrives unequipped**: a Fighter's chain mail and shield leave
