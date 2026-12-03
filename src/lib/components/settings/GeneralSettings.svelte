@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { toast } from '#lib/toast/toast.ts';
 	// Appearance & language settings: theme, UI locale, the compendium/search edition filter — and
 	// the one RULE option that lives here, because it is a table's house ruling rather than a
 	// character's: how a crit doubles damage.
@@ -26,7 +27,11 @@
 	// (that would blank all content) — keep at least one active.
 	function toggleEdition(id: SystemId) {
 		const on = app.activeEditions.includes(id);
-		if (on && app.activeEditions.length === 1) return;
+		if (on && app.activeEditions.length === 1) {
+			// the press is answered, not swallowed: it says why the last edition stays (audit-ui C24)
+			toast($_('settings.editionLastKept'));
+			return;
+		}
 		app.activeEditions = on
 			? app.activeEditions.filter((e) => e !== id)
 			: [...app.activeEditions, id];
@@ -70,6 +75,7 @@
 			<button
 				class="pill-btn"
 				class:accent={app.activeEditions.includes(sys)}
+				aria-pressed={app.activeEditions.includes(sys)}
 				onclick={() => toggleEdition(sys)}>{SYSTEM_LABELS[sys]}</button
 			>
 		{/each}

@@ -1439,6 +1439,7 @@
 		"searchType": "Search {type}…",
 		"settingsData": "Settings → Data",
 		"sourceLine": "Source: {source} · {pack}",
+		"types": "Content types",
 		"vitals": "Vitals"
 	},
 	"contentDrift": {
@@ -2188,6 +2189,7 @@
 			"restore": "Restore demo character",
 			"title": "Demo character"
 		},
+		"editionLastKept": "At least one edition stays shown: with none, the compendium would be empty.",
 		"general": {
 			"blurb": "Theme, language, and which rules edition the compendium shows. Saved on this device and restored next time you open Charnik.",
 			"crit": "Critical hits",
