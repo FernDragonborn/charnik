@@ -36,7 +36,11 @@ import { MasteryPicks } from './mastery-picks.svelte';
 import { FormPicks } from './form-picks.svelte';
 import { OptionPicks } from './option-picks.svelte';
 import { StartingKitPicks } from './starting-kit-picks.svelte';
-import { featureLanguages, NO_FEATURE_LANGUAGES } from '#lib/character/features.ts';
+import {
+	languagesStillToChoose,
+	NO_FEATURE_LANGUAGES,
+	spokenLanguages,
+} from '#lib/character/features.ts';
 import { originCantripOptions } from '#lib/character/species-spells.ts';
 import { SpellPicks } from './spell-picks.svelte';
 import { splitList, TOOL_ITEM_CATEGORY, type ContentType } from '#lib/content/schemas.ts';
@@ -350,14 +354,18 @@ export class BuildVM {
 	/** Which spells are chosen, and the Strict caps over them — see spell-picks.svelte.ts. */
 	spellPicks = new SpellPicks(() => this);
 
-	/** What the drafted classes' features teach them to speak — Druidic, Thieves' Cant. */
-	languagesFromFeatures = $derived(
+	/** What the character speaks without picking it — the edition's rule, the species, the classes'
+	 *  features (Druidic, Thieves' Cant) — and how many more are theirs to choose. */
+	languagesGranted = $derived(
 		this.graph
-			? featureLanguages(this.draft.classes, this.graph, this.draft.system, this.draft.options)
+			? spokenLanguages(this.graph, this.draft, {
+					species: this.speciesRow,
+					speciesOption: this.speciesOptionRow,
+					background: this.backgroundRow,
+				})
 			: NO_FEATURE_LANGUAGES,
 	);
-	/** How many free "of your choice" languages the background grants (display only). */
-	backgroundLangCount = $derived(Number(this.backgroundRow?.data.languages ?? 0));
+	languagesOwed = $derived(languagesStillToChoose(this.languagesGranted, this.draft.selectedLanguages));
 	/** Tools the background grants outright — always proficient, never a pick, exactly like the
 	 *  skills beside them in the same row. */
 	backgroundTools = $derived(splitList(this.backgroundRow?.data.tools));
@@ -563,6 +571,7 @@ export class BuildVM {
 			hasClass: !!this.classRows.primaryClassId,
 			openSubclasses: this.openSubclasses,
 			pointsLeft: this.abilities.pointsLeft,
+			languagesOwed: { count: this.languagesOwed, required: !this.edit },
 			arrayUnassigned: this.abilities.arrayUnassigned,
 			backgroundBoostsOwed: this.abilities.backgroundBoostsOwed,
 			asiPicksOwed: this.abilities.asiPicksOwed,

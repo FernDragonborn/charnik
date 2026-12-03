@@ -232,7 +232,11 @@ caster's rituals are read off an option's `ritual_source` before its subclass's 
 an option's `cantrips` adds to its class's cantrip cap (Thaumaturge's "one extra cantrip from the
 Cleric spell list"). A feature or an option teaches languages through `language_grants` — language
 ids, and `any` for one of the player's choice (`thieves_cant,any`); `character/features.ts` ▸
-`featureLanguages` is its one reader.
+`featureLanguages` is its one reader. A species and its lineage carry the same column (2014 Dwarf
+`common,dwarvish`, High Elf `any`), a 2014 background its `languages` count of choices, and 5.5e's
+"Common plus two languages … from the Standard Languages table" (SRD 5.2.1, p. 20) is the edition's
+own rule in `originLanguages`, since no row carries it; `spokenLanguages` joins the two. The choices
+left are a todo, required of a new character and a reminder when editing one.
 An option may state the class `level` it opens at and one other option it `requires`; an unmet
 one is refused in Strict and noted in Free. **An option may name several parents** in `option_of`, a
 comma list, where several features offer the same choice — a 2014 Fighting Style is one row offered
