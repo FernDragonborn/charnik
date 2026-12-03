@@ -488,6 +488,23 @@ function refsHeld(draft: DraftState): Partial<Record<ContentType, (string | null
 	};
 }
 
+/** Every ref the draft holds, rewritten through `to` — the same fields as `refsHeld`, which the
+ *  test over both holds to. A pick the edition switch carries is the same pick under a new ref. */
+export function remapRefs(draft: DraftState, to: (type: ContentType, ref: string) => string): void {
+	const one = (type: ContentType, ref: string | null) => (ref ? to(type, ref) : ref);
+	draft.speciesId = one('species', draft.speciesId);
+	draft.speciesOptionId = one('species_option', draft.speciesOptionId);
+	draft.backgroundId = one('background', draft.backgroundId);
+	for (const row of draft.classes) {
+		row.classId = one('class', row.classId);
+		row.subclassId = one('subclass', row.subclassId);
+	}
+	for (const [key, ref] of Object.entries(draft.slotFeats)) draft.slotFeats[key] = to('feat', ref);
+	draft.selectedLanguages = draft.selectedLanguages.map((r) => to('language', r));
+	draft.inventory = draft.inventory.map((i) => ({ ...i, item: to('item', i.item) }));
+	draft.selectedSpells = draft.selectedSpells.map((r) => to('spell', r));
+}
+
 /** Flat, for anything that has to look at the whole set of picks rather than one type of them. */
 export function allSelectedRefs(draft: DraftState): { type: ContentType; ref: string }[] {
 	return Object.entries(refsHeld(draft)).flatMap(([type, refs]) =>

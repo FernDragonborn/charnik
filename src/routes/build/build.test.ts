@@ -35,6 +35,8 @@ async function graphOf(): Promise<ContentGraph> {
 			`wizard,5.5e,${S},Wizard,d6,"int,wis",full,int,"4,8,12,16,19"`,
 			`fighter,5.5e,${S},Fighter,d10,"str,con",none,,"4,6,8,12,14,16,19"`,
 			`rogue,5.5e,${S},Rogue,d8,"dex,int",none,,"4,8,10,12,16,19"`,
+			// the same class in the other edition: a switch carries the pick to it
+			`rogue,5e,SRD 5.1,Rogue,d8,"dex,int",none,,"4,8,10,12,16,19"`,
 		].join('\n'),
 		'class_features_srd.csv': [
 			'id,systems,source,name_en,class_id,level,expertise_slots',
@@ -718,6 +720,13 @@ describe('BuildVM · hydrate → assemble round-trip (behavioral)', () => {
 		expect(build.draft.selectedSpells).toEqual([]);
 		// and nothing is left applying itself from behind a picker that can no longer show it
 		expect(build.assembled.build.abilityBoosts).toEqual({});
+	});
+
+	it('switching edition carries a pick to its same-id row there (audit-ui B13)', () => {
+		build.classRows.setClass(0, `class:${S}:rogue`);
+		expect(build.picksLostBySwitching('5e')).toEqual([]);
+		build.switchSystem('5e');
+		expect(build.draft.classes[0]?.classId).toBe('class:SRD 5.1:rogue');
 	});
 
 	it('every todo points at the control that fixes it (N15)', () => {
