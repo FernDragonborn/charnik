@@ -124,9 +124,10 @@ its line in `README.md`, once every box is ticked or the item has moved into a t
 
 ## C · the compendium, Settings, the Table, translate, a first start
 
-- [ ] **C1 · blocker · the compendium list stops at 500 rows without saying so.** Spells end at
+- [x] **C1 · blocker · the compendium list stops at 500 rows without saying so.** Spells end at
       Prismatic Wall and items after P, while the chip says 658 and 853; the rest are reached only by
       search (`rows.slice(0, 500)`).
+      **Closed:** the list shows every row; 853 items render in a quarter of a second.
 - [ ] **C2 · major · "Only 5e" in Collisions hides every 5.5e copy**, the shipped row with it: a
       5e/5.5e pair is one article in two editions, not a collision. A plain fork lights an amber badge.
 - [ ] **C3 · major · Back leaves the compendium**: an entry replaces the history entry, and a linked
