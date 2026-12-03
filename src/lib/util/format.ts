@@ -46,3 +46,13 @@ export const abilityShortLabel = (ability: string, translate?: Translate): strin
 	translate
 		? translate(`abilityShort.${ability}`, { default: ability.toUpperCase() })
 		: ability.toUpperCase();
+
+/** A multiclass prerequisite as read: "STR 13 or DEX 13", "DEX 13 + WIS 13". */
+export const multiclassScoresLabel = (
+	alternatives: readonly (readonly string[])[],
+	min: number,
+	translate: Translate,
+): string =>
+	alternatives
+		.map((alt) => alt.map((a) => `${abilityShortLabel(a, translate)} ${min}`).join(' + '))
+		.join(` ${translate('build.classes.or')} `);

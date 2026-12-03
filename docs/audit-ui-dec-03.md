@@ -106,7 +106,7 @@ its line in `README.md`, once every box is ticked or the item has moved into a t
       "Level up to 2"; at level 20 there is no way in at all.
 - [x] **B13 · major · switching a draft's edition claims Human and Rogue have no match** in 5e;
       the check compares the edition, not the base id.
-- [ ] **B14 · major · a multiclass prerequisite is invisible while choosing**, and Strict takes the
+- [x] **B14 · major · a multiclass prerequisite is invisible while choosing**, and Strict takes the
       class without a word.
 - [ ] **B15 · major · rule to verify · the 5.5e Wizard is never asked for a spellbook**, only for 4
       prepared spells.
