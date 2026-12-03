@@ -729,6 +729,10 @@
 		padding-block: var(--space-5);
 		padding-inline: max(var(--space-5), calc((100% - 1040px) / 2));
 	}
+	/* a play screen that is the window's height ends at its bottom edge, its last bar under the thumb */
+	main:has(> :global(.phone-play), > :global(.column-play)) {
+		padding-block-end: 0;
+	}
 	/* full-bleed routes (translate): use the whole width, keep only a small edge gutter */
 	main.full-bleed {
 		padding-inline: var(--space-5);
