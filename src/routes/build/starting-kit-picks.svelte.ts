@@ -37,6 +37,7 @@ import {
 	type TakenKit,
 } from './starting-kit';
 import type { BuildVM } from './build-view-model.svelte';
+import { WIELDED_CATEGORY, WORN_SLOT } from '#lib/character/inventory.ts';
 
 export type StartingKitHost = Pick<BuildVM, 'draft' | 'graph' | 'edit' | 'row' | 'backgroundRow' | 'sheet'>;
 
@@ -139,6 +140,12 @@ export class StartingKitPicks {
 			lines: kit.lines,
 			refOf: (id) => this.items.get(id)?.effectiveId ?? null,
 			allowed: (line, alternative) => !strict || this.blockOf(kit, line, alternative) === null,
+			wieldAs: (ref) => {
+				const row = this.host().graph?.get(ref);
+				const category = row?.type === 'item' ? row.data.category : undefined;
+				if (category === WIELDED_CATEGORY) return WIELDED_CATEGORY;
+				return category === WORN_SLOT.armor || category === WORN_SLOT.shield ? category : undefined;
+			},
 		};
 	}
 

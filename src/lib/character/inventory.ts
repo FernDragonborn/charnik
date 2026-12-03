@@ -21,8 +21,11 @@ export type InventoryList = readonly InventoryEntry[];
 /** RAW, both editions: a creature can be attuned to at most three magic items at once. */
 export const ATTUNEMENT_CAP = 3;
 
+/** The category held in hand rather than worn: any number of them are equipped at once. */
+export const WIELDED_CATEGORY = 'weapon';
+
 /** Categories worn or wielded — the ones an `equipped` flag means anything for. */
-const EQUIPPABLE_CATEGORIES: readonly string[] = ['armor', 'shield', 'weapon'];
+const EQUIPPABLE_CATEGORIES: readonly string[] = ['armor', 'shield', WIELDED_CATEGORY];
 
 /** Categories spent by using them, so the panel offers "use" and counts one off the stack. An open
  *  list rather than a flag: a fourth kind of consumable is a new entry here, not a schema change. */

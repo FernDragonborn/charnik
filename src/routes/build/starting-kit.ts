@@ -17,6 +17,12 @@ import {
 	type KitSource,
 } from '#lib/content/starting-equipment.ts';
 import type { DraftState } from './draft';
+import {
+	WIELDED_CATEGORY,
+	toggleEquipped,
+	type InventoryEntry,
+	type WornSlot,
+} from '#lib/character/inventory.ts';
 
 /** A kit as the player has taken it. */
 export interface TakenKit {
@@ -43,6 +49,30 @@ export interface KitScope {
 	refOf: (id: string) => string | null;
 	/** May this alternative be taken — Strict refuses one whose "(if proficient)" is not met. */
 	allowed: (line: number, alternative: number) => boolean;
+	/** What an item is worn or wielded as, or undefined for gear: a kit hands its armour, shield and
+	 *  weapons over ready for use, as a character starts play (audit-ui B10). */
+	wieldAs: (ref: string) => WieldKind | undefined;
+}
+
+/** How a granted item is put to use: worn in its slot, or held as one of any number of weapons. */
+export type WieldKind = WornSlot | typeof WIELDED_CATEGORY;
+
+/** Equip what a kit just handed over: a weapon always, a suit or shield only into a free slot —
+ *  a second suit is carried, not worn over the first. */
+function readyForUse(inventory: InventoryEntry[], added: readonly InventoryEntry[], scope: KitScope) {
+	const slotOf = (entry: InventoryEntry) => {
+		const kind = scope.wieldAs(entry.item);
+		return kind === WIELDED_CATEGORY ? undefined : kind;
+	};
+	let list = inventory;
+	for (const entry of added) {
+		const kind = scope.wieldAs(entry.item);
+		if (!kind) continue;
+		const slot = slotOf(entry);
+		if (slot && list.some((other) => other.equipped && slotOf(other) === slot)) continue;
+		list = toggleEquipped(list, entry.iid, slotOf);
+	}
+	return list;
 }
 
 export const askKey = (line: number, alternative: number, part: number, n: number): string =>
@@ -83,7 +113,7 @@ function grantLine(draft: DraftState, kit: TakenKit, scope: KitScope, line: numb
 			}
 		}
 	}
-	draft.inventory = [...draft.inventory, ...added];
+	draft.inventory = readyForUse([...draft.inventory, ...added], added, scope);
 }
 
 /** Take an alternative on a line. The first take hands the whole kit over, every other line on its

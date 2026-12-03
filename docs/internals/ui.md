@@ -548,7 +548,9 @@ opened from the Equipment card or its nudge, while creating only: a row of cards
 prints, one card per alternative, each listing what it holds. The first press takes the kit — every
 other line on its first card the rules allow, a default the player sees — and a press on another card
 swaps that line's rows and no other (`starting-kit.ts` remembers each row by the part that put it
-there). A pick ("a martial weapon") is asked on the card with the item popover the Add list uses.
+there). The rows arrive ready for use, as a character starts play: weapons in hand, armour and a
+shield worn into a slot nothing else fills — a second suit is carried. A pick ("a martial weapon") is
+asked on the card with the item popover the Add list uses.
 "Put it back" removes exactly what the kit added, and a different starting class or background drops
 its kit the same way. The coins are not rows: they go into `play.currency` when the character is
 created.
