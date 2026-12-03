@@ -447,9 +447,9 @@ function anchoredTo(slug: string, res: LoadResult): LoadResult {
 	return res.ok && res.character ? { ...res, character: { ...res.character, id: slug } } : res;
 }
 
-/** The same parse → migrate → validate over bytes already in hand, so a SNAPSHOT is put through
- *  exactly what the live save is put through before anything is written over. */
-function readSavedCharacter(raw: string): LoadResult {
+/** The same parse → migrate → validate over bytes already in hand, so a SNAPSHOT — or a file a
+ *  player brings in — is put through exactly what the live save is put through. */
+export function readSavedCharacter(raw: string): LoadResult {
 	let data: unknown;
 	try {
 		data = JSON.parse(raw);

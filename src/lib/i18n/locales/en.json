@@ -2443,13 +2443,22 @@
 			"togglePack": "Toggle pack {pack}",
 			"turnOff": "Turn “{source}” off everywhere it appears"
 		},
+		"transfer": {
+			"title": "Characters as a file",
+			"blurb": "Every character in one file to keep or hand on, and a file of them brought back in. An import adds each as a new character beside yours; portraits stay behind.",
+			"export": "Export characters",
+			"import": "Import characters…",
+			"nothingToExport": "There is no character to export yet.",
+			"imported": "{count, plural, one {# character imported.} other {# characters imported.}}",
+			"refused": "{count, plural, one {# entry was not a character Charnik can read.} other {# entries were not characters Charnik can read.}}"
+		},
 		"storage": {
 			"blurb": "Where Charnik keeps your characters and content on this device. Moving copies everything to the new folder, checks every file arrived, and only then removes the old one.",
 			"change": "Change folder…",
 			"folder": "Folder",
 			"open": "Open folder",
 			"title": "Data location",
-			"webNote": "On the web version your data lives in this browser’s storage — there’s no folder to move. Use Export to take a copy with you."
+			"webNote": "On the web version your data lives in this browser’s storage — there’s no folder to move. Export your characters below to take a copy with you."
 		},
 		"system": "Game system",
 		"tab": {

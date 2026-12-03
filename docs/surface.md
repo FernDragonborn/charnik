@@ -310,7 +310,7 @@ A shared class lives in exactly ONE place. Reuse before making a scoped lookalik
 | `.used` | components.css |  |
 | `.visually-hidden` | app.css | Screen-reader-only content (labels, live regions). |
 
-## Shared components (63)
+## Shared components (64)
 
 | Component | Props | Purpose |
 | --- | --- | --- |
@@ -320,6 +320,7 @@ A shared class lives in exactly ONE place. Reuse before making a scoped lookalik
 		/** What one found instance of a `+1/+2/+3` row with no base is called — empty for every other
 		 *  row. Only asked while translating` | The shared PROSE of a wiki article: body text (+ optional "at higher levels" and spell material), |
 | **CharacterConflictDialog** | — | "Something outside Charnik changed this character" — asked when a save was refused because |
+| **CharacterTransfer** | — | Every character out as one file, and a file of them back in (audit-ui C6). |
 | **Chip** | `active`, `onclick`, `children` | A filter / tag chip. |
 | **ClassPicker** | `value`, `options`, `onChange` |  |
 | **CollisionManager** | — | Collision resolution (collisions.json, PLAN invariant). |
@@ -588,7 +589,7 @@ A shared class lives in exactly ONE place. Reuse before making a scoped lookalik
 - `function simulateUpdateAvailable` — Dev-only: light the update chip without a published release, to preview its styling/states.
 - `function installUpdate` — Download + install the update the last check found, reporting progress; Rust restarts into the * new version when it …
 
-## Library functions & types (227 modules)
+## Library functions & types (229 modules)
 
 ### `src/lib/actions/anchored.ts`
 
@@ -736,6 +737,12 @@ A shared class lives in exactly ONE place. Reuse before making a scoped lookalik
 
 - `interface AssembleWrapper` — The character-envelope fields that wrap an assembled build.
 - `function assembleCharacter` — * Validate an assembled build into a Character.
+
+### `src/lib/character/character-transfer.ts`
+
+- `function exportCharacters` — Every character that reads, as one file's text.
+- `interface ImportOutcome` — What an import brought in, and what it refused with the reason the save gave.
+- `function importCharacters` — Each save in the file becomes a NEW character beside the ones there: an import never writes over * a character, even …
 
 ### `src/lib/character/derive-assemble.ts`
 
@@ -967,6 +974,7 @@ A shared class lives in exactly ONE place. Reuse before making a scoped lookalik
 - `function characterSlugOfPath` — The slug a path under the data folder names, when that path is a character's own save.
 - `function uniqueCharacterId` — A collision-free character id: the readable slug plus a short random suffix (`hero-a3f9`), retried * against storage …
 - `function loadCharacter` — Load one character: parse → migrate → validate.
+- `function readSavedCharacter` — The same parse → migrate → validate over bytes already in hand, so a SNAPSHOT — or a file a * player brings in — is p…
 - `function readCharacterFiles` — * Every saved character as RAW json, keyed by slug.
 - `function rosterEntryOf` — The roster line a character reads as — what a save updates in place of re-reading every file.
 - `function listCharacters` — List the roster.
@@ -2770,6 +2778,10 @@ A shared class lives in exactly ONE place. Reuse before making a scoped lookalik
 - `const toastFailure` — Say that something the player asked for did not happen, with what the platform said.
 - `const sayIfFails` — Start work nobody awaits — a click's, an effect's — and say it if it fails, rather than leaving a * rejection nobody …
 
+### `src/lib/util/download-file.ts`
+
+- `function downloadFile` — Hand the player a file: the browser's own download, the same on the web and in the desktop app.
+
 ### `src/lib/util/format.ts`
 
 - `const metres` — Feet → "N m" (metric in parentheses next to imperial).
@@ -2851,4 +2863,4 @@ A shared class lives in exactly ONE place. Reuse before making a scoped lookalik
 - `function didYouMean` — The suffix to append to an error reason: ` — did you mean "x" or "y"?`, or '' if nothing is * close.
 
 ---
-_51 tokens · 114 global classes · 63 components · 1732 exports across 244 modules · 131 duplicate suspects._
+_51 tokens · 114 global classes · 64 components · 1737 exports across 246 modules · 131 duplicate suspects._

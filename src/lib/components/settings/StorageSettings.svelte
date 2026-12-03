@@ -43,6 +43,7 @@
 	import DataMigrationDialog from './DataMigrationDialog.svelte';
 	import DataConflictDialog from './DataConflictDialog.svelte';
 	import ConfirmDialog from '../ConfirmDialog.svelte';
+	import CharacterTransfer from './CharacterTransfer.svelte';
 
 	const isDesktop = detectPlatform() === Platform.Desktop;
 
@@ -322,6 +323,8 @@
 {:else}
 	<p class="sec-note">{$_('settings.storage.webNote')}</p>
 {/if}
+
+<CharacterTransfer />
 
 <section class="sec-head">
 	<h2>{$_('settings.demo.title')}</h2>
