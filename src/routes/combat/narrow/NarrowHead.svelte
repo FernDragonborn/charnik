@@ -299,7 +299,9 @@
 	}
 	.narrow-title {
 		display: flex;
-		flex: 1;
+		/* from the name's own width, not from nothing: the free space in the line goes to the name
+		   before it is cut (audit-ui A15) */
+		flex: 1 1 auto;
 		min-inline-size: 0;
 		align-items: center;
 		justify-content: space-between;
@@ -311,10 +313,6 @@
 	}
 	.narrow-title.arranging {
 		flex-wrap: wrap;
-	}
-	.arranging .who-name {
-		white-space: normal;
-		overflow-wrap: anywhere;
 	}
 	.who,
 	.hp,
@@ -347,9 +345,10 @@
 		gap: var(--space-1);
 		font-family: var(--font-display);
 		font-size: var(--font-size-md);
-		white-space: nowrap;
-		overflow: hidden;
-		text-overflow: ellipsis;
+		/* a name is read whole: where the line has no room it takes a second one rather than an
+		   ellipsis (audit-ui A15) */
+		text-wrap: balance;
+		overflow-wrap: anywhere;
 	}
 	.hp {
 		flex: none;
