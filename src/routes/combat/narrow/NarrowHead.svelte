@@ -512,6 +512,20 @@
 	.hp-exhaustion span {
 		margin-inline-end: auto;
 	}
+	/* under a finger the small presses grow, not the words: the ✕ takes the chip's whole end and the
+	   exhaustion steps are 44px (audit-ui A14) */
+	@media (pointer: coarse) {
+		.chip-x {
+			min-inline-size: 1.5rem;
+			min-block-size: 1.5rem;
+			margin-block: -1px;
+			margin-inline-end: calc(-1 * var(--space-2));
+		}
+		.hp-exhaustion .icon-button {
+			min-inline-size: 2.75rem;
+			min-block-size: 2.75rem;
+		}
+	}
 	/* the 0 hit point block lays its saves out by its own width, and a popover sized to its content
 	   gives it none: it takes the popover's whole width, as P25b draws it */
 	.hp-pop {

@@ -324,6 +324,26 @@
 		color: var(--color-text-muted);
 	}
 
+	/* ---- under a finger at any width, everything pressed is 44px (audit-ui A14) ---- */
+	@media (pointer: coarse) {
+		.hit-field {
+			min-height: 2.75rem;
+			box-sizing: border-box;
+		}
+		.hit-amount {
+			align-self: stretch;
+			min-width: 1.5rem;
+		}
+		.hit-type {
+			align-self: stretch;
+			justify-content: center;
+			min-width: 2.75rem;
+		}
+		.hit-take {
+			min-width: 2.75rem;
+		}
+	}
+
 	/* ---- a narrow block: the line is a row of its own, and everything pressed is 44px ---- */
 	@container hp-block (max-width: 26rem) {
 		.hit-line {

@@ -136,6 +136,21 @@ const notDying = (play: CharacterPlay): CharacterPlay => ({
 const dead = markDead;
 
 /**
+ * RAW, both editions: damage taken while ALREADY at 0 HP is a death-save failure, and a stable
+ * creature "stops being stable, and must start making death saving throws again". Unconditional in
+ * the book, so it is applied rather than offered. A critical is two failures, and the sheet has no
+ * hit to read that from — the player presses the second (`setDeathSavePip`).
+ */
+function failDeathSaveFromDamage(play: CharacterPlay, notices: PlayNotice[]): CharacterPlay {
+	if (play.death) return play;
+	const failures = Math.min(DEATH_SAVE_TRACK, play.deathSaves.failures + 1);
+	const successes = isStable(play) ? 0 : play.deathSaves.successes;
+	notices.push({ text: { key: 'combat.notice.deathFailureFromDamage', values: { count: 1 } } });
+	const failed = { ...play, deathSaves: { successes, failures } };
+	return failures >= DEATH_SAVE_TRACK ? dead(failed, 'death_saves') : failed;
+}
+
+/**
  * Take a hit of one type. It meets its defense BEFORE temp HP soaks anything (RAW ordering); temp
  * HP, a form's own hit points, instant death and the concentration save are asked of what is left.
  * A hit of two types is two of these, and the saves they leave owed are the host's to merge.
@@ -182,18 +197,9 @@ export function takeDamage(character: Character, hit: DamagePart, ctx: PlayConte
 	if (play.hp.current === 0 && left - before >= hitPointMaximum(character, sheet))
 		play = dead(play, 'massive_damage');
 	if (before > 0 && play.hp.current === 0) play = fallUnconscious(play, character.system, ctx);
-	// RAW, both editions: damage taken while ALREADY at 0 HP is a death-save failure, and a stable
-	// creature "stops being stable, and must start making death saving throws again". Unconditional
-	// in the book, so it is applied rather than offered. `taken`, not `left`: the text says "any
-	// damage", and temp HP soaking it does not un-hit a dying body. A critical is two failures, and
-	// the sheet has no hit to read that from — the player presses the second (`setDeathSavePip`).
-	if (before === 0 && taken > 0 && !play.death) {
-		const failures = Math.min(DEATH_SAVE_TRACK, play.deathSaves.failures + 1);
-		const successes = isStable(play) ? 0 : play.deathSaves.successes;
-		play = { ...play, deathSaves: { successes, failures } };
-		notices.push({ text: { key: 'combat.notice.deathFailureFromDamage', values: { count: 1 } } });
-		if (failures >= DEATH_SAVE_TRACK) play = dead(play, 'death_saves');
-	}
+	// `taken`, not `left`: the text says "any damage", and temp HP soaking it does not un-hit a
+	// dying body
+	if (before === 0 && taken > 0) play = failDeathSaveFromDamage(play, notices);
 	// Damage while concentrating makes a CON save due. It is OWED, not rolled: the player presses
 	// it. At 0 HP concentration ends on its own.
 	const owed =
