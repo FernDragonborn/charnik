@@ -589,7 +589,7 @@ A shared class lives in exactly ONE place. Reuse before making a scoped lookalik
 - `function simulateUpdateAvailable` — Dev-only: light the update chip without a published release, to preview its styling/states.
 - `function installUpdate` — Download + install the update the last check found, reporting progress; Rust restarts into the * new version when it …
 
-## Library functions & types (229 modules)
+## Library functions & types (230 modules)
 
 ### `src/lib/actions/anchored.ts`
 
@@ -623,6 +623,10 @@ A shared class lives in exactly ONE place. Reuse before making a scoped lookalik
 ### `src/lib/actions/growToFit.ts`
 
 - `const growToFit` — * Open a textarea at the height of the text already in it, and keep it there as that text changes — * so a rewrite of…
+
+### `src/lib/actions/keepFocusOnPage.ts`
+
+- `function keepFocusOnPage` — * A control that takes itself off the page — a deleted row's ✕, a mode switch that redraws its * pane, a card a save …
 
 ### `src/lib/actions/provenance.ts`
 
@@ -2863,4 +2867,4 @@ A shared class lives in exactly ONE place. Reuse before making a scoped lookalik
 - `function didYouMean` — The suffix to append to an error reason: ` — did you mean "x" or "y"?`, or '' if nothing is * close.
 
 ---
-_51 tokens · 114 global classes · 64 components · 1737 exports across 246 modules · 131 duplicate suspects._
+_51 tokens · 114 global classes · 64 components · 1738 exports across 247 modules · 131 duplicate suspects._

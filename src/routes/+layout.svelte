@@ -57,6 +57,7 @@
 	import { takeFlash, takeReloadMark } from '#lib/stores/flash.ts';
 	import { externalLinkToOpen, shouldCancelNavigation } from '#lib/util/links.ts';
 	import { onMount, onDestroy } from 'svelte';
+	import { keepFocusOnPage } from '#lib/actions/keepFocusOnPage.ts';
 	import {
 		detectPlatform,
 		Platform,
@@ -552,6 +553,8 @@
 
 <!-- Translate + the compendium editor (3-column views) need the full viewport width; other routes stay
      centred to 1040px. A view flips `ui.fullBleed` while it needs the width. -->
+<svelte:document {@attach () => keepFocusOnPage()} />
+
 <main
 	id="main"
 	tabindex="-1"
