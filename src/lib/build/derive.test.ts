@@ -4,8 +4,6 @@ import {
 	parseSpeciesBoostChoice,
 	asiBoost,
 	speciesFixedAbilities,
-	buildTodos,
-	type BuildTodoInput,
 	expertiseBudget,
 	skillsFitSlots,
 	openSubclassChoices,
@@ -13,6 +11,7 @@ import {
 	classFeatureLines,
 	buildSpellPicker
 } from './derive';
+import { buildTodos, type BuildTodoInput } from './build-todos';
 import { makeRow } from '../content/test-utils';
 import type { ContentGraph, LoadedRow } from '../content/loader';
 import type { CharacterSheet } from '../character/derive';
@@ -142,6 +141,9 @@ describe('buildTodos', () => {
 		hasClass: true,
 		openSubclasses: [],
 		pointsLeft: 0,
+		arrayUnassigned: 0,
+		backgroundBoostsOwed: 0,
+		asiPicksOwed: [],
 		classSkillCount: 0,
 		skillChosenCount: 0,
 		openFeatSlots: [],
@@ -164,6 +166,23 @@ describe('buildTodos', () => {
 		]);
 	});
 
+	it('an unplaced score, background boost or ASI ability blocks creation (audit-ui B2–B4)', () => {
+		const todos = buildTodos({
+			...done,
+			method: 'standard_array',
+			arrayUnassigned: 1,
+			backgroundBoostsOwed: 2,
+			asiPicksOwed: [{ level: 4, className: 'Fighter', owed: 1 }],
+		});
+		expect(todos.map((t) => [t.key, t.required])).toEqual([
+			['arrayValues', true],
+			['backgroundBoosts', true],
+			['asiPicks', true],
+		]);
+	});
+	it('an unassigned array value is no debt once the method is another', () => {
+		expect(buildTodos({ ...done, arrayUnassigned: 3 })).toEqual([]);
+	});
 	it('a finished draft has nothing left to do', () => {
 		expect(buildTodos(done)).toEqual([]);
 	});

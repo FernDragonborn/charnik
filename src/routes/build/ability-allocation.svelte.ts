@@ -162,6 +162,29 @@ export class AbilityAllocation {
 		this.host().draft.arrayPick = next;
 		this.host().draft.abilities = { ...scores, [ab]: value ?? POINT_BUY_MIN };
 	};
+	/** Standard-array values still to give out; nothing to give under another method. */
+	get arrayUnassigned(): number {
+		return this.host().draft.method === 'standard_array' ? this.arrayRemaining.length : 0;
+	}
+	/** Boosts the 5.5e background offers and the player has not placed. A loaded character carries
+	 *  its boosts flat and comes back with no picks, so only a new one can owe them. */
+	get backgroundBoostsOwed(): number {
+		if (this.host().edit || this.boostCarrier !== 'background') return 0;
+		if (!this.backgroundBoostChoices.length) return 0;
+		return Math.max(boostPickCount(this.host().draft.boostShape) - this.host().draft.boostPicks.length, 0);
+	}
+	/** ASI slots taken as an improvement with abilities still to choose: +2 asks for one, +1/+1 two. */
+	get asiPicksOwed(): { level: number; className: string; owed: number }[] {
+		const draft = this.host().draft;
+		return this.host()
+			.feats.featSlots.filter((s) => draft.slotFeats[s.key] === ASI)
+			.map((s) => {
+				const alloc = draft.slotAsi[s.key];
+				const wanted = alloc?.shape === '2' ? 1 : 2;
+				return { level: s.level, className: s.className, owed: wanted - (alloc?.picks.length ?? 0) };
+			})
+			.filter((s) => s.owed > 0);
+	}
 	/** Standard-array values not yet assigned to an ability. */
 	get arrayRemaining(): number[] {
 		const used = new Set(Object.values(this.host().draft.arrayPick));

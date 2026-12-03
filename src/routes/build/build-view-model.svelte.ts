@@ -27,11 +27,8 @@ import {
 } from '#lib/character/photo.ts';
 import { getUserStorage } from '#lib/storage/provider.ts';
 import type { LoadedRow, LoadedRowByType } from '#lib/content/loader.ts';
-import {
-	buildTodos,
-	openSubclassChoices,
-	type BuildTodo,
-} from '#lib/build/derive.ts';
+import { openSubclassChoices } from '#lib/build/derive.ts';
+import { buildTodos, type BuildTodo } from '#lib/build/build-todos.ts';
 import { Inspector, targetForTodo } from './inspector.svelte';
 import { ClassRows } from './class-rows.svelte';
 import { SkillPicks } from './skill-picks.svelte';
@@ -566,6 +563,9 @@ export class BuildVM {
 			hasClass: !!this.classRows.primaryClassId,
 			openSubclasses: this.openSubclasses,
 			pointsLeft: this.abilities.pointsLeft,
+			arrayUnassigned: this.abilities.arrayUnassigned,
+			backgroundBoostsOwed: this.abilities.backgroundBoostsOwed,
+			asiPicksOwed: this.abilities.asiPicksOwed,
 			classSkillCount: this.skillPicks.classSkillCount,
 			skillChosenCount: this.skillPicks.chosenCount,
 			openFeatSlots: this.feats.openFeatSlots,
