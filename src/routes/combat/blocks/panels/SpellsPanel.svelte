@@ -207,6 +207,7 @@
 									class="pin-star"
 									class:on={pinned[r.ref]}
 									use:provenance={$_('combat.spells.pinToTop')}
+									aria-label={$_('combat.spells.pinToTop')}
 									aria-pressed={!!pinned[r.ref]}
 									onclick={() => combat.togglePin(r.ref)}
 									><Icon
