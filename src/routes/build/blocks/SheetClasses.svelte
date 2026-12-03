@@ -9,8 +9,8 @@
 	import { rowDetail, rowText, savesLabel } from '../rows';
 	import { classFeatureLines } from '#lib/build/derive.ts';
 	import PickerCard from './PickerCard.svelte';
-	import { MULTICLASS_MIN_SCORE, meetsMulticlassPrereq, multiclassPrereq } from '#lib/rules/multiclass.ts';
-	import { abilityShortLabel } from '#lib/util/format.ts';
+	import { MULTICLASS_MIN_SCORE, unmetMulticlassPrereq } from '#lib/rules/multiclass.ts';
+	import { multiclassScoresLabel } from '#lib/util/format.ts';
 	const b = build;
 
 	/** The scores a class asks of a multiclassed character, when this one falls short — said beside
@@ -18,11 +18,8 @@
 	function unmetPrereq(cell: string | undefined): string | null {
 		const sheet = b.sheet;
 		if (b.draft.classes.length < 2 || !sheet) return null;
-		const alternatives = multiclassPrereq(cell);
-		if (meetsMulticlassPrereq(alternatives, (a) => sheet.abilities[a].score.value)) return null;
-		return alternatives
-			.map((alt) => alt.map((a) => `${abilityShortLabel(a, $_)} ${MULTICLASS_MIN_SCORE}`).join(' + '))
-			.join(` ${$_('build.classes.or')} `);
+		const unmet = unmetMulticlassPrereq(cell, (a) => sheet.abilities[a].score.value);
+		return unmet && multiclassScoresLabel(unmet, MULTICLASS_MIN_SCORE, $_);
 	}
 
 	const features = $derived(

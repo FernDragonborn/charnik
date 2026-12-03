@@ -9,7 +9,9 @@
 import type { ContentType } from '#lib/content/schemas.ts';
 import type { LoadedRow } from '#lib/content/loader.ts';
 import type { BuildTodo } from '#lib/build/build-todos.ts';
-import { rowName } from './rows';
+import { rowName, rowOfType } from './rows';
+import type { Ability } from '#lib/rules/core.ts';
+import { unmetMulticlassPrereq } from '#lib/rules/multiclass.ts';
 import type { BuildVM } from './build-view-model.svelte';
 
 /**
@@ -138,6 +140,8 @@ export interface PickSpec extends SpecCopy {
 	 * lost it (ui.md §10 — dimmed and disabled is a statement, an absence is a silence).
 	 */
 	blockedKey?: (id: string) => string | null;
+	/** The scores a class option falls short of, for `blockedKey`'s sentence to name. */
+	shortOfScores?: (id: string) => Ability[][] | null;
 }
 
 interface EditSpec extends SpecCopy {
@@ -222,6 +226,7 @@ function classPickSpec(b: InspectorHost, index: number): PickSpec {
 		!!b.settledDraft?.classes.find((c) => c.rowId === rowId)?.classId,
 		held,
 	);
+	const shortOf = (id: string) => multiclassShortfall(b, index, id);
 	return {
 		kind: 'pick',
 		titleKey: index === 0 ? 'classTitle' : 'classTitleExtra',
@@ -234,9 +239,32 @@ function classPickSpec(b: InspectorHost, index: number): PickSpec {
 		options: classesOfferedTo(b, index),
 		currentId: held,
 		apply: (host, id) => host.classRows.setClass(index, id),
-		blockedKey: settled.blocked,
+		// Strict is "rules only": a class the scores do not open is shown, said, and not taken
+		blockedKey: (id) =>
+			settled.blocked(id) ?? (b.draft.strict && shortOf(id) ? PREREQ_KEY : null),
+		shortOfScores: shortOf,
 		clearable: settled.clearable,
 	};
+}
+
+const PREREQ_KEY = 'build.classes.prereqBlocked';
+
+/**
+ * What multiclassing into `id` on row `index` falls short of, or null. RAW both SRDs ask 13 in the
+ * new class's scores AND in every class the character already has; a first class with no other
+ * row is not multiclassing at all.
+ */
+function multiclassShortfall(b: InspectorHost, index: number, id: string): Ability[][] | null {
+	const sheet = b.sheet;
+	const others = b.draft.classes.filter((c, i) => i !== index && c.classId);
+	if (!sheet || !others.length) return null;
+	const scoreOf = (a: Ability) => sheet.abilities[a].score.value;
+	const cellOf = (ref: string | null) => {
+		const row = rowOfType(b.row(ref), 'class');
+		return row ? row.data.multiclass_prereq : undefined;
+	};
+	const asked = [id, ...others.map((c) => c.classId)];
+	return asked.map((ref) => unmetMulticlassPrereq(cellOf(ref), scoreOf)).find((u) => u) ?? null;
 }
 
 function speciesPickSpec(b: InspectorHost): PickSpec {

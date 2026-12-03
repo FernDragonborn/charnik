@@ -23,6 +23,15 @@ export function multiclassPrereq(cell: string | undefined): Ability[][] {
 		.filter((alt) => alt.length > 0);
 }
 
+/** What a class asks that this score line falls short of — its alternatives — or null when met. */
+export function unmetMulticlassPrereq(
+	cell: string | undefined,
+	scoreOf: (ability: Ability) => number,
+): Ability[][] | null {
+	const alternatives = multiclassPrereq(cell);
+	return meetsMulticlassPrereq(alternatives, scoreOf) ? null : alternatives;
+}
+
 /** Does this character's score line meet a class's prerequisite? */
 export function meetsMulticlassPrereq(
 	alternatives: Ability[][],

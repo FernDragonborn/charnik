@@ -2465,6 +2465,7 @@ A shared class lives in exactly ONE place. Reuse before making a scoped lookalik
 
 - `const MULTICLASS_MIN_SCORE`
 - `function multiclassPrereq` — A `multiclass_prereq` cell as alternatives of abilities that must ALL reach 13: `str|dex` is * two alternatives of on…
+- `function unmetMulticlassPrereq` — What a class asks that this score line falls short of — its alternatives — or null when met.
 - `function meetsMulticlassPrereq` — Does this character's score line meet a class's prerequisite?
 
 ### `src/lib/rules/pipeline.ts`
@@ -2776,6 +2777,7 @@ A shared class lives in exactly ONE place. Reuse before making a scoped lookalik
 - `const asText` — * A value of UNKNOWN shape → the text to show, or `fallback` when it isn't text.
 - `const signed` — A signed modifier for display: 5 → "+5", −2 → "−2", 0 → "0" (a zero modifier reads plain, no * sign — the sheet's con…
 - `const abilityShortLabel` — What an ability is CALLED, short: `dex` → "DEX", "СПР".
+- `const multiclassScoresLabel` — A multiclass prerequisite as read: "STR 13 or DEX 13", "DEX 13 + WIS 13".
 
 ### `src/lib/util/keyed-debounce.ts`
 
@@ -2846,4 +2848,4 @@ A shared class lives in exactly ONE place. Reuse before making a scoped lookalik
 - `function didYouMean` — The suffix to append to an error reason: ` — did you mean "x" or "y"?`, or '' if nothing is * close.
 
 ---
-_51 tokens · 114 global classes · 63 components · 1727 exports across 244 modules · 131 duplicate suspects._
+_51 tokens · 114 global classes · 63 components · 1729 exports across 244 modules · 131 duplicate suspects._

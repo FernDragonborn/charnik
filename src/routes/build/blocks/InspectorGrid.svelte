@@ -12,6 +12,8 @@
 	// WOULD do while you read, what it DID once you clicked — is stated once rather than per pane.
 	import type { Snippet } from 'svelte';
 	import { _ } from '#lib/i18n/index.ts';
+	import { MULTICLASS_MIN_SCORE } from '#lib/rules/multiclass.ts';
+	import { multiclassScoresLabel } from '#lib/util/format.ts';
 	import type { Inspector } from '../inspector.svelte';
 	import OptionGrid from './OptionGrid.svelte';
 	import ChangeList from './ChangeList.svelte';
@@ -43,7 +45,9 @@
 		blocked={(id) => {
 			if (id === ins.pick?.currentId && !ins.pick.clearable) return $_('build.strictSettled');
 			const key = ins.pick?.blockedKey?.(id);
-			return key ? $_(key) : null;
+			const short = ins.pick?.shortOfScores?.(id);
+			const scores = short ? multiclassScoresLabel(short, MULTICLASS_MIN_SCORE, $_) : '';
+			return key ? $_(key, { values: { scores } }) : null;
 		}}
 		placeholder={placeholder ??
 			$_('build.inspector.searchIn', { values: { count: ins.pick.options.length } })}

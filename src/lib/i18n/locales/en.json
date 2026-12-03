@@ -103,6 +103,7 @@
 			"featureCount": "{count, plural, =0 {no features yet} one {# feature so far} other {# features so far}}",
 			"multiclass": "Multiclass",
 			"prereqUnmet": "Multiclassing asks for {scores} — the table may waive it",
+			"prereqBlocked": "Multiclassing into it asks for {scores}. Switch to Free to waive it.",
 			"or": "or",
 			"chooseClass": "Choose a class",
 			"chooseAnotherClass": "Choose another class",
@@ -487,7 +488,7 @@
 			"promptRefuse": "What do they refuse to do?"
 		},
 		"strict": "Strict",
-		"strictHint": "Rules only — class skill lists, nothing picked twice, scores 3–20, and a choice already settled stays settled.",
+		"strictHint": "Rules only — class skill lists, nothing picked twice, scores 3–20, multiclassing at 13, and a choice already settled stays settled.",
 		"strictSettled": "Strict keeps what this character has already played. Switch to Free to change it.",
 		"titleLevelUp": "Level up",
 		"titleNew": "New character",
