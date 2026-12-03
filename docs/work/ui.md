@@ -86,7 +86,8 @@
       every theme of that kind, and a mode chooses between the two: System (the default), Light or
       Dark. System resolves through `matchMedia('(prefers-color-scheme: dark)')` and follows its
       `change` event. WebKitGTK reports the GTK preference through that query. The topbar's
-      moon/sun shows which of the two is on screen, and a press switches to the other pick. That
+      moon/sun shows which of the two is on screen, and a press switches to the other pick, a custom
+      one included — today it drops a custom theme for the built-in (audit-ui C19). That
       makes the press an explicit Light or Dark mode.
       **What it needs:** a theme declares its kind. `CustomTheme` gains `kind`, an open enum
       (`light`, `dark`), and the bundled palettes declare theirs. The app state changes from one
