@@ -186,7 +186,9 @@
   relay after it. The release workflow
   then builds with the feature, `../internals/overview.md` and `security.md` stop saying it is in
   no release, and the changelog of that release is where the table is first named: until then no
-  release has it, so no changelog mentions it.
+  release has it, so no changelog mentions it. That same commit writes the table's section into
+  the changelog's top block, from the table-link commits since 0.8.3 — the block that is there
+  says every other change and leaves the table out.
 - [~] **TABLE-LINK-LOG · a roll log the table shares.** Every other tool's floor
   (`../research/table-features-elsewhere.md`) and not in the first table: players' rolls on the
   GM's screen as one stream, GM-only rolls, and moderation from day one. A star gives a player

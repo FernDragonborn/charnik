@@ -1,5 +1,197 @@
 # Changelog
 
+## Unreleased
+
+The play screen in a small window and on a phone, the keyboard everywhere, the level 1–4 features
+that were still text, and a pass over every screen for what a player could not reach or read.
+
+### The play screen at every width
+
+- **A desktop window dragged small deals the panels into columns of tabs** under one fixed top
+  block; each column remembers its tab, shows its spell slots, and opens Actions on the attacks.
+- **Under a finger the play screen shows one tab at a time**, with the tab bar under the thumb and
+  actions and items grouped as on the wide sheet. Arrange works in both compact layouts.
+- **The narrow top block carries the effects as chips** — concentration first, with its way out —
+  and its hit points open as one line, healing on its own.
+- **In a fight on a narrow screen the turn has a line of its own**, with Next under the thumb at
+  320–768px; what does not fit the strip takes a second line.
+- **The top bar of a narrow window is one row**: the navigation, the search, and ⋯ for the rest.
+- **A row has a menu** on a right click, a held finger, the context-menu key or Shift+F10: a skill's
+  parts and its check, a spell's or a feature's pin, an item's article and Remove.
+- **A finger's press that closes a menu, the log or the dice tray only closes it** — it no longer
+  casts the spell or rolls the attack underneath — and a menu stops above the phone's tabs.
+- **The small presses are finger-sized under a finger**, and a narrow head shows the whole name.
+
+### The keyboard
+
+- **F6 and Shift+F6 walk the regions** of the play screen and the compendium.
+- **A panel's rows are one Tab stop**, walked by the arrows, each row's controls its cells — and so
+  are the abilities, each resource, the exhaustion pips, the builder's skills and small pickers, the
+  compendium's type chips and Settings' tabs.
+- **The focus never falls to the page**: after a control removes itself, after a delete, a save, a
+  menu or the palette, it lands on what took its place.
+- **A menu takes the focus as it opens** and Escape hands it back; the compendium's Group, Filter and
+  Edit menus take the arrows; Escape in the builder's inspector takes off one layer at a time.
+- **A dialog opens on the answer that declines**, its focus shown from the start.
+- **A hint waits for the pointer to rest**, shows at once on focus, and the next opens without a wait
+  while one is being read.
+
+### New
+
+- **Characters export to a file and import back**, from Settings ▸ Data, on the desktop and the web.
+- **An article in both editions is one row** in the list and in search, with a switch beside its
+  title and a line naming what differs.
+- **A row an article names is a link to it**, and Back returns to the list or the article you came
+  from.
+- **Any act in the log can be taken back from its own line**, and an older line rewinds everything
+  after it. A rest, a new day, a dropped item and a removed effect offer Undo as they happen.
+- **A drop to 0 hit points puts on Unconscious**, and concentration lost to the drop, a Rage or
+  Incapacitated names the spell it ended.
+- **A deleted bundled theme can be brought back**, and each colour in the theme editor says where it
+  shows.
+- **F5 and Ctrl+R re-read your files and say so**; Shift with either reloads the page, saving first,
+  and the page that loads says it was reloaded.
+- **Charnik has its own mark**, on the browser tab and the desktop app.
+
+### Rules that were missing
+
+- **Divine Smite**: the 2014 feature's dice set by the slot it spends, the 2024 spell always
+  prepared with one free cast a Long Rest.
+- **Circle of the Land**: the 2014 terrain with its bonus cantrip, the 2024 land changed on a Long
+  Rest, and their spells.
+- **Lineage and legacy spells** — the 2024 Elf, Gnome and Tiefling, the 2014 Tiefling — by character
+  level, with their own ability and free casts; the 2014 High Elf picks its wizard cantrip and may
+  swap it on a Long Rest.
+- **Skills and expertise a feature grants**: Primal Knowledge, College of Lore, Scholar, Deft
+  Explorer.
+- **Slots back on a rest**: Arcane Recovery, Natural Recovery and Magical Cunning.
+- **Reckless Attack, Steady Aim, Hunter's Prey and Frenzy**, and the reaction dice of Cutting Words,
+  Deflect Missiles / Attacks and Slow Fall, read in the log
+  and applied by hand.
+- **A feature's action that spends no uses is a button**, paying its turn slot.
+- **A Rage ends when its barbarian drops**, and a 2014 Frenzy leaves its Exhaustion.
+- **A multiclass prerequisite is said** under each class; Strict refuses one the scores do not open.
+  A class taken later hands over only its multiclass proficiencies.
+- **Carrying capacity follows size**, and a 2024 Goliath carries as Large.
+- **Every level adds at least 1 hit point.**
+- **A ranged weapon's article shows its normal and long range**, in feet with metres beside them.
+- **A long rest under a Wild Shape form says the druid's own hit points it restores**, and the HP
+  number's popover says them first.
+
+### Numbers that were wrong, and other fixes
+
+- **A two-type blow is one hit**: its second Damage press at 0 no longer counts a death-save failure,
+  and massive damage reads the sum.
+- **A healing spell adds the modifier only where its row says so.**
+- **A Warlock multiclass can pay with a pact slot** once the leveled slots are spent.
+- **Half proficiency reaches plain ability checks and initiative.**
+- **The heavy-armour speed penalty is waived** where a feature says so.
+- **A dead character neither rests, heals nor spends Hit Dice.**
+- **Entering a fight no longer resets the clock**, and a rest passes its hours on it.
+- **A one-press attack on the crit face rolls its damage as a crit.**
+- **A ritual costs no turn**, `1d0` does not roll, and a line past 500 dice says so instead of rolling.
+- **A pool regains from what it really holds.**
+- **The Spellbook's Cast casts** — slot spent, dice rolled — and its Pin is kept.
+- **A spell no slot can pay for says so before the tap.**
+- **A log line names a death save** instead of an engine key, and Bless with Bane reads
+  "1d4 − 1d4", not "2d4".
+
+### Building a character
+
+- **Creation waits for every choice it needs**: standard-array values not given out, a 2024
+  background's boosts, an ASI's abilities, languages still to choose.
+- **A character speaks its origin's languages** — the 2014 species name theirs, 2024 grants Common
+  and two of choice.
+- **A picker's card says what an option is**: names in your language, a subclass's features by
+  level, no raw columns.
+- **A character can be edited at any level**, level 20 included; leaving an unsaved level-up asks
+  first, and Strict keeps a played character on its ability method.
+- **A starting kit arrives equipped**, its armour counted and its weapons in Attacks; a weapon to
+  choose says its damage and properties.
+- **Switching a draft's edition carries a pick to its counterpart** and says how to take it back.
+- **A feat's spell todo opens the feat's own list**; a cantrip you already have is taken with a note.
+- **The change preview shows senses and proficiencies gained**, empty counters are left out, and
+  the boosts chip stands only where a background carries boosts.
+- **A roster draft says how long ago it was left**, its discard names it, and a character just
+  created never comes back as a draft.
+- **The demo character is complete at its level.**
+
+### The compendium, translate and Settings
+
+- **The compendium list shows every row**; it stopped at 500.
+- **A collision is resolved within one edition**: a 5e/5.5e pair is not a collision.
+- **Articles, facet chips and group headings say their values as words**, the 2014 subclass names
+  keep their spaces, and an empty section is not shown.
+- **The editor says what it did with your row**; a deleted fork lands on its original, and forking
+  both editions of one entry keeps both.
+- **Translate names its types, editions and progress**, fits a 1024 window in Ukrainian, and keeps a
+  draft typed just before moving on.
+- **The palette shows each type as one group**, its heading in your language.
+- **The open Settings tab is in the address.**
+- **The language chip reads "Укр" and "Eng"**, not "UK".
+- **The light theme's text reads at 4.5:1 or more**, and a raised score is drawn in the positive
+  colour.
+- **In Ukrainian, distances and weights read in metres and kilograms** with the reader's decimal
+  mark, and sizes, creature types, tools, spell schools and damage types are said in Ukrainian.
+
+### Questions that say what happens
+
+- **A dialog names the act small and the thing it acts on large**, puts no and yes on opposite
+  edges, and draws in red only what will be gone.
+- **The bug report is one field and one button**: the GitHub issue opens already written.
+- **The edition switch and a character changed on both sides** say what happens and how to take it
+  back. A file changed only outside the app is taken without asking, with a way to put back what
+  was on screen.
+- **A data-folder merge and files changed outside the app are compared side by side.**
+- **A move that left the old folder** says what is in it and why, and offers to try again.
+- **An orphaned draft** shows its fields beside the entry it may belong to, and can stay as a new
+  entry.
+- **A plugin's consent question** says what it gives, in your language, and which rows need it.
+
+### Your data
+
+- **An edit you kept survives the next pack update**, and Content health lists such files with a way
+  to hand each back.
+- **Undoing a pack update asks** what becomes of the changes made since — keep, carry over, or
+  discard.
+- **Every write to the data folder is flushed before it replaces the file**, and pending saves land
+  before the window closes, a folder moves, or Create.
+- **A failed save is said**, never dropped.
+- **A new portrait outlives a failed save.**
+- **A pack file another program holds open no longer stops loading**, a renamed shipped file is not
+  seeded twice, and a pack's CSVs in subfolders load.
+- **A failed pack swap keeps its undo copy.**
+- **The web demo asks the browser to keep its storage**, and two tabs no longer overwrite each
+  other's settings.
+
+### For content authors
+
+- **New effect vocabulary**: `roll_slot:<formula>`, `roll_confirm_spend:<formula>`,
+  `recover_pact_slots:half_up`, `attack_pick:<scope>`, `cadence:turn`, `ends_with`,
+  `exhaustion_on_end`, `expires_after:attack`, and an effect row's `ends_if`.
+- **A class feature or its option grants spells and cantrips** through `spells` and `cantrips`, and
+  `choose_on_rest` reopens its pick on a rest. A species does too, by character level, with
+  `spell_abilities`, `swap_cantrip` and `cantrip_choice`.
+- **`skill_slots` and `expertise_slots` take a qualifier** (`1@2|arcana,history`).
+- **A Short Rest restores slots** through `short_rest_slots`, `short_rest_slot_pool` and
+  `short_rest_slot_max`, and `short_rest_heal` heals after Hit Dice.
+- **A class row carries `multiclass_armor_profs`, `multiclass_weapon_profs` and
+  `multiclass_prereq`**; `none` declares no proficiency.
+- **`carry_size` steps the size counted for carrying**, and `heal_modifier` says whether a healing
+  spell adds the modifier.
+- **A plugin may give `description_<locale>`**; an older Charnik refuses a manifest that uses it.
+
+### Security
+
+- **SvelteKit 3**, past the four SvelteKit advisories; `cookie` and `url` past theirs.
+- **The main window loads only the app's own pages**; an outside address opens in your browser.
+- **A pack address with credentials or a port of its own is refused.**
+- **A plugin cannot write an ability score**, and three limit trips disable its handler.
+
+### Not in this release
+
+- Song of Rest, Tactical Mind, Mystic Arcanum and the features of levels 11–20 remain open work.
+
 ## 0.8.3
 
 A hotfix for character creation and spellcasting, in both editions, and for the ways a save or a
