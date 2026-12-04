@@ -11,6 +11,7 @@
 	import { signed } from '#lib/util/format.ts';
 	import { why, whyPassive } from '#lib/combat/effects-view.ts';
 	import { provenance } from '#lib/actions/provenance.ts';
+	import { rowGrid } from '#lib/actions/rowGrid.ts';
 	const b = build;
 
 	let { columns = 2 }: { columns?: number } = $props();
@@ -22,7 +23,9 @@
 	})).filter((g) => g.skills.length);
 </script>
 
-<div class="skills" style:columns>
+<!-- one Tab stop: ↑/↓ walk the skills, ←/→ a skill's toggle, expertise and the two numbers that
+     explain themselves (KEYBOARD-NAV) -->
+<div class="skills" style:columns use:rowGrid={'.skill'}>
 	{#each groups as g (g.ab)}
 		<div class="group">
 			<div class="sectlab"><span>{g.ab}</span></div>

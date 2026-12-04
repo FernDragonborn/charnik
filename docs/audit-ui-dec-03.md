@@ -133,24 +133,39 @@ its line in `README.md`, once every box is ticked or the item has moved into a t
 - [x] **B16 · major · the small pickers take no option from the keyboard**: Enter on a card does
       nothing, Take is 13 Tabs away, every grid cell is a Tab stop.
 - [x] **B17 · major · focus falls to `<body>` after every roster delete or discard.**
-- [ ] **B18 · minor · the level stepper shows no focus ring; each skill costs three Tab stops.**
-- [ ] **B19 · minor · a second Escape neither closes the inspector nor clears its search.**
+- [x] **B18 · minor · the level stepper shows no focus ring; each skill costs three Tab stops.**
+      **Closed:** every stepper's buttons ring on focus; the skills are one Tab stop walked by the arrows.
+- [x] **B19 · minor · a second Escape neither closes the inspector nor clears its search.**
+      **Closed:** Escape takes off one layer at a time — the card, the highlight, the search, then the
+      inspector, the focus back on what opened it.
 - [x] **B20 · minor · light-theme accent text at 3.5–3.8:1**, and a boosted score drawn in red reads
       as a penalty.
       **Closed:** with A18's colours, and a raised score is drawn in the positive colour.
-- [ ] **B21 · minor · Ukrainian mixes units and languages**: "30 фт (9.1 m)", the species line in
+- [x] **B21 · minor · Ukrainian mixes units and languages**: "30 фт (9.1 m)", the species line in
       English, the "ELVEN LINEAGE" eyebrow.
-- [ ] **B22 · minor · rule to verify · Magic Initiate takes a cantrip the character already has**
+      **Closed:** feet, metres, pounds and kilograms are catalog words with the reader's decimal
+      mark, a bare range in a list or an article included; the species line's size and type, a
+      background's tools and the spell schools read in the reader's language, and the branch of a
+      species is headed by its kind's word where the pack has no translation.
+- [x] **B22 · minor · rule to verify · Magic Initiate takes a cantrip the character already has**
       without a note.
-- [ ] **B23 · minor · counters that say nothing**: "known 0/0", "Feats 0/0 slots" beside an origin
+      **Closed:** RAW in both SRDs does not forbid it, so the pick is taken and a note says it adds
+      nothing.
+- [x] **B23 · minor · counters that say nothing**: "known 0/0", "Feats 0/0 slots" beside an origin
       feat, a 5.5e unarmed strike showing "Bludgeoning" without a number.
-- [ ] **B24 · minor · the kit's weapon choice is a native select starting on "Base item not set"**,
+      **Closed:** a count with nothing to count is left out, and damage with no dice says its number.
+- [x] **B24 · minor · the kit's weapon choice is a native select starting on "Base item not set"**,
       with no damage or properties.
-- [ ] **B25 · minor · copy**: "Create them" with no antecedent, "lineage" vs "Subrace" in 5e, an
+      **Closed:** each weapon offered says its damage and properties, under "Choose one…".
+- [x] **B25 · minor · copy**: "Create them" with no antecedent, "lineage" vs "Subrace" in 5e, an
       "ability boosts (5.5e)" chip on a 5e background, "Calligraphers Supplies".
-- [ ] **B26 · minor · drafts look alike in the roster**: no time, and "Discard this draft" without
+      **Closed:** the sentences name what they mean in both editions, the boosts chip stands only
+      where a background carries them, and a tool is its item's name.
+- [x] **B26 · minor · drafts look alike in the roster**: no time, and "Discard this draft" without
       a name.
-- [ ] **B27 · minor · the change preview leaves out senses and proficiencies.**
+      **Closed:** a draft says how long ago it was left, and its discard names it.
+- [x] **B27 · minor · the change preview leaves out senses and proficiencies.**
+      **Closed:** a sense gained or lengthened and a tool, armor or weapon proficiency gained are rows.
 
 ## C · the compendium, Settings, the Table, translate, a first start
 

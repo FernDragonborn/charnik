@@ -145,6 +145,9 @@
 			"resistant": "Опір",
 			"immune": "Імунітет",
 			"vulnerable": "Вразливість",
+			"tools": "Інструменти",
+			"armor": "Обладунки",
+			"weapons": "Зброя",
 			"rank": {
 				"none": "немає",
 				"partial": "часткова",
@@ -229,7 +232,7 @@
 			"remove": "Прибрати: {name}",
 			"search": "Пошук спорядження…",
 			"title": "Спорядження",
-			"weight": "{lb} фн ({kg})",
+			"weight": "{lb} фн ({kg, number} кг)",
 			"whichOne": "Який саме — {name}?",
 			"whichBase": "Предмет",
 			"whichBonus": "Бонус",
@@ -281,6 +284,7 @@
 			"created": "Персонажа створено.",
 			"saved": "Зміни збережено.",
 			"grantedSpell": "Це заклинання дає риса класу — воно лишається, доки є риса.",
+			"spellAlreadyHeld": "{spell} у вас уже є з іншого джерела — повторний вибір нічого не додає.",
 			"strictKnownSpell": "Суворий режим: відоме закляття не забувають — перемкніть на вільний, щоб прибрати його.",
 			"strictCapFull": "{who}{what} заповнено ({cap}) — приберіть одне або перемкніть на вільний режим.",
 			"capCantrips": "Замовляння",
@@ -295,7 +299,7 @@
 		"origin": {
 			"species": "Вид",
 			"speciesHint": "Розмір, швидкість, чуття і риси, які лишаються з вами на кожному рівні.",
-			"speciesMeta": "{size} · {feet} фт ({metres})",
+			"speciesMeta": "{size} · {feet} фт ({metres, number} м)",
 			"lineageChosen": "Гілка виду {species} — додає власні риси зверху.",
 			"lineageAsk": "{species} питає, до якої гілки ви належите.",
 			"spellAbility": "Заклинальна здібність виду",
@@ -535,7 +539,7 @@
 			"ac": "КО",
 			"maxHp": "Макс. HP",
 			"initiative": "Ініціатива",
-			"speed": "Швидкість · фт ({metres})",
+			"speed": "Швидкість · фт ({metres, number} м)",
 			"hitDice": "Кістки життя",
 			"hitDiceHint": "Витрачаються на короткому відпочинку заради лікування",
 			"spellDc": "DC заклять",
@@ -853,7 +857,7 @@
 			"attunementFullHint": "Спершу розірвіть одну прив’язку або переведіть цього персонажа у Вільний режим.",
 			"attunementOver": "Понад межу прив’язок ({cap})",
 			"attunementOverHint": "Вільний режим — дозволено, і лічильник це показує.",
-			"baseItemNone": "Основу не обрано",
+			"baseItemNone": "Оберіть…",
 			"choiceNone": "Тип не вказано",
 			"empty": "Поки що нічого не несете. Спорядження додається в конструкторі.",
 			"equip": "Спорядити",
@@ -993,7 +997,7 @@
 			},
 			"takeLongRest": "Довгий відпочинок",
 			"restKeepCurrent": "Залишити поточний вибір",
-			"lineageCantrip": "Замовляння родоводу",
+			"lineageCantrip": "Замовляння вашого виду",
 			"slotRecoveryBudget": "{budget, plural, one {# рівень комірок} few {# рівні комірок} other {# рівнів комірок}}",
 			"slotRecoveryLevel": "Комірка {level} рівня",
 			"slotFewer": "Відновити на одну комірку менше",
@@ -1350,7 +1354,7 @@
 		},
 		"upcast": {
 			"count": "{n}×",
-			"area": "площа {feet} фт ({metres})",
+			"area": "площа {feet} фт ({metres, number} м)",
 			"hpMax": "+{n} до макс. ОЖ",
 			"tempHp": "+{n} тимч. ОЖ",
 			"enhancement": "+{n} до атаки та шкоди",
@@ -1658,9 +1662,9 @@
 		"disadvantage": "Перешкода",
 		"list": "{items}",
 		"ofChoice": "одна на ваш вибір",
+		"rangeWithMetric": "{range} ({metres, number} м)",
 		"rangeUnspecified": "Не вказано",
 		"required": "Потрібне",
-		"weaponDistance": "{feet} фт ({metres})",
 		"yes": "Так"
 	},
 	"creatureSize": {
@@ -2142,7 +2146,7 @@
 		"draft": "чернетка",
 		"draftUnnamed": "Персонаж без імені",
 		"draftNoClass": "клас ще не обрано",
-		"discardDraft": "Видалити чернетку",
+		"discardDraft": "Видалити чернетку {name}",
 		"deleteAsk": "Видалити персонажа",
 		"deleteBody": "Це видалить аркуш персонажа, портрет, журнал кидків і всі резервні копії. Скасувати неможливо.",
 		"deleteConfirm": "Видалити персонажа",
@@ -2952,5 +2956,22 @@
 			"withoutIpv6": "IPv6 на цьому комп'ютері більше недоступний, тому стіл відкрито лише на IPv4. Гравцям, які під'єднувалися через IPv6, потрібне нове запрошення.",
 			"answerLost": "Застосунок ведучого не отримав вашу відповідь — можливо, з’єднання обірвалося."
 		}
+	},
+	"units": {
+		"distance": "{feet} фт ({metres, number} м)",
+		"feet": "{feet} фт",
+		"metres": "{metres, number} м",
+		"kilograms": "{kg, number} кг",
+		"pounds": "{lb} фн ({kg, number} кг)"
+	},
+	"speciesOptionKind": {
+		"subrace": "Підраса",
+		"lineage": "Родовід",
+		"legacy": "Спадщина",
+		"ancestry": "Походження",
+		"variant": "Варіант"
+	},
+	"creatureType": {
+		"humanoid": "Гуманоїд"
 	}
 }

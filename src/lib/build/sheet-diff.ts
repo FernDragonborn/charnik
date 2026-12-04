@@ -14,8 +14,8 @@ import { ABILITIES } from '../character/schema';
 import type { SpellcastingClass } from '../character/spellcasting';
 import { SKILL_ABILITY, type SkillId } from '../character/skills';
 // the ladder is the derive's own — a second copy of it here is a second answer to "is this better"
-import { PROF_ORDER } from '../character/granted-proficiency';
-import { signed } from '../util/format';
+import { grantedEquipmentProfs, PROF_ORDER } from '../character/granted-proficiency';
+import { signed, titleCase } from '../util/format';
 
 /**
  * A piece of a diff row, in the only forms this module can honestly produce: text that is already
@@ -201,9 +201,50 @@ function defenseChanges(before: CharacterSheet, after: CharacterSheet): SheetCha
 	});
 }
 
+/** A sense gained or lengthened (darkvision 60 → 120): its range, or `—` where there was none. */
+function senseChanges(before: CharacterSheet, after: CharacterSheet): SheetChange[] {
+	const names = [...new Set([...Object.keys(before.senses), ...Object.keys(after.senses)])];
+	return names.flatMap((name) => {
+		const was = before.senses[name]?.value ?? null;
+		const now = after.senses[name]?.value ?? null;
+		if (was === now) return [];
+		return [
+			{
+				id: `sense-${name}`,
+				label: { key: `senseName.${name}` },
+				from: was === null ? NONE : num(was),
+				to: now === null ? NONE : num(now),
+				better: (now ?? 0) > (was ?? 0),
+			},
+		];
+	});
+}
+
+/** Proficiencies gained with a tool, an armor or a weapon: lists, so they diff as what got added.
+ *  The tool is named by its row; armor and weapons in the words the sheet's own card uses. */
+function equipmentProficiencyChanges(before: CharacterSheet, after: CharacterSheet): SheetChange[] {
+	const hadTools = new Set(before.tools.map((tool) => tool.id));
+	const was = grantedEquipmentProfs(before.facts);
+	const now = grantedEquipmentProfs(after.facts);
+	const lists = [
+		{ id: 'tools', key: 'build.diff.tools', gained: after.tools.filter((tool) => !hadTools.has(tool.id)).map((tool) => tool.name) },
+		{ id: 'armor', key: 'build.diff.armor', gained: now.armor.filter((a) => !was.armor.includes(a)).map((a) => titleCase(a)) },
+		{ id: 'weapons', key: 'build.diff.weapons', gained: now.weapons.filter((w) => !was.weapons.includes(w)).map((w) => titleCase(w)) },
+	];
+	return lists
+		.filter((list) => list.gained.length)
+		.map((list) => ({
+			id: `proficiency-${list.id}`,
+			label: { key: list.key },
+			from: NONE,
+			to: { text: list.gained.join(', ') },
+			better: true,
+		}));
+}
+
 /**
  * Everything a candidate pick moves: ability scores, the headline stats, skill proficiency tiers,
- * and newly gained damage defenses. `null` on either side (the sheet has not derived yet) → no rows,
+ * senses, newly gained proficiencies and damage defenses. `null` on either side (the sheet has not derived yet) → no rows,
  * because "we don't know" must not render as "nothing changes".
  */
 export function diffSheets(
@@ -215,6 +256,8 @@ export function diffSheets(
 		...numericChanges(before, after),
 		...spellcastingChanges(before, after),
 		...skillChanges(before, after),
+		...senseChanges(before, after),
+		...equipmentProficiencyChanges(before, after),
 		...defenseChanges(before, after),
 	];
 }

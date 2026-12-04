@@ -41,6 +41,24 @@ describe('diffSheets', () => {
 		expect(diffSheets(sheet, sheet)).toEqual([]);
 	});
 
+	it('says a sense gained and a tool newly proficient (audit-ui B27)', async () => {
+		const g = await graphOf();
+		const before = deriveSheet(fighter(), g);
+		const after = {
+			...before,
+			senses: { ...before.senses, darkvision: { ...before.speed, value: 60 } },
+			tools: [...before.tools, { id: 'thieves_tools', name: "Thieves' Tools", ability: 'dex' as const }],
+		};
+		const rows = diffSheets(before, after);
+		expect(rows.find((r) => r.id === 'sense-darkvision')).toMatchObject({
+			label: { key: 'senseName.darkvision' },
+			from: { text: '—' },
+			to: { text: '60' },
+			better: true,
+		});
+		expect(rows.find((r) => r.id === 'proficiency-tools')?.to).toEqual({ text: "Thieves' Tools" });
+	});
+
 	it('reports spellcasting by class, not by row position (B10)', async () => {
 		const g = await graphOf();
 		const duo = fighter();

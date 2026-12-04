@@ -94,5 +94,5 @@ function fallbackTargetLabel(target: string): string {
 
 export { metres } from '#lib/util/format.ts';
 
-/** Pounds → "N kg" (metric in parentheses next to imperial, mirroring `metres` — B7). */
-export const kilograms = (lb: number) => `${(lb * 0.4536).toFixed(1).replace(/\.0$/, '')} kg`;
+/** Pounds → kilograms to one decimal, a number the catalog words (`units.kilograms`), as `metres`. */
+export const kilograms = (lb: number): number => Math.round(lb * 0.4536 * 10) / 10;

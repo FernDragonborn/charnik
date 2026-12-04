@@ -145,6 +145,9 @@
 			"resistant": "Resistant",
 			"immune": "Immune",
 			"vulnerable": "Vulnerable",
+			"tools": "Tools",
+			"armor": "Armor",
+			"weapons": "Weapons",
 			"rank": {
 				"none": "none",
 				"partial": "partial",
@@ -199,7 +202,7 @@
 			"stillToDo": "Still to do",
 			"worthDoing": "Worth doing",
 			"nothingMissing": "Nothing required is missing",
-			"nothingMissingBody": "Create them, or keep tuning — everything here stays editable afterwards.",
+			"nothingMissingBody": "Create the character, or keep tuning — everything here stays editable afterwards.",
 			"clear": "Clear",
 			"whatChanges": "What it would change",
 			"whatChanged": "What it changed",
@@ -229,7 +232,7 @@
 			"remove": "Remove {name}",
 			"search": "Search equipment…",
 			"title": "Equipment",
-			"weight": "{lb} lb ({kg})",
+			"weight": "{lb} lb ({kg, number} kg)",
 			"whichOne": "Which {name}?",
 			"whichBase": "Item",
 			"whichBonus": "Bonus",
@@ -281,6 +284,7 @@
 			"created": "Character created.",
 			"saved": "Changes saved.",
 			"grantedSpell": "A class feature grants this spell — it stays while the feature does.",
+			"spellAlreadyHeld": "{spell} is already yours from another source — taking it again adds nothing.",
 			"strictKnownSpell": "Strict: you can't unlearn a known spell — switch to Free to remove it.",
 			"strictCapFull": "{who}{what} full ({cap}) — remove one first, or switch to Free.",
 			"capCantrips": "cantrips",
@@ -295,7 +299,7 @@
 		"origin": {
 			"species": "Species",
 			"speciesHint": "Size, speed, senses and the traits you keep at every level.",
-			"speciesMeta": "{size} · {feet} ft ({metres})",
+			"speciesMeta": "{size} · {feet} ft ({metres, number} m)",
 			"lineageChosen": "A branch of {species} — its own traits on top.",
 			"lineageAsk": "{species} asks which branch you belong to.",
 			"spellAbility": "Species spellcasting ability",
@@ -501,7 +505,7 @@
 		"todo": {
 			"name": "Name your character.",
 			"species": "Choose a species.",
-			"speciesOption": "Choose your species’ lineage.",
+			"speciesOption": "Choose which branch of your species you belong to.",
 			"class": "Choose a class.",
 			"background": "Choose a background.",
 			"subclass": "Choose a {class} subclass — it was due at level {level}.",
@@ -535,7 +539,7 @@
 			"ac": "AC",
 			"maxHp": "Max HP",
 			"initiative": "Initiative",
-			"speed": "Speed · ft ({metres})",
+			"speed": "Speed · ft ({metres, number} m)",
 			"hitDice": "Hit dice",
 			"hitDiceHint": "Spent on a short rest to heal",
 			"spellDc": "Spell save DC",
@@ -853,7 +857,7 @@
 			"attunementFullHint": "Break attunement with one first, or switch this character to Free.",
 			"attunementOver": "Over the attunement limit ({cap})",
 			"attunementOverHint": "Free mode — allowed, and the count says so.",
-			"baseItemNone": "Base item not set",
+			"baseItemNone": "Choose one…",
 			"choiceNone": "Type not set",
 			"empty": "Nothing carried yet. Equipment is added in the builder.",
 			"equip": "Equip",
@@ -993,7 +997,7 @@
 			},
 			"takeLongRest": "Take long rest",
 			"restKeepCurrent": "Keep current choice",
-			"lineageCantrip": "Lineage cantrip",
+			"lineageCantrip": "Cantrip of your species",
 			"slotRecoveryBudget": "{budget, plural, one {# slot level} other {# slot levels}}",
 			"slotRecoveryLevel": "Level {level} slot",
 			"slotFewer": "Recover one fewer slot",
@@ -1350,7 +1354,7 @@
 		},
 		"upcast": {
 			"count": "{n}×",
-			"area": "area {feet} ft ({metres})",
+			"area": "area {feet} ft ({metres, number} m)",
 			"hpMax": "+{n} HP max",
 			"tempHp": "+{n} temp HP",
 			"enhancement": "+{n} attack & damage",
@@ -1658,9 +1662,9 @@
 		"disadvantage": "Disadvantage",
 		"list": "{items}",
 		"ofChoice": "one of your choice",
+		"rangeWithMetric": "{range} ({metres, number} m)",
 		"rangeUnspecified": "Unspecified",
 		"required": "Required",
-		"weaponDistance": "{feet} ft ({metres})",
 		"yes": "Yes"
 	},
 	"creatureSize": {
@@ -2142,7 +2146,7 @@
 		"draft": "draft",
 		"draftUnnamed": "Unnamed character",
 		"draftNoClass": "no class yet",
-		"discardDraft": "Discard this draft",
+		"discardDraft": "Discard the draft {name}",
 		"deleteAsk": "Delete character",
 		"deleteBody": "This removes the character’s sheet, portrait, roll log and every backup. It can’t be undone.",
 		"deleteConfirm": "Delete character",
@@ -2952,5 +2956,22 @@
 			"withoutIpv6": "IPv6 is not available on this computer any more, so the table is open on IPv4 alone. Players who reached it over IPv6 need a new invitation.",
 			"answerLost": "The GM's app did not get your answer — the connection may have dropped."
 		}
+	},
+	"units": {
+		"distance": "{feet} ft ({metres, number} m)",
+		"feet": "{feet} ft",
+		"metres": "{metres, number} m",
+		"kilograms": "{kg, number} kg",
+		"pounds": "{lb} lb ({kg, number} kg)"
+	},
+	"speciesOptionKind": {
+		"subrace": "Subrace",
+		"lineage": "Lineage",
+		"legacy": "Legacy",
+		"ancestry": "Ancestry",
+		"variant": "Variant"
+	},
+	"creatureType": {
+		"humanoid": "Humanoid"
 	}
 }

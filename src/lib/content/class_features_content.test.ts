@@ -1629,7 +1629,7 @@ describe('Martial Arts: a monk’s Dexterity and die', () => {
 		const g = await loadEdition('srd-2014');
 		expect(rows(monk('SRD 5.1', '5e', ['greatclub']), g)).toEqual([
 			{ id: 'greatclub', toHit: 2, damage: '1d8 bludgeoning', swap: undefined },
-			{ id: 'unarmed_strike', toHit: 2, damage: '+1 bludgeoning', swap: undefined },
+			{ id: 'unarmed_strike', toHit: 2, damage: '1 bludgeoning', swap: undefined },
 		]);
 	});
 

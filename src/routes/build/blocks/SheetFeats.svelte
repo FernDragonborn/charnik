@@ -23,11 +23,14 @@
 	<div class="card-head">
 		<span class="eyebrow">{$_('build.feats.title')}</span>
 		<span class="spacer"></span>
-		<span class="trail" class:open={b.feats.filledSlots < b.feats.choiceKeys.length}>
-			{$_('build.feats.slotsFilled', {
-				values: { filled: b.feats.filledSlots, total: b.feats.choiceKeys.length }
-			})}
-		</span>
+		<!-- a count of no slots says nothing beside an origin feat that is granted, not chosen -->
+		{#if b.feats.choiceKeys.length}
+			<span class="trail" class:open={b.feats.filledSlots < b.feats.choiceKeys.length}>
+				{$_('build.feats.slotsFilled', {
+					values: { filled: b.feats.filledSlots, total: b.feats.choiceKeys.length }
+				})}
+			</span>
+		{/if}
 	</div>
 
 	{#if !b.classRows.primaryClassId && !b.feats.speciesGrantsFeat}

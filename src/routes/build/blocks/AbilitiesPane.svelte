@@ -191,10 +191,6 @@
 	.arow :global(.stepper) {
 		border-color: var(--color-border-strong);
 	}
-	.arow :global(.stepper button:focus-visible) {
-		outline: var(--focus-ring);
-		outline-offset: calc(-1 * var(--focus-offset));
-	}
 	.arow {
 		display: grid;
 		grid-template-columns: 34px 104px minmax(0, 1fr) 66px;

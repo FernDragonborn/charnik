@@ -719,6 +719,8 @@ A shared class lives in exactly ONE place. Reuse before making a scoped lookalik
 - `function pointsRemaining` — Points remaining (budget − spent); can go negative if a caller over-allocates.
 - `function canRaise` — Can this score be raised by one step under point-buy without breaking cap or budget?
 - `function canLower` — Can this score be lowered by one step under point-buy (floor 8)?
+- `const BOOST_CARRIER` — Which part of an origin carries the primary ability boost.
+- `type BoostCarrier`
 - `function boostCarrier` — Which entity carries the primary ability boost in a given system.
 - `const BOOST_SHAPES` — The two 5.5e background boost shapes, over the three abilities the background offers.
 - `type BoostShape`
@@ -731,7 +733,7 @@ A shared class lives in exactly ONE place. Reuse before making a scoped lookalik
 
 - `type DiffText` — * A piece of a diff row, in the only forms this module can honestly produce: text that is already * language-free (a …
 - `interface SheetChange`
-- `function diffSheets` — * Everything a candidate pick moves: ability scores, the headline stats, skill proficiency tiers, * and newly gained …
+- `function diffSheets` — * Everything a candidate pick moves: ability scores, the headline stats, skill proficiency tiers, * senses, newly gai…
 
 ### `src/lib/build/social.ts`
 
@@ -1112,7 +1114,7 @@ A shared class lives in exactly ONE place. Reuse before making a scoped lookalik
 - `function modTargetKey` — The catalog key naming ONE modifier target.
 - `function modTargetLabel` — What a custom modifier is called when the player names it nothing: "+1 to AC", "+1 до КЗ".
 - `re-export metres`
-- `const kilograms` — Pounds → "N kg" (metric in parentheses next to imperial, mirroring `metres` — B7).
+- `const kilograms` — Pounds → kilograms to one decimal, a number the catalog words (`units.kilograms`), as `metres`.
 
 ### `src/lib/combat/damage-parts.ts`
 
@@ -2807,7 +2809,7 @@ A shared class lives in exactly ONE place. Reuse before making a scoped lookalik
 
 ### `src/lib/util/format.ts`
 
-- `const metres` — Feet → "N m" (metric in parentheses next to imperial).
+- `const metres` — Feet → metres to one decimal, a NUMBER: the catalog says the unit and the decimal mark in the * reader's language (`u…
 - `const ordinal` — 1 → "1st", 2 → "2nd", 11 → "11th" … (spell-level labels, feature lists).
 - `const titleCase` — "sleight_of_hand" / "animal-handling" → "Sleight Of Hand" / "Animal Handling".
 - `const contentTypeLabel` — A content-type id as it reads in a sentence: `spell_lists` → "spell lists".
@@ -2816,6 +2818,7 @@ A shared class lives in exactly ONE place. Reuse before making a scoped lookalik
 - `const signed` — A signed modifier for display: 5 → "+5", −2 → "−2", 0 → "0" (a zero modifier reads plain, no * sign — the sheet's con…
 - `const abilityShortLabel` — What an ability is CALLED, short: `dex` → "DEX", "СПР".
 - `const multiclassScoresLabel` — A multiclass prerequisite as read: "STR 13 or DEX 13", "DEX 13 + WIS 13".
+- `function savedAgo` — How long ago something was saved, in the reader's units ("5 min ago"): a draft, a roster entry.
 
 ### `src/lib/util/keyed-debounce.ts`
 
@@ -2886,4 +2889,4 @@ A shared class lives in exactly ONE place. Reuse before making a scoped lookalik
 - `function didYouMean` — The suffix to append to an error reason: ` — did you mean "x" or "y"?`, or '' if nothing is * close.
 
 ---
-_51 tokens · 116 global classes · 64 components · 1747 exports across 249 modules · 133 duplicate suspects._
+_51 tokens · 116 global classes · 64 components · 1750 exports across 249 modules · 133 duplicate suspects._

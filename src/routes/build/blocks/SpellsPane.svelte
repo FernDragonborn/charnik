@@ -2,7 +2,8 @@
 	import { _ } from '#lib/i18n/index.ts';
 	import { build, rowName } from '../build-view-model.svelte';
 	import type { LoadedRow } from '#lib/content/loader.ts';
-	import { abilityShortLabel, titleCase } from '#lib/util/format.ts';
+	import { abilityShortLabel } from '#lib/util/format.ts';
+	import { contentLabel } from '#lib/content/entry-list.ts';
 	import { ISSUE_KEY } from '#lib/effects/issues.ts';
 	import { rowDetail } from '../rows';
 	import SectionedPicker from './SectionedPicker.svelte';
@@ -79,17 +80,22 @@
 					)}</span
 				>
 				<span class="chips">
-					<span class="tag" class:accent={pc.cantripsChosen < pc.profile.cantripCap}>
-						{$_('build.spells.cantrips', {
-							values: { chosen: pc.cantripsChosen, cap: pc.profile.cantripCap },
-						})}
-					</span>
-					<span class="tag" class:accent={pc.leveledChosen < pc.profile.preparedCap}>
-						{$_(
-							pc.profile.prepareStyle === 'known' ? 'build.spells.known' : 'build.spells.prepared',
-							{ values: { chosen: pc.leveledChosen, cap: pc.profile.preparedCap } },
-						)}
-					</span>
+					<!-- a count with nothing to pick ("known 0/0") is left out; one over its cap stays -->
+					{#if pc.profile.cantripCap || pc.cantripsChosen}
+						<span class="tag" class:accent={pc.cantripsChosen < pc.profile.cantripCap}>
+							{$_('build.spells.cantrips', {
+								values: { chosen: pc.cantripsChosen, cap: pc.profile.cantripCap },
+							})}
+						</span>
+					{/if}
+					{#if pc.profile.preparedCap || pc.leveledChosen}
+						<span class="tag" class:accent={pc.leveledChosen < pc.profile.preparedCap}>
+							{$_(
+								pc.profile.prepareStyle === 'known' ? 'build.spells.known' : 'build.spells.prepared',
+								{ values: { chosen: pc.leveledChosen, cap: pc.profile.preparedCap } },
+							)}
+						</span>
+					{/if}
 				</span>
 			</button>
 		{/each}
@@ -118,7 +124,7 @@
 						class="pick-chip"
 						aria-pressed={schools.includes(school)}
 						class:on={schools.includes(school)}
-						onclick={() => toggleSchool(school)}>{titleCase(school)}</button
+						onclick={() => toggleSchool(school)}>{contentLabel('spellSchool', school, $_)}</button
 					>
 				{/each}
 				<button
