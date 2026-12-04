@@ -8,6 +8,8 @@
 	import { splitList } from '#lib/content/schemas.ts';
 	import { abilityShortLabel, titleCase } from '#lib/util/format.ts';
 	import { metres } from '#lib/combat/constants.ts';
+	import { contentLabel } from '#lib/content/entry-list.ts';
+	import { BOOST_CARRIER } from '#lib/build/rules.ts';
 	import type { InspectorTarget } from '../inspector.svelte';
 	const b = build;
 
@@ -16,7 +18,14 @@
 	const background = $derived(b.backgroundRow);
 
 	const bgSkills = $derived(splitList(background?.data.skills).map((s) => skillLabel(s, $_)));
-	const bgTools = $derived(splitList(background?.data.tools).map((t) => titleCase(t)));
+	// a tool is an item id: its row's name in the reader's language ("Calligrapher's Supplies"), the id
+	// read as words only when the edition has no such row
+	const bgTools = $derived(
+		splitList(background?.data.tools).map((id) => {
+			const row = b.kit.itemRow(id);
+			return row ? rowName(row) : titleCase(id);
+		}),
+	);
 	const bgBoosts = $derived(
 		splitList(background?.data.ability_choices).map((a) => abilityShortLabel(a, $_)),
 	);
@@ -38,12 +47,12 @@
 				<span class="mini">
 					{$_('build.origin.speciesMeta', {
 						values: {
-							size: titleCase(String(species.data.size)),
+							size: contentLabel('creatureSize', species.data.size, $_),
 							feet: Number(species.data.speed),
 							metres: metres(Number(species.data.speed)),
 						},
 					})}{#if species.data.creature_type}{' · ' +
-							titleCase(String(species.data.creature_type))}{/if}
+							contentLabel('creatureType', species.data.creature_type, $_)}{/if}
 				</span>
 			{:else}
 				<b class="pickname">{$_('build.notChosen')}</b>
@@ -97,7 +106,9 @@
 					     game data on a card that has none yet -->
 					<span class="tag muted">{$_('build.origin.backgroundSkillsUnknown')}</span>
 					<span class="tag muted">{$_('build.origin.backgroundTool')}</span>
-					<span class="tag muted">{$_('build.origin.backgroundBoosts')}</span>
+					{#if b.abilities.boostCarrier === BOOST_CARRIER.background}
+						<span class="tag muted">{$_('build.origin.backgroundBoosts')}</span>
+					{/if}
 				</span>
 			{/if}
 		</button>

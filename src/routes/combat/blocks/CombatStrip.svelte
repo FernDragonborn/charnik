@@ -108,7 +108,10 @@
 				<div class="tile-key">{$_('combat.section.speed')}</div>
 				<!-- the space goes OUTSIDE <small>: Svelte trims whitespace at an element's edges, so a leading
 			     one inside it is dropped and the metric hugs the "ft" -->
-				<div class="tile-value">{s.speed.value} ft <small>({metres(s.speed.value)})</small></div>
+				<div class="tile-value">
+					{$_('units.feet', { values: { feet: s.speed.value } })}
+					<small>({$_('units.metres', { values: { metres: metres(s.speed.value) } })})</small>
+				</div>
 				<div class="tile-text">
 					{[
 						$_('combat.section.baseWalk'),

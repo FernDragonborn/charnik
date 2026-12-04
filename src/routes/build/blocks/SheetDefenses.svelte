@@ -51,7 +51,10 @@
 	);
 	const tools = $derived(
 		[
-			...splitList(b.backgroundRow?.data.tools).map((t) => titleCase(t)),
+			...splitList(b.backgroundRow?.data.tools).map((id) => {
+				const row = b.kit.itemRow(id);
+				return row ? rowName(row) : titleCase(id);
+			}),
 			...b.draft.customTools,
 		].join(' · '),
 	);

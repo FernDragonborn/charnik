@@ -5,7 +5,7 @@
 	// up top with a Resolve action that opens the reassign dialog. Presentation + local list state only;
 	// the draft IO lives in #lib/drafts/store (thin-component rule).
 	import { _ } from '#lib/i18n/index.ts';
-	import { asText, contentTypeLabel } from '#lib/util/format.ts';
+	import { asText, contentTypeLabel, savedAgo } from '#lib/util/format.ts';
 	import { onMount } from 'svelte';
 	import Icon, { type IconName } from './Icon.svelte';
 	import { getUserStorage } from '#lib/storage/provider.ts';
@@ -59,16 +59,8 @@
 		editor: 'pencil',
 	} as const satisfies Record<string, IconName>;
 
-	/** How long ago a draft was saved, in the reader's units. Read at RENDER (`$derived` below), so a
-	 *  language switch re-words it like everything else. */
-	function ago(iso: string): string {
-		const min = Math.floor((Date.now() - new Date(iso).getTime()) / 60000);
-		if (min < 1) return $_('drafts.agoNow');
-		if (min < 60) return $_('drafts.agoMinutes', { values: { count: min } });
-		const hr = Math.floor(min / 60);
-		if (hr < 24) return $_('drafts.agoHours', { values: { count: hr } });
-		return $_('drafts.agoDays', { values: { count: Math.floor(hr / 24) } });
-	}
+	// read at RENDER (`$derived` below), so a language switch re-words the age like everything else
+	const ago = (iso: string): string => savedAgo(iso, $_);
 
 	function toRow(env: DraftEnvelope): DraftRow {
 		const t = env.target;

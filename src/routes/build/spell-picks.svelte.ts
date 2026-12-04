@@ -8,7 +8,7 @@ import { toast } from '#lib/toast/toast.ts';
 import { t } from '#lib/i18n/index.ts';
 import { buildSpellPicker } from '#lib/build/derive.ts';
 import { casterForSpell, classCasts } from '#lib/character/spellcasting.ts';
-import { rowOfType } from './rows';
+import { rowName, rowOfType } from './rows';
 import type { BuildVM } from './build-view-model.svelte';
 
 /** What the spell picker needs from the build view-model around it. */
@@ -112,6 +112,7 @@ export class SpellPicks {
 			)
 		)
 			return;
+		if (!selected.includes(ref)) this.sayIfHeldElsewhere(ref);
 		host.draft.slotFeatSpells = {
 			...host.draft.slotFeatSpells,
 			[feat.key]: {
@@ -169,8 +170,16 @@ export class SpellPicks {
 			return;
 		}
 		if (draft.strict && this.blockedByCap(ref)) return;
+		this.sayIfHeldElsewhere(ref);
 		draft.selectedSpells = [...draft.selectedSpells, ref];
 	};
+
+	/** A spell the character already has from another source. No rule in either SRD forbids learning
+	 *  it twice, so the pick is taken; it adds nothing, so it is said (audit-ui B22). */
+	private sayIfHeldElsewhere(ref: string): void {
+		if (!this.held.includes(ref)) return;
+		toast(t('build.notice.spellAlreadyHeld', { spell: rowName(this.host().graph?.get(ref)) }));
+	}
 
 	/**
 	 * Is this pick refused by the cap of the class it would be charged to?

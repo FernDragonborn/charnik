@@ -179,10 +179,28 @@ export interface SpellModel {
 	material: string;
 }
 
-const withMetric = (range: string): string => {
+/** A range cell with its metric beside it: a bare distance reads in the reader's units, anything
+ *  longer ("Self (15-foot cone)") keeps its own words and gains the metres in parentheses. */
+const withMetric = (range: string): Said => {
+	const bare = /^\s*(\d+)\s*(?:feet|ft)\.?\s*$/i.exec(range);
+	if (bare) return distance(Number(bare[1]));
 	const m = range.match(/(\d+)\s*(?:feet|ft)\.?/i);
 	if (!m) return range;
-	return `${range} (${metres(Number(m[1]))})`;
+	const metric = metres(Number(m[1]));
+	return {
+		key: 'contentValue.rangeWithMetric',
+		values: { range, metres: metric },
+		fallback: `${range} (${metric} m)`,
+	};
+};
+
+const distance = (feet: number): SaidText => {
+	const metric = metres(feet);
+	return {
+		key: 'units.distance',
+		values: { feet, metres: metric },
+		fallback: `${feet} ft (${metric} m)`,
+	};
 };
 
 const RANGE_TAGS = [ITEM_TAG.range, ITEM_TAG.ammunition, ITEM_TAG.thrown];
@@ -191,12 +209,7 @@ function rangeValue(raw: string | undefined): SaidText {
 	const feet = Number(/^[\s_]*(\d+)(?:[\s_]*(?:ft|feet)\.?)?[\s_]*$/.exec(raw ?? '')?.[1]);
 	if (!Number.isSafeInteger(feet) || feet <= 0)
 		return { key: 'contentValue.rangeUnspecified', fallback: 'Unspecified' };
-	const metric = metres(feet);
-	return {
-		key: 'contentValue.weaponDistance',
-		values: { feet, metres: metric },
-		fallback: `${feet} ft (${metric})`,
-	};
+	return distance(feet);
 }
 
 function weaponRange(tags: ItemTags) {

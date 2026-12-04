@@ -10,7 +10,7 @@
  * dead end" stance.
  */
 import { toast } from '#lib/toast/toast.ts';
-import { t } from '#lib/i18n/index.ts';
+import { FALLBACK_LOCALE, t } from '#lib/i18n/index.ts';
 import { content, loadContentStore } from '#lib/content/store.svelte.ts';
 import { isRowActive } from '#lib/content/sources.svelte.ts';
 import { deriveSheet, type CharacterSheet } from '#lib/character/derive.ts';
@@ -44,7 +44,7 @@ import {
 import { originCantripOptions } from '#lib/character/species-spells.ts';
 import { SpellPicks } from './spell-picks.svelte';
 import { splitList, TOOL_ITEM_CATEGORY, type ContentType } from '#lib/content/schemas.ts';
-import type { SystemId } from '#lib/stores/app.svelte.ts';
+import { app, type SystemId } from '#lib/stores/app.svelte.ts';
 import { slugify } from '#lib/util/slug.ts';
 import { FeatSlots } from './feat-slots.svelte';
 import { AbilityAllocation } from './ability-allocation.svelte';
@@ -269,12 +269,19 @@ export class BuildVM {
 				)
 			: [];
 	});
-	/** Label for the sub-picker (e.g. "Subrace" 2014 / "Lineage" 2024), from the options' data. */
-	/** The CONTENT's own word for this choice ("Subrace" 2014, "Lineage" 2024). A pack that names
-	 *  none falls back to the catalog's word rather than to an English one written here. */
-	speciesOptionLabel = $derived(
-		String(this.speciesOptions[0]?.data.option_label ?? t('build.spec.lineageFallback'))
-	);
+	/** The CONTENT's own word for this choice ("Subrace" 2014, "Elven Lineage" 2024), in the reader's
+	 *  language: its own `option_label_<locale>` cell, the English cell for an English reader, else
+	 *  the catalog's word for the option's kind, so a Ukrainian page does not head a pick in English. */
+	speciesOptionLabel = $derived.by(() => {
+		const data = this.speciesOptions[0]?.data;
+		if (!data) return t('build.spec.lineageFallback');
+		const locale = app.activeLocale;
+		const cells: Record<string, unknown> = data;
+		const own = cells[`option_label_${locale}`];
+		if (typeof own === 'string' && own) return own;
+		if (data.option_label && locale === FALLBACK_LOCALE) return data.option_label;
+		return t(`speciesOptionKind.${data.kind}`);
+	});
 	/** Pick a species; clears the now-stale sub-option + free-boost choices. */
 	pickSpecies = (id: string | null) => {
 		this.draft.speciesId = id;

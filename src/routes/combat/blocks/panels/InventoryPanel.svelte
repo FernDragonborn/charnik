@@ -139,7 +139,12 @@
 			{$_('combat.inventory.weight', {
 				values: { carried: Math.round(inv.carriedLb), capacity: inv.capacityLb },
 			})}
-			<span class="metric">({kilograms(inv.carriedLb)} / {kilograms(inv.capacityLb)})</span>
+			<span class="metric"
+				>({$_('units.kilograms', { values: { kg: kilograms(inv.carriedLb) } })} / {$_(
+					'units.kilograms',
+					{ values: { kg: kilograms(inv.capacityLb) } },
+				)})</span
+			>
 		</span>
 		<span class="spacer"></span>
 		<span class="attune" class:full={inv.attunementFull}>
@@ -474,9 +479,9 @@
 					<span>{$_('combat.inventory.weightValue')}</span>
 					<b
 						>{#if hasWeight}
-							{$_('combat.inventory.pounds', { values: { lb: detail.weightLb } })} ({kilograms(
-								detail.weightLb,
-							)})
+							{$_('units.pounds', {
+								values: { lb: detail.weightLb, kg: kilograms(detail.weightLb) },
+							})}
 						{/if}{#if detail.value}{hasWeight ? ' · ' : ''}{detail.value}{/if}</b
 					>
 				</div>

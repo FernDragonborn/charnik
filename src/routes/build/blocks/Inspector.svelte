@@ -85,6 +85,20 @@
 		} else if (wasOpen) openerEl?.focus();
 		wasOpen = isOpen;
 	});
+
+	/** Escape takes off one layer at a time: the card being read, then the search typed, then the
+	 *  inspector itself (KEYBOARD-NAV). A search is cleared through its own input event, so whichever
+	 *  picker owns the box hears it. */
+	function escapeOneLayer(event: KeyboardEvent) {
+		if (event.code !== 'Escape' || event.defaultPrevented) return;
+		const box = event.target;
+		event.preventDefault();
+		if (ins.previewId !== null) ins.previewId = null;
+		else if (box instanceof HTMLInputElement && box.value) {
+			box.value = '';
+			box.dispatchEvent(new Event('input', { bubbles: true }));
+		} else ins.close();
+	}
 </script>
 
 <!-- svelte-ignore a11y_no_static_element_interactions -->
@@ -92,7 +106,7 @@
 	class="pane"
 	bind:this={pane}
 	onclick={clearOnBackground}
-	onkeydown={(e) => e.code === 'Escape' && (ins.previewId = null)}
+	onkeydown={escapeOneLayer}
 >
 	{#if !spec || !target}
 		<!-- resting state: not empty space, but the shortest path to a finished character -->

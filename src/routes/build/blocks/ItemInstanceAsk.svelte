@@ -12,6 +12,10 @@
 	import { submitOnEnter } from '#lib/actions/submitOnEnter.ts';
 	import type { InstanceAnswers } from '#lib/content/item-instance.ts';
 	import { damageTypeLabel } from '#lib/combat/attacks.ts';
+	import { formatDamageParts, parseDamageParts } from '#lib/combat/damage-parts.ts';
+	import { itemTagLabel, parseItemTags } from '#lib/content/item-tags.ts';
+	import { content } from '#lib/content/store.svelte.ts';
+	import { rowOfType } from '../rows';
 	import type { InstanceAsk } from '../item-instance-picking.svelte';
 
 	let {
@@ -28,6 +32,18 @@
 	let base = $state(untrack(() => ask.current?.base ?? ''));
 	let bonus = $state<number | undefined>(untrack(() => ask.current?.bonus));
 	let choice = $state(untrack(() => ask.current?.choice ?? ''));
+
+	/** A weapon to choose names what it does, not only what it is called: its damage and the
+	 *  properties that carry no number ("Longsword · 1d8 slashing · Versatile"). */
+	const baseLine = (option: { ref: string; name: string }): string => {
+		const row = rowOfType(content.graph?.get(option.ref), 'item');
+		if (!row) return option.name;
+		const flags = [...parseItemTags(row.data.tags)]
+			.filter(([, value]) => value === '')
+			.map(([name]) => itemTagLabel(name, $_));
+		const damage = formatDamageParts(parseDamageParts(row.data.damage ?? ''), $_);
+		return [option.name, damage, ...flags].filter(Boolean).join(' · ');
+	};
 
 	/** A mundane item's question has one more answer than a +N row's: none — the plain item. */
 	const PLAIN = 0;
@@ -67,7 +83,7 @@
 			<select bind:value={base}>
 				<option value="" disabled>{$_('combat.inventory.baseItemNone')}</option>
 				{#each ask.questions.bases as option (option.ref)}
-					<option value={option.ref}>{option.name}</option>
+					<option value={option.ref}>{baseLine(option)}</option>
 				{/each}
 			</select>
 		</label>

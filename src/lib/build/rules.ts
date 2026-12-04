@@ -73,9 +73,13 @@ export function canLower(abilities: Record<Ability, number>, ab: Ability): boole
 	return abilities[ab] - 1 >= POINT_BUY_MIN;
 }
 
+/** Which part of an origin carries the primary ability boost. */
+export const BOOST_CARRIER = { background: 'background', species: 'species' } as const;
+export type BoostCarrier = (typeof BOOST_CARRIER)[keyof typeof BOOST_CARRIER];
+
 /** Which entity carries the primary ability boost in a given system. */
-export function boostCarrier(system: SystemId): 'background' | 'species' {
-	return system === '5.5e' ? 'background' : 'species';
+export function boostCarrier(system: SystemId): BoostCarrier {
+	return system === '5.5e' ? BOOST_CARRIER.background : BOOST_CARRIER.species;
 }
 
 /** The two 5.5e background boost shapes, over the three abilities the background offers. */

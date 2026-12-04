@@ -18,7 +18,9 @@ import type { Ability } from '#lib/rules/core.ts';
 import {
 	allocateBackgroundBoost,
 	baseAbilities,
+	BOOST_CARRIER,
 	boostCarrier,
+	type BoostCarrier,
 	boostPickCount,
 	canLower,
 	canRaise,
@@ -49,7 +51,7 @@ export interface AbilityProvenance {
 	/** Everything else that moved the score — species traits, effects. */
 	other: number;
 	/** Which layer carries this edition's origin bonuses, for naming `other`. */
-	carrier: 'species' | 'background';
+	carrier: BoostCarrier;
 }
 
 /** The provenance line an ability row shows ("base 15 · boost +2 · species +1"). Takes the
@@ -64,7 +66,7 @@ export function abilityProvenanceText(
 	if (p.other)
 		parts.push(
 			t(
-				p.carrier === 'species'
+				p.carrier === BOOST_CARRIER.species
 					? 'build.abilities.provenanceSpecies'
 					: 'build.abilities.provenanceOther',
 				{ values: { amount: signed(p.other) } }
@@ -179,7 +181,7 @@ export class AbilityAllocation {
 	/** Boosts the 5.5e background offers and the player has not placed. A loaded character carries
 	 *  its boosts flat and comes back with no picks, so only a new one can owe them. */
 	get backgroundBoostsOwed(): number {
-		if (this.host().edit || this.boostCarrier !== 'background') return 0;
+		if (this.host().edit || this.boostCarrier !== BOOST_CARRIER.background) return 0;
 		if (!this.backgroundBoostChoices.length) return 0;
 		return Math.max(boostPickCount(this.host().draft.boostShape) - this.host().draft.boostPicks.length, 0);
 	}
@@ -227,7 +229,7 @@ export class AbilityAllocation {
 	};
 
 	// --- ability boosts (5.5e background choice; 5e species flows via effects) --
-	get boostCarrier(): 'background' | 'species' {
+	get boostCarrier(): BoostCarrier {
 		return boostCarrier(this.host().draft.system);
 	}
 	get backgroundBoostChoices(): Ability[] {
@@ -238,7 +240,7 @@ export class AbilityAllocation {
 	/** JUST the 5.5e background boost allocation (for the background chips — so an ASI boost doesn't
 	 *  leak into them). Empty unless a 5.5e background offers a choice. */
 	get backgroundBoosts(): Partial<Record<Ability, number>> {
-		return this.boostCarrier === 'background' && this.backgroundBoostChoices.length
+		return this.boostCarrier === BOOST_CARRIER.background && this.backgroundBoostChoices.length
 			? allocateBackgroundBoost(
 					this.host().draft.boostShape,
 					this.host().draft.boostPicks,

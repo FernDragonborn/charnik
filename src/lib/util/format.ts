@@ -1,7 +1,8 @@
 import type { Translate } from '#lib/i18n/index.ts';
 
-/** Feet → "N m" (metric in parentheses next to imperial). */
-export const metres = (ft: number) => `${(ft * 0.3048).toFixed(1).replace(/\.0$/, '')} m`;
+/** Feet → metres to one decimal, a NUMBER: the catalog says the unit and the decimal mark in the
+ *  reader's language (`units.distance`, `{metres, number}`), metric in parentheses after imperial. */
+export const metres = (ft: number): number => Math.round(ft * 0.3048 * 10) / 10;
 
 /** 1 → "1st", 2 → "2nd", 11 → "11th" … (spell-level labels, feature lists). */
 export const ordinal = (n: number): string =>
@@ -56,3 +57,13 @@ export const multiclassScoresLabel = (
 	alternatives
 		.map((alt) => alt.map((a) => `${abilityShortLabel(a, translate)} ${min}`).join(' + '))
 		.join(` ${translate('build.classes.or')} `);
+
+/** How long ago something was saved, in the reader's units ("5 min ago"): a draft, a roster entry. */
+export function savedAgo(iso: string, t: Translate, now = Date.now()): string {
+	const min = Math.floor((now - new Date(iso).getTime()) / 60000);
+	if (min < 1) return t('drafts.agoNow');
+	if (min < 60) return t('drafts.agoMinutes', { values: { count: min } });
+	const hr = Math.floor(min / 60);
+	if (hr < 24) return t('drafts.agoHours', { values: { count: hr } });
+	return t('drafts.agoDays', { values: { count: Math.floor(hr / 24) } });
+}

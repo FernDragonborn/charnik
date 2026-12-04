@@ -18,6 +18,7 @@
 	import { listDrafts, deleteDraft, type DraftRecord } from '#lib/character/draft-repository.ts';
 	import { getUserStorage } from '#lib/storage/provider.ts';
 	import { systemShortLabel } from '#lib/rules/pipeline.ts';
+	import { savedAgo } from '#lib/util/format.ts';
 	import ConfirmDialog from '#lib/components/ConfirmDialog.svelte';
 	import { sayIfFails, toast } from '#lib/toast/toast.ts';
 
@@ -138,12 +139,18 @@
 						<span class="roster-subtitle">
 							{d.summary.classes || $_('roster.draftNoClass')}
 							<span class="sysbadge">{systemShortLabel(d.summary.system)}</span>
+							<!-- two drafts of one name are told apart by when they were left -->
+							<span>{savedAgo(d.savedAt, $_)}</span>
 						</span>
 					</a>
 					<button
 						class="roster-delete"
-						use:provenance={$_('roster.discardDraft')}
-						aria-label={$_('roster.discardDraft')}
+						use:provenance={$_('roster.discardDraft', {
+							values: { name: d.summary.name || $_('roster.draftUnnamed') },
+						})}
+						aria-label={$_('roster.discardDraft', {
+							values: { name: d.summary.name || $_('roster.draftUnnamed') },
+						})}
 						onclick={(event) => {
 							const name = d.summary.name || $_('roster.draftUnnamed');
 							confirming = {

@@ -21,8 +21,13 @@ export interface Entry<T> {
 	editions?: { label: string; current: boolean }[];
 }
 
-/** "60 feet" → "60 ft". The one safe swap on free SRD text, and it is on every single row. */
-const shortRange = (s: string): string => s.replace(/\bfeet\b/i, 'ft').replace(/-foot\b/i, '-ft');
+/** A range cell, short: a bare distance in the reader's own unit, longer words with "feet" cut to
+ *  "ft" — those words are the content's own, translated with the row or not at all. */
+const shortRange = (s: string, t: Translate): string => {
+	const bare = /^\s*(\d+)\s*(?:feet|ft)\.?\s*$/i.exec(s);
+	if (bare) return t('units.feet', { values: { feet: Number(bare[1]) } });
+	return s.replace(/\bfeet\b/i, 'ft').replace(/-foot\b/i, '-ft');
+};
 
 /** The casting time both editions spell for a plain action — 2014 writes "1 action", 2024 "Action". */
 const PLAIN_ACTION = /^(1\s+)?action$/i;
@@ -63,7 +68,7 @@ export function entryMeta(row: LoadedRow, t: Translate): string {
 			// noise, while a bonus action or a reaction is exactly what decides whether a spell is
 			// castable this turn. Only the unusual casting time earns the space.
 			PLAIN_ACTION.test(casting) ? '' : casting,
-			d.range ? shortRange(String(d.range)) : '',
+			d.range ? shortRange(String(d.range), t) : '',
 			spellDamageWords(d.damage, t),
 			d.resolution === 'save' && d.save_ability
 				? t('entryMeta.save', {

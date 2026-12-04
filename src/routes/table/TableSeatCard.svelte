@@ -105,7 +105,10 @@
 			</div>
 			<div use:provenance={why(view.speed, $_)}>
 				<dt class="eyebrow">{$_('table.seat.speed')}</dt>
-				<dd>{view.speed.value} ft <small>({metres(view.speed.value)})</small></dd>
+				<dd>
+					{$_('units.feet', { values: { feet: view.speed.value } })}
+					<small>({$_('units.metres', { values: { metres: metres(view.speed.value) } })})</small>
+				</dd>
 			</div>
 			<div>
 				<dt class="eyebrow">{$_('table.seat.proficiency')}</dt>

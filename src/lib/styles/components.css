@@ -514,6 +514,11 @@ svg.hand-drawn {
 	background: var(--color-border);
 	color: var(--color-text);
 }
+/* `all: unset` above takes the browser's ring away with everything else, so it is given back */
+.stepper button:focus-visible {
+	outline: var(--focus-ring);
+	outline-offset: calc(-1 * var(--focus-offset));
+}
 .stepper .base {
 	font-family: var(--font-display);
 	font-weight: 700;

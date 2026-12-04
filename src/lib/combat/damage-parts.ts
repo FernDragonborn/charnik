@@ -66,14 +66,14 @@ export const senseLabel = (sense: string, translate: Translate): string =>
  *  reads passes one. */
 export function formatDamageParts(parts: DamagePart[], translate?: Translate): string {
 	return parts
-		.map((p) =>
-			[
-				formatDicePool(p.pool),
-				p.mod ? signed(p.mod) : '',
-				translate ? damageTypeLabel(p.type, translate) : p.type,
-			]
+		.map((p) => {
+			const dice = formatDicePool(p.pool);
+			// with no dice the number IS the damage, so a 0 is said rather than left out: a 2024
+			// unarmed strike at Strength 8 deals 0, not "Bludgeoning" (audit-ui B23)
+			const flat = dice ? (p.mod ? signed(p.mod) : '') : String(p.mod);
+			return [dice, flat, translate ? damageTypeLabel(p.type, translate) : p.type]
 				.filter(Boolean)
-				.join(' '),
-		)
+				.join(' ');
+		})
 		.join(' + ');
 }

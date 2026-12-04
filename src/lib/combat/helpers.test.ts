@@ -815,6 +815,11 @@ describe('parseDamageParts — typed dice pool + flat mod (A7: a bonus die is no
 	it('empty damage → no parts', () => {
 		expect(parseDamageParts('')).toEqual([]);
 	});
+
+	it('a part with no dice says its number, a 0 included', () => {
+		expect(formatDamageParts([{ pool: {}, mod: 0, type: 'bludgeoning' }])).toBe('0 bludgeoning');
+		expect(formatDamageParts([{ pool: {}, mod: 2, type: 'bludgeoning' }])).toBe('2 bludgeoning');
+	});
 });
 
 describe('dealsDamage — does an attack have damage worth rolling?', () => {

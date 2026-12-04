@@ -279,7 +279,10 @@
 			{#each shownTrace(s.ac) as part, index (index)}<li>{contributionText(part, $_)}</li>{/each}
 		</ul>
 		<DefenseStrip sheet={s} graph={combat.graph} system={c.system} />
-		<p class="ac-speed">{$_('combat.narrow.speed')} {s.speed.value} ft ({metres(s.speed.value)})</p>
+		<p class="ac-speed">
+			{$_('combat.narrow.speed')}
+			{$_('units.distance', { values: { feet: s.speed.value, metres: metres(s.speed.value) } })}
+		</p>
 	</HeadPopover>
 {/if}
 
