@@ -33,6 +33,19 @@ describe('F6 between regions (work/ui.md ▸ KEYBOARD-NAV)', () => {
 		expect(at()).toBe('Roster');
 	});
 
+	it('passes over a control that refuses the focus to one that takes it', () => {
+		document.body.innerHTML = `
+			<nav data-region><button>Spell</button></nav>
+			<div data-region><div inert><button>Level</button></div><button>Filter</button></div>`;
+		document.querySelector('button')?.focus();
+		f6();
+		expect(at()).toBe('Filter');
+		document.body.innerHTML = `<nav data-region><button>Spell</button></nav><div data-region><details><summary>Group</summary><button>Level</button></details></div>`;
+		document.querySelector('button')?.focus();
+		f6();
+		expect(at()).toBe('Group'); // the summary is the control; what it hides is not reachable yet
+	});
+
 	it('Shift+F6 goes back, and other keys are not its business', () => {
 		mountRegions();
 		f6();

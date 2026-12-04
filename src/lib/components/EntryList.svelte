@@ -66,7 +66,7 @@
 	}
 </script>
 
-<div class="list">
+<div class="list" data-region>
 	<div class="lsearch">
 		<span class="search-icon"><Icon name="search" size={13} /></span><input
 			placeholder={searchPlaceholder ?? $_('app.search')}
