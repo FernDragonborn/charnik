@@ -167,7 +167,7 @@ export const filePath = (row: Pick<LoadedRow, 'root' | 'file'>): string =>
 type ArticleIdentity = { type: string; id: string };
 const articleKey = (row: ArticleIdentity): string => `${row.type}:${row.id}`;
 /** A collision is resolved per EDITION: a 5e fork of a spell competes with the 5e row, never with the
- *  5.5e one, which is the same article in the other edition (audit-ui C2). */
+ *  5.5e one, which is the same article in the other edition. */
 const collisionKey = (row: ArticleIdentity, system: string): string =>
 	`${articleKey(row)}@${system}`;
 
@@ -207,7 +207,7 @@ export interface CollisionGroup {
  *  there — an ambiguity worth resolving. The normal 5e/5.5e SRD pair never forms one: each edition
  *  holds one row, and the article's edition toggle is what moves between them. */
 /** A collision the user made on purpose: their own homebrew forking a row. It coexists by default
- *  (homebrew sorts on top) and is listed, but it is not a problem to count (audit-ui C2). */
+ *  (homebrew sorts on top) and is listed, but it is not a problem to count. */
 export const isOwnFork = (group: CollisionGroup): boolean =>
 	group.sources.includes(HOMEBREW_SOURCE) && group.sources.length === 2;
 

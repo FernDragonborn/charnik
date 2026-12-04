@@ -53,6 +53,11 @@
   **Open — the maintainer's call, before 0.9.0:** the first run either starts in the proposed
   folder with a non-modal notice that leads to Settings ▸ Data, keeps the dialog, or becomes a card
   inside the Roster.
+- [ ] **ABOUT-ATTRIBUTION · the app states the SRD's CC-BY attribution.** No screen says it: an
+  article's footer reads only `srd-2024 · CC-BY-4.0`. CC-BY 4.0 asks for the attribution statement
+  itself, which the content pack's `ATTRIBUTION.md` carries; an About screen shows it beside the
+  app's own version and licence, read from the pack rather than copied into the app.
+
 - [ ] **DISTRIBUTION-EXPANSION · ship through the platform package managers**, beyond GitHub
   Releases, so users install and update the native way. Target set:
   - **AUR** (Arch) — a `charnik-bin` PKGBUILD pulling the Release AppImage; `git push` to

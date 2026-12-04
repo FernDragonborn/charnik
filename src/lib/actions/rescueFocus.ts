@@ -2,7 +2,7 @@ import { FOCUSABLE } from './trapFocus';
 
 /**
  * A control that removes itself — ✕ on a concentration, the hit that turns the hit-point block into
- * its saves — drops the keyboard's focus on the page (audit-ui A10). Called with the press that
+ * its saves — drops the keyboard's focus on the page. Called with the press that
  * acted, it puts the focus back near where it was once the screen has redrawn: on `prefer` when that
  * is there, else on the first control of the same region. A focus already somewhere is left alone.
  */

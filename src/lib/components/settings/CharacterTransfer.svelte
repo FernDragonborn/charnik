@@ -1,5 +1,5 @@
 <script lang="ts">
-	// Every character out as one file, and a file of them back in (audit-ui C6). On the web it is the
+	// Every character out as one file, and a file of them back in. On the web it is the
 	// only way the saves leave the browser; on the desktop it is the same file to hand to a friend.
 	import { _ } from '#lib/i18n/index.ts';
 	import Icon from '../Icon.svelte';

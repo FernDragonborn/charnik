@@ -722,14 +722,14 @@ describe('BuildVM · hydrate → assemble round-trip (behavioral)', () => {
 		expect(build.assembled.build.abilityBoosts).toEqual({});
 	});
 
-	it('switching edition carries a pick to its same-id row there (audit-ui B13)', () => {
+	it('switching edition carries a pick to its same-id row there', () => {
 		build.classRows.setClass(0, `class:${S}:rogue`);
 		expect(build.picksLostBySwitching('5e')).toEqual([]);
 		build.switchSystem('5e');
 		expect(build.draft.classes[0]?.classId).toBe('class:SRD 5.1:rogue');
 	});
 
-	it('Strict refuses a multiclass the scores do not open, and names them (audit-ui B14)', () => {
+	it('Strict refuses a multiclass the scores do not open, and names them', () => {
 		build.classRows.setClass(0, `class:${S}:fighter`);
 		build.draft.abilities = { str: 15, dex: 8, con: 8, int: 8, wis: 8, cha: 8 };
 		build.classRows.addClass();
@@ -744,7 +744,7 @@ describe('BuildVM · hydrate → assemble round-trip (behavioral)', () => {
 		expect(build.inspector.pick?.blockedKey?.(wizard)).toBeNull();
 	});
 
-	it("a feat's spells todo opens the feat's own list, not the class's (audit-ui B9)", () => {
+	it("a feat's spells todo opens the feat's own list, not the class's", () => {
 		build.classRows.setClass(0, `class:${S}:wizard`);
 		build.pickBackground(`background:${S}:hedge`);
 		build.feats.setFeatSpellAbility(ORIGIN_SLOT_KEY, 'int');

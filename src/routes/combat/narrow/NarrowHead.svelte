@@ -239,8 +239,8 @@
 			     behind the green one, and exhaustion as a stepper -->
 			<div class="hp-quick">
 				<HitLine />
-				<!-- one popover at a time on a narrow screen: the hit points step aside for healing (audit-ui
-				     A8), which opens under the same hit-point block -->
+				<!-- one popover at a time on a narrow screen: the hit points step aside for healing,
+				     which opens under the same hit-point block -->
 				<button type="button" class="hp-heal" onclick={healFromHead}
 					><Icon name="plus" size={13} />{$_('combat.hp.healOrTemp')}</button
 				>
@@ -303,7 +303,7 @@
 	.narrow-title {
 		display: flex;
 		/* from the name's own width, not from nothing: the free space in the line goes to the name
-		   before it is cut (audit-ui A15) */
+		   before it is cut */
 		flex: 1 1 auto;
 		min-inline-size: 0;
 		align-items: center;
@@ -349,7 +349,7 @@
 		font-family: var(--font-display);
 		font-size: var(--font-size-md);
 		/* a name is read whole: where the line has no room it takes a second one rather than an
-		   ellipsis (audit-ui A15) */
+		   ellipsis */
 		text-wrap: balance;
 		overflow-wrap: anywhere;
 	}
@@ -515,7 +515,7 @@
 		margin-inline-end: auto;
 	}
 	/* under a finger the small presses grow, not the words: the ✕ takes the chip's whole end and the
-	   exhaustion steps are 44px (audit-ui A14) */
+	   exhaustion steps are 44px */
 	@media (pointer: coarse) {
 		.chip-x {
 			min-inline-size: 1.5rem;

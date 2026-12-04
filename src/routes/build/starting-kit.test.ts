@@ -64,7 +64,7 @@ describe('a starting kit in the draft', () => {
 		expect(picksOwed(draft.startingKits.class, lines)).toBe(1);
 	});
 
-	it('hands its armour, shield and weapons over ready for use, never over what is worn (audit-ui B10)', () => {
+	it('hands its armour, shield and weapons over ready for use, never over what is worn', () => {
 		const draft = blankDraft();
 		takeAlternative(draft, { source: 'class', scope: scope() }, 2, 0);
 		expect(worn(draft)).toEqual(['chain_mail', 'shield', 'handaxe']);

@@ -99,7 +99,7 @@
 		</div>
 	{/if}
 	{#if spellChoice && ref}
-		<!-- the pane it names, opened on this feat's own list (audit-ui B9) -->
+		<!-- the pane it names, opened on this feat's own list -->
 		<button
 			class="pill-btn"
 			onclick={() => {

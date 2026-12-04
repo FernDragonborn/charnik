@@ -97,7 +97,7 @@ export class AbilityAllocation {
 	constructor(private host: () => AbilityAllocationHost) {}
 
 	/** A played character's scores are settled in Strict: a method switch would reset them to its
-	 *  floor (audit-ui B7), the same reason the steppers refuse. */
+	 *  floor, the same reason the steppers refuse. */
 	get methodLocked(): boolean {
 		return !!this.host().edit && this.host().draft.strict;
 	}

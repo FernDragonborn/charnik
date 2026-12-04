@@ -7,7 +7,7 @@
 	import { app } from '#lib/stores/app.svelte.ts';
 
 	/** The language by the start of its own name — "Укр", "Eng" — and not its code: "UK" reads as
-	 *  the United Kingdom (audit-ui C18). */
+	 *  the United Kingdom. */
 	const shortName = $derived(
 		(LOCALES.find((locale) => locale.id === app.activeLocale)?.label ?? app.activeLocale).slice(
 			0,

@@ -194,7 +194,7 @@
 	// clicking a row updates the URL so the current entry is shareable. Walking the list REPLACES the
 	// entry (no history spam), but the first entry opened from the bare list, and a linked row followed
 	// out of an article, each PUSH one: Back then returns to the list, or to the parent article, rather
-	// than out of the compendium (audit-ui C3).
+	// than out of the compendium.
 	function openEntry(row: LoadedRow, { follow = false }: { follow?: boolean } = {}) {
 		adding = false;
 		editRow = null;
@@ -338,7 +338,7 @@
 	let confirmDelete = $state<LoadedRow | null>(null); // non-null → the delete-confirm dialog is open
 
 	// A fork's own row gone, the view lands on the row it was forked from — same id, an edition in
-	// common — and not on whichever edition's row the URL's bare id finds first (audit-ui C11).
+	// common — and not on whichever edition's row the URL's bare id finds first.
 	// No such row (the user's own article) leaves the list with nothing open.
 	async function leaveRemovedRow(row: LoadedRow) {
 		const original =
@@ -456,7 +456,7 @@
 	</div>
 {:else}
 	<div class="page">
-		<!-- one Tab stop, the chips walked by the arrows (audit-ui C24) -->
+		<!-- one Tab stop, the chips walked by the arrows -->
 		<nav class="types" aria-label={$_('compendium.types')} use:rowGrid={'.types-row'} data-region>
 			<div class="types-row">
 				{#each types as t (t)}
@@ -788,7 +788,7 @@
 		/* no page title — pull the type tabs up under the nav for max content room */
 		margin: calc(-1 * var(--space-3)) 0 var(--space-3);
 	}
-	/* the chip's own colour, lighter in weight: a faded count failed contrast (audit-ui C16) */
+	/* the chip's own colour, lighter in weight: a faded count failed contrast */
 	.types .count {
 		font-weight: 400;
 	}

@@ -3,7 +3,7 @@ import { FOCUSABLE } from './trapFocus';
 /**
  * A control that takes itself off the page — a deleted row's ✕, a mode switch that redraws its
  * pane, a card a save replaces — drops the keyboard's focus on `<body>`, and the next Tab starts
- * over from the top of the document (audit-ui A10, B17, C7). Installed once for the whole app: when
+ * over from the top of the document. Installed once for the whole app: when
  * the element that held the focus is gone and nothing else took it, the focus goes to the first
  * control of the nearest region still standing, or to that region itself.
  *

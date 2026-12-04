@@ -108,7 +108,7 @@ describe('AbilityAllocation — generation methods', () => {
 		expect(draft.abilities.str).toBe(POINT_BUY_MIN); // untouched: increases come from ASI slots
 	});
 
-	it('Strict keeps a played character on its method, whose switch would reset the scores (audit-ui B7)', () => {
+	it('Strict keeps a played character on its method, whose switch would reset the scores', () => {
 		const { draft, abilities } = setup({ method: 'manual', abilities: { str: 17, dex: 8, con: 8, int: 8, wis: 8, cha: 8 } }, editing());
 		abilities.setMethod('point_buy');
 		expect(draft.method).toBe('manual');

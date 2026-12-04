@@ -324,7 +324,7 @@ A shared class lives in exactly ONE place. Reuse before making a scoped lookalik
 		/** What one found instance of a `+1/+2/+3` row with no base is called — empty for every other
 		 *  row. Only asked while translating` | The shared PROSE of a wiki article: body text (+ optional "at higher levels" and spell material), |
 | **CharacterConflictDialog** | — | "Something outside Charnik changed this character" — asked when a save was refused because |
-| **CharacterTransfer** | — | Every character out as one file, and a file of them back in (audit-ui C6). |
+| **CharacterTransfer** | — | Every character out as one file, and a file of them back in. |
 | **Chip** | `active`, `onclick`, `children` | A filter / tag chip. |
 | **ClassPicker** | `value`, `options`, `onChange` |  |
 | **CollisionManager** | — | Collision resolution (collisions.json, PLAN invariant). |
@@ -1291,7 +1291,7 @@ A shared class lives in exactly ONE place. Reuse before making a scoped lookalik
 - `interface ColumnContext` — The article a column is read in: its row, the graph its references resolve in, its language.
 - `function columnWords`
 - `interface ColumnLink` — A name in an article that opens the row it names.
-- `function columnLinks` — * The rows a reference column names, each to be a link to its own article (audit-ui C4) — or null * when the column n…
+- `function columnLinks` — * The rows a reference column names, each to be a link to its own article — or null * when the column names no rows, …
 - `function subclassFeatureWords` — A subclass's features by the level they come at — what the subclass IS, since its row carries no * prose of its own.
 
 ### `src/lib/content/content-vocabulary.ts`

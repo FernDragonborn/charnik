@@ -79,7 +79,7 @@ describe('groupRows', () => {
 	});
 });
 
-describe('valueLabel (audit-ui C10)', () => {
+describe('valueLabel', () => {
 	it('says a vocabulary value by its catalog word and leaves data as written', () => {
 		const said = (key: string, o?: { default?: string }) => `${key}|${o?.default ?? ''}`;
 		expect(valueLabel('very_rare', 'rarity', { type: 'item', t: said })).toBe(

@@ -50,7 +50,7 @@ export interface KitScope {
 	/** May this alternative be taken — Strict refuses one whose "(if proficient)" is not met. */
 	allowed: (line: number, alternative: number) => boolean;
 	/** What an item is worn or wielded as, or undefined for gear: a kit hands its armour, shield and
-	 *  weapons over ready for use, as a character starts play (audit-ui B10). */
+	 *  weapons over ready for use, as a character starts play. */
 	wieldAs: (ref: string) => WieldKind | undefined;
 }
 

@@ -211,7 +211,7 @@ stay semi-manual.
 
 ## Spellcasting
 
-- [ ] **WIZARD-SPELLBOOK · a wizard keeps a book and prepares from it** (audit-ui B15). RAW, both
+- [ ] **WIZARD-SPELLBOOK · a wizard keeps a book and prepares from it.** RAW, both
   editions (SRD 5.2.1 p.77, SRD 5.1 ▸ Wizard ▸ Spellbook): the book starts with six level 1 Wizard
   spells and gains two on every Wizard level after 1, each of a level the slots reach; the prepared
   list (2024 `prepared_known`, 2014 INT modifier + Wizard level) is chosen FROM the book. The builder

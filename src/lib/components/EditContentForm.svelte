@@ -120,7 +120,7 @@
 	}
 	const initialDraft = seedDraft();
 	/** Closing a changed form keeps the work: the autosave holds it in Drafts, and the player is told
-	 *  where it went rather than watching it vanish (audit-ui C15). */
+	 *  where it went rather than watching it vanish. */
 	function leave() {
 		if (!readOnly && JSON.stringify(draft) !== baseline)
 			toast($_('compendium.keptInDrafts', { values: { name: draft.name_en || '…' } }));

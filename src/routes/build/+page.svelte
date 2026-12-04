@@ -120,7 +120,7 @@
 
 	// A NEW build needs no leave guard: its draft is on disk and waiting in the roster. An edit or a
 	// level-up writes no draft — the character's own save is its record — so walking away from one
-	// with changes in it asks first (audit-ui B6). A closing tab gets the browser's own question.
+	// with changes in it asks first. A closing tab gets the browser's own question.
 	let leaving = false;
 	let leaveTo = $state<string | null>(null);
 	beforeNavigate((nav) => {
@@ -138,7 +138,7 @@
 	}
 
 	// Under the stacked layout (the media query below) the inspector sits under the whole sheet, so a
-	// press that opens it showed nothing at all (audit-ui B8): a NEW target brings it into view.
+	// press that opens it showed nothing at all: a NEW target brings it into view.
 	const STACKED_QUERY = '(max-width: 1100px)';
 	let inspectorEl = $state<HTMLElement>();
 	// undefined until the first run: whatever the page opens on by itself is not a press

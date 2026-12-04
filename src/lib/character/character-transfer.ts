@@ -1,5 +1,5 @@
 /*
- * Characters as a file the player keeps (audit-ui C6). On the web the saves live in the browser's
+ * Characters as a file the player keeps. On the web the saves live in the browser's
  * storage, with no folder to copy, so this is the only way they leave it — and the way back in.
  * A file holds an array of saves exactly as they are written; one bare save reads as well.
  * A portrait is a file beside the save, not in it, so it does not travel.

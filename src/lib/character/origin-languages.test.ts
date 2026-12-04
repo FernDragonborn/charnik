@@ -3,7 +3,7 @@ import { loadPacks } from '../../test-support/real-content';
 import type { ContentGraph } from '../content/loader';
 import { originLanguages } from './features';
 
-/** The shipped origins, read as the builder reads them (audit-ui B5: a character spoke nothing). */
+/** The shipped origins, read as the builder reads them (a character must not speak nothing). */
 function spoken(
 	graph: ContentGraph,
 	system: string,

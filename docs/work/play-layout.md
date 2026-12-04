@@ -254,8 +254,15 @@ and a panel's rows share one Tab stop with their controls on the arrows.
   height (D7). Stabilized: the verdict in a word and the way back (D8). Dead: the reason on hover, the
   one button the way back (D9). The phone mock photographs today's block (P25b, P40); the hit-point
   block's options behind its pencil choose which motion plays at 0 (P44). On the phone the head shows
-  "0 / 73" and nothing says dying until the hit points are opened (audit-ui A3); the redraw puts the
-  saves in the head itself.
+  "0 / 73" and nothing says dying until the hit points are opened; the redraw puts the
+  saves in the head itself. Around the block, no mock yet draws what 0 hit points does to the rest:
+  Unconscious goes on, the concentration that ended is said, the effects still on stay in sight —
+  and every end the player did not ask for (Rage, 0 hit points, a duration running out) is a notice.
+
+- [ ] **PLAY-UNDRAWN · three play states no mock draws.** A tap outside a sheet must not reach the
+  row under it — only P20 draws that. A phone strip with a concentration save owed, and the phone's
+  death saves beyond today's block photographed. What a standard action does to the sheet after its
+  tap. Each is drawn before it is built.
 
 - [ ] **MULTI-ATTACK-RESULT · two attacks in one action, shown at once** — Eldritch Blast's beams.
   Two variants, picked from the render: **46A** a sentence per attack (hit, an arrow, its damage)

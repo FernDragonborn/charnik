@@ -50,7 +50,7 @@ export const contentLabel = (catalog: string, value: unknown, t: Translate): str
 };
 
 /** A spell's `damage` cell ("1d6 acid") with its type in the reader's words: the die stays, the type
- *  is the catalog's (audit-ui C22). A type the catalog does not know reads as written. */
+ *  is the catalog's. A type the catalog does not know reads as written. */
 const spellDamageWords = (damage: unknown, t: Translate): string => {
 	const cell = asText(damage);
 	const [, dice = cell, type = ''] = cell.match(/^(\S+)\s+(.+)$/) ?? [];

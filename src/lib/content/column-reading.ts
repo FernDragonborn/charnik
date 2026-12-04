@@ -1,6 +1,6 @@
 /**
  * How an article reads a column that is not prose: a list of references said as the names they
- * point at, or plumbing for the engine that the article leaves out (audit-ui B1, C4). A column not in
+ * point at, or plumbing for the engine that the article leaves out. A column not in
  * the table reads as its cell, which is right for a value a player reads as written — a hit die, a
  * speed, a prerequisite.
  */
@@ -133,7 +133,7 @@ export interface ColumnLink {
 }
 
 /**
- * The rows a reference column names, each to be a link to its own article (audit-ui C4) — or null
+ * The rows a reference column names, each to be a link to its own article — or null
  * when the column names no rows, or names one the graph does not hold, which then reads as words.
  */
 export function columnLinks(

@@ -59,7 +59,7 @@
 				<div class="meta-key eyebrow">{sayText(k, $_)}</div>
 				<div class="meta-value">
 					{#if links}
-						<!-- a row it names opens its own article: a class, a subclass, a spell (audit-ui C4) -->
+						<!-- a row it names opens its own article: a class, a subclass, a spell -->
 						{#each links as link, at (link.row.effectiveId)}{#if at},
 							{/if}<a
 								href={compendiumEntryPath(BASE_PATH, link.row.type, link.row.source, link.row.id)}

@@ -438,7 +438,7 @@
 	.panes {
 		display: grid;
 		/* min 0: a pane's widest content (the status control, a stat card) wraps rather than pushing
-		   the pane past the page, where the clip cut it (audit-ui C13) */
+		   the pane past the page, where the clip cut it */
 		grid-template-columns: minmax(240px, 320px) minmax(0, 1fr) minmax(0, 1fr);
 		grid-template-rows: minmax(0, 1fr); /* single row fills the page → each column scrolls itself */
 		gap: var(--space-3);
