@@ -457,7 +457,7 @@
 {:else}
 	<div class="page">
 		<!-- one Tab stop, the chips walked by the arrows (audit-ui C24) -->
-		<nav class="types" aria-label={$_('compendium.types')} use:rowGrid={'.types-row'}>
+		<nav class="types" aria-label={$_('compendium.types')} use:rowGrid={'.types-row'} data-region>
 			<div class="types-row">
 				{#each types as t (t)}
 					<Chip active={t === selectedType} onclick={() => pick(t)}>
@@ -470,7 +470,7 @@
 			</div>
 		</nav>
 
-		<div class="controls">
+		<div class="controls" data-region>
 			<details class="disclosure" bind:open={groupOpen} use:detailsMenu>
 				<summary class="pill-btn"
 					>{$_('compendium.grouping')} · <b>{groupLabel ? $_(groupLabel) : ''}</b></summary
@@ -584,7 +584,7 @@
 						</button>
 						<button
 							class="mode-item"
-							disabled={!selected}
+							aria-disabled={selected ? undefined : true}
 							onclick={() => {
 								pickerOpen = false;
 								if (selected) openEditor(selected);
@@ -631,99 +631,102 @@
 						>{/if}
 				{/snippet}
 			</EntryList>
-			{#if showDrafts && graph}
-				<DraftsPane
-					{graph}
-					onResume={resumeDraft}
-					onResolveOrphans={(orphans, startAt) => openOrphans(orphans, startAt)}
-				/>
-			{:else if editRow}
-				{#key editRow.effectiveId}
-					<div class="editor-2pane">
-						<div class="epane before">
-							<div class="epane-label eyebrow">{$_('compendium.paneCurrent')}</div>
-							<WikiDetail detail={editorBefore} />
-						</div>
-						<div class="epane after">
-							<div class="epane-label eyebrow edit">{$_('compendium.paneEdit')}</div>
-							<EditContentForm
-								type={editRow.type}
-								editRow={editRow ?? undefined}
-								onsave={(id, savedType) =>
-									sayIfFails($_('app.actionFailed'), onSaved(id, savedType))}
-								oncancel={() => (editRow = null)}
-								ondelete={() => (confirmDelete = editRow)}
-							/>
-						</div>
-					</div>
-				{/key}
-			{:else if adding}
-				{#key resumeAdd?.guid ?? selectedType}
-					<EditContentForm
-						type={selectedType}
-						onsave={(id, savedType) => sayIfFails($_('app.actionFailed'), onSaved(id, savedType))}
-						oncancel={() => {
-							adding = false;
-							resumeAdd = undefined;
-						}}
-						resumeGuid={resumeAdd?.guid}
-						resumeDraft={resumeAdd?.data}
+			<!-- one F6 region for whatever the right side shows: the article, its editor, the drafts -->
+			<div class="entry-pane" data-region>
+				{#if showDrafts && graph}
+					<DraftsPane
+						{graph}
+						onResume={resumeDraft}
+						onResolveOrphans={(orphans, startAt) => openOrphans(orphans, startAt)}
 					/>
-				{/key}
-			{:else}
-				<WikiDetail {detail}>
-					{#snippet titleAside()}
-						{#if selectedEditions.length > 1}
-							<div class="segment-group" role="group" aria-label={$_('compendium.edition')}>
-								{#each selectedEditions as edition (edition.effectiveId)}
-									<button
-										class:on={edition.effectiveId === selected?.effectiveId}
-										aria-pressed={edition.effectiveId === selected?.effectiveId}
-										onclick={() => openEntry(edition)}>{editionLabel(edition.systems)}</button
+				{:else if editRow}
+					{#key editRow.effectiveId}
+						<div class="editor-2pane">
+							<div class="epane before">
+								<div class="epane-label eyebrow">{$_('compendium.paneCurrent')}</div>
+								<WikiDetail detail={editorBefore} />
+							</div>
+							<div class="epane after">
+								<div class="epane-label eyebrow edit">{$_('compendium.paneEdit')}</div>
+								<EditContentForm
+									type={editRow.type}
+									editRow={editRow ?? undefined}
+									onsave={(id, savedType) =>
+										sayIfFails($_('app.actionFailed'), onSaved(id, savedType))}
+									oncancel={() => (editRow = null)}
+									ondelete={() => (confirmDelete = editRow)}
+								/>
+							</div>
+						</div>
+					{/key}
+				{:else if adding}
+					{#key resumeAdd?.guid ?? selectedType}
+						<EditContentForm
+							type={selectedType}
+							onsave={(id, savedType) => sayIfFails($_('app.actionFailed'), onSaved(id, savedType))}
+							oncancel={() => {
+								adding = false;
+								resumeAdd = undefined;
+							}}
+							resumeGuid={resumeAdd?.guid}
+							resumeDraft={resumeAdd?.data}
+						/>
+					{/key}
+				{:else}
+					<WikiDetail {detail}>
+						{#snippet titleAside()}
+							{#if selectedEditions.length > 1}
+								<div class="segment-group" role="group" aria-label={$_('compendium.edition')}>
+									{#each selectedEditions as edition (edition.effectiveId)}
+										<button
+											class:on={edition.effectiveId === selected?.effectiveId}
+											aria-pressed={edition.effectiveId === selected?.effectiveId}
+											onclick={() => openEntry(edition)}>{editionLabel(edition.systems)}</button
+										>
+									{/each}
+								</div>
+							{/if}
+						{/snippet}
+						{#snippet footer()}
+							{#if selected && otherEdition && differences.length}
+								<!-- what a player moving between tables watches for, read from the cells -->
+								<p class="edition-differs">
+									<b
+										>{$_('compendium.differsIn', {
+											values: { edition: editionLabel(otherEdition.systems) },
+										})}</b
 									>
-								{/each}
-							</div>
-						{/if}
-					{/snippet}
-					{#snippet footer()}
-						{#if selected && otherEdition && differences.length}
-							<!-- what a player moving between tables watches for, read from the cells -->
-							<p class="edition-differs">
-								<b
-									>{$_('compendium.differsIn', {
-										values: { edition: editionLabel(otherEdition.systems) },
-									})}</b
-								>
-								{differences.join(' · ')}
-							</p>
-						{/if}
-						{#if graph && selected}
-							<LinkedRows
-								parent={selected}
-								{graph}
-								locale={contentLocale}
-								onopen={(row) => openEntry(row, { follow: true })}
-								onadd={addLinkedRow}
-							/>
-						{/if}
-						{#if isHomebrew(selected)}
-							<!-- your own row: manage it from the bottom of its article -->
-							<div class="homebrew-actions">
-								<button
-									class="hb-btn"
-									onclick={() =>
-										selected && sayIfFails($_('app.actionFailed'), convertToDraft(selected))}
-									>{$_('compendium.moveToDrafts')}</button
-								>
+									{differences.join(' · ')}
+								</p>
+							{/if}
+							{#if graph && selected}
+								<LinkedRows
+									parent={selected}
+									{graph}
+									locale={contentLocale}
+									onopen={(row) => openEntry(row, { follow: true })}
+									onadd={addLinkedRow}
+								/>
+							{/if}
+							{#if isHomebrew(selected)}
+								<!-- your own row: manage it from the bottom of its article -->
+								<div class="homebrew-actions">
+									<button
+										class="hb-btn"
+										onclick={() =>
+											selected && sayIfFails($_('app.actionFailed'), convertToDraft(selected))}
+										>{$_('compendium.moveToDrafts')}</button
+									>
 
-								<button class="hb-btn danger" onclick={() => (confirmDelete = selected)}
-									>{$_('compendium.deleteEntry')}</button
-								>
-							</div>
-						{/if}
-					{/snippet}
-				</WikiDetail>
-			{/if}
+									<button class="hb-btn danger" onclick={() => (confirmDelete = selected)}
+										>{$_('compendium.deleteEntry')}</button
+									>
+								</div>
+							{/if}
+						{/snippet}
+					</WikiDetail>
+				{/if}
+			</div>
 		</div>
 	</div>
 
@@ -968,7 +971,7 @@
 		color: var(--color-text);
 		cursor: pointer;
 	}
-	.mode-item:hover:not(:disabled) {
+	.mode-item:hover:not([aria-disabled='true']) {
 		background: var(--color-surface-2);
 	}
 	.mode-item b {
@@ -979,7 +982,7 @@
 		font-size: var(--font-size-xs);
 		color: var(--color-text-muted);
 	}
-	.mode-item:disabled {
+	.mode-item[aria-disabled='true'] {
 		opacity: 0.5;
 		cursor: default;
 	}
@@ -987,6 +990,13 @@
 		display: flex;
 		flex-direction: column;
 		height: 100%;
+		min-height: 0;
+	}
+	/* the right column's one box, which hands its whole cell on to what it holds */
+	.entry-pane {
+		display: grid;
+		grid-template-rows: minmax(0, 1fr);
+		min-width: 0;
 		min-height: 0;
 	}
 	.two-column {

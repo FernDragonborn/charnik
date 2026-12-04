@@ -144,12 +144,6 @@
 	}
 
 	const activate = (id: string) => (app.theme = id);
-	function onCardKeydown(e: KeyboardEvent, id: string) {
-		if (e.key === 'Enter' || e.key === ' ') {
-			e.preventDefault();
-			activate(id);
-		}
-	}
 	// the TOKEN's own name, deliberately untranslated: it is the key the user writes in their theme
 	// JSON, so a translated label would name something they cannot find in the file they hand-edit
 	const label = (token: ThemeableToken) => token.replace(/^color-/, '').replace(/-/g, ' ');
@@ -185,25 +179,14 @@
 	<div class="theme-grid">
 		<!-- dark / light: the only non-deletable themes (they live in tokens.css) -->
 		{#each BUILT_INS as b (b.id)}
-			<div
-				class="theme-card"
-				class:active={app.theme === b.id}
-				role="button"
-				tabindex="0"
-				onclick={() => activate(b.id)}
-				onkeydown={(e) => onCardKeydown(e, b.id)}
-			>
-				<div class="theme-pick">
+			<div class="theme-card" class:active={app.theme === b.id}>
+				<button class="theme-pick" aria-pressed={app.theme === b.id} onclick={() => activate(b.id)}>
 					<span class="theme-name"><Icon name={b.icon} size={13} /> {b.name}</span>
 					<span class="theme-tag eyebrow">{$_('settings.themes.builtIn')}</span>
-				</div>
+				</button>
 				<div class="theme-actions">
-					<button
-						class="btn ghost"
-						onclick={(e) => {
-							e.stopPropagation();
-							cloneTheme(b.id, b.clean);
-						}}>{$_('settings.themes.clone')}</button
+					<button class="btn ghost" onclick={() => cloneTheme(b.id, b.clean)}
+						>{$_('settings.themes.clone')}</button
 					>
 				</div>
 			</div>
@@ -211,50 +194,27 @@
 
 		<!-- every other theme: the seeded bundled palettes + the user's own — all editable + deletable -->
 		{#each app.customThemes as t (t.id)}
-			<div
-				class="theme-card"
-				class:active={app.theme === t.id}
-				role="button"
-				tabindex="0"
-				onclick={() => activate(t.id)}
-				onkeydown={(e) => onCardKeydown(e, t.id)}
-			>
-				<div class="theme-pick">
+			<div class="theme-card" class:active={app.theme === t.id}>
+				<button class="theme-pick" aria-pressed={app.theme === t.id} onclick={() => activate(t.id)}>
 					<span class="theme-name">{t.name}</span>
 					<span class="theme-swatches">
 						{#each SWATCHES as s (s)}
 							<span class="swatch" style="background: {t.tokens[s] ?? 'transparent'}"></span>
 						{/each}
 					</span>
-				</div>
+				</button>
 				<div class="theme-actions">
-					<button
-						class="btn ghost"
-						onclick={(e) => {
-							e.stopPropagation();
-							mode = { view: 'edit', id: t.id };
-						}}>{$_('settings.themes.edit')}</button
+					<button class="btn ghost" onclick={() => (mode = { view: 'edit', id: t.id })}
+						>{$_('settings.themes.edit')}</button
 					>
-					<button
-						class="btn ghost"
-						onclick={(e) => {
-							e.stopPropagation();
-							duplicate(t);
-						}}>{$_('settings.themes.duplicate')}</button
+					<button class="btn ghost" onclick={() => duplicate(t)}
+						>{$_('settings.themes.duplicate')}</button
 					>
-					<button
-						class="btn ghost"
-						onclick={(e) => {
-							e.stopPropagation();
-							exportTheme(t);
-						}}>{$_('settings.themes.export')}</button
+					<button class="btn ghost" onclick={() => exportTheme(t)}
+						>{$_('settings.themes.export')}</button
 					>
-					<button
-						class="btn ghost danger"
-						onclick={(e) => {
-							e.stopPropagation();
-							deleting = { id: t.id, name: t.name };
-						}}>{$_('settings.themes.delete')}</button
+					<button class="btn ghost danger" onclick={() => (deleting = { id: t.id, name: t.name })}
+						>{$_('settings.themes.delete')}</button
 					>
 				</div>
 			</div>
@@ -297,7 +257,12 @@
 		{#each THEMEABLE_TOKENS as token (token)}
 			{@const value = editing.tokens[token] ?? ''}
 			<div class="token-row">
-				<span class="token-label eyebrow">{label(token)}</span>
+				<span class="token-names">
+					<span class="token-label eyebrow">{label(token)}</span>
+					<span class="token-use" id="token-use-{token}"
+						>{$_(`settings.themes.tokenUse.${token}`)}</span
+					>
+				</span>
 				{#if isColorToken(token) && isHex6(value)}
 					<input
 						class="color-input"
@@ -314,6 +279,7 @@
 					{value}
 					oninput={(e) => setToken(editing.id, token, e.currentTarget.value)}
 					aria-label={label(token)}
+					aria-describedby="token-use-{token}"
 				/>
 			</div>
 		{/each}
@@ -364,16 +330,33 @@
 		border: 1px solid var(--color-border);
 		border-radius: var(--radius);
 		padding: var(--space-3);
-		cursor: pointer;
+		position: relative;
 	}
 	.theme-card.active {
 		border-color: var(--color-accent);
 	}
-	.theme-card:focus-visible {
-		outline: 2px solid var(--color-accent);
-		outline-offset: 2px;
+	/* the name is the card's one control, stretched over all of it, so a press anywhere picks the
+	   theme while the actions stay buttons of their own beside it rather than inside it */
+	.theme-pick::after {
+		content: '';
+		position: absolute;
+		inset: 0;
+		border-radius: inherit;
+	}
+	.theme-pick:focus-visible {
+		outline: none;
+	}
+	.theme-card:has(.theme-pick:focus-visible) {
+		outline: var(--focus-ring);
+		outline-offset: var(--focus-offset);
 	}
 	.theme-pick {
+		padding: 0;
+		background: none;
+		border: 0;
+		font: inherit;
+		text-align: start;
+		cursor: pointer;
 		display: flex;
 		flex: 1;
 		width: 100%;
@@ -406,6 +389,7 @@
 		flex: none;
 	}
 	.theme-actions {
+		position: relative;
 		display: flex;
 		flex-wrap: wrap;
 		gap: var(--space-1-5);
@@ -429,7 +413,7 @@
 	}
 	.token-grid {
 		display: grid;
-		grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+		grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
 		gap: var(--space-2) var(--space-4);
 	}
 	.token-row {
@@ -437,8 +421,17 @@
 		align-items: center;
 		gap: var(--space-2);
 	}
+	.token-names {
+		display: flex;
+		flex-direction: column;
+		flex: 0 0 160px;
+		min-width: 0;
+	}
+	.token-use {
+		font-size: var(--font-size-micro);
+		color: var(--color-text-muted);
+	}
 	.token-label {
-		flex: 0 0 96px;
 		font-size: var(--font-size-micro);
 		white-space: nowrap;
 		overflow: hidden;

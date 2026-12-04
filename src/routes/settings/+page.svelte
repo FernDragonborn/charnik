@@ -4,6 +4,9 @@
 	// controls: health diagnostics, two-dimensional source filtering, and collision resolution.
 	import { onMount } from 'svelte';
 	import { page } from '$app/state';
+	import { goto } from '$app/navigation';
+	import { resolve } from '$app/paths';
+	import { walkInlineOptions } from '#lib/util/option-walk.ts';
 	import { loadContentStore, content } from '#lib/content/store.svelte.ts';
 	import { detectCollisions, isOwnFork } from '#lib/content/sources.svelte.ts';
 	import GeneralSettings from '#lib/components/settings/GeneralSettings.svelte';
@@ -44,6 +47,13 @@
 
 	onMount(loadContentStore);
 
+	const tabDomId = (id: string) => `settings-tab-${id}`;
+	// the open tab is in the address, so a reload and a shared link land on it
+	function pick(id: Tab): void {
+		tab = id;
+		void goto(resolve(`settings?tab=${id}`), { replace: true, reset: false });
+	}
+
 	const graph = $derived(content.graph);
 	// badge counts on the tabs
 	// the badge must count EVERYTHING the panel shows, derive-time issues included — otherwise a
@@ -75,16 +85,34 @@
 
 <div class="settings">
 	<h1>{$_('nav.settings')}</h1>
-	<div class="tabs">
+	<div class="tabs" role="tablist" aria-label={$_('nav.settings')}>
 		{#each TABS as t (t.id)}
-			<button class="tab" class:active={tab === t.id} onclick={() => (tab = t.id)}>
+			<button
+				role="tab"
+				id={tabDomId(t.id)}
+				class="tab"
+				class:active={tab === t.id}
+				aria-selected={tab === t.id}
+				aria-controls="settings-panel"
+				tabindex={tab === t.id ? 0 : -1}
+				onclick={() => pick(t.id)}
+				onkeydown={(event) =>
+					walkInlineOptions(event, {
+						ids: TABS.map(({ id }) => id),
+						previewId: t.id,
+						onpreview: (next) => {
+							pick(next as Tab);
+							document.getElementById(tabDomId(next))?.focus();
+						},
+					})}
+			>
 				{$_(`settings.tab.${t.id}`)}
 				{#if t.badge && t.badge() > 0}<span class="badge">{t.badge()}</span>{/if}
 			</button>
 		{/each}
 	</div>
 
-	<div class="panel">
+	<div class="panel" role="tabpanel" id="settings-panel" aria-labelledby={tabDomId(tab)}>
 		{#if tab === 'general'}
 			<GeneralSettings />
 		{:else if tab === 'themes'}

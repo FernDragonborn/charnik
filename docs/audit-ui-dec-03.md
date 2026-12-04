@@ -210,18 +210,25 @@ its line in `README.md`, once every box is ticked or the item has moved into a t
       silently, and a homebrew row carries no mark.
 - [x] **C16 · minor · type-chip counts ignore Shown editions, and small text fails contrast**
       (`.count` 2.22:1 light, 2.57:1 dark; `.edition-tag` 3.10:1).
-- [ ] **C17 · minor · Settings' tabs are buttons**: no arrows, no URL, and the Table pane is reached
+- [x] **C17 · minor · Settings' tabs are buttons**: no arrows, no URL, and the Table pane is reached
       only by its link.
+      **Closed:** the tabs are a tablist walked by the arrows, and the open one is in the address.
+      The Table tab stands wherever the build has a table: the app asks at every start.
 - [x] **C18 · minor · the language chip reads "UK"** — the United Kingdom to many — and stands in the
       corner of every dialog.
       **Closed:** the chip reads "Укр", "Eng". The dialog corner stays: `internals/ui.md` asks every
       full-screen dialog to carry the switch, for a reader who cannot read the language it opened in.
 - [x] **C19 · minor · the topbar's moon and sun drop a custom theme.**
       **Moved:** `work/ui.md` ▸ THEME-FOLLOWS-SYSTEM, whose press switches between the two picks.
-- [ ] **C20 · minor · theme cards nest buttons in a `role=button`; the token editor says nothing about
+- [x] **C20 · minor · theme cards nest buttons in a `role=button`; the token editor says nothing about
       where a token is used.**
-- [ ] **C21 · minor · the editor says "Systems" where the field is "Editions", disables a menu item,
+      **Closed:** a card's name is its button, its actions buttons beside it; each token says where
+      it shows.
+- [x] **C21 · minor · the editor says "Systems" where the field is "Editions", disables a menu item,
       and widens the page when it opens.**
+      **Closed:** the Editor item with no article chosen stays reachable and says why it is blocked.
+      "Systems" and the widening did not reproduce in any of the editor's modes at 760–1536: the
+      field reads "Editions" and the page keeps the window's width.
 - [x] **C22 · minor · empty sections still show** ("OPTION · Nothing here yet."), a monster subtitle
       ends in "·", and Ukrainian keeps "1d6 acid" and "60 ft".
       **Closed:** an empty linked table is its add button alone, or nothing where content is read-only;
@@ -229,10 +236,10 @@ its line in `README.md`, once every box is ticked or the item has moved into a t
 - [x] **C23 · minor · the palette repeats its group headers out of order** and lists four pages.
       **Closed:** each type is one group, in the order its best match ranks, its heading from the
       catalog. The four pages stay: with an empty query they are the palette's whole use.
-- [ ] **C24 · minor · sixteen type chips are sixteen Tab stops; the compendium has no F6 regions;
+- [x] **C24 · minor · sixteen type chips are sixteen Tab stops; the compendium has no F6 regions;
       Shown editions refuses to turn off the last one without a word.**
-      **Partly closed:** the type chips are one Tab stop walked by the arrows; the last shown edition
-      says why it stays. Left: F6 regions in the compendium.
+      **Closed:** the type chips are one Tab stop walked by the arrows; the last shown edition says
+      why it stays; F6 walks the types, the controls, the list and the article.
 - [x] **C25 · minor · the Table's copy**: "the public relays of number 0"; a request prompt that
       Escape does not close.
 
