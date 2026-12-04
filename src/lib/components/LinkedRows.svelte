@@ -40,7 +40,7 @@
 </script>
 
 <!-- a table with no rows is only the way to add one: where nothing can be added it is not shown,
-     and elsewhere it is the add button alone, with no heading over nothing (audit-ui C22) -->
+     and elsewhere it is the add button alone, with no heading over nothing -->
 {#if link && rows.length === 0 && !readOnly}
 	<button class="hb-btn linked-add-only" onclick={() => onadd(link.child, prefill)}>
 		<Icon name="plus" size={14} />

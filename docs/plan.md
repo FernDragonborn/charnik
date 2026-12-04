@@ -264,8 +264,6 @@ position and are given per wave, because most of them were learned the hard way.
     order is TABLE-LINK-LOG with TABLE-LINK-REMEMBER, then TABLE-LINK-WEB, then DEMO-FULL.
   Every new surface follows KEYBOARD-NAV's standard (`ui.md`) from its first line; the play
   screen's own repair is that item's.
-  **The UI audit's blockers** (`audit-ui-dec-03.md`: A1–A4, B1–B5, C1) are the release gate's
-  first two clauses and go first; its majors follow, then its minors.
   1. **DEFENCE-STRIP** — `ui.md`. The strip is one component on both screens, groups named for what
      MOVES and the qualifier in the chip; the `Saves` group has not found its formatting. The
      maintainer redraws the mock, and nothing is built until it exists.

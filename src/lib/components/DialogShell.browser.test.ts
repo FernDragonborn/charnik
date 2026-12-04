@@ -57,7 +57,7 @@ describe('DialogShell — the way out', () => {
 		await expect.element(page.getByRole('dialog')).toBeInTheDocument();
 	});
 
-	it('onEscape answers Escape alone: the backdrop stays dead (a GM request, audit-ui C25)', async () => {
+	it('onEscape answers Escape alone: the backdrop stays dead (a GM request)', async () => {
 		const onEscape = vi.fn();
 		const screen = await render(DialogShell, {
 			titleId: 'dialog-title',

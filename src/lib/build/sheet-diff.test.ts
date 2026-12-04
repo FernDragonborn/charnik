@@ -41,7 +41,7 @@ describe('diffSheets', () => {
 		expect(diffSheets(sheet, sheet)).toEqual([]);
 	});
 
-	it('says a sense gained and a tool newly proficient (audit-ui B27)', async () => {
+	it('says a sense gained and a tool newly proficient', async () => {
 		const g = await graphOf();
 		const before = deriveSheet(fighter(), g);
 		const after = {

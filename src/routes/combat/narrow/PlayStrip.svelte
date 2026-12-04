@@ -44,7 +44,7 @@
 
 <style>
 	/* one line while it fits; what does not fit takes a second line rather than slipping off the edge,
-	   where a rest or the clock behind a concentration save was lost (audit-ui A12) */
+	   where a rest or the clock behind a concentration save was lost */
 	.play-strip {
 		flex: none;
 		display: flex;

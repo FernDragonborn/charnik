@@ -100,7 +100,7 @@ describe.each(EDITIONS)(
 			expect(itemRarities(ladder)).toEqual(['uncommon', 'rare', 'very_rare']);
 			const groups = groupRows([belt, ladder], 'rarity', { type: 'item', t: (key) => key, graph });
 			expect(groups.map((g) => [g.label, g.rows.map((r) => r.id)])).toEqual([
-				// the heading is the rarity's catalog word (audit-ui C10); this translator answers with its key
+				// the heading is the rarity's catalog word; this translator answers with its key
 				['itemRarity.legendary', ['belt_of_giant_strength']],
 				['itemRarity.rare', ['belt_of_giant_strength', 'weapon_1_2_or_3']],
 				['itemRarity.uncommon', ['weapon_1_2_or_3']],

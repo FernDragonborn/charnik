@@ -18,7 +18,7 @@
 	// the focus goes to the surface itself, not its first control: a value there would open its own
 	// explanation over the very thing that was just asked to be read; Tab walks on from it. A surface
 	// that asks for typing — the hit points' amount — gives it to its field, which explains nothing
-	// and is what the key the player is already pressing is for (audit-ui A11)
+	// and is what the key the player is already pressing is for
 	$effect(() => {
 		if (!box || box.contains(document.activeElement)) return;
 		const field = box.querySelector<HTMLInputElement | HTMLTextAreaElement>('input, textarea');

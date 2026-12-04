@@ -106,7 +106,7 @@ export function facetFor(type: ContentType): Grouping | null {
 }
 
 /** The app's own word for a value of a column, where it has one: a school, a rarity, a category is
- *  the app's vocabulary and reads in the reader's language (audit-ui C10). */
+ *  the app's vocabulary and reads in the reader's language. */
 const VALUE_CATALOG: Readonly<Record<string, string>> = {
 	'spell.school': 'spellSchool',
 	'item.rarity': 'itemRarity',

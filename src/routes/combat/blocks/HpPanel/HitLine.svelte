@@ -324,7 +324,7 @@
 		color: var(--color-text-muted);
 	}
 
-	/* ---- under a finger at any width, everything pressed is 44px (audit-ui A14) ---- */
+	/* ---- under a finger at any width, everything pressed is 44px ---- */
 	@media (pointer: coarse) {
 		.hit-field {
 			min-height: 2.75rem;

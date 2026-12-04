@@ -19,7 +19,7 @@
 {#if pending && request}
 	<!-- keyed by the request: the next one opens as a new dialog, its focus on Decline, so a second
 	     press meant for the first cannot accept what replaced it. Escape declines, a press outside does
-	     nothing: a deliberate key may answer, a stray click may not (audit-ui C25) -->
+	     nothing: a deliberate key may answer, a stray click may not -->
 	{#key pending.requestId}
 		<DialogShell
 			titleId="table-request-title"

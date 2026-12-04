@@ -40,7 +40,7 @@ describe('two-dimensional source filtering', () => {
 		expect(isRowActive(srd, cfg({ collisions: { 'effect:fireball@5e': 'all' } }))).toBe(true);
 	});
 
-	it("a fork's resolution reaches only its own edition: the 5.5e row stays (audit-ui C2)", () => {
+	it("a fork's resolution reaches only its own edition: the 5.5e row stays", () => {
 		const srd = row('fireball', 'SRD 5.1', ['5e']);
 		const newer = row('fireball', 'SRD 5.2.1', ['5.5e']);
 		const hb = row('fireball', 'Homebrew', ['5e']);

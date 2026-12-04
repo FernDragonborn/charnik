@@ -221,7 +221,7 @@
 		{/each}
 	</div>
 	{#if deletedBundled.length}
-		<!-- a shipped palette deleted is one press from back: a delete is not a one-way door (audit-ui C14) -->
+		<!-- a shipped palette deleted is one press from back: a delete is not a one-way door -->
 		<div class="themes-restore">
 			{#each deletedBundled as t (t.id)}
 				<button class="btn ghost" onclick={() => addTheme(structuredClone(t))}

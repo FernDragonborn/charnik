@@ -88,7 +88,7 @@
   - **A monster of two sizes reads as one, its other size in its type.** SRD 5.2.1 prints 36 stat
     blocks "Medium or Small Humanoid" (the Assassin, the Mage, the werecreatures…); the 2024 pack
     has `size` `medium` and `creature_type` `or small humanoid`, which the compendium's type filter
-    lists as a type of its own (audit-ui C10). Monster `size` becomes a list of `Size` (`medium,small`,
+    lists as a type of its own. Monster `size` becomes a list of `Size` (`medium,small`,
     read through `splitList`), the 36 rows get it and a bare `creature_type`, and the article says
     both sizes. Nothing derives from a monster's size today, so the readers are the schema, the
     article line and the list's meta — a few dozen lines and one content commit with a seed bump.

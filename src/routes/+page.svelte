@@ -62,7 +62,7 @@
 	};
 
 	/** The card now standing where a removed one was — the next, else the new last — or, with the
-	 *  list empty, the way to start one (audit-ui B17). */
+	 *  list empty, the way to start one. */
 	async function focusNear(card: number): Promise<void> {
 		await tick();
 		const opens = list ? [...list.querySelectorAll<HTMLElement>('.roster-open')] : [];

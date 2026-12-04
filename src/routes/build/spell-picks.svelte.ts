@@ -175,7 +175,7 @@ export class SpellPicks {
 	};
 
 	/** A spell the character already has from another source. No rule in either SRD forbids learning
-	 *  it twice, so the pick is taken; it adds nothing, so it is said (audit-ui B22). */
+	 *  it twice, so the pick is taken; it adds nothing, so it is said. */
 	private sayIfHeldElsewhere(ref: string): void {
 		if (!this.held.includes(ref)) return;
 		toast(t('build.notice.spellAlreadyHeld', { spell: rowName(this.host().graph?.get(ref)) }));

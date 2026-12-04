@@ -295,7 +295,7 @@ export class BuildVM {
 	// --- the edition this character is built in --------------------------------
 	/**
 	 * The row a pick becomes in `system`: itself when it is there, else the row of the same type and
-	 * id the other edition ships (a 5e Rogue is the 5.5e Rogue's counterpart, audit-ui B13), else
+	 * id the other edition ships (a 5e Rogue is the 5.5e Rogue's counterpart), else
 	 * nothing. A ref that resolves to nothing at all stays as it is — that pick is already broken,
 	 * and switching is not what broke it.
 	 */

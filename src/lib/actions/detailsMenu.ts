@@ -3,8 +3,8 @@ import { FOCUSABLE } from './trapFocus';
 
 /**
  * A `<details>` used as a dropdown — the compendium's Group, Filter and Edit menus. Native details
- * stays open until its summary is pressed again and knows no keys, so this adds what a menu owes
- * (audit-ui C8): a press outside closes it, Escape closes it and hands the focus back to its
+ * stays open until its summary is pressed again and knows no keys, so this adds what a menu owes:
+ * a press outside closes it, Escape closes it and hands the focus back to its
  * summary, and ↑/↓/Home/End walk its controls, ↓ on the summary opening it onto the first.
  */
 export const detailsMenu: Action<HTMLDetailsElement> = (node) => {

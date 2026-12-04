@@ -61,7 +61,7 @@
 	let grid = $state<HTMLElement | null>(null);
 	const previewRow = $derived(options.find((o) => o.effectiveId === previewId));
 	// The grid is ONE Tab stop (ui.md ▸ A list of rows is one Tab stop): the highlighted cell holds
-	// it, the first when nothing is highlighted, and the arrows walk the rest (audit-ui B16).
+	// it, the first when nothing is highlighted, and the arrows walk the rest.
 	const tabStop = $derived(previewRow?.effectiveId ?? options[0]?.effectiveId);
 
 	// reading + the keyboard walk are the same contract in both pickers — see `picker-reading`.

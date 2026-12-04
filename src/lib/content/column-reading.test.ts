@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { loadPacks } from '../../test-support/real-content';
 import { columnHidden, columnWords, subclassFeatureWords } from './column-reading';
 
-describe('an article reads a column as words, not cells (audit-ui B1, C4)', () => {
+describe('an article reads a column as words, not cells', () => {
 	it('says abilities and skills by their catalog word, rows by their name, a spell with its level', async () => {
 		const graph = await loadPacks('srd-2014');
 		const tiefling = graph.list('species').find((r) => r.id === 'tiefling');

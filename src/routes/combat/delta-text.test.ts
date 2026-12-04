@@ -34,7 +34,7 @@ describe('a delta as the phrases its log line shows', () => {
 		]);
 	});
 
-	it('says a death save by its name, never by its field (audit-ui A13)', () => {
+	it('says a death save by its name, never by its field', () => {
 		const phrases = deltaPhrases(
 			[
 				{ path: ['play', 'deathSaves', 'successes'], from: 1, to: 0 },

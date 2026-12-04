@@ -4,7 +4,7 @@ import { exportCharacters, importCharacters } from './character-transfer';
 import { listCharacters, saveCharacter, SAVE_MODE } from './repository';
 import { buildCharacter } from '../../test-support/fixtures';
 
-describe('characters as a file the player keeps (audit-ui C6)', () => {
+describe('characters as a file the player keeps', () => {
 	it('exports every save and imports them back beside the originals, never over them', async () => {
 		const storage = new MemoryStorage();
 		const hero = buildCharacter({ id: 'hero', name: 'Hero', build: { photo: 'photo.png' } });

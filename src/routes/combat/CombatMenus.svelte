@@ -106,7 +106,7 @@
 		let left = r && overlay.left != null ? r.left : overlay.left;
 		let right = r && overlay.right != null ? viewportWidth - r.right : overlay.right;
 		let top = r ? r.bottom + 6 : overlay.top;
-		// a bar fixed along the bottom (the phone's tabs) is not room a menu may cover (audit-ui A5)
+		// a bar fixed along the bottom (the phone's tabs) is not room a menu may cover
 		const floor =
 			document.querySelector('[data-bottom-bar]')?.getBoundingClientRect().top ??
 			window.innerHeight;
@@ -199,7 +199,7 @@
 			pop.removeEventListener('focusin', focusIn);
 			pop.removeEventListener('focusout', closeOnFocusLeaving);
 			// a menu that closes with the focus inside it — an Enter that applied it — hands the focus
-			// back to what opened it, rather than letting it fall to the page (audit-ui A10)
+			// back to what opened it, rather than letting it fall to the page
 			if (!holdsFocus) return;
 			requestAnimationFrame(() => {
 				const lost = document.activeElement === document.body || !document.activeElement;

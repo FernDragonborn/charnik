@@ -87,7 +87,7 @@
       Dark. System resolves through `matchMedia('(prefers-color-scheme: dark)')` and follows its
       `change` event. WebKitGTK reports the GTK preference through that query. The topbar's
       moon/sun shows which of the two is on screen, and a press switches to the other pick, a custom
-      one included — today it drops a custom theme for the built-in (audit-ui C19). That
+      one included — today it drops a custom theme for the built-in. That
       makes the press an explicit Light or Dark mode.
       **What it needs:** a theme declares its kind. `CustomTheme` gains `kind`, an open enum
       (`light`, `dark`), and the bundled palettes declare theirs. The app state changes from one
@@ -127,6 +127,21 @@
       - The builder's name field cuts its own placeholder ("Name your character.").
       - The compendium spends its first 230px on the type chips and keeps the desktop's list and
         detail split, so "Select an entry to see its detail." holds half the screen under five rows.
+
+- [ ] **UNDRAWN-SCREENS · what no builder, roster, settings or compendium mock draws.** Editing a
+      character other than through level-up, and a level-up kept as a draft; the builder between
+      1100px and a phone; where a character's starting languages come from and how many, said beside
+      the picks; the roster's search, sort, duplicate and rename; character export and import on the
+      web; the way back to a bundled theme that was deleted; an article's history; a fork tied to the
+      row it forks; "Restore demo character" on an empty roster. Each is drawn before it is built.
+
+- [ ] **UI-READING-2 · the second reading of the UI, for use.** The first one (desktop 1024–1536,
+      the play screen at 320–1536) stopped short of: a 5e character in play; drags and Arrange; Wild
+      Shape, coins, rituals and upcasting; table requests on a real table; the desktop-only panes
+      (content updates, plugins, the data folder, file watching); the content-health and drift
+      dialogs; RTL. Read the same way — a Playwright drive per finding, its measurement beside it, a
+      box per finding in the tracker its subject owns. A screen reader, hover timing and a real phone
+      are the maintainer's.
 
 - [ ] **TARGET-WORDS · a provenance line names its target by its engine key.** A skill's popover
       reads "Poisoned: disadvantage on skill.stealth": the `advantage`/`disadvantage` lines in

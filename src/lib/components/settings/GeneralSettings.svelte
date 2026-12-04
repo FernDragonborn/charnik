@@ -28,7 +28,7 @@
 	function toggleEdition(id: SystemId) {
 		const on = app.activeEditions.includes(id);
 		if (on && app.activeEditions.length === 1) {
-			// the press is answered, not swallowed: it says why the last edition stays (audit-ui C24)
+			// the press is answered, not swallowed: it says why the last edition stays
 			toast($_('settings.editionLastKept'));
 			return;
 		}

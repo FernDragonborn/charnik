@@ -101,7 +101,7 @@
 	);
 
 	// ranked results mix their types; each type is one group, in the order its best match ranks, so a
-	// heading is never said twice (audit-ui C23). `sort` is stable: the rank holds inside a group.
+	// heading is never said twice. `sort` is stable: the rank holds inside a group.
 	// an article found in both editions is one result, at its best rank, saying both editions; it
 	// opens the edition that ranked first, and its article switches (`internals/content.md` ▸ One article, two editions).
 	// The player's own fork stays a result of its own.
@@ -142,7 +142,7 @@
 		closePalette();
 
 		// the element the palette opened from belongs to the page being left: the focus starts the new
-		// one at its content instead of falling to the document (audit-ui C7)
+		// one at its content instead of falling to the document
 		const to =
 			it.kind === 'page' ? it.href : compendiumEntryPath(BASE_PATH, it.type, it.source, it.slug);
 		void goto(to).then(() => document.getElementById('main')?.focus({ preventScroll: true }));

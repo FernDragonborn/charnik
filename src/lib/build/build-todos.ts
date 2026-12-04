@@ -39,7 +39,7 @@ export interface BuildTodo {
 	slotKey?: string;
 	level?: number;
 	/** The spell list a spells todo is about — a class's, or a feat's (Magic Initiate) — so its link
-	 *  opens that list rather than whichever the pane showed last (audit-ui B9). */
+	 *  opens that list rather than whichever the pane showed last. */
 	profileId?: string;
 }
 

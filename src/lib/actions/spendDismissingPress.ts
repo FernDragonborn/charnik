@@ -1,6 +1,6 @@
 /**
  * A finger's press that closes a surface is spent on closing it: the click it would become must not
- * reach the row under the finger, where it casts a spell or rolls an attack (audit-ui A4). A mouse
+ * reach the row under the finger, where it casts a spell or rolls an attack. A mouse
  * press passes through, as on any desktop: there the pointer is aimed, and one click closing a
  * popover and pressing the button under it is what a desktop user expects.
  *

@@ -167,7 +167,7 @@ describe('buildTodos', () => {
 		]);
 	});
 
-	it('an unplaced score, background boost or ASI ability blocks creation (audit-ui B2–B4)', () => {
+	it('an unplaced score, background boost or ASI ability blocks creation', () => {
 		const todos = buildTodos({
 			...done,
 			method: 'standard_array',
@@ -181,7 +181,7 @@ describe('buildTodos', () => {
 			['asiPicks', true],
 		]);
 	});
-	it('languages of choice are required of a new character, a reminder when editing (audit-ui B5)', () => {
+	it('languages of choice are required of a new character, a reminder when editing', () => {
 		const owed = (required: boolean) =>
 			buildTodos({ ...done, languagesOwed: { count: 2, required } }).map((t) => [t.key, t.required]);
 		expect(owed(true)).toEqual([['languages', true]]);
