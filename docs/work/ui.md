@@ -122,11 +122,39 @@
       theme cannot ship below the line. A palette that fails is adjusted in the mapping's derived
       shades and the change is noted, never silently. Each theme is then rendered on the play screen
       and the compendium for the maintainer to look at.
-- [ ] **PHONE-ROUTES · the screens other than play, at phone width.** MOBILE-ALPHA proves they do
-      not overflow; nothing yet proves they work under a finger. At 393×800 with touch:
-      - The builder's name field cuts its own placeholder ("Name your character.").
-      - The compendium spends its first 230px on the type chips and keeps the desktop's list and
-        detail split, so "Select an entry to see its detail." holds half the screen under five rows.
+- [ ] **PHONE-ROUTES · the screens other than play, at phone width.** Exercise the tasks with touch
+      at 393×800 in English and 320×680 in Ukrainian, as well as a wide mouse viewport. Keep the
+      character's edition, article edition switches, and the same draft and picker behavior.
+  - [ ] **Compendium browse and read.** At 393×800 the spell search starts at y327, below 16 type
+        chips and the browse and edit controls. The empty article reserves 116px and five result
+        rows fit. Tap Acid Splash and two complete rows fit while the article gets 239px, with its
+        own scroll area. At 320×680 the Fireball deep link puts its title at y694, under a list of
+        unfiltered cantrips. Put search and results first, with type and filters on demand. A tap
+        or a link from global search opens the article as the primary view, with edition switching,
+        linked articles, and a visible way back to results. Read the article in one scroll area.
+  - [ ] **Compendium history.** Open Acid Splash from `/compendium` and press browser Back. The
+        URL returns to the list and the old article stays open. The route effect returns early
+        for an empty entry parameter. Back to results clears the article and restores the query,
+        filters, list position and focus. Back from a linked article restores its parent article.
+  - [ ] **Builder tasks and review.** On a fresh build at 393×800, the first class row starts at
+        y858 and Create at y2591. The initial viewport has no required-choice list. Tapping Species
+        moves `main` down the sheet and scrolls the document another 428px, so `main` ends at y372
+        with blank space below. The Human article covers the inspector's diff, and Take keeps it
+        open until the player closes the article and then the inspector. Give the phone a visible
+        list of remaining choices and a reachable review action. Bring one picker or article into
+        view at a time, show the diff before taking, and return to the originating step on take or
+        cancel. Keep search available without focusing a text field on every touch entry. Design
+        the create and level-up paths with N3. Verify both editions from roster to saved character,
+        including resuming a draft and making a level-up choice.
+  - [ ] **Phone navigation.** At 320px in Ukrainian, `Довідник` and `Налаштування` have zero visible
+        width before the navigation strip scrolls. Tapping Continue on the first-visit warning
+        focuses the skip link. It overlays the wordmark and roster link. After swiping the strip
+        left, it intercepts a tap on `Довідник` and sends it to `#main`. Give the compendium a visible
+        entrance from the roster and restore focus after the warning without covering navigation.
+        Keep the skip link available by keyboard.
+  - [ ] **Builder name field.** At 393px in English the field is 191px wide and truncates its
+        placeholder beside the level and undo controls. Give the name a visible label and a row
+        wide enough to edit it.
 
 - [ ] **UNDRAWN-SCREENS · what no builder, roster, settings or compendium mock draws.** Editing a
       character other than through level-up, and a level-up kept as a draft; the builder between
