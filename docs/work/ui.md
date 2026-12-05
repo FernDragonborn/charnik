@@ -2,15 +2,15 @@
 
 > Tracker. Screens, the builder, accessibility and UI copy. The contracts are
 > [`../internals/ui.md`](../internals/ui.md); the ORDER is [`plan.md`](../plan.md) ▸ Implementation order.
+> Every open item gates 0.9.0.
 
 - [~] **N3 · Builder/level-up redesign — descriptions everywhere.** Requirement: NOTHING is picked
   blind (spells, feats, subclasses, maneuvers, features). The live-sheet-plus-inspector shape is
   built and its contract is `docs/internals/ui.md` ▸ "The builder is a live sheet, not a form" +
   "the picker contract". A feature's choices render here as the Feature options pane (`OptionsPane`). Open tails:
-  - [ ] **The guided ("walk me through it") second mode.** Not this release — it needs
-        its own design session, and the todo bar already carries the guidance a first-time build
-        needs. Cheap when it comes: the inspector's targets are a data descriptor, so a wizard is a
-        second entry point onto the same view-model, not a rewrite.
+  - [ ] **The guided ("walk me through it") second mode.** Design the guided build and level-up
+        flows together. The inspector's targets provide the steps for a second entry point onto the
+        same view-model.
 - [ ] **PX-SCALE · the sizes components still write as px get a scale of their own.** 815 px
   literals sit in `<style>` blocks, most in
   `HpPanel/DownSide`, `EditContentForm`, `CombatMenus` and the compendium entry. Every one that
@@ -67,7 +67,7 @@
       of both halves, so what this needs is the surface and the persisted value, not a rework.
       Worth scoping WITH the rest of the interaction settings rather than alone: Reduce motion
       already stands on Settings ▸ General, a longer double-tap window would go beside it, and one
-      pane asked for once beats three settings arriving separately. LATE — after the UI stops moving.
+      pane asked for once beats three settings arriving separately.
 
 - [~] **TITLE-POPOVER · an explanation appears where the pointer is, not where Windows decides.**
       The pass is done: every `title` that EXPLAINED a control or a value is the provenance popover
@@ -206,13 +206,10 @@
   itself (as in VS Code), which would take the grip out of its row's cells; more F6 regions as they
   are asked for.
 
-- [ ] **ONBOARD · First-run onboarding — needs its own design session, and it comes LATE.** Not because
-  it is unimportant: the UI is moving under it right now (the a11y picker rework), and onboarding
-  written against a surface that is still changing has to be written twice. Schedule the session once the current UI wave settles; until then this item collects
-  the trigger and the constraints, nothing more. The trigger: the
-  app keeps accumulating things a first-time user cannot deduce (Shift-click a stat to open the roll
-  tray instead of rolling it, `Ctrl+K`, the fact that all content is CSV on disk they may edit live,
-  and — once UBUG-20 lands — that an eligible damage pill is clickable). **Maintainer constraints:**
+- [ ] **ONBOARD · First-run onboarding.** Schedule its design session once the 0.9.0 UI settles.
+  Introduce the roll tray's Shift-click shortcut, `Ctrl+K` and the editable CSV files on disk.
+  Surface eligible damage pills when they can be clicked.
+  **Maintainer constraints:**
   minimum text, maximum interactivity, because (a) less to translate, (b) long tutorials actively repel
   people from a new app.
   **Design position to start from (not yet agreed, argue it when it's picked up):**
