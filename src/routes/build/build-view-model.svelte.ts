@@ -42,6 +42,8 @@ import {
 	spokenLanguages,
 } from '#lib/character/features.ts';
 import { originCantripOptions } from '#lib/character/species-spells.ts';
+import { multiclassToolGrants } from '#lib/character/granted-proficiency.ts';
+import { parseItemTags } from '#lib/content/item-tags.ts';
 import { SpellPicks } from './spell-picks.svelte';
 import { splitList, TOOL_ITEM_CATEGORY, type ContentType } from '#lib/content/schemas.ts';
 import { app, type SystemId } from '#lib/stores/app.svelte.ts';
@@ -104,7 +106,7 @@ export class BuildVM {
 	};
 	toggleTool = (id: string) => {
 		// granted by the background or by a feat's choice: locked on, and un-picked where it was picked
-		if (this.backgroundTools.includes(id) || this.feats.featToolPicks.includes(id)) return;
+		if (this.classTools.includes(id) || this.backgroundTools.includes(id) || this.feats.featToolPicks.includes(id)) return;
 		this.draft.selectedTools = this.draft.selectedTools.includes(id)
 			? this.draft.selectedTools.filter((x) => x !== id)
 			: [...this.draft.selectedTools, id];
@@ -390,9 +392,39 @@ export class BuildVM {
 	/** Tools the background grants outright — always proficient, never a pick, exactly like the
 	 *  skills beside them in the same row. */
 	backgroundTools = $derived(splitList(this.backgroundRow?.data.tools));
+	classGrantedTools = $derived(multiclassToolGrants(this.draft.classes.map((entry) => entry.classId), this.graph));
+	activeClassToolPicks = $derived(Object.fromEntries(
+		this.draft.classes.slice(1).flatMap(({ classId }) => {
+			const picks = classId ? this.draft.classToolPicks[classId] : undefined;
+			return classId && picks?.some(Boolean) ? [[classId, picks]] : [];
+		})
+	));
+	classTools = $derived([...this.classGrantedTools, ...Object.values(this.activeClassToolPicks).flat().filter(Boolean)]);
+	classToolSlots = $derived(this.draft.classes.slice(1).flatMap(({ classId }) => {
+		const row = rowOfType(this.row(classId), 'class');
+		if (!row) return [];
+		return splitList(row.data.multiclass_tool_choices).map((tag, index) => {
+			const picked = this.activeClassToolPicks[row.effectiveId]?.[index] ?? '';
+			const options = this.toolList.filter((tool) =>
+				tool.id !== tag && parseItemTags(tool.data.tags).has(tag) &&
+				(tool.id === picked || (!this.ownedTools.includes(tool.id) && !this.feats.featToolPicks.includes(tool.id)))
+			);
+			return { row, index, picked, options };
+		});
+	}));
+	setClassTool = (ref: string, index: number, id: string) => {
+		const slot = this.classToolSlots.find((slot) => slot.row.effectiveId === ref && slot.index === index);
+		if (!slot || (id && !slot.options.some((tool) => tool.id === id))) return;
+		const picks = [...(this.draft.classToolPicks[ref] ?? [])];
+		while (picks.length <= index) picks.push('');
+		picks[index] = id;
+		this.draft.classToolPicks[ref] = picks;
+	};
 	/** The tools this character holds apart from any feat's choice — what such a choice must not
 	 *  spend a pick on again. */
-	ownedTools = $derived([...new Set([...this.backgroundTools, ...this.draft.selectedTools])]);
+	ownedTools = $derived([...new Set([
+		...this.backgroundTools, ...this.draft.selectedTools, ...this.classTools,
+	])]);
 
 	/** Skill proficiencies and expertise — the class list, the background's grants, and the two capped
 	 *  pickers over them. See skill-picks.svelte.ts. */
@@ -470,7 +502,7 @@ export class BuildVM {
 			abilityBoosts: Object.fromEntries(
 				Object.entries(this.abilities.abilityBoosts).flatMap(([ab, n]) => (n ? [[ab, n]] : []))
 			),
-			skills: [...new Set([...this.skillPicks.autoSkills, ...this.draft.skills])],
+			skills: [...new Set([...this.skillPicks.autoSkills, ...this.skillPicks.activeSkills])],
 			// §C feat-granted skills (Skilled) kept in their OWN field so the class-skill cap counter isn't
 			// inflated on edit; carried verbatim on edit (like abilityBoosts) + new slot picks on top
 			featSkills: [...new Set([...(this.edit?.featSkills ?? []), ...this.feats.featSkillPicks])],
@@ -502,7 +534,8 @@ export class BuildVM {
 				featSpells: { ...this.draft.slotFeatSpells }
 			},
 			languages: [...this.draft.selectedLanguages],
-			tools: [...new Set([...this.ownedTools, ...this.feats.featToolPicks])],
+			tools: [...new Set([...this.backgroundTools, ...this.draft.selectedTools, ...this.feats.featToolPicks])],
+			classToolPicks: Object.keys(this.activeClassToolPicks).length ? this.activeClassToolPicks : undefined,
 			customLanguages: [...this.draft.customLanguages],
 			customTools: [...this.draft.customTools],
 			inventory: this.draft.inventory.map((i) => ({ ...i })),
@@ -593,6 +626,7 @@ export class BuildVM {
 			openSubclasses: this.openSubclasses,
 			pointsLeft: this.abilities.pointsLeft,
 			languagesOwed: { count: this.languagesOwed, required: !this.edit },
+			classToolsOwed: this.classToolSlots.filter((slot) => !slot.picked && slot.options.length).length,
 			arrayUnassigned: this.abilities.arrayUnassigned,
 			backgroundBoostsOwed: this.abilities.backgroundBoostsOwed,
 			asiPicksOwed: this.abilities.asiPicksOwed,

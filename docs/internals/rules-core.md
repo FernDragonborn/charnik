@@ -89,6 +89,12 @@ an **effect** (`ParsedEffect`). String-form identifiers say token (`token`, `tok
 
 ## Class and caster mechanics are pure data
 
+The starting class opens `skills_choose` slots. Each additional class opens
+`multiclass_skills_choose` slots from its own `skills_from` list. The builder assigns the
+character's picks to eligible slots without counting a skill twice. Additional classes also grant
+the tool ids in `multiclass_tools` outright and open one tool pick per tag in `multiclass_tool_choices`.
+The sheet derives those grants from the class rows and reads the player's choices by class ref.
+
 A homebrew or third-party class is added as CSV rows with **zero code changes**. Never write
 `if (className === …)`.
 

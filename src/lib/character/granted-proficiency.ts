@@ -11,7 +11,7 @@ import type { EffectFacts } from '../effects/apply';
 import type { Ability, PartialProficiency } from '../rules/core';
 import { ABILITIES } from './schema';
 import type { ContentGraph } from '../content/loader';
-import type { RowData } from '../content/schemas';
+import { splitList, type RowData } from '../content/schemas';
 import { gatherProfGrants, withGrantedProfs, type ProfGrants } from '../rules/proficiency';
 import { CHECK_PREFIX, SKILL_ABILITY, type SkillId } from './skills';
 
@@ -51,6 +51,16 @@ const EQUIPMENT_PREFIX = { armor: 'armor.', weapon: 'weapon.' } as const;
  *  equipment prefix: equipment proficiency answers "may I use this without penalty", a tool's
  *  answers "does my proficiency bonus ride this check", and only one of them is a roll. */
 export const TOOL_PREFIX = 'tool.';
+
+export function multiclassToolGrants(
+	classRefs: readonly (string | null)[],
+	graph: ContentGraph | null,
+): string[] {
+	return classRefs.slice(1).flatMap((ref) => {
+		const row = ref ? graph?.get(ref) : undefined;
+		return row?.type === 'class' ? splitList(row.data.multiclass_tools) : [];
+	});
+}
 
 /** The group targets that mean every save, every skill, or every ability check at once. */
 const ALL_SAVES = 'saves';

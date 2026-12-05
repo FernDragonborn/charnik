@@ -894,6 +894,7 @@ A shared class lives in exactly ONE place. Reuse before making a scoped lookalik
 - `const PROF_ORDER` — The ladder as a number, so two proficiencies can be compared — shared with the builder's diff, * which reads a change…
 - `const maxProf` — The higher rung of the proficiency ladder — sources combine by MAX, never by flag-union, so * "expertise without prof…
 - `const TOOL_PREFIX` — …and the one that makes it a TOOL (`tool.thieves_tools`).
+- `function multiclassToolGrants`
 - `function gatherGrantedProficiencies` — Effect-granted proficiencies split into saves (proficient-or-not) + skills (by ladder level).
 - `function partialFrom` — The `partial` argument `skillCheck` takes, when the rung in force IS partial and a grant said so.
 - `function grantedEquipmentProfs` — Armor / weapon proficiencies a FEATURE granted, as the bare categories or weapon ids * `rules/proficiency` matches eq…
@@ -2889,4 +2890,4 @@ A shared class lives in exactly ONE place. Reuse before making a scoped lookalik
 - `function didYouMean` — The suffix to append to an error reason: ` — did you mean "x" or "y"?`, or '' if nothing is * close.
 
 ---
-_51 tokens · 116 global classes · 64 components · 1750 exports across 249 modules · 133 duplicate suspects._
+_51 tokens · 116 global classes · 64 components · 1751 exports across 249 modules · 133 duplicate suspects._

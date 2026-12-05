@@ -5,6 +5,7 @@
  * merges). It asserts WHAT a build produces, never HOW the VM is structured.
  */
 import { makeTempContentRoot } from '../../test-support/fixtures';
+import { loadPacks } from '../../test-support/real-content';
 import 'fake-indexeddb/auto'; // the draft session writes through the real Storage seam
 import { describe, it, expect, beforeEach, vi } from 'vitest';
 import { getUserStorage } from '#lib/storage/provider.ts';
@@ -27,6 +28,38 @@ import { targetForTodo, sameTarget } from './inspector-specs';
 import { toggleSource } from '#lib/content/sources.svelte.ts';
 
 const S = 'SRD 5.2.1';
+
+describe.each([
+	{ pack: 'srd-2014', system: '5e', source: 'SRD 5.1' },
+	{ pack: 'srd-2024', system: '5.5e', source: 'SRD 5.2.1' },
+] as const)('$system multiclass proficiencies', ({ pack, system, source }) => {
+	it('picks the extra skills and instrument and derives the Rogue tool grant', async () => {
+		build.reset();
+		build.graph = await loadPacks(pack);
+		build.draft.system = system;
+		const ref = (id: string) => `class:${source}:${id}`;
+		for (const [index, id] of ['fighter', 'bard', 'ranger', 'rogue'].entries()) {
+			if (index) build.classRows.addClass();
+			build.classRows.setClass(index, ref(id));
+		}
+		expect(build.skillPicks.classSkillCount).toBe(5);
+		for (const skill of ['athletics', 'history', 'arcana', 'nature', 'stealth'] as const)
+			build.skillPicks.toggleSkill(skill);
+		expect(build.assembled.build.skills).toEqual(['athletics', 'history', 'arcana', 'nature', 'stealth']);
+		expect(build.todos.some((todo) => todo.key === 'classTools')).toBe(true);
+		expect(build.classToolSlots[0]?.options.map((tool) => tool.id)).toContain('lute');
+		build.setClassTool(ref('bard'), 0, 'lute');
+		expect(build.todos.some((todo) => todo.key === 'classTools')).toBe(false);
+		expect(build.sheet?.tools.map((tool) => tool.id)).toEqual(['lute', 'thieves_tools']);
+		const assembled = build.assembled;
+		build.classRows.removeClass(1);
+		expect(build.assembled.build.skills).not.toContain('arcana');
+		expect(build.sheet?.tools.map((tool) => tool.id)).toEqual(['thieves_tools']);
+		build.hydrate(assembled);
+		expect(build.classToolSlots[0]?.picked).toBe('lute');
+		expect(build.sheet?.tools.map((tool) => tool.id)).toEqual(['lute', 'thieves_tools']);
+	});
+});
 
 async function graphOf(): Promise<ContentGraph> {
 	return makeTempContentRoot({

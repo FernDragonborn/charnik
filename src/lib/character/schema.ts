@@ -185,6 +185,8 @@ const buildSchema = z.object({
 	 *  Bare and not a ref, like `skills`, because a homebrew pack's thieves' tools are still thieves'
 	 *  tools. What the SRD never listed stays free text in `customTools`. */
 	tools: z.array(z.string()).default([]),
+	/** Additional-class tool choices keyed by class ref. */
+	classToolPicks: z.record(ref, z.array(z.string())).optional(),
 	/** Allocated ability boosts (5.5e background / ASIs), applied at the feature layer on top
 	 *  of the base `abilities` scores. Kept separate from base so point-buy stays 8–15 and the
 	 *  boost keeps its provenance. Species boosts flow through the effects engine, not here.

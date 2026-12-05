@@ -94,9 +94,29 @@ describe('shipped tools · the rows a proficiency can name', () => {
 	const tools = (g: Awaited<ReturnType<typeof loadEdition>>) =>
 		g.list('item').filter((r) => r.data.category === TOOL_ITEM_CATEGORY);
 
-	it("2024 ships the SRD's 25 tools, each stating the ability its check uses", async () => {
+	it("2024 ships the SRD's 25 tools and 10 instrument variants with check abilities", async () => {
 		const rows = tools(await loadEdition('srd-2024'));
-		expect(rows).toHaveLength(25);
+		expect(rows).toHaveLength(35);
+		expect(
+			rows
+				.filter((row) => parseItemTags(row.data.tags).has('musical_instrument'))
+				.map((row) => row.id)
+				.sort(),
+		).toEqual(
+			[
+				'musical_instrument',
+				'bagpipes',
+				'drum',
+				'dulcimer',
+				'flute',
+				'horn',
+				'lute',
+				'lyre',
+				'pan_flute',
+				'shawm',
+				'viol',
+			].sort(),
+		);
 		for (const row of rows)
 			expect(parseItemTags(row.data.tags).get(ITEM_TAG.ability), row.id).toMatch(
 				/^(str|dex|con|int|wis|cha)$/,

@@ -514,6 +514,7 @@
 			"backgroundBoosts": "{count, plural, one {Place # more background ability boost.} other {Place # more background ability boosts.}}",
 			"asiPicks": "{count, plural, one {Level {level} ({class}): choose the ability to raise.} other {Level {level} ({class}): choose the # abilities to raise.}}",
 			"skills": "{count, plural, one {Choose # more skill.} other {Choose # more skills.}}",
+			"classTools": "{count, plural, one {Choose a class tool proficiency.} other {Choose # class tool proficiencies.}}",
 			"feat": "Level {level}: take a feat or raise an ability.",
 			"featIn": "Level {level} ({class}): take a feat or raise an ability.",
 			"speciesFeat": "{species}: choose the feat it grants.",
@@ -551,7 +552,10 @@
 			"label": "tool proficiencies",
 			"none": "No tools in the loaded content.",
 			"fromBackground": "granted by your background",
-			"fromFeat": "granted by a feat — change it on the feat"
+			"fromFeat": "granted by a feat — change it on the feat",
+			"fromClass": "granted by a class",
+			"classChoice": "{class} tool proficiency",
+			"choose": "Choose a tool"
 		}
 	},
 	"coinName": {
@@ -1505,6 +1509,9 @@
 		"long_range": "Long range",
 		"material": "Material",
 		"multiclass_armor_profs": "Multiclassing: armor",
+		"multiclass_skills_choose": "Multiclassing: skill choices",
+		"multiclass_tools": "Multiclassing: tool proficiencies",
+		"multiclass_tool_choices": "Multiclassing: tool choice tags",
 		"multiclass_prereq": "Multiclassing needs",
 		"multiclass_weapon_profs": "Multiclassing: weapons",
 		"name": "Name",

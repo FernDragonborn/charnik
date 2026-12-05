@@ -258,6 +258,7 @@ export function assembleSheet(input: AssembleInput): CharacterSheet {
 		graph
 			.list('item', { system })
 			.filter((r) => r.data.category === TOOL_ITEM_CATEGORY && isActive(r)),
+		graph,
 	);
 	const ac = deriveAc(statInputs, equippedArmor, equippedShield, wornIids);
 

@@ -222,6 +222,11 @@ const classSchema = baseRow.extend({
 	spell_ability: z.preprocess(blankToUndef, Ability.optional()),
 	skills_choose: optInt,
 	skills_from: optStr, // comma list of skill ids
+	/** Additional-class choices use the class's own skill list. */
+	multiclass_skills_choose: optInt,
+	/** Bare tool ids granted outright, and a tool tag for each choice. */
+	multiclass_tools: optStr,
+	multiclass_tool_choices: optStr,
 	/** Proficiency grants (EFX-A7). Comma lists of normalized categories: weapons =
 	 *  simple/martial (+ specific weapon ids for the Rogue/Bard/Wizard picks); armor =
 	 *  light/medium/heavy/shield. BLANK = unconstrained (lenient — proficient with all). */

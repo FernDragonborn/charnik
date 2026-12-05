@@ -142,6 +142,7 @@ describe('buildTodos', () => {
 		openSubclasses: [],
 		pointsLeft: 0,
 		languagesOwed: { count: 0, required: true },
+		classToolsOwed: 0,
 		arrayUnassigned: 0,
 		backgroundBoostsOwed: 0,
 		asiPicksOwed: [],
