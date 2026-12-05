@@ -2,7 +2,7 @@
 
 > Tracker. How the play screen is laid out at each width, where a pin and a request land, and the new
 > controls the layout mocks carry. The UI contracts are [`../internals/ui.md`](../internals/ui.md);
-> the ORDER is [`plan.md`](../plan.md) ▸ Implementation order.
+> the ORDER is [`plan.md`](../plan.md) ▸ Implementation order. Every open item gates 0.9.0.
 
 The play screen has THREE layouts, each drawn as a mock in `design-preview/`:
 
@@ -208,12 +208,9 @@ and a panel's rows share one Tab stop with their controls on the arrows.
   the title bar turns arranging on: grips, pins, eyes and the tab switches appear together, and Done
   hides them. While it is off, a row carries no furniture. Its reverse state is the same switch, and
   a hidden tab or panel is shown again from inside arranging ("Show the Actions tab").
-  **A wave of its own** — the maintainer's call: neither the wide desktop nor the new layouts take it
-  before that wave, so until then the furniture stands where it stands today.
   **Built:** the phone and narrow desktop show grips, pins, eyes and visibility switches while
   arranging. Done hides them. Each hidden tab can be selected and shown while arranging. [to audit]
-  **Open:** The original wave note defers Arrange on every layout. Does the wide desktop take it
-  with the rail (COMBAT-RAIL ▸ 4) while the compact layouts have it in this wave?
+  **Open:** Which arrangement controls does the wide desktop take with the rail (COMBAT-RAIL ▸ 4)?
 
 - [~] **ROW-MENU · hold a row, or right-click it** (P10, P14, P17, P23): the one place a row's
   secondary acts live — why the number is what it is, the roll's swing, Pin to Mine, Open in the

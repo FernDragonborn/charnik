@@ -247,8 +247,9 @@ position and are given per wave, because most of them were learned the hard way.
   release ships without is named in that release's changelog, where a player would look for it.
 - **0.9.0 · a table can play levels 1–4 together.** The maintainer's goal: every SRD class and
   subclass works through level 4 in both editions, and players can sit at one table across their
-  own apps. Two halves:
-  - **Levels 1–4, after 0.8.2's level 1.** Nothing open.
+  own apps. Release scope:
+  - **Levels 1–4, after 0.8.2's level 1.** The rules tracker still has the wizard's spellbook
+    and the builder's multiclass skill and tool choices.
   - **A table, minimally.** TABLE-LINK-MVP, the smallest table worth sitting at, to the
     specification in `internals/table-link.md`: a GM hosts and players join with approval outside
     the webview; the GM sees each player's sheet live (hit points, AC, conditions, saves); the GM
@@ -262,17 +263,26 @@ position and are given per wave, because most of them were learned the hard way.
     the base engine supports the SRD through level 20 (the 5–10 and 11–20 waves below), which is
     TABLE-LINK-PHONE. The web demo at a table does not wait for it: after TABLE-LINK-MVP, the
     order is TABLE-LINK-LOG with TABLE-LINK-REMEMBER, then TABLE-LINK-WEB, then DEMO-FULL.
-  Every new surface follows KEYBOARD-NAV's standard (`ui.md`) from its first line; the play
-  screen's own repair is that item's.
-  1. **DEFENCE-STRIP** — `ui.md`. The strip is one component on both screens, groups named for what
-     MOVES and the qualifier in the chip; the `Saves` group has not found its formatting. The
-     maintainer redraws the mock, and nothing is built until it exists.
-  2. **THEME-FOLLOWS-SYSTEM** — `ui.md`, with **APPIMAGE-UPDATE-INFO** and **CATALOG-SCREENSHOT**
-     — `release.md`. The AppImage catalog lists Charnik and asks for all three, so 0.9.0 is not cut
-     without them.
+  - **The whole UI is a 0.9.0 release gate.** Close every open item in the UI and play-layout
+    trackers, including outstanding design decisions and verification. Cover wide and narrow
+    desktop and phone-width web, with keyboard, mouse and touch where applicable. Every new
+    surface follows KEYBOARD-NAV's standard. Work in dependency order:
+    1. **KEYBOARD-NAV, PX-SCALE, TITLE-POPOVER, DEFENCE-STRIP, TARGET-WORDS and
+       DAMAGE-GLYPHS.** The maintainer's `Saves` mock comes before the defence strip redraw.
+    2. **LAYOUT-WIDTHS, ROW-MENU, NARROW-DESKTOP, ARRANGE-MODE, PHONE-PLAY and MOBILE-ALPHA.**
+       Draw the wide desktop variants for **COMBAT-RAIL** and settle the shared layout decisions.
+       Close **RESOURCE-PIN, MINE-STARTER-SET, NUMBER-PAD, AT-ZERO-HP, PLAY-UNDRAWN,
+       MULTI-ATTACK-RESULT, INITIATIVE-OFFER, TABLE-REQUEST-PLAYBAR and TABLE-ENTRY** in the
+       layouts that use them. The attack row's property display (MASTERY-HALF) is part of the rail
+       design.
+    3. **N3** including guided build and level-up, **PHONE-ROUTES, UNDRAWN-SCREENS,
+       PICK-CONTROL-STUDY, LOCALE-DROP-IN and ITEM-AT-THE-TABLE**. Include **ABOUT-ATTRIBUTION**
+       in the About UI.
+    4. **THEME-FOLLOWS-SYSTEM, THEME-REDESIGN and THEME-PACK**, in that order. The AppImage
+       catalog also requires **APPIMAGE-UPDATE-INFO** and **CATALOG-SCREENSHOT** for 0.9.0.
+    5. **A11Y-TIMING, UI-READING-2 and ONBOARD** once the screens and controls they cover settle.
 
-  **Deliberately not in a wave:** RULES-TEXT, which is transcription from the SRD, not app work.
-  DEFENCE-STRIP stays in 0.9.0, waiting on the maintainer's mock.
+  **Deliberately not in a wave:** RULES-TEXT, which is transcription from the SRD.
 
 - **Levels 5–10, after 0.9.0 — a wave of its own.** The mechanisms the middle levels lean on, read
   feature by feature: a spell cast on SOMEONE ELSE (E4 — Bless on three allies; with the table link
@@ -301,26 +311,13 @@ position and are given per wave, because most of them were learned the hard way.
   Creation; the per-spell pool is Mystic Arcanum's; COMPANION serves Faithful Steed and Dragon
   Companion; TABLE-LINK carries spells on allies, auras, Cutting Words and the incoming-damage
   prompts.
-- **The play screen's new layout** — `play-layout.md`, from the two layout mocks. The first outside
-  playtest is where it comes from ("too much of everything", MOBILE-ALPHA's narrow layout usable
-  rather than finished), which is why it stands first after the level waves: a player is already
-  standing in front of it. After KEYBOARD-NAV come LAYOUT-WIDTHS, the mouse and keyboard parts of
-  ROW-MENU, NARROW-DESKTOP, ARRANGE-MODE on compact layouts, and the touch part of ROW-MENU. Then
-  PHONE-PLAY and its MOBILE-ALPHA checks, RESOURCE-PIN, MINE-STARTER-SET, NUMBER-PAD, AT-ZERO-HP,
-  TABLE-REQUEST-PLAYBAR and INITIATIVE-OFFER. The design decisions for MULTI-ATTACK-RESULT,
-  COMBAT-RAIL and TABLE-ENTRY follow. TABLE-LINK-PHONE follows the engine work.
 - **The content-shaped work**, once the app stops moving under it: N2's three kinds of class feature, with
   FEATURE-PASSIVES naming the passive kind. MASTERY-HALF's tail sits here: the properties whose
   rule is still only text. A17's tail sits here too: a Tome warlock casts rituals, and the Book of
   Shadows' own two are still text. So do Mystic Arcanum, SCOPED-BONUS's class and school scopes and E4.
-- **Themes** — `ui.md`: THEME-REDESIGN, then THEME-PACK. Both come after THEME-FOLLOWS-SYSTEM
-  (0.9.0), since a theme's declared kind is what lets it be picked as the light or the dark one.
-  No release is named for them yet.
 - **Deliberately in no wave:** DISTRIBUTION-EXPANSION (the 1.0.0 pre-release, its own session, blocked on
-  accounts, not on code), ANY-HOST-PACKAGE-DISTRIBUTION (post-1.0), ONBOARD (its own design session, once the UI
-  stops moving), ITEM-AT-THE-TABLE (a stated big goal with its own design session — authoring a custom
-  item from play, not from the compendium), COMPANION (its research is written; four answers wait on
-  a sign-off) and TABLE-LINK-MACOS-STORE (the maintainer's check on a Mac, not soon).
+  accounts, not on code), ANY-HOST-PACKAGE-DISTRIBUTION (post-1.0), COMPANION (four design answers
+  await sign-off) and TABLE-LINK-MACOS-STORE (the maintainer's check on a Mac, not soon).
 
 ## Verification
 Automated coverage and conventions live in [testing.md](internals/testing.md) (run
