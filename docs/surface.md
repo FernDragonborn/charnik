@@ -1134,7 +1134,7 @@ A shared class lives in exactly ONE place. Reuse before making a scoped lookalik
 
 - `re-export EffectInstance` — A runtime effect instance — the character-schema type, re-exported for the combat views.
 - `function contributionText` — One contribution as a reader meets it: who, and what they did to the number.
-- `function why` — Provenance trace of a Computed → a human-readable "why" string for tooltips.
+- `function why` — Provenance trace of a Computed, rendered in the reader's language.
 - `function whyHitPoints` — `why` for the hit-point number.
 - `function whyPassive` — * `why` for a passive score, with the sentence that says what THIS passive means on top of it.
 - `function effectTag` — A bounded-vocab effect token → a short readable tag for the effects panel: * flat_bonus → "AC +2" / "saves +1d4"; set…

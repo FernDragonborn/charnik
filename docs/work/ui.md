@@ -171,11 +171,6 @@
       box per finding in the tracker its subject owns. A screen reader, hover timing and a real phone
       are the maintainer's.
 
-- [ ] **TARGET-WORDS · a provenance line names its target by its engine key.** A skill's popover
-      reads "Poisoned: disadvantage on skill.stealth": the `advantage`/`disadvantage` lines in
-      `provenance.*` take the raw target, where `effects-view.ts`' `targetLabel` already says it in
-      words.
-
 - [ ] **DAMAGE-GLYPHS · three of the thirteen damage glyphs are redrawn.** A damage type is its
       `DamageIcon` and never a word wherever room is scarce (`../internals/ui.md` ▸ the hit line),
       so a glyph a player cannot name is a type they cannot pick. The maintainer's reading of the

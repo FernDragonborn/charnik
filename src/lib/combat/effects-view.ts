@@ -6,10 +6,12 @@
 import { ABILITY_IDS } from '#lib/rules/core.ts';
 import {
 	formatNote,
+	NOTE_KEY,
 	sourceNoteText,
 	sourceText,
 	type Computed,
 	type Contribution,
+	type Note,
 	type Translate,
 } from '#lib/rules/pipeline.ts';
 import { shownTrace } from './shown-trace';
@@ -49,9 +51,25 @@ export function contributionText(t: Contribution, translate?: Translate): string
 	return `${sourceText(t, translate)} ${symbol ? `${symbol} ${t.amount}` : signed(t.amount)}`;
 }
 
-/** Provenance trace of a Computed → a human-readable "why" string for tooltips. Pass `translate`
- *  (svelte-i18n's `$format`) to localize the rule notes; without it every note renders its EN text
- *  verbatim (the B18 invariant — structure changed, EN output byte-for-byte unchanged). */
+const FLAG_NOTE_KEYS: ReadonlySet<string> = new Set([
+	NOTE_KEY.advantage,
+	NOTE_KEY.disadvantage,
+	NOTE_KEY.autoFail,
+	NOTE_KEY.autoSucceed,
+]);
+
+function provenanceNote(note: Note, translate?: Translate): string {
+	const target = note.params?.target;
+	if (!note.key || !FLAG_NOTE_KEYS.has(note.key) || typeof target !== 'string')
+		return formatNote(note, translate);
+	const label = targetLabel(target, translate);
+	const english = note.text.endsWith(` on ${target}`)
+		? `${note.text.slice(0, -target.length)}${label}`
+		: note.text;
+	return say(translate, note.key, english, { ...note.params, target: label });
+}
+
+/** Provenance trace of a Computed, rendered in the reader's language. */
 export function why(c: Computed, translate?: Translate): string {
 	const parts = shownTrace(c).map((t) => {
 		const detail = sourceNoteText(t, translate);
@@ -59,7 +77,9 @@ export function why(c: Computed, translate?: Translate): string {
 	});
 	return (
 		(parts.join(', ') || '—') +
-		(c.notes?.length ? ' · ' + c.notes.map((n) => formatNote(n, translate)).join(' · ') : '')
+		(c.notes?.length
+			? ' · ' + c.notes.map((note) => provenanceNote(note, translate)).join(' · ')
+			: '')
 	);
 }
 

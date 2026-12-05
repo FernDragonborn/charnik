@@ -1,4 +1,5 @@
 import { describe, it, expect } from 'vitest';
+import { NOTE_KEY as RULE_NOTE_KEY } from '#lib/rules/pipeline.ts';
 import {
 	AMENDMENT_KIND,
 	NOTE_KEY,
@@ -352,6 +353,26 @@ describe('why — a rule note reads through the translator the caller passes', (
 		};
 		expect(why(computed, t)).toBe('Base +5 · ПЕРЕВАНТАЖЕНО');
 		expect(seen).toEqual([{ key: 'provenance.encumbered', values: { lb: 100 } }]);
+	});
+
+	it('names the affected skill in the reader’s language', () => {
+		const flagged = {
+			...computed,
+			notes: [
+				{
+					text: 'Poisoned: disadvantage on skill.stealth',
+					key: RULE_NOTE_KEY.disadvantage,
+					params: { source: 'Poisoned', target: 'skill.stealth' },
+				},
+			],
+		};
+		expect(why(flagged)).toBe('Base +5 · Poisoned: disadvantage on Stealth');
+		expect(
+			why(flagged, (key, options) => {
+				if (key === 'skillName.stealth') return 'Непомітність';
+				return String(options?.values?.target);
+			}),
+		).toBe('Base +5 · Непомітність');
 	});
 });
 
