@@ -31,7 +31,7 @@
 			<div class="sectlab"><span>{g.ab}</span></div>
 			{#each g.skills as skill (skill)}
 				{@const auto = b.skillPicks.autoSkills.includes(skill)}
-				{@const picked = b.draft.skills.includes(skill)}
+				{@const picked = b.skillPicks.activeSkills.includes(skill)}
 				{@const comp = b.sheet?.skills[skill]}
 				{@const granted = b.skillPicks.grantedByFeature(skill)}
 				{@const on = auto || granted || picked}

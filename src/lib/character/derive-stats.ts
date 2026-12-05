@@ -31,6 +31,7 @@ import type { ResolvedItem } from '../content/resolved-item';
 import { SENSE_PREFIX, INCOMING_ATTACK_TARGET } from './derive-targets';
 import {
 	maxProf,
+	multiclassToolGrants,
 	partialFrom,
 	TOOL_PREFIX,
 	type GrantedProficiency,
@@ -91,12 +92,24 @@ export interface ToolProficiency {
 export function deriveTools(
 	{ build, facts }: StatInputs,
 	toolRows: readonly LoadedRowByType<'item'>[],
+	graph: ContentGraph,
 ): ToolProficiency[] {
 	const granted = facts.proficiencies
 		.filter((p) => p.target.startsWith(TOOL_PREFIX))
 		.map((p) => p.target.slice(TOOL_PREFIX.length));
 	const byId = new Map(toolRows.map((r) => [r.id, r]));
-	return [...new Set([...(build.tools ?? []), ...granted])].sort().map((id) => {
+	const classes = build.classes.map((entry) => entry.class);
+	const classPicks = classes
+		.slice(1)
+		.flatMap((ref) => build.classToolPicks?.[ref] ?? [])
+		.filter(Boolean);
+	const ids = [
+		...(build.tools ?? []),
+		...multiclassToolGrants(classes, graph),
+		...classPicks,
+		...granted,
+	];
+	return [...new Set(ids)].sort().map((id) => {
 		const row = byId.get(id);
 		const declared = row ? toolAbility(row) : undefined;
 		return {

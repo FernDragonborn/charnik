@@ -101,11 +101,23 @@
      They are CHIPS rather than typed words because a tool has a row — which is where the ability its
      check uses comes from — and the typed list below is still there for a trade no pack ships. -->
 <span class="eyebrow">{$_('build.tools.label')}</span>
+{#each b.classToolSlots as slot (`${slot.row.effectiveId}:${slot.index}`)}
+	<label>
+		{$_('build.tools.classChoice', { values: { class: rowName(slot.row) } })}
+		<select value={slot.picked} onchange={(event) => b.setClassTool(slot.row.effectiveId, slot.index, event.currentTarget.value)}>
+			<option value="">{$_('build.tools.choose')}</option>
+			{#each slot.options as tool (tool.effectiveId)}
+				<option value={tool.id}>{rowName(tool)}</option>
+			{/each}
+		</select>
+	</label>
+{/each}
 <div class="chips" role="group" aria-label={$_('build.tools.label')}>
 	{#each b.toolList as row (row.effectiveId)}
 		{@const fromBackground = b.backgroundTools.includes(row.id)}
 		{@const fromFeat = !fromBackground && b.feats.featToolPicks.includes(row.id)}
-		{@const granted = fromBackground || fromFeat}
+		{@const fromClass = !fromBackground && !fromFeat && b.classTools.includes(row.id)}
+		{@const granted = fromBackground || fromFeat || fromClass}
 		{@const on = granted || b.draft.selectedTools.includes(row.id)}
 		<!-- a background's tool is locked on, the way its skills are: it is not a pick. So is one a
 		     feat's choice granted — it is un-picked where it was picked. `aria-disabled` so the chip can
@@ -119,7 +131,7 @@
 				? $_('build.tools.fromBackground')
 				: fromFeat
 					? $_('build.tools.fromFeat')
-					: ''}
+					: fromClass ? $_('build.tools.fromClass') : ''}
 			onclick={() => b.toggleTool(row.id)}>{rowName(row)}</button
 		>
 	{:else}

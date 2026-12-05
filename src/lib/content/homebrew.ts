@@ -89,6 +89,7 @@ const NUMBER_FIELDS = new Set([
 	'level',
 	'subclass_level',
 	'skills_choose',
+	'multiclass_skills_choose',
 	'languages',
 	'weight_lb',
 	'ac',

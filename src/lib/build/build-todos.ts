@@ -61,6 +61,7 @@ export interface BuildTodoInput {
 	 *  Required of a new character; a saved one is only reminded, since its table may have settled
 	 *  its languages as its own entries, and a level-up must not wait on them. */
 	languagesOwed: { count: number; required: boolean };
+	classToolsOwed: number;
 	/** Standard-array values not yet given to an ability: an unassigned one sits at the floor. */
 	arrayUnassigned: number;
 	/** Ability boosts the 5.5e background offers and the player has not placed. */
@@ -252,6 +253,13 @@ export function buildTodos(d: BuildTodoInput): BuildTodo[] {
 			key: 'languages',
 			values: { count: d.languagesOwed.count },
 			required: d.languagesOwed.required,
+		});
+	if (d.classToolsOwed > 0)
+		out.push({
+			kind: 'languages',
+			key: 'classTools',
+			values: { count: d.classToolsOwed },
+			required: true,
 		});
 	if (d.speciesSkillsOwed > 0)
 		out.push({

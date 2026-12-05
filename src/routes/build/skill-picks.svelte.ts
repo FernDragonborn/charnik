@@ -38,7 +38,6 @@ export type SkillPicksHost = Pick<
 	| 'edit'
 	| 'graph'
 	| 'sheet'
-	| 'classRow'
 	| 'backgroundRow'
 	| 'speciesRow'
 	| 'speciesOptionRow'
@@ -54,15 +53,15 @@ export class SkillPicks {
 	constructor(private host: () => SkillPicksHost) {}
 
 	private proficiencySlots = $derived.by(() => {
-		const { classRow } = this.host();
-		const allowed = splitList(classRow?.data.skills_from).filter(
-			(id) => id.toLowerCase() !== ANY_OPTION,
-		);
-		const count = Math.min(Object.keys(SKILL_ABILITY).length, Number(classRow?.data.skills_choose ?? 0));
-		return [
-			...Array.from({ length: count }, () => allowed),
-			...this.featureSlots('skill_slots'),
-		];
+		const { draft, graph } = this.host();
+		const classSlots = draft.classes.flatMap(({ classId }, index) => {
+			const row = classId ? graph?.get(classId) : undefined;
+			if (row?.type !== 'class') return [];
+			const allowed = splitList(row.data.skills_from).filter((id) => id.toLowerCase() !== ANY_OPTION);
+			const count = index === 0 ? row.data.skills_choose : row.data.multiclass_skills_choose;
+			return Array.from({ length: Math.min(Object.keys(SKILL_ABILITY).length, count ?? 0) }, () => allowed);
+		});
+		return [...classSlots, ...this.featureSlots('skill_slots')];
 	});
 	/** How many skills the class and its features let you choose. */
 	classSkillCount = $derived(this.proficiencySlots.length);
@@ -78,6 +77,16 @@ export class SkillPicks {
 	}
 	/** Skills granted for free by the background — always proficient, never a pick. */
 	autoSkills = $derived.by(() => splitList(this.host().backgroundRow?.data.skills));
+	activeSkills = $derived.by(() => {
+		const { draft, edit } = this.host();
+		if (!draft.strict || !this.classSkillCount) return draft.skills;
+		const picks = draft.skills.filter((skill) => !this.autoSkills.includes(skill));
+		const active = picks.filter((skill) => edit?.skills.has(skill));
+		for (const skill of picks)
+			if (!active.includes(skill) && skillsFitSlots([...active, skill], this.proficiencySlots))
+				active.push(skill);
+		return active;
+	});
 	/** How many skills the SPECIES grants by choice (0 = it grants none). Read off the sub-option
 	 *  first, the way every other species grant is: a subrace/lineage/variant that carries one speaks
 	 *  for the species it belongs to. */
@@ -111,7 +120,7 @@ export class SkillPicks {
 	 *  skill that looks pickable, un-picks to no effect, and reads as a bug. `partial` (Jack of All
 	 *  Trades) is NOT a lock: it grants nothing to un-pick and the skill stays yours to train. */
 	grantedByFeature = (skill: SkillId): boolean => {
-		if (this.autoSkills.includes(skill) || this.host().draft.skills.includes(skill)) return false;
+		if (this.autoSkills.includes(skill) || this.activeSkills.includes(skill)) return false;
 		const prof = this.host().sheet?.skills[skill].prof;
 		return prof === 'proficient' || prof === 'expertise';
 	};
@@ -120,7 +129,7 @@ export class SkillPicks {
 		const draft = this.host().draft;
 		// granted by the background or by a feature: locked on, and the row says which
 		if (this.autoSkills.includes(skill) || this.grantedByFeature(skill)) return;
-		if (draft.skills.includes(skill)) {
+		if (this.activeSkills.includes(skill)) {
 			if (this.host().edit && draft.strict && this.host().edit?.skills.has(skill)) {
 				toast(t('build.notice.strictTrainedSkill'));
 				return;
@@ -145,7 +154,7 @@ export class SkillPicks {
 		// one dropped: Strict refuses to unlearn those, and replacing one would be unlearning under
 		// another name.
 		const next = fitSkillPick(
-			draft.skills.filter((s) => !this.autoSkills.includes(s)),
+			this.activeSkills,
 			skill,
 			this.proficiencySlots,
 			(s) => !this.host().edit?.skills.has(s),
@@ -158,12 +167,12 @@ export class SkillPicks {
 		draft.expertise = draft.expertise.filter((s) => this.isProficient(s));
 	};
 	chosenCount = $derived.by(
-		() => this.host().draft.skills.filter((s) => !this.autoSkills.includes(s)).length,
+		() => this.activeSkills.filter((s) => !this.autoSkills.includes(s)).length,
 	);
 	/** Proficient WITHOUT the §C feat grants — what a feat's OWN skill picker compares against, so its
 	 *  own grant does not read back to it as "already proficient elsewhere". */
 	isProficientBeforeFeats = (skill: string): boolean =>
-		this.autoSkills.includes(skill) || this.host().draft.skills.includes(skill);
+		this.autoSkills.includes(skill) || this.activeSkills.includes(skill);
 	/** Proficient = chosen, background-granted, or granted by a feat (Skilled) or the species — the
 	 *  same union the derive builds from `build.skills` + `featSkills` + `speciesSkills`. Expertise
 	 *  keys off this and assemble

@@ -178,6 +178,7 @@ export interface DraftState {
 	selectedLanguages: string[];
 	/** Tool proficiencies picked from the content (bare `tool` item ids) — `build.tools`. */
 	selectedTools: string[];
+	classToolPicks: Record<string, string[]>;
 	/** What the player typed instead of picking — see `character/schema.ts`. */
 	customLanguages: string[];
 	customTools: string[];
@@ -242,6 +243,7 @@ export function blankDraft(): DraftState {
 		expertise: [],
 		selectedLanguages: [],
 		selectedTools: [],
+		classToolPicks: {},
 		customLanguages: [],
 		customTools: [],
 		slotFeats: {},
@@ -323,6 +325,7 @@ const draftStateSchema: z.ZodType<DraftState> = z.object({
 	options: z.record(z.string(), z.array(z.string())).catch(() => ({})),
 	selectedLanguages: z.array(z.string()).catch(() => []),
 	selectedTools: z.array(z.string()).catch(() => []),
+	classToolPicks: z.record(z.string(), z.array(z.string())).catch(() => ({})),
 	customLanguages: z.array(z.string()).catch(() => []),
 	customTools: z.array(z.string()).catch(() => []),
 	slotFeats: slotMapSchemas.feats.catch(() => ({})),
@@ -404,6 +407,7 @@ export function draftFromCharacter(char: Character): DraftState {
 		selectedLanguages: [...char.build.languages],
 		// a tool a feat's choice granted comes back through its slot's picks, not as a free pick —
 		// or un-picking it in the feat would leave it on the character
+		classToolPicks: copyPicks(char.build.classToolPicks ?? {}),
 		selectedTools: char.build.tools.filter(
 			(id) =>
 				!Object.values(char.build.slotPicks.featSkills).some((picks) =>
@@ -499,6 +503,9 @@ export function remapRefs(draft: DraftState, to: (type: ContentType, ref: string
 		row.classId = one('class', row.classId);
 		row.subclassId = one('subclass', row.subclassId);
 	}
+	draft.classToolPicks = Object.fromEntries(
+		Object.entries(draft.classToolPicks).map(([ref, tools]) => [to('class', ref), tools]),
+	);
 	for (const [key, ref] of Object.entries(draft.slotFeats)) draft.slotFeats[key] = to('feat', ref);
 	draft.selectedLanguages = draft.selectedLanguages.map((r) => to('language', r));
 	draft.inventory = draft.inventory.map((i) => ({ ...i, item: to('item', i.item) }));
