@@ -262,8 +262,9 @@ and a panel's rows share one Tab stop with their controls on the arrows.
 - [ ] **MULTI-ATTACK-RESULT · two attacks in one action, shown at once** — Eldritch Blast's beams.
   Two variants, picked from the render: **46A** a sentence per attack (hit, an arrow, its damage)
   packed together with the dice filling the rest, **46B** the single attack's card once per attack.
-  Both are redrawn with two and three damage types per attack (Eldritch Blast with Hex, a Flame
-  Tongue) before the pick: one number per attack is the case that hides the difference.
+  **Decided: 46B** (`design-preview/multi-attack-variants.html`): with two and three damage types per
+  attack the sentence runs out of room, while the card holds the total large and its parts by type
+  beside it.
 
 ## New behaviour the phone mock proposes
 

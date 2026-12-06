@@ -43,6 +43,8 @@ that were still text, and a pass over every screen for what a player could not r
 - **Characters export to a file and import back**, from Settings ▸ Data, on the desktop and the web.
 - **An article in both editions is one row** in the list and in search, with a switch beside its
   title and a line naming what differs.
+- **Piercing, bludgeoning and acid have new glyphs**: an arrow with fletching, a sledgehammer and
+  a fuming puddle.
 - **A row an article names is a link to it**, and "Back to" above the article it opens returns to
   the one you came from, while the list keeps the type you were browsing.
 - **The compendium on a phone reads one pane at a time**: search and results first, types and filters
