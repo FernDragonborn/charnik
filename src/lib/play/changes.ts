@@ -40,6 +40,9 @@ function countDeltas(
 		.filter(([, delta]) => delta !== 0);
 }
 
+/** The log line a concentration that ended writes — the phone's last-roll line says it too. */
+export const CONCENTRATION_ENDED_LINE = 'combat.log.concentrationEnded';
+
 type Values = PlayLogLine['name']['values'];
 const change = (kind: LogKind, key: string, text: string, values: Values): PlayLogLine => ({
 	kind,
@@ -51,7 +54,7 @@ function concentrationChanges(before: CharacterPlay, after: CharacterPlay, names
 	return [
 		...(before.concentration
 			? [
-					change(LOG_KIND.concentration, 'combat.log.concentrationEnded', 'Concentration ended', {
+					change(LOG_KIND.concentration, CONCENTRATION_ENDED_LINE, 'Concentration ended', {
 						spell: names.spell(before.concentration),
 					}),
 				]

@@ -35,7 +35,7 @@
 		played: boolean;
 		pencil: Snippet;
 		/** The narrow head's block: the heal and the revival stand under it at a finger's size, and
-		 *  every target inside it is as large as the ground it is drawn on (AT-ZERO-HP, Z3). */
+		 *  every target inside it is as large as the ground it is drawn on (the phone's Z3). */
 		fingered?: boolean;
 	} = $props();
 

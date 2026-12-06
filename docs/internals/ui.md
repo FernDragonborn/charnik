@@ -901,12 +901,15 @@ between the saves. The block is a query container and so has no width of its own
 `min-width` is what makes the block beside it wrap under rather than squeeze it.
 
 **On the narrow layouts' head, 0 hit points puts the block itself in the head** (`HpPanel
-fingered`, AT-ZERO-HP's Z3): smaller, the Death save with its words between the saves, and the way
+fingered`, the phone mock's Z3): smaller, the Death save with its words between the saves, and the way
 back under it at a finger's size — Heal · Temp HP, or I was revived under Dead, since healing does
 not raise the dead — sharing its line with AC, initiative and speed. Every target inside is as
 large as what it is drawn on: each save fills its share of its ground, and the arrow that takes the
 last save back fills the block's corner, 44px. The hit points' popover closes at 0, since the head
-is the block.
+is the block, so exhaustion is stepped from its own chip, which stands at 0 even at level 0. The
+phone's last-roll line says which concentration the act took ("Concentration ended — Hex") ahead
+of the act itself: all the head shows of it is a chip gone, and the player has to know what to
+stop describing.
 
 ## Reduce motion is one switch
 

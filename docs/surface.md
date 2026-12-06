@@ -2241,6 +2241,7 @@ A shared class lives in exactly ONE place. Reuse before making a scoped lookalik
 ### `src/lib/play/changes.ts`
 
 - `interface ChangeNames` — The words a change needs that play-state holds only as ids.
+- `const CONCENTRATION_ENDED_LINE` — The log line a concentration that ended writes — the phone's last-roll line says it too.
 - `function playChanges`
 
 ### `src/lib/play/concentration.ts`
@@ -2416,7 +2417,8 @@ A shared class lives in exactly ONE place. Reuse before making a scoped lookalik
 
 ### `src/lib/play/settle.ts`
 
-- `function settlePlay` — * Apply every rule until nothing moves, against the sheet as it stands after each step — a rule may * change what the…
+- `const CONCENTRATION_ENDED_NOTICE` — What settling says when a state took the character's concentration.
+- `function settlePlay`
 - `function settled` — An action's result with the rules that follow it applied.
 
 ### `src/lib/play/turn.ts`
@@ -2925,4 +2927,4 @@ A shared class lives in exactly ONE place. Reuse before making a scoped lookalik
 - `function didYouMean` — The suffix to append to an error reason: ` — did you mean "x" or "y"?`, or '' if nothing is * close.
 
 ---
-_68 tokens · 116 global classes · 63 components · 1764 exports across 253 modules · 138 duplicate suspects._
+_68 tokens · 116 global classes · 63 components · 1766 exports across 253 modules · 138 duplicate suspects._

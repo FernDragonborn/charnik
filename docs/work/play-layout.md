@@ -115,7 +115,7 @@ and a panel's rows share one Tab stop with their controls on the arrows.
     end picks which slot pays, with the dice each level buys; R casts as a ritual (D13). Two casting
     classes: each tag carries its own DC and attack, so nobody asks which applies (D14). When
     nothing can be cast, the reason stands on top and everything under it greys out (D15).
-  - The 0-hit-point states (D7–D9) are AT-ZERO-HP's.
+  - The 0-hit-point states (D7–D9) are built (`../internals/ui.md` ▸ At 0 hit points the whole block is the fight).
 
 - [~] **PHONE-PLAY · the play screen on a phone** (`narrow-combat-variants.html`, 360px, phone-sized
   text). It replaces MOBILE-ALPHA's narrow layout. A top block — name, ⋯, hit points, AC,
@@ -173,7 +173,7 @@ and a panel's rows share one Tab stop with their controls on the arrows.
     big buttons (the unnumbered frame after P31). Two attacks in one action are a box each (`../internals/ui.md` ▸ the phone's last roll).
   - **States and resources.** AC shows its parts, the shield where its number is, the defenses and
     senses (P6). The hit-point block is the app's own, photographed at 360 (P25, P25b, P40 — its
-    redraw is AT-ZERO-HP). Short rest spends hit dice here; a long rest needs no sheet, it restores
+    redraw is built: `../internals/ui.md` ▸ On the narrow layouts' head). Short rest spends hit dice here; a long rest needs no sheet, it restores
     and says so (P26). "+N ›" opens every effect behind the row's chips (P27); adding a condition is a
     list to tap, typing only narrows it (P28); the effects row never disappears, its last chip is the
     way in (P31); how long an effect lasts sits behind its duration (P42); a custom modifier is a stat,
@@ -261,31 +261,6 @@ and a panel's rows share one Tab stop with their controls on the arrows.
   takes 6"), then Damage, Heal, Temp HP (P7 — *new idea*). For coins it spends or gains an amount
   instead of five fields (P15 — *new idea*). In the roll tray "± mod" adds to the lit line (P20b).
   On the desktops it is an option, not a replacement: a keyboard types the number.
-
-- [~] **AT-ZERO-HP · the top block at 0 hit points is redrawn** — both desktop mocks mark it *to be
-  redone*. Dying: the number's line becomes the saves, the roll and healing, and the block keeps its
-  height (D7). Stabilized: the verdict in a word and the way back (D8). Dead: the reason on hover, the
-  one button the way back (D9). The phone mock photographs today's block (P25b, P40); the hit-point
-  block's options behind its pencil choose which motion plays at 0 (P44). On the phone the head shows
-  "0 / 73" and nothing says dying until the hit points are opened; the redraw puts the
-  saves in the head itself. Around the block, no mock yet draws what 0 hit points does to the rest:
-  Unconscious goes on, the concentration that ended is said, the effects still on stay in sight —
-  and every end the player did not ask for (Rage, 0 hit points, a duration running out) is a notice.
-  **Decided for the phone: Z3** (`design-preview/archive/phone-undrawn-variants.html`, the maintainer's
-  call): the head at 0 is the desktop block itself, smaller — rescue's ground from one edge, death's
-  from the other, the Death save between them — because its tension is the point. The heal is a
-  full finger-sized button under the block, never a pill inside it; AC, initiative and speed share
-  its line. Unconscious and Prone go on, and the strip says which concentration ended. Stabilized
-  and Dead are the desktop's: the winning ground covers the block with the verdict and the arrow
-  that takes the last save back; under Dead the finger-sized button is Revived, since healing does
-  not raise the dead. The arrow's target is the block's whole corner at finger size, not the glyph;
-  so is each save glyph's, which a player may press — its target fills its share of the ground's
-  height and width, never the 22px drawing.
-  Every step between the forms — down, stabilized, dead, back up — and the condition line that
-  changes with them follows `../internals/ui.md` ▸ A change of height never jumps.
-  **Built:** the phone's Z3 (`../internals/ui.md` ▸ On the narrow layouts' head). **Left:** the
-  strip saying which concentration ended; and exhaustion, which at 0 lives only in its chip now that
-  the hit points' popover closes there.
 
 - [~] **PLAY-UNDRAWN · three play states no mock draws.** A tap outside a sheet must not reach the
   row under it — only P20 draws that. A phone strip with a concentration save owed, and the phone's
