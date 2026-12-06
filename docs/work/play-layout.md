@@ -168,7 +168,7 @@ and a panel's rows share one Tab stop with their controls on the arrows.
     result (P18); a natural 20 is gold with doubled dice (P19); the dice button, or "Roll…" in a
     row's menu, opens the tray, where a tap on a token changes it (P20) and "± mod" opens NUMBER-PAD,
     never the phone keyboard (P20b). Tapping an ability opens a box with its check and its save as two
-    big buttons (the unnumbered frame after P31). Two attacks in one action are MULTI-ATTACK-RESULT.
+    big buttons (the unnumbered frame after P31). Two attacks in one action are a box each (`../internals/ui.md` ▸ the phone's last roll).
   - **States and resources.** AC shows its parts, the shield where its number is, the defenses and
     senses (P6). The hit-point block is the app's own, photographed at 360 (P25, P25b, P40 — its
     redraw is AT-ZERO-HP). Short rest spends hit dice here; a long rest needs no sheet, it restores
@@ -290,13 +290,6 @@ and a panel's rows share one Tab stop with their controls on the arrows.
   and Roll, and the chip reads "Hex · save owed"; U2 — after Dodge the action is spent on the strip,
   a "Dodging" chip joins the row with no duration words, and the strip says what it gives with an
   undo.
-
-- [ ] **MULTI-ATTACK-RESULT · two attacks in one action, shown at once** — Eldritch Blast's beams.
-  Two variants, picked from the render: **46A** a sentence per attack (hit, an arrow, its damage)
-  packed together with the dice filling the rest, **46B** the single attack's card once per attack.
-  **Decided: 46B** (`design-preview/multi-attack-variants.html`): with two and three damage types per
-  attack the sentence runs out of room, while the card holds the total large and its parts by type
-  beside it.
 
 ## New behaviour the phone mock proposes
 

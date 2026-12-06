@@ -2162,7 +2162,8 @@
 		"testRoll": "перевірковий кидок",
 		"toHit": "влучання",
 		"typeIntoLine": "вводити в цей рядок",
-		"untypedGroup": "шкода без типу — кидається все одно"
+		"untypedGroup": "шкода без типу — кидається все одно",
+		"attackNumber": "Атака {number}"
 	},
 	"roster": {
 		"edit": "Редагувати {name}",

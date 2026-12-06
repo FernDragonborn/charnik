@@ -41,6 +41,11 @@
 	const log = $derived(combat.journal.log);
 	// the newest thing the player DID: what followed from it, or what was said about it, sits in the log
 	const last = $derived(log.find((e) => isTurnAct(e.kind ?? LOG_KIND.roll)));
+	// a volley is one action of several lines sharing a group, recorded together and in order: the
+	// strip says the whole action, never only its last beam
+	const lastAction = $derived(
+		last?.group ? log.filter((e) => e.group === last.group) : last ? [last] : [],
+	);
 	const usedItem = $derived(phone && log[0]?.labelKey === USED_ITEM_NOTICE ? log[0] : undefined);
 
 	// The live controls on this roll (UX-3). They exist HERE and in the log, never in the toast: a
@@ -116,10 +121,10 @@
 			>
 		{:else if last}
 			<RollRow
-				model={rollToastModel(last, $_)}
-				onAdvantage={() => combat.journal.amendAdvantage(last)}
+				model={rollToastModel(lastAction, $_)}
+				onAdvantage={lastAction.length > 1 ? undefined : () => combat.journal.amendAdvantage(last)}
 				{rerollDamage}
-				layout={ROLL_LAYOUT.strip}
+				layout={phone ? ROLL_LAYOUT.boxes : ROLL_LAYOUT.strip}
 			/>
 		{:else}
 			<span class="no-roll">{$_(playLayout.noRollsKey)}</span>
