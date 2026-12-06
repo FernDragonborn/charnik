@@ -268,7 +268,9 @@ and a panel's rows share one Tab stop with their controls on the arrows.
   from the other, the Death save between them — because its tension is the point. The heal is a
   full finger-sized button under the block, never a pill inside it; AC, initiative and speed share
   its line. Unconscious and Prone go on, and the strip says which concentration ended. Stabilized
-  and Dead are the desktop's: the winning ground covers the block.
+  and Dead are the desktop's: the winning ground covers the block with the verdict and the arrow
+  that takes the last save back; under Dead the finger-sized button is Revived, since healing does
+  not raise the dead.
 
 - [ ] **PLAY-UNDRAWN · three play states no mock draws.** A tap outside a sheet must not reach the
   row under it — only P20 draws that. A phone strip with a concentration save owed, and the phone's
