@@ -17,7 +17,7 @@
 </script>
 
 <div class="play-strip" class:phone class:fighting={c.play.inCombat}>
-	<Controls {c} compact />
+	<Controls {c} compact {phone} />
 	{#if c.play.inCombat}<Turnbar {c} />
 	{:else if phone}
 		<button

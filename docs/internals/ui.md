@@ -233,7 +233,10 @@ archive. Tab into the bar opens it too. The strip's steps of time wait behind th
 effects stay one line with the way in pinned at its end, and the last roll is one line — except a
 volley, which is a box per attack (`ROLL_LAYOUT.boxes`): the to-hit large, then the damage with its
 parts by type, since several types per attack run a sentence out of room. Every layout's last roll
-is the whole action, every line that shares its `group`, never only the last beam.
+is the whole action, every line that shares its `group`, never only the last beam. While a
+concentration save is owed the phone's line asks for it instead — "Keep Hex? · CON save DC 11" with
+Drop it and Roll — and the head's chip says the spell is at stake; the strip's own concentration chip
+stays away, so the save is asked in one place.
 
 Phone Skills shows the six abilities three across, the skills under their abilities with tools
 last, and the resources, passives and defenses at the foot (P4). Phone Items opens on one card with

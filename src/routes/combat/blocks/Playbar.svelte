@@ -22,12 +22,13 @@
 	import { USED_ITEM_NOTICE } from '#lib/play/inventory.ts';
 	import { rollNameOf, sayRollName } from '#lib/combat/roll.ts';
 	import { say } from '#lib/util/say.ts';
+	import { signed } from '#lib/util/format.ts';
 	import { MediaQuery } from 'svelte/reactivity';
 	import { NARROW_WINDOW_QUERY } from '#lib/config/narrow-window.ts';
 	import { table } from '../../table/table-view-model.svelte';
 	import TableRequestLine from '../../table/TableRequestLine.svelte';
 	import TableRequestAnswers from '../../table/TableRequestAnswers.svelte';
-	import { playLayout } from '../play-layout.svelte';
+	import { PLAY_LAYOUT, playLayout } from '../play-layout.svelte';
 
 	// withDice: the narrow layouts keep the dice tray here, beside the log, since their strip has no
 	// room for it (work/play-layout.md ▸ NARROW-DESKTOP)
@@ -47,6 +48,9 @@
 		last?.group ? log.filter((e) => e.group === last.group) : last ? [last] : [],
 	);
 	const usedItem = $derived(phone && log[0]?.labelKey === USED_ITEM_NOTICE ? log[0] : undefined);
+	// a phone's head has no room for the concentration chip's roll, so the save owed is asked here,
+	// under the thumb, until it is rolled or the spell is let go (work/play-layout.md ▸ PLAY-UNDRAWN)
+	const owedSave = $derived(phone && combat.conc ? combat.hp.owedConcentrationSaves[0] : undefined);
 
 	// The live controls on this roll (UX-3). They exist HERE and in the log, never in the toast: a
 	// toast expires mid-decision and click-anywhere dismisses it, so it announces and these two act.
@@ -55,13 +59,16 @@
 	// on, not over it — and the strip widens for it. Narrower, and on every other screen, the dialog
 	// asks instead (`TableRequestDialog`).
 	const narrow = new MediaQuery(NARROW_WINDOW_QUERY);
+	/** The narrow desktop's columns hold the request in a band over the line, at any width they run. */
+	const banded = $derived(playLayout.current === PLAY_LAYOUT.columns);
+	const holds = $derived(!narrow.current || banded);
 	$effect(() => {
-		table.asks.playbarHolds = !narrow.current;
+		table.asks.playbarHolds = holds;
 		return () => {
 			table.asks.playbarHolds = false;
 		};
 	});
-	const pending = $derived(narrow.current ? undefined : table.asks.shown);
+	const pending = $derived(holds ? table.asks.shown : undefined);
 	const waiting = $derived(table.asks.requests.length);
 	const defended = $derived(pending ? table.asks.defendedOf(pending.request) : null);
 
@@ -77,7 +84,35 @@
 	);
 </script>
 
-<div class="playbar" class:phone>
+{#snippet requestFace(pending: NonNullable<typeof table.asks.shown>)}
+	<!-- keyed by the request: the next one arrives as a new face, so a second press meant for
+	     the first cannot answer what replaced it -->
+	{#key pending.requestId}
+		<div class="request-face" role="group" aria-labelledby="playbar-request-what">
+			<div class="request-said">
+				<span class="request-who">{$_('table.prompt.title')}</span>
+				<span class="request-what" id="playbar-request-what"
+					><TableRequestLine
+						request={pending.request}
+						sheetState={(id) => table.asks.stateFor(id)?.label}
+					/>{#if waiting > 1}<span class="count-pill">1 / {waiting}</span>{/if}</span
+				>
+				{#if defended}
+					<span class="request-who"
+						>{$_(`combat.hp.damagePreview.${defended.bucket}`, {
+							values: { raw: defended.raw, final: defended.final },
+						})}</span
+					>
+				{/if}
+			</div>
+			<div class="request-answers system-question">
+				<TableRequestAnswers {pending} withTray={false} />
+			</div>
+		</div>
+	{/key}
+{/snippet}
+
+<div class="playbar" class:phone class:banded={pending && banded}>
 	<!-- said once as it arrives: a live region announces a CHANGE, so it stands here empty before the
 	     request does, rather than arriving with its words already in it -->
 	<span class="visually-hidden" role="status"
@@ -86,33 +121,34 @@
 				sheetState={(id) => table.asks.stateFor(id)?.label}
 			/>{/if}</span
 	>
-	<div class="last-roll" class:empty={!last && !pending && !usedItem} class:asking={!!pending}>
-		{#if pending}
-			<!-- keyed by the request: the next one arrives as a new face, so a second press meant for
-			     the first cannot answer what replaced it -->
-			{#key pending.requestId}
-				<div class="request-face" role="group" aria-labelledby="playbar-request-what">
-					<div class="request-said">
-						<span class="request-who">{$_('table.prompt.title')}</span>
-						<span class="request-what" id="playbar-request-what"
-							><TableRequestLine
-								request={pending.request}
-								sheetState={(id) => table.asks.stateFor(id)?.label}
-							/>{#if waiting > 1}<span class="count-pill">1 / {waiting}</span>{/if}</span
-						>
-						{#if defended}
-							<span class="request-who"
-								>{$_(`combat.hp.damagePreview.${defended.bucket}`, {
-									values: { raw: defended.raw, final: defended.final },
-								})}</span
-							>
-						{/if}
-					</div>
-					<div class="request-answers system-question">
-						<TableRequestAnswers {pending} withTray={false} />
-					</div>
-				</div>
-			{/key}
+	{#if pending && banded}
+		<!-- the narrow desktop asks in a band over the line, so the last roll and the tray stay in
+		     sight while the request waits (work/play-layout.md ▸ TABLE-REQUEST-PLAYBAR, N2) -->
+		<div class="request-band">{@render requestFace(pending)}</div>
+	{/if}
+	<div
+		class="last-roll"
+		class:empty={!last && !(pending && !banded) && !usedItem}
+		class:asking={!!pending && !banded}
+	>
+		{#if pending && !banded}
+			{@render requestFace(pending)}
+		{:else if owedSave && combat.conc}
+			<div class="owed-save" role="group" aria-labelledby="playbar-owed-save">
+				<Icon name="target" size={16} />
+				<span class="owed-said" id="playbar-owed-save"
+					><b>{$_('combat.conc.keep', { values: { spell: combat.conc.label } })}</b>
+					· {$_('combat.conc.saveDc', { values: { dc: owedSave.dc } })}</span
+				>
+				<button type="button" class="owed-drop" onclick={combat.endConcentrationByHand}
+					>{$_('combat.conc.drop')}</button
+				>
+				<button type="button" class="owed-roll" onclick={combat.rollConcentrationSave}
+					>{$_('combat.conc.roll', {
+						values: { mod: signed(combat.concentrationSaveMod) },
+					})}</button
+				>
+			</div>
 		{:else if usedItem}
 			<span class="no-roll" role="status"
 				>{sayRollName(rollNameOf(usedItem), $_)}
@@ -198,6 +234,27 @@
 		transition: none;
 		animation: none;
 	}
+	.playbar.banded {
+		flex-direction: column;
+		gap: var(--space-1-5);
+	}
+	/* amber, and rising from the line it stands on (ui.md ▸ A change of height never jumps) */
+	.request-band {
+		display: flex;
+		min-height: 56px;
+		padding-inline-start: var(--space-3);
+		border: var(--border-thin) solid var(--color-warning);
+		border-radius: var(--radius-md);
+		background: color-mix(in srgb, var(--color-warning) 12%, var(--color-surface));
+		animation: band-rises 160ms ease-out;
+	}
+	@keyframes band-rises {
+		from {
+			opacity: 0;
+			translate: 0 var(--space-3);
+			min-height: 0;
+		}
+	}
 	.request-face {
 		display: flex;
 		align-items: center;
@@ -234,6 +291,53 @@
 		padding: 0 var(--space-2-5);
 		border-inline-start: var(--border-thin) solid var(--color-border);
 		align-self: stretch;
+	}
+	/* the strip turns amber and asks; it grows from the foot of the screen (ui.md ▸ A change of
+	   height never jumps) */
+	.owed-save {
+		flex: 1;
+		min-width: 0;
+		display: flex;
+		align-items: center;
+		gap: var(--space-2);
+		padding: var(--space-2) var(--space-3);
+		border-top: var(--border-thin) solid var(--color-warning);
+		background: color-mix(in srgb, var(--color-warning) 12%, transparent);
+		color: var(--color-warning);
+		animation: owed-rises 160ms ease-out;
+	}
+	@keyframes owed-rises {
+		from {
+			opacity: 0;
+			translate: 0 var(--space-3);
+		}
+	}
+	.owed-said {
+		flex: 1;
+		min-width: 0;
+		font-size: var(--font-size-sm);
+		color: var(--color-text);
+	}
+	.owed-drop,
+	.owed-roll {
+		flex: none;
+		min-height: var(--size-touch);
+		padding: 0 var(--space-3);
+		border-radius: var(--radius-full);
+		font: inherit;
+		font-size: var(--font-size-sm);
+		font-weight: 600;
+		cursor: pointer;
+	}
+	.owed-drop {
+		border: var(--border-thin) solid var(--color-border-strong);
+		background: transparent;
+		color: var(--color-text-muted);
+	}
+	.owed-roll {
+		border: var(--border-thin) solid var(--color-accent);
+		background: var(--color-accent);
+		color: var(--color-accent-text);
 	}
 	.no-roll {
 		display: flex;

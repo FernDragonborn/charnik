@@ -1408,6 +1408,13 @@
 			"removed": "− {name}",
 			"changed": "{name} changed",
 			"more": "{count, plural, one {# more line} other {# more lines}}"
+		},
+		"conc": {
+			"keep": "Keep {spell}?",
+			"saveDc": "CON save DC {dc}",
+			"drop": "Drop it",
+			"roll": "Roll {mod}",
+			"saveOwed": "{spell} · save owed"
 		}
 	},
 	"command": {
