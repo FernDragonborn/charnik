@@ -117,8 +117,7 @@ and a panel's rows share one Tab stop with their controls on the arrows.
   controls and the item's acts (P13, P14). The equipment picker adds one per row press and lets
   the player reduce each stack (P41). Using the last consumable removes its row and the strip
   says how many remain (P47). [to audit]
-  **Open:** The equipment records for Potion of Healing use the Gear category in both editions.
-  Should the content classify those records as consumables so their rows offer Use?
+  What Use does and which items offer it is `mechanics.md` ▸ ITEM-ACTS.
   **Left:** Mine as the pinned set — until RESOURCE-PIN it shows the attacks and the effects;
   the item detail's Pin to Mine; Bio's About /
   Features / Notes (P16–P16c); and every *new idea* frame,
