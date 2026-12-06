@@ -144,14 +144,24 @@ stay semi-manual.
     pools it grants, and `on_event` for what happens on its own; a `resource_options` row is what
     the player can DO with it — the same table, columns and verbs as Flurry of Blows. The category
     list in `inventory.ts` goes; nothing marks an item consumable.
-  - **Paying with the stack is `resource_id = item:<id>`**, the `type:id` form `option_of` already
-    uses: the option spends `cost` of that item's quantity, and the last one leaves the inventory.
-    Potion of Healing is `item:potion_of_healing`, cost 1, `heal:2d4+2`, `bonus_action` (2024) or
-    `action` (2014). Several things in one use is the existing `a;b` action list (Heroism:
-    `temp_hp:10;apply_effect:potion_of_heroism`).
+  - **An item's act is a `resource_options` row whose `granted_by` is the item or its variety** in
+    the `type:id` form `option_of` already uses: `item:antitoxin`, `option:potion_of_greater_healing`.
+    It is offered once per inventory entry that holds that row — two stacks of the same potion are two
+    Use buttons.
+  - **`resource_id = item` pays with that stack**: the option spends `cost` of the entry's quantity
+    and the last one leaves the inventory. No id, so a variety and a homebrew copy pay with
+    themselves. A stack-paid act is offered while the item is anywhere in the inventory; a
+    charge-paid one only while its pool exists, which is when the item is equipped or attuned.
+    Several things in one use is the existing `a;b` action list. Giving a potion to someone else is
+    a second option with a `note:`, as Lay On Hands (another creature) is, until E4 lets an act
+    reach another creature.
   - **Paying with charges is an ordinary pool** (`grant_resource` in `effects`, as the wands are
     now), and each spell an item casts is its own option row with its own `cost` — Staff of Fire's
-    Burning Hands 1, Fireball 3. A new verb **`cast:<spell>[@<level>]`** casts it; where the item's
+    Burning Hands 1, Fireball 3. **A pool an item grants belongs to that inventory entry**, keyed by
+    the entry's GUID in `play.resourcesSpent`: today the key is the pool id alone, so two Wands of
+    Fireballs share seven charges. Saves holding the bare key migrate onto the entry. Wand of
+    Fireballs' "1 to 3 charges, a level per extra charge" is an `x` cost with `cast:fireball@2+x`;
+    how an `x` cost is capped at 3 is decided with the verb. A new verb **`cast:<spell>[@<level>]`** casts it; where the item's
     fixed save DC lives (Wand of Fireballs' 15, a scroll's 13 at level 1) is decided with the verb.
   - **A random count is a stack, not a pool.** Necklace of Fireballs' 1d6+3 beads and Beads of
     Force are a quantity the player types; a pool's max is a fixed number.
@@ -167,7 +177,10 @@ stay semi-manual.
   - **Option rows get `cost` and `weight_lb`**, the item columns' names, so a variety carries its
     own price. Potion of Healing is then ONE article: the Adventuring Gear row goes and its 50 GP
     and ½ lb move to the common variety of Potions of Healing, in both editions.
-  Unbuilt: the `item:` payer, `cast`, `last_charge` and its outcomes, the "(used)" mark, the option
+  - **An item's acts are added and edited from its article** in the compendium, as its linked rows
+    are: they live in another file, and an item whose acts need a spreadsheet breaks "everything is
+    doable from the UI". Ammunition stays spent by the attack, not by Use.
+  Unbuilt: the per-entry pool key and its migration, the `item` payer and the item `granted_by`, `cast`, `last_charge` and its outcomes, the "(used)" mark, the option
   columns, and the content rows for every SRD potion, scroll, throwable and charged item.
 - [ ] **A17 · what a 2014 Book of Shadows holds besides the warlock's own spells.** A Tome
   warlock casts rituals: Pact Boon is a choice of three, Book of Ancient Secrets is an invocation
