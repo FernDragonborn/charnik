@@ -309,8 +309,10 @@ and a panel's rows share one Tab stop with their controls on the arrows.
   - **Phone — drawn** (P2, P11, P12, P35): the request sits in the log's own strip on every tab,
     under the thumb ("GM asks · DEX save · Roll +2"); its count opens the queue — what is owed, then
     the log — and incoming damage shows what it becomes after your defenses with Take it.
-  - **Narrow desktop — not drawn.** H2 adapted to the bottom log line of D1–D6; drawn with
-    NARROW-DESKTOP.
+  - **Narrow desktop — decided: N2** (`design-preview/narrow-desktop-variants.html` ▸ The table
+    asks): while a request waits, an amber band stands above the last roll's line with the request,
+    its count and its answer; the last roll and the dice tray stay in sight. The band eases in from
+    the bottom (`../internals/ui.md` ▸ A change of height never jumps).
 
 - [ ] **TABLE-ENTRY · where a player looks for the table.** The maintainer, the first time, looked
   for tables beside the roster and did not see the Table item in the menu. A table is sat at AS a
