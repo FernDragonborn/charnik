@@ -84,9 +84,12 @@ still landing on an existing system per the table above:
 | `note:<text>` | a log/toast line |
 | `a;b;c` (a `;`-list) | **MULTI-action** — run each sub-token in order on ONE activation (Uncanny Metabolism = `restore_resource:focus;heal:<MA die>+monk_level`). Cost + turn slot are still validated once, up front (all-or-nothing). Ceiling: a `note:` can't contain `;` (it's the separator). |
 
-**A verb lands on a system that EXISTS, so some class actions stay a `note:` on purpose.** Patient
-Defense and Step of the Wind grant the Dodge, Disengage and Dash ACTIONS, and the app models none of
-the three — a verb for them would be a play-state channel invented for one row.
+**A verb lands on a system that EXISTS, so some class actions stay a `note:` on purpose.** Step of
+the Wind grants the Disengage and Dash ACTIONS, and the app models neither — a verb for them would be
+a play-state channel invented for one row. Dodge is a state, so it is a catalog effect row
+(`dodging`), and Patient Defense and the standard Dodge action alike put it on with
+`apply_effect:dodging`; the standard action's verbs sit on its catalog line in
+`combat/actions.ts` (`StandardAction.verbs`), and its Action and its verbs are one act.
 
 > **`rest` constraint.** A consumable that GRANTS a rest (a potion = a `grant_resource` with charges +
 > a `resource_option` whose `action` is `rest:short|long`) uses recharge **`consumable`** — a one-use /
