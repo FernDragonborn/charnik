@@ -8,7 +8,7 @@ import { combat } from './combat-view-model.svelte';
 import CombatMenus from './CombatMenus.svelte';
 
 /*
- * A combat menu is a popup that takes the focus and lets it go (work/ui.md ▸ KEYBOARD-NAV, the
+ * A combat menu is a popup that takes the focus and lets it go (internals/ui.md ▸ Accessibility, the
  * maintainer's call): it opens with the focus inside, closes once Tab lands the focus outside it,
  * and Escape closes it and hands the focus back to the button that opened it.
  */

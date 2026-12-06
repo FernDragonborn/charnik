@@ -1,13 +1,14 @@
 import { describe, it, expect, afterEach } from 'vitest';
 import { rowGrid } from './rowGrid';
 
-/** Three rows the way a panel draws them: a grip, a name that is the row's act, a pin. */
+/** Three rows the way a panel draws them: a grip out of the Tab order, a name that is the row's act,
+ *  a pin. */
 function mountList(): HTMLElement {
 	const list = document.createElement('div');
 	list.innerHTML = ['Fire Bolt', 'Shield', 'Fireball']
 		.map(
 			(name) => `<div class="spell-row">
-				<span class="row-grip" tabindex="0" role="button">⋮</span>
+				<span class="row-grip">⋮</span>
 				<button class="name">${name}</button>
 				<button class="pin">☆</button>
 			</div>`,
@@ -24,7 +25,7 @@ const focused = () => document.activeElement?.textContent?.trim();
 const stops = (list: HTMLElement) =>
 	[...list.querySelectorAll<HTMLElement>('[data-grid-cell]')].filter((el) => el.tabIndex === 0);
 
-describe('rowGrid (work/ui.md ▸ KEYBOARD-NAV: a row is one Tab stop)', () => {
+describe('rowGrid (internals/ui.md ▸ Accessibility: a row is one Tab stop)', () => {
 	let cleanup: (() => void) | undefined;
 	afterEach(() => {
 		cleanup?.();
@@ -64,7 +65,7 @@ describe('rowGrid (work/ui.md ▸ KEYBOARD-NAV: a row is one Tab stop)', () => {
 		expect(document.activeElement?.closest('.spell-row')?.textContent).toContain('Fireball');
 		expect(focused()).toBe('☆');
 		press('Home');
-		expect(focused()).toBe('⋮');
+		expect(focused()).toBe('Fireball');
 		press('Home', { ctrlKey: true });
 		expect(document.activeElement?.closest('.spell-row')?.textContent).toContain('Fire Bolt');
 		expect(stops(list)).toHaveLength(1);
@@ -78,13 +79,22 @@ describe('rowGrid (work/ui.md ▸ KEYBOARD-NAV: a row is one Tab stop)', () => {
 		expect(stops(list)).toEqual([shieldPin]);
 	});
 
-	it('leaves a key to a control that answered it itself, as a grip moving its row does', () => {
+	it('leaves a key to a control that answered it itself', () => {
 		const list = mountList();
 		cleanup = rowGrid(list, '.spell-row')?.destroy;
-		const grip = list.querySelector<HTMLElement>('.row-grip');
-		grip?.addEventListener('keydown', (e) => e.preventDefault());
-		grip?.focus();
+		const pin = list.querySelector<HTMLElement>('.pin');
+		pin?.addEventListener('keydown', (e) => e.preventDefault());
+		pin?.focus();
 		press('ArrowDown');
-		expect(document.activeElement).toBe(grip);
+		expect(document.activeElement).toBe(pin);
+	});
+
+	it('leaves Alt+↑/↓ to the row, which moves itself by them', () => {
+		const list = mountList();
+		cleanup = rowGrid(list, '.spell-row')?.destroy;
+		const name = list.querySelector<HTMLElement>('.name');
+		name?.focus();
+		press('ArrowDown', { altKey: true });
+		expect(document.activeElement).toBe(name);
 	});
 });

@@ -125,28 +125,10 @@
   instance — asks the same question, and answering it once settles the house pattern rather than one
   control. Until then the shipped rendering stands.
 
-- [~] **KEYBOARD-NAV · the keyboard works by one standard, and the play screen by it first.** The
-  maintainer's call: settled before new UI is built, so new UI is right by construction. The
-  standard, from the WAI-ARIA APG (<https://www.w3.org/WAI/ARIA/apg/practices/keyboard-interface/>,
-  the Toolbar, Grid, Dialog and Menu patterns), WCAG 2.2 (2.1.4, 2.4.3, 2.4.7, 2.4.11) and
-  Microsoft's desktop guidance (F6 between panes): **Tab moves between widgets, never between
-  items** — a list, a strip of pills or a row of pips is one Tab stop with the arrows inside
-  (roving tabindex or `aria-activedescendant`), remembering its last item; ↑/↓ in a list, ←/→ in a
-  strip (mirrored right to left), Home/End to the ends, Enter as a click; a popup takes the focus
-  when it opens and gives it back to its trigger when it closes; Escape closes one layer; after an
-  action the focus lands on something real (the next row, then the previous, then the list), never
-  on `<body>`; a shortcut of printable keys works only inside its widget (2.1.4), a global one takes
-  Ctrl and matches `e.code`. Already built and reused: `trapFocus` + `dismissOnEscape`,
-  `walkOptions`, `SectionedPicker`'s roving stop, `focusHalo`, `RowGrip`'s arrow move, `takeFocus`,
-  `provenance`'s one-layer Escape.
-  **Built, to the maintainer's three calls** (`../internals/ui.md` ▸ Accessibility): a panel's rows are
-  one Tab stop with the controls as cells on the arrows (`rowGrid`), F6 walks the regions
-  (`cycleRegion`), and a combat menu takes the focus and lets it go; the drag library adds no stops
-  of its own, each panel is a landmark named by its title, and a removed row hands the focus to the
-  one that takes its place. **Left:** ten controls a script flagged as ringless and whether the
-  sticky top bar ever covers the focus (2.4.11), both unchecked; reordering by Alt+↑/↓ on the row
-  itself (as in VS Code), which takes the grip out of its row's cells — the maintainer's call: yes;
-  more F6 regions as they are asked for.
+- [ ] **KEYBOARD-SHORTCUTS · a search of the active character and a key per view.** `Ctrl+Shift+K`
+  searches what the open character has — its spells, items, features — and `Ctrl+1..4` switch the
+  views, both matched on `e.code` (`../internals/ui.md` ▸ Accessibility). More F6 regions join as a
+  surface asks for one.
 
 - [ ] **ONBOARD · First-run onboarding.** Schedule its design session once the 0.9.0 UI settles.
   Introduce the roll tray's Shift-click shortcut, `Ctrl+K` and the editable CSV files on disk.

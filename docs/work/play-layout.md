@@ -16,7 +16,7 @@ A frame is cited by its mock and its number: **D4** is frame 4 of the narrow des
 frame 11 of the phone mock. A frame the phone mock labels *new idea* is behaviour the app does not
 have; *layout*, *flow* and *hard case* place behaviour the app has.
 
-Every surface here follows KEYBOARD-NAV's standard (`ui.md`). A column is a region F6 can reach,
+Every surface here follows the keyboard standard (`../internals/ui.md` ▸ Accessibility). A column is a region F6 can reach,
 and a panel's rows share one Tab stop with their controls on the arrows.
 
 ## The layouts
@@ -213,7 +213,7 @@ and a panel's rows share one Tab stop with their controls on the arrows.
 - [~] **ROW-MENU · hold a row, or right-click it** (P10, P14, P17, P23): the one place a row's
   secondary acts live — why the number is what it is, the roll's swing, Pin to Mine, Open in the
   compendium, and the row's own acts (Remove, own words). It is reached from the keyboard too, by the
-  context-menu key and Shift+F10, per KEYBOARD-NAV. On a row it takes the browser's own context
+  context-menu key and Shift+F10, per the keyboard standard. On a row it takes the browser's own context
   menu's place — the maintainer's call.
   **Built** (`../internals/ui.md` ▸ Accessibility): the right click, the context-menu key and
   Shift+F10 open it on a skill (its parts and the check with a swing), a spell and a feature (the

@@ -139,6 +139,11 @@
 		flex: 1;
 		color: var(--color-text);
 	}
+	/* `all: unset` takes the input's ring away, and the row is the field the eye looks for */
+	.lsearch:focus-within {
+		outline: var(--focus-ring);
+		outline-offset: calc(-1 * var(--focus-offset));
+	}
 	.lsearch .search-icon {
 		color: var(--color-text-muted);
 	}

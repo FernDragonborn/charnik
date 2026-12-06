@@ -1,8 +1,7 @@
 import { FOCUSABLE } from '#lib/actions/trapFocus.ts';
 
 /**
- * The attribute that makes an element a region F6 reaches (`work/ui.md` ▸ KEYBOARD-NAV, the
- * maintainer's call): the top bar, the hero, each panel. A desktop convention rather than a W3C one;
+ * The attribute that makes an element a region F6 reaches (`internals/ui.md` ▸ Accessibility): the top bar, the hero, each panel. A desktop convention rather than a W3C one;
  * a region is added by marking it, so later ones need no change here.
  */
 export const REGION_ATTRIBUTE = 'data-region';

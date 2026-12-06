@@ -24,7 +24,7 @@
 </script>
 
 <!-- one Tab stop: ↑/↓ walk the skills, ←/→ a skill's toggle, expertise and the two numbers that
-     explain themselves (KEYBOARD-NAV) -->
+     explain themselves (the keyboard standard) -->
 <div class="skills" style:columns use:rowGrid={'.skill'}>
 	{#each groups as g (g.ab)}
 		<div class="group">

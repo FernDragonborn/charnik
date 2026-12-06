@@ -14,7 +14,7 @@ const f6 = (shiftKey = false) => {
 };
 const at = () => document.activeElement?.textContent?.trim();
 
-describe('F6 between regions (work/ui.md ▸ KEYBOARD-NAV)', () => {
+describe('F6 between regions (internals/ui.md ▸ Accessibility)', () => {
 	afterEach(() => {
 		document.body.innerHTML = '';
 	});

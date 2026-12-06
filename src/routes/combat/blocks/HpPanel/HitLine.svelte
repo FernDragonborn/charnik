@@ -243,6 +243,11 @@
 	.hit-field:focus-within {
 		border-color: var(--color-border-strong);
 	}
+	/* the amount is a borderless input, so its field carries the ring; the type button has its own */
+	.hit-field:has(.hit-amount:focus-visible) {
+		outline: var(--focus-ring);
+		outline-offset: var(--focus-offset);
+	}
 	.hit-field.open {
 		border-color: var(--color-text-muted);
 	}

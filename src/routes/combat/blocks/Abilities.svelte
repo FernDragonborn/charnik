@@ -38,7 +38,7 @@
 		><em>{$_('combat.section.abilitiesHint')}</em>
 	</div>{/if}
 {#if compact || !collapsed.abilities}
-	<!-- the twelve buttons are one Tab stop walked by ←/→ (KEYBOARD-NAV), and on the wide sheet a region
+	<!-- the twelve buttons are one Tab stop walked by ←/→ (the keyboard standard), and on the wide sheet a region
 	     F6 reaches; in a column or a phone's tab the pane around it is already the region -->
 	<div
 		use:rowGrid={'.grid'}
