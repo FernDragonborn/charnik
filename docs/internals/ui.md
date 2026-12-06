@@ -901,7 +901,8 @@ and the choice is kept.
 **A change of height never jumps.** Whatever grows or shrinks the layout — a band that appears, a
 line that leaves, a block that changes form — eases into its new height, entering from the edge it
 grows from (ease-out, bottom-up for anything that rises from the foot of the screen), so the rows
-around it slide instead of skipping under the pointer. Reduced, the change is immediate.
+around it slide instead of skipping under the pointer. The motion is quick — long enough to read as
+a slide, never long enough to wait on. Reduced, the change is immediate.
 
 ## Icons are drawn, never typed
 
