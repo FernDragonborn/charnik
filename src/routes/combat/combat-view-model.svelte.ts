@@ -479,6 +479,8 @@ class CombatVM {
 	actionClick = (a: StandardAction, input: Event | RollSwing) => {
 		if (a.id === ATTACK_ACTION_ID) return; // routes to the Attacks panel; not itself an action spend
 		if (a.cost === ACTION_COST.free) return toast(t(a.nameKey), { description: t(a.descKey) });
+		if (this.character?.play.inCombat && a.verbs)
+			return this.executor.takeStandard(t(a.nameKey), a.verbs);
 		if (!this.economy.trySpend('action')) return;
 		// the roll's NAME is a key: a standard action is a closed rules vocabulary, so its check reads
 		// in the language the log is READ in rather than the one it was made in. Its TARGET is the skill
@@ -490,9 +492,7 @@ class CombatVM {
 			const target = a.skill ? skillRollTarget(a.skill, this.sheet) : undefined;
 			if (typeof input === 'number') this.rolls.rollSwung(name, mod, input, target);
 			else this.rolls.roll(name, mod, input, target);
-		} else if (this.character?.play.inCombat && a.verbs)
-			this.executor.takeStandard(t(a.nameKey), a.verbs);
-		else if (this.character?.play.inCombat)
+		} else if (this.character?.play.inCombat)
 			this.notify({
 				text: {
 					key: 'combat.notice.actionUsed',

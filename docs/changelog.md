@@ -10,7 +10,10 @@ that were still text, and a pass over every screen for what a player could not r
 - **Dodge does what it says.** Taking it in combat puts on Dodging — attacks against you at
   disadvantage, your DEX saves at advantage — until your next turn, ending early if you are
   incapacitated or your speed is 0; Patient Defense puts on the same. A phone's line says what it
-  gives, with an undo.
+  gives in the SRD's own words, whole, with an undo that gives the Action back too. The newest effect
+  stands first among a phone's chips.
+- **A finger's tap that closes a compendium menu no longer opens the row under it**, as the play
+  screen's popovers already did.
 
 - **At 0 hit points a phone shows the death-save block itself** in the head — rescue's ground from
   one side, death's from the other, the roll between — with Heal or I was revived under it at a
