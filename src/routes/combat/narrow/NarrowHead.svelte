@@ -21,7 +21,6 @@
 	import Icon from '#lib/components/Icon.svelte';
 	import { combat } from '../combat-view-model.svelte';
 	import HpPanel from '../blocks/HpPanel/HpPanel.svelte';
-	import Exhaustion from '../blocks/Exhaustion.svelte';
 	import HeadPopover from './HeadPopover.svelte';
 	import HitLine from '../blocks/HpPanel/HitLine.svelte';
 	import PanelCard from '../blocks/PanelCard.svelte';
@@ -44,6 +43,11 @@
 		open = open?.what === what ? null : { what, anchor };
 	};
 	const close = () => (open = null);
+	// the hit points' popover hangs from a block that is not there at 0 hit points, where the head
+	// itself is the block (Z3)
+	$effect(() => {
+		if (down && open?.what === OPEN.hp) close();
+	});
 	function healFromHead(): void {
 		const anchor = open?.anchor;
 		close();
@@ -96,20 +100,38 @@
 			</button>
 		</div>
 
-		<button
-			class="hp"
-			class:open={open?.what === OPEN.hp}
-			aria-expanded={open?.what === OPEN.hp}
-			aria-label={$_('combat.hp.hitPoints')}
-			onclick={(e) => toggle(OPEN.hp, e)}
-		>
-			<span class="hp-num"
-				>{hp.current} <small>/ {max}</small>{#if hp.temp}<em>+{hp.temp}</em>{/if}</span
+		{#if down}
+			<!-- Z3: at 0 hit points the head IS the wide block, smaller — its tension is the point — and
+			     the way back stands under it at a finger's size: healing, or the revival healing is not -->
+			<div class="down-block"><HpPanel {c} {s} fingered /></div>
+			{#if c.play.death}
+				<button type="button" class="down-act" onclick={combat.revive}
+					>{$_('combat.death.revived')}</button
+				>
+			{:else}
+				<button
+					type="button"
+					class="down-act heal"
+					onclick={(event) => combat.openMenu('restore', event)}
+					><Icon name="plus" size={14} />{$_('combat.hp.healOrTemp')}</button
+				>
+			{/if}
+		{:else}
+			<button
+				class="hp"
+				class:open={open?.what === OPEN.hp}
+				aria-expanded={open?.what === OPEN.hp}
+				aria-label={$_('combat.hp.hitPoints')}
+				onclick={(e) => toggle(OPEN.hp, e)}
 			>
-			<span class="hp-bar" aria-hidden="true"
-				><i style="width: {ofMax(hp.current)}"></i><u style="width: {ofMax(hp.temp)}"></u></span
-			>
-		</button>
+				<span class="hp-num"
+					>{hp.current} <small>/ {max}</small>{#if hp.temp}<em>+{hp.temp}</em>{/if}</span
+				>
+				<span class="hp-bar" aria-hidden="true"
+					><i style="width: {ofMax(hp.current)}"></i><u style="width: {ofMax(hp.temp)}"></u></span
+				>
+			</button>
+		{/if}
 
 		{#if roomForTheField.current && !down}
 			<!-- D6: at half the screen the hit has room to stand open in the block itself -->
@@ -233,42 +255,35 @@
 	</HeadPopover>
 {:else if open?.what === OPEN.hp}
 	<HeadPopover anchor={open.anchor} label={$_('combat.hp.hitPoints')} onclose={close}>
-		{#if down}
-			<!-- at 0 hit points the block is the wide screen's whole one: its saves, its roll, its motion
-			     (AT-ZERO-HP redraws it) -->
-			<div class="hp-pop"><HpPanel {c} {s} /><Exhaustion {c} /></div>
-		{:else}
-			<!-- D5: the hit on one line — amount, type, the red press — healing and temporary hit points
+		<!-- D5: the hit on one line — amount, type, the red press — healing and temporary hit points
 			     behind the green one, and exhaustion as a stepper -->
-			<div class="hp-quick">
-				<HitLine />
-				<!-- one popover at a time on a narrow screen: the hit points step aside for healing,
+		<div class="hp-quick">
+			<HitLine />
+			<!-- one popover at a time on a narrow screen: the hit points step aside for healing,
 				     which opens under the same hit-point block -->
-				<button type="button" class="hp-heal" onclick={healFromHead}
-					><Icon name="plus" size={13} />{$_('combat.hp.healOrTemp')}</button
-				>
-				{#if exhaustionMax > 0}
-					<div class="hp-exhaustion">
-						<span>{$_('combat.exhaustion.title')} <b>{c.play.exhaustion}</b> / {exhaustionMax}</span
-						>
-						<button
-							class="icon-button"
-							aria-label={$_('combat.exhaustion.decrease')}
-							disabled={c.play.exhaustion <= 0}
-							onclick={() => combat.effects.setExhaustion(c.play.exhaustion - 1)}
-							><Icon name="minus" size={13} /></button
-						>
-						<button
-							class="icon-button"
-							aria-label={$_('combat.exhaustion.increase')}
-							disabled={c.play.exhaustion >= exhaustionMax}
-							onclick={() => combat.effects.setExhaustion(c.play.exhaustion + 1)}
-							><Icon name="plus" size={13} /></button
-						>
-					</div>
-				{/if}
-			</div>
-		{/if}
+			<button type="button" class="hp-heal" onclick={healFromHead}
+				><Icon name="plus" size={13} />{$_('combat.hp.healOrTemp')}</button
+			>
+			{#if exhaustionMax > 0}
+				<div class="hp-exhaustion">
+					<span>{$_('combat.exhaustion.title')} <b>{c.play.exhaustion}</b> / {exhaustionMax}</span>
+					<button
+						class="icon-button"
+						aria-label={$_('combat.exhaustion.decrease')}
+						disabled={c.play.exhaustion <= 0}
+						onclick={() => combat.effects.setExhaustion(c.play.exhaustion - 1)}
+						><Icon name="minus" size={13} /></button
+					>
+					<button
+						class="icon-button"
+						aria-label={$_('combat.exhaustion.increase')}
+						disabled={c.play.exhaustion >= exhaustionMax}
+						onclick={() => combat.effects.setExhaustion(c.play.exhaustion + 1)}
+						><Icon name="plus" size={13} /></button
+					>
+				</div>
+			{/if}
+		</div>
 	</HeadPopover>
 {:else if open?.what === OPEN.effects}
 	<HeadPopover anchor={open.anchor} label={$_('combat.panel.effects')} onclose={close}>
@@ -539,16 +554,6 @@
 	}
 	/* the 0 hit point block lays its saves out by its own width, and a popover sized to its content
 	   gives it none: it takes the popover's whole width, as P25b draws it */
-	.hp-pop {
-		display: flex;
-		flex-wrap: wrap;
-		gap: var(--space-3);
-		width: 24rem;
-		max-width: 100%;
-	}
-	.hp-pop > :global(*) {
-		flex: 1 1 100%;
-	}
 	.ac-total {
 		margin: 0 0 var(--space-1);
 		font-size: var(--font-size-sm);
@@ -560,12 +565,49 @@
 		font-size: var(--font-size-sm);
 		color: var(--color-text-muted);
 	}
+	.down-block {
+		flex: 1 1 100%;
+		min-width: 0;
+		animation: down-arrives 160ms ease-out;
+	}
+	@keyframes down-arrives {
+		from {
+			opacity: 0;
+			max-height: 0;
+		}
+		to {
+			max-height: 12rem;
+		}
+	}
+	.down-act {
+		flex: 1 1 auto;
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		gap: var(--space-1-5);
+		min-height: var(--size-touch);
+		padding: 0 var(--space-4);
+		border-radius: var(--radius-full);
+		border: var(--border-thin) solid var(--color-border-strong);
+		background: var(--color-surface-2);
+		color: var(--color-text);
+		font: 600 var(--font-size-sm) var(--font-display);
+		cursor: pointer;
+	}
+	.down-act.heal {
+		border-color: var(--color-good);
+		background: var(--color-good-soft);
+		color: var(--color-good);
+	}
 	.ac-speed {
 		margin: var(--space-2) 0 0;
 		font-size: var(--font-size-sm);
 		color: var(--color-text-muted);
 	}
 	/* a phone (P1): the name takes its own line and the numbers share the one under it */
+	.headline:has(> .down-block) {
+		flex-wrap: wrap;
+	}
 	@container (max-width: 420px) {
 		.headline {
 			flex-wrap: wrap;

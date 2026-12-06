@@ -900,6 +900,14 @@ every press 44px, the pencil inside by the label, and at 0 hit points the roll a
 between the saves. The block is a query container and so has no width of its own to insist on; its
 `min-width` is what makes the block beside it wrap under rather than squeeze it.
 
+**On the narrow layouts' head, 0 hit points puts the block itself in the head** (`HpPanel
+fingered`, AT-ZERO-HP's Z3): smaller, the Death save with its words between the saves, and the way
+back under it at a finger's size — Heal · Temp HP, or I was revived under Dead, since healing does
+not raise the dead — sharing its line with AC, initiative and speed. Every target inside is as
+large as what it is drawn on: each save fills its share of its ground, and the arrow that takes the
+last save back fills the block's corner, 44px. The hit points' popover closes at 0, since the head
+is the block.
+
 ## Reduce motion is one switch
 
 Whether anything moves by itself is ONE answer, written on the root element as `data-motion` by the
