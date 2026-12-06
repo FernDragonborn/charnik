@@ -242,7 +242,8 @@
 			>
 		{/if}
 		<!-- P27: every chip opens the whole list, what each effect does and how long it lasts, on any tab -->
-		{#each c.play.effects as effect (effect.iid)}
+		<!-- newest first: the line scrolls sideways, and what an act just put on must be in sight -->
+		{#each c.play.effects.toReversed() as effect (effect.iid)}
 			<button
 				type="button"
 				class="chip"

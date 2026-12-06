@@ -11,9 +11,11 @@ import { type Attack } from '#lib/combat/attacks.ts';
 import { attackRollName, numberedAttackRollName } from '#lib/combat/attack-names.ts';
 import { enterOrLeaveCombat, startNextTurn } from '#lib/play/events.ts';
 import { runAction } from '#lib/play/options.ts';
+import { spendTurnSlot } from '#lib/play/turn.ts';
 import { activateOption, activateOptionById, type OptionUse } from '#lib/play/option-activation.ts';
 import { t } from '#lib/i18n/index.ts';
 import {
+	chain,
 	PLAY_REQUEST,
 	type PlayContext,
 	type PlayNotice,
@@ -182,10 +184,14 @@ export class ActionExecutor {
 	toggleCombat = () =>
 		this.run((c, ctx) => enterOrLeaveCombat(c, { effectRounds: this.effectRounds }, ctx));
 
-	/** Run a standard action's verbs (Dodge puts on Dodging); its slot is already paid. */
+	/** Take a standard action that changes the sheet (Dodge puts on Dodging): its Action and its verbs
+	 *  are ONE act, so the line's undo gives the Action back with the state, and a refused Action
+	 *  puts nothing on. */
 	takeStandard = (name: string, verbs: string) =>
 		this.run((c, ctx) =>
-			runAction(c, { name, action: verbs, effectRounds: this.effectRounds }, ctx),
+			chain(spendTurnSlot(c, { slot: 'action' }, ctx), (paid) =>
+				runAction(paid, { name, action: verbs, effectRounds: this.effectRounds }, ctx),
+			),
 		);
 
 	/** End the turn and start the next one. */

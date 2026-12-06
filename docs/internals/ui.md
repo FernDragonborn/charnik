@@ -237,8 +237,10 @@ is the whole action, every line that shares its `group`, never only the last bea
 concentration save is owed the phone's line asks for it instead — "Keep Hex? · CON save DC 11" with
 Drop it and Roll — and the head's chip says the spell is at stake; the strip's own concentration chip
 stays away, so the save is asked in one place. An act that put a catalog effect on — Dodge's
-Dodging, Patient Defense's too — is said by the line in the effect row's own words, cut to one line,
-with an undo that takes that act back; the chip it put on says the rest on a tap. A standard action
+Dodging, Patient Defense's too — is said by the line in the effect row's own words, whole and
+wrapped, with an undo that takes that act back — the Action it spent included, since the Action and
+the state are one act. The head's effect chips run newest first: the line scrolls sideways, and
+what an act just put on must be in sight. A standard action
 that changes the sheet does so by verbs on its catalog line (`StandardAction.verbs`), which name a
 content row: what Dodge gives is the row's, never the code's.
 
@@ -798,7 +800,9 @@ and travelling with the control while the page scrolls, on the side it opened on
 the surface — its own list, a rail of chips — moves nothing. A floating part that lives in the body
 — a picker's card — is named to it as a companion, so a press there is not a press outside.
 A finger's press outside is spent on closing (`spendDismissingPress`): the row under the finger
-does not also cast or roll. A mouse click passes through, as on any desktop.
+does not also cast or roll — every popover, menu, the roll tray, the hit points' choices and the
+compendium's dropdowns (`detailsMenu`) alike; a dialog's backdrop takes the press itself. A mouse
+click passes through, as on any desktop.
 **The focus never falls to the page.** A control that takes itself off the page — a deleted row's ✕,
 a pane a mode switch redraws — would leave the keyboard on `<body>`, so `keepFocusOnPage` (installed
 once by the layout) moves it to the first control of the nearest region still standing. A surface

@@ -67,8 +67,8 @@
 				ENDED_CONCENTRATION.includes(entry.labelKey ?? ''),
 		);
 	});
-	/** A catalog effect the last act put on — Dodge's Dodging (PLAY-UNDRAWN's U2): the phone's line
-	 *  says what it gives in its row's own words, with the way back. */
+	/** A catalog effect the last act put on — Dodge's Dodging: the phone's line
+	 *  says what it gives in its row's own words, whole, with the way back. */
 	const putOn = $derived.by(() => {
 		const newest = log[0];
 		if (!phone || !newest) return undefined;
@@ -87,7 +87,7 @@
 		lostConcentration ?? (phone && log[0]?.labelKey === USED_ITEM_NOTICE ? log[0] : undefined),
 	);
 	// a phone's head has no room for the concentration chip's roll, so the save owed is asked here,
-	// under the thumb, until it is rolled or the spell is let go (work/play-layout.md ▸ PLAY-UNDRAWN)
+	// under the thumb, until it is rolled or the spell is let go
 	const owedSave = $derived(phone && combat.conc ? combat.hp.owedConcentrationSaves[0] : undefined);
 
 	// The live controls on this roll (UX-3). They exist HERE and in the log, never in the toast: a
@@ -397,16 +397,6 @@
 		font-size: var(--font-size-xs);
 		color: var(--color-text-muted);
 	}
-	/* the row's own words on one line: the chip it put on says the rest on a tap */
-	.put-on {
-		flex: 1;
-		min-width: 0;
-		display: block;
-		overflow: hidden;
-		text-overflow: ellipsis;
-		white-space: nowrap;
-		align-self: center;
-	}
 	.put-on b {
 		color: var(--color-text);
 		font-weight: 600;
@@ -461,5 +451,12 @@
 		white-space: nowrap;
 		overflow: hidden;
 		text-overflow: ellipsis;
+	}
+	/* an effect's words are the SRD's and are said whole: a cut rule is a wrong one */
+	.phone .no-roll.put-on {
+		white-space: normal;
+		overflow: visible;
+		padding-block: var(--space-1-5);
+		line-height: 1.35;
 	}
 </style>

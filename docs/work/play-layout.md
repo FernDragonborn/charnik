@@ -262,18 +262,6 @@ and a panel's rows share one Tab stop with their controls on the arrows.
   instead of five fields (P15 — *new idea*). In the roll tray "± mod" adds to the lit line (P20b).
   On the desktops it is an option, not a replacement: a keyboard types the number.
 
-- [~] **PLAY-UNDRAWN · three play states no mock draws.** A tap outside a sheet must not reach the
-  row under it — only P20 draws that. A phone strip with a concentration save owed, and the phone's
-  death saves beyond today's block photographed. What a standard action does to the sheet after its
-  tap. Each is drawn before it is built.
-  **Drawn and accepted** (same file): U1 — the strip asks "Keep Hex? · CON save DC 11" with Drop it
-  and Roll, and the chip reads "Hex · save owed"; U2 — after Dodge the action is spent on the strip,
-  a "Dodging" chip joins the row with no duration words, and the strip says what it gives with an
-  undo.
-  **Built:** U1 and U2 (`../internals/ui.md` ▸ the phone's last roll). **Left:** the third state —
-  a tap outside a sheet never reaching the row under it; and the new chip goes to the end of the
-  row, where a phone's chip line scrolls it out of sight, while the mock puts it first.
-
 ## New behaviour the phone mock proposes
 
 - [ ] **INITIATIVE-OFFER · starting combat offers the initiative roll** (P30 — *new idea*). The app

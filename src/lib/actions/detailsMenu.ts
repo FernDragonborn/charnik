@@ -1,5 +1,6 @@
 import type { Action } from 'svelte/action';
 import { FOCUSABLE } from './trapFocus';
+import { spendDismissingPress } from './spendDismissingPress.ts';
 
 /**
  * A `<details>` used as a dropdown — the compendium's Group, Filter and Edit menus. Native details
@@ -12,9 +13,10 @@ export const detailsMenu: Action<HTMLDetailsElement> = (node) => {
 	const items = () =>
 		[...node.querySelectorAll<HTMLElement>(FOCUSABLE)].filter((el) => el !== summary());
 
-	const onDown = (event: Event) => {
-		if (node.open && event.target instanceof Node && !node.contains(event.target))
-			node.open = false;
+	const onDown = (event: PointerEvent) => {
+		if (!node.open || !(event.target instanceof Node) || node.contains(event.target)) return;
+		spendDismissingPress(event);
+		node.open = false;
 	};
 	const onKey = (event: KeyboardEvent) => {
 		if (event.code === 'Escape' && node.open) {
