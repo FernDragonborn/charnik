@@ -31,7 +31,12 @@
 
 	// withDice: the narrow layouts keep the dice tray here, beside the log, since their strip has no
 	// room for it (work/play-layout.md ▸ NARROW-DESKTOP)
-	let { withDice = false, phone = false }: { withDice?: boolean; phone?: boolean } = $props();
+	// withLogCue: off in the wide rail, where the log stands right under the strip
+	let {
+		withDice = false,
+		phone = false,
+		withLogCue = true,
+	}: { withDice?: boolean; phone?: boolean; withLogCue?: boolean } = $props();
 	const { openMenu, openDice } = combat;
 	const log = $derived(combat.journal.log);
 	// the newest thing the player DID: what followed from it, or what was said about it, sits in the log
@@ -120,15 +125,15 @@
 			<span class="no-roll">{$_(playLayout.noRollsKey)}</span>
 		{/if}
 		<!-- a phone gives the roll's name the room: the cue is its glyph, as the tray's is -->
-		<button
-			class="log-cue"
-			onclick={(e) => openMenu('log', e)}
-			aria-label={phone ? $_('combat.log.rollLog') : undefined}
-			use:provenance={$_('combat.log.rollLog')}
-			><DiceIcon size={15} />{#if !phone}
-				{$_('combat.log.logCue')}
-				<Icon name="chevron-right" size={12} />{/if}</button
-		>
+		{#if withLogCue}<button
+				class="log-cue"
+				onclick={(e) => openMenu('log', e)}
+				aria-label={phone ? $_('combat.log.rollLog') : undefined}
+				use:provenance={$_('combat.log.rollLog')}
+				><DiceIcon size={15} />{#if !phone}
+					{$_('combat.log.logCue')}
+					<Icon name="chevron-right" size={12} />{/if}</button
+			>{/if}
 		{#if withDice}
 			<button
 				class="log-cue"

@@ -30,7 +30,7 @@ and a panel's rows share one Tab stop with their controls on the arrows.
   hidden panels and pins — and the phone keeps its own, the maintainer's call: a player does not
   carry one sheet from a phone to a desktop.
 
-- [ ] **COMBAT-RAIL · the wide desktop: a scrolling body beside a rail that does not scroll.**
+- [~] **COMBAT-RAIL · the wide desktop: a scrolling body beside a rail that does not scroll.**
   Three parts, and the third is the reason the other two are not a CSS tweak:
   1. **The roll log, and some blocks, move to a PINNED right rail.** The two scroll independently:
      the combat body scrolls under a log that stays put, and the log scrolls without moving the body.
@@ -58,7 +58,7 @@ and a panel's rows share one Tab stop with their controls on the arrows.
      revealed on row hover are rejected (dead on touch, twitchy across twenty rows). Whether the wide
      desktop takes the same answer is this session's call, made on a rendered variant.
 
-  **Decided: C** (`design-preview/combat-rail-variants.html`, the maintainer's call). The rail
+  **Decided: C** (`design-preview/archive/combat-rail-variants.html`, the maintainer's call). The rail
   holds the character's head — name, hit points, exhaustion, combat and concentration, rests, time
   passing — above the roll log; the body is the panels alone and scrolls on its own. Changed from
   the render: the exhaustion block is narrower — its title over the pips, the number and the two steppers
@@ -66,6 +66,9 @@ and a panel's rows share one Tab stop with their controls on the arrows.
   the log scrolls inside its own part of the rail, and **the border between head and log is dragged
   up or down**, its height kept per player. The rail is not a third panel column, so
   `ui.panelColumns` keeps its meaning and nothing migrates.
+  **Built** (`../internals/ui.md` ▸ Panels, and the views made of them): the rail, the narrower
+  exhaustion, the log in place of its cue, the border dragged or moved by ↑/↓. **Left:** Mine
+  between the head and the log (M2), which waits for RESOURCE-PIN's pins.
   **Decided, part 4:** the wide desktop keeps its layout controls at rest — it is a pointer's screen, and
   the keyboard already has Alt+↑/↓ and the row menu. Arranging as a mode stays the phone's and the
   narrow desktop's.

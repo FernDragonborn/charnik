@@ -39,6 +39,16 @@ actions, effects and conditions, inventory, notes. A **view is a preset arrangem
 below; the panel area is the only customizable zone. Every panel collapses, reorders and hides, and
 that arrangement is per character and lives in `ui`, not in `play` (`characters.md`).
 
+**On the wide desktop the play screen is a body and a rail** (`combat/blocks/CombatRail.svelte`).
+The rail holds the character's head — the name, hit points and exhaustion, the toggles and rests,
+the time or turn bar and the last roll — over the roll log, which stands there instead of behind a
+"log ›" cue. Main does not scroll on this screen: the body scrolls under a rail that stays, and the
+log scrolls inside its own part. The border between head and log is a separator a pointer drags and
+↑/↓ moves; the height it leaves is the player's on this device (`app.railHeadHeight`), and a double
+click gives the head its own height back. The rail is not a panel column, so `ui.panelColumns`
+means what it meant. The body and both parts of the rail are positioned, so a visually hidden label
+inside them scrolls with them instead of lengthening the page.
+
 **Conditions are not their own panel, and not their own picker.** A condition is an effect of kind
 `apply_condition`, so ONE "Effects & conditions" list is the single source of truth for what is
 currently modifying the character — each row with its provenance, duration, kind tag and remove

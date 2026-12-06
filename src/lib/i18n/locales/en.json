@@ -582,6 +582,10 @@
 		"pp": "Platinum"
 	},
 	"combat": {
+		"rail": {
+			"label": "The character and the roll log",
+			"border": "The border between the character and the roll log — ↑/↓ moves it"
+		},
 		"phone": {
 			"tab": {
 				"mine": "Mine",

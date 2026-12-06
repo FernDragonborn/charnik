@@ -66,21 +66,32 @@
 {/if}
 
 <style>
+	/* narrow, so the hit points beside it get the width: the title over the pips, the number and its
+	   two steppers beside them */
 	.exhaustion {
 		flex: none;
-		width: 128px;
+		width: 92px;
 		background: var(--color-surface);
 		border: var(--border-thin) solid var(--color-border);
 		border-radius: var(--radius-lg);
-		padding: var(--space-3);
-		display: flex;
-		gap: var(--space-2-5);
+		padding: var(--space-2);
+		display: grid;
+		grid-template-columns: auto minmax(0, 1fr);
+		grid-template-areas:
+			'title title'
+			'gauge num'
+			'gauge step';
+		align-items: center;
+		justify-items: center;
+		gap: var(--space-1-5) var(--space-2);
 	}
 	/* gauge column — tracks match the HP bar: neutral track, solid fill, NO coloured outline */
 	.gauge-grid {
 		display: contents;
 	}
 	.gauge {
+		grid-area: gauge;
+		align-self: stretch;
 		flex: none;
 		width: var(--size-5-5);
 		min-height: 78px;
@@ -118,13 +129,11 @@
 		border-radius: var(--radius-sm) var(--radius-sm) 0 0;
 	}
 	.side {
-		flex: 1;
-		display: flex;
-		flex-direction: column;
-		justify-content: space-between;
-		align-items: center;
+		display: contents;
 	}
 	.exhaustion-title {
+		grid-area: title;
+		justify-self: stretch;
 		font-family: var(--font-mono);
 		font-size: var(--font-size-micro);
 		letter-spacing: var(--tracking-label);
@@ -133,6 +142,7 @@
 		text-align: center;
 	}
 	.exhaustion-num {
+		grid-area: num;
 		font-family: var(--font-mono);
 		font-size: var(--font-size-xl);
 		font-weight: 700;
@@ -148,13 +158,14 @@
 		color: var(--color-text-muted);
 	}
 	.exhaustion-step {
+		grid-area: step;
 		display: flex;
 		gap: var(--space-1-5);
 		width: 100%;
 	}
 	.exhaustion-step button {
 		flex: 1;
-		padding: var(--space-1) 0;
+		padding: var(--space-0-5) 0;
 		font-size: var(--font-size-md);
 		font-weight: 600;
 		border-radius: var(--radius-sm);

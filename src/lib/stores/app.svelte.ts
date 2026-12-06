@@ -59,6 +59,9 @@ interface AppState {
 	/** The folder the first run started in, while the Roster still says so (`work/release.md` ▸ the
 	 *  first run asks nothing); null once the player put the line away, and on every later install. */
 	dataFolderNotice: string | null;
+	/** Where the player moved the border between the wide rail's head and its log, in px; null
+	 *  while the head keeps its own height (`combat/blocks/RailSplitter.svelte`). */
+	railHeadHeight: number | null;
 }
 
 const STORAGE_KEY = 'charnik:app';
@@ -78,6 +81,7 @@ function defaults(): AppState {
 		tablePlayerRollsTo: AUDIENCE.table,
 		tableGmRollsTo: AUDIENCE.gm,
 		dataFolderNotice: null,
+		railHeadHeight: null,
 	};
 }
 
@@ -117,6 +121,7 @@ function persist(): void {
 		tablePlayerRollsTo: app.tablePlayerRollsTo,
 		tableGmRollsTo: app.tableGmRollsTo,
 		dataFolderNotice: app.dataFolderNotice,
+		railHeadHeight: app.railHeadHeight,
 	});
 }
 

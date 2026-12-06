@@ -13,11 +13,7 @@
 	import type { Character } from '#lib/character/schema.ts';
 	import { onBeforeReload } from '#lib/content/reload.ts';
 	import CombatMenus from './CombatMenus.svelte';
-	import Hero from './blocks/Hero.svelte';
-	import Controls from './blocks/Controls.svelte';
-	import Turnbar from './blocks/Turnbar.svelte';
-	import TimeSkip from './blocks/TimeSkip.svelte';
-	import Playbar from './blocks/Playbar.svelte';
+	import CombatRail from './blocks/CombatRail.svelte';
 	import CombatStrip from './blocks/CombatStrip.svelte';
 	import Abilities from './blocks/Abilities.svelte';
 	import PanelCard from './blocks/PanelCard.svelte';
@@ -123,66 +119,62 @@
 		     NARROW-DESKTOP) -->
 		<ColumnPlay {c} {s} />
 	{:else}
-		<Hero {c} {s} />
+		<!-- the body scrolls under a rail that does not: the head and the log stay on screen
+		     (work/play-layout.md ▸ COMBAT-RAIL) -->
+		<div class="wide-play">
+			<div class="wide-body">
+				<PluginNeeds issues={s.deriveIssues} />
 
-		<Controls {c} />
+				<CombatStrip {s} />
 
-		<!-- the turn/time bar and the last-roll strip share ONE row: both are one-line status strips, and
-	     stacked they left a wide empty band down the middle of an already-crowded screen -->
-		<div class="statusrow" data-region>
-			{#if c.play.inCombat}
-				<Turnbar {c} />
-			{:else}
-				<TimeSkip />
-			{/if}
-			<Playbar />
-		</div>
+				<Abilities {s} />
 
-		<PluginNeeds issues={s.deriveIssues} />
-
-		<CombatStrip {s} />
-
-		<Abilities {s} />
-
-		<section class="panels">
-			{#each columns as col, ci (ci)}
-				<div
-					class="panel-column"
-					use:dragMotion
-					use:dragHandleZone={{
-						items: col,
-						type: 'panel',
-						// on a finger a drag is TAKEN, not started: hold still and the row becomes yours to move.
-						// The wait is shown by `dragMotion`'s ring and must stay its two halves added up.
-						delayTouchStart: TOUCH_HOLD_MS,
-						flipDurationMs,
-						dropTargetStyle: {},
-						...NO_LIBRARY_TAB_STOPS,
-						// The floating card keeps the size it is given. Left on, the library resizes it into
-						// whatever slot it is currently over — and these panels are wildly different heights, so
-						// the background kept collapsing and re-growing under text that stayed put.
-						morphDisabled: true,
-						// …and what it is given is CAPPED: a full-height clone of Skills is taller than the
-						// viewport, which made it impossible to aim, and a clone cut down to its title bar left
-						// the question of what you were carrying unanswered. The class caps and fades it
-						// (`styles/components.css`) — enough panel to recognise, never more than a hand carries.
-						transformDraggedElement: (el) => el?.classList.add('dragging-panel'),
-					}}
-					onconsider={(e) => dndConsider(ci, e)}
-					onfinalize={(e) => dndFinalize(ci, e)}
-				>
-					{#each col as item (item.id)}
-						<!-- the library makes each card a list item, so the landmark is a section inside it: a panel
+				<section class="panels">
+					{#each columns as col, ci (ci)}
+						<div
+							class="panel-column"
+							use:dragMotion
+							use:dragHandleZone={{
+								items: col,
+								type: 'panel',
+								// on a finger a drag is TAKEN, not started: hold still and the row becomes yours to move.
+								// The wait is shown by `dragMotion`'s ring and must stay its two halves added up.
+								delayTouchStart: TOUCH_HOLD_MS,
+								flipDurationMs,
+								dropTargetStyle: {},
+								...NO_LIBRARY_TAB_STOPS,
+								// The floating card keeps the size it is given. Left on, the library resizes it into
+								// whatever slot it is currently over — and these panels are wildly different heights, so
+								// the background kept collapsing and re-growing under text that stayed put.
+								morphDisabled: true,
+								// …and what it is given is CAPPED: a full-height clone of Skills is taller than the
+								// viewport, which made it impossible to aim, and a clone cut down to its title bar left
+								// the question of what you were carrying unanswered. The class caps and fades it
+								// (`styles/components.css`) — enough panel to recognise, never more than a hand carries.
+								transformDraggedElement: (el) => el?.classList.add('dragging-panel'),
+							}}
+							onconsider={(e) => dndConsider(ci, e)}
+							onfinalize={(e) => dndFinalize(ci, e)}
+						>
+							{#each col as item (item.id)}
+								<!-- the library makes each card a list item, so the landmark is a section inside it: a panel
 					     is reached by its name, not as "item 3 of 6" -->
-						<div class="card">
-							<section class="panel-region" data-region aria-labelledby={`panel-title-${item.id}`}>
-								<PanelCard pid={item.id} {c} {s} />
-							</section>
+								<div class="card">
+									<section
+										class="panel-region"
+										data-region
+										aria-labelledby={`panel-title-${item.id}`}
+									>
+										<PanelCard pid={item.id} {c} {s} />
+									</section>
+								</div>
+							{/each}
 						</div>
 					{/each}
-				</div>
-			{/each}
-		</section>
+				</section>
+			</div>
+			<CombatRail {c} {s} />
+		</div>
 	{/if}
 	<CombatMenus />
 	<FormDialog />
@@ -190,21 +182,21 @@
 {/if}
 
 <style>
-	/* one line: whichever bar is showing takes the space it needs, the last roll takes the rest */
-	.statusrow {
-		display: flex;
-		align-items: stretch;
-		flex-wrap: wrap;
-		gap: var(--space-2-5);
-		margin-bottom: var(--space-4-25);
+	/* the window's height, split: the body scrolls on its own and the rail beside it never moves */
+	.wide-play {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr) clamp(340px, 30vw, 460px);
+		height: 100%;
+		min-height: 0;
 	}
-	.statusrow > :global(:first-child:not(:last-child)) {
-		flex: 1 1 320px;
-	}
-	/* .combat-bar carries its own 12px bottom margin for the stacked case; inside this row it would
-	   end the bar's box 12px above the strip beside it and read as two different heights */
-	.statusrow > :global(.combat-bar) {
-		margin-bottom: 0;
+	/* positioned, so what is placed absolutely inside it scrolls inside it rather than lengthening the
+	   page under the window */
+	.wide-body {
+		position: relative;
+		container-type: inline-size;
+		min-width: 0;
+		overflow: auto;
+		padding: var(--space-5);
 	}
 	/* Two flex columns (not multicol): drag-safe with svelte-dnd-action, packs tight
 	   top-to-bottom so a block's height never bumps another into the next column. */
@@ -223,7 +215,7 @@
 		flex-direction: column;
 		gap: var(--space-4-25);
 	}
-	@media (max-width: 760px) {
+	@container (max-width: 640px) {
 		.panels {
 			flex-direction: column;
 		}
