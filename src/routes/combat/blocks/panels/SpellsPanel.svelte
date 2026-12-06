@@ -22,11 +22,11 @@
 	let {
 		s,
 		compact = false,
-		furniture = true,
+		layoutControls = true,
 	}: {
 		s: CharacterSheet;
 		compact?: boolean;
-		furniture?: boolean;
+		layoutControls?: boolean;
 	} = $props();
 	const spellGroups = $derived(combat.spellGroups);
 	const groups = $derived(
@@ -184,7 +184,7 @@
 					<div
 						class="spell-row"
 						class:unpayable={!!refusal}
-						use:contextAct={{ open: (e) => spellMenu(r, e), touch: !furniture }}
+						use:contextAct={{ open: (e) => spellMenu(r, e), touch: !layoutControls }}
 					>
 						<span class="row-name">
 							<button
@@ -203,7 +203,7 @@
 								onclick={(e) => cast(r, e)}><span class="name-main">{r.name}</span></button
 							>
 							<!-- a pinned spell keeps its star outside Arrange, so one press unpins it (P23) -->
-							{#if furniture || pinned[r.ref]}
+							{#if layoutControls || pinned[r.ref]}
 								<button
 									class="pin-star"
 									class:on={pinned[r.ref]}

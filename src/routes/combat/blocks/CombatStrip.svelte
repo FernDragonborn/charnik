@@ -202,7 +202,7 @@
 		{#if system && hasDefenseChips(s)}
 			<div class="senses-strip sensitivities-strip">
 				<span class="bar-label eyebrow">{$_('combat.section.sensitivities')}</span>
-				<DefenseStrip sheet={s} graph={combat.graph} {system} />
+				<DefenseStrip sheet={s} graph={combat.graph} {system} showArmorClass={false} />
 			</div>
 		{/if}
 	</section>

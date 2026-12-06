@@ -113,7 +113,7 @@
   pair of eyes that already knew what the control was" is not the same claim as "a player who has
   never been told finds it".
   **The question is NOT which rendering is most visible.** The same playtest said "too much of
-  everything", and a screen that is 43% furniture (`play-layout.md` ▸ COMBAT-RAIL ▸ 4) cannot answer a visibility
+  everything", and a screen that is 43% layout controls (`play-layout.md` ▸ COMBAT-RAIL ▸ 4) cannot answer a visibility
   question honestly — every control is most visible alone. So ask first whether a standing control is
   the right shape at all, and only then which one: players who have not seen it before, on their own
   character, with no prompt naming it, and watch whether they look for the choice rather than whether

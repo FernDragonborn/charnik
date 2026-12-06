@@ -23,7 +23,8 @@
 	 *  one list: a spend-option that opens the character's whole turn has as much claim to the top as
 	 *  Dash does. The kind rides on the row because each renders differently, not because each sorts
 	 *  differently. */
-	let { furniture = true, phone = false }: { furniture?: boolean; phone?: boolean } = $props();
+	let { layoutControls = true, phone = false }: { layoutControls?: boolean; phone?: boolean } =
+		$props();
 	const ROW_KIND = { action: 'action', roll: 'roll', spend: 'spend' } as const;
 	const GROUP = { action: 'action', bonus: 'bonus', reaction: 'reaction', other: 'other' } as const;
 	const PHONE_GROUPS = [
@@ -207,7 +208,7 @@
 					{label}<Icon name="chevron-down" />
 				</summary>
 				{#if group.id === GROUP.action}
-					<AttacksPanel {furniture} />
+					<AttacksPanel {layoutControls} />
 					{#if standardActions.length}
 						<button
 							type="button"
@@ -275,9 +276,9 @@
 	{@const items = dragging?.group === group ? dragging.items : list}
 	<div
 		class="dnd-rows"
-		use:dragMotion={furniture}
+		use:dragMotion={layoutControls}
 		use:dndzone={{
-			dragDisabled: !furniture,
+			dragDisabled: !layoutControls,
 			items,
 			type: group === null ? 'action-row' : `action-row-${group}`,
 			// on a finger a drag is TAKEN, not started: hold still and the row becomes yours to move.
@@ -298,8 +299,11 @@
 		}}
 	>
 		{#each items as row (row.id)}
-			<div class="row-wrap" use:contextAct={{ open: (e) => actionMenu(row, e), touch: !furniture }}>
-				{#if furniture}
+			<div
+				class="row-wrap"
+				use:contextAct={{ open: (e) => actionMenu(row, e), touch: !layoutControls }}
+			>
+				{#if layoutControls}
 					<RowGrip
 						panel={ROW_PANEL.actions}
 						id={row.id}

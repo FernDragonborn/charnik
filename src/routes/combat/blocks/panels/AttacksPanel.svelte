@@ -28,7 +28,7 @@
 	import type { Attack } from '#lib/combat/attacks.ts';
 	// the player's own order, applied where it is a view concern; the VM hands over the rows the
 	// character actually has, and this reconciles them against what was arranged
-	let { furniture = true }: { furniture?: boolean } = $props();
+	let { layoutControls = true }: { layoutControls?: boolean } = $props();
 	const attacks = $derived(combat.layout.ordered(ROW_PANEL.attacks, combat.attacks, (a) => a.id));
 
 	/** What an extra attack's control says on hover and on focus: what it costs, what it rolls, and
@@ -92,9 +92,9 @@
 
 <div
 	class="dnd-rows"
-	use:dragMotion={furniture}
+	use:dragMotion={layoutControls}
 	use:dndzone={{
-		dragDisabled: !furniture,
+		dragDisabled: !layoutControls,
 		items,
 		type: 'attack-row',
 		// on a finger a drag is TAKEN, not started: hold still and the row becomes yours to move.
@@ -118,7 +118,7 @@
 		{@const at = item.at}
 		{#if at}
 			<div class="row-wrap" class:has-extras={!!at.extras?.length}>
-				{#if furniture}
+				{#if layoutControls}
 					<RowGrip
 						panel={ROW_PANEL.attacks}
 						id={at.id}
@@ -136,7 +136,7 @@
 				     extra attack can stand UNDER it without the two sharing a line. -->
 				<div
 					class="row-line"
-					use:contextAct={{ open: (e) => attackMenu(at, e), touch: !furniture }}
+					use:contextAct={{ open: (e) => attackMenu(at, e), touch: !layoutControls }}
 				>
 					<!-- D9: the notes explain a magic weapon's own +X (already folded into toHit/damage) on hover -->
 					<button
@@ -185,7 +185,7 @@
 					{@const made = combat.economy.isRollUsed(extraAttackMark(at, extra))}
 					<button
 						class="extra-attack"
-						use:contextAct={{ open: (e) => attackMenu(at, e, extra), touch: !furniture }}
+						use:contextAct={{ open: (e) => attackMenu(at, e, extra), touch: !layoutControls }}
 						class:is-blocked={made}
 						aria-disabled={made ? true : undefined}
 						aria-label={$_('combat.attacks.extraAttack', {
