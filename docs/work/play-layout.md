@@ -332,4 +332,5 @@ and a panel's rows share one Tab stop with their controls on the arrows.
   field that opens a list to type in (the character open on the play screen first and already
   chosen, the ones played lately next, then the rest by name),
   then the native question and the six digits (`../internals/table-link.md` ▸ The invitation and
-  the door). Each roster card gains a portrait slot on its left.
+  the door). Each roster card gains a portrait slot on its left; a seated character's portrait
+  carries a small seat badge naming the table on hover, so the card keeps its height.
