@@ -19,7 +19,7 @@
 
 {#if shown}
 	<FirstRunModal
-		defaultDir="C:\Users\fern\Documents\charnik"
+		defaultDir="C:\Users\player\Documents\charnik"
 		{pickFolder}
 		onConfirm={(dir) => {
 			last = 'confirm ' + dir;
