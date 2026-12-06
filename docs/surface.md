@@ -8,7 +8,7 @@ BEFORE writing a CSS class or a TS helper, so existing ones get reused instead o
 Regenerate with `pnpm surface`. Covers `src/lib` only (routes/tests excluded),
 EXCEPT the duplicate-suspects section, which scans all of `src`.
 
-## Duplicate suspects (133)
+## Duplicate suspects (134)
 
 Review list, NOT a gate: same names / identical bodies / identical literal arrays in
 2+ files. Before adding to it, check whether the shared home already exists; before
@@ -22,7 +22,7 @@ reused for genuinely different things) — judge, then either merge or leave.
 - `REPORT` ×11 — src/routes/dev/characters-write/+page.svelte · src/routes/dev/durable-write/+page.svelte · src/routes/dev/locked-seed/+page.svelte · src/routes/dev/packs-live/+page.svelte · src/routes/dev/packs-write/+page.svelte · src/routes/dev/page-reach/+page.svelte · src/routes/dev/plugin-consent/+page.svelte · src/routes/dev/self-update/+page.svelte · src/routes/dev/storage-edges/+page.svelte · src/routes/dev/table-link/+page.svelte · src/routes/dev/table-live/+page.svelte
 - `check` ×10 — src/routes/dev/characters-write/+page.svelte · src/routes/dev/durable-write/+page.svelte · src/routes/dev/locked-seed/+page.svelte · src/routes/dev/packs-write/+page.svelte · src/routes/dev/page-reach/+page.svelte · src/routes/dev/plugin-consent/+page.svelte · src/routes/dev/self-update/+page.svelte · src/routes/dev/storage-edges/+page.svelte · src/routes/dev/table-link/+page.svelte · src/routes/dev/table-live/+page.svelte
 - `open` ×8 — src/lib/actions/provenance.ts · src/lib/components/OwnWords.svelte · src/lib/effects/dependency-graph.ts · src/lib/storage/tab-sync.ts · src/routes/+page.svelte · src/routes/build/blocks/SheetAbilities.svelte · src/routes/build/blocks/SheetOrigin.svelte · src/routes/build/blocks/SheetSpells.svelte
-- `onKeydown` ×7 — src/lib/actions/contextAct.ts · src/lib/actions/dismissOnEscape.ts · src/lib/actions/provenance.ts · src/lib/actions/rowGrid.ts · src/lib/actions/submitOnEnter.ts · src/lib/actions/trapFocus.ts · src/lib/components/RollerLine.svelte
+- `onKeydown` ×6 — src/lib/actions/contextAct.ts · src/lib/actions/dismissOnEscape.ts · src/lib/actions/rowGrid.ts · src/lib/actions/submitOnEnter.ts · src/lib/actions/trapFocus.ts · src/lib/components/RollerLine.svelte
 - `place` ×6 — src/lib/actions/provenance.ts · src/routes/build/blocks/PickerCard.svelte · src/routes/build/blocks/PickerPeek.svelte · src/routes/build/blocks/RarityRange.svelte · src/routes/combat/CombatMenus.svelte · src/routes/dev/storage-edges/+page.svelte
 - `label` ×5 — src/lib/components/settings/ThemesSettings.svelte · src/lib/content/grouping.ts · src/lib/content/homebrew.ts · src/routes/build/blocks/RarityRange.svelte · src/routes/build/rows.ts
 - `pick` ×5 — src/routes/combat/blocks/EffectDurationMenu.svelte · src/routes/combat/blocks/HpPanel/HitLine.svelte · src/routes/compendium/[...entry]/+page.svelte · src/routes/settings/+page.svelte · src/routes/table/AskComposer.svelte
@@ -116,6 +116,7 @@ reused for genuinely different things) — judge, then either merge or leave.
 - `reask` ×2 — src/routes/build/blocks/SheetInventory.svelte · src/routes/combat/blocks/panels/InventoryPanel.svelte
 - `record` ×2 — src/lib/diag/logger.ts · src/lib/effects/plugin-store.svelte.ts
 - `reflow` ×2 — src/lib/actions/anchored.ts · src/routes/combat/CombatMenus.svelte
+- `release` ×2 — src/lib/actions/provenance.ts · src/lib/actions/spendDismissingPress.ts
 - `remove` ×2 — src/lib/components/DraftsPane.svelte · src/lib/components/settings/ThemesSettings.svelte
 - `reorder` ×2 — src/routes/combat/blocks/panels/FeaturesPanel.svelte · src/routes/combat/blocks/panels/InventoryPanel.svelte
 - `resolutionLabel` ×2 — src/lib/content/detail.ts · src/routes/combat/blocks/panels/SpellsPanel.svelte
@@ -608,6 +609,7 @@ A shared class lives in exactly ONE place. Reuse before making a scoped lookalik
 
 ### `src/lib/actions/contextAct.ts`
 
+- `const isContextMenuKey` — The keyboard's way to ask for what a right click gives: the context-menu key, or Shift+F10.
 - `const contextAct` — * A row's secondary menu.
 
 ### `src/lib/actions/detailsMenu.ts`
@@ -651,7 +653,9 @@ A shared class lives in exactly ONE place. Reuse before making a scoped lookalik
 - `type Explanation` — * What a popover says: a line of the app's own text, or a content row's PROSE — which is Markdown, * so it is said as…
 - `const CONTROL_HINT_DWELL_MS` — How long the pointer rests on a CONTROL before its hint opens, so a pointer crossing a toolbar * on its way elsewhere…
 - `const HINT_WARM_MS` — While a hint is up, or this soon after one closed, the next opens with no dwell — what every * toolbar does once the …
-- `const provenance`
+- `function openHintFromKeyboard` — Open the hint of `node`, which carries `pointerHint`, from a keyboard path its owner gives it — * the context-menu ke…
+- `const provenance` — The value explains itself and becomes a tab stop to do so — the default for anything traced.
+- `const pointerHint` — The same popover on hover, with NO tab stop of its own: for tokens inside a surface whose * keyboard model is not Tab…
 
 ### `src/lib/actions/pullToReveal.ts`
 
@@ -2908,4 +2912,4 @@ A shared class lives in exactly ONE place. Reuse before making a scoped lookalik
 - `function didYouMean` — The suffix to append to an error reason: ` — did you mean "x" or "y"?`, or '' if nothing is * close.
 
 ---
-_68 tokens · 116 global classes · 64 components · 1757 exports across 251 modules · 133 duplicate suspects._
+_68 tokens · 116 global classes · 64 components · 1760 exports across 251 modules · 134 duplicate suspects._

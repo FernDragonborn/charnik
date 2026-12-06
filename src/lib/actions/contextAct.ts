@@ -7,6 +7,10 @@ interface ContextActOptions {
 }
 
 const ROW_HOLD = 'charnik:row-hold';
+
+/** The keyboard's way to ask for what a right click gives: the context-menu key, or Shift+F10. */
+export const isContextMenuKey = (event: KeyboardEvent): boolean =>
+	event.code === 'ContextMenu' || (event.code === 'F10' && event.shiftKey);
 const TOUCH_POINTER = 'touch';
 
 /**
@@ -74,7 +78,7 @@ export const contextAct: Action<HTMLElement, ContextActOptions> = (node, options
 		options.open(event);
 	};
 	const onKeydown = (event: KeyboardEvent) => {
-		const asked = event.code === 'ContextMenu' || (event.code === 'F10' && event.shiftKey);
+		const asked = isContextMenuKey(event);
 		if (!asked) return;
 		event.preventDefault();
 		options.open(event);

@@ -320,9 +320,15 @@ good", so they are pinned here and every component follows them.
    there costs one tab stop per row to say the same sentence eighteen times, so the mark carries
    an accessible name instead (`aria-label`, an `Icon`'s `label`, or `.visually-hidden` text inside
    a control whose name is its content), and its `title` stays as that same name for a pointer.
-   **What a `title` may still be:** a mark's name (above), a value's own text where the box
-   truncates it (a path), and the roller's own surfaces, which wait on a roller decision
-   (`work/ui.md` ▸ TITLE-POPOVER). Never on a control. Never an explanation — and never a
+   **A token inside a surface whose keyboard is not Tab takes `use:pointerHint`** — the same popover
+   on hover, with no tab stop of its own: a die face, a modifier or a damage type in a roll
+   (`RollRow`), a pill in the dice tray's line (`RollerLine`). A toast is gone in seconds and a line
+   is walked by a caret, so a stop per token would be a dozen Tab presses to leave. The keyboard path
+   is the context-menu key or Shift+F10 (`isContextMenuKey`): on the caret it explains the token the
+   caret stands after, on a focused pill that pill (`openHintFromKeyboard`), and the next key or
+   press closes it. A toast has no keyboard path; its roll is the log's.
+   **What a `title` may still be:** a mark's name (above) and a value's own text where the box
+   truncates it (a path). Never on a control. Never an explanation — and never a
    popover on a `disabled` control, which takes neither hover nor focus (rule 10 says what to use).
 4. **Any value is click-to-edit** — a manual override is available at any time, independent of
    whether auto-calculation is on.
