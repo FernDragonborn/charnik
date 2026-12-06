@@ -98,6 +98,10 @@
 	.econ.used { border-color: var(--color-border); color: var(--color-text-muted); text-decoration: line-through; }
 
 	.last { flex: none; height: 42px; display: flex; align-items: center; gap: 9px; padding: 0 12px; border-top: 1px solid var(--color-border); background: var(--color-surface); font-size: 12px; }
+	.last.ask, .askband { background: color-mix(in srgb, var(--color-warning, #d9a441) 14%, var(--color-surface)); border-top: 2px solid var(--color-warning, #d9a441); }
+	.askband { flex: none; height: 38px; display: flex; align-items: center; gap: 9px; padding: 0 12px; font-size: 12px; }
+	.asker { font-size: 10px; letter-spacing: .1em; text-transform: uppercase; color: var(--color-warning, #d9a441); font-weight: 700; }
+	.after { color: var(--color-text); }
 	.last .total { font: 700 19px var(--font-display); }
 	.last .meta { color: var(--color-text-muted); }
 
@@ -253,6 +257,10 @@ window decides how many stand side by side, and each is a card whose title is it
 		<span class="btn"><svg class="ic" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="12" height="12" x="2" y="10" rx="2" ry="2"/><path d="m17.92 14 3.5-3.5a2.24 2.24 0 0 0 0-3l-5-4.92a2.24 2.24 0 0 0-3 0L10 6"/><path d="M6 18h.01"/><path d="M10 14h.01"/><path d="M15 6h.01"/><path d="M18 9h.01"/></svg> Dice tray</span></div>
 </template>
 
+<template id="last-ask-above">
+	<div class="askband"><span class="asker">GM asks</span><b>DEX save</b><span class="meta push">2 more ›</span><span class="btn primary">Roll +2</span></div>
+	<div class="last"><span class="total">17</span><span>Greataxe, attack</span><span class="meta">1d20 (11) + 6</span><span class="meta push">log ›</span></div>
+</template>
 <template id="body-actions">
 	<div class="pools"><span class="pool">Rage <i class="pip gold on"></i><i class="pip gold on"></i><i class="pip gold"></i></span></div>
 	<div class="sec">Attacks</div>
@@ -471,6 +479,15 @@ window decides how many stand side by side, and each is a card whose title is it
 		<div class="win half" data-groups="actions*,items|spells*,effects|skills*,features"></div></figure>
 </div>
 
+<h2>The table asks — on the narrow desktop</h2>
+<p class="lede">TABLE-REQUEST-PLAYBAR's narrow form. The guarantees are the wide desktop's: nothing answers by Escape or a click elsewhere, a hit shows what it becomes after your defenses, the count waits behind it, nothing applies itself.</p>
+<div class="board">
+
+
+<figure><figcaption><b>N2 · The request stands above the last roll</b><span>one more line while a request waits, and the last roll stays in sight under it</span></figcaption>
+		<div class="win" data-groups="actions*,spells,items|skills,effects,features*" data-strip="strip-turn" data-last="last-ask-above"></div></figure>
+</div>
+
 <h2>The top block — at 0 hit points <em class="redo">to be redone</em></h2>
 <div class="board">
 	<figure><figcaption><b>7 · Dying <em class="redo">to be redone</em></b><span>the number’s line becomes the saves, the roll and healing; the block keeps its height</span></figcaption>
@@ -542,7 +559,7 @@ window decides how many stand side by side, and each is a card whose title is it
 			panes.append(pane);
 		}
 		if (solo) win.append(...panes.children);
-		else win.append(stamp('appbar'), stamp('head'), stamp(strip), panes, stamp('last'));
+		else win.append(stamp('appbar'), stamp('head'), stamp(strip), panes, stamp(win.dataset.last || 'last'));
 		if (hpstate) {
 			const box = win.querySelector('.hp');
 			box.replaceChildren(stamp(`hp-${hpstate}`));

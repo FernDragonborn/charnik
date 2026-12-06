@@ -898,6 +898,11 @@ A choice of animation that belongs to a CHARACTER — what its hit-point block p
 `ui.downMotion` — sits under that switch and is not changed by it: reduced, the block plays nothing
 and the choice is kept.
 
+**A change of height never jumps.** Whatever grows or shrinks the layout — a band that appears, a
+line that leaves, a block that changes form — eases into its new height, entering from the edge it
+grows from (ease-out, bottom-up for anything that rises from the foot of the screen), so the rows
+around it slide instead of skipping under the pointer. Reduced, the change is immediate.
+
 ## Icons are drawn, never typed
 
 A character that is **text** stays text: `−`, `≥`, `∞`, `×`, an arrow inside a sentence. A character
