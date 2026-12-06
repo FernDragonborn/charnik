@@ -105,4 +105,31 @@ describe.each([
 		build.hydrate(saved);
 		expect(build.assembled.build.spells).toEqual(saved.build.spells);
 	});
+
+	it('reads Evocation Savant at the subclass level in its own edition', async () => {
+		build.reset();
+		build.graph = await loadPacks(pack);
+		build.draft.system = system;
+		const subclass = system === '5e' ? 'schoolofevocation' : 'evoker';
+		build.draft.classes = [{
+			...newClassRow(),
+			classId: `class:${source}:wizard`,
+			subclassId: `subclass:${source}:${subclass}`,
+			level: system === '5e' ? 2 : 3,
+		}];
+		const active = build.spellPicks.active;
+		const book = active?.profile.spellbook;
+		if (system === '5e') {
+			expect(active?.bookCounts?.cap).toBe(8);
+			expect(book?.copyRates).toMatchObject([{ school: 'evocation', percent: 50 }]);
+			return;
+		}
+		expect(active?.bookCounts?.cap).toBe(12);
+		expect(book?.grants).toContainEqual({ school: 'evocation', maxLevel: 2, count: 2 });
+		expect(book?.copyRates).toEqual([]);
+		build.classRows.bumpClassLevel(0, 1);
+		expect(build.spellPicks.active?.bookCounts?.cap).toBe(14);
+		build.classRows.bumpClassLevel(0, 1);
+		expect(build.spellPicks.active?.bookCounts?.cap).toBe(17);
+	});
 });

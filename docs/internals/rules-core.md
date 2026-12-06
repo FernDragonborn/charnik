@@ -204,6 +204,11 @@ The builder lets the player learn and prepare in separate modes. Copied spells e
 unprepared and sit outside the class-level learning allowance. Spellbook rituals use the book's
 contents. A slot cast uses the prepared subset.
 
+Class features can add school-specific learning allowances and change copying rates. The original
+allowance stays available when a spell fits a school-specific grant. The 2024 Evoker gets two
+choices on taking Evocation Savant and gains its recurring bonus at later Wizard slot tiers (RAI).
+The 2014 School of Evocation halves both copying costs for Evocation spells.
+
 Each casting profile in the builder has its own list and caps. A class that knows its spells
 counts the leveled choices against its known limit. A class that prepares its list uses its
 edition's preparation allowance.
@@ -252,7 +257,8 @@ and house rules.
 
 Preparing a spell uses the caster's `prepared_known` table count where present, or the 2014
 edition's ability-and-class-level rule. Always-prepared spells sit outside the limit. In the
-Spellbook, copying says the time and gold cost so the player can account for them at the table.
+Spellbook, copying shows the time and gold cost, adjusted for class features, for the player to
+account for at the table.
 
 **A spell a feature grants is derived, never stored.** A class feature or its held option names spells
 in its `spells` column

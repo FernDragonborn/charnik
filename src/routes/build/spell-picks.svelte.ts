@@ -163,8 +163,12 @@ export class SpellPicks {
 			this.sayIfHeldElsewhere(ref);
 			return;
 		}
-		const levels = book.entries.filter((held) => !held.spellbook?.copied).map((held) => this.levelOf(held.spell));
-		if (draft.strict && !spellsFitBookGrants([...levels, this.levelOf(ref)], book.grants)) {
+		const refs = [...book.entries.filter((held) => !held.spellbook?.copied).map((held) => held.spell), ref];
+		const spells = refs.flatMap((id) => {
+			const row = rowOfType(this.host().graph?.get(id), 'spell');
+			return row ? [{ level: row.data.level, school: row.data.school ?? '' }] : [];
+		});
+		if (draft.strict && !spellsFitBookGrants(spells, book.grants)) {
 			toast(t('build.notice.spellbookLevelFull', { level: this.levelOf(ref) }));
 			return;
 		}

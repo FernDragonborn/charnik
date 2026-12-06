@@ -593,7 +593,7 @@ A shared class lives in exactly ONE place. Reuse before making a scoped lookalik
 - `function simulateUpdateAvailable` — Dev-only: light the update chip without a published release, to preview its styling/states.
 - `function installUpdate` — Download + install the update the last check found, reporting progress; Rust restarts into the * new version when it …
 
-## Library functions & types (232 modules)
+## Library functions & types (233 modules)
 
 ### `src/lib/actions/anchored.ts`
 
@@ -1040,6 +1040,11 @@ A shared class lives in exactly ONE place. Reuse before making a scoped lookalik
 - `function speciesCantripChoice`
 - `const originCantripOptions` — The cantrips an origin row lets the player choose once, at build, from a class's list * (`cantrip_choice` — the 2014 …
 - `function speciesCasterProfile`
+
+### `src/lib/character/spellbook.ts`
+
+- `interface SpellbookCopyRate`
+- `function spellbookBenefits` — Class features can add their own choices and change what it costs to copy a spell.
 
 ### `src/lib/character/spellcasting.ts`
 
@@ -2573,6 +2578,7 @@ A shared class lives in exactly ONE place. Reuse before making a scoped lookalik
 - `const MAX_SLOT_LEVEL` — The highest spell level a slot can be.
 - `interface SpellbookGrant` — Level-up additions can only use the levels the class could cast at the time.
 - `function spellsFitBookGrants`
+- `function spellbookCopyCost`
 - `function withGainedSlots` — * The table's slot counts plus the slots a feature gave on top of them (`play.spellSlotsGained`).
 - `function slotPools` — Turn a slot-count array into one castable pool per non-empty spell level.
 - `interface PreparableSpell` — A prepared-spell entry (the two flags the cap logic reads).
@@ -2892,4 +2898,4 @@ A shared class lives in exactly ONE place. Reuse before making a scoped lookalik
 - `function didYouMean` — The suffix to append to an error reason: ` — did you mean "x" or "y"?`, or '' if nothing is * close.
 
 ---
-_51 tokens · 116 global classes · 64 components · 1753 exports across 249 modules · 133 duplicate suspects._
+_51 tokens · 116 global classes · 64 components · 1756 exports across 250 modules · 133 duplicate suspects._

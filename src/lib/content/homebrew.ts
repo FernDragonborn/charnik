@@ -98,6 +98,10 @@ const NUMBER_FIELDS = new Set([
 	'cantrips',
 	'prepared_known',
 	'spellbook_known',
+	'spellbook_bonus',
+	'spellbook_bonus_max_level',
+	'spellbook_bonus_per_tier',
+	'spellbook_copy_percent',
 	'duration_rounds',
 ]);
 
