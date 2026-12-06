@@ -16,6 +16,8 @@ that were still text, and a pass over every screen for what a player could not r
 - **In a fight on a narrow screen the turn has a line of its own**, with Next under the thumb at
   320–768px; what does not fit the strip takes a second line.
 - **The top bar of a narrow window is one row**: the navigation, the search, and ⋯ for the rest.
+- **Phone navigation uses icons with accessible names** so the Compendium and Settings fit beside
+  the roster and combat. Continuing past the phone warning moves focus to the page content.
 - **A row has a menu** on a right click, a held finger, the context-menu key or Shift+F10: a skill's
   parts and its check, a spell's or a feature's pin, an item's article and Remove.
 - **A finger's press that closes a menu, the log or the dice tray only closes it** — it no longer
@@ -41,8 +43,9 @@ that were still text, and a pass over every screen for what a player could not r
 - **Characters export to a file and import back**, from Settings ▸ Data, on the desktop and the web.
 - **An article in both editions is one row** in the list and in search, with a switch beside its
   title and a line naming what differs.
-- **A row an article names is a link to it**, and Back returns to the list or the article you came
-  from.
+- **A row an article names is a link to it.**
+- **Settings ▸ About shows the app version and MIT licence** alongside the bundled attribution for
+  SRD 5.1 and SRD 5.2.1.
 - **Any act in the log can be taken back from its own line**, and an older line rewinds everything
   after it. A rest, a new day, a dropped item and a removed effect offer Undo as they happen.
 - **A drop to 0 hit points puts on Unconscious**, and concentration lost to the drop, a Rage or
@@ -72,6 +75,14 @@ that were still text, and a pass over every screen for what a player could not r
 - **A Rage ends when its barbarian drops**, and a 2014 Frenzy leaves its Exhaustion.
 - **A multiclass prerequisite is said** under each class; Strict refuses one the scores do not open.
   A class taken later hands over only its multiclass proficiencies.
+- **Bard, Ranger and Rogue offer their multiclass skill choices** in both editions. A multiclass Bard
+  chooses a musical instrument, and a multiclass Rogue gains Thieves' Tools.
+- **Wizards learn spells for their book and prepare from it** with separate counts. Spells added
+  through class levels use the slot levels available at the time. A Wizard can copy a found spell
+  without spending that allowance, or cast an unprepared book spell as a ritual when it qualifies.
+- **Evocation Savant follows the Wizard's edition.** The 2014 feature halves the displayed copying
+  time and gold for Evocation spells. The 2024 feature adds two Evocation choices up to spell level
+  2 and a further choice at later Wizard slot tiers.
 - **Carrying capacity follows size**, and a 2024 Goliath carries as Large.
 - **Every level adds at least 1 hit point.**
 - **A ranged weapon's article shows its normal and long range**, in feet with metres beside them.
@@ -93,10 +104,13 @@ that were still text, and a pass over every screen for what a player could not r
 - **A pool regains from what it really holds.**
 - **The Spellbook's Cast casts** — slot spent, dice rolled — and its Pin is kept.
 - **A spell no slot can pay for says so before the tap.**
+- **Roll explanations name the affected skill or save** in the reader's language.
 - **A log line names a death save** instead of an engine key, and Bless with Bane reads
   "1d4 − 1d4", not "2d4".
 
 ### Building a character
+
+- **The phone builder gives the character name its own labelled row.**
 
 - **Creation waits for every choice it needs**: standard-array values not given out, a 2024
   background's boosts, an ASI's abilities, languages still to choose.
