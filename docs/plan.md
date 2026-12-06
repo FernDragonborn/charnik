@@ -268,7 +268,7 @@ position and are given per wave, because most of them were learned the hard way.
     order:
     1. **LAYOUT-WIDTHS, ROW-MENU, NARROW-DESKTOP, ARRANGE-MODE, PHONE-PLAY and MOBILE-ALPHA.**
        Draw the wide desktop variants for **COMBAT-RAIL** and settle the shared layout decisions.
-       Close **RESOURCE-PIN, MINE-STARTER-SET, NUMBER-PAD, AT-ZERO-HP, PLAY-UNDRAWN,
+       Close **RESOURCE-PIN, MINE-STARTER-SET, NUMBER-PAD, PLAY-UNDRAWN,
        INITIATIVE-OFFER, TABLE-REQUEST-PLAYBAR and TABLE-ENTRY** in the
        layouts that use them. The attack row's property display (MASTERY-HALF) is part of the rail
        design.

@@ -124,6 +124,9 @@ function endStatedEffects(
  * character's own back, and concentration is then asked of those. The character in the outcome is
  * the one it was given when there is nothing to do.
  */
+/** What settling says when a state took the character's concentration. */
+export const CONCENTRATION_ENDED_NOTICE = 'combat.notice.concentrationEnded';
+
 export function settlePlay(character: Character, ctx: PlayContext): PlayOutcome {
 	let settling = character;
 	const notices: PlayNotice[] = [];
@@ -138,7 +141,7 @@ export function settlePlay(character: Character, ctx: PlayContext): PlayOutcome 
 		const lost = settling.play.concentration;
 		if (lost && unbroken !== formed.character && !unbroken.play.concentration)
 			notices.push({
-				text: { key: 'combat.notice.concentrationEnded' },
+				text: { key: CONCENTRATION_ENDED_NOTICE },
 				rows: { spell: lost },
 				kind: LOG_KIND.concentration,
 			});

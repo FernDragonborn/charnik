@@ -34,7 +34,13 @@
 	}: { c: Character; s: CharacterSheet; arrangeTab?: string } = $props();
 	const arranging = $derived(combat.layout.arranging);
 
-	const OPEN = { title: 'title', hp: 'hp', ac: 'ac', effects: 'effects' } as const;
+	const OPEN = {
+		title: 'title',
+		hp: 'hp',
+		ac: 'ac',
+		effects: 'effects',
+		exhaustion: 'exhaustion',
+	} as const;
 	type Open = (typeof OPEN)[keyof typeof OPEN];
 	let open = $state<{ what: Open; anchor: HTMLElement } | null>(null);
 	const toggle = (what: Open, e: MouseEvent) => {
@@ -67,6 +73,26 @@
 	});
 	const ofMax = (n: number) => `${Math.max(0, Math.min(100, (n / Math.max(1, max)) * 100))}%`;
 </script>
+
+{#snippet exhaustionStepper()}
+	<div class="hp-exhaustion">
+		<span>{$_('combat.exhaustion.title')} <b>{c.play.exhaustion}</b> / {exhaustionMax}</span>
+		<button
+			class="icon-button"
+			aria-label={$_('combat.exhaustion.decrease')}
+			disabled={c.play.exhaustion <= 0}
+			onclick={() => combat.effects.setExhaustion(c.play.exhaustion - 1)}
+			><Icon name="minus" size={13} /></button
+		>
+		<button
+			class="icon-button"
+			aria-label={$_('combat.exhaustion.increase')}
+			disabled={c.play.exhaustion >= exhaustionMax}
+			onclick={() => combat.effects.setExhaustion(c.play.exhaustion + 1)}
+			><Icon name="plus" size={13} /></button
+		>
+	</div>
+{/snippet}
 
 <section class="narrow-head" data-region>
 	<div class="headline">
@@ -195,7 +221,20 @@
 				></span
 			>
 		{/if}
-		{#if c.play.exhaustion > 0}
+		{#if down && exhaustionMax > 0}
+			<!-- at 0 hit points the head is the block and the hit points' popover is gone: exhaustion is
+			     stepped from its own chip, which stands even at 0 so it can be raised -->
+			<button
+				type="button"
+				class="chip"
+				class:bad={c.play.exhaustion > 0}
+				aria-expanded={open?.what === OPEN.exhaustion}
+				onclick={(e) => toggle(OPEN.exhaustion, e)}
+				>{$_('combat.exhaustion.reading', {
+					values: { level: c.play.exhaustion, max: exhaustionMax },
+				})}</button
+			>
+		{:else if c.play.exhaustion > 0}
 			<span class="chip bad"
 				>{$_('combat.exhaustion.reading', {
 					values: { level: c.play.exhaustion, max: exhaustionMax },
@@ -253,6 +292,10 @@
 			</dd>
 		</dl>
 	</HeadPopover>
+{:else if open?.what === OPEN.exhaustion}
+	<HeadPopover anchor={open.anchor} label={$_('combat.exhaustion.title')} onclose={close}>
+		{@render exhaustionStepper()}
+	</HeadPopover>
 {:else if open?.what === OPEN.hp}
 	<HeadPopover anchor={open.anchor} label={$_('combat.hp.hitPoints')} onclose={close}>
 		<!-- D5: the hit on one line — amount, type, the red press — healing and temporary hit points
@@ -264,25 +307,7 @@
 			<button type="button" class="hp-heal" onclick={healFromHead}
 				><Icon name="plus" size={13} />{$_('combat.hp.healOrTemp')}</button
 			>
-			{#if exhaustionMax > 0}
-				<div class="hp-exhaustion">
-					<span>{$_('combat.exhaustion.title')} <b>{c.play.exhaustion}</b> / {exhaustionMax}</span>
-					<button
-						class="icon-button"
-						aria-label={$_('combat.exhaustion.decrease')}
-						disabled={c.play.exhaustion <= 0}
-						onclick={() => combat.effects.setExhaustion(c.play.exhaustion - 1)}
-						><Icon name="minus" size={13} /></button
-					>
-					<button
-						class="icon-button"
-						aria-label={$_('combat.exhaustion.increase')}
-						disabled={c.play.exhaustion >= exhaustionMax}
-						onclick={() => combat.effects.setExhaustion(c.play.exhaustion + 1)}
-						><Icon name="plus" size={13} /></button
-					>
-				</div>
-			{/if}
+			{#if exhaustionMax > 0}{@render exhaustionStepper()}{/if}
 		</div>
 	</HeadPopover>
 {:else if open?.what === OPEN.effects}

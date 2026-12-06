@@ -20,6 +20,8 @@
 	import RollRow from '#lib/components/RollRow.svelte';
 	import { isTurnAct, LOG_KIND } from '#lib/character/log-kind.ts';
 	import { USED_ITEM_NOTICE } from '#lib/play/inventory.ts';
+	import { CONCENTRATION_ENDED_LINE } from '#lib/play/changes.ts';
+	import { CONCENTRATION_ENDED_NOTICE } from '#lib/play/settle.ts';
 	import { rollNameOf, sayRollName } from '#lib/combat/roll.ts';
 	import { say } from '#lib/util/say.ts';
 	import { signed } from '#lib/util/format.ts';
@@ -47,7 +49,24 @@
 	const lastAction = $derived(
 		last?.group ? log.filter((e) => e.group === last.group) : last ? [last] : [],
 	);
-	const usedItem = $derived(phone && log[0]?.labelKey === USED_ITEM_NOTICE ? log[0] : undefined);
+	/** The concentration the last act took — a drop to 0 hit points among them: all a
+	 *  phone shows of it is a chip gone, and the player has to know what to stop describing. */
+	const ENDED_CONCENTRATION: readonly string[] = [
+		CONCENTRATION_ENDED_LINE,
+		CONCENTRATION_ENDED_NOTICE,
+	];
+	const lostConcentration = $derived.by(() => {
+		const newest = log[0];
+		if (!phone || !newest) return undefined;
+		return log.find(
+			(entry) =>
+				(entry === newest || (!!newest.group && entry.group === newest.group)) &&
+				ENDED_CONCENTRATION.includes(entry.labelKey ?? ''),
+		);
+	});
+	const lineNotice = $derived(
+		lostConcentration ?? (phone && log[0]?.labelKey === USED_ITEM_NOTICE ? log[0] : undefined),
+	);
 	// a phone's head has no room for the concentration chip's roll, so the save owed is asked here,
 	// under the thumb, until it is rolled or the spell is let go (work/play-layout.md ▸ PLAY-UNDRAWN)
 	const owedSave = $derived(phone && combat.conc ? combat.hp.owedConcentrationSaves[0] : undefined);
@@ -128,7 +147,7 @@
 	{/if}
 	<div
 		class="last-roll"
-		class:empty={!last && !(pending && !banded) && !usedItem}
+		class:empty={!last && !(pending && !banded) && !lineNotice}
 		class:asking={!!pending && !banded}
 	>
 		{#if pending && !banded}
@@ -149,10 +168,10 @@
 					})}</button
 				>
 			</div>
-		{:else if usedItem}
+		{:else if lineNotice}
 			<span class="no-roll" role="status"
-				>{sayRollName(rollNameOf(usedItem), $_)}
-				{#each usedItem.noteParts ?? [] as part, index (index)}
+				>{sayRollName(rollNameOf(lineNotice), $_)}
+				{#each lineNotice.noteParts ?? [] as part, index (index)}
 					· {say(part, $_)}{/each}</span
 			>
 		{:else if last}
