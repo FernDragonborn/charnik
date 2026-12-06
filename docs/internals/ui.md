@@ -235,6 +235,14 @@ gear. The row opens a detail sheet with quantity and item controls. In Add an it
 one and the minus removes one. The play strip shows the latest item-use notice and remaining count.
 F6 and Shift+F6 keep focus inside an open modal.
 
+On the phone the compendium shows one pane at a time: search and results first, the types and
+filters behind one disclosure, and an opened article as the whole reader with Back to results above
+it. Back to results and the browser's Back return the list with its query, scroll position and the
+focused row. A type picked while reading returns to the list; on a desktop the article stays.
+On every width a link followed out of an article — a linked row or a link in its head — is one
+step in the history, the list keeps the type it was browsing, and "Back to <article>" stands above
+the article it led to until the reader returns or opens a fresh one from the list.
+
 - **`main` is the only scroll region, so everything above it must FIT.** Horizontal overflow at the
   document level scrolls the page sideways and drags every `position: fixed` overlay off-side with
   it. The topbar therefore stays ONE row below the threshold: the navigation slides sideways if it

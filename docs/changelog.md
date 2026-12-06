@@ -43,7 +43,11 @@ that were still text, and a pass over every screen for what a player could not r
 - **Characters export to a file and import back**, from Settings ▸ Data, on the desktop and the web.
 - **An article in both editions is one row** in the list and in search, with a switch beside its
   title and a line naming what differs.
-- **A row an article names is a link to it.**
+- **A row an article names is a link to it**, and "Back to" above the article it opens returns to
+  the one you came from, while the list keeps the type you were browsing.
+- **The compendium on a phone reads one pane at a time**: search and results first, types and filters
+  behind one button, and Back to results returning the list where you left it.
+- **Alt+← and Alt+→ go back and forward in the desktop app**, as in a browser.
 - **Settings ▸ About shows the app version and MIT licence** alongside the bundled attribution for
   SRD 5.1 and SRD 5.2.1.
 - **Any act in the log can be taken back from its own line**, and an older line rewinds everything

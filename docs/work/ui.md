@@ -125,13 +125,6 @@
 - [ ] **PHONE-ROUTES · the screens other than play, at phone width.** Exercise the tasks with touch
       at 393×800 in English and 320×680 in Ukrainian, as well as a wide mouse viewport. Keep the
       character's edition, article edition switches, and the same draft and picker behavior.
-  - [~] **Compendium browse and read.** The phone layout puts search and results up front and
-        opens articles in a single reader. Types, filters and editing controls are behind one
-        disclosure. The 393px English browse and reader path is exercised. Finish the 320px
-        Ukrainian deep-link and edition-switch checks before closing this.
-  - [~] **Compendium history.** At 393px, opening Acid Splash and returning with browser Back or
-        Back to results restores the list and query. Verify filter and scroll restoration after
-        a linked article, focus on return, and Back from the linked article to its parent.
   - [ ] **Builder tasks and review.** On a fresh build at 393×800, the first class row starts at
         y858 and Create at y2591. The initial viewport has no required-choice list. Tapping Species
         moves `main` down the sheet and scrolls the document another 428px, so `main` ends at y372
