@@ -613,7 +613,7 @@
 		top: -80px;
 		bottom: 0;
 		left: calc(100% - 2 * var(--lean));
-		width: 24px;
+		width: var(--size-6);
 		--period: 80px;
 		background: currentColor;
 		mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='80'%3E%3Cpath d='M0 0H12C22 13.3 22 26.7 12 40C2 53.3 2 66.7 12 80H0Z'/%3E%3C/svg%3E")

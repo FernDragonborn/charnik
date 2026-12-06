@@ -135,7 +135,7 @@
 		align-items: flex-start;
 		padding: var(--space-2) var(--space-2-5);
 		border-radius: var(--radius-md);
-		border: 1px solid var(--color-border);
+		border: var(--border-thin) solid var(--color-border);
 		background: var(--color-surface-2);
 		text-align: start;
 	}
@@ -144,7 +144,7 @@
 	.lvl {
 		text-transform: uppercase;
 		letter-spacing: 0.06em;
-		padding: 2px var(--space-1-5);
+		padding: var(--space-0-5) var(--space-1-5);
 		margin-top: 1px;
 	}
 	.lvl.done {
@@ -152,6 +152,6 @@
 		color: var(--color-good);
 	}
 	.ftext {
-		gap: 2px;
+		gap: var(--space-0-5);
 	}
 </style>

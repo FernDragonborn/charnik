@@ -330,7 +330,7 @@
 		display: flex;
 		gap: var(--space-2);
 		padding: var(--space-1-5) 0;
-		border-top: 1px solid var(--color-border);
+		border-top: var(--border-thin) solid var(--color-border);
 		align-items: flex-start;
 	}
 	/* the very first row of the very first section has no divider above it */
@@ -381,7 +381,7 @@
 		line-height: 1.35;
 		font-family: var(--font-mono);
 		font-size: var(--font-size-micro);
-		border: 1px solid var(--color-border);
+		border: var(--border-thin) solid var(--color-border);
 		background: var(--color-surface-2);
 		border-radius: var(--radius-sm);
 		padding: 1px var(--space-1-5);
@@ -398,7 +398,7 @@
 		font-family: var(--font-mono);
 		font-size: var(--font-size-micro);
 		color: var(--color-accent-bright);
-		border: 1px solid var(--color-accent);
+		border: var(--border-thin) solid var(--color-accent);
 		background: color-mix(in srgb, var(--color-accent) 10%, transparent);
 		border-radius: var(--radius-sm);
 		padding: 1px var(--space-1-5);
@@ -436,7 +436,7 @@
 		font-family: var(--font-mono);
 		font-size: var(--font-size-micro);
 		color: var(--color-resource);
-		border: 1px solid var(--color-border-strong);
+		border: var(--border-thin) solid var(--color-border-strong);
 		border-radius: var(--radius);
 		padding: var(--space-1) var(--space-1-5);
 		cursor: pointer;
@@ -475,7 +475,7 @@
 		padding: var(--space-1-5) var(--space-2);
 		margin: 0 calc(-1 * var(--space-2));
 		width: calc(100% + 18px);
-		border-top: 1px solid var(--color-border);
+		border-top: var(--border-thin) solid var(--color-border);
 		border-radius: var(--radius);
 		color: var(--color-text);
 	}
@@ -512,7 +512,7 @@
 		height: 11px;
 		padding: 0;
 		border-radius: 50%;
-		border: 1px solid var(--color-resource);
+		border: var(--border-thin) solid var(--color-resource);
 		background: var(--color-resource);
 		cursor: pointer;
 	}
@@ -531,13 +531,13 @@
 		font-family: var(--font-mono);
 		font-size: var(--font-size-micro);
 		color: var(--color-text-muted);
-		min-width: 26px;
+		min-width: var(--size-6-5);
 	}
 	.recharge-chip {
 		font-family: var(--font-mono);
 		font-size: var(--font-size-micro);
 		color: var(--color-resource);
-		border: 1px solid var(--color-resource-line);
+		border: var(--border-thin) solid var(--color-resource-line);
 		background: color-mix(in srgb, var(--color-resource) 8%, transparent);
 		border-radius: var(--radius-sm);
 		padding: 1px var(--space-1-5);

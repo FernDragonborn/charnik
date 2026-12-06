@@ -48,7 +48,7 @@
 		font-family: var(--font-mono);
 		font-size: var(--font-size-xs);
 		color: var(--color-accent-bright);
-		border: 1px solid var(--color-accent);
+		border: var(--border-thin) solid var(--color-accent);
 		border-radius: var(--radius-sm);
 		padding: var(--space-1) var(--space-2-5);
 		cursor: pointer;
@@ -63,6 +63,6 @@
 		color: var(--color-accent-bright);
 		cursor: pointer;
 		font-size: var(--font-size-xs);
-		padding: 0 0 0 2px;
+		padding: 0 0 0 var(--space-0-5);
 	}
 </style>

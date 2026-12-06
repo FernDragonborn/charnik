@@ -148,7 +148,7 @@
 
 <style>
 	.source {
-		border: 1px solid var(--color-border);
+		border: var(--border-thin) solid var(--color-border);
 		border-radius: var(--radius-md);
 		margin-bottom: var(--space-2-5);
 		overflow: hidden;
@@ -187,10 +187,10 @@
 	   look pressable — an element that acts on click and says nothing about it is the affordance
 	   rule's exact failure case */
 	.source-tag.as-toggle {
-		border: 1px solid var(--color-border);
+		border: var(--border-thin) solid var(--color-border);
 		border-radius: var(--radius);
 		background: transparent;
-		padding: 2px var(--space-1-5);
+		padding: var(--space-0-5) var(--space-1-5);
 		cursor: pointer;
 	}
 	.source-tag.as-toggle:hover {
@@ -238,26 +238,26 @@
 	}
 	/* toggle switch (mirrors the global .toggle-track pattern; local so the settings page owns sizing) */
 	.toggle {
-		width: 34px;
-		height: 20px;
+		width: var(--size-8-5);
+		height: var(--size-5);
 		flex: none;
 		border-radius: var(--radius-full);
-		border: 1px solid var(--color-border-strong);
+		border: var(--border-thin) solid var(--color-border-strong);
 		background: var(--color-surface);
 		position: relative;
 		cursor: pointer;
 		padding: 0;
 	}
 	.toggle.small {
-		width: 28px;
-		height: 16px;
+		width: var(--size-7);
+		height: var(--size-4);
 	}
 	.toggle .knob {
 		position: absolute;
 		top: 1px;
 		inset-inline-start: 1px;
-		width: 16px;
-		height: 16px;
+		width: var(--size-4);
+		height: var(--size-4);
 		border-radius: 50%;
 		background: var(--color-text-muted);
 		transition:
@@ -265,8 +265,8 @@
 			background 0.12s;
 	}
 	.toggle.small .knob {
-		width: 12px;
-		height: 12px;
+		width: var(--size-3);
+		height: var(--size-3);
 	}
 	.toggle.on {
 		background: var(--color-good-soft);

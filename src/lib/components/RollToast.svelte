@@ -114,7 +114,7 @@
 		min-width: 260px;
 		max-width: 100%;
 		background: var(--color-surface);
-		border: 1px solid var(--color-border);
+		border: var(--border-thin) solid var(--color-border);
 		border-radius: var(--radius);
 		box-shadow: var(--shadow-2);
 		overflow: hidden;
@@ -145,7 +145,7 @@
 		color: var(--color-text);
 	}
 	.roll-card > * + * {
-		border-top: 1px solid var(--color-border);
+		border-top: var(--border-thin) solid var(--color-border);
 	}
 	.toast-note-text {
 		display: flex;
@@ -168,10 +168,10 @@
 	   without a second frame inside the row. The hover cue stands down for it: the colour says
 	   something about the roll, and hover would overwrite it with a state of the pointer. */
 	.roll-toast.advantage {
-		border: 2px solid var(--color-good);
+		border: var(--border-thick) solid var(--color-good);
 	}
 	.roll-toast.disadvantage {
-		border: 2px solid var(--color-danger);
+		border: var(--border-thick) solid var(--color-danger);
 	}
 	.roll-toast:not(.advantage, .disadvantage):has(.roll-card.dismissible:hover) {
 		border-color: var(--color-border-strong);

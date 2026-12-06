@@ -384,7 +384,7 @@ fireball,Fireball,,A bigger boom,`,
 		font-size: var(--font-size-sm);
 		white-space: pre-wrap;
 		padding: var(--space-3);
-		border: 1px solid var(--color-border);
+		border: var(--border-thin) solid var(--color-border);
 		border-radius: var(--radius);
 		background: var(--color-surface);
 	}

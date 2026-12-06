@@ -61,14 +61,14 @@
 		padding-bottom: var(--space-2);
 		pointer-events: none;
 		background: var(--color-surface);
-		border: 1px solid var(--color-border-strong);
+		border: var(--border-thin) solid var(--color-border-strong);
 		border-radius: var(--radius-md);
 		box-shadow: 0 14px 38px var(--color-overlay);
 		overflow: hidden;
 	}
 	header {
 		padding: var(--space-2) var(--space-3) var(--space-1-5);
-		border-bottom: 1px solid var(--color-border);
+		border-bottom: var(--border-thin) solid var(--color-border);
 	}
 	header b {
 		display: block;

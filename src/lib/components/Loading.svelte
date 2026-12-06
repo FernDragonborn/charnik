@@ -32,9 +32,9 @@
 		flex-direction: column;
 		align-items: center;
 		justify-content: center;
-		gap: 14px;
+		gap: var(--space-3-5);
 		text-align: center;
-		padding: 40px 20px;
+		padding: 40px var(--space-4-5);
 	}
 	.loadgif {
 		width: 240px;
@@ -60,9 +60,9 @@
 		font-size: var(--font-size-xs);
 		color: var(--color-text-muted);
 		background: var(--color-surface-2);
-		border: 1px solid var(--color-border-strong);
+		border: var(--border-thin) solid var(--color-border-strong);
 		border-radius: var(--radius-sm);
-		padding: var(--space-3) 14px;
+		padding: var(--space-3) var(--space-3-5);
 		white-space: pre-wrap;
 		overflow-wrap: anywhere;
 	}

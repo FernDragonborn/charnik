@@ -150,7 +150,7 @@
 		gap: var(--space-1-5);
 		margin: 0 var(--space-3) var(--space-2);
 		padding: var(--space-2) var(--space-2-5);
-		border: 1px solid var(--color-accent-deep);
+		border: var(--border-thin) solid var(--color-accent-deep);
 		border-radius: var(--radius);
 		background: var(--color-accent-soft);
 	}
@@ -182,8 +182,8 @@
 		padding: 0 var(--space-1-5) var(--space-1);
 	}
 	.log-row {
-		padding: 2px 0;
-		border-top: 1px solid var(--color-border);
+		padding: var(--space-0-5) 0;
+		border-top: var(--border-thin) solid var(--color-border);
 	}
 	.log-row:first-child {
 		border-top: 0;
@@ -193,7 +193,7 @@
 	   one fact the two-level model exists to state. */
 	.log-row.one-action {
 		position: relative;
-		border-inline-start: 2px solid var(--color-border-strong);
+		border-inline-start: var(--border-thick) solid var(--color-border-strong);
 		/* wide enough for the ×N badge that sits in this gutter — it is an overlay, so the padding is
 		   the only thing keeping it off the first row's label */
 		padding-inline-start: var(--space-5);

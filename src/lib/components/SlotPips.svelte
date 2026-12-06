@@ -35,11 +35,11 @@
 		gap: var(--space-1);
 	}
 	.slot-pip {
-		width: 12px;
-		height: 12px;
+		width: var(--size-3);
+		height: var(--size-3);
 		padding: 0;
 		border-radius: 50%;
-		border: 1px solid var(--color-good-line);
+		border: var(--border-thin) solid var(--color-good-line);
 	}
 	button.slot-pip {
 		cursor: pointer;

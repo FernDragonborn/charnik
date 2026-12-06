@@ -356,7 +356,7 @@
 		margin-top: var(--space-2);
 		flex: none;
 		overflow-x: auto;
-		padding-bottom: 2px;
+		padding-bottom: var(--space-0-5);
 		scrollbar-width: thin;
 	}
 	.jumpbtn {
@@ -368,7 +368,7 @@
 		font-size: var(--font-size-micro);
 		padding: var(--space-1) var(--space-2);
 		border-radius: var(--radius-full);
-		border: 1px solid var(--color-border);
+		border: var(--border-thin) solid var(--color-border);
 		background: var(--color-surface);
 		color: var(--color-text-muted);
 	}
@@ -399,12 +399,12 @@
 	.rows {
 		display: flex;
 		flex-direction: column;
-		gap: 2px;
+		gap: var(--space-0-5);
 		flex: 1;
 		min-height: 0;
 		overflow: auto;
-		padding: var(--space-2) 2px;
-		border: 1px solid var(--color-border);
+		padding: var(--space-2) var(--space-0-5);
+		border: var(--border-thin) solid var(--color-border);
 		border-radius: var(--radius-md);
 		margin-top: var(--space-2);
 	}
@@ -418,7 +418,7 @@
 		position: sticky;
 		top: calc(-1 * var(--space-2));
 		z-index: 3;
-		margin: var(--space-1-5) 0 2px;
+		margin: var(--space-1-5) 0 var(--space-0-5);
 	}
 	.sect-row:first-child {
 		margin-top: 0;
@@ -462,7 +462,7 @@
 	   the state so both halves are inside the same lit box. */
 	.srow {
 		margin: 0 var(--space-1-5);
-		border: 1px solid transparent;
+		border: var(--border-thin) solid transparent;
 		border-radius: var(--radius);
 	}
 	/* the state fills are `.is-active` / `.is-taken` in build.css; hover borrows the active look
@@ -492,7 +492,7 @@
 		display: flex;
 		align-items: baseline;
 		gap: var(--space-2);
-		padding: var(--space-1-5) var(--space-2-5) var(--space-1-5) 2px;
+		padding: var(--space-1-5) var(--space-2-5) var(--space-1-5) var(--space-0-5);
 		border-radius: var(--radius);
 		/* `all: unset` puts text selection back, and the row's second click is a double-click that
 		   takes the spell — highlighting its name on the way is not what that gesture meant */

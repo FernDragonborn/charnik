@@ -101,7 +101,7 @@
 
 <style>
 	.fc {
-		border: 1px solid var(--color-border);
+		border: var(--border-thin) solid var(--color-border);
 		border-radius: var(--radius-md);
 		overflow: hidden;
 	}
@@ -116,7 +116,7 @@
 		min-width: 0;
 		padding: var(--space-2) var(--space-3);
 		background: var(--color-surface-2);
-		border-bottom: 1px solid var(--color-border);
+		border-bottom: var(--border-thin) solid var(--color-border);
 	}
 	.fc-head b {
 		font-size: var(--font-size-sm);
@@ -132,7 +132,7 @@
 		color: var(--color-text-muted);
 	}
 	.fc-row {
-		border-bottom: 1px solid var(--color-border);
+		border-bottom: var(--border-thin) solid var(--color-border);
 	}
 	.fc-row:last-child {
 		border-bottom: 0;
@@ -168,7 +168,7 @@
 		width: var(--space-6);
 		height: var(--space-6);
 		padding: 0;
-		border: 1px solid var(--color-border);
+		border: var(--border-thin) solid var(--color-border);
 		border-radius: var(--radius-sm);
 		background: transparent;
 		color: inherit;

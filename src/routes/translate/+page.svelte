@@ -412,14 +412,14 @@
 	}
 	.sep {
 		width: 1px;
-		height: 20px;
+		height: var(--size-5);
 		background: var(--color-border);
 	}
 	.type-sel {
 		font-family: var(--font-body);
 		font-size: var(--font-size-sm);
 		background: var(--color-surface-2);
-		border: 1px solid var(--color-border);
+		border: var(--border-thin) solid var(--color-border);
 		border-radius: var(--radius);
 		padding: var(--space-1) var(--space-2-5);
 		color: var(--color-text);
@@ -447,8 +447,8 @@
 		overflow: hidden;
 	}
 	.pane {
-		border-inline-start: 1px solid var(--color-border);
-		padding-inline-start: 14px;
+		border-inline-start: var(--border-thin) solid var(--color-border);
+		padding-inline-start: var(--space-3-5);
 		overflow: auto; /* source / target scroll independently of the list */
 		min-height: 0;
 	}
@@ -484,7 +484,7 @@
 		align-items: center;
 		gap: var(--space-2-5);
 		flex-wrap: wrap;
-		margin-bottom: 14px;
+		margin-bottom: var(--space-3-5);
 	}
 	.status-label {
 		font-size: var(--font-size-micro);
@@ -492,7 +492,7 @@
 	.status-seg {
 		display: inline-flex;
 		flex-wrap: wrap;
-		border: 1px solid var(--color-border);
+		border: var(--border-thin) solid var(--color-border);
 		border-radius: var(--radius);
 		overflow: hidden;
 	}
@@ -502,7 +502,7 @@
 		background: var(--color-surface-2);
 		color: var(--color-text-muted);
 		border: 0;
-		border-inline-start: 1px solid var(--color-border);
+		border-inline-start: var(--border-thin) solid var(--color-border);
 		padding: var(--space-1-5) var(--space-3);
 		cursor: pointer;
 	}
@@ -535,15 +535,15 @@
 		cursor: default;
 	}
 	.save-row {
-		margin-top: 14px;
+		margin-top: var(--space-3-5);
 	}
 	.save {
 		font-family: var(--font-body);
 		font-weight: 600;
 		font-size: var(--font-size-body);
 		border-radius: var(--radius);
-		padding: var(--space-2) 18px;
-		border: 1px solid var(--color-accent-deep);
+		padding: var(--space-2) var(--space-4-25);
+		border: var(--border-thin) solid var(--color-accent-deep);
 		background: var(--color-accent-deep);
 		color: var(--color-accent-text);
 		cursor: pointer;
@@ -555,14 +555,14 @@
 	.demo-note {
 		font-size: var(--font-size-sm);
 		color: var(--color-text-muted);
-		border: 1px solid var(--color-border);
+		border: var(--border-thin) solid var(--color-border);
 		border-radius: var(--radius);
 		padding: var(--space-2-5) var(--space-3);
 		margin: 0;
 	}
 	.pick {
 		color: var(--color-text-muted);
-		padding: 20px 0;
+		padding: var(--space-4-5) 0;
 	}
 	/* only the Enter-saves boundary (ui.md ▸ rule 19): the pane lays out its children as before */
 	.target-edit {

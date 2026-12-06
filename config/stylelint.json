@@ -15,7 +15,14 @@
 		"color-no-hex": true,
 		"declaration-property-unit-disallowed-list": {
 			"font-size": ["px"],
-			"border-radius": ["px"]
+			"border-radius": ["px"],
+			"border": ["px"],
+			"border-top": ["px"],
+			"border-bottom": ["px"],
+			"border-inline-end": ["px"],
+			"border-width": ["px"],
+			"outline": ["px"],
+			"column-rule": ["px"]
 		},
 		"property-disallowed-list": [
 			[

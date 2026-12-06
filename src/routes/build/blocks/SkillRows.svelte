@@ -78,15 +78,15 @@
 
 <style>
 	.skills {
-		column-gap: 18px;
-		column-rule: 1px solid var(--color-border);
+		column-gap: var(--space-4-25);
+		column-rule: var(--border-thin) solid var(--color-border);
 	}
 	.group {
 		break-inside: avoid;
 		margin-bottom: var(--space-2);
 	}
 	.group .sectlab {
-		margin-bottom: 2px;
+		margin-bottom: var(--space-0-5);
 	}
 	.skill {
 		display: flex;
@@ -125,7 +125,7 @@
 		width: 7px;
 		height: 7px;
 		border-radius: 50%;
-		border: 1.5px solid var(--color-border-strong);
+		border: var(--border-medium) solid var(--color-border-strong);
 		flex: none;
 		display: block;
 	}
@@ -151,7 +151,7 @@
 		font-weight: 700;
 		padding: 1px var(--space-1);
 		border-radius: var(--radius-full);
-		border: 1px solid var(--color-border);
+		border: var(--border-thin) solid var(--color-border);
 		color: var(--color-text-muted);
 		cursor: pointer;
 	}
@@ -172,7 +172,7 @@
 		font-family: var(--font-display);
 		font-weight: 700;
 		font-size: var(--font-size-sm);
-		min-width: 26px;
+		min-width: var(--size-6-5);
 		text-align: end;
 		color: var(--color-text-muted);
 	}
@@ -182,12 +182,12 @@
 	/* the passive score: quieter than the check, because it is what happens without rolling */
 	.passive {
 		flex: none;
-		min-width: 20px;
+		min-width: var(--size-5);
 		text-align: end;
 		font-family: var(--font-mono);
 		font-size: var(--font-size-micro);
 		color: var(--color-text-muted);
-		border-inline-start: 1px solid var(--color-border);
+		border-inline-start: var(--border-thin) solid var(--color-border);
 		padding-inline-start: var(--space-1-5);
 	}
 	.skill.on .passive {

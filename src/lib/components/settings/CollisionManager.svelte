@@ -70,7 +70,7 @@
 
 <style>
 	.collision {
-		border: 1px solid var(--color-border);
+		border: var(--border-thin) solid var(--color-border);
 		border-radius: var(--radius-md);
 		padding: var(--space-2-5) var(--space-3);
 		margin-bottom: var(--space-2);
@@ -106,7 +106,7 @@
 		font-size: var(--font-size-xs);
 		padding: var(--space-1) var(--space-2-5);
 		border-radius: var(--radius-full);
-		border: 1px solid var(--color-border-strong);
+		border: var(--border-thin) solid var(--color-border-strong);
 		background: transparent;
 		color: var(--color-text-muted);
 		cursor: pointer;

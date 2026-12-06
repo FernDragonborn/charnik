@@ -535,10 +535,10 @@
 		display: flex;
 		align-items: center;
 		justify-content: center;
-		width: 26px;
-		height: 26px;
+		width: var(--size-6-5);
+		height: var(--size-6-5);
 		background: var(--color-surface-2);
-		border: 1px solid var(--color-border);
+		border: var(--border-thin) solid var(--color-border);
 		border-radius: var(--radius-sm);
 		color: var(--color-text-muted);
 	}
@@ -591,8 +591,8 @@
 		display: flex;
 		align-items: center;
 		gap: var(--space-1);
-		padding: 2px var(--space-1-5);
-		border: 1px solid var(--color-border);
+		padding: var(--space-0-5) var(--space-1-5);
+		border: var(--border-thin) solid var(--color-border);
 		border-radius: var(--radius);
 		background: var(--color-surface-2);
 	}
@@ -610,7 +610,7 @@
 		font-family: var(--font-mono);
 		font-size: var(--font-size-xs);
 		text-align: end;
-		padding: 2px 0;
+		padding: var(--space-0-5) 0;
 	}
 	.coin input:focus-visible {
 		outline: var(--focus-ring);
@@ -621,7 +621,7 @@
 	}
 	.phone-holdings {
 		padding: var(--space-2) var(--space-3);
-		border: 1px solid var(--color-border);
+		border: var(--border-thin) solid var(--color-border);
 		border-radius: var(--radius-lg);
 		background: var(--color-surface);
 	}
@@ -630,7 +630,7 @@
 		align-items: center;
 		gap: var(--space-2);
 		padding-top: var(--space-2);
-		border-top: 1px solid var(--color-border);
+		border-top: var(--border-thin) solid var(--color-border);
 	}
 	.phone-holdings .coin {
 		padding: 0;
@@ -696,7 +696,7 @@
 		align-items: center;
 		gap: var(--space-2);
 		padding: var(--space-1) var(--space-2);
-		border: 1px solid var(--color-border);
+		border: var(--border-thin) solid var(--color-border);
 		border-radius: var(--radius);
 		background: var(--color-surface-2);
 	}
@@ -731,12 +731,12 @@
 		gap: var(--space-1);
 	}
 	.stepper button {
-		width: 22px;
-		height: 22px;
+		width: var(--size-5-5);
+		height: var(--size-5-5);
 	}
 	.stepper .base {
 		font-size: var(--font-size-sm);
-		min-width: 20px;
+		min-width: var(--size-5);
 	}
 	.phone-add {
 		inline-size: 100%;

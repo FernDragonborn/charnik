@@ -118,7 +118,7 @@
 		display: flex;
 		flex-direction: column;
 		background: var(--color-surface);
-		border: 1px solid var(--color-border);
+		border: var(--border-thin) solid var(--color-border);
 		border-radius: var(--radius-lg);
 		overflow: hidden;
 	}
@@ -127,7 +127,7 @@
 		display: flex;
 		gap: var(--space-3);
 		padding: 0 var(--space-3);
-		border-bottom: 1px solid var(--color-border);
+		border-bottom: var(--border-thin) solid var(--color-border);
 		overflow-x: auto;
 	}
 	.pane-tab {
@@ -135,7 +135,7 @@
 		margin-bottom: -1px;
 		background: transparent;
 		border: 0;
-		border-bottom: 2px solid transparent;
+		border-bottom: var(--border-thick) solid transparent;
 		color: var(--color-text-muted);
 		white-space: nowrap;
 		cursor: pointer;

@@ -223,10 +223,10 @@
 		border-radius: var(--radius-sm);
 		cursor: pointer;
 		background: var(--color-surface-2);
-		border: 1px solid var(--color-border-strong);
+		border: var(--border-thin) solid var(--color-border-strong);
 	}
 	.fin-ab {
-		padding: 2px var(--space-1-5);
+		padding: var(--space-0-5) var(--space-1-5);
 		font-family: var(--font-mono);
 		font-size: var(--font-size-micro);
 		letter-spacing: 0.04em;

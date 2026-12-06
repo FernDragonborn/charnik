@@ -169,8 +169,8 @@
 	.tabs {
 		display: flex;
 		gap: var(--space-1);
-		border-bottom: 1px solid var(--color-border);
-		margin-bottom: 20px;
+		border-bottom: var(--border-thin) solid var(--color-border);
+		margin-bottom: var(--space-4-5);
 	}
 	.tab {
 		display: flex;
@@ -180,7 +180,7 @@
 		font-size: var(--font-size-body);
 		background: transparent;
 		border: 0;
-		border-bottom: 2px solid transparent;
+		border-bottom: var(--border-thick) solid transparent;
 		color: var(--color-text-muted);
 		padding: var(--space-2) var(--space-3);
 		cursor: pointer;
@@ -208,7 +208,7 @@
 	.badge {
 		font-family: var(--font-mono);
 		font-size: var(--font-size-micro);
-		min-width: 16px;
+		min-width: var(--size-4);
 		text-align: center;
 		padding: 1px var(--space-1);
 		border-radius: var(--radius-full);

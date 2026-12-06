@@ -251,7 +251,7 @@
 		align-items: center;
 		gap: var(--space-2);
 		padding: var(--space-1-5) 0;
-		border-top: 1px solid var(--color-border);
+		border-top: var(--border-thin) solid var(--color-border);
 	}
 	.prereq {
 		margin: 0 0 var(--space-1-5);
@@ -293,7 +293,7 @@
 		gap: var(--space-1) var(--space-4);
 		margin-top: var(--space-2-5);
 		padding-top: var(--space-2-5);
-		border-top: 1px solid var(--color-border);
+		border-top: var(--border-thin) solid var(--color-border);
 	}
 	/* one block per class, so two Spellcastings never sit side by side unlabelled */
 	.clsgroup + .clsgroup {
@@ -305,7 +305,7 @@
 		gap: var(--space-2);
 		margin-top: var(--space-2-5);
 		padding-top: var(--space-2-5);
-		border-top: 1px solid var(--color-border);
+		border-top: var(--border-thin) solid var(--color-border);
 	}
 	.clsgroup .features {
 		margin-top: var(--space-1);
@@ -350,7 +350,7 @@
 	}
 	/* the badge itself is `.lvl` in build.css; this row makes it a fixed, centred column */
 	.lvl {
-		min-width: 20px;
+		min-width: var(--size-5);
 		text-align: center;
 	}
 	.lvl.sub {

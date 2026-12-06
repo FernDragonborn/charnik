@@ -172,8 +172,8 @@
 		align-items: center;
 		gap: var(--space-3);
 		padding-bottom: var(--space-3);
-		margin-bottom: 14px;
-		border-bottom: 1px solid var(--color-border);
+		margin-bottom: var(--space-3-5);
+		border-bottom: var(--border-thin) solid var(--color-border);
 		flex-wrap: wrap;
 	}
 	h1 {
@@ -205,7 +205,7 @@
 		inline-size: 17px;
 		block-size: 17px;
 		padding: 0;
-		border: 1px solid var(--color-border-strong);
+		border: var(--border-thin) solid var(--color-border-strong);
 		border-radius: var(--radius-full);
 		background: var(--color-surface);
 		color: var(--color-text-muted);
@@ -246,7 +246,7 @@
 		font-size: var(--font-size-md);
 		color: var(--color-text);
 		background: var(--color-surface);
-		border: 1px solid var(--color-border-strong);
+		border: var(--border-thin) solid var(--color-border-strong);
 		border-radius: var(--radius);
 		padding: var(--space-2) var(--space-3);
 	}
@@ -274,7 +274,7 @@
 	}
 	.undo {
 		display: flex;
-		gap: 2px;
+		gap: var(--space-0-5);
 	}
 	.undo button {
 		padding: var(--space-1-5);

@@ -241,7 +241,7 @@
 	.resting {
 		min-height: 0;
 		overflow: auto;
-		border: 1px solid var(--color-border);
+		border: var(--border-thin) solid var(--color-border);
 		border-radius: var(--radius-md);
 		background: var(--color-surface);
 		padding: var(--space-3);
@@ -297,7 +297,7 @@
 		align-items: center;
 		gap: var(--space-2);
 		flex: none;
-		border-top: 1px solid var(--color-border);
+		border-top: var(--border-thin) solid var(--color-border);
 		padding: var(--space-2-5) 0;
 	}
 	.foot .btn {

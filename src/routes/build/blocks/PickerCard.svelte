@@ -150,7 +150,7 @@
 		display: flex;
 		flex-direction: column;
 		background: var(--color-surface);
-		border: 1px solid var(--color-accent-deep);
+		border: var(--border-thin) solid var(--color-accent-deep);
 		border-radius: var(--radius-lg);
 		box-shadow: 0 24px 64px var(--color-overlay);
 		overflow: hidden;
@@ -180,14 +180,14 @@
 	}
 	.cbody :global(.detail-body) {
 		flex: 1;
-		padding: var(--space-1) 14px var(--space-2-5);
+		padding: var(--space-1) var(--space-3-5) var(--space-2-5);
 		scrollbar-width: thin;
 		scrollbar-color: var(--color-border-strong) transparent;
 	}
 	footer {
 		display: flex;
-		padding: var(--space-2) 14px;
-		border-top: 1px solid var(--color-border);
+		padding: var(--space-2) var(--space-3-5);
+		border-top: var(--border-thin) solid var(--color-border);
 	}
 	.take {
 		margin-inline-start: auto;

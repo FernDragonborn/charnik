@@ -154,7 +154,7 @@
 		width: min(18rem, calc(100vw - 2 * var(--space-4)));
 		padding: var(--space-3) var(--space-4);
 		background: var(--color-surface);
-		border: 1px solid var(--color-border-strong);
+		border: var(--border-thin) solid var(--color-border-strong);
 		border-radius: var(--radius-lg);
 		box-shadow: var(--shadow-2);
 	}

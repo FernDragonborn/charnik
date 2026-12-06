@@ -212,7 +212,7 @@
 		position: relative;
 		overflow: hidden;
 		background: var(--color-surface);
-		border: 1px solid var(--color-accent);
+		border: var(--border-thin) solid var(--color-accent);
 		border-radius: var(--radius-lg);
 		padding: var(--space-3) var(--space-4);
 	}
@@ -305,7 +305,7 @@
 		gap: var(--space-1-5);
 		padding: var(--space-1-5) var(--space-2-5);
 		border-radius: var(--radius);
-		border: 2px solid var(--color-text);
+		border: var(--border-thick) solid var(--color-text);
 		background: var(--color-bg);
 		color: var(--color-text);
 		font-family: var(--font-display);
@@ -324,7 +324,7 @@
 		gap: var(--space-1);
 		padding: var(--space-1) var(--space-2);
 		border-radius: var(--radius-full);
-		border: 1px solid var(--color-good);
+		border: var(--border-thin) solid var(--color-good);
 		background: var(--color-good-soft);
 		color: var(--color-good);
 		font-family: var(--font-display);
@@ -383,7 +383,7 @@
 	.same-blow {
 		padding: var(--space-1) var(--space-2-5);
 		border-radius: var(--radius);
-		border: 1px solid var(--color-border-strong);
+		border: var(--border-thin) solid var(--color-border-strong);
 		background: var(--color-surface);
 		color: var(--color-text);
 		font-family: var(--font-display);

@@ -385,7 +385,7 @@
 	.table-busy {
 		margin: 0;
 		padding: var(--space-2-5) var(--space-3);
-		border: 1px solid var(--color-warning);
+		border: var(--border-thin) solid var(--color-warning);
 		border-radius: var(--radius);
 		color: var(--color-warning);
 		font-size: var(--font-size-body);

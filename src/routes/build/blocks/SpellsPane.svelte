@@ -200,7 +200,7 @@
 		flex-direction: column;
 		gap: var(--space-1-5);
 		padding: var(--space-2);
-		border: 1px solid var(--color-border-strong);
+		border: var(--border-thin) solid var(--color-border-strong);
 		border-radius: var(--radius);
 	}
 	.facets {

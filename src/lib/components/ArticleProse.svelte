@@ -105,12 +105,12 @@
 	.body :global(table) {
 		width: 100%;
 		border-collapse: collapse;
-		margin: var(--space-1-5) 0 14px;
+		margin: var(--space-1-5) 0 var(--space-3-5);
 		font-size: var(--font-size-sm);
 	}
 	.body :global(th),
 	.body :global(td) {
-		border: 1px solid var(--color-border);
+		border: var(--border-thin) solid var(--color-border);
 		padding: var(--space-1) var(--space-2);
 		text-align: start;
 		vertical-align: top;
@@ -125,7 +125,7 @@
 	}
 	.body :global(hr) {
 		border: 0;
-		border-top: 1px solid var(--color-border);
+		border-top: var(--border-thin) solid var(--color-border);
 		margin: var(--space-3) 0;
 	}
 	.body :global(h4),
@@ -135,25 +135,25 @@
 		letter-spacing: 0.08em;
 		text-transform: uppercase;
 		color: var(--color-text-muted);
-		margin: 14px 0 var(--space-1-5);
+		margin: var(--space-3-5) 0 var(--space-1-5);
 	}
 	.body :global(ul),
 	.body :global(ol) {
 		margin: 0 0 var(--space-3);
-		padding-inline-start: 20px;
+		padding-inline-start: var(--space-4-5);
 	}
 	.body :global(li) {
-		margin: 2px 0;
+		margin: var(--space-0-5) 0;
 	}
 	.highlight {
 		background: var(--color-surface);
-		border: 1px solid var(--color-border);
+		border: var(--border-thin) solid var(--color-border);
 		border-inline-start: 3px solid var(--color-resource);
 		border-radius: var(--radius);
 		padding: var(--space-2-5) var(--space-3);
 		font-size: var(--font-size-sm);
 		color: var(--color-text-muted);
-		margin: var(--space-1-5) 0 14px;
+		margin: var(--space-1-5) 0 var(--space-3-5);
 	}
 	/* ---- editable (translate) inputs — prose spots only ---- */
 	.edit-body {

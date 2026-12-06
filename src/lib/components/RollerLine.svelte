@@ -551,13 +551,13 @@
 		flex-wrap: wrap;
 		align-items: center;
 		gap: var(--space-1-5);
-		min-height: 36px;
+		min-height: var(--size-9);
 		padding: var(--space-1-5) var(--space-2);
 		background: transparent;
 		/* A field you can type into says so before you click it. It used to be transparent at rest, so
 		   the only way to find out there was a field here was to click where you guessed one was —
 		   `ui.md` ▸ Every interactive element says so. The edge is quiet; focus is what brightens it. */
-		border: 1px solid var(--color-border);
+		border: var(--border-thin) solid var(--color-border);
 		border-radius: var(--radius);
 	}
 	/* focus is NEUTRAL and light on purpose: colouring it by role would make "active" and "this is a
@@ -578,9 +578,9 @@
 		display: inline-flex;
 		align-items: center;
 		gap: var(--space-1-5);
-		padding: 2px;
+		padding: var(--space-0-5);
 		margin: -2px;
-		border: 1px solid transparent;
+		border: var(--border-thin) solid transparent;
 		border-radius: var(--radius);
 	}
 	/* nothing on its left to inherit and no type of its own: the same wavy underline a raw fragment
@@ -642,7 +642,7 @@
 	.roller-steps button {
 		display: flex;
 		align-items: center;
-		padding: 2px;
+		padding: var(--space-0-5);
 		border: 0;
 		border-radius: var(--radius-sm);
 		background: transparent;
@@ -695,7 +695,7 @@
 	/* the rest of the row is a click target for the caret — a real button so it needs no a11y excuse */
 	.roller-field-rest {
 		flex: 1;
-		min-width: 20px;
+		min-width: var(--size-5);
 		align-self: stretch;
 		border: 0;
 		background: transparent;
@@ -709,7 +709,7 @@
 		margin-inline-start: calc(var(--space-1) + var(--space-2));
 		padding: var(--space-1-5) var(--space-2);
 		background: var(--color-surface);
-		border: 1px solid var(--color-text-muted);
+		border: var(--border-thin) solid var(--color-text-muted);
 		border-top: 0;
 		border-radius: 0 0 var(--radius) var(--radius);
 	}
@@ -726,7 +726,7 @@
 	.roller-menu-preview {
 		flex: none;
 		min-width: 3.4em;
-		padding: 2px var(--space-1-5);
+		padding: var(--space-0-5) var(--space-1-5);
 		border-radius: var(--radius-sm);
 		background: var(--color-bg);
 		font-variant-numeric: tabular-nums;
@@ -757,7 +757,7 @@
 	.roller-menu-hints {
 		display: flex;
 		gap: var(--space-3);
-		padding: var(--space-1-5) var(--space-2) 2px;
+		padding: var(--space-1-5) var(--space-2) var(--space-0-5);
 		font-size: var(--font-size-micro);
 		color: var(--color-text-muted);
 		opacity: 0.7;
@@ -773,10 +773,10 @@
 		display: flex;
 		align-items: center;
 		justify-content: center;
-		width: 30px;
-		height: 30px;
+		width: var(--size-7-5);
+		height: var(--size-7-5);
 		border-radius: var(--radius);
-		border: 1px solid var(--color-border-strong);
+		border: var(--border-thin) solid var(--color-border-strong);
 		background: var(--color-surface-2);
 		font-family: var(--font-display);
 		font-size: var(--font-size-micro);

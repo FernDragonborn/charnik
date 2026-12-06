@@ -105,8 +105,9 @@ user's own, so seeding and every pack update skip it forever. A missed stamp fre
 
 **Hardcoding a colour or a size.** Charnik ships user-authored themes, so a literal hex or px is a
 spot that stays wrong under someone's theme. Style only through the tokens in `styles/tokens.css`; a
-genuinely new shade is a semantic token added to both theme blocks. Stylelint guards the colour half
-only — sizes are on you.
+genuinely new shade is a semantic token added to both theme blocks. Stylelint guards colours and the px
+of font sizes, radii and borders; spacing (`--space-*`) and control and icon sizes (`--size-*`) are on
+you. A layout width and a value inside `@container`/`@media` stay literal.
 
 ## Hit every surface
 

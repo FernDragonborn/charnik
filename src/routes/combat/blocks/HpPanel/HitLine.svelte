@@ -233,10 +233,10 @@
 		display: inline-flex;
 		align-items: center;
 		gap: var(--space-1-5);
-		padding: 2px;
+		padding: var(--space-0-5);
 		padding-inline-start: var(--space-2);
 		background: var(--color-surface-2);
-		border: 1px solid var(--color-border);
+		border: var(--border-thin) solid var(--color-border);
 		border-radius: var(--radius);
 		cursor: text;
 	}
@@ -289,13 +289,13 @@
 		display: inline-flex;
 		align-items: center;
 		justify-content: center;
-		gap: 2px;
+		gap: var(--space-0-5);
 		/* room for the number a defense puts here, so saying it does not move the line */
 		min-width: 3rem;
 		padding: var(--space-1) var(--space-1-5);
 		border-radius: var(--radius);
 		background: var(--color-danger-soft);
-		border: 1px solid var(--color-danger);
+		border: var(--border-thin) solid var(--color-danger);
 		color: var(--color-danger);
 		font-family: var(--font-display);
 		font-weight: 600;
@@ -314,7 +314,7 @@
 		width: 17rem;
 		padding: var(--space-1-5) var(--space-2);
 		background: var(--color-surface);
-		border: 1px solid var(--color-text-muted);
+		border: var(--border-thin) solid var(--color-text-muted);
 		border-radius: var(--radius);
 		box-shadow: var(--shadow-2);
 	}

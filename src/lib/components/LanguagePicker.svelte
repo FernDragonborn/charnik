@@ -112,7 +112,7 @@
 		font-weight: 700;
 		font-size: var(--font-size-md);
 		background: var(--color-surface-2);
-		border: 1px solid var(--color-border-strong);
+		border: var(--border-thin) solid var(--color-border-strong);
 		border-radius: var(--radius);
 		padding: var(--space-1-5) var(--space-3);
 		color: var(--color-text);
@@ -140,7 +140,7 @@
 		max-height: 340px;
 		overflow: auto;
 		background: var(--color-surface);
-		border: 1px solid var(--color-border-strong);
+		border: var(--border-thin) solid var(--color-border-strong);
 		border-radius: var(--radius-md);
 		box-shadow: var(--shadow-2);
 		padding: var(--space-2);
@@ -148,7 +148,7 @@
 	.search {
 		width: 100%;
 		background: var(--color-surface-2);
-		border: 1px solid var(--color-border);
+		border: var(--border-thin) solid var(--color-border);
 		border-radius: var(--radius);
 		padding: var(--space-1-5) var(--space-2-5);
 		color: var(--color-text);

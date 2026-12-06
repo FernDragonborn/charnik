@@ -76,8 +76,8 @@
 
 <style>
 	.linked {
-		margin-top: 22px;
-		border-top: 1px solid var(--color-border);
+		margin-top: var(--space-4-75);
+		border-top: var(--border-thin) solid var(--color-border);
 		padding-top: var(--space-4);
 	}
 	.linked-add-only {
@@ -96,7 +96,7 @@
 		padding: 0;
 		display: flex;
 		flex-direction: column;
-		gap: 2px;
+		gap: var(--space-0-5);
 	}
 	.linked-row {
 		display: flex;

@@ -227,7 +227,7 @@
 		gap: var(--space-4);
 		align-items: start;
 		padding-bottom: var(--space-2);
-		border-bottom: 1px solid var(--color-border);
+		border-bottom: var(--border-thin) solid var(--color-border);
 	}
 	.def-zone:last-child {
 		padding-bottom: 0;

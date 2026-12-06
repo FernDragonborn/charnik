@@ -133,7 +133,7 @@
 	.sklgrid {
 		column-count: 2;
 		column-gap: var(--space-4);
-		column-rule: 1px solid var(--color-border);
+		column-rule: var(--border-thin) solid var(--color-border);
 	}
 	.category-block {
 		break-inside: avoid;
@@ -173,7 +173,7 @@
 		width: 7px;
 		height: 7px;
 		border-radius: 50%;
-		border: 1.5px solid var(--color-border-strong);
+		border: var(--border-medium) solid var(--color-border-strong);
 		flex: none;
 	}
 	.skill-row .prof-dot.on {
@@ -201,7 +201,7 @@
 	/* the tools list sits UNDER the two skill columns rather than inside them: it is one group and
 	   a column break through it would read as two */
 	.tools {
-		border-top: 1px solid var(--color-border);
+		border-top: var(--border-thin) solid var(--color-border);
 	}
 	.tool-row {
 		cursor: default;
@@ -213,7 +213,7 @@
 		font-size: var(--font-size-xs);
 		background: var(--color-surface-2);
 		color: var(--color-text);
-		border: 1px solid var(--color-border);
+		border: var(--border-thin) solid var(--color-border);
 		border-radius: var(--radius);
 		padding: 0 var(--space-1);
 	}

@@ -110,7 +110,7 @@
 		flex-direction: column;
 		gap: var(--space-1);
 		padding: var(--space-3);
-		border: 1px solid var(--color-border);
+		border: var(--border-thin) solid var(--color-border);
 		border-radius: var(--radius-md);
 	}
 	.said {

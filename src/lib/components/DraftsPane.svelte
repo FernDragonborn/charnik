@@ -168,7 +168,7 @@
 
 <style>
 	.drafts-pane {
-		padding: 20px 22px 28px;
+		padding: var(--space-4-5) var(--space-4-75) 28px;
 		max-width: 760px;
 	}
 	.dp-head {
@@ -189,23 +189,23 @@
 	.dp-hint {
 		color: var(--color-text-muted);
 		font-size: var(--font-size-xs);
-		margin: var(--space-1) 0 18px;
+		margin: var(--space-1) 0 var(--space-4-25);
 	}
 	.dp-empty {
 		color: var(--color-text-muted);
 		font-size: var(--font-size-sm);
-		padding: 20px 0;
+		padding: var(--space-4-5) 0;
 	}
 	.dp-group-label {
 		font-size: var(--font-size-micro);
-		margin: 18px 0 var(--space-2);
+		margin: var(--space-4-25) 0 var(--space-2);
 	}
 	.draft {
 		display: flex;
 		align-items: center;
 		gap: var(--space-3);
 		background: var(--color-surface-2);
-		border: 1px solid var(--color-border);
+		border: var(--border-thin) solid var(--color-border);
 		border-radius: var(--radius-md);
 		padding: var(--space-2-5) var(--space-3);
 		margin-bottom: var(--space-2);
@@ -217,15 +217,15 @@
 		border-color: var(--color-warning);
 	}
 	.dkind {
-		width: 34px;
-		height: 34px;
+		width: var(--size-8-5);
+		height: var(--size-8-5);
 		flex: none;
 		border-radius: var(--radius);
 		display: grid;
 		place-items: center;
 		font-size: var(--font-size-body);
 		background: var(--color-surface);
-		border: 1px solid var(--color-border);
+		border: var(--border-thin) solid var(--color-border);
 	}
 	.dkind.translate {
 		color: var(--color-good);
@@ -252,7 +252,7 @@
 	.dsub {
 		font-size: var(--font-size-xs);
 		color: var(--color-text-muted);
-		margin-top: 2px;
+		margin-top: var(--space-0-5);
 		display: flex;
 		gap: var(--space-2-5);
 		flex-wrap: wrap;
@@ -263,7 +263,7 @@
 		font-size: var(--font-size-micro);
 		padding: 1px var(--space-1-5);
 		border-radius: var(--radius-full);
-		border: 1px solid var(--color-border-strong);
+		border: var(--border-thin) solid var(--color-border-strong);
 		color: var(--color-text-muted);
 	}
 	.tag.translate {

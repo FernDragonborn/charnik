@@ -658,7 +658,7 @@
 		align-items: center;
 		gap: var(--space-4);
 		padding: var(--space-3) var(--space-5);
-		border-bottom: 1px solid var(--color-border);
+		border-bottom: var(--border-thin) solid var(--color-border);
 		background: var(--color-surface);
 	}
 	.wordmark {
@@ -715,7 +715,7 @@
 		cursor: pointer;
 		background: transparent;
 		color: var(--color-accent-bright);
-		border: 1px solid var(--color-accent);
+		border: var(--border-thin) solid var(--color-accent);
 		border-radius: var(--radius-sm);
 		padding: var(--space-1) var(--space-2);
 	}
@@ -828,8 +828,8 @@
 			display: inline-flex;
 			align-items: center;
 			justify-content: center;
-			min-width: 32px;
-			min-height: 32px;
+			min-width: var(--size-8);
+			min-height: var(--size-8);
 		}
 		main,
 		main.full-bleed {
@@ -846,7 +846,7 @@
 		gap: var(--space-2);
 		padding: var(--space-2-5);
 		background: var(--color-surface);
-		border: 1px solid var(--color-border-strong);
+		border: var(--border-thin) solid var(--color-border-strong);
 		border-radius: var(--radius-md);
 		box-shadow: var(--shadow-2);
 	}

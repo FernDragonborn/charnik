@@ -292,7 +292,7 @@
 		flex: none;
 		padding: var(--space-3) var(--space-3);
 		background: var(--color-surface);
-		border: 1px solid var(--color-border);
+		border: var(--border-thin) solid var(--color-border);
 		border-radius: var(--radius-lg);
 	}
 	.headline {
@@ -321,7 +321,7 @@
 	.hp,
 	.stat {
 		background: transparent;
-		border: 1px solid transparent;
+		border: var(--border-thin) solid transparent;
 		border-radius: var(--radius);
 		color: var(--color-text);
 		text-align: start;
@@ -425,7 +425,7 @@
 		align-items: center;
 		gap: var(--space-1);
 		padding: 1px var(--space-2);
-		border: 1px solid var(--color-border-strong);
+		border: var(--border-thin) solid var(--color-border-strong);
 		border-radius: var(--radius-full);
 		background: transparent;
 		color: var(--color-text-muted);
@@ -490,7 +490,7 @@
 		justify-content: center;
 		gap: var(--space-1);
 		padding: var(--space-1-5) var(--space-2-5);
-		border: 1px solid var(--color-good);
+		border: var(--border-thin) solid var(--color-good);
 		border-radius: var(--radius-full);
 		background: var(--color-good-soft);
 		color: var(--color-good);

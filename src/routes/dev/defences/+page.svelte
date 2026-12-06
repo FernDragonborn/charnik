@@ -99,7 +99,7 @@
 		margin-top: var(--space-4);
 		padding: var(--space-2-5) var(--space-4);
 		background: var(--color-surface);
-		border: 1px solid var(--color-border);
+		border: var(--border-thin) solid var(--color-border);
 		border-radius: var(--radius-md);
 	}
 </style>

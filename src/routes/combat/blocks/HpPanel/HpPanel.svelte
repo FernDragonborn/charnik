@@ -268,7 +268,7 @@
 	.hp-pencil {
 		display: inline-flex;
 		align-items: center;
-		border: 1px solid var(--color-border);
+		border: var(--border-thin) solid var(--color-border);
 		background: var(--color-surface);
 		color: var(--color-text-muted);
 		cursor: pointer;

@@ -73,7 +73,7 @@
 		inset-inline-end: calc(100% + 2rem);
 		width: 13rem;
 		padding: var(--space-2-5);
-		border: 1px solid var(--color-border-strong);
+		border: var(--border-thin) solid var(--color-border-strong);
 		border-radius: var(--radius);
 		background: var(--color-surface-2);
 		box-shadow: var(--shadow-2);
@@ -108,7 +108,7 @@
 	}
 	.motion-dear {
 		padding: 0 var(--space-1);
-		border: 1px solid var(--color-border-strong);
+		border: var(--border-thin) solid var(--color-border-strong);
 		border-radius: var(--radius-sm);
 		font-size: var(--font-size-micro);
 		color: var(--color-text-muted);

@@ -236,7 +236,7 @@
 	}
 	.field-input {
 		background: var(--color-bg);
-		border: 1px solid var(--color-border-strong);
+		border: var(--border-thin) solid var(--color-border-strong);
 		border-radius: var(--radius-sm);
 		padding: var(--space-2) var(--space-3);
 		color: var(--color-text);
@@ -254,11 +254,11 @@
 	.license-card {
 		display: flex;
 		flex-direction: column;
-		gap: 2px;
+		gap: var(--space-0-5);
 		text-align: start;
 		padding: var(--space-2) var(--space-3);
 		background: var(--color-bg);
-		border: 1px solid var(--color-border-strong);
+		border: var(--border-thin) solid var(--color-border-strong);
 		border-radius: var(--radius-sm);
 		cursor: pointer;
 		color: var(--color-text);
@@ -315,7 +315,7 @@
 		color: var(--color-good);
 		background: var(--color-good-soft);
 		border-radius: var(--radius-full);
-		padding: 2px var(--space-2-5);
+		padding: var(--space-0-5) var(--space-2-5);
 	}
 	/* .btn / .btn.ghost / .btn.primary are shared globals in styles/components.css */
 </style>

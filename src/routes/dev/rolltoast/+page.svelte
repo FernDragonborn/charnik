@@ -323,7 +323,7 @@
 	.strip {
 		display: flex;
 		background: var(--color-surface);
-		border: 1px solid var(--color-border);
+		border: var(--border-thin) solid var(--color-border);
 		border-radius: var(--radius-md);
 		min-height: 56px;
 		overflow: hidden;
@@ -336,7 +336,7 @@
 		font-size: var(--font-size-xs);
 		color: var(--color-text-muted);
 		background: transparent;
-		border: 1px solid var(--color-border);
+		border: var(--border-thin) solid var(--color-border);
 		border-radius: var(--radius-sm);
 		padding: var(--space-1) var(--space-2);
 		cursor: pointer;

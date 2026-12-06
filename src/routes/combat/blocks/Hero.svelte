@@ -148,7 +148,7 @@
 	.system-badge {
 		font-family: var(--font-mono);
 		font-size: var(--font-size-xs);
-		border: 1px solid var(--color-border-strong);
+		border: var(--border-thin) solid var(--color-border-strong);
 		border-radius: var(--radius-sm);
 		padding: 1px var(--space-1-5);
 	}

@@ -948,7 +948,7 @@
 		top: calc(100% + 5px);
 		inset-inline-start: 0;
 		background: var(--color-surface);
-		border: 1px solid var(--color-border-strong);
+		border: var(--border-thin) solid var(--color-border-strong);
 		border-radius: var(--radius-md);
 		padding: var(--space-1-5);
 		box-shadow: var(--shadow-2);
@@ -1006,7 +1006,7 @@
 		}
 	}
 	.ddclear {
-		margin: var(--space-2) var(--space-1) 2px;
+		margin: var(--space-2) var(--space-1) var(--space-0-5);
 		background: transparent;
 		border: 0;
 		color: var(--color-accent-bright);
@@ -1017,9 +1017,9 @@
 	.homebrew-actions {
 		display: flex;
 		gap: var(--space-2-5);
-		margin-top: 22px;
+		margin-top: var(--space-4-75);
 		padding-top: var(--space-4);
-		border-top: 1px solid var(--color-border);
+		border-top: var(--border-thin) solid var(--color-border);
 	}
 	.lang-control {
 		display: flex;
@@ -1079,7 +1079,7 @@
 		min-width: 230px;
 		padding: var(--space-1-5);
 		background: var(--color-surface);
-		border: 1px solid var(--color-border-strong);
+		border: var(--border-thin) solid var(--color-border-strong);
 		border-radius: var(--radius-md);
 		box-shadow: var(--shadow-2);
 	}
@@ -1140,7 +1140,7 @@
 	.two-column {
 		display: grid;
 		grid-template-columns: minmax(240px, 300px) 1fr;
-		border: 1px solid var(--color-border);
+		border: var(--border-thin) solid var(--color-border);
 		border-radius: var(--radius-lg);
 		overflow: hidden;
 		/* fills the remaining page height; each pane scrolls internally (min-height:0) */
@@ -1178,10 +1178,10 @@
 	.epane {
 		overflow: auto;
 		min-height: 0;
-		padding: var(--space-4) 18px;
+		padding: var(--space-4) var(--space-4-25);
 	}
 	.epane.before {
-		border-inline-end: 1px solid var(--color-border);
+		border-inline-end: var(--border-thin) solid var(--color-border);
 	}
 	.epane-label {
 		font-size: var(--font-size-micro);
@@ -1196,7 +1196,7 @@
 		}
 		.epane.before {
 			border-inline-end: 0;
-			border-bottom: 1px solid var(--color-border);
+			border-bottom: var(--border-thin) solid var(--color-border);
 		}
 	}
 </style>

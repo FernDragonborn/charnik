@@ -55,7 +55,7 @@
 	.review {
 		display: flex;
 		align-items: flex-start;
-		gap: 18px;
+		gap: var(--space-4-25);
 		margin-top: var(--space-1);
 		border-color: var(--color-accent-deep);
 		background: linear-gradient(180deg, var(--color-accent-soft), var(--color-surface));
@@ -99,10 +99,10 @@
 		font-weight: 700;
 		font-size: var(--font-size-sm);
 		background: var(--color-accent-deep);
-		border: 1px solid var(--color-accent-deep);
+		border: var(--border-thin) solid var(--color-accent-deep);
 		color: var(--color-accent-text);
 		border-radius: var(--radius);
-		padding: var(--space-2-5) 20px;
+		padding: var(--space-2-5) var(--space-4-5);
 		cursor: pointer;
 		display: inline-flex;
 		align-items: center;

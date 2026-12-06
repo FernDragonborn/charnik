@@ -174,7 +174,7 @@
 		align-items: center;
 		gap: var(--space-2);
 		background: var(--color-surface-2);
-		border: 1px solid var(--color-border);
+		border: var(--border-thin) solid var(--color-border);
 		border-radius: var(--radius);
 		padding: var(--space-1) var(--space-2);
 	}
@@ -194,12 +194,12 @@
 		color: var(--color-text-muted);
 	}
 	.qty button {
-		width: 22px;
-		height: 22px;
+		width: var(--size-5-5);
+		height: var(--size-5-5);
 	}
 	.qty .base {
 		font-size: var(--font-size-sm);
-		min-width: 22px;
+		min-width: var(--size-5-5);
 	}
 
 	@media (max-width: 700px) {
