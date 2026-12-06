@@ -26,10 +26,9 @@ and a panel's rows share one Tab stop with their controls on the arrows.
   three columns from 760px. At 1024px and above the play screen uses the wide desktop layout.
   **Built** ([UI](../internals/ui.md) ▸ A narrow window): `narrow.mjs` and `shot.mjs` check 512px,
   768px and 1280px with a mouse and 393px with touch. [to audit]
-  **Open:** Should a character's saved panel arrangement, row order and pins carry across all three
-  layouts or have separate settings per layout? See
-  [saved-play-layout-variants.html](../../design-preview/saved-play-layout-variants.html).
-  [to audit: variants]
+  **Decided:** the wide and the narrow desktop share one saved arrangement — panel order, row order,
+  hidden panels and pins — and the phone keeps its own, the maintainer's call: a player does not
+  carry one sheet from a phone to a desktop.
 
 - [ ] **COMBAT-RAIL · the wide desktop: a scrolling body beside a rail that does not scroll.**
   Three parts, and the third is the reason the other two are not a CSS tweak:
@@ -222,8 +221,8 @@ and a panel's rows share one Tab stop with their controls on the arrows.
   spells show their casting parts, and a feature opens its own-words editor in the menu. [to audit]
   A finger holding a row in either compact play layout opens its menu. A tap uses the row.
   Scrolling or adding a second finger cancels the hold. Arrange keeps the drag gesture. [to audit]
-  **Open:** Should dismissing the own-words editor save with Undo as in P45–P45b, or keep the shared
-  editor's explicit Save and Cancel controls?
+  **Decided:** dismissing the own-words editor saves, an arrow restores the original, and a toast
+  offers Undo, as P45–P45b draw it.
 
 - [ ] **RESOURCE-PIN · pin ANY trackable thing to the play surface, not only spells.** Asked for in
   feedback. Today `ui.spellsPinned` pins spells to the top of the combat spell list and nothing else
@@ -263,6 +262,8 @@ and a panel's rows share one Tab stop with their controls on the arrows.
 - [ ] **MULTI-ATTACK-RESULT · two attacks in one action, shown at once** — Eldritch Blast's beams.
   Two variants, picked from the render: **46A** a sentence per attack (hit, an arrow, its damage)
   packed together with the dice filling the rest, **46B** the single attack's card once per attack.
+  Both are redrawn with two and three damage types per attack (Eldritch Blast with Hex, a Flame
+  Tongue) before the pick: one number per attack is the case that hides the difference.
 
 ## New behaviour the phone mock proposes
 
