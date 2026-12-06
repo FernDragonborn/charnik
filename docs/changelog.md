@@ -7,6 +7,10 @@ that were still text, and a pass over every screen for what a player could not r
 
 ### The play screen at every width
 
+- **A phone asks for the concentration save under your thumb**: "Keep Hex? · CON save DC 11", with
+  Drop it and Roll. On a narrow desktop a GM's request waits in an amber band over the last roll,
+  which stays in sight with the dice tray.
+
 - **A volley shows every attack.** The last-roll line used to show only a volley's last beam; it now
   says the whole action, and on a phone each attack is its own box — the to-hit large, the damage
   with its parts by type.

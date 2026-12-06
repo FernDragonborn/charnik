@@ -18,7 +18,12 @@
 	// compact: the narrow layouts' strip (work/play-layout.md ▸ NARROW-DESKTOP). Concentration already
 	// stands among the top block's chips there, so this chip appears only while a save is owed, and the
 	// dice tray sits with the last roll at the bottom instead.
-	let { c, compact = false }: { c: Character; compact?: boolean } = $props();
+	// phone: the last-roll line under the thumb asks for an owed save there, so this chip stays away
+	let {
+		c,
+		compact = false,
+		phone = false,
+	}: { c: Character; compact?: boolean; phone?: boolean } = $props();
 	const conc = $derived(combat.conc);
 	const owed = $derived(combat.hp.owedConcentrationSaves);
 	const shield = $derived(combat.inventory.shield);
@@ -56,7 +61,7 @@
 	     one press apart on purpose: a miss ends concentration, so the roll is the common act and the
 	     deliberate end is the rare one, and it used to be the other way round — a single stray press on
 	     this chip killed the spell with nothing to confirm it. -->
-	{#if conc && (!compact || owed.length > 0)}
+	{#if conc && (!compact || (owed.length > 0 && !phone))}
 		<span class="conc-chip">
 			<button
 				class="toggle concentration on"

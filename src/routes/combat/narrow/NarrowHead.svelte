@@ -157,8 +157,11 @@
 	<div class="chips">
 		{#if combat.conc}
 			{@const conc = combat.conc}
-			<span class="chip conc"
-				><Icon name="target" size={11} />{conc.label}<button
+			{@const owed = combat.hp.owedConcentrationSaves.length > 0}
+			<span class="chip conc" class:owed
+				><Icon name="target" size={11} />{owed
+					? $_('combat.conc.saveOwed', { values: { spell: conc.label } })
+					: conc.label}<button
 					class="chip-x"
 					onclick={(event) => {
 						combat.endConcentrationByHand();
@@ -446,6 +449,12 @@
 	}
 	.chip.conc {
 		background: var(--color-accent-soft);
+	}
+	/* what is at stake while a save is owed: the strip below asks for it */
+	.chip.conc.owed {
+		color: var(--color-warning);
+		border-color: var(--color-warning);
+		background: transparent;
 	}
 	.chip.good {
 		color: var(--color-good);

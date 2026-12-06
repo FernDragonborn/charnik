@@ -282,7 +282,7 @@ and a panel's rows share one Tab stop with their controls on the arrows.
   Every step between the forms — down, stabilized, dead, back up — and the condition line that
   changes with them follows `../internals/ui.md` ▸ A change of height never jumps.
 
-- [ ] **PLAY-UNDRAWN · three play states no mock draws.** A tap outside a sheet must not reach the
+- [~] **PLAY-UNDRAWN · three play states no mock draws.** A tap outside a sheet must not reach the
   row under it — only P20 draws that. A phone strip with a concentration save owed, and the phone's
   death saves beyond today's block photographed. What a standard action does to the sheet after its
   tap. Each is drawn before it is built.
@@ -290,6 +290,9 @@ and a panel's rows share one Tab stop with their controls on the arrows.
   and Roll, and the chip reads "Hex · save owed"; U2 — after Dodge the action is spent on the strip,
   a "Dodging" chip joins the row with no duration words, and the strip says what it gives with an
   undo.
+  **Built:** U1 (`../internals/ui.md` ▸ the phone's last roll). **Left:** U2 waits for a Dodging
+  effect row in the content, which the chip and the line "what it gives" read; the sheet does not
+  write a mechanic the content does not hold.
 
 ## New behaviour the phone mock proposes
 
@@ -304,18 +307,15 @@ and a panel's rows share one Tab stop with their controls on the arrows.
 ## The table on each layout
 
 - [~] **TABLE-REQUEST-PLAYBAR · a GM's request waits beside the sheet, not over it.** The wide
-  desktop's form is built (`../internals/table-link.md` ▸ A request waits beside the sheet): the
-  playbar holds it, the log puts it first with every answer, and the dialog asks on every other screen and below the narrow
-  threshold. The guarantees stay on every layout: no answer by Escape or a click elsewhere, the hit
+  desktop's and the narrow desktop's forms are built (`../internals/table-link.md` ▸ A request
+  waits beside the sheet): the wide playbar holds it, the narrow desktop's band stands over the
+  last roll (N2), the log puts it first with every answer, and the dialog asks on every other
+  screen and on a phone. The guarantees stay on every layout: no answer by Escape or a click elsewhere, the hit
   after defenses, the count waiting behind it, a blocked answer with its reason, and nothing applies
   itself. Left:
   - **Phone — drawn** (P2, P11, P12, P35): the request sits in the log's own strip on every tab,
     under the thumb ("GM asks · DEX save · Roll +2"); its count opens the queue — what is owed, then
     the log — and incoming damage shows what it becomes after your defenses with Take it.
-  - **Narrow desktop — decided: N2** (`design-preview/narrow-desktop-variants.html` ▸ The table
-    asks): while a request waits, an amber band stands above the last roll's line with the request,
-    its count and its answer; the last roll and the dice tray stay in sight. The band eases in from
-    the bottom (`../internals/ui.md` ▸ A change of height never jumps).
 
 - [~] **TABLE-ENTRY · where a player looks for the table.** A table is sat at AS a character, so the
   Roster is where the thought starts. **Built (T2,** `design-preview/archive/table-entry-variants.html`**):**

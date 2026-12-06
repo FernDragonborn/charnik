@@ -280,7 +280,9 @@ doors under its own title for a page reached by its address:
 **A request waits beside the sheet on the play screen and is raised over every other screen.** At a
 desktop width the playbar holds it — the strip widens for it, the two long pass-time steps give way,
 and one glow marks its arrival — and the roll log puts it first with every answer, Build in the tray
-among them, which the strip has no room for. Anywhere else, and below the narrow threshold, it is
+among them, which the strip has no room for. On the narrow desktop's columns, at whatever width they
+run, it is an amber band over the last-roll line, easing up from it, so the last roll and the tray
+stay in sight. Anywhere else, and on a phone, it is
 `TableRequestDialog`, mounted by the layout, as the house dialog, with no way out but its answers —
 Escape and a click outside answer nothing. Every place says what is asked in this app's own words,
 shows what a hit comes to after the character's defense against its type, and counts the requests
