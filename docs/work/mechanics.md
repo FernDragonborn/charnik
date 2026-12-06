@@ -134,6 +134,41 @@ stay semi-manual.
   `granted_by`. Remaining feature rows include Cunning Action, Fast Hands, Stillness of Mind,
   Self-Restoration, Tranquility, and Countercharm. Dark One's Blessing lets the player report
   dropping a creature for `temp_hp:cha_mod+class_level.warlock`.
+- [ ] **ITEM-ACTS · what a player does WITH an item, and what happens when its charges run out.**
+  Today Use exists only for three categories (`potion`, `scroll`, `ammunition` in
+  `character/inventory.ts`), spends one from the stack and does nothing else: a potion of healing
+  heals nobody, and the Adventuring Gear Potion of Healing, Antitoxin, Alchemist's Fire, Acid, Holy
+  Water, Oil, Rations and Torch have no Use at all. The maintainer's decisions:
+  - **Each layer answers one question.** `category` is the shelf (grouping, sorting); `tags` are
+    what the item IS (`attunement`, `finesse`); `effects` is what holds while it is carried, the
+    pools it grants, and `on_event` for what happens on its own; a `resource_options` row is what
+    the player can DO with it — the same table, columns and verbs as Flurry of Blows. The category
+    list in `inventory.ts` goes; nothing marks an item consumable.
+  - **Paying with the stack is `resource_id = item:<id>`**, the `type:id` form `option_of` already
+    uses: the option spends `cost` of that item's quantity, and the last one leaves the inventory.
+    Potion of Healing is `item:potion_of_healing`, cost 1, `heal:2d4+2`, `bonus_action` (2024) or
+    `action` (2014). Several things in one use is the existing `a;b` action list (Heroism:
+    `temp_hp:10;apply_effect:potion_of_heroism`).
+  - **Paying with charges is an ordinary pool** (`grant_resource` in `effects`, as the wands are
+    now), and each spell an item casts is its own option row with its own `cost` — Staff of Fire's
+    Burning Hands 1, Fireball 3. A new verb **`cast:<spell>[@<level>]`** casts it; where the item's
+    fixed save DC lives (Wand of Fireballs' 15, a scroll's 13 at level 1) is decided with the verb.
+  - **A random count is a stack, not a pool.** Necklace of Fireballs' 1d6+3 beads and Beads of
+    Force are a quantity the player types; a pool's max is a fixed number.
+  - **When an item's pool reaches 0, `on_event:last_charge:<outcome>` fires**, optionally behind
+    `chance:<dice><comparison><n>` with the guards' operators (`< <= > >= == !=`):
+    `on_event:last_charge:chance:1d20==1:destroyed`. Outcomes are an open list: `destroyed` ·
+    `becomes:<item id>` (Staff of Striking and of the Woodlands become a Quarterstaff, Staff of
+    Power a +2 one) · `regain:<formula>` (Staff of the Magi on a 20). The app rolls into the log and
+    OFFERS the outcome as a button — Remove, Replace, Regain — and the log's undo takes it back.
+  - **A pool that never refills (`consumable`) at 0 shows the item as "(used)"** after its name,
+    derived and never stored, so undoing the spend removes the mark. That is all Ring of Three
+    Wishes' "becomes nonmagical" means here: no outcome word for it.
+  - **Option rows get `cost` and `weight_lb`**, the item columns' names, so a variety carries its
+    own price. Potion of Healing is then ONE article: the Adventuring Gear row goes and its 50 GP
+    and ½ lb move to the common variety of Potions of Healing, in both editions.
+  Unbuilt: the `item:` payer, `cast`, `last_charge` and its outcomes, the "(used)" mark, the option
+  columns, and the content rows for every SRD potion, scroll, throwable and charged item.
 - [ ] **A17 · what a 2014 Book of Shadows holds besides the warlock's own spells.** A Tome
   warlock casts rituals: Pact Boon is a choice of three, Book of Ancient Secrets is an invocation
   that requires Pact of the Tome, and holding it gives the warlock `ritual_source: prepared` —
