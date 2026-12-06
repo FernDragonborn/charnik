@@ -18,7 +18,8 @@
   decision first: 287 `1px` and 80 `2px` are border widths (a `--border-*` pair), the rest are
   widths and heights of controls and icons and in-between spacings (2, 3, 5, 7 px) with no token
   of their own. Widths inside `@container`/`@media` conditions stay literal — CSS does not read a
-  custom property there. Verified the way the first pass was: `tools/visual/shot.mjs` before and
+  custom property there. **Decided:** a border pair, a small set of control and icon sizes, and the
+  half steps of the spacing scale, as tokens in `styles/tokens.css`. Verified the way the first pass was: `tools/visual/shot.mjs` before and
   after, zero pixels of drift.
 - [ ] **LOCALE-DROP-IN · a language a user adds is a file they drop in — and nothing loads one yet.**
   `i18n/index.ts` discovers locales from a registry so a new one needs no component change, but the
@@ -41,7 +42,8 @@
   ```
 
   It is still wrong — two rows under one label, each a swing plus a case. **The maintainer redraws
-  the mock, and nothing about its form is decided until that mock exists.** Four redraws were rendered and each failed on the same thing from
+  the mock, and nothing about its form is decided until that mock exists.** A fifth round of
+  variants is drawn against the brief for the maintainer to pick from. Four redraws were rendered and each failed on the same thing from
   a different side: the swing word in front makes two chips open alike; the swing hoisted into
   the label breaks on a mixed group and on Ukrainian cases; a triangle for the swing disagrees
   with a good/bad colour wherever the die is somebody else's (`Against you`); and a triangle on
@@ -76,7 +78,9 @@
       **the roller's own surfaces** — 13 in `RollRow`, 6 in `RollerLine`: which die a face came
       from, what a modifier is made of, why a pill is held. Each would become a tab stop, inside a
       toast that is gone in seconds and inside a line whose keyboard model is a caret walking
-      tokens. That is a decision about the roller, taken with it.
+      tokens. **Decided:** they become the hover popover with no Tab stop of their own; from the
+      keyboard, the token the log line's caret is on opens its explanation by the context-menu key
+      or Shift+F10, as a row does. The toast has no keyboard path: its line is in the log.
 
 - [ ] **THEME-FOLLOWS-SYSTEM · a first start is dark on a light desktop — 0.9.0.** The AppImage
       catalog (appimage.github.io) lists Charnik and its test asks for a light default, with dark
@@ -205,8 +209,8 @@
   of its own, each panel is a landmark named by its title, and a removed row hands the focus to the
   one that takes its place. **Left:** ten controls a script flagged as ringless and whether the
   sticky top bar ever covers the focus (2.4.11), both unchecked; reordering by Alt+↑/↓ on the row
-  itself (as in VS Code), which would take the grip out of its row's cells; more F6 regions as they
-  are asked for.
+  itself (as in VS Code), which takes the grip out of its row's cells — the maintainer's call: yes;
+  more F6 regions as they are asked for.
 
 - [ ] **ONBOARD · First-run onboarding.** Schedule its design session once the 0.9.0 UI settles.
   Introduce the roll tray's Shift-click shortcut, `Ctrl+K` and the editable CSV files on disk.
