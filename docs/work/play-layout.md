@@ -270,7 +270,9 @@ and a panel's rows share one Tab stop with their controls on the arrows.
   its line. Unconscious and Prone go on, and the strip says which concentration ended. Stabilized
   and Dead are the desktop's: the winning ground covers the block with the verdict and the arrow
   that takes the last save back; under Dead the finger-sized button is Revived, since healing does
-  not raise the dead. The arrow's target is the block's whole corner at finger size, not the glyph.
+  not raise the dead. The arrow's target is the block's whole corner at finger size, not the glyph;
+  so is each save glyph's, which a player may press — its target fills its share of the ground's
+  height and width, never the 22px drawing.
   Every step between the forms — down, stabilized, dead, back up — and the condition line that
   changes with them follows `../internals/ui.md` ▸ A change of height never jumps.
 
