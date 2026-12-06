@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { onMount } from 'svelte';
+	import { onMount, tick } from 'svelte';
 	import { _ } from '#lib/i18n/index.ts';
 	import LangSwitcher from './LangSwitcher.svelte';
 	import { trapFocus } from '#lib/actions/trapFocus.ts';
@@ -15,6 +15,7 @@
 	// a finger, not a width: a desktop window dragged small is driven by a mouse and has a layout of
 	// its own (work/play-layout.md ▸ LAYOUT-WIDTHS, the maintainer's call)
 	const QUERY = `${NARROW_WINDOW_QUERY} and ${FINGER_QUERY}`;
+	let { onDismiss }: { onDismiss: () => void } = $props();
 
 	let narrow = $state(false);
 	let dismissed = $state(false);
@@ -28,8 +29,10 @@
 		return () => mq.removeEventListener('change', onChange);
 	});
 
-	function dismiss() {
+	async function dismiss() {
 		dismissed = true;
+		await tick();
+		onDismiss();
 	}
 
 	// Clicking the backdrop can't dismiss this warning (that's the point — people must read it and use

@@ -444,7 +444,7 @@
 			"languagesTitle": "Languages",
 			"languagesBlurb": "What your character can speak and read.",
 			"spellsTitle": "Spells",
-			"spellsBlurb": "Cantrips are always ready; leveled spells start prepared and can be re-prepared in the Spellbook after a rest.",
+			"spellsBlurb": "Change your prepared spells from the Spellbook during play.",
 			"inventoryTitle": "Equipment",
 			"inventoryBlurb": "What your character carries. Equipping armour, a shield, or a weapon changes AC and your attacks immediately.",
 			"startingEquipmentTitle": "Starting equipment",
@@ -2180,6 +2180,9 @@
 		"truesight": "Truesight"
 	},
 	"settings": {
+		"about": {
+			"license": "App licence · MIT"
+		},
 		"collisions": {
 			"allClear": "No collisions — every entry’s id is unambiguous in its edition.",
 			"blurb": "Entries that share the same id across more than one source and overlap an edition. Keep them all (they coexist — your homebrew sorts above the original) or pick a single source to show.",
@@ -2491,6 +2494,7 @@
 		},
 		"system": "Game system",
 		"tab": {
+			"about": "About",
 			"collisions": "Collisions",
 			"data": "Data",
 			"general": "General",

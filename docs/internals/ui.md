@@ -241,6 +241,9 @@ F6 and Shift+F6 keep focus inside an open modal.
   must, the search keeps its place, and every other control waits behind ⋯ (`nav.more`), named
   again there. Moving keeps the `aria-label` and never removes the control: the bug chip is the
   only entrance to the diagnostics bundle.
+  At phone width the primary navigation uses icons with accessible names.
+  Dismissing the phone warning focuses `main`. The skip link remains the first keyboard stop.
+  The builder's name keeps its own labelled row at phone width.
 - **Chrome wraps; a status strip scrolls.** A `.combat-bar` never becomes two rows (see its own note
   in `components.css`), so when it runs out of room it scrolls sideways. Same for the settings tab
   strip, whose active underline belongs on the strip's own border and not floating mid-panel.

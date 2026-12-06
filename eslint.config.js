@@ -28,8 +28,13 @@ export default ts.config(
 	...svelte.configs.prettier,
 	{
 		languageOptions: {
-			// __APP_VERSION__ is a Vite `define` compile-time constant (see vite.config.ts / app.d.ts).
-			globals: { ...globals.browser, ...globals.node, __APP_VERSION__: 'readonly' },
+			// Vite supplies these build-time constants (see vite.config.ts / app.d.ts).
+			globals: {
+				...globals.browser,
+				...globals.node,
+				__APP_VERSION__: 'readonly',
+				__SRD_ATTRIBUTION__: 'readonly',
+			},
 		},
 		rules: {
 			// runtime-tagged unused (leading _) is intentional

@@ -28,6 +28,7 @@
 			...new Set(
 				(b.spellPicks.active?.groups ?? [])
 					.flatMap((group) => group.spells)
+					.filter((spell) => !preparing || bookRefs.has(spell.effectiveId))
 					.map((spell) => (spell.type === 'spell' ? String(spell.data.school) : ''))
 					.filter(Boolean),
 			),

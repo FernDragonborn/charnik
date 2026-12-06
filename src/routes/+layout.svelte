@@ -154,11 +154,13 @@
 	// every internal link goes through `resolve`, which carries the base path the web demo is served
 	// under (GitHub Pages serves it at /<repo>) and is empty on the desktop
 	const nav = $derived([
-		{ href: resolve(''), key: 'nav.roster' },
-		{ href: resolve('combat'), key: 'nav.combat' },
-		{ href: resolve('compendium'), key: 'nav.compendium' },
-		...(table.available ? [{ href: resolve('table'), key: 'nav.table' }] : []),
-		{ href: resolve('settings'), key: 'nav.settings' },
+		{ href: resolve(''), key: 'nav.roster', compactIcon: 'user-round' as const },
+		{ href: resolve('combat'), key: 'nav.combat', compactIcon: 'swords' as const },
+		{ href: resolve('compendium'), key: 'nav.compendium', compactIcon: 'book-open' as const },
+		...(table.available
+			? [{ href: resolve('table'), key: 'nav.table', compactIcon: 'table-2' as const }]
+			: []),
+		{ href: resolve('settings'), key: 'nav.settings', compactIcon: 'settings' as const },
 	]);
 
 	const norm = (p: string) => p.replace(/\/$/, '') || '/';
@@ -430,8 +432,13 @@
 	<a class="wordmark" href={resolve('')}>Char<span>nik</span></a>
 	<nav class="nav" aria-label={$_('nav.primary')}>
 		{#each nav as item (item.href)}
-			<a href={item.href} aria-current={isCurrent(item.href) ? 'page' : undefined}>
-				{$_(item.key)}
+			<a
+				href={item.href}
+				aria-current={isCurrent(item.href) ? 'page' : undefined}
+				aria-label={$_(item.key)}
+			>
+				<span class="nav-glyph"><Icon name={item.compactIcon} /></span>
+				<span class="nav-label">{$_(item.key)}</span>
 			</a>
 		{/each}
 	</nav>
@@ -567,7 +574,7 @@
 	<FirstRunModal defaultDir={firstRunDefault} pickFolder={pickDataDir} onConfirm={confirmDataDir} />
 {/if}
 
-<MobileWarning />
+<MobileWarning onDismiss={() => document.getElementById('main')?.focus({ preventScroll: true })} />
 
 <CommandPalette />
 
@@ -673,6 +680,23 @@
 	.nav a[aria-current='page'] {
 		color: var(--color-text);
 		background: var(--color-surface-2);
+	}
+	.nav-glyph {
+		display: none;
+	}
+	@media (max-width: 440px) {
+		.nav {
+			gap: var(--space-0);
+		}
+		.nav a {
+			padding-inline: var(--space-1-5);
+		}
+		.nav-glyph {
+			display: flex;
+		}
+		.nav-label {
+			display: none;
+		}
 	}
 	.feedback {
 		margin-inline-start: auto;

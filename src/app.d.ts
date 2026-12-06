@@ -3,6 +3,7 @@
 declare global {
 	/** Shipped app version, injected by Vite's `define` from package.json (see vite.config.ts). */
 	const __APP_VERSION__: string;
+	const __SRD_ATTRIBUTION__: string;
 
 	namespace App {
 		// interface Error {}
