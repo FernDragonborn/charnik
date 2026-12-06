@@ -270,7 +270,9 @@ and a panel's rows share one Tab stop with their controls on the arrows.
   its line. Unconscious and Prone go on, and the strip says which concentration ended. Stabilized
   and Dead are the desktop's: the winning ground covers the block with the verdict and the arrow
   that takes the last save back; under Dead the finger-sized button is Revived, since healing does
-  not raise the dead.
+  not raise the dead. The arrow's target is the block's whole corner at finger size, not the glyph.
+  Every step between the forms — down, stabilized, dead, back up — and the condition line that
+  changes with them follows `../internals/ui.md` ▸ A change of height never jumps.
 
 - [ ] **PLAY-UNDRAWN · three play states no mock draws.** A tap outside a sheet must not reach the
   row under it — only P20 draws that. A phone strip with a concentration save owed, and the phone's
