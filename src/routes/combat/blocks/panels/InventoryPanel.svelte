@@ -26,7 +26,8 @@
 	import { INVENTORY_GROUP, inventoryGroupOf, type InventoryRow } from '../../inventory.svelte';
 	import { movedOrder, reorderRowSubset } from '#lib/combat/row-order.ts';
 
-	let { furniture = true, phone = false }: { furniture?: boolean; phone?: boolean } = $props();
+	let { layoutControls = true, phone = false }: { layoutControls?: boolean; phone?: boolean } =
+		$props();
 	const inv = $derived(combat.inventory);
 	/** The add dialog is mounted from here rather than from the combat shell: it belongs to this
 	 *  panel's one control, and nothing else opens it. */
@@ -235,9 +236,9 @@
 	{@const visible = dragging?.group === group ? dragging.items : list}
 	<div
 		class="items"
-		use:dragMotion={furniture}
+		use:dragMotion={layoutControls}
 		use:dndzone={{
-			dragDisabled: !furniture,
+			dragDisabled: !layoutControls,
 			items: visible,
 			type: group === null ? 'inventory-row' : `inventory-row-${group}`,
 			// on a finger a drag is TAKEN, not started: hold still and the row becomes yours to move.
@@ -263,9 +264,9 @@
 				<div
 					class="inv-row"
 					class:phone-item={phone}
-					use:contextAct={{ touch: !furniture, open: (e) => rowMenu(row, e) }}
+					use:contextAct={{ touch: !layoutControls, open: (e) => rowMenu(row, e) }}
 				>
-					{#if furniture}
+					{#if layoutControls}
 						<RowGrip
 							panel="inventory"
 							id={row.entry.iid}

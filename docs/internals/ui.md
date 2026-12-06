@@ -726,7 +726,8 @@ during the fight it is for. **Whose die it is decides where a statement stands**
 holds being hit — the Armor Class, its case bonuses (`QualifiedDefense` with target `ac`) and what an
 attacker rolls at you (`IncomingAttack`, which has no target at all) — and the rows under a divider
 hold the rest: damage you take, conditions, each other qualified target (`Your saves`), senses. A
-host that prints the AC right above the strip passes `showArmorClass={false}`.
+host that prints the AC beside the strip — the play sheet's tile, the narrow AC popover — passes
+`showArmorClass={false}`.
 
 **Every statement reads case first, effect after** — "Against spells advantage", "Fire resistant" — so
 two statements sharing an effect open with what tells them apart; the case's first letter is raised by

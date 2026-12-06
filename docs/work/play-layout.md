@@ -49,13 +49,13 @@ and a panel's rows share one Tab stop with their controls on the arrows.
      same idea at a smaller width, and the two are drawn to agree.
   4. **How much stands on the resting screen — "too much of everything" from the playtest, counted.**
      At 1536×864 the Combat screen carries **225 controls inside `main`**, 50 visible at once, over
-     3.2 screens of scroll. **96 of the 225 are FURNITURE** — drag grips, pins, eyes, own-words
+     3.2 screens of scroll. **96 of the 225 are LAYOUT CONTROLS** — drag grips, pins, eyes, own-words
      pencils, show/hide — against 129 that do something to the character. **45 are drag grips alone.**
      So 43% of the controls on the play screen exist to rearrange the play screen.
-     The reason that reads as clutter rather than as richness: furniture is BIMODAL. A sheet is
+     The reason that reads as clutter rather than as richness: layout controls are BIMODAL. A sheet is
      arranged once and played for months, so those 96 stand permanently for an act performed rarely,
-     while the 129 are wanted every turn. The phone mock answers it with ARRANGE-MODE; furniture
-     revealed on row hover is rejected (dead on touch, twitchy across twenty rows). Whether the wide
+     while the 129 are wanted every turn. The phone mock answers it with ARRANGE-MODE; layout controls
+     revealed on row hover are rejected (dead on touch, twitchy across twenty rows). Whether the wide
      desktop takes the same answer is this session's call, made on a rendered variant.
 
   **Decided: C** (`design-preview/combat-rail-variants.html`, the maintainer's call). The rail
@@ -65,7 +65,7 @@ and a panel's rows share one Tab stop with their controls on the arrows.
   the log scrolls inside its own part of the rail, and **the border between head and log is dragged
   up or down**, its height kept per player. The rail is not a third panel column, so
   `ui.panelColumns` keeps its meaning and nothing migrates.
-  **Decided, part 4:** the wide desktop keeps its furniture at rest — it is a pointer's screen, and
+  **Decided, part 4:** the wide desktop keeps its layout controls at rest — it is a pointer's screen, and
   the keyboard already has Alt+↑/↓ and the row menu. Arranging as a mode stays the phone's and the
   narrow desktop's.
 
@@ -211,9 +211,9 @@ and a panel's rows share one Tab stop with their controls on the arrows.
 
 ## Controls the layouts share
 
-- [~] **ARRANGE-MODE · one switch for all the furniture** (P9; COMBAT-RAIL ▸ 4). A sliders icon in
+- [~] **ARRANGE-MODE · one switch for all the layout controls** (P9; COMBAT-RAIL ▸ 4). A sliders icon in
   the title bar turns arranging on: grips, pins, eyes and the tab switches appear together, and Done
-  hides them. While it is off, a row carries no furniture. Its reverse state is the same switch, and
+  hides them. While it is off, a row carries no layout controls. Its reverse state is the same switch, and
   a hidden tab or panel is shown again from inside arranging ("Show the Actions tab").
   **Built:** the phone and narrow desktop show grips, pins, eyes and visibility switches while
   arranging. Done hides them. Each hidden tab can be selected and shown while arranging. [to audit]

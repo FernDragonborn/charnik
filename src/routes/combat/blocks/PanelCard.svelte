@@ -43,7 +43,7 @@
 		compactSpells?: boolean;
 		phone?: boolean;
 	} = $props();
-	const furniture = $derived(!asTab || combat.layout.arranging);
+	const layoutControls = $derived(!asTab || combat.layout.arranging);
 
 	// keyed on `e.code`, so it is the physical arrow key on every layout (AGENTS.md ▸ Taste)
 	const ARROW_MOVE: Record<string, PanelMove> = {
@@ -87,7 +87,7 @@
 			>{$_(`combat.panel.${pid}`)}
 		</button>
 	{/if}
-	{#if pid === 'actions' && furniture}
+	{#if pid === 'actions' && layoutControls}
 		<button class="pill-btn" onclick={(e) => openMenu('showhide', e)}>
 			<EyeIcon on={true} />
 			{$_('combat.panel.showHide')}
@@ -114,7 +114,7 @@
 				aria-label={autoCalcLabel}><Icon name="zap" size={13} /></button
 			>
 		</span>
-	{:else if pid === 'features' && furniture}
+	{:else if pid === 'features' && layoutControls}
 		<button class="pill-btn" onclick={(e) => openMenu('featuresview', e)}>
 			<EyeIcon on={true} />
 			{$_('combat.panel.showHide')}
@@ -168,21 +168,21 @@
 </div>
 {#if asTab || !collapsed[pid]}
 	<!-- the panel's rows are ONE Tab stop, walked by the arrows (internals/ui.md ▸ Accessibility) -->
-	<div class="panel-body" class:arranging={asTab && furniture} use:rowGrid={PANEL_ROWS}>
+	<div class="panel-body" class:arranging={asTab && layoutControls} use:rowGrid={PANEL_ROWS}>
 		{#if pid === 'skills'}
-			<SkillsPanel {s} touchMenu={!furniture} />
+			<SkillsPanel {s} touchMenu={!layoutControls} />
 		{:else if pid === 'attacks'}
-			<AttacksPanel {furniture} />
+			<AttacksPanel {layoutControls} />
 		{:else if pid === 'actions'}
-			<ActionsPanel {furniture} {phone} />
+			<ActionsPanel {layoutControls} {phone} />
 		{:else if pid === 'effects'}
 			<EffectsPanel {c} {s} />
 		{:else if pid === 'spells'}
-			<SpellsPanel {s} compact={compactSpells} {furniture} />
+			<SpellsPanel {s} compact={compactSpells} {layoutControls} />
 		{:else if pid === 'inventory'}
-			<InventoryPanel {furniture} {phone} />
+			<InventoryPanel {layoutControls} {phone} />
 		{:else if pid === 'features'}
-			<FeaturesPanel {furniture} />
+			<FeaturesPanel {layoutControls} />
 		{/if}
 	</div>
 {/if}

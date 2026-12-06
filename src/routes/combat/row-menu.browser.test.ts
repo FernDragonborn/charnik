@@ -73,7 +73,7 @@ describe.each(SYSTEMS)('attack, action and feature menus · %s', (system) => {
 	});
 
 	it('uses a tap for the attack and consumes a hold without rolling', async () => {
-		await render(AttacksPanel, { furniture: false });
+		await render(AttacksPanel, { layoutControls: false });
 		await render(CombatMenus);
 		const row = document.querySelector<HTMLButtonElement>('.row-line .combat-row');
 		if (!row) throw new Error('The attack must have a row');
@@ -105,7 +105,7 @@ describe.each(SYSTEMS)('attack, action and feature menus · %s', (system) => {
 	});
 
 	it('cancels the hold for movement or a second finger outside the row', async () => {
-		await render(ActionsPanel, { furniture: false });
+		await render(ActionsPanel, { layoutControls: false });
 		const row = document.querySelector('.row-wrap');
 		if (!row) throw new Error('The action must have a row');
 		const finger = new Touch({ target: row, identifier: 1, clientX: 30, clientY: 30 });
