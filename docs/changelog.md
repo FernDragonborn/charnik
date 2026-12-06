@@ -7,6 +7,11 @@ that were still text, and a pass over every screen for what a player could not r
 
 ### The play screen at every width
 
+- **Dodge does what it says.** Taking it in combat puts on Dodging — attacks against you at
+  disadvantage, your DEX saves at advantage — until your next turn, ending early if you are
+  incapacitated or your speed is 0; Patient Defense puts on the same. A phone's line says what it
+  gives, with an undo.
+
 - **At 0 hit points a phone shows the death-save block itself** in the head — rescue's ground from
   one side, death's from the other, the roll between — with Heal or I was revived under it at a
   finger's size, and every save and the take-back arrow easy to hit. The line under it says which

@@ -236,7 +236,11 @@ parts by type, since several types per attack run a sentence out of room. Every 
 is the whole action, every line that shares its `group`, never only the last beam. While a
 concentration save is owed the phone's line asks for it instead — "Keep Hex? · CON save DC 11" with
 Drop it and Roll — and the head's chip says the spell is at stake; the strip's own concentration chip
-stays away, so the save is asked in one place.
+stays away, so the save is asked in one place. An act that put a catalog effect on — Dodge's
+Dodging, Patient Defense's too — is said by the line in the effect row's own words, cut to one line,
+with an undo that takes that act back; the chip it put on says the rest on a tap. A standard action
+that changes the sheet does so by verbs on its catalog line (`StandardAction.verbs`), which name a
+content row: what Dodge gives is the row's, never the code's.
 
 Phone Skills shows the six abilities three across, the skills under their abilities with tools
 last, and the resources, passives and defenses at the foot (P4). Phone Items opens on one card with

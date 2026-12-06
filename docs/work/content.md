@@ -49,12 +49,6 @@
      space is a layout question for COMBAT-RAIL's session (`play-layout.md`).
   `versatile:1d10` is still the other half of this shape: data with no mechanic reading it, and a grip
   the player CHOOSES, so it wants a control before it can mean anything.
-- [ ] **DODGING-EFFECT · the Dodge action has no effect row to apply.** Taking Dodge today spends the
-  action and changes nothing else, so PLAY-UNDRAWN's U2 (`play-layout.md`) has no "Dodging" to put
-  among the chips. Needed: an effect row transcribed from the SRD's Dodge action in both packs —
-  attack rolls against the character at disadvantage, DEX saves at advantage, until the start of
-  its next turn, ended early by Incapacitated or a speed of 0 — and the standard action applying it.
-
 - [ ] **SRD-TRANSCRIPTION · shipped rows are typed by hand from the SRD, and nothing parses it.**
   The local sources are `tools/srd-src/` (gitignored): SRD 5.1 as PDF, HTML and text, SRD 5.2.1 as
   Markdown. A row or a token is written by reading the source and typing what it says, and the

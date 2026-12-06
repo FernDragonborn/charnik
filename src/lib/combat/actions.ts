@@ -32,6 +32,9 @@ export interface StandardAction {
 	skill?: SkillId;
 	/** Whether pressing it spends the turn's Action. */
 	cost: ActionCost;
+	/** The verbs taking it in combat runs — Dodge puts on the catalog's Dodging, so what it gives is a
+	 *  content row like every other state, and the chips and the strip say it. */
+	verbs?: string;
 	/** Whether a character starts with it on the panel. A row hidden by default is shown only once the
 	 *  player opens its own eye, and no preset reaches it. */
 	byDefault: ActionDefault;
@@ -61,12 +64,13 @@ const ROWS: {
 	skill?: SkillId;
 	/** Only in this system — Study is a 2024 action. */
 	system?: System;
+	verbs?: string;
 	byDefault?: ActionDefault;
 }[] = [
 	{ id: ATTACK_ACTION_ID, marker: 'attacks' },
 	{ id: 'dash', marker: 'action' },
 	{ id: 'disengage', marker: 'action' },
-	{ id: 'dodge', marker: 'action' },
+	{ id: 'dodge', marker: 'action', verbs: 'apply_effect:dodging' },
 	{ id: 'hide', marker: 'roll', skill: 'stealth' },
 	{ id: 'search', marker: 'roll', skill: 'perception' },
 	{ id: 'study', marker: 'roll', skill: 'arcana', system: '5.5e' },
@@ -93,6 +97,7 @@ export function standardActions(sheet: CharacterSheet | null, system: System): S
 		markerKey: MARKER[r.marker],
 		cost: r.marker === 'free' ? ACTION_COST.free : ACTION_COST.action,
 		byDefault: r.byDefault ?? ACTION_DEFAULT.shown,
+		...(r.verbs ? { verbs: r.verbs } : {}),
 		...(r.skill
 			? { roll: [`combat.action.${r.id}Roll`, sk(r.skill)] as [string, number], skill: r.skill }
 			: {}),

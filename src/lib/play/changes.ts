@@ -40,6 +40,9 @@ function countDeltas(
 		.filter(([, delta]) => delta !== 0);
 }
 
+/** The log line an effect put on writes — the phone's last-roll line says what it gives. */
+export const EFFECT_ON_LINE = 'combat.log.effectOn';
+
 /** The log line a concentration that ended writes — the phone's last-roll line says it too. */
 export const CONCENTRATION_ENDED_LINE = 'combat.log.concentrationEnded';
 
@@ -122,7 +125,7 @@ function effectChanges(before: CharacterPlay, after: CharacterPlay): PlayLogLine
 			),
 		...after.effects
 			.filter((e) => !had.has(e.iid))
-			.map((e) => change(LOG_KIND.effect, 'combat.log.effectOn', 'Affected', { name: e.label })),
+			.map((e) => change(LOG_KIND.effect, EFFECT_ON_LINE, 'Affected', { name: e.label })),
 	];
 }
 

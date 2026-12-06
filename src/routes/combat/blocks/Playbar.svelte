@@ -20,7 +20,10 @@
 	import RollRow from '#lib/components/RollRow.svelte';
 	import { isTurnAct, LOG_KIND } from '#lib/character/log-kind.ts';
 	import { USED_ITEM_NOTICE } from '#lib/play/inventory.ts';
-	import { CONCENTRATION_ENDED_LINE } from '#lib/play/changes.ts';
+	import { CONCENTRATION_ENDED_LINE, EFFECT_ON_LINE } from '#lib/play/changes.ts';
+	import { undoAct } from '#lib/play/undo.ts';
+	import { describedPlainProse } from '#lib/content/overrides.svelte.ts';
+	import { app } from '#lib/stores/app.svelte.ts';
 	import { CONCENTRATION_ENDED_NOTICE } from '#lib/play/settle.ts';
 	import { rollNameOf, sayRollName } from '#lib/combat/roll.ts';
 	import { say } from '#lib/util/say.ts';
@@ -63,6 +66,22 @@
 				(entry === newest || (!!newest.group && entry.group === newest.group)) &&
 				ENDED_CONCENTRATION.includes(entry.labelKey ?? ''),
 		);
+	});
+	/** A catalog effect the last act put on — Dodge's Dodging (PLAY-UNDRAWN's U2): the phone's line
+	 *  says what it gives in its row's own words, with the way back. */
+	const putOn = $derived.by(() => {
+		const newest = log[0];
+		if (!phone || !newest) return undefined;
+		const line = log.find(
+			(entry) =>
+				(entry === newest || (!!newest.group && entry.group === newest.group)) &&
+				entry.labelKey === EFFECT_ON_LINE,
+		);
+		const name = line?.labelValues?.name;
+		const effect = combat.character?.play.effects.findLast((e) => e.label === name);
+		const row = effect?.source ? combat.graph?.get(effect.source) : undefined;
+		const words = row ? describedPlainProse(row, app.activeLocale) : '';
+		return line && words ? { name: String(name), words, delta: line.delta ?? [] } : undefined;
 	});
 	const lineNotice = $derived(
 		lostConcentration ?? (phone && log[0]?.labelKey === USED_ITEM_NOTICE ? log[0] : undefined),
@@ -168,6 +187,19 @@
 					})}</button
 				>
 			</div>
+		{:else if putOn}
+			<span class="no-roll put-on" role="status"><b>{putOn.name}</b> · {putOn.words}</span>
+			{#if putOn.delta.length}
+				<button
+					type="button"
+					class="icon-button put-on-undo"
+					aria-label={$_('combat.undo')}
+					onclick={() => {
+						const delta = putOn.delta;
+						combat.outcomes.act((c) => undoAct(c, { delta }));
+					}}><Icon name="undo-2" /></button
+				>
+			{/if}
 		{:else if lineNotice}
 			<span class="no-roll" role="status"
 				>{sayRollName(rollNameOf(lineNotice), $_)}
@@ -364,6 +396,26 @@
 		padding: var(--space-2) var(--space-3-5);
 		font-size: var(--font-size-xs);
 		color: var(--color-text-muted);
+	}
+	/* the row's own words on one line: the chip it put on says the rest on a tap */
+	.put-on {
+		flex: 1;
+		min-width: 0;
+		display: block;
+		overflow: hidden;
+		text-overflow: ellipsis;
+		white-space: nowrap;
+		align-self: center;
+	}
+	.put-on b {
+		color: var(--color-text);
+		font-weight: 600;
+	}
+	.put-on-undo {
+		flex: none;
+		align-self: center;
+		min-width: var(--size-touch);
+		min-height: var(--size-touch);
 	}
 	.log-cue {
 		align-self: stretch;

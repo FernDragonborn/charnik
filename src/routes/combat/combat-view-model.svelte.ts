@@ -490,7 +490,9 @@ class CombatVM {
 			const target = a.skill ? skillRollTarget(a.skill, this.sheet) : undefined;
 			if (typeof input === 'number') this.rolls.rollSwung(name, mod, input, target);
 			else this.rolls.roll(name, mod, input, target);
-		} else if (this.character?.play.inCombat)
+		} else if (this.character?.play.inCombat && a.verbs)
+			this.executor.takeStandard(t(a.nameKey), a.verbs);
+		else if (this.character?.play.inCombat)
 			this.notify({
 				text: {
 					key: 'combat.notice.actionUsed',
