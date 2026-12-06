@@ -157,6 +157,10 @@ in sessionStorage (`stores/flash.ts`), and the page that loads next says under t
 the interface was reloaded — unless the reload came with a message of its own, as a moved data
 folder's does.
 
+**Back and Forward are the browser's keys too** (`historyStepOf`): on desktop Alt+← and Alt+→, and
+Cmd+[ and Cmd+] on a Mac, step through the app's history, since a webview does not reliably give
+them. On the web the browser keeps them.
+
 ## Toolchain
 
 Building the desktop app needs Rust (rustup) plus the platform's native toolchain: MSVC C++ Build

@@ -9,7 +9,11 @@ declare global {
 		// interface Error {}
 		// interface Locals {}
 		// interface PageData {}
-		// interface PageState {}
+		interface PageState {
+			compendiumTrailDepth?: number;
+			/** The article a followed link came from, named on the way back to it. */
+			compendiumParentTitle?: string;
+		}
 		// interface Platform {}
 	}
 }

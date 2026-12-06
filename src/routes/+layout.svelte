@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { historyStepOf } from '#lib/actions/history-keys.ts';
 	import { cycleRegion } from '#lib/util/region-cycle.ts';
 	import '#lib/styles/app.css';
 	import { anchored } from '#lib/actions/anchored.ts';
@@ -144,6 +145,12 @@
 	const isDesktop = browser && detectPlatform() === Platform.Desktop;
 	function onGlobalKey(e: KeyboardEvent) {
 		if (cycleRegion(e)) return;
+		const step = isDesktop && !e.defaultPrevented ? historyStepOf(e) : 0;
+		if (step) {
+			e.preventDefault();
+			history.go(step);
+			return;
+		}
 		const intent = reloadIntentOf(e, isDesktop);
 		if (intent === RELOAD_INTENT.none) return;
 		e.preventDefault();

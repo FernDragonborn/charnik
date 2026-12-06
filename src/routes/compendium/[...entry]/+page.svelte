@@ -9,7 +9,9 @@
 	import Icon from '#lib/components/Icon.svelte';
 	import { _ } from '#lib/i18n/index.ts';
 	import { sayIfFails, toast } from '#lib/toast/toast.ts';
-	import { onMount, untrack } from 'svelte';
+	import { onMount, tick, untrack } from 'svelte';
+	import { MediaQuery } from 'svelte/reactivity';
+	import { FINGER_QUERY, NARROW_WINDOW_QUERY } from '#lib/config/narrow-window.ts';
 	import { page } from '$app/state';
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
@@ -90,6 +92,12 @@
 	let selectedType = $state<ContentType>('spell');
 	let query = $state('');
 	let selected = $state<LoadedRow | null>(null);
+	const phone = new MediaQuery(`${NARROW_WINDOW_QUERY} and ${FINGER_QUERY}`);
+	let optionsOpen = $state(false);
+	let resultsPane = $state<HTMLDivElement | null>(null);
+	let entryPane = $state<HTMLDivElement | null>(null);
+	let browsePosition: { scroll: number; focus: HTMLElement | null } | null = null;
+	let displayedArticle = '';
 	let groupBy = $state('level');
 	let groupOpen = $state(false);
 	let sourceFilter = $state<Set<string>>(new Set()); // empty = all sources
@@ -191,30 +199,93 @@
 	// the unique effectiveId. Depends only on the URL param + graph (untrack the rest) so
 	// clicking a type chip isn't reverted by this effect.
 	const entryParam = $derived(page.params.entry ?? '');
+	const resultList = () => resultsPane?.querySelector<HTMLElement>('[role="listbox"]');
+	function restoreResults() {
+		const list = resultList();
+		if (!list) return;
+		const focus = browsePosition?.focus?.isConnected ? browsePosition.focus : list;
+		focus.focus({ preventScroll: true });
+		list.scrollTop = browsePosition?.scroll ?? 0;
+	}
+
+	function backToResults() {
+		optionsOpen = false;
+		const depth = page.state.compendiumTrailDepth ?? 0;
+		if (browsePosition && depth > 0) {
+			history.go(-depth);
+			return;
+		}
+		void goto(resolve('compendium'), { replace: true, reset: false });
+	}
 	// clicking a row updates the URL so the current entry is shareable. Walking the list REPLACES the
 	// entry (no history spam), but the first entry opened from the bare list, and a linked row followed
 	// out of an article, each PUSH one: Back then returns to the list, or to the parent article, rather
 	// than out of the compendium.
 	function openEntry(row: LoadedRow, { follow = false }: { follow?: boolean } = {}) {
+		if (!entryParam) {
+			const focus = document.activeElement;
+			browsePosition = {
+				scroll: resultList()?.scrollTop ?? 0,
+				focus: focus instanceof HTMLElement && resultsPane?.contains(focus) ? focus : null,
+			};
+		}
+		const parent = selected;
 		adding = false;
 		editRow = null;
 		showDrafts = false;
 		selected = row;
-		void goto(compendiumEntryPath(BASE_PATH, row.type, row.source, row.data.id), {
+		optionsOpen = false;
+		goToEntry(compendiumEntryPath(BASE_PATH, row.type, row.source, row.data.id), follow, parent);
+	}
+	function goToEntry(path: string, follow: boolean, parent: LoadedRow | null) {
+		const followed = follow && entryParam !== '' && !!parent;
+		void goto(path, {
 			replace: !follow && entryParam !== '',
 			reset: false,
+			state: {
+				compendiumTrailDepth: entryParam
+					? (page.state.compendiumTrailDepth ?? 0) + (followed ? 1 : 0)
+					: 1,
+				// set by a followed link, kept while the reader walks the list or switches the edition
+				compendiumParentTitle:
+					followed && parent
+						? localName(parent)
+						: entryParam
+							? (page.state.compendiumParentTitle ?? '')
+							: '',
+			},
 		});
+	}
+	// A link inside an article (a class's subclasses, an item's base weapon) is a plain anchor, so it is
+	// caught here and goes through the same trail as a linked row: Back returns to the article it was in.
+	function followArticleLink(event: MouseEvent) {
+		if (event.defaultPrevented || event.button !== 0) return;
+		if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+		const link = event.target instanceof Element ? event.target.closest('a[href]') : null;
+		if (!(link instanceof HTMLAnchorElement) || link.origin !== location.origin) return;
+		if (!link.pathname.startsWith(`${resolve('compendium')}/`)) return;
+		event.preventDefault();
+		goToEntry(link.pathname, true, selected);
 	}
 	$effect(() => {
 		const g = graph;
 		const parts = entryParam.split('/').filter(Boolean);
-		if (!g || parts.length < 2) return;
+		const trailDepth = page.state.compendiumTrailDepth ?? 0;
+		if (!g) return;
+		if (parts.length < 2) {
+			displayedArticle = '';
+			if (untrack(() => selected)) {
+				selected = null;
+				void tick().then(restoreResults);
+			}
+			return;
+		}
 		const t = parts[0];
 		const id = parts[parts.length - 1];
 		const source = parts.slice(1, -1).join('/'); // "" for legacy type/id links
 		untrack(() => {
 			if (!types.includes(t as ContentType)) return;
-			if (selectedType !== t) {
+			if (selectedType !== t && !(trailDepth && (selected || browsePosition))) {
 				selectedType = t as ContentType;
 				groupBy = groupingsFor(selectedType)[0]?.key ?? groupBy;
 				sourceFilter = new Set();
@@ -224,6 +295,13 @@
 
 			selected =
 				(source && g.get(`${t}:${source}:${id}`)) || rows.find((r) => r.data.id === id) || null;
+			if (phone.current && selected && displayedArticle !== entryParam) {
+				void tick().then(() => {
+					entryPane?.querySelector('article')?.scrollTo({ top: 0 });
+					entryPane?.focus({ preventScroll: true });
+				});
+			}
+			displayedArticle = entryParam;
 		});
 	});
 
@@ -387,6 +465,13 @@
 	// in any authoring mode (editor / add / drafts), the "Edit compendium" picker becomes a single
 	// "back to compendium" action that returns to plain browsing.
 	const inMode = $derived(!!editRow || adding || showDrafts);
+	// the article a followed link left, while there is one to go back to
+	const parentTitle = $derived(page.state.compendiumParentTitle ?? '');
+	$effect(() => {
+		const pane = entryPane;
+		pane?.addEventListener('click', followArticleLink);
+		return () => pane?.removeEventListener('click', followArticleLink);
+	});
 	function exitMode() {
 		editRow = null;
 		adding = false;
@@ -407,6 +492,9 @@
 		groupBy = groupingsFor(type)[0]?.key ?? groupBy;
 		sourceFilter = new Set();
 		facetFilter = new Set();
+		// the phone reads one pane at a time, so a type picked there is a return to the list
+		if (entryParam && phone.current)
+			void goto(resolve('compendium'), { replace: true, reset: false });
 	}
 
 	// homebrew authoring: open a blank editable article for the current type; on save reload the
@@ -455,9 +543,34 @@
 		</p>
 	</div>
 {:else}
-	<div class="page">
+	<div class="page" class:phone={phone.current} class:reader={!!selected || inMode}>
+		{#if phone.current}
+			<div class="compact-controls">
+				{#if selected && !inMode}
+					<button class="pill-btn" onclick={backToResults}>
+						<Icon name="arrow-left" />
+						{$_('compendium.backToResults')}
+					</button>
+				{/if}
+				<button
+					class="pill-btn"
+					aria-expanded={optionsOpen}
+					aria-controls="compendium-types compendium-toolbar"
+					onclick={() => (optionsOpen = !optionsOpen)}
+				>
+					{$_('compendium.browseOptions')}{activeFilters ? ` · ${activeFilters}` : ''}
+				</button>
+			</div>
+		{/if}
 		<!-- one Tab stop, the chips walked by the arrows -->
-		<nav class="types" aria-label={$_('compendium.types')} use:rowGrid={'.types-row'} data-region>
+		<nav
+			id="compendium-types"
+			class="types"
+			hidden={phone.current && !optionsOpen}
+			aria-label={$_('compendium.types')}
+			use:rowGrid={'.types-row'}
+			data-region
+		>
 			<div class="types-row">
 				{#each types as t (t)}
 					<Chip active={t === selectedType} onclick={() => pick(t)}>
@@ -470,7 +583,12 @@
 			</div>
 		</nav>
 
-		<div class="controls" data-region>
+		<div
+			id="compendium-toolbar"
+			class="controls"
+			hidden={phone.current && !optionsOpen}
+			data-region
+		>
 			<details class="disclosure" bind:open={groupOpen} use:detailsMenu>
 				<summary class="pill-btn"
 					>{$_('compendium.grouping')} · <b>{groupLabel ? $_(groupLabel) : ''}</b></summary
@@ -549,7 +667,7 @@
 						><Icon name="book-open" size={13} /> {$_('compendium.editMode')}</summary
 					>
 					<!-- One entry for all content-authoring modes; each opens in the right pane. Editor edits
-				     the currently-selected entry (a shipped row forks to homebrew on save). -->
+			     the currently-selected entry (a shipped row forks to homebrew on save). -->
 					<div class="mode-menu">
 						<button
 							class="mode-item"
@@ -614,25 +732,32 @@
 				</details>
 			{/if}
 		</div>
-
 		<div class="two-column">
-			<EntryList
-				{groups}
-				bind:searchValue={query}
-				{showEdition}
-				searchPlaceholder={$_('compendium.searchType', {
-					values: { type: $_(`contentType.${selectedType}`) },
-				})}
-				selectedId={selected?.effectiveId ?? null}
-				onselect={(e) => openEntry(e.row)}
-			>
-				{#snippet trailing(e)}
-					{#if isHomebrew(e.row)}<span class="homebrew-mark">{$_('compendium.homebrewMark')}</span
-						>{/if}
-				{/snippet}
-			</EntryList>
+			<div class="results-pane" bind:this={resultsPane}>
+				<EntryList
+					{groups}
+					bind:searchValue={query}
+					{showEdition}
+					searchPlaceholder={$_('compendium.searchType', {
+						values: { type: $_(`contentType.${selectedType}`) },
+					})}
+					selectedId={selected?.effectiveId ?? null}
+					onselect={(e) => openEntry(e.row)}
+				>
+					{#snippet trailing(e)}
+						{#if isHomebrew(e.row)}<span class="homebrew-mark">{$_('compendium.homebrewMark')}</span
+							>{/if}
+					{/snippet}
+				</EntryList>
+			</div>
 			<!-- one F6 region for whatever the right side shows: the article, its editor, the drafts -->
-			<div class="entry-pane" data-region>
+			<div class="entry-pane" bind:this={entryPane} tabindex="-1" data-region>
+				{#if parentTitle && !inMode}
+					<button class="pill-btn trail-back" onclick={() => history.back()}>
+						<Icon name="arrow-left" />
+						{$_('compendium.backTo', { values: { title: parentTitle } })}
+					</button>
+				{/if}
 				{#if showDrafts && graph}
 					<DraftsPane
 						{graph}
@@ -992,6 +1117,19 @@
 		height: 100%;
 		min-height: 0;
 	}
+	.results-pane {
+		display: contents;
+	}
+	.types[hidden],
+	.controls[hidden] {
+		display: none;
+	}
+	.compact-controls {
+		display: flex;
+		flex-wrap: wrap;
+		gap: var(--space-2);
+		margin-block-end: var(--space-2);
+	}
 	/* the right column's one box, which hands its whole cell on to what it holds */
 	.entry-pane {
 		display: grid;
@@ -1014,6 +1152,21 @@
 			grid-template-columns: 1fr;
 			min-height: 480px;
 		}
+	}
+	.entry-pane:has(> .trail-back) {
+		grid-template-rows: auto minmax(0, 1fr);
+	}
+	.trail-back {
+		justify-self: start;
+		margin: var(--space-2) var(--space-3) 0;
+	}
+	.phone .two-column {
+		grid-template-columns: minmax(0, 1fr);
+		min-block-size: 0;
+	}
+	.phone:not(.reader) .entry-pane,
+	.phone.reader .results-pane {
+		display: none;
 	}
 	/* editor mode = BEFORE | AFTER inside the content cell (each panel scrolls independently) */
 	.editor-2pane {
