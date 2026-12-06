@@ -125,11 +125,6 @@
   instance — asks the same question, and answering it once settles the house pattern rather than one
   control. Until then the shipped rendering stands.
 
-- [ ] **KEYBOARD-SHORTCUTS · a search of the active character and a key per view.** `Ctrl+Shift+K`
-  searches what the open character has — its spells, items, features — and `Ctrl+1..4` switch the
-  views, both matched on `e.code` (`../internals/ui.md` ▸ Accessibility). More F6 regions join as a
-  surface asks for one.
-
 - [ ] **ONBOARD · First-run onboarding.** Schedule its design session once the 0.9.0 UI settles.
   Introduce the roll tray's Shift-click shortcut, `Ctrl+K` and the editable CSV files on disk.
   Surface eligible damage pills when they can be clicked.

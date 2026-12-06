@@ -56,6 +56,9 @@ interface AppState {
 	 *  table's log): a player's go to the table and a GM's to nobody else, until switched. */
 	tablePlayerRollsTo: Audience;
 	tableGmRollsTo: Audience;
+	/** The folder the first run started in, while the Roster still says so (`work/release.md` ▸ the
+	 *  first run asks nothing); null once the player put the line away, and on every later install. */
+	dataFolderNotice: string | null;
 }
 
 const STORAGE_KEY = 'charnik:app';
@@ -74,6 +77,7 @@ function defaults(): AppState {
 		tableRelayConfirmed: false,
 		tablePlayerRollsTo: AUDIENCE.table,
 		tableGmRollsTo: AUDIENCE.gm,
+		dataFolderNotice: null,
 	};
 }
 
@@ -112,6 +116,7 @@ function persist(): void {
 		tableRelayConfirmed: app.tableRelayConfirmed,
 		tablePlayerRollsTo: app.tablePlayerRollsTo,
 		tableGmRollsTo: app.tableGmRollsTo,
+		dataFolderNotice: app.dataFolderNotice,
 	});
 }
 

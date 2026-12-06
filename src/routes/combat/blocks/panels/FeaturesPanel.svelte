@@ -136,6 +136,7 @@
 			{@const id = idOf(f)}
 			<div
 				class="row-wrap"
+				data-ref={f.row.effectiveId}
 				use:contextAct={{
 					touch: !layoutControls,
 					open: (e) =>

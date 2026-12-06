@@ -266,18 +266,17 @@ position and are given per wave, because most of them were learned the hard way.
     desktop and phone-width web, with keyboard, mouse and touch where applicable. Every new
     surface follows the keyboard standard (`internals/ui.md` ▸ Accessibility). Work in dependency
     order:
-    1. **KEYBOARD-SHORTCUTS.**
-    2. **LAYOUT-WIDTHS, ROW-MENU, NARROW-DESKTOP, ARRANGE-MODE, PHONE-PLAY and MOBILE-ALPHA.**
+    1. **LAYOUT-WIDTHS, ROW-MENU, NARROW-DESKTOP, ARRANGE-MODE, PHONE-PLAY and MOBILE-ALPHA.**
        Draw the wide desktop variants for **COMBAT-RAIL** and settle the shared layout decisions.
        Close **RESOURCE-PIN, MINE-STARTER-SET, NUMBER-PAD, AT-ZERO-HP, PLAY-UNDRAWN,
        MULTI-ATTACK-RESULT, INITIATIVE-OFFER, TABLE-REQUEST-PLAYBAR and TABLE-ENTRY** in the
        layouts that use them. The attack row's property display (MASTERY-HALF) is part of the rail
        design.
-    3. **N3** including guided build and level-up, **PHONE-ROUTES, UNDRAWN-SCREENS,
+    2. **N3** including guided build and level-up, **PHONE-ROUTES, UNDRAWN-SCREENS,
        PICK-CONTROL-STUDY, LOCALE-DROP-IN and ITEM-AT-THE-TABLE**.
-    4. **THEME-FOLLOWS-SYSTEM, THEME-REDESIGN and THEME-PACK**, in that order. The AppImage
+    3. **THEME-FOLLOWS-SYSTEM, THEME-REDESIGN and THEME-PACK**, in that order. The AppImage
        catalog also requires **APPIMAGE-UPDATE-INFO** and **CATALOG-SCREENSHOT** for 0.9.0.
-    5. **A11Y-TIMING, UI-READING-2 and ONBOARD** once the screens and controls they cover settle.
+    4. **A11Y-TIMING, UI-READING-2 and ONBOARD** once the screens and controls they cover settle.
 
   **Deliberately not in a wave:** RULES-TEXT, which is transcription from the SRD.
 

@@ -8,7 +8,7 @@ BEFORE writing a CSS class or a TS helper, so existing ones get reused instead o
 Regenerate with `pnpm surface`. Covers `src/lib` only (routes/tests excluded),
 EXCEPT the duplicate-suspects section, which scans all of `src`.
 
-## Duplicate suspects (133)
+## Duplicate suspects (134)
 
 Review list, NOT a gate: same names / identical bodies / identical literal arrays in
 2+ files. Before adding to it, check whether the shared home already exists; before
@@ -38,7 +38,6 @@ reused for genuinely different things) — judge, then either merge or leave.
 - `save` ×4 — src/lib/components/ContentMetaModal.svelte · src/lib/components/EditContentForm.svelte · src/lib/components/OwnWords.svelte · src/routes/translate/+page.svelte
 - `says` ×4 — src/lib/character/derive-gather.ts · src/lib/combat/attack-properties.ts · src/routes/combat/blocks/panels/SpellsPanel.svelte · src/routes/combat/sheet-rolls.svelte.ts
 - `toggle` ×4 — src/lib/components/ClassPicker.svelte · src/lib/components/settings/PluginsSettings.svelte · src/routes/combat/narrow/NarrowHead.svelte · src/routes/compendium/[...entry]/+page.svelte
-- `choose` ×3 — src/lib/components/FirstRunModal.svelte · src/lib/components/LanguagePicker.svelte · src/lib/components/settings/TableSettings.svelte
 - `cleanup` ×3 — src/routes/dev/characters-write/+page.svelte · src/routes/dev/packs-write/+page.svelte · src/routes/dev/storage-edges/+page.svelte
 - `fieldLabel` ×3 — src/lib/components/EditContentForm.svelte · src/lib/components/OrphanDialog.svelte · src/lib/content/detail.ts
 - `fileOf` ×3 — src/lib/character/draft-repository.ts · src/lib/character/repository.ts · src/lib/styles/themeFiles.ts
@@ -70,6 +69,7 @@ reused for genuinely different things) — judge, then either merge or leave.
 - `CASES` ×2 — src/routes/dev/roller/+page.svelte · src/routes/dev/rolltoast/+page.svelte
 - `CELLS` ×2 — src/lib/actions/rowGrid.ts · src/routes/combat/blocks/RowGrip.svelte
 - `change` ×2 — src/lib/play/changes.ts · src/lib/play/delta.ts
+- `choose` ×2 — src/lib/components/LanguagePicker.svelte · src/lib/components/settings/TableSettings.svelte
 - `closeOnOutside` ×2 — src/lib/actions/anchored.ts · src/routes/combat/CombatMenus.svelte
 - `COMMANDS` ×2 — src/lib/components/CommandPalette.svelte · src/routes/dev/table-link/+page.svelte
 - `CONFIG_PATH` ×2 — src/lib/content/packs.svelte.ts · src/lib/content/sources.svelte.ts
@@ -80,6 +80,7 @@ reused for genuinely different things) — judge, then either merge or leave.
 - `deleteDraft` ×2 — src/lib/character/draft-repository.ts · src/lib/drafts/store.ts
 - `DEPTH` ×2 — src/lib/play/delta.ts · src/routes/build/draft-history.svelte.ts
 - `DIR` ×2 — src/routes/dev/characters-write/+page.svelte · src/routes/dev/durable-write/+page.svelte
+- `dismiss` ×2 — src/lib/components/MobileWarning.svelte · src/routes/DataFolderNotice.svelte
 - `DRAFTS_DIR` ×2 — src/lib/character/draft-repository.ts · src/lib/drafts/store.ts
 - `editionRank` ×2 — src/lib/content/edition-pairs.ts · src/lib/content/grouping.ts
 - `EFFECT_KINDS` ×2 — src/lib/content/schemas.ts · src/lib/effects/token-parser.ts
@@ -320,7 +321,7 @@ A shared class lives in exactly ONE place. Reuse before making a scoped lookalik
 | `.used` | components.css |  |
 | `.visually-hidden` | app.css | Screen-reader-only content (labels, live regions). |
 
-## Shared components (64)
+## Shared components (63)
 
 | Component | Props | Purpose |
 | --- | --- | --- |
@@ -353,7 +354,6 @@ A shared class lives in exactly ONE place. Reuse before making a scoped lookalik
 | **EyeIcon** | `on` | The open/closed eye glyph, in `currentColor` — shared by EyeToggle (the spellbook show-on-sheet |
 | **EyeToggle** | `on`, `title`, `onclick` | Show-on-sheet toggle (d-spellmgr `.ic.eye`): open eye = on the sheet, closed = hidden. |
 | **FileCompare** | `left`, `right`, `groups`, `keepsLabel`, `toggleLabel` | One side of a compared file: when it was written, and anything else worth a glance. |
-| **FirstRunModal** | `defaultDir`, `pickFolder`, `onConfirm` | First-run, full-screen modal: asks WHERE to keep the user's data (characters + content) before |
 | **GeneralSettings** | — |  |
 | **GenericHead** | `detail`, `editable`, `draft`, `titleAside` |  |
 | **HashDriftModal** | `items`, `onUpdate`, `onSkip`, `onNeverAsk` | The DATA-DRIFT question (DATA-VER-1): a file's body no longer matches its recorded |
@@ -589,7 +589,9 @@ A shared class lives in exactly ONE place. Reuse before making a scoped lookalik
 
 ### `src/lib/stores/ui.svelte.ts`
 
-- `const ui` — Transient UI-layout state (not persisted, not domain data).
+- `const PALETTE_SCOPE` — What the command palette searches: everything loaded (`Ctrl+K`), or what the open character * has (`Ctrl+Shift+K`).
+- `type PaletteScope`
+- `const ui`
 
 ### `src/lib/update/updater.svelte.ts`
 
@@ -599,7 +601,7 @@ A shared class lives in exactly ONE place. Reuse before making a scoped lookalik
 - `function simulateUpdateAvailable` — Dev-only: light the update chip without a published release, to preview its styling/states.
 - `function installUpdate` — Download + install the update the last check found, reporting progress; Rust restarts into the * new version when it …
 
-## Library functions & types (234 modules)
+## Library functions & types (235 modules)
 
 ### `src/lib/actions/anchored.ts`
 
@@ -962,6 +964,10 @@ A shared class lives in exactly ONE place. Reuse before making a scoped lookalik
 
 - `function moveSlotKeysToRow` — Move the slot keys a class row owns under its INDEX (`0:4`) onto its id (`<rowId>:4`), in every * map given.
 - `const CHARACTER_MIGRATIONS` — Forward migrations keyed by the version they upgrade FROM.
+
+### `src/lib/character/owned-rows.ts`
+
+- `function ownedRowRefs` — Every content row the character HAS — its spells, its items, its features — each once, in that * order: what the char…
 
 ### `src/lib/character/photo.ts`
 
@@ -2911,4 +2917,4 @@ A shared class lives in exactly ONE place. Reuse before making a scoped lookalik
 - `function didYouMean` — The suffix to append to an error reason: ` — did you mean "x" or "y"?`, or '' if nothing is * close.
 
 ---
-_68 tokens · 116 global classes · 64 components · 1760 exports across 251 modules · 133 duplicate suspects._
+_68 tokens · 116 global classes · 63 components · 1763 exports across 252 modules · 134 duplicate suspects._

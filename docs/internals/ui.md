@@ -1094,9 +1094,13 @@ its article and its own acts. The player's advantage or disadvantage joins the s
 each cancels. Spells show the casting profile's parts and a feature opens the shared
 own-words editor. Escape leaves the editor first, then returns from the row menu to its trigger.
 
-**`Ctrl+K` opens the command palette** — all content and every character. Views switch by tab bar
-or from the palette. A local search of the active character (`Ctrl+Shift+K`) and `Ctrl+1..4` between
-views are not built (`../work/ui.md` ▸ KEYBOARD-SHORTCUTS).
+**`Ctrl+K` opens the command palette** — all content and every character. **`Ctrl+Shift+K` opens
+the same palette over what the open character has** — its spells, items and features
+(`character/owned-rows.ts`), named in the box — and running a result goes to that row on the play
+sheet with the focus on it; a row no panel shows (hidden, folded away) opens its article instead.
+The panels mark those rows with `data-ref`, the row's effective id. The other key while it is open
+switches what is searched. **`Ctrl+1..4` open the views** in the navigation's order. All of them
+match the physical key (`e.code`).
 
 **Every search box compares through `foldForSearch`** (`lib/util/search-fold.ts`): case-blind, and
 every apostrophe-like mark (`’ ‘ ʼ ´ \``, primes) reads as `'`, so «м'ята» finds «мʼята» however the

@@ -70,11 +70,9 @@
 		applySavedDataDir,
 		defaultDataDir,
 		setDataDirOverride,
-		pickDataDir,
 		openExternalUrl,
 		onWindowCloseRequested,
 	} from '#lib/storage/tauri.ts';
-	import FirstRunModal from '#lib/components/FirstRunModal.svelte';
 	import MobileWarning from '#lib/components/MobileWarning.svelte';
 	import {
 		RELOAD_INTENT,
@@ -245,10 +243,9 @@
 	});
 
 	// Content loads once at startup so the DATA-VER-1 review surfaces app-wide. On desktop the FIRST
-	// launch first asks WHERE to keep the data (docs/plan.md) and holds the load until chosen, so it
-	// seeds to the chosen folder; a saved custom folder is re-granted fs-scope each start. Web/headless
-	// just load. Cached — a no-op if a page already loaded it.
-	let firstRunDefault = $state<string | null>(null); // non-null → show the first-run picker
+	// launch starts in the proposed folder without asking, and the Roster says where it is; a saved
+	// custom folder is re-granted fs-scope each start. Web/headless just load. Cached — a no-op if a
+	// page already loaded it.
 	let stopErrorCapture: (() => void) | null = null;
 	let stopPublishingToTable: (() => void) | null = null;
 	let stopHoldingClose: (() => void) | null = null;
@@ -304,7 +301,9 @@
 				if (autoCheckAllowed()) return checkNow();
 			});
 		} else {
-			firstRunDefault = await defaultDataDir(); // first run → show picker, hold content load
+			const proposed = await defaultDataDir();
+			app.dataFolderNotice = proposed;
+			await adoptDataDir(proposed);
 		}
 	});
 	onDestroy(() => {
@@ -333,15 +332,14 @@
 		}
 	}
 
-	async function confirmDataDir(dir: string) {
-		// picker-chosen (already granted in Rust), or the proposal itself, which Rust accepts unpicked
+	async function adoptDataDir(dir: string) {
+		// the proposal, which Rust accepts unpicked (`security.md` ▸ the first-run proposal)
 		await setDataDirOverride(dir);
 		// the roster behind the modal already opened storage, on the default root it computed before
 		// any pointer existed — reopen it on the folder just chosen, and read the roster from there
 		resetUserStorage();
 		await loadRoster();
 
-		firstRunDefault = null;
 		await loadContentStore();
 		startContentWatcher();
 		startCharacterWatcher();
@@ -576,10 +574,6 @@
 >
 	{@render children()}
 </main>
-
-{#if firstRunDefault}
-	<FirstRunModal defaultDir={firstRunDefault} pickFolder={pickDataDir} onConfirm={confirmDataDir} />
-{/if}
 
 <MobileWarning onDismiss={() => document.getElementById('main')?.focus({ preventScroll: true })} />
 

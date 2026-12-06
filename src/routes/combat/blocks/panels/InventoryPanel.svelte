@@ -263,6 +263,7 @@
 			{#if row}
 				<div
 					class="inv-row"
+					data-ref={row.entry.item}
 					class:phone-item={phone}
 					use:contextAct={{ touch: !layoutControls, open: (e) => rowMenu(row, e) }}
 				>

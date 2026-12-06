@@ -49,7 +49,7 @@
 		/** Where the keyboard starts, when that is not the first control — the safe choice. */
 		initialFocus?: HTMLElement | null;
 		/** Omit for a dialog with NO way out but its own buttons: the backdrop stops being clickable and
-		 *  Escape stops closing it (the FirstRunModal pattern). For a state the player must resolve —
+		 *  Escape stops closing it. For a state the player must resolve —
 		 *  being dead — a stray click must not silently dismiss the only way back. */
 		onDismiss?: () => void;
 		/** Escape's answer where a press outside must have none: a deliberate key may answer a question

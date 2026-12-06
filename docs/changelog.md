@@ -43,6 +43,10 @@ that were still text, and a pass over every screen for what a player could not r
 - **Characters export to a file and import back**, from Settings ▸ Data, on the desktop and the web.
 - **An article in both editions is one row** in the list and in search, with a switch beside its
   title and a line naming what differs.
+- **The desktop app's first run asks nothing**: it starts in Documents/charnik, and a line on the
+  Roster says where the files are and leads to Settings ▸ Data.
+- **Ctrl+Shift+K searches what the open character has** — its spells, items and features — and
+  goes to the row on the play sheet; **Ctrl+1..4 open the four views**.
 - **Alt+↑/↓ moves a row of the play sheet** from wherever the focus stands in it, and the focus
   moves with it; the drag handle is no longer a Tab stop. The compendium's search and the damage
   field show a focus ring.

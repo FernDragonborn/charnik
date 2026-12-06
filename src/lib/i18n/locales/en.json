@@ -1408,6 +1408,7 @@
 	},
 	"command": {
 		"placeholder": "Jump to a character, spell, item, or rule…",
+		"placeholderCharacter": "Search what {name} has — spells, items, features…",
 		"empty": "No matches.",
 		"close": "Close"
 	},
@@ -1716,6 +1717,11 @@
 		"psychic": "Psychic",
 		"force": "Force"
 	},
+	"dataFolderNotice": {
+		"text": "Charnik keeps your characters and content as plain files you can open and back up, in",
+		"change": "Change in Settings ▸ Data",
+		"dismiss": "Got it"
+	},
 	"demo": {
 		"badge": "Demo · in active development",
 		"title": "Heads up — this demo only ships the free SRD content",
@@ -1821,13 +1827,6 @@
 		},
 		"link": "Found a bug?",
 		"title": "Report a bug or leave feedback on GitHub"
-	},
-	"firstRun": {
-		"title": "Choose where Charnik keeps your data",
-		"subtitle": "Your characters and the SRD content live here as plain files you can open, edit, and back up any time. You can change this later in Settings.",
-		"choose": "Choose folder…",
-		"hint": "A folder named “charnik” will be created here.",
-		"save": "Save here"
 	},
 	"homebrewForm": {
 		"cancel": "Cancel",

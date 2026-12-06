@@ -178,7 +178,6 @@ const ROUTES = [
 	{ path: '/translate', wait: '.subbar', states: [{ name: 'translate' }] },
 	{ path: '/dev/meta', wait: '[role="dialog"]', states: [{ name: 'dev-meta' }] },
 	{ path: '/dev/drift', wait: '[role="dialog"]', states: [{ name: 'dev-drift' }] },
-	{ path: '/dev/firstrun', wait: '[role="dialog"]', states: [{ name: 'dev-firstrun' }] },
 	{ path: '/dev/plugins', wait: 'h1', states: [{ name: 'dev-plugins' }] },
 	// content-health with every problem group populated at once — on real content the panel is always
 	// "all clear", so this is the only place its copy and layout are ever seen

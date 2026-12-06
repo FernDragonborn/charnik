@@ -50,9 +50,10 @@
   over it: the mobile warning, which 0.8.3 showed on any window up to 800px and which now also needs
   a coarse pointer (`MobileWarning.svelte`), and the first-run data-folder dialog. The catalog's
   test starts the app and captures without clicking, so a modal first run is always what it shows.
-  **Decided: R2** (`design-preview/first-run-variants.html`, the maintainer's call): the first run
-  starts in the proposed folder with no dialog, and a line on top of the Roster says where the
-  files are, leads to Settings ▸ Data, and goes for good on Got it.
+  Both layers are gone: the first run starts in the proposed folder with no dialog, and a line on
+  top of the Roster (`DataFolderNotice.svelte`) says where the files are, leads to Settings ▸ Data,
+  and goes for good on Got it (R2, `design-preview/archive/first-run-variants.html`). It closes
+  when the catalog's test of a 0.9.0 build shows the main window.
 - [ ] **DISTRIBUTION-EXPANSION · ship through the platform package managers**, beyond GitHub
   Releases, so users install and update the native way. Target set:
   - **AUR** (Arch) — a `charnik-bin` PKGBUILD pulling the Release AppImage; `git push` to
