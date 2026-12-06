@@ -5,6 +5,8 @@
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
 	import Icon from '#lib/components/Icon.svelte';
+	import DataFolderNotice from './DataFolderNotice.svelte';
+	import { app } from '#lib/stores/app.svelte.ts';
 	import { isDemo } from '#lib/config/demo.ts';
 	import { DEMO_ID } from '#lib/demo/sheet.ts';
 	import { sanitizeHtml } from '#lib/content/markdown.ts';
@@ -93,6 +95,7 @@
 <svelte:head><title>{$_('nav.roster')} — Charnik</title></svelte:head>
 
 <section class="page">
+	{#if app.dataFolderNotice}<DataFolderNotice folder={app.dataFolderNotice} />{/if}
 	<div class="head">
 		<div>
 			<p class="eyebrow">{$_('app.tagline')}</p>

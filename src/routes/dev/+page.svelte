@@ -44,7 +44,6 @@
 			<li><a href={resolve('dev/meta')}>Content-metadata modal</a></li>
 			<li><a href={resolve('dev/drift')}>Hash-drift review</a></li>
 			<li><a href={resolve('dev/health')}>Content health — the problem states</a></li>
-			<li><a href={resolve('dev/firstrun')}>First-run flow</a></li>
 			<li><a href={resolve('dev/deathsaves')}>Death saves</a></li>
 			<li><a href={resolve('dev/rolltoast')}>Roll toast</a></li>
 			<li><a href={resolve('dev/roller')}>Dice tray</a></li>

@@ -183,6 +183,7 @@
 					{@const refusal = refusals.get(r)}
 					<div
 						class="spell-row"
+						data-ref={r.ref}
 						class:unpayable={!!refusal}
 						use:contextAct={{ open: (e) => spellMenu(r, e), touch: !layoutControls }}
 					>

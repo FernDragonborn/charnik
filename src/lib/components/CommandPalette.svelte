@@ -12,7 +12,11 @@
 	import { titleCase } from '#lib/util/format.ts';
 	import { _ } from '#lib/i18n/index.ts';
 	import { app } from '#lib/stores/app.svelte.ts';
-	import { ui } from '#lib/stores/ui.svelte.ts';
+	import { PALETTE_SCOPE, ui } from '#lib/stores/ui.svelte.ts';
+	import { characters, ensureActiveCharacter } from '#lib/character/store.svelte.ts';
+	import { ownedRowRefs } from '#lib/character/owned-rows.ts';
+	import { localizedName } from '#lib/content/detail.ts';
+	import { FOCUSABLE } from '#lib/actions/trapFocus.ts';
 	import { content, loadContentStore } from '#lib/content/store.svelte.ts';
 	import { overrides } from '#lib/content/overrides.svelte.ts';
 	import { makeNameIndex, makeTextIndex, searchContent } from '#lib/content/search.ts';
@@ -34,6 +38,8 @@
 		label: string;
 		snippet: string;
 		systems: string[];
+		/** A row the open character has: running it goes to that row on the play sheet. */
+		own?: boolean;
 	}
 	type Item = PageItem | ContentItem;
 
@@ -43,6 +49,9 @@
 		{ key: 'compendium', labelKey: 'nav.compendium', href: resolve('compendium') },
 		{ key: 'settings', labelKey: 'nav.settings', href: resolve('settings') },
 	];
+
+	/** `Ctrl+1..4` open the views in the navigation's order, by the physical key. */
+	const VIEW_KEYS = ['Digit1', 'Digit2', 'Digit3', 'Digit4'];
 
 	// Visibility lives in the shared ui store so the header search chip can open the same palette.
 	let query = $state('');
@@ -64,40 +73,71 @@
 			: null;
 	});
 
+	const characterScope = $derived(ui.commandPaletteScope === PALETTE_SCOPE.character);
+	const ownedItems = $derived.by<ContentItem[]>(() => {
+		const character = characters.active;
+		const graph = content.graph;
+		if (!characterScope || !character || !graph) return [];
+		const wanted = foldForSearch(query.trim());
+		return ownedRowRefs(character, graph).flatMap((ref) => {
+			const row = graph.get(ref);
+			if (!row) return [];
+			const label = localizedName(row, app.activeLocale);
+			if (!foldForSearch(label).includes(wanted)) return [];
+			return [
+				{
+					kind: 'content',
+					key: ref,
+					type: row.type,
+					source: row.source,
+					slug: row.id,
+					label,
+					snippet: '',
+					systems: row.systems,
+					own: true,
+				},
+			];
+		});
+	});
+
 	const pages = $derived<PageItem[]>(
-		COMMANDS.filter((c) => foldForSearch($_(c.labelKey)).includes(foldForSearch(query.trim()))).map(
-			(c) => ({
-				kind: 'page',
-				key: c.key,
-				label: $_(c.labelKey),
-				href: c.href,
-			}),
-		),
+		characterScope
+			? []
+			: COMMANDS.filter((c) =>
+					foldForSearch($_(c.labelKey)).includes(foldForSearch(query.trim())),
+				).map((c) => ({
+					kind: 'page',
+					key: c.key,
+					label: $_(c.labelKey),
+					href: c.href,
+				})),
 	);
 
 	const contentItems = $derived<ContentItem[]>(
-		nameIndex && textIndex
-			? searchContent(nameIndex, textIndex, query, {
-					editions: app.activeEditions,
-					locale: app.activeLocale,
-				}) // B5: two-dimensional source filter — hide rows from a disabled file/source or the
-					// losing side of a resolved collision, same as the compendium/builders. Results are
-					// ≤ limit, so resolving each back to its row via the graph is cheap.
-					.filter((r) => {
-						const row = content.graph?.get(r.effectiveId);
-						return row ? isRowActive(row) : true;
-					})
-					.map((r) => ({
-						kind: 'content',
-						key: r.effectiveId,
-						type: r.type,
-						source: r.source,
-						slug: r.id,
-						label: r.name,
-						snippet: r.snippet,
-						systems: r.systems,
-					}))
-			: [],
+		characterScope
+			? ownedItems
+			: nameIndex && textIndex
+				? searchContent(nameIndex, textIndex, query, {
+						editions: app.activeEditions,
+						locale: app.activeLocale,
+					}) // B5: two-dimensional source filter — hide rows from a disabled file/source or the
+						// losing side of a resolved collision, same as the compendium/builders. Results are
+						// ≤ limit, so resolving each back to its row via the graph is cheap.
+						.filter((r) => {
+							const row = content.graph?.get(r.effectiveId);
+							return row ? isRowActive(row) : true;
+						})
+						.map((r) => ({
+							kind: 'content',
+							key: r.effectiveId,
+							type: r.type,
+							source: r.source,
+							slug: r.id,
+							label: r.name,
+							snippet: r.snippet,
+							systems: r.systems,
+						}))
+				: [],
 	);
 
 	// ranked results mix their types; each type is one group, in the order its best match ranks, so a
@@ -145,14 +185,49 @@
 		// one at its content instead of falling to the document
 		const to =
 			it.kind === 'page' ? it.href : compendiumEntryPath(BASE_PATH, it.type, it.source, it.slug);
+		if (it.kind === 'content' && it.own) {
+			void goto(resolve('combat')).then(async () => {
+				if (!(await focusSheetRow(it.key))) void goto(to);
+			});
+			return;
+		}
 		void goto(to).then(() => document.getElementById('main')?.focus({ preventScroll: true }));
+	}
+
+	/** The play sheet mounts its panels after its character loads, so the row is waited for; one a
+	 *  hidden panel or a folded group holds never appears, and the article opens instead. */
+	async function focusSheetRow(ref: string): Promise<boolean> {
+		const selector = `[data-ref="${CSS.escape(ref)}"]`;
+		for (let tries = 0; tries < 40; tries++) {
+			const row = document.querySelector<HTMLElement>(selector);
+			if (row) {
+				row.scrollIntoView({ block: 'center' });
+				(row.querySelector<HTMLElement>(FOCUSABLE) ?? row).focus({ preventScroll: true });
+				return true;
+			}
+			await new Promise((settle) => setTimeout(settle, 50));
+		}
+		return false;
 	}
 
 	function onWindowKeydown(e: KeyboardEvent) {
 		// physical key (e.code) so Ctrl+K fires on any layout (Cyrillic etc.)
-		if ((e.ctrlKey || e.metaKey) && e.code === 'KeyK') {
+		if (!(e.ctrlKey || e.metaKey) || e.altKey) return;
+		if (e.code === 'KeyK') {
 			e.preventDefault();
-			ui.commandPaletteOpen = !ui.commandPaletteOpen;
+			const scope = e.shiftKey ? PALETTE_SCOPE.character : PALETTE_SCOPE.everything;
+			// the other key while open switches what is searched rather than closing
+			ui.commandPaletteOpen = !(ui.commandPaletteOpen && ui.commandPaletteScope === scope);
+			ui.commandPaletteScope = scope;
+			return;
+		}
+		const view = VIEW_KEYS.indexOf(e.code);
+		if (view >= 0 && !e.shiftKey) {
+			e.preventDefault();
+			closePalette();
+			void goto(COMMANDS[view]?.href ?? resolve('')).then(() =>
+				document.getElementById('main')?.focus({ preventScroll: true }),
+			);
 		}
 	}
 	function onPaletteKeydown(e: KeyboardEvent) {
@@ -187,6 +262,7 @@
 			query = '';
 			active = 0;
 			void loadContentStore();
+			if (ui.commandPaletteScope === PALETTE_SCOPE.character) void ensureActiveCharacter();
 		} else if (!isOpen && wasOpen) {
 			restoreEl?.focus();
 		}
@@ -216,7 +292,9 @@
 			aria-expanded="true"
 			aria-controls="cmd-list"
 			aria-activedescendant={items[active] ? `cmd-${items[active]?.key}` : undefined}
-			placeholder={$_('command.placeholder')}
+			placeholder={$_(characterScope ? 'command.placeholderCharacter' : 'command.placeholder', {
+				values: { name: characters.active?.build.name ?? '' },
+			})}
 			autocomplete="off"
 		/>
 		<ul id="cmd-list" class="list" role="listbox" tabindex="-1">

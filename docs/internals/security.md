@@ -51,7 +51,7 @@ step.
    >   is an ordinary one, so `<picked>/../../Windows` would otherwise read as a descent from the
    >   pick. **One path needs no pick: the first-run proposal**, `<Documents>/charnik`, which Rust
    >   computes itself (`proposed_data_dir`) — so the page can ask for that folder and no other,
-   >   and Confirm on first run without opening the picker is asking for exactly it. Where a Linux
+   >   and the first run, which asks nothing, adopts exactly it. Where a Linux
    >   system declares no Documents folder (`xdg-user-dirs` never ran) the proposal is
    >   `<home>/charnik`, which is outside the static scope and reachable only once it is accepted.
    > - **A granted folder is granted twice on Unix**, because the fs plugin's runtime scope —
