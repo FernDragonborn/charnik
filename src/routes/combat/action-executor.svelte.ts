@@ -10,6 +10,7 @@ import type { CharacterSheet, ResourceOption } from '#lib/character/derive.ts';
 import { type Attack } from '#lib/combat/attacks.ts';
 import { attackRollName, numberedAttackRollName } from '#lib/combat/attack-names.ts';
 import { enterOrLeaveCombat, startNextTurn } from '#lib/play/events.ts';
+import { runAction } from '#lib/play/options.ts';
 import { activateOption, activateOptionById, type OptionUse } from '#lib/play/option-activation.ts';
 import { t } from '#lib/i18n/index.ts';
 import {
@@ -180,6 +181,12 @@ export class ActionExecutor {
 	/** Enter/leave combat — entering is rolling Initiative and the first turn's start. */
 	toggleCombat = () =>
 		this.run((c, ctx) => enterOrLeaveCombat(c, { effectRounds: this.effectRounds }, ctx));
+
+	/** Run a standard action's verbs (Dodge puts on Dodging); its slot is already paid. */
+	takeStandard = (name: string, verbs: string) =>
+		this.run((c, ctx) =>
+			runAction(c, { name, action: verbs, effectRounds: this.effectRounds }, ctx),
+		);
 
 	/** End the turn and start the next one. */
 	nextTurn = () => this.run((c, ctx) => startNextTurn(c, { effectRounds: this.effectRounds }, ctx));

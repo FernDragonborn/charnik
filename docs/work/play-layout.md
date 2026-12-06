@@ -270,10 +270,9 @@ and a panel's rows share one Tab stop with their controls on the arrows.
   and Roll, and the chip reads "Hex · save owed"; U2 — after Dodge the action is spent on the strip,
   a "Dodging" chip joins the row with no duration words, and the strip says what it gives with an
   undo.
-  **Built:** U1 (`../internals/ui.md` ▸ the phone's last roll). **Left:** U2 waits for a Dodging
-  effect row in the content (`content.md` ▸ DODGING-EFFECT), which the chip and the line "what it
-  gives" read; the sheet does not write a mechanic the content does not hold. The third state — a
-  tap outside a sheet never reaching the row under it — is not built either.
+  **Built:** U1 and U2 (`../internals/ui.md` ▸ the phone's last roll). **Left:** the third state —
+  a tap outside a sheet never reaching the row under it; and the new chip goes to the end of the
+  row, where a phone's chip line scrolls it out of sight, while the mock puts it first.
 
 ## New behaviour the phone mock proposes
 

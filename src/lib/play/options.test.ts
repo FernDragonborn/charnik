@@ -17,7 +17,7 @@ import { resourceLeft } from './resources';
 import { castSpell } from './cast';
 import { diceShortRest, rest } from './rests';
 import { shortRestSlotGroups } from './rest-slot-recovery';
-import { consumeAttackEffects, removeEffects } from './effects';
+import { addEffect, consumeAttackEffects, removeEffects } from './effects';
 import { settlePlay } from './settle';
 import { rollEffectsFor } from '#lib/combat/roll.ts';
 
@@ -199,6 +199,37 @@ describe.each(['5e', '5.5e'] as const)('option actions · %s', (system) => {
 		expect(sheet.incomingAttacks).toHaveLength(1);
 		const next = startNextTurn(active, { effectRounds: EFFECT_ROUNDS }, ctx()).character;
 		expect(derive(next).incomingAttacks).toHaveLength(0);
+	});
+
+	it('Dodge puts on Dodging, which ends at the next turn, at a speed of 0, or Incapacitated', () => {
+		const dodge = (c: Character) =>
+			runAction(
+				c,
+				{ name: 'Dodge', action: 'apply_effect:dodging', effectRounds: EFFECT_ROUNDS },
+				ctx(),
+			).character;
+		const fighter = build('fighter', 1);
+		const dodging = dodge(fighter);
+		const sheet = derive(dodging);
+		expect(sheet.incomingAttacks.map((attack) => attack.swing)).toEqual(['disadvantage']);
+		expect(rollEffectsFor(sheet.facts, 'save.dex').advantage).toBe(true);
+		const next = startNextTurn(dodging, { effectRounds: EFFECT_ROUNDS }, ctx()).character;
+		expect(next.play.effects).toHaveLength(0);
+		for (const condition of ['grappled', 'stunned']) {
+			const held = addEffect(
+				dodging,
+				{ label: condition, tokens: [`apply_condition:${condition}`], durationRounds: 0 },
+				ctx(),
+			).character;
+			expect(held.play.effects.map((effect) => effect.label)).toEqual([condition]);
+		}
+		const monk = build('monk', 2);
+		const patient = derive(monk).resourceOptions.find((o) => o.id === 'patient_defense');
+		if (!patient) throw new Error('a level 2 monk has Patient Defense');
+		const defended = activateOption(monk, { option: patient, effectRounds: EFFECT_ROUNDS }, ctx());
+		expect(defended.character.play.effects.map((effect) => effect.source)).toEqual([
+			`effect:${source}:dodging`,
+		]);
 	});
 
 	it('Steady Aim requires no movement and consumes advantage on the next attack only', () => {

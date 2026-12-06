@@ -2241,6 +2241,7 @@ A shared class lives in exactly ONE place. Reuse before making a scoped lookalik
 ### `src/lib/play/changes.ts`
 
 - `interface ChangeNames` — The words a change needs that play-state holds only as ids.
+- `const EFFECT_ON_LINE` — The log line an effect put on writes — the phone's last-roll line says what it gives.
 - `const CONCENTRATION_ENDED_LINE` — The log line a concentration that ended writes — the phone's last-roll line says it too.
 - `function playChanges`
 
@@ -2927,4 +2928,4 @@ A shared class lives in exactly ONE place. Reuse before making a scoped lookalik
 - `function didYouMean` — The suffix to append to an error reason: ` — did you mean "x" or "y"?`, or '' if nothing is * close.
 
 ---
-_68 tokens · 116 global classes · 63 components · 1766 exports across 253 modules · 138 duplicate suspects._
+_68 tokens · 116 global classes · 63 components · 1767 exports across 253 modules · 138 duplicate suspects._

@@ -319,6 +319,7 @@ export function assembleSheet(input: AssembleInput): CharacterSheet {
 		deriveIssues: issues,
 		resolvedEffects,
 		facts,
-		...(baseCtx ? { castCtx: baseCtx } : {}),
+		// the walking speed after effects is answered too: an effect's `ends_if` may ask it (Dodge, at 0)
+		...(baseCtx ? { castCtx: withWalkingSpeed(baseCtx, speed.value) } : {}),
 	};
 }
