@@ -325,3 +325,9 @@ and a panel's rows share one Tab stop with their controls on the arrows.
   "Seated. The GM sees this character's sheet and can ask you for rolls."). Open: whether a
   character's card carries a way to the table — join as this character, return to the table they sat
   at — and whether the menu item stays beside it. Decided with rendered variants, not names.
+  **Decided: T2** (`design-preview/table-entry-variants.html`, the maintainer's call): the Roster
+  holds a Tables section under the characters — Join a table and Host a table, the table you sit
+  at with Open and Leave, the tables sat at before with Return — and the Table menu item goes; the
+  seat mark in the bar stays. Join opens in place: the GM's invitation pasted, who sits picked,
+  then the native question and the six digits (`../internals/table-link.md` ▸ The invitation and
+  the door). Each roster card gains a portrait slot on its left.
