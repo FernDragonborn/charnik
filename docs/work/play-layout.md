@@ -68,7 +68,9 @@ and a panel's rows share one Tab stop with their controls on the arrows.
   `ui.panelColumns` keeps its meaning and nothing migrates.
   **Built** (`../internals/ui.md` ▸ Panels, and the views made of them): the rail, the narrower
   exhaustion, the log in place of its cue, the border dragged or moved by ↑/↓. **Left:** Mine
-  between the head and the log (M2), which waits for RESOURCE-PIN's pins.
+  between the head and the log (M2), which waits for RESOURCE-PIN's pins; and the maintainer's own
+  check of dragging the border with a mouse and of the rail's look on an installed build — the ↑/↓
+  path, the stored height and the double click are driven in Playwright.
   **Decided, part 4:** the wide desktop keeps its layout controls at rest — it is a pointer's screen, and
   the keyboard already has Alt+↑/↓ and the row menu. Arranging as a mode stays the phone's and the
   narrow desktop's.
@@ -294,14 +296,19 @@ and a panel's rows share one Tab stop with their controls on the arrows.
   a "Dodging" chip joins the row with no duration words, and the strip says what it gives with an
   undo.
   **Built:** U1 (`../internals/ui.md` ▸ the phone's last roll). **Left:** U2 waits for a Dodging
-  effect row in the content, which the chip and the line "what it gives" read; the sheet does not
-  write a mechanic the content does not hold.
+  effect row in the content (`content.md` ▸ DODGING-EFFECT), which the chip and the line "what it
+  gives" read; the sheet does not write a mechanic the content does not hold. The third state — a
+  tap outside a sheet never reaching the row under it — is not built either.
 
 ## New behaviour the phone mock proposes
 
 - [ ] **INITIATIVE-OFFER · starting combat offers the initiative roll** (P30 — *new idea*). The app
   starts round 1 and asks nothing; the strip offers "Combat started · initiative · Roll +4". It only
   suggests — ignoring it changes nothing (`AGENTS.md` ▸ a play-tracker never auto-applies).
+  **Shape:** the view-model notes when combat was entered here; the last-roll line (`Playbar`, every
+  layout) shows the offer while the character is in combat, still in the round the fight began, and
+  nothing has been rolled since — the first roll of any kind, or leaving combat, takes it away. Its
+  Roll is the same initiative roll the strip's tile makes.
 
 - [ ] **MINE-STARTER-SET · a new character's Mine is never empty** (P39 — *new idea*). Its attacks,
   prepared spells and resources are offered as a set, with the line "Rearrange or unpin anything
