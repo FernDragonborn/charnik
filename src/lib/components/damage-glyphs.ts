@@ -1,5 +1,6 @@
 /*
- * The damage-type glyphs — Lucide (ISC) path data, carried here rather than as thirteen icon files.
+ * The damage-type glyphs — Lucide (ISC) path data, carried here rather than as thirteen icon files;
+ * piercing, bludgeoning and acid are drawn here on Lucide's grid, picked at 14px beside the rest.
  * A plain module rather than the component's own script block because the KEY LIST is data two
  * places need: `DamageIcon` draws them, and the roller's suggestion menu offers them as the damage
  * types it knows by name. One list, so a type can never be drawable and unofferable.
@@ -11,12 +12,8 @@
 const GLYPHS: Record<string, string[]> = {
 	// the three physical types read as the weapon that deals them
 	slashing: ['m11 19-6-6', 'm5 21-2-2', 'm8 16-4 4', 'M9.5 17.5 21 6V3h-3L6.5 14.5'],
-	piercing: ['M5 19 20 4', 'M20 4 13.8 5.9', 'M20 4 18.1 10.2'],
-	bludgeoning: [
-		'm15 12-9.373 9.373a1 1 0 0 1-3.001-3L12 9',
-		'm18 15 4-4',
-		'm21.5 11.5-1.914-1.914A2 2 0 0 1 19 8.172v-.344a2 2 0 0 0-.586-1.414l-1.657-1.657A6 6 0 0 0 12.516 3H9l1.243 1.243A6 6 0 0 1 12 8.485V10l2 2h1.172a2 2 0 0 1 1.414.586L18.5 14.5',
-	],
+	piercing: ['M5 19 17 7', 'M19 5l-5.3 1.8 3.5 3.5z', 'M6 18H2.5', 'M6 18v3.5'],
+	bludgeoning: ['M13.2 3.7 20.3 10.8 16.8 14.3 9.7 7.2z', 'M13.25 10.75 4 20'],
 	fire: [
 		'M12 3q1 4 4 6.5t3 5.5a1 1 0 0 1-14 0 5 5 0 0 1 1-3 1 1 0 0 0 5 0c0-2-1.5-3-1.5-5q0-2 2.5-4',
 	],
@@ -44,8 +41,10 @@ const GLYPHS: Record<string, string[]> = {
 		'M8.5 16.429a5 5 0 0 1 7 0',
 	],
 	acid: [
-		'M7 16.3c2.2 0 4-1.83 4-4.05 0-1.16-.57-2.26-1.71-3.19S7.29 6.75 7 5.3c-.29 1.45-1.14 2.84-2.29 3.76S3 11.1 3 12.25c0 2.22 1.8 4.05 4 4.05z',
-		'M12.56 6.6A10.97 10.97 0 0 0 14 3.02c.5 2.5 2 4.9 4 6.5s3 3.5 3 5.5a6.98 6.98 0 0 1-11.91 4.97',
+		'M3 19c0-1.3 1.6-2 3.5-2h11c1.9 0 3.5.7 3.5 2s-1.6 2-3.5 2h-11C4.6 21 3 20.3 3 19z',
+		'M8 14c-1-1-1-2 0-3s1-2 0-3',
+		'M12 14c-1-1-1-2 0-3s1-2 0-3s-1-2 0-3',
+		'M16 14c-1-1-1-2 0-3s1-2 0-3',
 	],
 	poison: [
 		'M10 11.9a2 2 0 1 0 4 0a2 2 0 1 0-4 0',
