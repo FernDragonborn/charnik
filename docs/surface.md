@@ -335,7 +335,7 @@ A shared class lives in exactly ONE place. Reuse before making a scoped lookalik
 | **DamageIcon** | `type`, `size` | A damage type's glyph. |
 | **DataConflictDialog** | `rows`, `currentPath`, `targetPath`, `onPickAnother`, `onRepoint`, `onMerge`, `onclose` | Shown when the folder chosen for a data move ISN'T empty (an automatic move needs an empty one). |
 | **DataMigrationDialog** | `title`, `detail`, `note`, `newDir`, `left`, `reason`, `retrying`, `onRetry`, `onReveal`, `onclose` | The result of a data-folder move that did not simply succeed. |
-| **DefenseStrip** | `sheet`, `graph`, `system` |  |
+| **DefenseStrip** | `sheet`, `graph`, `system`, `showArmorClass` |  |
 | **DiagnosticsModal** | `onDismiss` | The bug report (audit DIAG-1): one field for what happened and one button that opens a GitHub |
 | **DialogShell** | `titleId`, `title`, `ask`, `sub`, `subIsPath`, `subtitle`, `width`, `bottom`, `initialFocus`, `onDismiss`, `onEscape`, `children` | The shared dialog shell: full-screen backdrop, the centred `.dialog` panel, and its head — the |
 | **DiceIcon** | `size` | The dice-roll glyph: a d20 (icosahedron, top-down) with a small d4 (tetrahedron) tucked at its |

@@ -716,15 +716,21 @@ Copies drift. The language switch is `LangSwitcher.svelte`, used by the topbar a
 
 **What is true of a character's body is one strip, `DefenseStrip`**, mounted by the play sheet and by
 the builder's card alike — a statement the builder shows is one the player still has in front of them
-during the fight it is for. Its groups name **what moves**: a damage bucket (`Resist`, `Immune`,
-`Vulnerable`), YOUR number or YOUR roll (`AC`, `Saves` — the `target` a `QualifiedDefense` carries),
-and one group whose die is somebody else's (`Against you` — an `IncomingAttack` has no target at all,
-which is the point of the type). **The case a statement holds in goes in the chip, never in the
-label**: a qualified defence and an incoming attack can both be "only against spells", so a scope
-cannot be what tells two groups apart. A chip carries no `text-transform` — the label that builds the
-string owns its capitals, and a sentence must not be capitalised per word. Below 560px of its own box
-(a container query, because the builder's card is narrow on a wide screen) each group takes a line
-behind a fixed label column; the host owns that box and its heading.
+during the fight it is for. **Whose die it is decides where a statement stands**: a zone at the head
+holds being hit — the Armor Class, its case bonuses (`QualifiedDefense` with target `ac`) and what an
+attacker rolls at you (`IncomingAttack`, which has no target at all) — and the rows under a divider
+hold the rest: damage you take, conditions, each other qualified target (`Your saves`), senses. A
+host that prints the AC right above the strip passes `showArmorClass={false}`.
+
+**Every statement reads case first, effect after** — "Against spells advantage", "Fire resistant" — so
+two statements sharing an effect open with what tells them apart; the case's first letter is raised by
+CSS, whatever word the locale put first. **A circled plus or minus says good or bad news for this
+character, and colour only repeats it.** Advantage and disadvantage stay the game's words and never a
+shape: on a die somebody else rolls, the word and the news point opposite ways, and the sign is what
+the eye reads. A sense is neither and wears no sign. Nothing is a chip — a statement is text whose
+source opens on hover and focus through `provenance`. Below 560px of its own box (a container query,
+because the builder's card is narrow on a wide screen) each label goes above its statements and the
+AC above its zone; the host owns that box and its heading.
 
 **Every full-screen dialog, modal, or banner carries `LangSwitcher` in its top-right corner. No
 exceptions.** It can appear before the user has reached the topbar switch, or while covering it, so

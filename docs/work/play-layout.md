@@ -91,7 +91,7 @@ and a panel's rows share one Tab stop with their controls on the arrows.
   - **D6 · half the screen, 768px: three columns**, the six tabs dealt into three groups; the
     hit-point field has room to stand open in the top block.
   - **D10 · clicking the AC** shows what it is made of, then the defenses and the senses — the same
-    content as DEFENCE-STRIP (`ui.md`), so the two are decided together.
+    `DefenseStrip` as the wide sheet, without its own AC number.
   - **D11 · clicking the name** shows level, proficiency bonus, species, background, rules edition
     and advancement mode — what the title line carries today. In the narrow window only, so the top
     block keeps the name and the numbers; the maintainer's call.

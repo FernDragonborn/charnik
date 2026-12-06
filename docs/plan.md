@@ -265,8 +265,7 @@ position and are given per wave, because most of them were learned the hard way.
     trackers, including outstanding design decisions and verification. Cover wide and narrow
     desktop and phone-width web, with keyboard, mouse and touch where applicable. Every new
     surface follows KEYBOARD-NAV's standard. Work in dependency order:
-    1. **KEYBOARD-NAV, PX-SCALE, TITLE-POPOVER and DEFENCE-STRIP.** The `Saves` form is picked from
-       rendered variants before the defence strip redraw.
+    1. **KEYBOARD-NAV, PX-SCALE and TITLE-POPOVER.**
     2. **LAYOUT-WIDTHS, ROW-MENU, NARROW-DESKTOP, ARRANGE-MODE, PHONE-PLAY and MOBILE-ALPHA.**
        Draw the wide desktop variants for **COMBAT-RAIL** and settle the shared layout decisions.
        Close **RESOURCE-PIN, MINE-STARTER-SET, NUMBER-PAD, AT-ZERO-HP, PLAY-UNDRAWN,

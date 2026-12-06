@@ -43,6 +43,9 @@ that were still text, and a pass over every screen for what a player could not r
 - **Characters export to a file and import back**, from Settings ▸ Data, on the desktop and the web.
 - **An article in both editions is one row** in the list and in search, with a switch beside its
   title and a line naming what differs.
+- **The defences read case first, and a plus or minus says whether it helps you**: "Against spells
+  advantage", "Fire resistant". The Armor Class heads the strip with what attackers roll at you;
+  your saves, damage, conditions and senses follow under it.
 - **Piercing, bludgeoning and acid have new glyphs**: an arrow with fletching, a sledgehammer and
   a fuming puddle.
 - **A row an article names is a link to it**, and "Back to" above the article it opens returns to

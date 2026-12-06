@@ -1228,20 +1228,26 @@
 			"vulnerable": "Вразливість"
 		},
 		"defense": {
-			"attacked": {
-				"advantage": "атаки: перевага",
-				"disadvantage": "атаки: завада"
+			"group": {
+				"armorClass": "Клас броні",
+				"attacked": "Атаки по вас",
+				"damage": "Шкода по вас",
+				"conditions": "Стани",
+				"saves": "Ваші ряткидки",
+				"senses": "Чуття"
 			},
-			"attackedScoped": {
-				"advantage": "атаки ({kind}): перевага",
-				"disadvantage": "атаки ({kind}): завада"
+			"effect": {
+				"resistant": "опір",
+				"immune": "імунітет",
+				"vulnerable": "вразливість",
+				"advantage": "перевага",
+				"disadvantage": "завада"
 			},
-			"bonus": "{amount} · проти {kind}",
-			"sense": "{sense} {feet} футів",
-			"swing": {
-				"advantage": "перевага · проти {kind}",
-				"disadvantage": "завада · проти {kind}"
-			}
+			"against": "Проти {kind}",
+			"anyAttack": "Будь-яка атака",
+			"attacksOf": "Атаки ({kind})",
+			"good": "на вашу користь",
+			"bad": "проти вас"
 		},
 		"skills": {
 			"profNone": "Без вправності",
