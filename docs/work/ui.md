@@ -30,33 +30,6 @@
   `sanitizeHtml`. Desktop reads the folder; on web the file is picked in Settings. Until then the
   "a user can drop in a catalog" sentences in `security.md` and the code describe this item, not
   the app (`../audit-oct-27.md` ▸ Docs this audit proved wrong).
-- [~] **DEFENCE-STRIP · the `Saves` group has not found its form.** The strip itself is one
-  component now (`DefenseStrip`, the contract is [`../internals/ui.md`](../internals/ui.md) ▸ Shared
-  controls and dialogs), so the builder and the play sheet say the same things and a Cloak of
-  Displacement is on the screen during the fight it is for. What ships for `Saves` is the shape that
-  was close enough for the idea to read:
-
-  ```
-  Saves         advantage · against spells
-                advantage · against magical effects
-  ```
-
-  It is still wrong — two rows under one label, each a swing plus a case. **The maintainer redraws
-  the mock, and nothing about its form is decided until that mock exists.** A fifth round of
-  variants is drawn against the brief for the maintainer to pick from. Four redraws were rendered and each failed on the same thing from
-  a different side: the swing word in front makes two chips open alike; the swing hoisted into
-  the label breaks on a mixed group and on Ukrainian cases; a triangle for the swing disagrees
-  with a good/bad colour wherever the die is somebody else's (`Against you`); and a triangle on
-  your own rolls only leaves two neighbouring groups saying one fact in two forms. What they
-  established, and the brief carries: gold-for-conditional and red-for-bad are two scales on one
-  row; fill means two things; the case is content and cannot become an icon. The brief is
-  `design-preview/_defence-strip-brief.html` — what the strip must say, what was tried, the
-  requirements, and what may change (everything but the content, chips included).
-
-  The variants that settled the rest are `design-preview/defence-chips-variants.html`; `/dev/defences`
-  is the live state — the builder's card and the strip at play-sheet width — in `shot.mjs` at both
-  widths.
-
 - [ ] **A11Y-TIMING · the timings a gesture depends on belong to the player, not to us.** The touch
       hold is 150ms of silence plus a 400ms fill (`internals/ui.md` ▸ rule 16), chosen to match the
       500ms native long-press — and the web gives no way to read the machine's own setting for it,

@@ -29,6 +29,8 @@
 	import Coins from '@lucide/svelte/icons/coins';
 	import CircleDashed from '@lucide/svelte/icons/circle-dashed';
 	import CircleDot from '@lucide/svelte/icons/circle-dot';
+	import CircleMinus from '@lucide/svelte/icons/circle-minus';
+	import CirclePlus from '@lucide/svelte/icons/circle-plus';
 	import CircleX from '@lucide/svelte/icons/circle-x';
 	import CornerDownLeft from '@lucide/svelte/icons/corner-down-left';
 	import CornerDownRight from '@lucide/svelte/icons/corner-down-right';
@@ -86,6 +88,8 @@
 		circle: Circle,
 		'circle-dashed': CircleDashed,
 		'circle-dot': CircleDot,
+		'circle-minus': CircleMinus,
+		'circle-plus': CirclePlus,
 		'circle-x': CircleX,
 		coins: Coins,
 		'corner-down-left': CornerDownLeft,

@@ -278,7 +278,7 @@
 		<ul class="ac-parts">
 			{#each shownTrace(s.ac) as part, index (index)}<li>{contributionText(part, $_)}</li>{/each}
 		</ul>
-		<DefenseStrip sheet={s} graph={combat.graph} system={c.system} />
+		<DefenseStrip sheet={s} graph={combat.graph} system={c.system} showArmorClass={false} />
 		<p class="ac-speed">
 			{$_('combat.narrow.speed')}
 			{$_('units.distance', { values: { feet: s.speed.value, metres: metres(s.speed.value) } })}

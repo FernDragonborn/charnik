@@ -1228,20 +1228,26 @@
 			"vulnerable": "Vulnerable"
 		},
 		"defense": {
-			"attacked": {
-				"advantage": "attacks: advantage",
-				"disadvantage": "attacks: disadvantage"
+			"group": {
+				"armorClass": "Armor Class",
+				"attacked": "Attacks on you",
+				"damage": "Damage you take",
+				"conditions": "Conditions",
+				"saves": "Your saves",
+				"senses": "Senses"
 			},
-			"attackedScoped": {
-				"advantage": "{kind} attacks: advantage",
-				"disadvantage": "{kind} attacks: disadvantage"
+			"effect": {
+				"resistant": "resistant",
+				"immune": "immune",
+				"vulnerable": "vulnerable",
+				"advantage": "advantage",
+				"disadvantage": "disadvantage"
 			},
-			"bonus": "{amount} · against {kind}",
-			"sense": "{sense} {feet} ft",
-			"swing": {
-				"advantage": "advantage · against {kind}",
-				"disadvantage": "disadvantage · against {kind}"
-			}
+			"against": "Against {kind}",
+			"anyAttack": "Any attack",
+			"attacksOf": "{kind} attacks",
+			"good": "good for you",
+			"bad": "bad for you"
 		},
 		"skills": {
 			"profNone": "Not proficient",

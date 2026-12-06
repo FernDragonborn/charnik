@@ -16,46 +16,65 @@
 </script>
 
 <script lang="ts">
-	// What is true of this character's BODY, as labelled groups of chips. The play sheet and the
-	// builder ask the same question, so both render this and neither can know a kind the other lacks.
+	// What is true of this character's BODY. The play sheet and the builder ask the same question, so
+	// both render this and neither can know a kind the other lacks.
 	//
-	// A group names what MOVES — a damage bucket, YOUR number (`AC`), YOUR roll (`Saves`) — and the one
-	// group whose die is somebody else's says so (`Against you`). The CASE a statement holds in goes in
-	// the chip and never in the label: a qualified defence and an incoming attack can both be "only
-	// against spells", so a scope cannot be what tells two groups apart.
+	// Every statement reads CASE first, EFFECT after ("Against spells advantage"), so two statements
+	// that share an effect start with what tells them apart. A circled plus or minus says whether it is
+	// good or bad news for this character, and colour only repeats it: advantage and disadvantage stay
+	// the game's words, because on a die somebody else rolls the word and the news point opposite ways.
+	//
+	// Whose die it is decides WHERE a statement stands. The zone at the head gathers being hit — the
+	// Armor Class, its case bonuses and what an attacker rolls at you — and the rows under it hold the
+	// rest. A group names what moves, so a pack's own qualified target gets a row without this file
+	// hearing about it.
 	//
 	// It renders the groups and nothing around them. Whoever mounts it owns the box, the heading, and
-	// the `container-type` the one-group-per-line rule below measures against.
+	// the `container-type` the label-above-items rule below measures against.
 	import { _ } from '#lib/i18n/index.ts';
 	import type { ContentGraph } from '#lib/content/loader.ts';
 	import type { System } from '#lib/rules/pipeline.ts';
 	import { damageTypeLabel, senseLabel } from '#lib/combat/attacks.ts';
 	import { why } from '#lib/combat/effects-view.ts';
 	import { provenance } from '#lib/actions/provenance.ts';
-	import { signed } from '#lib/util/format.ts';
+	import { metres, signed } from '#lib/util/format.ts';
 	import { stateLabel } from '#lib/content/states.ts';
 	import { app } from '#lib/stores/app.svelte.ts';
+	import Icon from '#lib/components/Icon.svelte';
 
 	let {
 		sheet,
 		graph,
 		system,
-	}: { sheet: CharacterSheet; graph: ContentGraph | null; system: System } = $props();
+		showArmorClass = true,
+	}: {
+		sheet: CharacterSheet;
+		graph: ContentGraph | null;
+		system: System;
+		/** Off where the host prints the Armor Class right above the strip. */
+		showArmorClass?: boolean;
+	} = $props();
 
-	/** How a chip is drawn: the three damage buckets, a plain fact, a statement that helps, and one
-	 *  that hurts. `incoming` is a boon about a die this character does not roll. */
-	type Tone = 'resist' | 'immune' | 'vulnerable' | 'plain' | 'boon' | 'incoming' | 'bane';
-	interface Chip {
+	/** What a statement means for this character; `neutral` (a sense) wears no sign. */
+	type Tone = 'good' | 'bad' | 'neutral';
+	interface Statement {
 		id: string;
-		text: string;
+		/** The case, which leads: a damage type, a condition, "Against spells". */
+		subject: string;
+		/** What holds in that case: "resistant", "advantage", "+2", "60 ft". */
+		effect: string;
 		tone: Tone;
 		/** Where it comes from, or how its number was reached — the popover's text. */
 		why: string;
 	}
 	interface Group {
 		id: string;
-		chips: Chip[];
+		label: string;
+		statements: Statement[];
 	}
+
+	const AC_TARGET = 'ac';
+	const ATTACKED = 'attacked';
 
 	/** The word for a qualifier after "against" — a NOUN ("against spells"). Open vocabulary like a
 	 *  damage type: a pack may write its own, and one nobody has translated reads as written. */
@@ -64,169 +83,232 @@
 	 *  word in the two positions; Ukrainian parenthesises it, so its entries are the nominative gloss. */
 	const qualifierAttributive = (scope: string) =>
 		$_(`qualifierAttributive.${scope}`, { default: scope });
+	const effectWord = (effect: string) => $_(`combat.defense.effect.${effect}`);
 
-	const damageChips = (types: string[], tone: Tone): Chip[] =>
-		types.map((type) => ({ id: type, text: damageTypeLabel(type, $_), tone, why: '' }));
+	const damage = (types: string[], effect: string, tone: Tone): Statement[] =>
+		types.map((type) => ({
+			id: `${effect}:${type}`,
+			subject: damageTypeLabel(type, $_),
+			effect: effectWord(effect),
+			tone,
+			why: '',
+		}));
 
 	const groups = $derived.by((): Group[] => {
 		const { resist, immune, vulnerable } = sheet.damageSensitivities;
-		// a condition you cannot be given joins the DAMAGE immunities under one "Immune" rather than
-		// standing under a second label saying the same word
-		const conditions: Chip[] = graph
+		const conditions: Statement[] = graph
 			? sheet.conditionImmunities.map((id) => ({
 					id: `condition:${id}`,
-					text: stateLabel(graph, system, id, app.activeLocale),
-					tone: 'immune',
+					subject: stateLabel(graph, system, id, app.activeLocale),
+					effect: effectWord('immune'),
+					tone: 'good',
 					why: '',
 				}))
 			: [];
 
-		// one group per target, in the order the facts arrived: a pack's own qualified target gets a
-		// group of its own without this file hearing about it
-		const qualified = new Map<string, Chip[]>();
+		// one group per target, in the order the facts arrived
+		const qualified = new Map<string, Statement[]>();
 		for (const [i, q] of sheet.qualifiedDefenses.entries()) {
-			const kind = qualifierLabel(q.scope);
-			const chip: Chip = {
+			const statement: Statement = {
 				id: `${q.target}:${i}`,
-				text:
-					q.swing === undefined
-						? $_('combat.defense.bonus', { values: { amount: signed(q.amount ?? 0), kind } })
-						: $_(`combat.defense.swing.${q.swing}`, { values: { kind } }),
-				tone: q.swing === 'disadvantage' || (q.amount ?? 0) < 0 ? 'bane' : 'boon',
+				subject: $_('combat.defense.against', { values: { kind: qualifierLabel(q.scope) } }),
+				effect: q.swing === undefined ? signed(q.amount ?? 0) : effectWord(q.swing),
+				tone: q.swing === 'disadvantage' || (q.amount ?? 0) < 0 ? 'bad' : 'good',
 				why: q.source,
 			};
-			qualified.set(q.target, [...(qualified.get(q.target) ?? []), chip]);
+			qualified.set(q.target, [...(qualified.get(q.target) ?? []), statement]);
 		}
 
-		const attacked: Chip[] = sheet.incomingAttacks.map((a, i) => ({
-			id: `attacked:${i}`,
-			text: a.scope
-				? $_(`combat.defense.attackedScoped.${a.swing}`, {
-						values: { kind: qualifierAttributive(a.scope) },
-					})
-				: $_(`combat.defense.attacked.${a.swing}`),
+		const attacked: Statement[] = sheet.incomingAttacks.map((a, i) => ({
+			id: `${ATTACKED}:${i}`,
+			subject: a.scope
+				? $_('combat.defense.attacksOf', { values: { kind: qualifierAttributive(a.scope) } })
+				: $_('combat.defense.anyAttack'),
+			effect: effectWord(a.swing),
 			// the attacker's advantage is this character's bad news
-			tone: a.swing === 'advantage' ? 'bane' : 'incoming',
+			tone: a.swing === 'advantage' ? 'bad' : 'good',
 			why: a.source,
 		}));
 
-		const senses: Chip[] = Object.entries(sheet.senses)
+		const senses: Statement[] = Object.entries(sheet.senses)
 			.filter(([, comp]) => comp.value > 0)
 			.map(([name, comp]) => ({
 				id: name,
-				text: $_('combat.defense.sense', {
-					values: { sense: senseLabel(name, $_), feet: comp.value },
-				}),
-				tone: 'plain',
+				subject: senseLabel(name, $_),
+				effect: $_('units.distance', { values: { feet: comp.value, metres: metres(comp.value) } }),
+				tone: 'neutral',
 				why: why(comp, $_),
 			}));
 
+		const groupLabel = (id: string) =>
+			$_(`combat.defense.group.${id}`, {
+				default: $_(`combat.sensitivity.${id}`, { default: id }),
+			});
 		return [
-			{ id: 'resist', chips: damageChips(resist, 'resist') },
-			{ id: 'immune', chips: [...damageChips(immune, 'immune'), ...conditions] },
-			{ id: 'vulnerable', chips: damageChips(vulnerable, 'vulnerable') },
-			...[...qualified].map(([id, chips]) => ({ id, chips })),
-			{ id: 'attacked', chips: attacked },
-			{ id: 'senses', chips: senses },
-		].filter((group) => group.chips.length);
+			{
+				id: AC_TARGET,
+				label: groupLabel('armorClass'),
+				statements: qualified.get(AC_TARGET) ?? [],
+			},
+			{ id: ATTACKED, label: groupLabel(ATTACKED), statements: attacked },
+			{
+				id: 'damage',
+				label: groupLabel('damage'),
+				statements: [
+					...damage(resist, 'resistant', 'good'),
+					...damage(immune, 'immune', 'good'),
+					...damage(vulnerable, 'vulnerable', 'bad'),
+				],
+			},
+			{ id: 'conditions', label: groupLabel('conditions'), statements: conditions },
+			...[...qualified]
+				.filter(([target]) => target !== AC_TARGET)
+				.map(([id, statements]) => ({ id, label: groupLabel(id), statements })),
+			{ id: 'senses', label: groupLabel('senses'), statements: senses },
+		].filter((group) => group.statements.length);
 	});
+	const beingHit = $derived(groups.filter((g) => g.id === AC_TARGET || g.id === ATTACKED));
+	const rest = $derived(groups.filter((g) => g.id !== AC_TARGET && g.id !== ATTACKED));
 </script>
+
+{#snippet rows(list: Group[])}
+	<div class="def-rows">
+		{#each list as group (group.id)}
+			<div class="def-row">
+				<span class="def-label">{group.label}</span>
+				<span class="def-items">
+					{#each group.statements as statement (statement.id)}
+						<span class="def-item def-item--{statement.tone}" use:provenance={statement.why}>
+							{#if statement.tone !== 'neutral'}<span
+									class="def-sign"
+									role="img"
+									aria-label={$_(`combat.defense.${statement.tone}`)}
+									><Icon
+										name={statement.tone === 'good' ? 'circle-plus' : 'circle-minus'}
+										size={14}
+									/></span
+								>{/if}<span class="def-subject">{statement.subject}</span>
+							<span class="def-effect">{statement.effect}</span>
+						</span>
+					{/each}
+				</span>
+			</div>
+		{/each}
+	</div>
+{/snippet}
 
 {#if groups.length}
 	<div class="def-groups">
-		{#each groups as group (group.id)}
-			<span class="def-group">
-				<span class="def-label">{$_(`combat.sensitivity.${group.id}`, { default: group.id })}</span>
-				<span class="def-chips">
-					{#each group.chips as chip (chip.id)}<span
-							class="def-chip def-chip--{chip.tone}"
-							use:provenance={chip.why}>{chip.text}</span
-						>{/each}
-				</span>
-			</span>
-		{/each}
+		{#if beingHit.length}
+			<div class="def-zone">
+				{#if showArmorClass}
+					<span class="def-ac" use:provenance={why(sheet.ac, $_)}
+						><b>{sheet.ac.value}</b> {$_('combat.sensitivity.ac')}</span
+					>
+				{/if}
+				{@render rows(beingHit)}
+			</div>
+		{/if}
+		{#if rest.length}{@render rows(rest)}{/if}
 	</div>
 {/if}
 
 <style>
 	.def-groups {
-		display: flex;
-		flex-wrap: wrap;
-		align-items: baseline;
-		gap: var(--space-2) 14px;
+		display: grid;
+		gap: var(--space-2);
 		flex: 1 1 0;
 		min-width: 0;
 	}
-	.def-group {
+	/* being hit stands apart from the rest: what an attacker rolls is not a roll on this sheet */
+	.def-zone {
+		display: grid;
+		grid-template-columns: max-content minmax(0, 1fr);
+		gap: var(--space-4);
+		align-items: start;
+		padding-bottom: var(--space-2);
+		border-bottom: 1px solid var(--color-border);
+	}
+	.def-zone:last-child {
+		padding-bottom: 0;
+		border-bottom: 0;
+	}
+	.def-zone > .def-rows:only-child {
+		grid-column: 1 / -1;
+	}
+	.def-ac {
+		color: var(--color-text-muted);
+		font-size: var(--font-size-xs);
+	}
+	.def-ac b {
+		font-family: var(--font-display);
+		font-size: var(--font-size-lg);
+		color: var(--color-text);
+	}
+	.def-rows {
+		display: grid;
+		grid-template-columns: max-content minmax(0, 1fr);
+		gap: var(--space-1-5) var(--space-3);
+		align-items: baseline;
+	}
+	.def-row {
+		display: contents;
+	}
+	.def-label {
+		font-size: var(--font-size-xs);
+		text-transform: uppercase;
+		letter-spacing: 0.06em;
+		color: var(--color-text-muted);
+	}
+	.def-items {
+		display: flex;
+		flex-wrap: wrap;
+		gap: var(--space-1) var(--space-4);
+		min-width: 0;
+	}
+	.def-item {
 		display: inline-flex;
 		align-items: baseline;
 		gap: var(--space-1-5);
-		min-width: 0;
+		font-size: var(--font-size-sm);
+		border-radius: var(--radius-sm);
 	}
-	.def-label {
-		font-family: var(--font-body);
-		font-size: var(--font-size-xs);
+	/* a statement opens with its case, whatever word the locale put first ("spell attacks") */
+	.def-subject {
+		display: inline-block;
+		font-weight: 600;
+	}
+	.def-subject::first-letter {
+		text-transform: uppercase;
+	}
+	.def-effect {
 		color: var(--color-text-muted);
 	}
-	.def-chips {
+	.def-sign {
 		display: inline-flex;
-		flex-wrap: wrap;
-		gap: var(--space-1-5);
-		min-width: 0;
+		align-self: center;
 	}
-	/* Once a chip can be a whole sentence, two groups on one line leave neither enough room: the label
-	   breaks across two words and the chip wraps mid-phrase. One group per line, behind a label column
-	   of one width, fixes both — measured against whichever box the strip was mounted in, because the
-	   builder's card is narrow on a wide screen. */
-	@container (max-width: 560px) {
-		.def-group {
-			display: flex;
-			width: 100%;
-		}
-		.def-label {
-			flex: 0 0 5.25rem;
-		}
-	}
-	/* The chip colour encodes protection — resist (teal outline) → immune (teal filled) → vulnerable
-	   (danger) — and gold is the neutral marker a conditional statement wears. No `text-transform`: the
-	   label that builds the string owns its capitals, and a sentence must not be capitalised per word. */
-	.def-chip {
-		font-family: var(--font-body);
-		font-weight: 400;
-		font-size: var(--font-size-xs);
-		line-height: 1.6;
-		padding: 1px var(--space-2);
-		border-radius: var(--radius-sm);
-		border: 1px solid var(--color-border-strong);
-		color: var(--color-text);
-	}
-	.def-chip--resist {
-		border-color: var(--color-good-line);
+	.def-item--good .def-sign {
 		color: var(--color-good);
 	}
-	.def-chip--immune {
-		border-color: var(--color-good-line);
-		background: var(--color-good-soft);
-		color: var(--color-good);
-	}
-	.def-chip--vulnerable,
-	.def-chip--bane {
-		border-color: color-mix(in srgb, var(--color-danger) 45%, var(--color-surface));
+	.def-item--bad .def-sign {
 		color: var(--color-danger);
 	}
-	/* a sense is neither good nor bad news, so it keeps the neutral chip and only the group label
-	   tells it apart from the defences beside it */
-	.def-chip--plain {
-		color: var(--color-text-muted);
-	}
-	.def-chip--boon {
-		border-color: var(--color-resource-line);
-		color: var(--color-resource);
-	}
-	/* filled, because it is the one statement about a die this character does not roll */
-	.def-chip--incoming {
-		border-color: var(--color-resource-line);
-		background: var(--color-resource-soft);
-		color: var(--color-resource);
+	/* In a narrow box the label goes above its statements, and the AC above its zone, so the case
+	   keeps the width — measured against whichever box the strip was mounted in. */
+	@container (max-width: 560px) {
+		.def-zone,
+		.def-rows {
+			grid-template-columns: minmax(0, 1fr);
+		}
+		.def-zone {
+			gap: var(--space-1);
+		}
+		.def-rows {
+			row-gap: var(--space-1);
+		}
+		.def-label:not(:first-child) {
+			margin-top: var(--space-1);
+		}
 	}
 </style>
