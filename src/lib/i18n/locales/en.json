@@ -2162,7 +2162,8 @@
 		"testRoll": "test roll",
 		"toHit": "to hit",
 		"typeIntoLine": "type into this line",
-		"untypedGroup": "damage with no type — it rolls anyway"
+		"untypedGroup": "damage with no type — it rolls anyway",
+		"attackNumber": "Attack {number}"
 	},
 	"roster": {
 		"edit": "Edit {name}",

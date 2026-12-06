@@ -7,6 +7,10 @@ that were still text, and a pass over every screen for what a player could not r
 
 ### The play screen at every width
 
+- **A volley shows every attack.** The last-roll line used to show only a volley's last beam; it now
+  says the whole action, and on a phone each attack is its own box — the to-hit large, the damage
+  with its parts by type.
+
 - **Tables are on the Roster.** Join a table or host one under your characters; pick who sits from
   a list you can type in; the seat you hold and the tables you sat at stand there with Open, Leave
   and Return. Every character card shows its portrait, and a seated one wears a small badge.

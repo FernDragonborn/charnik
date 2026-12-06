@@ -57,8 +57,14 @@
 		layout?: RollLayout;
 	} = $props();
 
-	/** The one place the layout is compared; everything below reads this. */
-	const strip = $derived(layout === ROLL_LAYOUT.strip);
+	/** The one place the layout is compared; everything below reads these two. A volley in boxes is
+	 *  the boxes; anything else in boxes is the strip it would be on any other one-line screen. */
+	const volleyBoxes = $derived(
+		layout === ROLL_LAYOUT.boxes && model.attacks.length > 1 && model.damaging,
+	);
+	const strip = $derived(
+		layout === ROLL_LAYOUT.strip || (layout === ROLL_LAYOUT.boxes && !volleyBoxes),
+	);
 
 	/** What the row is called: the catalog key when the roll has one, its English otherwise. A roll a
 	 *  condition decided instead of the die says so around that name — the outcome is a fact on the
@@ -78,6 +84,14 @@
 	const shown = (n: number) => (Number.isFinite(n) ? n : '');
 
 	const attacks = $derived(model.attacks);
+	/** A volley box's to-hit, said the way a player reads it out: "to hit · d20 14 + 5". */
+	const volleyFormula = (a: RollToastAttack): string =>
+		[
+			`${$_('roller.toHit')} · d20 ${a.natural ?? ''}`,
+			a.mod ? `${a.mod < 0 ? '−' : '+'} ${Math.abs(a.mod)}` : '',
+		]
+			.filter(Boolean)
+			.join(' ');
 	const multi = $derived(attacks.length > 1 && model.damaging);
 	/** Both halves are present → the to-hit columns and the captions that name them. */
 	const twoPart = $derived(model.damaging && model.tested);
@@ -236,11 +250,46 @@
 	</span>
 {/snippet}
 
-<div class="roll-row" class:strip use:pointerHint={strip && model.note ? model.note : undefined}>
+<div
+	class="roll-row"
+	class:strip
+	class:volley-boxes={volleyBoxes}
+	use:pointerHint={strip && model.note ? model.note : undefined}
+>
 	<!-- the key when the roll has one, so a roll made under one language still reads in the language
 	     the log is being READ in; `label` is the English fallback every custom roll has -->
 	<span class="roll-label">{rollLabel}</span>
-	{#if strip && multi}
+	{#if volleyBoxes}
+		<!-- each attack its own box: with two and three damage types an attack's sentence runs out of
+		     room, while a box holds the total large and its parts beside it -->
+		<span class="volley-count">{$_('roller.attacks', { values: { count: attacks.length } })}</span>
+		<div class="volley-grid">
+			{#each attacks as a, i (i)}
+				<div class="volley-box" class:nat-20={critical(a)}>
+					<span class="roll-caption eyebrow"
+						>{$_('roller.attackNumber', { values: { number: i + 1 } })}</span
+					>
+					<b class="volley-hit">{a.subtotal}</b>
+					<span class="volley-formula">{volleyFormula(a)}</span>
+					<span class="volley-damage">
+						<b>{a.damageTotal}</b>
+						<!-- one type is said by its glyph alone; several by each part with its own -->
+						{#each a.damage as d, j (j)}{#if j > 0}<span>+</span>{/if}<span
+								class="roll-type-sum"
+								use:pointerHint={damageTypeLabel(d.type, $_) || undefined}
+								>{#if a.damage.length > 1}<span>{d.total}</span>{/if}<DamageIcon
+									type={d.type}
+									size={13}
+								/></span
+							>{/each}
+					</span>
+				</div>
+			{/each}
+		</div>
+	{/if}
+	{#if volleyBoxes}
+		<!-- the boxes above are the whole answer -->
+	{:else if strip && multi}
 		<!-- a volley cannot flow inline: three attacks each with their own dice and damage types is a
 		     two-dimensional thing, and forcing it onto one line is exactly the overlap this layout
 		     exists to avoid. A strip says WHAT happened and how much; the card and the log carry the
@@ -373,6 +422,79 @@
 	}
 	/* one line: the label sits beside the numbers, the column captions fold away (they title columns
 	   that no longer exist as a grid), and the totals stop being display-sized */
+	.roll-row.volley-boxes {
+		flex: 1;
+		display: grid;
+		grid-template-columns: minmax(0, 1fr) auto;
+		align-items: center;
+		gap: var(--space-2);
+		padding: var(--space-2) var(--space-3);
+	}
+	/* the strip grows into the boxes from the foot of the screen (ui.md ▸ A change of height never
+	   jumps) */
+	@keyframes volley-opens {
+		from {
+			max-height: 0;
+			opacity: 0;
+		}
+		to {
+			max-height: 20rem;
+		}
+	}
+	.volley-boxes .roll-label {
+		font-weight: 700;
+		padding: 0;
+	}
+	.volley-count {
+		padding: var(--space-0-5) var(--space-2);
+		border: var(--border-thin) solid var(--color-border-strong);
+		border-radius: var(--radius-full);
+		font-size: var(--font-size-xs);
+		color: var(--color-text-muted);
+	}
+	.volley-grid {
+		grid-column: 1 / -1;
+		display: grid;
+		grid-template-columns: repeat(auto-fit, minmax(7rem, 1fr));
+		gap: var(--space-2);
+		overflow: clip;
+		animation: volley-opens 160ms ease-out;
+	}
+	.volley-box {
+		display: grid;
+		gap: var(--space-0-5);
+		padding: var(--space-2) var(--space-2-5);
+		border: var(--border-thin) solid var(--color-border);
+		border-radius: var(--radius-md);
+		background: var(--color-bg);
+	}
+	.volley-hit {
+		font: 700 var(--font-size-h3) var(--font-display);
+		line-height: 1;
+	}
+	.volley-box.nat-20 .volley-hit {
+		color: var(--color-resource);
+	}
+	.volley-formula {
+		font-size: var(--font-size-xs);
+		color: var(--color-text-muted);
+		padding-bottom: var(--space-1);
+		border-bottom: var(--border-thin) solid var(--color-border);
+	}
+	.volley-damage {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: var(--space-1);
+		padding-top: var(--space-1);
+		font-size: var(--font-size-xs);
+		color: var(--color-text-muted);
+	}
+	.volley-damage > b {
+		font: 700 var(--font-size-h5) var(--font-display);
+		color: var(--color-text);
+		margin-inline-end: var(--space-0-5);
+	}
 	.roll-row.strip {
 		flex-direction: row;
 		align-items: center;

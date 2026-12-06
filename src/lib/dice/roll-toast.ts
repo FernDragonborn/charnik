@@ -83,6 +83,9 @@ export const ROLL_LAYOUT = {
 	card: 'card',
 	/** One line of an already-crowded screen: bounded content, no captions. The Playbar. */
 	strip: 'strip',
+	/** The phone's last roll: a strip, except that a volley is a box per attack — its to-hit large,
+	 *  its damage with the parts by type (`work/play-layout.md` ▸ MULTI-ATTACK-RESULT, 46B). */
+	boxes: 'boxes',
 } as const;
 export type RollLayout = (typeof ROLL_LAYOUT)[keyof typeof ROLL_LAYOUT];
 

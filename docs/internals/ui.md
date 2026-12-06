@@ -230,7 +230,10 @@ On the phone the play screen fills `main` to its bottom edge, and the app's top 
 above it. Pulling the sheet down from its top draws the bar out, following the finger, and past
 `PULL_COMMIT_PX` it stays until the tab scrolls again (`pullToReveal`), the way a chat app hides its
 archive. Tab into the bar opens it too. The strip's steps of time wait behind the clock (P36), the
-effects stay one line with the way in pinned at its end, and the last roll is one line.
+effects stay one line with the way in pinned at its end, and the last roll is one line — except a
+volley, which is a box per attack (`ROLL_LAYOUT.boxes`): the to-hit large, then the damage with its
+parts by type, since several types per attack run a sentence out of room. Every layout's last roll
+is the whole action, every line that shares its `group`, never only the last beam.
 
 Phone Skills shows the six abilities three across, the skills under their abilities with tools
 last, and the resources, passives and defenses at the foot (P4). Phone Items opens on one card with
