@@ -130,6 +130,13 @@
 				{$_('build.spells.prepareFromBook')}
 			</button>
 		</div>
+		{#each book.grants as grant, index (index)}
+			{#if grant.school}
+				<span class="subtext">{$_('build.spells.schoolBookGrant', {
+					values: { count: grant.count, level: grant.maxLevel, school: contentLabel('spellSchool', grant.school, $_) }
+				})}</span>
+			{/if}
+		{/each}
 	{/if}
 	{#if b.spellPicks.activeFeat && b.spellPicks.activeFeat.spells === undefined}
 		<p class="subtext">

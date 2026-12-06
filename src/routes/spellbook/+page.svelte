@@ -36,7 +36,8 @@
 	import { combat } from '../combat/combat-view-model.svelte';
 	import { prepState, spellRow } from '#lib/combat/spells.ts';
 	import { casterForSpell } from '#lib/character/spellcasting.ts';
-	import { PACT_SLOT_KEY } from '#lib/rules/spellcasting.ts';
+	import { PACT_SLOT_KEY, spellbookCopyCost } from '#lib/rules/spellcasting.ts';
+	import { provenance } from '#lib/actions/provenance.ts';
 
 	type SpellEntry = Character['build']['spells'][number];
 
@@ -323,7 +324,16 @@
 			{#snippet actions()}
 				{#if copyBook}
 					<button class="cta" onclick={copySpell}>{$_('spellbook.copy')}</button>
-					<span class="subtext">{$_('spellbook.copyCost')}</span>
+					{#if selected?.type === 'spell'}
+						{@const school = selected.data.school}
+						{@const rate = copyBook.spellbook?.copyRates.find((rate) => rate.school === school)}
+						{@const source = rate ? graph.get(rate.source) : undefined}
+						<span class="subtext" use:provenance={source ? rowName(source) : ''}>
+							{$_('spellbook.copyCost', {
+								values: spellbookCopyCost(selected.data.level, rate?.percent),
+							})}
+						</span>
+					{/if}
 				{:else}
 					{@const caster = selected ? casterForSpell(sheet, selected.effectiveId) : undefined}
 					{@const bookUnprepared =

@@ -21,6 +21,7 @@ import { speciesCasterProfile } from './species-spells';
 export { featSpellGrants, type FeatSpellGrant } from './feat-spells';
 import type { Character } from './schema';
 import { activeClassFeatures, heldClassOptions } from './features';
+import { spellbookBenefits, type SpellbookCopyRate } from './spellbook';
 import { abilityModifier, spellSaveDC, spellAttackBonus, type Ability } from '../rules/core';
 import { SYSTEM_LABELS, type Computed } from '../rules/pipeline';
 import { applyEffects, type EffectFacts } from '../effects/apply';
@@ -65,6 +66,7 @@ export interface SpellcastingClass {
 	spellbook?: {
 		grants: SpellbookGrant[];
 		entries: Character['build']['spells'];
+		copyRates: SpellbookCopyRate[];
 	};
 	innate?: { pools: string[]; slotPolicy: 'shared' | 'resource_only' };
 }
@@ -291,6 +293,7 @@ export function castingAbilityByClass(
  *  SUBCLASS row for a casting subclass (Eldritch Knight / Arcane Trickster; B25). `level` is always the
  *  class level (it drives slots + the effective caster level regardless of which row casts). */
 interface CasterProfile {
+	entry: Character['build']['classes'][number];
 	level: number;
 	caster: string;
 	share: CasterShare;
@@ -388,6 +391,7 @@ function casterProfileFor(
 	// both class + subclass rows share these caster-descriptor columns → one construction
 	const caster = String(owner.data.caster);
 	return {
+		entry,
 		level: entry.level,
 		caster,
 		share: owner.data.caster_share ?? shareFromCaster(caster),
@@ -568,6 +572,19 @@ export function deriveSpellcasting({
 			);
 
 		const cc = castingCounts(graph, p.ownerId, p.level, systems);
+		const benefits =
+			cc.book === undefined
+				? null
+				: spellbookBenefits(
+						{
+							classId: p.entry.class,
+							subclassId: p.entry.subclass ?? null,
+							level: p.level,
+						},
+						graph,
+						character.system,
+						slots,
+					);
 		return {
 			classId: p.ownerId,
 			classEffectiveId: p.accessRef,
@@ -588,9 +605,15 @@ export function deriveSpellcasting({
 			isPact,
 			ritualSource: p.ritualSource,
 			grantedSpells: p.featureSpells.prepared,
-			...(cc.book === undefined
+			...(!benefits
 				? {}
-				: { spellbook: { grants: spellbookGrants(graph, p, systems, slots), entries: [] } }),
+				: {
+						spellbook: {
+							grants: [...spellbookGrants(graph, p, systems, slots), ...benefits.grants],
+							entries: [],
+							copyRates: benefits.copyRates,
+						},
+					}),
 		};
 	});
 

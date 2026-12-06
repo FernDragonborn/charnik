@@ -13,6 +13,8 @@ import {
 	castableSlotLevels,
 	preparedLeveledCount,
 	canTogglePrepared,
+	spellsFitBookGrants,
+	spellbookCopyCost,
 	type CastPool,
 	type SlotTable,
 } from './spellcasting';
@@ -26,6 +28,19 @@ const pool = (spellLevel: number, max: number): CastPool => ({
 	recharge: 'long',
 });
 const pools = [pool(1, 4), pool(2, 3), pool(3, 2)];
+
+it('uses a school grant before spending the general allowance', () => {
+	const evocation = { level: 2, school: 'evocation' };
+	const divination = { level: 2, school: 'divination' };
+	const grants = [
+		{ maxLevel: 2, count: 1 },
+		{ maxLevel: 2, count: 1, school: 'evocation' },
+	];
+	expect(spellsFitBookGrants([evocation, divination], grants)).toBe(true);
+	expect(spellsFitBookGrants([divination, divination], grants)).toBe(false);
+	expect(spellbookCopyCost(2, 50)).toEqual({ hours: 2, gp: 50 });
+	expect(spellbookCopyCost(2)).toEqual({ hours: 4, gp: 100 });
+});
 
 describe('cantrip damage scaling (A15 — 5/11/17 steps, both editions)', () => {
 	it('steps the die multiplier at levels 5, 11, 17', () => {

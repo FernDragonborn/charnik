@@ -284,6 +284,14 @@ const classFeatureSchema = baseRow.extend({
 	/** Which rest reopens a feature's single option choice. */
 	choose_on_rest: z.preprocess(blankToUndef, z.enum(['short', 'long']).optional()),
 	cantrips: optInt,
+	spellbook_school: optStr,
+	spellbook_bonus: optInt,
+	spellbook_bonus_max_level: optInt,
+	spellbook_bonus_per_tier: optInt,
+	spellbook_copy_percent: z.preprocess(
+		blankToUndef,
+		z.coerce.number().int().min(1).max(100).optional(),
+	),
 	/** Shared spell-slot levels a feature can restore on a Short Rest, as an L2 budget. */
 	short_rest_slots: optStr,
 	short_rest_slot_pool: optStr,

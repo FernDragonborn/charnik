@@ -263,21 +263,28 @@ export const MAX_SLOT_LEVEL = 9;
 export interface SpellbookGrant {
 	maxLevel: number;
 	count: number;
+	school?: string;
 }
 
 export function spellsFitBookGrants(
-	levels: readonly number[],
+	spells: readonly { level: number; school: string }[],
 	grants: readonly SpellbookGrant[],
 ): boolean {
-	for (let level = 1; level <= MAX_SLOT_LEVEL; level++) {
-		const used = levels.filter((spellLevel) => spellLevel >= level).length;
-		const available = grants.reduce(
-			(total, grant) => total + (grant.maxLevel >= level ? grant.count : 0),
-			0,
-		);
-		if (used > available) return false;
+	const remaining = grants.map((grant) => ({ ...grant })).sort((a, b) => a.maxLevel - b.maxLevel);
+	for (const spell of [...spells].sort((a, b) => b.level - a.level)) {
+		const fits = (grant: SpellbookGrant) => grant.count > 0 && grant.maxLevel >= spell.level;
+		// Preserve the general allowance when a school-specific grant can pay for this spell.
+		const grant =
+			remaining.find((grant) => grant.school === spell.school && fits(grant)) ??
+			remaining.find((grant) => !grant.school && fits(grant));
+		if (!grant) return false;
+		grant.count--;
 	}
 	return true;
+}
+
+export function spellbookCopyCost(level: number, percent = 100): { hours: number; gp: number } {
+	return { hours: (2 * level * percent) / 100, gp: (50 * level * percent) / 100 };
 }
 
 /**
