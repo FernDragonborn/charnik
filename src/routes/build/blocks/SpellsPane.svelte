@@ -14,6 +14,9 @@
 	let schools = $state<string[]>([]);
 	let concentrationOnly = $state(false);
 	let ritualOnly = $state(false);
+	const book = $derived(b.spellPicks.active?.profile.spellbook);
+	const preparing = $derived(!!book && b.spellPicks.preparing);
+	const bookRefs = $derived(new Set(book?.entries.map((entry) => entry.spell)));
 
 	const detail = $derived(rowDetail(previewId ? b.row(previewId) : undefined, 'spell'));
 	const levelLabel = (level: number) =>
@@ -42,6 +45,7 @@
 
 	function passesFacets(row: LoadedRow): boolean {
 		if (row.type !== 'spell') return true;
+		if (preparing && !bookRefs.has(row.effectiveId)) return false;
 		if (schools.length && !schools.includes(String(row.data.school))) return false;
 		if (concentrationOnly && !row.data.concentration) return false;
 		if (ritualOnly && !row.data.ritual) return false;
@@ -53,8 +57,17 @@
 			: [...schools, school]);
 	const selectProfile = (id: string) => {
 		b.spellPicks.profileId = id;
+		b.spellPicks.preparing = false;
 		previewId = null;
 		schools = [];
+	};
+	const showPreparation = (prepare: boolean) => {
+		b.spellPicks.preparing = prepare;
+		previewId = null;
+		query = '';
+		schools = [];
+		concentrationOnly = false;
+		ritualOnly = false;
 	};
 	const profileName = (id: string, fallback: string) => {
 		const choice = b.feats.featSpellPicks.find((taken) => `${taken.feat}.${taken.key}` === id);
@@ -88,6 +101,13 @@
 							})}
 						</span>
 					{/if}
+					{#if pc.bookCounts}
+						<span class="tag" class:accent={pc.bookCounts.learned < pc.bookCounts.cap}>
+							{$_('build.spells.bookCount', {
+								values: { chosen: pc.bookCounts.learned, cap: pc.bookCounts.cap },
+							})}
+						</span>
+					{/if}
 					{#if pc.profile.preparedCap || pc.leveledChosen}
 						<span class="tag" class:accent={pc.leveledChosen < pc.profile.preparedCap}>
 							{$_(
@@ -100,6 +120,16 @@
 			</button>
 		{/each}
 	</div>
+	{#if book}
+		<div class="chips" role="group" aria-label={$_('nav.spellbook')}>
+			<button class="pick-chip" class:on={!preparing} aria-pressed={!preparing} onclick={() => showPreparation(false)}>
+				{$_('build.spells.learnForBook')}
+			</button>
+			<button class="pick-chip" class:on={preparing} aria-pressed={preparing} onclick={() => showPreparation(true)}>
+				{$_('build.spells.prepareFromBook')}
+			</button>
+		</div>
+	{/if}
 	{#if b.spellPicks.activeFeat && b.spellPicks.activeFeat.spells === undefined}
 		<p class="subtext">
 			{$_(ISSUE_KEY.featSpellOwnershipMissing, {

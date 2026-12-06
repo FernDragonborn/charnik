@@ -11,7 +11,7 @@ import { toast } from '#lib/toast/toast.ts';
 import { t, translator, type Translate } from '#lib/i18n/index.ts';
 import { sayText, type SaidText } from '#lib/util/say.ts';
 import { NOTE_KEY } from '#lib/combat/roll.ts';
-import { canCastWithSlots, spellEntries } from '#lib/character/spellcasting.ts';
+import { canCastWithSlots, casterForSpell, spellEntries } from '#lib/character/spellcasting.ts';
 import { upcastPreview } from './spell-roll-name';
 import type { Character } from '#lib/character/schema.ts';
 import type { ResourceDef } from '#lib/effects/facts.ts';
@@ -191,6 +191,8 @@ export class SpellCasting {
 	slotRefusal = (r: SpellRow): SaidText | null => {
 		if (r.level === 0 || this.blockedReason || !this.allowsSlots(r)) return null;
 		if (this.castablePools(r).length) return null;
+		if (!r.prepState && casterForSpell(this.host.sheet, r.ref)?.spellbook)
+			return { key: 'combat.notice.bookSpellUnprepared' };
 		const spend = slotToSpend(
 			r.level,
 			this.host.sheet?.spellcasting.pools ?? [],

@@ -2571,6 +2571,8 @@ A shared class lives in exactly ONE place. Reuse before making a scoped lookalik
 - `function cantripDieMultiplier` — Cantrip damage-dice multiplier at a CHARACTER level — the 5/11/17 steps (identical in 2014 and * 2024, so no per-syst…
 - `function preparedCap` — * The prepared/known set SIZE.
 - `const MAX_SLOT_LEVEL` — The highest spell level a slot can be.
+- `interface SpellbookGrant` — Level-up additions can only use the levels the class could cast at the time.
+- `function spellsFitBookGrants`
 - `function withGainedSlots` — * The table's slot counts plus the slots a feature gave on top of them (`play.spellSlotsGained`).
 - `function slotPools` — Turn a slot-count array into one castable pool per non-empty spell level.
 - `interface PreparableSpell` — A prepared-spell entry (the two flags the cap logic reads).
@@ -2890,4 +2892,4 @@ A shared class lives in exactly ONE place. Reuse before making a scoped lookalik
 - `function didYouMean` — The suffix to append to an error reason: ` — did you mean "x" or "y"?`, or '' if nothing is * close.
 
 ---
-_51 tokens · 116 global classes · 64 components · 1751 exports across 249 modules · 133 duplicate suspects._
+_51 tokens · 116 global classes · 64 components · 1753 exports across 249 modules · 133 duplicate suspects._

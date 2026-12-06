@@ -4,6 +4,7 @@
  * same rule, or a class with room refuses a pick nothing would have charged to the full one.
  */
 import { makeTempContentRoot } from '../../test-support/fixtures';
+import { loadPacks } from '../../test-support/real-content';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { type ContentGraph } from '#lib/content/loader.ts';
 import { build } from './build-view-model.svelte';
@@ -69,5 +70,39 @@ describe('SpellPicks · the Strict cap charges the class the tally would (B11)',
 		// …but a spell on both lists is charged to the wizard, which has four picks left
 		build.spellPicks.toggle(ref('spell', 'mending'));
 		expect(build.draft.selectedSpells).toContain(ref('spell', 'mending'));
+	});
+});
+
+describe.each([
+	{ pack: 'srd-2014', system: '5e', source: 'SRD 5.1', prepared: 6 },
+	{ pack: 'srd-2024', system: '5.5e', source: 'SRD 5.2.1', prepared: 6 },
+] as const)('$system Wizard spellbook', ({ pack, system, source, prepared }) => {
+	it('limits higher-level additions to the levels that grant them and prepares from the book', async () => {
+		build.reset();
+		build.graph = await loadPacks(pack);
+		build.draft.system = system;
+		build.draft.abilities.int = 16;
+		const wizard = `class:${source}:wizard`;
+		build.draft.classes = [{ ...newClassRow(), classId: wizard, level: 3 }];
+		build.spellPicks.profileId = wizard;
+		build.spellPicks.preparing = false;
+		const active = build.spellPicks.active;
+		expect(active?.bookCounts).toEqual({ cap: 10, learned: 0 });
+		expect(active?.profile.preparedCap).toBe(prepared);
+		const second = active?.groups.find((group) => group.level === 2)?.spells.slice(0, 3) ?? [];
+		expect(second).toHaveLength(3);
+		for (const spell of second) build.spellPicks.toggleForActive(spell.effectiveId);
+		expect(build.assembled.build.spells).toHaveLength(2);
+		const first = active?.groups.find((group) => group.level === 1)?.spells.slice(0, 8) ?? [];
+		expect(first).toHaveLength(8);
+		for (const spell of first) build.spellPicks.toggleForActive(spell.effectiveId);
+		expect(build.spellPicks.active?.bookCounts).toEqual({ cap: 10, learned: 10 });
+		expect(build.spellPicks.active?.leveledChosen).toBe(0);
+		build.spellPicks.preparing = true;
+		for (const spell of [...first, ...second]) build.spellPicks.toggleForActive(spell.effectiveId);
+		expect(build.spellPicks.active?.leveledChosen).toBe(prepared);
+		const saved = build.assembled;
+		build.hydrate(saved);
+		expect(build.assembled.build.spells).toEqual(saved.build.spells);
 	});
 });

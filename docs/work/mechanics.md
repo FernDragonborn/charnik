@@ -206,20 +206,6 @@ stay semi-manual.
 
 ## Spellcasting
 
-- [ ] **WIZARD-SPELLBOOK · a wizard keeps a book and prepares from it.** RAW, both
-  editions (SRD 5.2.1 p.77, SRD 5.1 ▸ Wizard ▸ Spellbook): the book starts with six level 1 Wizard
-  spells and gains two on every Wizard level after 1, each of a level the slots reach; the prepared
-  list (2024 `prepared_known`, 2014 INT modifier + Wizard level) is chosen FROM the book. The builder
-  today asks only for the prepared list, so a wizard's book is never written down.
-  **Size**, read from the code: a third `PREPARE_STYLES` entry `spellbook` (`content-vocabulary.ts`,
-  `homebrew.ts`, the schema); a per-level `spellbook_known` column in `class_casting` for both packs
-  (40 rows, transcribed from the two tables); `spellcasting.ts` gains a `bookCap` beside
-  `preparedCap`; `build-todos.ts` owes the book and the prepared list as two lines; the Spells pane
-  adds to the book and marks prepared within it (the entry's `prepared` flag already exists); the
-  sheet's style label; tests over both editions. About 250–300 lines across the two repositories.
-  Copying a found spell into the book (2 hours and 50 GP a level) is the play side's add, said, not
-  charged.
-
 - [~] **Resource subsystem · Mystic Arcanum is a pool, not a slot.** Pools, their pips, the spend
   path, both rests, a slot a feature gives (`gain_slot`), a slot as what an option costs
   (`spend_slot`) and a cost the player names (`x`) are built (`../internals/actions.md` §2,

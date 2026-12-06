@@ -44,7 +44,9 @@
 							class: c.className,
 							ability: abilityShortLabel(c.ability, $_),
 							style: $_(
-								c.prepareStyle === 'known'
+								c.spellbook
+									? 'build.spells.styleSpellbook'
+									: c.prepareStyle === 'known'
 									? 'build.spells.styleKnown'
 									: 'build.spells.stylePrepared',
 							),

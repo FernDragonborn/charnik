@@ -131,6 +131,7 @@ export class BuildVM {
 	/** Reset the draft to a blank new-character state (the BuildVM is a shared singleton, so opening
 	 *  "New character" after a level-up must clear the prior edit/hydrated state). Keeps the graph. */
 	reset = () => {
+		this.spellPicks.preparing = false;
 		this.edit = null;
 		this.pickedPhoto = null; // bytes belong to the build they were picked for, not to the next one
 		this.draft = blankDraft();
@@ -159,6 +160,7 @@ export class BuildVM {
 
 	/** Resume an unfinished build, cache and all. */
 	hydrateDraft = (record: DraftRecord): void => {
+		this.spellPicks.preparing = false;
 		this.edit = null;
 		this.pickedPhoto = null; // see `reset`
 		// parsed, not cast: the record is a file the user can edit and an older Charnik may have written
@@ -173,6 +175,7 @@ export class BuildVM {
 	 *  directly (via `draftFromCharacter`); abilities become manual (base scores) with boosts carried
 	 *  in `hydratedBoosts`, and the existing feats/skills/spells carried for Strict-edit locking. */
 	hydrate = (char: Character) => {
+		this.spellPicks.preparing = false;
 		const loaded = draftFromCharacter(char); // restores the per-slot picks (UBUG-13)
 		// copied BEFORE the draft takes it: `draftFromCharacter` mints a row id for a save made before
 		// rows had one, so reading the character twice would produce two sets of keys
@@ -544,11 +547,18 @@ export class BuildVM {
 			// level re-prepared what they put away and demoted what they never chose — which also moved
 			// the prepared tally against `preparedCap`. The default is for a NEWLY picked spell only:
 			// cantrips are always-prepared, leveled spells start prepared (tweak in the Spellbook).
-			spells: this.draft.selectedSpells.map((ref) => {
+			spells: this.draft.selectedSpells.flatMap<Character['build']['spells'][number]>((ref) => {
 				const had = this.edit?.spellFlags.get(ref);
-				if (had) return { spell: ref, ...had };
+				const book = this.draft.spellbook[ref];
+				if (book) {
+					const held = this.draft.classes.some(({ classId, subclassId }) => classId === book.caster || subclassId === book.caster);
+					if (!held) return [];
+					const { prepared, ...spellbook } = book;
+					return [{ spell: ref, prepared, alwaysPrepared: had?.alwaysPrepared ?? false, spellbook }];
+				}
+				if (had) return [{ spell: ref, ...had }];
 				const lvl = Number(rowOfType(this.graph?.get(ref), 'spell')?.data.level ?? 0);
-				return { spell: ref, prepared: lvl > 0, alwaysPrepared: lvl === 0 };
+				return [{ spell: ref, prepared: lvl > 0, alwaysPrepared: lvl === 0 }];
 			}),
 			notes: this.draft.notes
 		};
@@ -664,7 +674,10 @@ export class BuildVM {
 	openTodo = (todo: BuildTodo, inspector: Inspector = this.inspector) => {
 		const target = targetForTodo(todo);
 		if (!target) return;
-		if (todo.profileId) this.spellPicks.profileId = todo.profileId;
+		if (todo.profileId) {
+			this.spellPicks.profileId = todo.profileId;
+			this.spellPicks.preparing = todo.prepareSpells ?? false;
+		}
 		inspector.open(target);
 	};
 

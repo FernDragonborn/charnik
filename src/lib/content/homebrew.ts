@@ -97,6 +97,7 @@ const NUMBER_FIELDS = new Set([
 	'cantrips_known',
 	'cantrips',
 	'prepared_known',
+	'spellbook_known',
 	'duration_rounds',
 ]);
 

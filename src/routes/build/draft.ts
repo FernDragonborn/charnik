@@ -196,6 +196,7 @@ export interface DraftState {
 	 *  other, because the feat becomes a caster profile of its own. Folds into `build.featSpells`. */
 	slotFeatSpells: Record<string, FeatSpellChoice>;
 	selectedSpells: string[];
+	spellbook: Record<string, { caster: string; prepared: boolean; copied?: true | undefined }>;
 	/** Carried items, in the SAVE's own entry shape rather than a hand-listed copy of it: the copy had
 	 *  already dropped `attuned` once and `base` (which weapon a template magic item IS) once, and each
 	 *  loss was silent because the draft type agreed with the mapper. Borrowing the type makes a new
@@ -252,6 +253,7 @@ export function blankDraft(): DraftState {
 		slotFeatSkills: {},
 		slotFeatSpells: {},
 		selectedSpells: [],
+		spellbook: {},
 		inventory: [],
 		startingKits: {},
 		notes: '',
@@ -289,6 +291,11 @@ export const slotMapSchemas = {
 		}),
 	),
 } as const;
+
+export const spellbookDraftSchema = z.record(
+	z.string(),
+	z.object({ caster: z.string().min(1), prepared: z.boolean(), copied: z.literal(true).optional() }),
+).catch(() => ({}));
 
 const draftStateSchema: z.ZodType<DraftState> = z.object({
 	name: z.string().catch(''),
@@ -334,6 +341,7 @@ const draftStateSchema: z.ZodType<DraftState> = z.object({
 	slotFeatSkills: slotMapSchemas.skills.catch(() => ({})),
 	slotFeatSpells: slotMapSchemas.spells.catch(() => ({})),
 	selectedSpells: z.array(z.string()).catch(() => []),
+	spellbook: spellbookDraftSchema,
 	// the character's own row, whole: a row cut down to the four fields a mundane item has would
 	// resume a draft without the base, the bonus and the choice the player had answered
 	inventory: z.array(inventoryEntry).catch(() => []),
@@ -417,6 +425,11 @@ export function draftFromCharacter(char: Character): DraftState {
 		customLanguages: [...char.build.customLanguages],
 		customTools: [...char.build.customTools],
 		selectedSpells: char.build.spells.map((s) => s.spell),
+		spellbook: Object.fromEntries(
+			char.build.spells.flatMap((entry) => entry.spellbook
+				? [[entry.spell, { ...entry.spellbook, prepared: entry.prepared }]]
+				: []),
+		),
 		// restore the per-slot ASI/feat picks so a level-up shows already-filled slots and re-derives
 		// their boosts from the slots (never re-offers + double-applies them — UBUG-13). Old saves have
 		// empty maps → slots open blank and their boosts stay carried flat via `edit.boosts`.
@@ -510,6 +523,12 @@ export function remapRefs(draft: DraftState, to: (type: ContentType, ref: string
 	draft.selectedLanguages = draft.selectedLanguages.map((r) => to('language', r));
 	draft.inventory = draft.inventory.map((i) => ({ ...i, item: to('item', i.item) }));
 	draft.selectedSpells = draft.selectedSpells.map((r) => to('spell', r));
+	draft.spellbook = Object.fromEntries(
+		Object.entries(draft.spellbook).map(([spell, entry]) => [
+			to('spell', spell),
+			{ ...entry, caster: to(entry.caster.startsWith('subclass:') ? 'subclass' : 'class', entry.caster) },
+		]),
+	);
 }
 
 /** Flat, for anything that has to look at the whole set of picks rather than one type of them. */

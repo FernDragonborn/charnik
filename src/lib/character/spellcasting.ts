@@ -36,6 +36,7 @@ import {
 	type CastPool,
 	type CasterShare,
 	type SlotTable,
+	type SpellbookGrant,
 } from '../rules/spellcasting';
 
 export interface SpellcastingClass {
@@ -61,6 +62,10 @@ export interface SpellcastingClass {
 	 *  spells) — never counted against its prepared or known number, and on its list either way. */
 	grantedSpells: string[];
 	chosenSpells?: string[];
+	spellbook?: {
+		grants: SpellbookGrant[];
+		entries: Character['build']['spells'];
+	};
 	innate?: { pools: string[]; slotPolicy: 'shared' | 'resource_only' };
 }
 
@@ -71,11 +76,12 @@ export interface SpellcastingClass {
  * that class is in its book.
  */
 export function canCastAsRitual(
-	caster: Pick<SpellcastingClass, 'ritualSource'> | undefined,
-	spell: { ritual: boolean; isPrepared: boolean },
+	caster: Pick<SpellcastingClass, 'ritualSource' | 'spellbook'> | undefined,
+	spell: { ritual: boolean; isPrepared: boolean; ref?: string },
 ): boolean {
 	if (!spell.ritual || !caster?.ritualSource) return false;
-	return caster.ritualSource === RITUAL_SOURCE.spellbook || spell.isPrepared;
+	if (caster.ritualSource !== RITUAL_SOURCE.spellbook) return spell.isPrepared;
+	return caster.spellbook?.entries.some((entry) => entry.spell === spell.ref) ?? true;
 }
 
 /** The caster class a spell is cast AS — whose DC / attack / ability are actually used (RAW: a
@@ -97,6 +103,10 @@ export function casterForSpell(
 			(entry) => entry.innate?.pools.includes(pool) && entry.grantedSpells.includes(spellRef),
 		);
 	if (innate) return innate;
+	const bookOwner = classes.find((caster) =>
+		caster.spellbook?.entries.some((entry) => entry.spell === spellRef),
+	);
+	if (bookOwner) return bookOwner;
 	const owning = classes.filter((c) => (c.chosenSpells ?? c.accessSpellIds).includes(spellRef));
 	return (owning.length ? owning : classes).reduce<SpellcastingClass | undefined>(
 		(best, c) => (!best || c.saveDC.value > best.saveDC.value ? c : best),
@@ -195,11 +205,15 @@ function castingCounts(
 	classId: string,
 	level: number,
 	systems: string[],
-): { cantrips: number | undefined; prepared: number | undefined } {
+): { cantrips: number | undefined; prepared: number | undefined; book: number | undefined } {
 	// FILL-DOWN (E5): a class_casting table may be sparse (rows only where counts change). Use the
 	// highest defined level ≤ the target — a gap means "unchanged since the last row", NOT zero.
-	let best: { level: number; cantrips: number | undefined; prepared: number | undefined } | null =
-		null;
+	let best: {
+		level: number;
+		cantrips: number | undefined;
+		prepared: number | undefined;
+		book: number | undefined;
+	} | null = null;
 	for (const r of graph.list('class_casting')) {
 		if (r.data.class_id !== classId) continue;
 		if (!r.systems.some((s) => systems.includes(s))) continue;
@@ -209,11 +223,52 @@ function castingCounts(
 			level: rowLevel,
 			cantrips: num(r.data.cantrips_known),
 			prepared: num(r.data.prepared_known),
+			book: num(r.data.spellbook_known),
 		};
 	}
 	return best
-		? { cantrips: best.cantrips, prepared: best.prepared }
-		: { cantrips: undefined, prepared: undefined };
+		? { cantrips: best.cantrips, prepared: best.prepared, book: best.book }
+		: { cantrips: undefined, prepared: undefined, book: undefined };
+}
+
+function spellbookGrants(
+	graph: ContentGraph,
+	profile: CasterProfile,
+	systems: string[],
+	slots: SlotTable,
+): SpellbookGrant[] {
+	const grants: SpellbookGrant[] = [];
+	let granted = 0;
+	for (let level = 1; level <= profile.level; level++) {
+		const count = castingCounts(graph, profile.ownerId, level, systems).book ?? 0;
+		const maxLevel = maxSpellLevel(slotCountsFor(slots, level));
+		if (maxLevel && count > granted) {
+			grants.push({ maxLevel, count: count - granted });
+			granted = count;
+		}
+	}
+	return grants;
+}
+
+function assignSpellbooks(
+	classes: SpellcastingClass[],
+	spells: Character['build']['spells'],
+	graph: ContentGraph,
+): void {
+	if (!classes.some((caster) => caster.spellbook)) return;
+	const sheet = { spellcasting: { classes } };
+	const entries = new Map<string, Character['build']['spells']>();
+	for (const entry of spells) {
+		const row = graph.get(entry.spell);
+		if (row?.type !== 'spell' || row.data.level <= 0) continue;
+		const owner = entry.spellbook?.caster ?? casterForSpell(sheet, entry.spell)?.classEffectiveId;
+		if (!owner) continue;
+		const owned = entries.get(owner) ?? [];
+		owned.push(entry);
+		entries.set(owner, owned);
+	}
+	for (const caster of classes)
+		if (caster.spellbook) caster.spellbook.entries = entries.get(caster.classEffectiveId) ?? [];
 }
 
 /** Casting ability per caster class id (`spell_ability`, default INT) — the cheap slice the
@@ -505,7 +560,8 @@ export function deriveSpellcasting({
 		const score = scores[p.ability];
 
 		// the source's OWN table (drives its learnable max) + pact's separate pool
-		const ownCounts = slotCountsFor(slotTable(graph, p.slotKind, systems), p.level);
+		const slots = slotTable(graph, p.slotKind, systems);
+		const ownCounts = slotCountsFor(slots, p.level);
 		if (isPact)
 			pools.push(
 				...slotPools(ownCounts, { idPrefix: 'pact', recharge: 'short', forcedUpcast: true }),
@@ -532,8 +588,13 @@ export function deriveSpellcasting({
 			isPact,
 			ritualSource: p.ritualSource,
 			grantedSpells: p.featureSpells.prepared,
+			...(cc.book === undefined
+				? {}
+				: { spellbook: { grants: spellbookGrants(graph, p, systems, slots), entries: [] } }),
 		};
 	});
+
+	assignSpellbooks(classes, character.build.spells, graph);
 
 	// feat profiles come LAST: `classes[0]` is the character's primary caster everywhere it is read as
 	// a fallback, and a feat is never that

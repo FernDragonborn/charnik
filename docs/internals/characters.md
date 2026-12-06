@@ -45,6 +45,11 @@ has independent selections and independent free-cast pools. An older save withou
 its existing flat spell list and preparation flags; ownership is not guessed. A visible derive issue
 asks the player to select the feat's spells before any free-cast pool is offered.
 
+A book spell in `build.spells` can carry `spellbook.caster`, the class or subclass ref that owns
+it. `spellbook.copied` keeps a copied entry out of the level-up allowance. Preparation uses the
+entry's existing `prepared` flag. For older entries the sheet uses the character's existing
+class attribution.
+
 ## One writer per character
 
 Every save of a character takes its turn on **one queue per character** (`repository.ts` ▸
