@@ -6,13 +6,22 @@
 export const PALETTE_SCOPE = { everything: 'everything', character: 'character' } as const;
 export type PaletteScope = (typeof PALETTE_SCOPE)[keyof typeof PALETTE_SCOPE];
 
-export const ui = $state({
+interface UiState {
+	fullBleed: boolean;
+	commandPaletteOpen: boolean;
+	commandPaletteScope: PaletteScope;
+	topbarTucked: boolean;
+	topbarPull: number;
+	topbarPulled: boolean;
+}
+
+export const ui = $state<UiState>({
 	/** when true, `+layout`'s <main> drops its centred padding and spans full width. */
 	fullBleed: false,
 	/** Command-palette visibility. Lives here (not inside CommandPalette) so any trigger — the
 	 *  Ctrl+K shortcut, the header search chip — opens the one palette. */
 	commandPaletteOpen: false,
-	commandPaletteScope: PALETTE_SCOPE.everything as PaletteScope,
+	commandPaletteScope: PALETTE_SCOPE.everything,
 	/** The phone's play screen tucks the app's top bar away while it is mounted; pulling its sheet
 	 *  down from the top draws the bar back, as a chat app's hidden archive (`work/play-layout.md` ▸
 	 *  PHONE-PLAY). */

@@ -77,11 +77,13 @@
 				(entry === newest || (!!newest.group && entry.group === newest.group)) &&
 				entry.labelKey === EFFECT_ON_LINE,
 		);
+		// the line names the effect by its label, a plain string
 		const name = line?.labelValues?.name;
+		if (typeof name !== 'string') return undefined;
 		const effect = combat.character?.play.effects.findLast((e) => e.label === name);
 		const row = effect?.source ? combat.graph?.get(effect.source) : undefined;
 		const words = row ? describedPlainProse(row, app.activeLocale) : '';
-		return line && words ? { name: String(name), words, delta: line.delta ?? [] } : undefined;
+		return line && words ? { name, words, delta: line.delta ?? [] } : undefined;
 	});
 	const lineNotice = $derived(
 		lostConcentration ?? (phone && log[0]?.labelKey === USED_ITEM_NOTICE ? log[0] : undefined),
