@@ -108,7 +108,7 @@
 		</section>
 		<div class="setting-row">
 			<span class="setting-label">Folder</span>
-			<code class="mono-path">C:\Users\fern\Documents\charnik</code>
+			<code class="mono-path">C:\Users\player\Documents\charnik</code>
 		</div>
 		<div class="setting-row">
 			<span class="setting-label"></span>
@@ -136,7 +136,7 @@
 {#if showConflict}
 	<DataConflictDialog
 		rows={conflictRows(current, chosen)}
-		currentPath="C:\Users\fern\Documents\charnik"
+		currentPath="C:\Users\player\Documents\charnik"
 		targetPath="D:\Games\TTRPG\charnik"
 		onPickAnother={() => (showConflict = false)}
 		onRepoint={() => (showConflict = false)}
