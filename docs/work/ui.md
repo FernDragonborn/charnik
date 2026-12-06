@@ -125,17 +125,13 @@
 - [ ] **PHONE-ROUTES · the screens other than play, at phone width.** Exercise the tasks with touch
       at 393×800 in English and 320×680 in Ukrainian, as well as a wide mouse viewport. Keep the
       character's edition, article edition switches, and the same draft and picker behavior.
-  - [ ] **Compendium browse and read.** At 393×800 the spell search starts at y327, below 16 type
-        chips and the browse and edit controls. The empty article reserves 116px and five result
-        rows fit. Tap Acid Splash and two complete rows fit while the article gets 239px, with its
-        own scroll area. At 320×680 the Fireball deep link puts its title at y694, under a list of
-        unfiltered cantrips. Put search and results first, with type and filters on demand. A tap
-        or a link from global search opens the article as the primary view, with edition switching,
-        linked articles, and a visible way back to results. Read the article in one scroll area.
-  - [ ] **Compendium history.** Open Acid Splash from `/compendium` and press browser Back. The
-        URL returns to the list and the old article stays open. The route effect returns early
-        for an empty entry parameter. Back to results clears the article and restores the query,
-        filters, list position and focus. Back from a linked article restores its parent article.
+  - [~] **Compendium browse and read.** The phone layout puts search and results up front and
+        opens articles in a single reader. Types, filters and editing controls are behind one
+        disclosure. The 393px English browse and reader path is exercised. Finish the 320px
+        Ukrainian deep-link and edition-switch checks before closing this.
+  - [~] **Compendium history.** At 393px, opening Acid Splash and returning with browser Back or
+        Back to results restores the list and query. Verify filter and scroll restoration after
+        a linked article, focus on return, and Back from the linked article to its parent.
   - [ ] **Builder tasks and review.** On a fresh build at 393×800, the first class row starts at
         y858 and Create at y2591. The initial viewport has no required-choice list. Tapping Species
         moves `main` down the sheet and scrolls the document another 428px, so `main` ends at y372
