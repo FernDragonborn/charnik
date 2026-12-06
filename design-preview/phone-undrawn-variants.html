@@ -1,0 +1,758 @@
+<!doctype html>
+<meta charset="utf-8" />
+<title>Narrow combat — basic variants</title>
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<style id="tokens">
+/*
+ * Design-token contract (pinned at P1; default values decided P1, see docs/PLAN.md #18).
+ *
+ * Components MUST style only via these CSS custom properties — never hardcode a color,
+ * radius, or spacing literal. Themes are switched by setting `data-theme` on <html>; a
+ * custom theme just overrides the same token NAMES. Token names are SEMANTIC (surface/
+ * text/accent/resource), not palette names, so a theme can remap meaning freely.
+ *
+ * Shipped default = DARK slate + heraldic-crimson accent + gold for resources. `:root`
+ * carries the scales plus the dark palette as the baseline; `[data-theme='light']`
+ * overrides the colors for the light theme. (Fonts are referenced here by family; the
+ * actual Space Grotesk / Inter / JetBrains Mono files are bundled at P7.5 — until then
+ * the fallbacks render.)
+ */
+
+:root {
+	/* ---- spacing scale (4px base) ----
+	 * The half-steps are not decoration: a sheet row packs a label, a number and two controls onto one
+	 * line, and 4→8→12 is too coarse to space that — which is why hundreds of raw px literals grew
+	 * between them. They are DERIVED from the values already in use, so adopting one moves nothing,
+	 * and a theme can now reach the gaps it could not before. */
+	--space-0: 0;
+	--space-1: 0.25rem;
+	--space-1-5: 0.375rem;
+	--space-2: 0.5rem;
+	--space-2-5: 0.625rem;
+	--space-3: 0.75rem;
+	--space-4: 1rem;
+	--space-5: 1.5rem;
+	--space-6: 2rem;
+	--space-8: 3rem;
+
+	/* ---- radius ---- */
+	--radius-xs: 4px; /* a hairline rounding — a tag, a 2px-ish inset marker */
+	--radius-sm: 6px;
+	--radius: 8px; /* the default/base radius — by far the most common (buttons, inputs, chips, cards) */
+	--radius-md: 11px;
+	--radius-lg: 14px;
+	--radius-full: 999px;
+
+	/* ---- typography ---- */
+	--font-display: 'Space Grotesk', system-ui, -apple-system, 'Segoe UI', sans-serif;
+	--font-body: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+	/* `--font-mono` labels/readouts looked jarring in Cyrillic (monospace Cyrillic reads badly), so
+	 * the "mono" token now renders in the same sans family — one consistent typeface across locales.
+	 * (True monospace can come back with a bundled Cyrillic-capable mono font at P7.5.) */
+	--font-mono: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+	--font-size-micro: 0.625rem; /* 10px — tiny mono labels/eyebrows (9/10px unify here) */
+	--font-size-xs: 0.6875rem; /* 11px (11/12px unify here) */
+	--font-size-sm: 0.8125rem; /* 13px */
+	--font-size-body: 0.875rem; /* 14px — body/control text (14/15px unify here) */
+	--font-size-md: 1rem; /* 16px (16/17px unify here) */
+	--font-size-lg: 1.25rem; /* 20px */
+	--font-size-xl: 1.75rem; /* 28px */
+	--font-size-2xl: 2.75rem;
+	/* heading/display ramp — the sizes headers & big readouts actually use (ARCH-4: these
+	 * did not map onto the t-shirt body scale, so a literal px was the only way to hit them;
+	 * naming them as tokens lets the size-unit stylelint guard run and keeps themes overridable) */
+	--font-size-h6: 1.125rem; /* 18px */
+	--font-size-h5: 1.375rem; /* 22px */
+	--font-size-h4: 1.5rem; /* 24px */
+	--font-size-h3: 1.625rem; /* 26px */
+	--font-size-h2: 1.875rem; /* 30px */
+	--font-size-h1: 2.125rem; /* 34px */
+	--line-height: 1.5;
+	--tracking-label: 0.12em; /* mono uppercase labels/eyebrows */
+
+	/* ---- elevation ---- */
+	--shadow-1: 0 1px 2px rgb(0 0 0 / 0.4);
+	--shadow-2: 0 8px 30px rgb(0 0 0 / 0.55);
+
+	/* ---- focus ring (a11y: visible focus is non-negotiable) ---- */
+	--focus-ring: 2px solid var(--color-accent);
+	--focus-offset: 2px;
+
+	/* ---- semantic colors: DARK (shipped default) ---- */
+	color-scheme: dark;
+	--color-bg: #0f1116;
+	--color-surface: #171a21;
+	--color-surface-2: #1f232c;
+	--color-border: #272c37;
+	--color-border-strong: #333a47;
+	--color-text: #e6e8ec;
+	--color-text-muted: #878f9d;
+	--color-accent: #cf2b40; /* heraldic crimson */
+	--color-accent-text: #ffffff;
+	--color-accent-bright: #ef6b78; /* crimson AS TEXT on dark (labels, important) */
+	--color-accent-deep: #b3243a; /* crimson bg behind white text (primary buttons) */
+	--color-accent-soft: #241317; /* dark crimson tint (concentration/active-accent bg) */
+	--color-resource: #caa24a; /* gold — spell slots / resource pips / prepared */
+	--color-resource-soft: #2a2415;
+	--color-good: #3bb8a6; /* teal — positive/confirmation, temp HP, available pips */
+	--color-good-soft: #11302c;
+	--color-good-line: #2c4a45; /* dark teal divider/border (slot pips) */
+	--color-resource-line: #5a4d28; /* dark gold divider/border (recharge/resolution chips) */
+	--color-warning-text: #1a1400; /* readable text ON the amber warning bg (count badges) */
+	--color-success: #3fa66a;
+	--color-warning: #e0a44b;
+	--color-danger: #e0635a;
+	--color-danger-soft: #2a1512; /* faint red tint bg (invalid-cell / danger banners) */
+	--color-death: #000000; /* the ground a dead character's hit-point block stands on */
+	--color-death-text: #ffffff;
+	--color-glint: #ffffff; /* the light a moving surface catches: a spark, a shaft, a bright edge */
+	--color-overlay: rgb(0 0 0 / 0.6);
+}
+
+[data-theme='light'] {
+	color-scheme: light;
+	--color-bg: #eef0ee;
+	--color-surface: #ffffff;
+	--color-surface-2: #f4f6f2;
+	--color-border: #d9ddd6;
+	--color-border-strong: #c3c9bd;
+	--color-text: #1b2024;
+	--color-text-muted: #5a6570;
+	--color-accent: #b3243a;
+	--color-accent-text: #ffffff;
+	--color-accent-bright: #b3243a;
+	--color-accent-deep: #b3243a;
+	--color-accent-soft: #f6dde1;
+	--color-resource: #9a6a1f;
+	--color-resource-soft: #f1e7cf;
+	--color-good: #1f8a7a;
+	--color-good-soft: #d9efe9;
+	--color-good-line: #a6d5cc;
+	--color-resource-line: #cbb684;
+	--color-warning-text: #ffffff;
+	--color-success: #2e7d4f;
+	--color-warning: #9a6a1f;
+	--color-danger: #a32b22;
+	--color-danger-soft: #f7dedb;
+	--color-death: #000000;
+	--color-death-text: #ffffff;
+	--color-glint: #ffffff;
+	--color-overlay: rgb(0 0 0 / 0.4);
+
+	--shadow-1: 0 1px 2px rgb(0 0 0 / 0.08);
+	--shadow-2: 0 10px 30px rgb(0 0 0 / 0.12);
+}
+
+
+</style>
+<!-- Basic mocks, not baked components. Every name and number is the demo character's own
+     (Karroth the Red, 5.5e); the last-roll line and the round counter are illustrative. -->
+<!-- Basic mocks, not baked components. Every name and number is the demo character's own
+     (Karroth the Red, 5.5e); the last-roll line and the round counter are illustrative. -->
+<style>
+	* { box-sizing: border-box; }
+	body { margin: 24px; background: #08090c; color: var(--color-text); font: 14px/1.35 var(--font-body); }
+	.board { display: flex; gap: 28px; align-items: flex-start; }
+	figure { margin: 0; }
+	figcaption { margin-bottom: 10px; }
+	figcaption b { font: 600 17px var(--font-display); display: block; }
+	figcaption span { color: var(--color-text-muted); font-size: 12px; }
+	.kind { font-size: 10px; letter-spacing: .12em; text-transform: uppercase; color: var(--color-resource); }
+	.kind.radical { color: var(--color-accent-bright); }
+
+	/* the window: a third of a 1536-wide desktop, full height */
+	.win { width: 480px; height: 864px; background: var(--color-bg); border: 1px solid var(--color-border-strong);
+		border-radius: 10px; overflow: hidden; display: flex; flex-direction: column; position: relative; }
+	.win.slim { width: 320px; }
+	.chrome { display: flex; align-items: center; gap: 10px; padding: 8px 12px; border-bottom: 1px solid var(--color-border);
+		color: var(--color-text-muted); font-size: 12px; flex: none; }
+	.chrome b { font: 700 15px var(--font-display); color: var(--color-text); }
+	.chrome b i { color: var(--color-accent); font-style: normal; }
+	.chrome .here { color: var(--color-text); background: var(--color-surface-2); padding: 3px 9px; border-radius: 6px; }
+	.chrome .push { margin-inline-start: auto; }
+	.body { flex: 1; min-height: 0; overflow: hidden; padding: 10px 12px; display: flex; flex-direction: column; gap: 10px; }
+	.fade::after { content: ''; position: absolute; inset: auto 0 44px 0; height: 60px;
+		background: linear-gradient(transparent, var(--color-bg)); pointer-events: none; }
+
+	/* vitals: the part that never scrolls away */
+	.vitals { flex: none; padding: 10px 12px; background: var(--color-surface); border-bottom: 1px solid var(--color-border-strong); }
+	.who { display: flex; align-items: baseline; gap: 8px; }
+	.who b { font: 700 18px var(--font-display); }
+	.who span { color: var(--color-accent-bright); font-size: 10px; letter-spacing: .1em; text-transform: uppercase; }
+	.hpline { display: flex; align-items: center; gap: 8px; margin-top: 8px; }
+	.hp { flex: 1; }
+	.hp .num { font: 700 20px var(--font-display); }
+	.hp .num small { font-weight: 400; font-size: 13px; color: var(--color-text-muted); }
+	.hp .num em { font-style: normal; font-size: 12px; color: var(--color-good); }
+	.bar { height: 5px; border-radius: 99px; background: var(--color-surface-2); margin-top: 4px; display: flex; overflow: hidden; }
+	.bar i { background: var(--color-accent); width: 52%; } .bar u { background: var(--color-good); width: 8%; }
+	.amt { width: 54px; height: 34px; border: 1px solid var(--color-border-strong); border-radius: 8px; background: var(--color-bg);
+		display: grid; place-items: center; color: var(--color-text-muted); }
+	.sq { width: 34px; height: 34px; border-radius: 8px; display: grid; place-items: center; font-size: 18px; border: 1px solid; }
+	.sq.dmg { color: var(--color-accent-bright); border-color: var(--color-accent); background: var(--color-accent-soft); }
+	.sq.heal { color: var(--color-good); border-color: var(--color-good); background: var(--color-good-soft); }
+	.stat { text-align: center; padding: 0 6px; border-inline-start: 1px solid var(--color-border); }
+	.stat b { display: block; font: 700 17px var(--font-display); }
+	.stat span { font-size: 9px; letter-spacing: .1em; color: var(--color-text-muted); text-transform: uppercase; }
+	.chips { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 8px; }
+	.chip { font-size: 11px; padding: 2px 8px; border-radius: 99px; border: 1px solid var(--color-border-strong); color: var(--color-text-muted); white-space: nowrap; }
+	.chip.conc { color: var(--color-accent-bright); border-color: var(--color-accent); background: var(--color-accent-soft); }
+	.chip.bad { color: var(--color-accent-bright); border-color: var(--color-accent); }
+	.chip.good { color: var(--color-good); border-color: var(--color-good-line); }
+	.chip.res { color: var(--color-resource); border-color: var(--color-resource-line); }
+
+	/* rows */
+	.card { background: var(--color-surface); border: 1px solid var(--color-border); border-radius: 11px; flex: none; }
+	.head { display: flex; align-items: center; gap: 8px; padding: 9px 12px; font-size: 11px; letter-spacing: .12em; text-transform: uppercase; }
+	.head .sum { margin-inline-start: auto; letter-spacing: 0; text-transform: none; color: var(--color-text-muted); font-size: 12px; }
+	.head .tw { color: var(--color-text-muted); }
+	.row { display: flex; align-items: center; gap: 8px; padding: 7px 12px; border-top: 1px solid var(--color-border); }
+	.row b { font-weight: 600; }
+	.row .meta { color: var(--color-text-muted); font-size: 12px; }
+	.row .end { margin-inline-start: auto; display: flex; gap: 6px; align-items: center; white-space: nowrap; }
+	.hit { font: 700 14px var(--font-display); color: var(--color-resource); }
+	.tag { font-size: 11px; padding: 1px 7px; border-radius: 6px; border: 1px solid var(--color-resource-line); color: var(--color-resource); }
+	.tag.plain { border-color: var(--color-border-strong); color: var(--color-text-muted); }
+	.spent { opacity: .38; }
+	.pip { display: inline-block; width: 10px; height: 10px; border-radius: 50%; border: 1.5px solid var(--color-good); }
+	.pip.on { background: var(--color-good); }
+	.pip.gold { border-color: var(--color-resource); } .pip.gold.on { background: var(--color-resource); }
+	.sect { font-size: 10px; letter-spacing: .14em; text-transform: uppercase; color: var(--color-text-muted); padding: 8px 12px 4px; display: flex; gap: 8px; align-items: center; }
+	.sect.live { color: var(--color-good); } .sect.used { color: var(--color-text-muted); text-decoration: line-through; }
+	.more { padding: 7px 12px; border-top: 1px solid var(--color-border); color: var(--color-text-muted); font-size: 12px; }
+
+	.btns { display: flex; gap: 6px; flex: none; }
+	.btn { padding: 6px 10px; border-radius: 99px; border: 1px solid var(--color-border-strong); font-size: 12px; color: var(--color-text-muted); white-space: nowrap; }
+	.btn.primary { background: var(--color-accent-deep); border-color: var(--color-accent-deep); color: var(--color-accent-text); }
+	.btn.push { margin-inline-start: auto; }
+
+	.tabs { display: flex; gap: 2px; padding: 0 8px; border-bottom: 1px solid var(--color-border-strong); flex: none; overflow: hidden; }
+	.tab { padding: 9px 9px; font-size: 12px; color: var(--color-text-muted); white-space: nowrap; border-bottom: 2px solid transparent; }
+	.tab.on { color: var(--color-text); border-color: var(--color-accent); font-weight: 600; }
+
+	.turn { display: flex; align-items: center; gap: 6px; padding: 8px 12px; border-bottom: 1px solid var(--color-border); flex: none; font-size: 12px; }
+	.econ { padding: 3px 9px; border-radius: 99px; border: 1px solid var(--color-good-line); color: var(--color-good); }
+	.econ.used { border-color: var(--color-border); color: var(--color-text-muted); text-decoration: line-through; }
+
+	.search { display: flex; align-items: center; gap: 8px; padding: 10px 12px; border: 1px solid var(--color-border-strong); border-radius: 11px;
+		background: var(--color-surface); color: var(--color-text-muted); flex: none; }
+	.search.typing { border-color: var(--color-good); color: var(--color-text); }
+	.search kbd { margin-inline-start: auto; font: 11px var(--font-body); border: 1px solid var(--color-border-strong); border-radius: 5px; padding: 1px 6px; color: var(--color-text-muted); }
+	.row.sel { background: var(--color-surface-2); box-shadow: inset 2px 0 var(--color-good); }
+	.saves { display: grid; grid-template-columns: repeat(6, 1fr); gap: 5px; flex: none; }
+	.save { text-align: center; padding: 5px 0; border: 1px solid var(--color-border); border-radius: 8px; background: var(--color-surface); }
+	.save.prof { border-color: var(--color-resource-line); }
+	.save span { display: block; font-size: 9px; letter-spacing: .1em; color: var(--color-text-muted); }
+	.save b { font: 700 14px var(--font-display); }
+
+	.last { flex: none; display: flex; align-items: center; gap: 8px; padding: 0 12px; height: 44px; border-top: 1px solid var(--color-border-strong); background: var(--color-surface); font-size: 12px; }
+	.last .total { font: 700 18px var(--font-display); color: var(--color-text); }
+	.last .meta { color: var(--color-text-muted); }
+	.last .push { margin-inline-start: auto; color: var(--color-text-muted); }
+
+	h2 { font: 600 20px var(--font-display); margin: 40px 0 14px; }
+	.tabbar { display: flex; flex: none; border-top: 1px solid var(--color-border-strong); background: var(--color-surface); }
+	.tabbar span { flex: 1; text-align: center; padding: 10px 0; font-size: 12px; color: var(--color-text-muted); border-top: 2px solid transparent; margin-top: -1px; }
+	.tabbar span.on { color: var(--color-text); font-weight: 600; border-color: var(--color-accent); }
+	.cost { font-size: 10px; font-weight: 700; width: 18px; height: 18px; border-radius: 5px; display: grid; place-items: center; border: 1px solid var(--color-good-line); color: var(--color-good); flex: none; }
+	.cost.none { border-color: var(--color-border); color: var(--color-text-muted); }
+	.row.spent { opacity: .38; }
+	.grid { display: flex; flex-wrap: wrap; gap: 6px; padding: 8px 12px 10px; border-top: 1px solid var(--color-border); }
+	.grid .btn b { color: var(--color-resource); margin-inline-start: 4px; }
+	.win.slim .turn { gap: 4px; padding: 6px 8px; } .win.slim .econ { padding: 2px 6px; }
+
+
+
+	.win.phone { width: 360px; height: 760px; }
+	.vit2 { flex: none; padding: 9px 12px 8px; background: var(--color-surface); border-bottom: 1px solid var(--color-border-strong); }
+	.vit2 .top { display: flex; align-items: center; gap: 6px; }
+	.vit2 .top b.name { font: 700 16px var(--font-display); margin-inline-end: auto; }
+	.vit2 .hp { min-width: 0; }
+	.vit2 .hpline { margin-top: 6px; }
+	.oneline { display: flex; gap: 5px; margin-top: 8px; overflow: hidden; flex-wrap: nowrap; }
+	.chip.more { color: var(--color-text); border-style: dashed; }
+	.chip.owed { color: var(--color-warning); border-color: var(--color-warning); }
+	.strip { display: flex; align-items: center; gap: 6px; padding: 7px 12px; border-bottom: 1px solid var(--color-border); flex: none; font-size: 12px; }
+	.strip .btn.on { color: var(--color-good); border-color: var(--color-good-line); }
+	.strip .x { margin-inline-start: 2px; color: var(--color-text-muted); }
+	.tab6 span { font-size: 10px; padding: 6px 0 7px; line-height: 1.25; }
+	.tab6 span i { display: block; font-style: normal; font-size: 15px; }
+	.last .tray { margin-inline-start: 8px; width: 30px; height: 30px; border-radius: 8px; display: grid; place-items: center; background: var(--color-accent-deep); color: var(--color-accent-text); }
+	.queue { border: 1px solid var(--color-warning); border-radius: 11px; background: var(--color-surface); flex: none; }
+	.queue .sect { color: var(--color-warning); }
+	.queue .ask { padding: 2px 12px 10px; display: flex; align-items: center; gap: 6px; }
+	.queue .ask b { margin-inline-end: auto; }
+	.dc { width: 40px; height: 30px; border: 1px solid var(--color-border-strong); border-radius: 8px; display: grid; place-items: center; background: var(--color-bg); }
+	.scrim { position: absolute; inset: 0; background: var(--color-overlay); }
+	.sheet { position: absolute; inset: auto 0 0 0; background: var(--color-surface); border-top: 1px solid var(--color-border-strong); border-radius: 16px 16px 0 0; padding: 8px 14px 16px; }
+	.sheet::before { content: ''; display: block; width: 36px; height: 4px; border-radius: 9px; background: var(--color-border-strong); margin: 0 auto 10px; }
+	.sheet h3 { font: 600 16px var(--font-display); margin: 0 0 8px; display: flex; align-items: baseline; gap: 8px; }
+	.sheet h3 small { font: 400 12px var(--font-body); color: var(--color-text-muted); }
+	.sheet .line { display: flex; align-items: center; gap: 8px; padding: 7px 0; border-top: 1px solid var(--color-border); }
+	.sheet .line .end { margin-inline-start: auto; display: flex; gap: 6px; align-items: center; }
+	.switch { width: 34px; height: 20px; border-radius: 99px; border: 1px solid var(--color-border-strong); position: relative; }
+	.switch::after { content: ''; position: absolute; top: 2px; left: 2px; width: 14px; height: 14px; border-radius: 50%; background: var(--color-text-muted); }
+	.stepper { display: flex; align-items: center; justify-content: center; gap: 14px; padding: 6px 0 10px; }
+	.stepper .big { font: 700 30px var(--font-display); } .stepper .big small { font-size: 16px; font-weight: 400; color: var(--color-text-muted); }
+	.stepper .sq { width: 44px; height: 44px; border-color: var(--color-border-strong); color: var(--color-text); }
+	.slotbar { display: grid; grid-template-columns: repeat(9, 1fr); gap: 3px; flex: none; }
+	.slotbar div { text-align: center; padding: 4px 0; border-radius: 7px; border: 1px solid var(--color-good-line); background: var(--color-surface); }
+	.slotbar div span { display: block; font-size: 9px; color: var(--color-text-muted); }
+	.slotbar div b { font: 700 14px var(--font-display); color: var(--color-good); }
+	.slotbar div.empty { border-color: var(--color-border); } .slotbar div.empty b { color: var(--color-text-muted); }
+	.slotbar div.sel { outline: 2px solid var(--color-good); }
+	.lvl { display: flex; align-items: center; gap: 6px; padding: 8px 12px 4px; font-size: 10px; letter-spacing: .14em; text-transform: uppercase; color: var(--color-text-muted); }
+	.lvl .pips { margin-inline-start: auto; display: flex; gap: 5px; align-items: center; letter-spacing: 0; }
+	.ghost { height: 30px; border-top: 1px solid var(--color-border); display: flex; align-items: center; padding: 0 12px; }
+	.ghost::before { content: ''; height: 8px; width: var(--w, 45%); border-radius: 9px; background: var(--color-surface-2); }
+	.cols { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; flex: none; }
+	.abil { display: flex; align-items: center; gap: 5px; padding: 7px 9px 4px; font-size: 10px; letter-spacing: .1em; text-transform: uppercase; color: var(--color-accent-bright); }
+	.abil .end { margin-inline-start: auto; display: flex; gap: 4px; letter-spacing: 0; text-transform: none; }
+	.abil .tag { font-size: 10px; padding: 1px 5px; }
+	.sk { display: flex; align-items: center; gap: 6px; padding: 5px 9px; font-size: 13px; }
+	.sk i { width: 6px; height: 6px; border-radius: 50%; border: 1px solid var(--color-text-muted); flex: none; }
+	.sk i.p { background: var(--color-resource); border-color: var(--color-resource); }
+	.sk b { margin-inline-start: auto; font: 700 13px var(--font-display); }
+	.keypad { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top: 10px; }
+	.keypad span { height: 44px; border-radius: 9px; background: var(--color-surface-2); display: grid; place-items: center; font: 600 18px var(--font-display); }
+	.readout { display: flex; align-items: baseline; gap: 8px; }
+	.readout b { font: 700 34px var(--font-display); } .readout span { color: var(--color-text-muted); font-size: 12px; }
+	.three { display: grid; grid-template-columns: 1.3fr 1fr 1fr; gap: 6px; margin-top: 10px; }
+	.three span { height: 44px; border-radius: 9px; display: grid; place-items: center; font-weight: 600; border: 1px solid; }
+	.three .d { background: var(--color-accent-deep); border-color: var(--color-accent-deep); color: var(--color-accent-text); }
+	.three .h { color: var(--color-good); border-color: var(--color-good); background: var(--color-good-soft); }
+	.three .t { color: var(--color-text-muted); border-color: var(--color-border-strong); }
+	.dim { opacity: .35; }
+
+	/* PHONE TYPE SCALE — nothing under 11px, body 15px, a row a finger can hit (48px) */
+	.phone { font-size: 15px; }
+	.phone .chrome { font-size: 14px; padding: 10px 12px; } .phone .chrome b { font-size: 16px; }
+	.phone .vit2 .hp .num { font-size: 22px; } .phone .hp .num small { font-size: 15px; } .phone .hp .num em { font-size: 13px; }
+	.phone .stat b { font-size: 19px; } .phone .stat span { font-size: 11px; } .phone .stat { padding: 0 9px; }
+	.phone .chip { font-size: 13px; padding: 4px 10px; }
+	.phone .strip { font-size: 14px; padding: 8px 12px; } .phone .btn { font-size: 14px; padding: 7px 12px; }
+	.phone .econ { padding: 6px 10px; }
+	.phone .row { min-height: 48px; } .phone .row .meta, .phone .more { font-size: 13px; }
+	.phone .hit { font-size: 17px; } .phone .tag { font-size: 12px; padding: 2px 8px; }
+	.phone .cost { width: 22px; height: 22px; font-size: 12px; }
+	.phone .pip { width: 14px; height: 14px; }
+	.phone .head, .phone .sect, .phone .lvl, .phone .abil { font-size: 12px; }
+	.phone .save span { font-size: 11px; } .phone .save b { font-size: 17px; } .phone .save { padding: 7px 0; }
+	.phone .last { height: 48px; font-size: 14px; } .phone .last .total { font-size: 20px; }
+	.phone .tab6 span { font-size: 11px; padding: 7px 0 8px; } .phone .tab6 span i { font-size: 19px; }
+	.phone .sk { font-size: 15px; min-height: 40px; padding: 4px 9px; } .phone .sk b { font-size: 15px; }
+	.phone .tag { white-space: nowrap; } .phone .abil { min-height: 38px; } .phone .abil .tag { font-size: 11px; padding: 4px 6px; }
+	.phone .slotbar div span { font-size: 11px; } .phone .slotbar div b { font-size: 17px; } .phone .slotbar div { padding: 5px 0; }
+	.phone .sheet .line { min-height: 44px; } .phone .ghost { height: 44px; }
+	.phone .dc { width: 46px; height: 38px; }
+	.phone .queue .ask { flex-wrap: wrap; row-gap: 8px; } .phone .queue .ask b { flex: 1 1 100%; }
+	.phone .queue .ask .gap { margin-inline-end: auto; }
+	.phone.fade::after { inset: auto 0 106px 0; }
+
+
+
+	/* v3:start */
+	.ic { flex: none; vertical-align: -4px; }
+	.chrome .ic { vertical-align: -3px; }
+	.tab6 span svg { display: block; margin: 0 auto 2px; }
+	.strip .btn .ic, .last .ic { vertical-align: -3px; }
+	.abils { display: grid; grid-template-columns: repeat(6, 1fr); gap: 5px; flex: none; }
+	.abils.big { grid-template-columns: repeat(3, 1fr); gap: 6px; }
+	.abl { border: 1px solid var(--color-border); border-radius: 10px; background: var(--color-surface); text-align: center; overflow: hidden; }
+	.abl span { display: block; font-size: 11px; letter-spacing: .1em; color: var(--color-text-muted); padding-top: 5px; }
+	.abl b { display: block; font: 700 20px var(--font-display); line-height: 1.25; }
+	.abl u { display: block; text-decoration: none; font-size: 11px; padding: 4px 0; border-top: 1px solid var(--color-border); color: var(--color-text-muted); }
+	.abl.prof u { color: var(--color-resource); border-color: var(--color-resource-line); background: var(--color-resource-soft); }
+	.grid2 { display: grid; grid-template-columns: 1fr 1fr; }
+	.grid2 .sk { border-top: 1px solid var(--color-border); min-height: 44px; }
+	.grid2 .sk:nth-child(-n+2) { border-top: 0; }
+	.grid2 .sk:nth-child(odd) { border-inline-end: 1px solid var(--color-border); }
+	.skl { display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 0 12px; border-top: 1px solid var(--color-border); }
+	.skl:first-child { border-top: 0; }
+	.skl small { width: 30px; font-size: 11px; letter-spacing: .08em; color: var(--color-text-muted); text-transform: uppercase; }
+	.skl i { width: 7px; height: 7px; border-radius: 50%; border: 1px solid var(--color-text-muted); flex: none; }
+	.skl i.p { background: var(--color-resource); border-color: var(--color-resource); }
+	.skl b { margin-inline-start: auto; font: 700 16px var(--font-display); }
+	.types { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; margin-top: 8px; }
+	.type { position: relative; height: 42px; border-radius: 9px; display: grid; place-items: center; color: var(--color-text-muted); border: 1px solid transparent; }
+	.type.on { color: var(--color-text); border-color: var(--color-good); background: var(--color-good-soft); }
+	.type em { position: absolute; inset: 0 3px auto auto; font: 700 11px var(--font-body); font-style: normal; color: var(--color-good); }
+	.readout .mark { font-weight: 700; color: var(--color-good); }
+	.arr { display: flex; align-items: center; gap: 8px; padding: 10px 12px; background: var(--color-resource-soft); border-bottom: 1px solid var(--color-resource-line); color: var(--color-resource); font-size: 14px; flex: none; }
+	.arr .btn { margin-inline-start: auto; color: var(--color-text); }
+	.row .grip { color: var(--color-text-muted); }
+	.last.ask { background: color-mix(in srgb, var(--color-warning) 14%, var(--color-surface)); border-top-color: var(--color-warning); }
+	.last.ask .count { min-width: 20px; height: 20px; border-radius: 99px; background: var(--color-warning); color: var(--color-warning-text); display: grid; place-items: center; font: 700 12px var(--font-body); }
+	.win.auto { height: auto; }
+	.cap { padding: 14px 12px 6px; font-size: 13px; color: var(--color-text-muted); }
+	.cap b { color: var(--color-text); display: block; font-size: 14px; }
+	.adv { display: grid; grid-template-columns: 1fr 1.2fr 1fr; gap: 6px; margin: 4px 0 10px; }
+	.adv span { height: 44px; border-radius: 9px; display: grid; place-items: center; border: 1px solid var(--color-border-strong); font-size: 14px; }
+	.adv .go { background: var(--color-accent-deep); border-color: var(--color-accent-deep); color: var(--color-accent-text); font-weight: 600; }
+	.tab6 span.gone { opacity: .35; }
+	.cols2 { display: grid; grid-template-columns: 1fr 1fr; }
+	.cols2 > div:first-child { border-inline-end: 1px solid var(--color-border); }
+	.grp { font-size: 11px; letter-spacing: .14em; text-transform: uppercase; color: var(--color-accent-bright); padding: 12px 9px 2px; }
+	.row > .ic, .row > b + .ic { color: var(--color-accent-bright); margin-inline-start: -2px; }
+	.econ .ic { vertical-align: -2px; }
+	.phone .strip { gap: 5px; }
+	.sheet .line .meta { color: var(--color-text-muted); font-size: 13px; }
+	/* the turn bar's own pips (Turnbar.svelte): the SHAPE names the slot */
+	.tp { display: inline-block; flex: none; width: 13px; height: 13px; background: var(--pip); }
+	.tp.a { --pip: var(--color-good); border-radius: 50%; margin-inline: 1px; }
+	.tp.b { --pip: var(--color-warning); width: 15px; clip-path: polygon(50% 4%, 100% 96%, 0 96%); }
+	.tp.r { --pip: var(--color-accent-bright); width: 15px; height: 15px; clip-path: polygon(50% 0, 58% 42%, 100% 50%, 58% 58%, 50% 100%, 42% 58%, 0 50%, 42% 42%); }
+	.tp.used { --pip: var(--color-border-strong); }
+	.tp.none { background: none; width: 15px; }
+	.econ .tp { vertical-align: -2px; }
+	.sect .tp { vertical-align: -2px; margin-inline-end: 6px; }
+	.sumrow { display: flex; align-items: center; gap: 10px; padding: 10px 12px; min-height: 48px; }
+	.sumrow + .sumrow { border-top: 1px solid var(--color-border); }
+	.sumrow .meta { color: var(--color-text-muted); font-size: 13px; }
+	.sumrow .end { margin-inline-start: auto; display: flex; gap: 6px; align-items: center; }
+	.loadbar { flex: 1; height: 6px; border-radius: 99px; background: var(--color-surface-2); overflow: hidden; }
+	.loadbar i { display: block; height: 100%; width: 9%; background: var(--color-good); }
+	.load { text-align: end; } .load small { display: block; font-size: 11px; color: var(--color-text-muted); }
+	.coins { display: grid; grid-template-columns: repeat(5, 1fr); gap: 5px; padding: 10px 12px; border-top: 1px solid var(--color-border); }
+	.sheet .coins { padding-inline: 0; border-top: 0; }
+	.coin { text-align: center; border: 1px solid var(--color-border); border-radius: 9px; padding: 5px 0; }
+	.coin span { display: block; font-size: 11px; letter-spacing: .1em; color: var(--color-text-muted); }
+	.coin b { font: 700 17px var(--font-display); }
+	.coin.on { border-color: var(--color-resource); background: var(--color-resource-soft); }
+	.state { font-size: 12px; padding: 3px 9px; border-radius: 99px; border: 1px solid var(--color-good-line); color: var(--color-good); background: var(--color-good-soft); white-space: nowrap; }
+	.sheet p { margin: 0 0 10px; font-size: 14px; line-height: 1.5; }
+	.sheet .line.danger { color: var(--color-danger); }
+	.sheet .qty { min-width: 26px; text-align: center; font: 700 17px var(--font-display); }
+	.sheet .sq { border-color: var(--color-border-strong); }
+	.rate { padding-top: 10px; font-size: 12px; color: var(--color-text-muted); text-align: center; }
+	.idcard { padding: 12px; } .idcard b { display: block; font: 600 15px var(--font-display); }
+	.idcard span { color: var(--color-text-muted); font-size: 13px; } .idcard .btns { margin-top: 10px; }
+	.idcard .btn.primary { color: var(--color-accent-text); }
+	.presets { margin: 0; flex: none; } .chip.sel { color: var(--color-text); border-color: var(--color-accent); background: var(--color-accent-soft); }
+	.head .sum .ic { vertical-align: -2px; }
+	.seg { display: grid; grid-template-columns: repeat(3, 1fr); border: 1px solid var(--color-border-strong); border-radius: 10px; overflow: hidden; flex: none; }
+	.seg span { text-align: center; padding: 9px 0; font-size: 14px; color: var(--color-text-muted); }
+	.seg span.on { background: var(--color-surface-2); color: var(--color-text); font-weight: 600; }
+	.para { padding: 4px 12px 8px; } .para i { display: block; height: 9px; border-radius: 9px; background: var(--color-surface-2); margin: 10px 0; width: var(--w); }
+	.idcard { display: flex; gap: 12px; align-items: flex-start; }
+	.portrait { width: 60px; height: 60px; border-radius: 12px; background: var(--color-surface-2); display: grid; place-items: center; color: var(--color-text-muted); flex: none; }
+	.phone .search { font-size: 14px; }
+	.win.phone.tall { height: auto; } .win.phone.tall .body { overflow: visible; flex: none; }
+	.sum2 { display: flex; align-items: center; gap: 8px; padding: 11px 12px; }
+	.sum2 b { font: 700 15px var(--font-display); white-space: nowrap; } .sum2 .meta { color: var(--color-text-muted); font-size: 13px; }
+	.coinline { display: flex; align-items: center; gap: 14px; padding: 10px 12px; border-top: 1px solid var(--color-border); font-size: 13px; color: var(--color-text-muted); }
+	.coinline b { color: var(--color-text); font: 700 15px var(--font-display); } .coinline .ic { margin-inline-start: auto; }
+	.irow { display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 12px; border-top: 1px solid var(--color-border); font-size: 15px; }
+	.irow .st { color: var(--color-text-muted); font-size: 13px; white-space: nowrap; }
+	.irow .end { margin-inline-start: auto; display: flex; gap: 10px; align-items: center; }
+	.irow .q { font: 700 14px var(--font-display); color: var(--color-resource); }
+	.irow .att { font-size: 12px; color: var(--color-resource); }
+	.irow .use { min-height: 30px; display: grid; place-items: center; padding: 0 14px; border-radius: 99px; border: 1px solid var(--color-good-line); color: var(--color-good); font-size: 13px; }
+	.gchips { display: flex; flex-wrap: wrap; gap: 6px; padding: 2px 12px 12px; }
+	.gchips span { padding: 7px 12px; border-radius: 99px; background: var(--color-surface-2); font-size: 14px; }
+	.gchips span b { color: var(--color-resource); margin-inline-start: 6px; font: 700 13px var(--font-display); }
+	.card > .grid2 { border-top: 1px solid var(--color-border); }
+	.irow .use.eq { border-color: var(--color-border-strong); color: var(--color-text); }
+	.result { flex: none; border-top: 1px solid var(--color-border-strong); background: var(--color-surface); padding: 10px 12px 12px; }
+	.rhead { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; } .rhead b { font: 600 15px var(--font-display); } .rhead .chip { margin-inline-start: auto; }
+	.rcols { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+	.rcols > div { background: var(--color-bg); border: 1px solid var(--color-border); border-radius: 10px; padding: 8px 10px; }
+	.rcols span { display: block; font-size: 11px; letter-spacing: .12em; text-transform: uppercase; color: var(--color-text-muted); }
+	.rcols b { display: block; font: 700 30px var(--font-display); line-height: 1.15; } .rcols small { display: block; font-size: 12px; color: var(--color-text-muted); }
+	.rcols .crit { border-color: var(--color-resource-line); } .rcols .crit b { color: var(--color-resource); }
+	.tline { display: flex; align-items: center; gap: 6px; padding: 8px 0; border-top: 1px solid var(--color-border); min-height: 46px; }
+	.tline .tok { padding: 5px 9px; border-radius: 7px; background: var(--color-bg); border: 1px solid var(--color-border-strong); font: 600 14px var(--font-display); }
+	.tline .meta { color: var(--color-text-muted); font-size: 13px; } .tline .end { margin-inline-start: auto; }
+	.dice8 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin: 10px 0 0; }
+	.dice8 span { height: 42px; border-radius: 9px; background: var(--color-surface-2); display: grid; place-items: center; font: 600 14px var(--font-display); }
+	.bigbtn { height: 46px; border-radius: 10px; display: flex; gap: 8px; align-items: center; justify-content: center; background: var(--color-accent-deep); color: var(--color-accent-text); font-weight: 600; margin-top: 10px; }
+	.bigbtn.ghostbtn { background: none; border: 1px dashed var(--color-border-strong); color: var(--color-text); font-weight: 400; }
+	.pd { width: 10px; height: 10px; border-radius: 50%; flex: none; border: 1.5px solid var(--color-resource); }
+	.pd.on { background: var(--color-resource); }
+	.cm { color: var(--color-text-muted); font-size: 13px; }
+	.row .meta .ic { vertical-align: -3px; }
+	.ban { flex: none; padding: 10px 12px; border-radius: 10px; background: var(--color-danger-soft); color: var(--color-danger); font-size: 14px; }
+	.blocked { opacity: .4; display: flex; flex-direction: column; gap: 10px; }
+	.vit2.down { background: var(--color-death); } .vit2.down .dn { color: var(--color-accent-bright); }
+	.dsaves { display: flex; align-items: center; gap: 7px; margin-top: 10px; font-size: 12px; color: var(--color-text-muted); } .dsaves .gap { flex: 1; }
+	.dp { width: 16px; height: 16px; border-radius: 50%; border: 1.5px solid var(--color-good); } .dp.on { background: var(--color-good); }
+	.dp.f { border-color: var(--color-accent); } .dp.f.on { background: var(--color-accent); }
+	.sheet .note { color: var(--color-text-muted); font-size: 13px; margin: 8px 0; }
+	.sheet .line.off { opacity: .4; } .sheet .line .x { color: var(--color-text-muted); padding-inline: 4px; }
+	.sheet .line .chip { margin-inline-start: 4px; }
+	.chip.add { border-style: dashed; color: var(--color-text); font-weight: 700; padding-inline: 9px; } .chip.add.wide { font-weight: 400; }
+	.sect .fold { margin-inline-start: auto; color: var(--color-text-muted); } .sect .fold .ic { vertical-align: -3px; }
+	.chip .ic { vertical-align: -2px; } .cm .ic { vertical-align: -2px; }
+	.vit2.real { padding: 8px 12px 8px; } .realhp { display: block; width: 100%; border-radius: 12px; }
+	.vit2.real .top { margin-top: 8px; justify-content: flex-start; } .vit2.real .stat:first-child { border: 0; padding-inline-start: 0; }
+	.ab2 { display: grid; grid-template-columns: repeat(6, 1fr); gap: 5px; flex: none; }
+	.abh { text-align: center; font-size: 11px; letter-spacing: .1em; color: var(--color-text-muted); }
+	.abc { height: 44px; display: grid; place-items: center; border: 1px solid var(--color-border); border-radius: 9px; background: var(--color-surface); }
+	.abc b { font: 700 17px var(--font-display); }
+	.abc.sv { background: var(--color-bg); } .abc.sv.prof { border-color: var(--color-resource-line); background: var(--color-resource-soft); color: var(--color-resource); }
+	.ab2cap { display: flex; justify-content: space-between; font-size: 11px; color: var(--color-text-muted); margin-top: -4px; flex: none; }
+	.abl.halves > div { display: grid; grid-template-columns: 1fr 1fr; border-top: 1px solid var(--color-border); margin-top: 4px; }
+	.abl.halves > div b { height: 46px; display: grid; place-content: center; font-size: 19px; }
+	.abl.halves > div b + b { border-inline-start: 1px solid var(--color-border); }
+	.abl.halves > div b small { display: block; font: 400 10px var(--font-body); color: var(--color-text-muted); }
+	.abl.halves > div b.prof { color: var(--color-resource); background: var(--color-resource-soft); }
+	.pair { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 4px; } .pair.three { grid-template-columns: repeat(3, 1fr); }
+	.pair span { height: 64px; border-radius: 12px; border: 1px solid var(--color-border-strong); background: var(--color-bg); display: grid; place-content: center; text-align: center; }
+	.pair small { font-size: 12px; color: var(--color-text-muted); } .pair b { font: 700 22px var(--font-display); }
+	.adv .plainmid { color: var(--color-text); background: var(--color-surface-2); }
+	.last.note { color: var(--color-text); gap: 8px; height: auto; min-height: 48px; padding-block: 8px; line-height: 1.3; background: var(--color-surface-2); }
+	.last.note .ic { color: var(--color-text-muted); }
+	.formhp { color: var(--color-good); }
+	.sheet.tallsheet { max-height: 86%; overflow: hidden; }
+	.sheet .line.picked { color: var(--color-good); font-weight: 600; } .sheet:has(.line.picked) .line > span:first-child { margin-inline-end: auto; }
+	.sheet:has(.line.picked) .line::after { content: ''; flex: none; width: 16px; text-align: end; }
+	.sheet:has(.line.picked) .line.picked::after { content: '✓'; }
+	.sheet .tableline { border-top: 0; color: var(--color-text-muted); }
+	.gchips.flush { padding-inline: 0; } .gchips span.on { background: var(--color-accent-soft); outline: 1px solid var(--color-accent); }
+	.links { display: flex; justify-content: space-between; font-size: 13px; color: var(--color-text-muted); flex: none; margin-top: -2px; }
+	.offer { padding: 12px; } .offer b { font: 600 15px var(--font-display); } .offer p { margin: 6px 0 10px; font-size: 13px; color: var(--color-text-muted); }
+	.hint { margin: 0; font-size: 13px; color: var(--color-text-muted); flex: none; }
+	.textarea { border: 1px solid var(--color-good); border-radius: 10px; min-height: 76px; margin-bottom: 10px; }
+	.syskbd { margin: 12px -14px -16px; height: 232px; background: var(--color-surface-2); border-top: 1px dashed var(--color-border-strong); display: grid; place-content: center; text-align: center; gap: 4px; }
+	.syskbd b { font: 600 15px var(--font-display); color: var(--color-text-muted); } .syskbd span { font-size: 12px; color: var(--color-text-muted); }
+	.beamlist { display: grid; gap: 8px; }
+	.beam { display: flex; align-items: center; gap: 12px; padding: 8px 12px; border: 1px solid var(--color-border); border-radius: 10px; background: var(--color-bg); }
+	.beam .n { width: 22px; height: 22px; flex: none; border-radius: 50%; background: var(--color-surface-2); display: grid; place-items: center; font-size: 12px; color: var(--color-text-muted); }
+	.beam { gap: 6px; } .beam .n { margin-inline-end: 6px; } .beam .arrow { color: var(--color-text-muted); margin-inline: 6px; }
+	.beam .how { margin-inline-start: auto; font-size: 12px; color: var(--color-text-muted); white-space: nowrap; }
+	.rcols.stack u { display: flex; align-items: baseline; gap: 6px; text-decoration: none; margin-top: 6px; padding-top: 6px; border-top: 1px solid var(--color-border); }
+	.rcols.stack u b { font-size: 22px; } .rcols.stack u small { display: inline; } .rcols.stack small .ic { vertical-align: -2px; }
+	.beam b { font: 700 24px var(--font-display); } .beam small { font-size: 12px; color: var(--color-text-muted); white-space: nowrap; } .beam small .ic { vertical-align: -2px; }
+	.sheet .line.way { min-height: 60px; } .sheet .line.way small { display: block; font-size: 13px; color: var(--color-text-muted); margin-top: 2px; }
+	.chrome .seat { color: var(--color-good); }
+	.ask2 { padding: 10px 0; border-top: 1px solid var(--color-border); display: grid; gap: 8px; } .ask2 > div { display: flex; gap: 6px; justify-content: flex-end; }
+	.ask2 .chip { margin-inline-start: 4px; } .ask2 .ic { vertical-align: -2px; }
+	.sqbtn { width: 36px; height: 36px; flex: none; border-radius: 99px; border: 1px solid var(--color-border-strong); display: grid; place-items: center; color: var(--color-text-muted); }
+	.ask3 { display: flex; align-items: center; gap: 8px; padding: 10px 0; border-top: 1px solid var(--color-border); min-height: 56px; }
+	.ask3 > span:first-child { margin-inline-end: auto; } .ask3 small { display: block; font-size: 13px; color: var(--color-good); margin-top: 2px; }
+	.ask3 .reply { display: flex; gap: 6px; align-items: center; flex: none; } .ask3 .ic { vertical-align: -2px; }
+	.sheet .line .sqbtn { margin-inline-start: 0; }
+	.sheet.full { inset: 54px 0 0 0; display: flex; flex-direction: column; gap: 10px; overflow: hidden; }
+	.shead { display: flex; align-items: center; } .shead h3 { margin: 0 auto 0 0; }
+	.sheet.full .gchips span b { color: var(--color-text-muted); font-weight: 400; margin-inline-start: 4px; }
+	.addlist { flex: 1; min-height: 0; overflow: hidden; margin-inline: -14px; }
+	.addrow { display: flex; align-items: center; gap: 10px; min-height: 56px; padding: 0 14px; border-top: 1px solid var(--color-border); }
+	.addrow > span:first-child { margin-inline-end: auto; } .addrow small { display: block; font-size: 13px; color: var(--color-text-muted); }
+	.addrow.taken { background: var(--color-good-soft); } .addrow.taken .sqbtn { border-color: var(--color-good-line); color: var(--color-good); }
+	.stepper2 { display: flex; align-items: center; gap: 8px; } .stepper2 b { min-width: 18px; text-align: center; font: 700 16px var(--font-display); color: var(--color-good); }
+	.kind { display: flex; align-items: center; min-height: 48px; padding: 0 14px; border-top: 1px solid var(--color-border); font-size: 12px; letter-spacing: .12em; text-transform: uppercase; }
+	.kind .sum { margin-inline-start: auto; letter-spacing: 0; color: var(--color-text-muted); font-size: 13px; } .kind .sum .ic { vertical-align: -3px; }
+	.kind.open { background: var(--color-surface-2); }
+	.sheet .btns .meta { color: var(--color-text-muted); font-size: 13px; align-self: center; }
+	.seg.duo { grid-template-columns: 1fr 1fr; } .seg.duo span { padding: 7px 10px; font-size: 13px; white-space: nowrap; }
+	.sheet .line.scope { border-top: 0; padding-top: 0; margin-bottom: 4px; }
+	.sheet .line.pick { background: var(--color-good-soft); margin-inline: -14px; padding-inline: 14px; }
+	.sheet .line.pick .end .chip { margin-inline: 0 6px; }
+	.ownrow { display: flex; align-items: center; gap: 8px; } .ownrow .seg { flex: 1; }
+	.econ.move.spent { border-color: var(--color-good); background: var(--color-good-soft); } .econ.move.used { background: none; }
+	.minisheet { margin: 4px 12px 14px; padding: 0 12px; border: 1px solid var(--color-border-strong); border-radius: 12px; background: var(--color-surface); }
+	.minisheet .line { display: flex; align-items: center; gap: 8px; min-height: 48px; } .minisheet .line + .line { border-top: 1px solid var(--color-border); }
+	.minisheet .line .end { margin-inline-start: auto; display: flex; gap: 6px; align-items: center; } .minisheet .qty { min-width: 30px; text-align: center; font: 700 17px var(--font-display); }
+	.seg.four { grid-template-columns: repeat(4, auto); } .seg.four span { padding: 7px 10px; font-size: 13px; white-space: nowrap; }
+	/* v3:end */
+	/* on-a-phone:start — each row of frames is swiped sideways, one frame per screen */
+	@media (max-width: 800px) {
+		body { margin: 10px 0; }
+		h2 { margin: 28px 10px 10px; font-size: 17px; }
+		.board { overflow-x: auto; scroll-snap-type: x mandatory; gap: 10px; padding: 0 10px 10px; scroll-padding-inline: 10px; }
+		figure { flex: none; scroll-snap-align: start; }
+		.win, .win.slim { max-width: calc(100vw - 20px); }
+		.win.phone { width: calc(100vw - 20px); max-width: 420px; }
+		figcaption { max-width: calc(100vw - 20px); }
+	}
+	/* on-a-phone:end */
+</style>
+
+<style>
+	.ds { display: inline-grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; color: var(--muted, #878f9d); opacity: .55; }
+	.ds.on { opacity: 1; } .ds.ok.on { color: #3bb8a6; } .ds.bad.on { color: #e0635a; }
+	.ds-gap { display: inline-block; width: 10px; }
+	.dsline { display: flex; align-items: center; margin-top: 4px; }
+	.dsbig { display: flex; align-items: center; } .dsbig .ds { width: 26px; height: 26px; } .dsbig .ds svg { width: 20px; height: 20px; }
+	.dsword { font-size: 11px; color: #e0635a; letter-spacing: .04em; margin-top: 2px; }
+	em.dying { color: #e0635a; font-style: normal; } em.stable { color: #3bb8a6; font-style: normal; }
+	.hp.dead .num { color: #e6e8ec; } .dscause { font-size: 11px; color: #878f9d; }
+	.dsroll { display: flex; gap: 6px; margin-top: 8px; } .dsroll .btn { flex: 1; justify-content: center; }
+	.last.notice { display: flex; align-items: center; gap: 8px; }
+	.chip.good { color: #3bb8a6; border-color: #2c4a45; }
+	.band { position: relative; height: 92px; border-radius: 11px; overflow: hidden; background: #171a21; border: 1px solid #272c37; }
+	.band .g { position: absolute; inset-block: 0; }
+	.band .g.ok { inset-inline-start: 0; width: var(--ok); background: #3bb8a6; clip-path: polygon(0 0, 100% 0, calc(100% - 14px) 100%, 0 100%); }
+	.band .g.bad { inset-inline-end: 0; width: var(--bad); background: #c8303c; clip-path: polygon(14px 0, 100% 0, 100% 100%, 0 100%); }
+	.bandline { position: relative; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; height: 100%; padding: 0 6px; }
+	.bandline .side { display: flex; gap: 2px; } .bandline .side:last-child { justify-content: flex-end; }
+	.bg { color: rgba(255,255,255,.35); display: inline-flex; } .g.ok ~ .bandline .side:first-child .bg { color: rgba(15,17,22,.45); }
+	.bandline .side:first-child .bg.on { color: #0f1116; } .bandline .side:last-child .bg.on { color: #fff; }
+	.bandline .side:first-child .bg:not(.on) { color: #1f6f64; }
+	.mid { display: grid; justify-items: center; gap: 4px; } .mid small { font-size: 9px; letter-spacing: .12em; color: #878f9d; }
+	.statline .touch { min-height: 44px; display: inline-flex; align-items: center; padding: 0 16px; font-size: 14px; color: #3bb8a6; border: 1px solid #2c4a45; border-radius: 999px; } .statline .push { flex: 1; } .statline { align-items: center; }
+	.dsbtn { min-height: 44px; border: 2px solid #e6e8ec; background: transparent; color: #e6e8ec; font-weight: 700; padding: 4px 10px; }
+	.healmini { font-size: 11px; color: #3bb8a6; border: 1px solid #2c4a45; border-radius: 999px; padding: 1px 8px; }
+	.statline { display: flex; justify-content: flex-end; gap: 14px; font-size: 11px; color: #878f9d; margin-top: 6px; } .statline b { color: #e6e8ec; font-size: 14px; }
+</style>
+<h2>The head at 0 hit points, and two play states no mock drew</h2>
+<p>Frame 2 of the phone mock, redrawn. Z1 and Z2 are the two forms of the head while dying (AT-ZERO-HP): around the block, Unconscious and Prone go on, and the concentration that ended is said in the strip. Stabilized and Dead are drawn in Z1's form and follow whichever is picked. U1 and U2 are PLAY-UNDRAWN's states.</p>
+<div class="board">
+<figure>
+		<figcaption><span class="kind">variant</span><b>Z3 · Dying — the desktop block, at phone size</b><span>the same two grounds as the wide sheet: rescue pulls from the left, death from the right, a third further per save; the roll in the middle, the heal under it at a finger’s size</span></figcaption>
+		<div class="win phone ">
+			<div class="chrome"><b>Karroth the Red ▾</b><span class="push"><svg class="ic" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21 21-4.34-4.34"/><circle cx="11" cy="11" r="8"/></svg></span><span><svg class="ic" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 5H3"/><path d="M12 19H3"/><path d="M14 3v4"/><path d="M16 17v4"/><path d="M21 12h-9"/><path d="M21 19h-5"/><path d="M21 5h-7"/><path d="M8 10v4"/><path d="M8 12H3"/></svg></span><span>⋯</span></div><div class="vit2">
+				<div class="band" style="--ok:30%;--bad:30%"><div class="g ok"></div><div class="g bad"></div>
+	<div class="bandline"><span class="side"><span class="bg on"><svg class="ic" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7.4 4a4.6 2.3 0 1 0 9.2 0a4.6 2.3 0 1 0-9.2 0"/><path d="M12 12.5C9.4 8.6 5.6 6.9 1.8 7c.2 2.9 1.6 4.9 3.6 6-.4 1.3.3 2.6 1.6 3.3.9 1.6 2.9 2.4 5 4.2"/><path d="M12 12.5c2.6-3.9 6.4-5.6 10.2-5.5-.2 2.9-1.6 4.9-3.6 6 .4 1.3-.3 2.6-1.6 3.3-.9 1.6-2.9 2.4-5 4.2"/><path d="M12 12.5v8"/></svg></span><span class="bg "><svg class="ic" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7.4 4a4.6 2.3 0 1 0 9.2 0a4.6 2.3 0 1 0-9.2 0"/><path d="M12 12.5C9.4 8.6 5.6 6.9 1.8 7c.2 2.9 1.6 4.9 3.6 6-.4 1.3.3 2.6 1.6 3.3.9 1.6 2.9 2.4 5 4.2"/><path d="M12 12.5c2.6-3.9 6.4-5.6 10.2-5.5-.2 2.9-1.6 4.9-3.6 6 .4 1.3-.3 2.6-1.6 3.3-.9 1.6-2.9 2.4-5 4.2"/><path d="M12 12.5v8"/></svg></span><span class="bg "><svg class="ic" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7.4 4a4.6 2.3 0 1 0 9.2 0a4.6 2.3 0 1 0-9.2 0"/><path d="M12 12.5C9.4 8.6 5.6 6.9 1.8 7c.2 2.9 1.6 4.9 3.6 6-.4 1.3.3 2.6 1.6 3.3.9 1.6 2.9 2.4 5 4.2"/><path d="M12 12.5c2.6-3.9 6.4-5.6 10.2-5.5-.2 2.9-1.6 4.9-3.6 6 .4 1.3-.3 2.6-1.6 3.3-.9 1.6-2.9 2.4-5 4.2"/><path d="M12 12.5v8"/></svg></span></span><span class="mid"><small>HIT POINTS 0 / 73</small><span class="btn dsbtn">Death save</span></span><span class="side"><span class="bg on"><svg class="ic" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12.5 17-.5-1-.5 1h1z"/><path d="M15 22a1 1 0 0 0 1-1v-1a2 2 0 0 0 1.56-3.25 8 8 0 1 0-11.12 0A2 2 0 0 0 8 20v1a1 1 0 0 0 1 1z"/><path d="M14 12a1 1 0 1 0 2 0a1 1 0 1 0-2 0"/><path d="M8 12a1 1 0 1 0 2 0a1 1 0 1 0-2 0"/></svg></span><span class="bg "><svg class="ic" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12.5 17-.5-1-.5 1h1z"/><path d="M15 22a1 1 0 0 0 1-1v-1a2 2 0 0 0 1.56-3.25 8 8 0 1 0-11.12 0A2 2 0 0 0 8 20v1a1 1 0 0 0 1 1z"/><path d="M14 12a1 1 0 1 0 2 0a1 1 0 1 0-2 0"/><path d="M8 12a1 1 0 1 0 2 0a1 1 0 1 0-2 0"/></svg></span><span class="bg "><svg class="ic" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12.5 17-.5-1-.5 1h1z"/><path d="M15 22a1 1 0 0 0 1-1v-1a2 2 0 0 0 1.56-3.25 8 8 0 1 0-11.12 0A2 2 0 0 0 8 20v1a1 1 0 0 0 1 1z"/><path d="M14 12a1 1 0 1 0 2 0a1 1 0 1 0-2 0"/><path d="M8 12a1 1 0 1 0 2 0a1 1 0 1 0-2 0"/></svg></span></span></div></div><div class="statline"><span class="btn heal touch">+ Heal · Temp HP</span><span class="push"></span><span><b>15</b> AC</span><span><b>+4</b> Init</span><span><b>30</b> ft</span></div>
+				<div class="oneline"><span class="chip bad">Unconscious</span><span class="chip bad">Prone</span><span class="chip more">+3 ›</span><span class="chip add">+</span></div>
+			</div><div class="strip"><b>R2</b><span class="econ"><i class="tp a"></i></span><span class="econ used"><i class="tp b used"></i></span><span class="econ"><i class="tp r"></i></span><span class="econ"><svg class="ic" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 16v-2.38C4 11.5 2.97 10.5 3 8c.03-2.72 1.49-6 4.5-6C9.37 2 10 3.8 10 5.5c0 3.11-2 5.66-2 8.68V16a2 2 0 1 1-4 0Z"/><path d="M20 20v-2.38c0-2.12 1.03-3.12 1-5.62-.03-2.72-1.49-6-4.5-6C14.63 6 14 7.8 14 9.5c0 3.11 2 5.66 2 8.68V20a2 2 0 1 0 4 0Z"/><path d="M16 17h4"/><path d="M4 13h4"/></svg> 30</span><span class="btn primary push">Next <svg class="ic" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg></span><span class="x">✕</span></div>
+			<div class="body"><div class="abils"><div class="abl"><span>STR</span><b>+3</b><u>save +4</u></div><div class="abl"><span>DEX</span><b>+1</b><u>save +2</u></div><div class="abl"><span>CON</span><b>+3</b><u>save +4</u></div><div class="abl"><span>INT</span><b>−1</b><u>save 0</u></div><div class="abl prof"><span>WIS</span><b>0</b><u>save +4</u></div><div class="abl prof"><span>CHA</span><b>+2</b><u>save +6</u></div></div><div class="card">
+					
+					<div class="row"><i class="tp a"></i><div><b>Greataxe</b><div class="meta">1d12 +3 Slashing</div></div><div class="end"><span class="hit">+6</span></div></div>
+					<div class="row"><i class="tp a"></i><b>Eldritch Blast</b><div class="end"><span class="tag">attack</span></div></div>
+					<div class="row"><i class="tp a"></i><b>Fireball</b><div class="end"><span class="meta">8d6</span><span class="tag">DEX save</span></div></div>
+					<div class="row spent"><i class="tp b"></i><b>Hex</b><div class="end"><span class="chip conc"><svg class="ic" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg> active</span></div></div>
+					<div class="row spent"><i class="tp b"></i><b>Enter Rage</b><div class="end"><span class="pip gold on"></span><span class="pip gold on"></span><span class="pip gold"></span></div></div>
+					<div class="row"><i class="tp none"></i><b>Pact slot · 3rd</b><div class="end"><span class="pip on"></span><span class="pip"></span></div></div>
+					<div class="row"><i class="tp none"></i><b>Athletics</b><div class="end"><span class="hit">+6</span></div></div>
+				</div></div>
+			<div class="last notice"><svg class="ic" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg><span><b>Hex ended</b> · you dropped to 0</span><span class="push btn">Log</span></div><div class="tabbar tab6"><span class="on"><svg class="ic" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11.525 2.295a.53.53 0 0 1 .95 0l2.31 4.679a2.123 2.123 0 0 0 1.595 1.16l5.166.756a.53.53 0 0 1 .294.904l-3.736 3.638a2.123 2.123 0 0 0-.611 1.878l.882 5.14a.53.53 0 0 1-.771.56l-4.618-2.428a2.122 2.122 0 0 0-1.973 0L6.396 21.01a.53.53 0 0 1-.77-.56l.881-5.139a2.122 2.122 0 0 0-.611-1.879L2.16 9.795a.53.53 0 0 1 .294-.906l5.165-.755a2.122 2.122 0 0 0 1.597-1.16z"/></svg>Mine</span><span class=""><svg class="ic" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m13 19 6-6"/><path d="M14.5 17.5 3.586 6.586A2 2 0 013 5.172V3h2.172a2 2 0 011.414.586L17.5 14.5"/><path d="m14.828 6.172 2.586-2.586A2 2 0 0118.828 3H21v2.172a2 2 0 01-.586 1.414l-2.586 2.586"/><path d="m16 16 4 4"/><path d="m19 21 2-2"/><path d="m5 14 4 4"/><path d="m5 21-2-2"/><path d="M7.5 16.5 4 20"/></svg>Actions</span><span class=""><svg class="ic" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11.017 2.814a1 1 0 0 1 1.966 0l1.051 5.558a2 2 0 0 0 1.594 1.594l5.558 1.051a1 1 0 0 1 0 1.966l-5.558 1.051a2 2 0 0 0-1.594 1.594l-1.051 5.558a1 1 0 0 1-1.966 0l-1.051-5.558a2 2 0 0 0-1.594-1.594l-5.558-1.051a1 1 0 0 1 0-1.966l5.558-1.051a2 2 0 0 0 1.594-1.594z"/><path d="M20 2v4"/><path d="M22 4h-4"/><circle cx="4" cy="20" r="2"/></svg>Spells</span><span class=""><svg class="ic" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5h.01"/><path d="M3 12h.01"/><path d="M3 19h.01"/><path d="M8 5h13"/><path d="M8 12h13"/><path d="M8 19h13"/></svg>Skills</span><span class=""><svg class="ic" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10a4 4 0 0 1 4-4h8a4 4 0 0 1 4 4v10a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z"/><path d="M8 10h8"/><path d="M8 18h8"/><path d="M8 22v-6a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v6"/><path d="M9 6V4a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2"/></svg>Items</span><span class=""><svg class="ic" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="5"/><path d="M20 21a8 8 0 0 0-16 0"/></svg>Bio</span></div></div>
+	</figure>
+<figure>
+		<figcaption><span class="kind">variant</span><b>Z3 · two failures</b><span>death’s ground has crossed two thirds of its way; nothing else on the screen moved</span></figcaption>
+		<div class="win phone ">
+			<div class="chrome"><b>Karroth the Red ▾</b><span class="push"><svg class="ic" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21 21-4.34-4.34"/><circle cx="11" cy="11" r="8"/></svg></span><span><svg class="ic" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 5H3"/><path d="M12 19H3"/><path d="M14 3v4"/><path d="M16 17v4"/><path d="M21 12h-9"/><path d="M21 19h-5"/><path d="M21 5h-7"/><path d="M8 10v4"/><path d="M8 12H3"/></svg></span><span>⋯</span></div><div class="vit2">
+				<div class="band" style="--ok:30%;--bad:38%"><div class="g ok"></div><div class="g bad"></div>
+	<div class="bandline"><span class="side"><span class="bg on"><svg class="ic" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7.4 4a4.6 2.3 0 1 0 9.2 0a4.6 2.3 0 1 0-9.2 0"/><path d="M12 12.5C9.4 8.6 5.6 6.9 1.8 7c.2 2.9 1.6 4.9 3.6 6-.4 1.3.3 2.6 1.6 3.3.9 1.6 2.9 2.4 5 4.2"/><path d="M12 12.5c2.6-3.9 6.4-5.6 10.2-5.5-.2 2.9-1.6 4.9-3.6 6 .4 1.3-.3 2.6-1.6 3.3-.9 1.6-2.9 2.4-5 4.2"/><path d="M12 12.5v8"/></svg></span><span class="bg "><svg class="ic" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7.4 4a4.6 2.3 0 1 0 9.2 0a4.6 2.3 0 1 0-9.2 0"/><path d="M12 12.5C9.4 8.6 5.6 6.9 1.8 7c.2 2.9 1.6 4.9 3.6 6-.4 1.3.3 2.6 1.6 3.3.9 1.6 2.9 2.4 5 4.2"/><path d="M12 12.5c2.6-3.9 6.4-5.6 10.2-5.5-.2 2.9-1.6 4.9-3.6 6 .4 1.3-.3 2.6-1.6 3.3-.9 1.6-2.9 2.4-5 4.2"/><path d="M12 12.5v8"/></svg></span><span class="bg "><svg class="ic" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7.4 4a4.6 2.3 0 1 0 9.2 0a4.6 2.3 0 1 0-9.2 0"/><path d="M12 12.5C9.4 8.6 5.6 6.9 1.8 7c.2 2.9 1.6 4.9 3.6 6-.4 1.3.3 2.6 1.6 3.3.9 1.6 2.9 2.4 5 4.2"/><path d="M12 12.5c2.6-3.9 6.4-5.6 10.2-5.5-.2 2.9-1.6 4.9-3.6 6 .4 1.3-.3 2.6-1.6 3.3-.9 1.6-2.9 2.4-5 4.2"/><path d="M12 12.5v8"/></svg></span></span><span class="mid"><small>HIT POINTS 0 / 73</small><span class="btn dsbtn">Death save</span></span><span class="side"><span class="bg on"><svg class="ic" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12.5 17-.5-1-.5 1h1z"/><path d="M15 22a1 1 0 0 0 1-1v-1a2 2 0 0 0 1.56-3.25 8 8 0 1 0-11.12 0A2 2 0 0 0 8 20v1a1 1 0 0 0 1 1z"/><path d="M14 12a1 1 0 1 0 2 0a1 1 0 1 0-2 0"/><path d="M8 12a1 1 0 1 0 2 0a1 1 0 1 0-2 0"/></svg></span><span class="bg on"><svg class="ic" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12.5 17-.5-1-.5 1h1z"/><path d="M15 22a1 1 0 0 0 1-1v-1a2 2 0 0 0 1.56-3.25 8 8 0 1 0-11.12 0A2 2 0 0 0 8 20v1a1 1 0 0 0 1 1z"/><path d="M14 12a1 1 0 1 0 2 0a1 1 0 1 0-2 0"/><path d="M8 12a1 1 0 1 0 2 0a1 1 0 1 0-2 0"/></svg></span><span class="bg "><svg class="ic" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12.5 17-.5-1-.5 1h1z"/><path d="M15 22a1 1 0 0 0 1-1v-1a2 2 0 0 0 1.56-3.25 8 8 0 1 0-11.12 0A2 2 0 0 0 8 20v1a1 1 0 0 0 1 1z"/><path d="M14 12a1 1 0 1 0 2 0a1 1 0 1 0-2 0"/><path d="M8 12a1 1 0 1 0 2 0a1 1 0 1 0-2 0"/></svg></span></span></div></div><div class="statline"><span class="btn heal touch">+ Heal · Temp HP</span><span class="push"></span><span><b>15</b> AC</span><span><b>+4</b> Init</span><span><b>30</b> ft</span></div>
+				<div class="oneline"><span class="chip bad">Unconscious</span><span class="chip bad">Prone</span><span class="chip more">+3 ›</span><span class="chip add">+</span></div>
+			</div><div class="strip"><b>R2</b><span class="econ"><i class="tp a"></i></span><span class="econ used"><i class="tp b used"></i></span><span class="econ"><i class="tp r"></i></span><span class="econ"><svg class="ic" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 16v-2.38C4 11.5 2.97 10.5 3 8c.03-2.72 1.49-6 4.5-6C9.37 2 10 3.8 10 5.5c0 3.11-2 5.66-2 8.68V16a2 2 0 1 1-4 0Z"/><path d="M20 20v-2.38c0-2.12 1.03-3.12 1-5.62-.03-2.72-1.49-6-4.5-6C14.63 6 14 7.8 14 9.5c0 3.11 2 5.66 2 8.68V20a2 2 0 1 0 4 0Z"/><path d="M16 17h4"/><path d="M4 13h4"/></svg> 30</span><span class="btn primary push">Next <svg class="ic" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg></span><span class="x">✕</span></div>
+			<div class="body"><div class="abils"><div class="abl"><span>STR</span><b>+3</b><u>save +4</u></div><div class="abl"><span>DEX</span><b>+1</b><u>save +2</u></div><div class="abl"><span>CON</span><b>+3</b><u>save +4</u></div><div class="abl"><span>INT</span><b>−1</b><u>save 0</u></div><div class="abl prof"><span>WIS</span><b>0</b><u>save +4</u></div><div class="abl prof"><span>CHA</span><b>+2</b><u>save +6</u></div></div><div class="card">
+					
+					<div class="row"><i class="tp a"></i><div><b>Greataxe</b><div class="meta">1d12 +3 Slashing</div></div><div class="end"><span class="hit">+6</span></div></div>
+					<div class="row"><i class="tp a"></i><b>Eldritch Blast</b><div class="end"><span class="tag">attack</span></div></div>
+					<div class="row"><i class="tp a"></i><b>Fireball</b><div class="end"><span class="meta">8d6</span><span class="tag">DEX save</span></div></div>
+					<div class="row spent"><i class="tp b"></i><b>Hex</b><div class="end"><span class="chip conc"><svg class="ic" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg> active</span></div></div>
+					<div class="row spent"><i class="tp b"></i><b>Enter Rage</b><div class="end"><span class="pip gold on"></span><span class="pip gold on"></span><span class="pip gold"></span></div></div>
+					<div class="row"><i class="tp none"></i><b>Pact slot · 3rd</b><div class="end"><span class="pip on"></span><span class="pip"></span></div></div>
+					<div class="row"><i class="tp none"></i><b>Athletics</b><div class="end"><span class="hit">+6</span></div></div>
+				</div></div>
+			<div class="last notice"><svg class="ic" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg><span><b>Hex ended</b> · you dropped to 0</span><span class="push btn">Log</span></div><div class="tabbar tab6"><span class="on"><svg class="ic" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11.525 2.295a.53.53 0 0 1 .95 0l2.31 4.679a2.123 2.123 0 0 0 1.595 1.16l5.166.756a.53.53 0 0 1 .294.904l-3.736 3.638a2.123 2.123 0 0 0-.611 1.878l.882 5.14a.53.53 0 0 1-.771.56l-4.618-2.428a2.122 2.122 0 0 0-1.973 0L6.396 21.01a.53.53 0 0 1-.77-.56l.881-5.139a2.122 2.122 0 0 0-.611-1.879L2.16 9.795a.53.53 0 0 1 .294-.906l5.165-.755a2.122 2.122 0 0 0 1.597-1.16z"/></svg>Mine</span><span class=""><svg class="ic" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m13 19 6-6"/><path d="M14.5 17.5 3.586 6.586A2 2 0 013 5.172V3h2.172a2 2 0 011.414.586L17.5 14.5"/><path d="m14.828 6.172 2.586-2.586A2 2 0 0118.828 3H21v2.172a2 2 0 01-.586 1.414l-2.586 2.586"/><path d="m16 16 4 4"/><path d="m19 21 2-2"/><path d="m5 14 4 4"/><path d="m5 21-2-2"/><path d="M7.5 16.5 4 20"/></svg>Actions</span><span class=""><svg class="ic" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11.017 2.814a1 1 0 0 1 1.966 0l1.051 5.558a2 2 0 0 0 1.594 1.594l5.558 1.051a1 1 0 0 1 0 1.966l-5.558 1.051a2 2 0 0 0-1.594 1.594l-1.051 5.558a1 1 0 0 1-1.966 0l-1.051-5.558a2 2 0 0 0-1.594-1.594l-5.558-1.051a1 1 0 0 1 0-1.966l5.558-1.051a2 2 0 0 0 1.594-1.594z"/><path d="M20 2v4"/><path d="M22 4h-4"/><circle cx="4" cy="20" r="2"/></svg>Spells</span><span class=""><svg class="ic" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5h.01"/><path d="M3 12h.01"/><path d="M3 19h.01"/><path d="M8 5h13"/><path d="M8 12h13"/><path d="M8 19h13"/></svg>Skills</span><span class=""><svg class="ic" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10a4 4 0 0 1 4-4h8a4 4 0 0 1 4 4v10a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z"/><path d="M8 10h8"/><path d="M8 18h8"/><path d="M8 22v-6a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v6"/><path d="M9 6V4a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2"/></svg>Items</span><span class=""><svg class="ic" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="5"/><path d="M20 21a8 8 0 0 0-16 0"/></svg>Bio</span></div></div>
+	</figure>
+<figure>
+		<figcaption><span class="kind">variant</span><b>Z1 · Dying — the track beside the number</b><span>the hit points stay where they are, and the saves stand on their line; the button rolls</span></figcaption>
+		<div class="win phone ">
+			<div class="chrome"><b>Karroth the Red ▾</b><span class="push"><svg class="ic" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21 21-4.34-4.34"/><circle cx="11" cy="11" r="8"/></svg></span><span><svg class="ic" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 5H3"/><path d="M12 19H3"/><path d="M14 3v4"/><path d="M16 17v4"/><path d="M21 12h-9"/><path d="M21 19h-5"/><path d="M21 5h-7"/><path d="M8 10v4"/><path d="M8 12H3"/></svg></span><span>⋯</span></div><div class="vit2">
+				<div class="top"><div class="hp down" style="margin-inline-end:auto"><div class="num">0 <small>/ 73</small> <em class="dying">dying</em></div><div class="dsline"><span class="ds ok on"><svg class="ic" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 9.5a5.5 5.5 0 0 1 9.591-3.676.56.56 0 0 0 .818 0A5.49 5.49 0 0 1 22 9.5c0 2.29-1.5 4-3 5.5l-5.492 5.313a2 2 0 0 1-3 .019L5 15c-1.5-1.5-3-3.2-3-5.5"/></svg></span><span class="ds ok"><svg class="ic" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 9.5a5.5 5.5 0 0 1 9.591-3.676.56.56 0 0 0 .818 0A5.49 5.49 0 0 1 22 9.5c0 2.29-1.5 4-3 5.5l-5.492 5.313a2 2 0 0 1-3 .019L5 15c-1.5-1.5-3-3.2-3-5.5"/></svg></span><span class="ds ok"><svg class="ic" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 9.5a5.5 5.5 0 0 1 9.591-3.676.56.56 0 0 0 .818 0A5.49 5.49 0 0 1 22 9.5c0 2.29-1.5 4-3 5.5l-5.492 5.313a2 2 0 0 1-3 .019L5 15c-1.5-1.5-3-3.2-3-5.5"/></svg></span><span class="ds-gap"></span><span class="ds bad on"><svg class="ic" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12.5 17-.5-1-.5 1h1z"/><path d="M15 22a1 1 0 0 0 1-1v-1a2 2 0 0 0 1.56-3.25 8 8 0 1 0-11.12 0A2 2 0 0 0 8 20v1a1 1 0 0 0 1 1z"/><circle cx="15" cy="12" r="1"/><circle cx="9" cy="12" r="1"/></svg></span><span class="ds bad"><svg class="ic" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12.5 17-.5-1-.5 1h1z"/><path d="M15 22a1 1 0 0 0 1-1v-1a2 2 0 0 0 1.56-3.25 8 8 0 1 0-11.12 0A2 2 0 0 0 8 20v1a1 1 0 0 0 1 1z"/><circle cx="15" cy="12" r="1"/><circle cx="9" cy="12" r="1"/></svg></span><span class="ds bad"><svg class="ic" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12.5 17-.5-1-.5 1h1z"/><path d="M15 22a1 1 0 0 0 1-1v-1a2 2 0 0 0 1.56-3.25 8 8 0 1 0-11.12 0A2 2 0 0 0 8 20v1a1 1 0 0 0 1 1z"/><circle cx="15" cy="12" r="1"/><circle cx="9" cy="12" r="1"/></svg></span></div></div><div class="stat"><b>15</b><span>AC</span></div><div class="stat"><b>+4</b><span>Init</span></div><div class="stat"><b>30</b><span>ft</span></div></div><div class="dsroll"><span class="btn primary">Death save</span><span class="btn heal">+ Heal</span></div>
+				<div class="oneline"><span class="chip bad">Unconscious</span><span class="chip bad">Prone</span><span class="chip more">+3 ›</span><span class="chip add">+</span></div>
+			</div><div class="strip"><b>R2</b><span class="econ"><i class="tp a"></i></span><span class="econ used"><i class="tp b used"></i></span><span class="econ"><i class="tp r"></i></span><span class="econ"><svg class="ic" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 16v-2.38C4 11.5 2.97 10.5 3 8c.03-2.72 1.49-6 4.5-6C9.37 2 10 3.8 10 5.5c0 3.11-2 5.66-2 8.68V16a2 2 0 1 1-4 0Z"/><path d="M20 20v-2.38c0-2.12 1.03-3.12 1-5.62-.03-2.72-1.49-6-4.5-6C14.63 6 14 7.8 14 9.5c0 3.11 2 5.66 2 8.68V20a2 2 0 1 0 4 0Z"/><path d="M16 17h4"/><path d="M4 13h4"/></svg> 30</span><span class="btn primary push">Next <svg class="ic" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg></span><span class="x">✕</span></div>
+			<div class="body"><div class="abils"><div class="abl"><span>STR</span><b>+3</b><u>save +4</u></div><div class="abl"><span>DEX</span><b>+1</b><u>save +2</u></div><div class="abl"><span>CON</span><b>+3</b><u>save +4</u></div><div class="abl"><span>INT</span><b>−1</b><u>save 0</u></div><div class="abl prof"><span>WIS</span><b>0</b><u>save +4</u></div><div class="abl prof"><span>CHA</span><b>+2</b><u>save +6</u></div></div><div class="card">
+					
+					<div class="row"><i class="tp a"></i><div><b>Greataxe</b><div class="meta">1d12 +3 Slashing</div></div><div class="end"><span class="hit">+6</span></div></div>
+					<div class="row"><i class="tp a"></i><b>Eldritch Blast</b><div class="end"><span class="tag">attack</span></div></div>
+					<div class="row"><i class="tp a"></i><b>Fireball</b><div class="end"><span class="meta">8d6</span><span class="tag">DEX save</span></div></div>
+					<div class="row spent"><i class="tp b"></i><b>Hex</b><div class="end"><span class="chip conc"><svg class="ic" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg> active</span></div></div>
+					<div class="row spent"><i class="tp b"></i><b>Enter Rage</b><div class="end"><span class="pip gold on"></span><span class="pip gold on"></span><span class="pip gold"></span></div></div>
+					<div class="row"><i class="tp none"></i><b>Pact slot · 3rd</b><div class="end"><span class="pip on"></span><span class="pip"></span></div></div>
+					<div class="row"><i class="tp none"></i><b>Athletics</b><div class="end"><span class="hit">+6</span></div></div>
+				</div></div>
+			<div class="last notice"><svg class="ic" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg><span><b>Hex ended</b> · you dropped to 0</span><span class="push btn">Log</span></div><div class="tabbar tab6"><span class="on"><svg class="ic" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11.525 2.295a.53.53 0 0 1 .95 0l2.31 4.679a2.123 2.123 0 0 0 1.595 1.16l5.166.756a.53.53 0 0 1 .294.904l-3.736 3.638a2.123 2.123 0 0 0-.611 1.878l.882 5.14a.53.53 0 0 1-.771.56l-4.618-2.428a2.122 2.122 0 0 0-1.973 0L6.396 21.01a.53.53 0 0 1-.77-.56l.881-5.139a2.122 2.122 0 0 0-.611-1.879L2.16 9.795a.53.53 0 0 1 .294-.906l5.165-.755a2.122 2.122 0 0 0 1.597-1.16z"/></svg>Mine</span><span class=""><svg class="ic" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m13 19 6-6"/><path d="M14.5 17.5 3.586 6.586A2 2 0 013 5.172V3h2.172a2 2 0 011.414.586L17.5 14.5"/><path d="m14.828 6.172 2.586-2.586A2 2 0 0118.828 3H21v2.172a2 2 0 01-.586 1.414l-2.586 2.586"/><path d="m16 16 4 4"/><path d="m19 21 2-2"/><path d="m5 14 4 4"/><path d="m5 21-2-2"/><path d="M7.5 16.5 4 20"/></svg>Actions</span><span class=""><svg class="ic" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11.017 2.814a1 1 0 0 1 1.966 0l1.051 5.558a2 2 0 0 0 1.594 1.594l5.558 1.051a1 1 0 0 1 0 1.966l-5.558 1.051a2 2 0 0 0-1.594 1.594l-1.051 5.558a1 1 0 0 1-1.966 0l-1.051-5.558a2 2 0 0 0-1.594-1.594l-5.558-1.051a1 1 0 0 1 0-1.966l5.558-1.051a2 2 0 0 0 1.594-1.594z"/><path d="M20 2v4"/><path d="M22 4h-4"/><circle cx="4" cy="20" r="2"/></svg>Spells</span><span class=""><svg class="ic" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5h.01"/><path d="M3 12h.01"/><path d="M3 19h.01"/><path d="M8 5h13"/><path d="M8 12h13"/><path d="M8 19h13"/></svg>Skills</span><span class=""><svg class="ic" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10a4 4 0 0 1 4-4h8a4 4 0 0 1 4 4v10a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z"/><path d="M8 10h8"/><path d="M8 18h8"/><path d="M8 22v-6a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v6"/><path d="M9 6V4a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2"/></svg>Items</span><span class=""><svg class="ic" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="5"/><path d="M20 21a8 8 0 0 0-16 0"/></svg>Bio</span></div></div>
+	</figure>
+<figure>
+		<figcaption><span class="kind">variant</span><b>Z2 · Dying — the track takes the number’s place</b><span>at 0 the number says nothing new, so the saves stand where it stood, as large; tapping them opens the block</span></figcaption>
+		<div class="win phone ">
+			<div class="chrome"><b>Karroth the Red ▾</b><span class="push"><svg class="ic" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21 21-4.34-4.34"/><circle cx="11" cy="11" r="8"/></svg></span><span><svg class="ic" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 5H3"/><path d="M12 19H3"/><path d="M14 3v4"/><path d="M16 17v4"/><path d="M21 12h-9"/><path d="M21 19h-5"/><path d="M21 5h-7"/><path d="M8 10v4"/><path d="M8 12H3"/></svg></span><span>⋯</span></div><div class="vit2">
+				<div class="top"><div class="hp down" style="margin-inline-end:auto"><div class="dsbig"><span class="ds ok on"><svg class="ic" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 9.5a5.5 5.5 0 0 1 9.591-3.676.56.56 0 0 0 .818 0A5.49 5.49 0 0 1 22 9.5c0 2.29-1.5 4-3 5.5l-5.492 5.313a2 2 0 0 1-3 .019L5 15c-1.5-1.5-3-3.2-3-5.5"/></svg></span><span class="ds ok"><svg class="ic" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 9.5a5.5 5.5 0 0 1 9.591-3.676.56.56 0 0 0 .818 0A5.49 5.49 0 0 1 22 9.5c0 2.29-1.5 4-3 5.5l-5.492 5.313a2 2 0 0 1-3 .019L5 15c-1.5-1.5-3-3.2-3-5.5"/></svg></span><span class="ds ok"><svg class="ic" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 9.5a5.5 5.5 0 0 1 9.591-3.676.56.56 0 0 0 .818 0A5.49 5.49 0 0 1 22 9.5c0 2.29-1.5 4-3 5.5l-5.492 5.313a2 2 0 0 1-3 .019L5 15c-1.5-1.5-3-3.2-3-5.5"/></svg></span><span class="ds-gap"></span><span class="ds bad on"><svg class="ic" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12.5 17-.5-1-.5 1h1z"/><path d="M15 22a1 1 0 0 0 1-1v-1a2 2 0 0 0 1.56-3.25 8 8 0 1 0-11.12 0A2 2 0 0 0 8 20v1a1 1 0 0 0 1 1z"/><circle cx="15" cy="12" r="1"/><circle cx="9" cy="12" r="1"/></svg></span><span class="ds bad"><svg class="ic" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12.5 17-.5-1-.5 1h1z"/><path d="M15 22a1 1 0 0 0 1-1v-1a2 2 0 0 0 1.56-3.25 8 8 0 1 0-11.12 0A2 2 0 0 0 8 20v1a1 1 0 0 0 1 1z"/><circle cx="15" cy="12" r="1"/><circle cx="9" cy="12" r="1"/></svg></span><span class="ds bad"><svg class="ic" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12.5 17-.5-1-.5 1h1z"/><path d="M15 22a1 1 0 0 0 1-1v-1a2 2 0 0 0 1.56-3.25 8 8 0 1 0-11.12 0A2 2 0 0 0 8 20v1a1 1 0 0 0 1 1z"/><circle cx="15" cy="12" r="1"/><circle cx="9" cy="12" r="1"/></svg></span></div><div class="dsword">Dying · 0 / 73</div></div><div class="stat"><b>15</b><span>AC</span></div><div class="stat"><b>+4</b><span>Init</span></div><div class="stat"><b>30</b><span>ft</span></div></div><div class="dsroll"><span class="btn primary">Death save</span><span class="btn heal">+ Heal</span></div>
+				<div class="oneline"><span class="chip bad">Unconscious</span><span class="chip bad">Prone</span><span class="chip more">+3 ›</span><span class="chip add">+</span></div>
+			</div><div class="strip"><b>R2</b><span class="econ"><i class="tp a"></i></span><span class="econ used"><i class="tp b used"></i></span><span class="econ"><i class="tp r"></i></span><span class="econ"><svg class="ic" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 16v-2.38C4 11.5 2.97 10.5 3 8c.03-2.72 1.49-6 4.5-6C9.37 2 10 3.8 10 5.5c0 3.11-2 5.66-2 8.68V16a2 2 0 1 1-4 0Z"/><path d="M20 20v-2.38c0-2.12 1.03-3.12 1-5.62-.03-2.72-1.49-6-4.5-6C14.63 6 14 7.8 14 9.5c0 3.11 2 5.66 2 8.68V20a2 2 0 1 0 4 0Z"/><path d="M16 17h4"/><path d="M4 13h4"/></svg> 30</span><span class="btn primary push">Next <svg class="ic" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg></span><span class="x">✕</span></div>
+			<div class="body"><div class="abils"><div class="abl"><span>STR</span><b>+3</b><u>save +4</u></div><div class="abl"><span>DEX</span><b>+1</b><u>save +2</u></div><div class="abl"><span>CON</span><b>+3</b><u>save +4</u></div><div class="abl"><span>INT</span><b>−1</b><u>save 0</u></div><div class="abl prof"><span>WIS</span><b>0</b><u>save +4</u></div><div class="abl prof"><span>CHA</span><b>+2</b><u>save +6</u></div></div><div class="card">
+					
+					<div class="row"><i class="tp a"></i><div><b>Greataxe</b><div class="meta">1d12 +3 Slashing</div></div><div class="end"><span class="hit">+6</span></div></div>
+					<div class="row"><i class="tp a"></i><b>Eldritch Blast</b><div class="end"><span class="tag">attack</span></div></div>
+					<div class="row"><i class="tp a"></i><b>Fireball</b><div class="end"><span class="meta">8d6</span><span class="tag">DEX save</span></div></div>
+					<div class="row spent"><i class="tp b"></i><b>Hex</b><div class="end"><span class="chip conc"><svg class="ic" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg> active</span></div></div>
+					<div class="row spent"><i class="tp b"></i><b>Enter Rage</b><div class="end"><span class="pip gold on"></span><span class="pip gold on"></span><span class="pip gold"></span></div></div>
+					<div class="row"><i class="tp none"></i><b>Pact slot · 3rd</b><div class="end"><span class="pip on"></span><span class="pip"></span></div></div>
+					<div class="row"><i class="tp none"></i><b>Athletics</b><div class="end"><span class="hit">+6</span></div></div>
+				</div></div>
+			<div class="last notice"><svg class="ic" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg><span><b>Hex ended</b> · you dropped to 0</span><span class="push btn">Log</span></div><div class="tabbar tab6"><span class="on"><svg class="ic" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11.525 2.295a.53.53 0 0 1 .95 0l2.31 4.679a2.123 2.123 0 0 0 1.595 1.16l5.166.756a.53.53 0 0 1 .294.904l-3.736 3.638a2.123 2.123 0 0 0-.611 1.878l.882 5.14a.53.53 0 0 1-.771.56l-4.618-2.428a2.122 2.122 0 0 0-1.973 0L6.396 21.01a.53.53 0 0 1-.77-.56l.881-5.139a2.122 2.122 0 0 0-.611-1.879L2.16 9.795a.53.53 0 0 1 .294-.906l5.165-.755a2.122 2.122 0 0 0 1.597-1.16z"/></svg>Mine</span><span class=""><svg class="ic" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m13 19 6-6"/><path d="M14.5 17.5 3.586 6.586A2 2 0 013 5.172V3h2.172a2 2 0 011.414.586L17.5 14.5"/><path d="m14.828 6.172 2.586-2.586A2 2 0 0118.828 3H21v2.172a2 2 0 01-.586 1.414l-2.586 2.586"/><path d="m16 16 4 4"/><path d="m19 21 2-2"/><path d="m5 14 4 4"/><path d="m5 21-2-2"/><path d="M7.5 16.5 4 20"/></svg>Actions</span><span class=""><svg class="ic" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11.017 2.814a1 1 0 0 1 1.966 0l1.051 5.558a2 2 0 0 0 1.594 1.594l5.558 1.051a1 1 0 0 1 0 1.966l-5.558 1.051a2 2 0 0 0-1.594 1.594l-1.051 5.558a1 1 0 0 1-1.966 0l-1.051-5.558a2 2 0 0 0-1.594-1.594l-5.558-1.051a1 1 0 0 1 0-1.966l5.558-1.051a2 2 0 0 0 1.594-1.594z"/><path d="M20 2v4"/><path d="M22 4h-4"/><circle cx="4" cy="20" r="2"/></svg>Spells</span><span class=""><svg class="ic" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5h.01"/><path d="M3 12h.01"/><path d="M3 19h.01"/><path d="M8 5h13"/><path d="M8 12h13"/><path d="M8 19h13"/></svg>Skills</span><span class=""><svg class="ic" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10a4 4 0 0 1 4-4h8a4 4 0 0 1 4 4v10a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z"/><path d="M8 10h8"/><path d="M8 18h8"/><path d="M8 22v-6a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v6"/><path d="M9 6V4a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2"/></svg>Items</span><span class=""><svg class="ic" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="5"/><path d="M20 21a8 8 0 0 0-16 0"/></svg>Bio</span></div></div>
+	</figure>
+<figure>
+		<figcaption><span class="kind">variant</span><b>Z1 · Stabilized</b><span>the verdict in a word, and the way back: a heal, or the arrow that takes the last save back</span></figcaption>
+		<div class="win phone ">
+			<div class="chrome"><b>Karroth the Red ▾</b><span class="push"><svg class="ic" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21 21-4.34-4.34"/><circle cx="11" cy="11" r="8"/></svg></span><span><svg class="ic" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 5H3"/><path d="M12 19H3"/><path d="M14 3v4"/><path d="M16 17v4"/><path d="M21 12h-9"/><path d="M21 19h-5"/><path d="M21 5h-7"/><path d="M8 10v4"/><path d="M8 12H3"/></svg></span><span>⋯</span></div><div class="vit2">
+				<div class="top"><div class="hp down" style="margin-inline-end:auto"><div class="num">0 <small>/ 73</small> <em class="stable">stable</em></div><div class="dsline"><span class="ds ok on"><svg class="ic" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 9.5a5.5 5.5 0 0 1 9.591-3.676.56.56 0 0 0 .818 0A5.49 5.49 0 0 1 22 9.5c0 2.29-1.5 4-3 5.5l-5.492 5.313a2 2 0 0 1-3 .019L5 15c-1.5-1.5-3-3.2-3-5.5"/></svg></span><span class="ds ok on"><svg class="ic" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 9.5a5.5 5.5 0 0 1 9.591-3.676.56.56 0 0 0 .818 0A5.49 5.49 0 0 1 22 9.5c0 2.29-1.5 4-3 5.5l-5.492 5.313a2 2 0 0 1-3 .019L5 15c-1.5-1.5-3-3.2-3-5.5"/></svg></span><span class="ds ok on"><svg class="ic" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 9.5a5.5 5.5 0 0 1 9.591-3.676.56.56 0 0 0 .818 0A5.49 5.49 0 0 1 22 9.5c0 2.29-1.5 4-3 5.5l-5.492 5.313a2 2 0 0 1-3 .019L5 15c-1.5-1.5-3-3.2-3-5.5"/></svg></span><span class="ds-gap"></span><span class="ds bad on"><svg class="ic" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12.5 17-.5-1-.5 1h1z"/><path d="M15 22a1 1 0 0 0 1-1v-1a2 2 0 0 0 1.56-3.25 8 8 0 1 0-11.12 0A2 2 0 0 0 8 20v1a1 1 0 0 0 1 1z"/><circle cx="15" cy="12" r="1"/><circle cx="9" cy="12" r="1"/></svg></span><span class="ds bad"><svg class="ic" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12.5 17-.5-1-.5 1h1z"/><path d="M15 22a1 1 0 0 0 1-1v-1a2 2 0 0 0 1.56-3.25 8 8 0 1 0-11.12 0A2 2 0 0 0 8 20v1a1 1 0 0 0 1 1z"/><circle cx="15" cy="12" r="1"/><circle cx="9" cy="12" r="1"/></svg></span><span class="ds bad"><svg class="ic" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12.5 17-.5-1-.5 1h1z"/><path d="M15 22a1 1 0 0 0 1-1v-1a2 2 0 0 0 1.56-3.25 8 8 0 1 0-11.12 0A2 2 0 0 0 8 20v1a1 1 0 0 0 1 1z"/><circle cx="15" cy="12" r="1"/><circle cx="9" cy="12" r="1"/></svg></span></div></div><div class="stat"><b>15</b><span>AC</span></div><div class="stat"><b>+4</b><span>Init</span></div><div class="stat"><b>30</b><span>ft</span></div></div><div class="dsroll"><span class="btn heal">+ Heal</span><span class="btn">↶ Last save</span></div>
+				<div class="oneline"><span class="chip bad">Unconscious</span><span class="chip bad">Prone</span><span class="chip more">+3 ›</span><span class="chip add">+</span></div>
+			</div><div class="strip"><b>R2</b><span class="econ"><i class="tp a"></i></span><span class="econ used"><i class="tp b used"></i></span><span class="econ"><i class="tp r"></i></span><span class="econ"><svg class="ic" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 16v-2.38C4 11.5 2.97 10.5 3 8c.03-2.72 1.49-6 4.5-6C9.37 2 10 3.8 10 5.5c0 3.11-2 5.66-2 8.68V16a2 2 0 1 1-4 0Z"/><path d="M20 20v-2.38c0-2.12 1.03-3.12 1-5.62-.03-2.72-1.49-6-4.5-6C14.63 6 14 7.8 14 9.5c0 3.11 2 5.66 2 8.68V20a2 2 0 1 0 4 0Z"/><path d="M16 17h4"/><path d="M4 13h4"/></svg> 30</span><span class="btn primary push">Next <svg class="ic" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg></span><span class="x">✕</span></div>
+			<div class="body"><div class="abils"><div class="abl"><span>STR</span><b>+3</b><u>save +4</u></div><div class="abl"><span>DEX</span><b>+1</b><u>save +2</u></div><div class="abl"><span>CON</span><b>+3</b><u>save +4</u></div><div class="abl"><span>INT</span><b>−1</b><u>save 0</u></div><div class="abl prof"><span>WIS</span><b>0</b><u>save +4</u></div><div class="abl prof"><span>CHA</span><b>+2</b><u>save +6</u></div></div><div class="card">
+					
+					<div class="row"><i class="tp a"></i><div><b>Greataxe</b><div class="meta">1d12 +3 Slashing</div></div><div class="end"><span class="hit">+6</span></div></div>
+					<div class="row"><i class="tp a"></i><b>Eldritch Blast</b><div class="end"><span class="tag">attack</span></div></div>
+					<div class="row"><i class="tp a"></i><b>Fireball</b><div class="end"><span class="meta">8d6</span><span class="tag">DEX save</span></div></div>
+					<div class="row spent"><i class="tp b"></i><b>Hex</b><div class="end"><span class="chip conc"><svg class="ic" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg> active</span></div></div>
+					<div class="row spent"><i class="tp b"></i><b>Enter Rage</b><div class="end"><span class="pip gold on"></span><span class="pip gold on"></span><span class="pip gold"></span></div></div>
+					<div class="row"><i class="tp none"></i><b>Pact slot · 3rd</b><div class="end"><span class="pip on"></span><span class="pip"></span></div></div>
+					<div class="row"><i class="tp none"></i><b>Athletics</b><div class="end"><span class="hit">+6</span></div></div>
+				</div></div>
+			<div class="last notice"><span><b>Stabilized</b> · 1d4 hours to 1 hit point</span></div><div class="tabbar tab6"><span class="on"><svg class="ic" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11.525 2.295a.53.53 0 0 1 .95 0l2.31 4.679a2.123 2.123 0 0 0 1.595 1.16l5.166.756a.53.53 0 0 1 .294.904l-3.736 3.638a2.123 2.123 0 0 0-.611 1.878l.882 5.14a.53.53 0 0 1-.771.56l-4.618-2.428a2.122 2.122 0 0 0-1.973 0L6.396 21.01a.53.53 0 0 1-.77-.56l.881-5.139a2.122 2.122 0 0 0-.611-1.879L2.16 9.795a.53.53 0 0 1 .294-.906l5.165-.755a2.122 2.122 0 0 0 1.597-1.16z"/></svg>Mine</span><span class=""><svg class="ic" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m13 19 6-6"/><path d="M14.5 17.5 3.586 6.586A2 2 0 013 5.172V3h2.172a2 2 0 011.414.586L17.5 14.5"/><path d="m14.828 6.172 2.586-2.586A2 2 0 0118.828 3H21v2.172a2 2 0 01-.586 1.414l-2.586 2.586"/><path d="m16 16 4 4"/><path d="m19 21 2-2"/><path d="m5 14 4 4"/><path d="m5 21-2-2"/><path d="M7.5 16.5 4 20"/></svg>Actions</span><span class=""><svg class="ic" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11.017 2.814a1 1 0 0 1 1.966 0l1.051 5.558a2 2 0 0 0 1.594 1.594l5.558 1.051a1 1 0 0 1 0 1.966l-5.558 1.051a2 2 0 0 0-1.594 1.594l-1.051 5.558a1 1 0 0 1-1.966 0l-1.051-5.558a2 2 0 0 0-1.594-1.594l-5.558-1.051a1 1 0 0 1 0-1.966l5.558-1.051a2 2 0 0 0 1.594-1.594z"/><path d="M20 2v4"/><path d="M22 4h-4"/><circle cx="4" cy="20" r="2"/></svg>Spells</span><span class=""><svg class="ic" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5h.01"/><path d="M3 12h.01"/><path d="M3 19h.01"/><path d="M8 5h13"/><path d="M8 12h13"/><path d="M8 19h13"/></svg>Skills</span><span class=""><svg class="ic" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10a4 4 0 0 1 4-4h8a4 4 0 0 1 4 4v10a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z"/><path d="M8 10h8"/><path d="M8 18h8"/><path d="M8 22v-6a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v6"/><path d="M9 6V4a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2"/></svg>Items</span><span class=""><svg class="ic" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="5"/><path d="M20 21a8 8 0 0 0-16 0"/></svg>Bio</span></div></div>
+	</figure>
+<figure>
+		<figcaption><span class="kind">variant</span><b>Z1 · Dead</b><span>the cause in words, one way back</span></figcaption>
+		<div class="win phone ">
+			<div class="chrome"><b>Karroth the Red ▾</b><span class="push"><svg class="ic" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21 21-4.34-4.34"/><circle cx="11" cy="11" r="8"/></svg></span><span><svg class="ic" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 5H3"/><path d="M12 19H3"/><path d="M14 3v4"/><path d="M16 17v4"/><path d="M21 12h-9"/><path d="M21 19h-5"/><path d="M21 5h-7"/><path d="M8 10v4"/><path d="M8 12H3"/></svg></span><span>⋯</span></div><div class="vit2">
+				<div class="top"><div class="hp dead" style="margin-inline-end:auto"><div class="num">Dead</div><div class="dscause">three failed death saves</div></div><div class="stat"><b>15</b><span>AC</span></div><div class="stat"><b>+4</b><span>Init</span></div><div class="stat"><b>30</b><span>ft</span></div></div><div class="dsroll"><span class="btn">↶ Take it back</span></div>
+				<div class="oneline"><span class="chip bad">Dead</span></div>
+			</div><div class="strip"><b>R2</b><span class="econ"><i class="tp a"></i></span><span class="econ used"><i class="tp b used"></i></span><span class="econ"><i class="tp r"></i></span><span class="econ"><svg class="ic" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 16v-2.38C4 11.5 2.97 10.5 3 8c.03-2.72 1.49-6 4.5-6C9.37 2 10 3.8 10 5.5c0 3.11-2 5.66-2 8.68V16a2 2 0 1 1-4 0Z"/><path d="M20 20v-2.38c0-2.12 1.03-3.12 1-5.62-.03-2.72-1.49-6-4.5-6C14.63 6 14 7.8 14 9.5c0 3.11 2 5.66 2 8.68V20a2 2 0 1 0 4 0Z"/><path d="M16 17h4"/><path d="M4 13h4"/></svg> 30</span><span class="btn primary push">Next <svg class="ic" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg></span><span class="x">✕</span></div>
+			<div class="body"><div class="abils"><div class="abl"><span>STR</span><b>+3</b><u>save +4</u></div><div class="abl"><span>DEX</span><b>+1</b><u>save +2</u></div><div class="abl"><span>CON</span><b>+3</b><u>save +4</u></div><div class="abl"><span>INT</span><b>−1</b><u>save 0</u></div><div class="abl prof"><span>WIS</span><b>0</b><u>save +4</u></div><div class="abl prof"><span>CHA</span><b>+2</b><u>save +6</u></div></div><div class="card">
+					
+					<div class="row"><i class="tp a"></i><div><b>Greataxe</b><div class="meta">1d12 +3 Slashing</div></div><div class="end"><span class="hit">+6</span></div></div>
+					<div class="row"><i class="tp a"></i><b>Eldritch Blast</b><div class="end"><span class="tag">attack</span></div></div>
+					<div class="row"><i class="tp a"></i><b>Fireball</b><div class="end"><span class="meta">8d6</span><span class="tag">DEX save</span></div></div>
+					<div class="row spent"><i class="tp b"></i><b>Hex</b><div class="end"><span class="chip conc"><svg class="ic" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg> active</span></div></div>
+					<div class="row spent"><i class="tp b"></i><b>Enter Rage</b><div class="end"><span class="pip gold on"></span><span class="pip gold on"></span><span class="pip gold"></span></div></div>
+					<div class="row"><i class="tp none"></i><b>Pact slot · 3rd</b><div class="end"><span class="pip on"></span><span class="pip"></span></div></div>
+					<div class="row"><i class="tp none"></i><b>Athletics</b><div class="end"><span class="hit">+6</span></div></div>
+				</div></div>
+			<div class="last notice"><span><b>Karroth died</b> · three failed death saves</span></div><div class="tabbar tab6"><span class="on"><svg class="ic" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11.525 2.295a.53.53 0 0 1 .95 0l2.31 4.679a2.123 2.123 0 0 0 1.595 1.16l5.166.756a.53.53 0 0 1 .294.904l-3.736 3.638a2.123 2.123 0 0 0-.611 1.878l.882 5.14a.53.53 0 0 1-.771.56l-4.618-2.428a2.122 2.122 0 0 0-1.973 0L6.396 21.01a.53.53 0 0 1-.77-.56l.881-5.139a2.122 2.122 0 0 0-.611-1.879L2.16 9.795a.53.53 0 0 1 .294-.906l5.165-.755a2.122 2.122 0 0 0 1.597-1.16z"/></svg>Mine</span><span class=""><svg class="ic" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m13 19 6-6"/><path d="M14.5 17.5 3.586 6.586A2 2 0 013 5.172V3h2.172a2 2 0 011.414.586L17.5 14.5"/><path d="m14.828 6.172 2.586-2.586A2 2 0 0118.828 3H21v2.172a2 2 0 01-.586 1.414l-2.586 2.586"/><path d="m16 16 4 4"/><path d="m19 21 2-2"/><path d="m5 14 4 4"/><path d="m5 21-2-2"/><path d="M7.5 16.5 4 20"/></svg>Actions</span><span class=""><svg class="ic" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11.017 2.814a1 1 0 0 1 1.966 0l1.051 5.558a2 2 0 0 0 1.594 1.594l5.558 1.051a1 1 0 0 1 0 1.966l-5.558 1.051a2 2 0 0 0-1.594 1.594l-1.051 5.558a1 1 0 0 1-1.966 0l-1.051-5.558a2 2 0 0 0-1.594-1.594l-5.558-1.051a1 1 0 0 1 0-1.966l5.558-1.051a2 2 0 0 0 1.594-1.594z"/><path d="M20 2v4"/><path d="M22 4h-4"/><circle cx="4" cy="20" r="2"/></svg>Spells</span><span class=""><svg class="ic" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5h.01"/><path d="M3 12h.01"/><path d="M3 19h.01"/><path d="M8 5h13"/><path d="M8 12h13"/><path d="M8 19h13"/></svg>Skills</span><span class=""><svg class="ic" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10a4 4 0 0 1 4-4h8a4 4 0 0 1 4 4v10a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z"/><path d="M8 10h8"/><path d="M8 18h8"/><path d="M8 22v-6a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v6"/><path d="M9 6V4a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2"/></svg>Items</span><span class=""><svg class="ic" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="5"/><path d="M20 21a8 8 0 0 0-16 0"/></svg>Bio</span></div></div>
+	</figure>
+<figure>
+		<figcaption><span class="kind">undrawn</span><b>U1 · A concentration save owed</b><span>damage while concentrating: the strip asks for the save with its DC, and the chip says what is at stake</span></figcaption>
+		<div class="win phone ">
+			<div class="chrome"><b>Karroth the Red ▾</b><span class="push"><svg class="ic" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21 21-4.34-4.34"/><circle cx="11" cy="11" r="8"/></svg></span><span><svg class="ic" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 5H3"/><path d="M12 19H3"/><path d="M14 3v4"/><path d="M16 17v4"/><path d="M21 12h-9"/><path d="M21 19h-5"/><path d="M21 5h-7"/><path d="M8 10v4"/><path d="M8 12H3"/></svg></span><span>⋯</span></div><div class="vit2">
+				<div class="top"><div class="hp" style="margin-inline-end:auto"><div class="num">38 <small>/ 73</small> <em>+6 temp</em></div><div class="bar"><i></i><u></u></div></div>
+					<div class="stat"><b>15</b><span>AC</span></div><div class="stat"><b>+4</b><span>Init</span></div><div class="stat"><b>30</b><span>ft</span></div></div>
+				<div class="oneline"><span class="chip owed"><svg class="ic" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg> Hex · save owed</span><span class="chip bad">Poisoned</span><span class="chip more">+3 ›</span><span class="chip add">+</span></div>
+			</div><div class="strip"><b>R2</b><span class="econ"><i class="tp a"></i></span><span class="econ used"><i class="tp b used"></i></span><span class="econ"><i class="tp r"></i></span><span class="econ"><svg class="ic" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 16v-2.38C4 11.5 2.97 10.5 3 8c.03-2.72 1.49-6 4.5-6C9.37 2 10 3.8 10 5.5c0 3.11-2 5.66-2 8.68V16a2 2 0 1 1-4 0Z"/><path d="M20 20v-2.38c0-2.12 1.03-3.12 1-5.62-.03-2.72-1.49-6-4.5-6C14.63 6 14 7.8 14 9.5c0 3.11 2 5.66 2 8.68V20a2 2 0 1 0 4 0Z"/><path d="M16 17h4"/><path d="M4 13h4"/></svg> 30</span><span class="btn primary push">Next <svg class="ic" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg></span><span class="x">✕</span></div>
+			<div class="body"><div class="abils"><div class="abl"><span>STR</span><b>+3</b><u>save +4</u></div><div class="abl"><span>DEX</span><b>+1</b><u>save +2</u></div><div class="abl"><span>CON</span><b>+3</b><u>save +4</u></div><div class="abl"><span>INT</span><b>−1</b><u>save 0</u></div><div class="abl prof"><span>WIS</span><b>0</b><u>save +4</u></div><div class="abl prof"><span>CHA</span><b>+2</b><u>save +6</u></div></div><div class="card">
+					
+					<div class="row"><i class="tp a"></i><div><b>Greataxe</b><div class="meta">1d12 +3 Slashing</div></div><div class="end"><span class="hit">+6</span></div></div>
+					<div class="row"><i class="tp a"></i><b>Eldritch Blast</b><div class="end"><span class="tag">attack</span></div></div>
+					<div class="row"><i class="tp a"></i><b>Fireball</b><div class="end"><span class="meta">8d6</span><span class="tag">DEX save</span></div></div>
+					<div class="row spent"><i class="tp b"></i><b>Hex</b><div class="end"><span class="chip conc"><svg class="ic" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg> active</span></div></div>
+					<div class="row spent"><i class="tp b"></i><b>Enter Rage</b><div class="end"><span class="pip gold on"></span><span class="pip gold on"></span><span class="pip gold"></span></div></div>
+					<div class="row"><i class="tp none"></i><b>Pact slot · 3rd</b><div class="end"><span class="pip on"></span><span class="pip"></span></div></div>
+					<div class="row"><i class="tp none"></i><b>Athletics</b><div class="end"><span class="hit">+6</span></div></div>
+				</div></div>
+			<div class="last ask"><svg class="ic" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg><span><b>Keep Hex?</b> · CON save DC 11</span><span class="btn">Drop it</span><span class="btn primary">Roll +4</span></div><div class="tabbar tab6"><span class="on"><svg class="ic" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11.525 2.295a.53.53 0 0 1 .95 0l2.31 4.679a2.123 2.123 0 0 0 1.595 1.16l5.166.756a.53.53 0 0 1 .294.904l-3.736 3.638a2.123 2.123 0 0 0-.611 1.878l.882 5.14a.53.53 0 0 1-.771.56l-4.618-2.428a2.122 2.122 0 0 0-1.973 0L6.396 21.01a.53.53 0 0 1-.77-.56l.881-5.139a2.122 2.122 0 0 0-.611-1.879L2.16 9.795a.53.53 0 0 1 .294-.906l5.165-.755a2.122 2.122 0 0 0 1.597-1.16z"/></svg>Mine</span><span class=""><svg class="ic" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m13 19 6-6"/><path d="M14.5 17.5 3.586 6.586A2 2 0 013 5.172V3h2.172a2 2 0 011.414.586L17.5 14.5"/><path d="m14.828 6.172 2.586-2.586A2 2 0 0118.828 3H21v2.172a2 2 0 01-.586 1.414l-2.586 2.586"/><path d="m16 16 4 4"/><path d="m19 21 2-2"/><path d="m5 14 4 4"/><path d="m5 21-2-2"/><path d="M7.5 16.5 4 20"/></svg>Actions</span><span class=""><svg class="ic" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11.017 2.814a1 1 0 0 1 1.966 0l1.051 5.558a2 2 0 0 0 1.594 1.594l5.558 1.051a1 1 0 0 1 0 1.966l-5.558 1.051a2 2 0 0 0-1.594 1.594l-1.051 5.558a1 1 0 0 1-1.966 0l-1.051-5.558a2 2 0 0 0-1.594-1.594l-5.558-1.051a1 1 0 0 1 0-1.966l5.558-1.051a2 2 0 0 0 1.594-1.594z"/><path d="M20 2v4"/><path d="M22 4h-4"/><circle cx="4" cy="20" r="2"/></svg>Spells</span><span class=""><svg class="ic" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5h.01"/><path d="M3 12h.01"/><path d="M3 19h.01"/><path d="M8 5h13"/><path d="M8 12h13"/><path d="M8 19h13"/></svg>Skills</span><span class=""><svg class="ic" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10a4 4 0 0 1 4-4h8a4 4 0 0 1 4 4v10a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z"/><path d="M8 10h8"/><path d="M8 18h8"/><path d="M8 22v-6a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v6"/><path d="M9 6V4a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2"/></svg>Items</span><span class=""><svg class="ic" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="5"/><path d="M20 21a8 8 0 0 0-16 0"/></svg>Bio</span></div></div>
+	</figure>
+<figure>
+		<figcaption><span class="kind">undrawn</span><b>U2 · After a standard action — Dodge</b><span>the action is spent on the strip, the effect joins the chips until the next turn, and the log line says so</span></figcaption>
+		<div class="win phone ">
+			<div class="chrome"><b>Karroth the Red ▾</b><span class="push"><svg class="ic" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21 21-4.34-4.34"/><circle cx="11" cy="11" r="8"/></svg></span><span><svg class="ic" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 5H3"/><path d="M12 19H3"/><path d="M14 3v4"/><path d="M16 17v4"/><path d="M21 12h-9"/><path d="M21 19h-5"/><path d="M21 5h-7"/><path d="M8 10v4"/><path d="M8 12H3"/></svg></span><span>⋯</span></div><div class="vit2">
+				<div class="top"><div class="hp" style="margin-inline-end:auto"><div class="num">38 <small>/ 73</small> <em>+6 temp</em></div><div class="bar"><i></i><u></u></div></div>
+					<div class="stat"><b>15</b><span>AC</span></div><div class="stat"><b>+4</b><span>Init</span></div><div class="stat"><b>30</b><span>ft</span></div></div>
+				<div class="oneline"><span class="chip good">Dodging</span><span class="chip bad">Poisoned</span><span class="chip more">+3 ›</span><span class="chip add">+</span></div>
+			</div><div class="strip"><b>R2</b><span class="econ used"><i class="tp a used"></i></span><span class="econ used"><i class="tp b used"></i></span><span class="econ"><i class="tp r"></i></span><span class="econ"><svg class="ic" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 16v-2.38C4 11.5 2.97 10.5 3 8c.03-2.72 1.49-6 4.5-6C9.37 2 10 3.8 10 5.5c0 3.11-2 5.66-2 8.68V16a2 2 0 1 1-4 0Z"/><path d="M20 20v-2.38c0-2.12 1.03-3.12 1-5.62-.03-2.72-1.49-6-4.5-6C14.63 6 14 7.8 14 9.5c0 3.11 2 5.66 2 8.68V20a2 2 0 1 0 4 0Z"/><path d="M16 17h4"/><path d="M4 13h4"/></svg> 30</span><span class="btn primary push">Next <svg class="ic" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg></span><span class="x">✕</span></div>
+			<div class="body"><div class="abils"><div class="abl"><span>STR</span><b>+3</b><u>save +4</u></div><div class="abl"><span>DEX</span><b>+1</b><u>save +2</u></div><div class="abl"><span>CON</span><b>+3</b><u>save +4</u></div><div class="abl"><span>INT</span><b>−1</b><u>save 0</u></div><div class="abl prof"><span>WIS</span><b>0</b><u>save +4</u></div><div class="abl prof"><span>CHA</span><b>+2</b><u>save +6</u></div></div><div class="card">
+					
+					<div class="row"><i class="tp a"></i><div><b>Greataxe</b><div class="meta">1d12 +3 Slashing</div></div><div class="end"><span class="hit">+6</span></div></div>
+					<div class="row"><i class="tp a"></i><b>Eldritch Blast</b><div class="end"><span class="tag">attack</span></div></div>
+					<div class="row"><i class="tp a"></i><b>Fireball</b><div class="end"><span class="meta">8d6</span><span class="tag">DEX save</span></div></div>
+					<div class="row spent"><i class="tp b"></i><b>Hex</b><div class="end"><span class="chip conc"><svg class="ic" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg> active</span></div></div>
+					<div class="row spent"><i class="tp b"></i><b>Enter Rage</b><div class="end"><span class="pip gold on"></span><span class="pip gold on"></span><span class="pip gold"></span></div></div>
+					<div class="row"><i class="tp none"></i><b>Pact slot · 3rd</b><div class="end"><span class="pip on"></span><span class="pip"></span></div></div>
+					<div class="row"><i class="tp none"></i><b>Athletics</b><div class="end"><span class="hit">+6</span></div></div>
+				</div></div>
+			<div class="last notice"><span><b>Dodge</b> · attacks on you have disadvantage, your DEX saves advantage</span><span class="push btn">↶</span></div><div class="tabbar tab6"><span class="on"><svg class="ic" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11.525 2.295a.53.53 0 0 1 .95 0l2.31 4.679a2.123 2.123 0 0 0 1.595 1.16l5.166.756a.53.53 0 0 1 .294.904l-3.736 3.638a2.123 2.123 0 0 0-.611 1.878l.882 5.14a.53.53 0 0 1-.771.56l-4.618-2.428a2.122 2.122 0 0 0-1.973 0L6.396 21.01a.53.53 0 0 1-.77-.56l.881-5.139a2.122 2.122 0 0 0-.611-1.879L2.16 9.795a.53.53 0 0 1 .294-.906l5.165-.755a2.122 2.122 0 0 0 1.597-1.16z"/></svg>Mine</span><span class=""><svg class="ic" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m13 19 6-6"/><path d="M14.5 17.5 3.586 6.586A2 2 0 013 5.172V3h2.172a2 2 0 011.414.586L17.5 14.5"/><path d="m14.828 6.172 2.586-2.586A2 2 0 0118.828 3H21v2.172a2 2 0 01-.586 1.414l-2.586 2.586"/><path d="m16 16 4 4"/><path d="m19 21 2-2"/><path d="m5 14 4 4"/><path d="m5 21-2-2"/><path d="M7.5 16.5 4 20"/></svg>Actions</span><span class=""><svg class="ic" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11.017 2.814a1 1 0 0 1 1.966 0l1.051 5.558a2 2 0 0 0 1.594 1.594l5.558 1.051a1 1 0 0 1 0 1.966l-5.558 1.051a2 2 0 0 0-1.594 1.594l-1.051 5.558a1 1 0 0 1-1.966 0l-1.051-5.558a2 2 0 0 0-1.594-1.594l-5.558-1.051a1 1 0 0 1 0-1.966l5.558-1.051a2 2 0 0 0 1.594-1.594z"/><path d="M20 2v4"/><path d="M22 4h-4"/><circle cx="4" cy="20" r="2"/></svg>Spells</span><span class=""><svg class="ic" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5h.01"/><path d="M3 12h.01"/><path d="M3 19h.01"/><path d="M8 5h13"/><path d="M8 12h13"/><path d="M8 19h13"/></svg>Skills</span><span class=""><svg class="ic" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10a4 4 0 0 1 4-4h8a4 4 0 0 1 4 4v10a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z"/><path d="M8 10h8"/><path d="M8 18h8"/><path d="M8 22v-6a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v6"/><path d="M9 6V4a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2"/></svg>Items</span><span class=""><svg class="ic" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="5"/><path d="M20 21a8 8 0 0 0-16 0"/></svg>Bio</span></div></div>
+	</figure>
+</div>
+</body></html>

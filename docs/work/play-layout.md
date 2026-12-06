@@ -263,11 +263,21 @@ and a panel's rows share one Tab stop with their controls on the arrows.
   saves in the head itself. Around the block, no mock yet draws what 0 hit points does to the rest:
   Unconscious goes on, the concentration that ended is said, the effects still on stay in sight —
   and every end the player did not ask for (Rage, 0 hit points, a duration running out) is a notice.
+  **Decided for the phone: Z3** (`design-preview/phone-undrawn-variants.html`, the maintainer's
+  call): the head at 0 is the desktop block itself, smaller — rescue's ground from one edge, death's
+  from the other, the Death save between them — because its tension is the point. The heal is a
+  full finger-sized button under the block, never a pill inside it; AC, initiative and speed share
+  its line. Unconscious and Prone go on, and the strip says which concentration ended. Stabilized
+  and Dead are the desktop's: the winning ground covers the block.
 
 - [ ] **PLAY-UNDRAWN · three play states no mock draws.** A tap outside a sheet must not reach the
   row under it — only P20 draws that. A phone strip with a concentration save owed, and the phone's
   death saves beyond today's block photographed. What a standard action does to the sheet after its
   tap. Each is drawn before it is built.
+  **Drawn and accepted** (same file): U1 — the strip asks "Keep Hex? · CON save DC 11" with Drop it
+  and Roll, and the chip reads "Hex · save owed"; U2 — after Dodge the action is spent on the strip,
+  a "Dodging" chip joins the row with no duration words, and the strip says what it gives with an
+  undo.
 
 - [ ] **MULTI-ATTACK-RESULT · two attacks in one action, shown at once** — Eldritch Blast's beams.
   Two variants, picked from the render: **46A** a sentence per attack (hit, an arrow, its damage)
