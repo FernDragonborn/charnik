@@ -79,7 +79,7 @@
 				detail:
 					'Your data was copied to the new folder and checked — everything is there. The old copy is what Charnik could not remove.',
 				newDir: 'D:\\Games\\TTRPG\\charnik',
-				left: { dir: 'C:\\Users\\fern\\Documents\\charnik', files: 214, bytes: 3_355_443 },
+				left: { dir: 'C:\\Users\\player\\Documents\\charnik', files: 214, bytes: 3_355_443 },
 				reason:
 					'failed to remove directory: The process cannot access the file because it is being used by another process. (os error 32)',
 			},
