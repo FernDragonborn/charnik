@@ -189,7 +189,53 @@ function pointerDwell(open: () => void): {
 	return { start, cancel };
 }
 
-export const provenance: Action<HTMLElement, Explanation> = (node, initial) => {
+/** Escape dismisses without moving focus — the ordinary way out of a tooltip you have read. */
+function closeOnEscape(e: KeyboardEvent): void {
+	if (e.key === 'Escape' && e.currentTarget === openFor) {
+		e.stopPropagation();
+		hide();
+	}
+}
+
+/** How a keyboard opens a hint that has no tab stop: the element showing it is not focused, so the
+ *  popover stays until the next key or press anywhere — the next thing the reader does. */
+const openByKey = new WeakMap<HTMLElement, () => void>();
+
+/** Open the hint of `node`, which carries `pointerHint`, from a keyboard path its owner gives it —
+ *  the context-menu key on the token a caret stands on. False when it has nothing to say. */
+export function openHintFromKeyboard(node: HTMLElement): boolean {
+	const open = openByKey.get(node);
+	if (!open) return false;
+	open();
+	if (openFor !== node) return false;
+	const listening = new AbortController();
+	const release = () => {
+		listening.abort();
+		if (openFor === node && pinnedFor !== node) hide();
+	};
+	// registered after this key's own dispatch, so the key that opened it does not close it
+	setTimeout(() => {
+		document.addEventListener('keydown', release, { capture: true, signal: listening.signal });
+		document.addEventListener('pointerdown', release, { capture: true, signal: listening.signal });
+	});
+	return true;
+}
+
+/** The value explains itself and becomes a tab stop to do so — the default for anything traced. */
+export const provenance: Action<HTMLElement, Explanation> = (node, initial) =>
+	explanation(node, initial, true);
+
+/** The same popover on hover, with NO tab stop of its own: for tokens inside a surface whose
+ *  keyboard model is not Tab — a dice line's caret, a toast gone in seconds. Its owner opens it from
+ *  the keyboard with `openHintFromKeyboard`. */
+export const pointerHint: Action<HTMLElement, Explanation> = (node, initial) =>
+	explanation(node, initial, false);
+
+function explanation(
+	node: HTMLElement,
+	initial: Explanation,
+	takesTabStop: boolean,
+): ReturnType<Action<HTMLElement, Explanation>> {
 	// the description travels with the VALUE, not with the shared popover: a screen reader reads it
 	// on focus whether or not the popover is what showed it
 	const label = document.createElement('span');
@@ -216,7 +262,7 @@ export const provenance: Action<HTMLElement, Explanation> = (node, initial) => {
 			node.append(label);
 			node.classList.add('has-provenance');
 			// a control is already reachable, and a disabled one cannot be made reachable at all
-			if (!node.matches(FOCUSABLE) && !node.matches(':disabled')) {
+			if (takesTabStop && !node.matches(FOCUSABLE) && !node.matches(':disabled')) {
 				node.tabIndex = 0;
 				ownsTabStop = true;
 			}
@@ -236,8 +282,11 @@ export const provenance: Action<HTMLElement, Explanation> = (node, initial) => {
 		if (said.text && (!pinnedFor || pinnedFor === node)) show(node, said);
 	};
 	const dwell = pointerDwell(open);
+	/** A control's press and pointer belong to the control; a value's belong to its explanation. A
+	 *  hint with no tab stop is a value unless the element is itself a control. */
+	const isControl = () => (takesTabStop ? !ownsTabStop : node.matches(FOCUSABLE));
 	// a pinning ⓘ is an explanation first, so it opens like a value
-	const openOnPointer = () => dwell.start(!ownsTabStop && !said.pins);
+	const openOnPointer = () => dwell.start(isControl() && !said.pins);
 	const close = () => {
 		dwell.cancel();
 		if (openFor === node && pinnedFor !== node) hide();
@@ -249,7 +298,7 @@ export const provenance: Action<HTMLElement, Explanation> = (node, initial) => {
 	const onClick = () => {
 		dwell.cancel();
 		if (!said.pins) {
-			if (!ownsTabStop) close();
+			if (isControl()) close();
 		} else if (pinnedFor === node) hide();
 		else if (said.text) {
 			if (pinnedFor) hide();
@@ -257,15 +306,8 @@ export const provenance: Action<HTMLElement, Explanation> = (node, initial) => {
 			pin(node);
 		}
 	};
-	const onKeydown = (e: KeyboardEvent) => {
-		// Escape dismisses without moving focus — the ordinary way out of a tooltip you have read
-		if (e.key === 'Escape' && openFor === node) {
-			e.stopPropagation();
-			hide();
-		}
-	};
-
 	describe(initial);
+	openByKey.set(node, open);
 	const listening = new AbortController();
 	const { signal } = listening;
 	node.addEventListener('pointerenter', openOnPointer, { signal });
@@ -273,7 +315,7 @@ export const provenance: Action<HTMLElement, Explanation> = (node, initial) => {
 	node.addEventListener('focusin', open, { signal });
 	node.addEventListener('focusout', close, { signal });
 	node.addEventListener('click', onClick, { signal });
-	node.addEventListener('keydown', onKeydown, { signal });
+	node.addEventListener('keydown', closeOnEscape, { signal });
 
 	return {
 		update(next: Explanation) {
@@ -286,7 +328,8 @@ export const provenance: Action<HTMLElement, Explanation> = (node, initial) => {
 			dwell.cancel();
 			if (openFor === node) hide();
 			listening.abort();
+			openByKey.delete(node);
 			describe('');
 		},
 	};
-};
+}

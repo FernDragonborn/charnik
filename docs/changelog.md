@@ -43,6 +43,9 @@ that were still text, and a pass over every screen for what a player could not r
 - **Characters export to a file and import back**, from Settings ▸ Data, on the desktop and the web.
 - **An article in both editions is one row** in the list and in search, with a switch beside its
   title and a line naming what differs.
+- **A roll's dice, modifiers and damage types explain themselves in the app's own popover** instead
+  of the system tooltip; in the dice tray the context-menu key or Shift+F10 explains the token at
+  the caret.
 - **The defences read case first, and a plus or minus says whether it helps you**: "Against spells
   advantage", "Fire resistant". The Armor Class heads the strip with what attackers roll at you;
   your saves, damage, conditions and senses follow under it.

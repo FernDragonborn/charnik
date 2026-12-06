@@ -30,6 +30,7 @@
 	import { signed } from '#lib/util/format.ts';
 	import { CRIT_THRESHOLD_MAX } from '#lib/rules/core.ts';
 	import { _ } from '#lib/i18n/index.ts';
+	import { pointerHint } from '#lib/actions/provenance.ts';
 	import { damageTypeLabel } from '#lib/combat/attacks.ts';
 	import { AUTO_OUTCOME, rollNameOf, sayRollName } from '#lib/combat/roll.ts';
 
@@ -145,7 +146,7 @@
 {#snippet hitDice(a: RollToastAttack)}
 	{@const hitKey = HIT_TITLE[a.advantageMode ?? ADVANTAGE_MODE.neither]}
 	{@const amend = canAmend(a)}
-	<span class="roll-to-hit" title={hitKey ? $_(hitKey) : undefined}>
+	<span class="roll-to-hit" use:pointerHint={hitKey ? $_(hitKey) : undefined}>
 		<!-- the dice of the test, inside BRACKETS whose colour says how the d20 was read. The bracket
 		     replaces both the per-die pill (two rounded boxes side by side read as two unrelated
 		     values) and the cue-on-the-die: one mark around the group says "these were rolled together
@@ -157,12 +158,12 @@
 			type={amend ? 'button' : undefined}
 			class="roll-dice-group adv-{a.advantageMode ?? ADVANTAGE_MODE.neither}"
 			class:tappable={amend}
-			title={amend ? cueTitle(a) : undefined}
+			use:pointerHint={amend ? cueTitle(a) : undefined}
 			onclick={amend ? () => onAdvantage?.() : undefined}
 		>
 			{#each shownChips(a) as c, i (i)}
 				{#if i}<span class="roll-die-divider"></span>{/if}
-				<span class="roll-face {tone(c)}" class:d20={c.sides === 20} title={dieTitle(c)}
+				<span class="roll-face {tone(c)}" class:d20={c.sides === 20} use:pointerHint={dieTitle(c)}
 					>{face(c)}</span
 				>
 			{/each}
@@ -174,17 +175,22 @@
 				     simply always out — a state you cannot reach is a state that does not exist. -->
 				<span class="roll-dropped">
 					<span class="roll-die-divider"></span>
-					<span class="roll-face dropped-die" title={$_('roller.droppedD20')}>{a.dropped}</span>
+					<span class="roll-face dropped-die" use:pointerHint={$_('roller.droppedD20')}
+						>{a.dropped}</span
+					>
 				</span>
 			{/if}
 			{#if foldedDice(a)}
-				<span class="roll-face folded-dice" title={a.chips.map((c) => c.detail).join(' + ')}
-					>{foldedDice(a)}</span
+				<span
+					class="roll-face folded-dice"
+					use:pointerHint={a.chips.map((c) => c.detail).join(' + ')}>{foldedDice(a)}</span
 				>
 			{/if}
 			{#if amend}<span class="roll-cue advantage-cue advantage-cue-{cueShape(a)}"></span>{/if}
 		</svelte:element>
-		{#if a.mod}<span class="roll-modifier" title={modTitle(a.modParts)}>{signed(a.mod)}</span>{/if}
+		{#if a.mod}<span class="roll-modifier" use:pointerHint={modTitle(a.modParts)}
+				>{signed(a.mod)}</span
+			>{/if}
 	</span>
 {/snippet}
 
@@ -195,7 +201,7 @@
 		rerollDamage && rerollDamage.attack === attack && rerollDamage.part === part
 			? rerollDamage
 			: undefined}
-	<span class="roll-damage-part" title={damageTypeLabel(d.type, $_) || undefined}>
+	<span class="roll-damage-part" use:pointerHint={damageTypeLabel(d.type, $_) || undefined}>
 		<DamageIcon type={d.type} />
 		<svelte:element
 			this={re ? 'button' : 'span'}
@@ -203,7 +209,7 @@
 			type={re ? 'button' : undefined}
 			class="roll-dice-group"
 			class:tappable={re}
-			title={re
+			use:pointerHint={re
 				? re.label
 				: `${d.chips.map((c) => c.detail).join(' + ')}${d.mod ? ` ${signed(d.mod)}` : ''}`}
 			onclick={re ? () => re.run() : undefined}
@@ -216,20 +222,21 @@
 			{:else if d.chips.length}
 				{#each d.chips as c, i (i)}
 					{#if i}<span class="roll-die-divider"></span>{/if}
-					<span class="roll-face" title={dieTitle(c)}>{face(c)}</span>
+					<span class="roll-face" use:pointerHint={dieTitle(c)}>{face(c)}</span>
 				{/each}
 			{:else}
 				<span class="roll-face">{d.total}</span>
 			{/if}
 			{#if re}<span class="roll-cue"><Icon name="rotate-ccw" size={9} /></span>{/if}
 		</svelte:element>
-		{#if d.mod && d.chips.length && !strip}<span class="roll-modifier" title={modTitle(d.modParts)}
-				>{signed(d.mod)}</span
+		{#if d.mod && d.chips.length && !strip}<span
+				class="roll-modifier"
+				use:pointerHint={modTitle(d.modParts)}>{signed(d.mod)}</span
 			>{/if}
 	</span>
 {/snippet}
 
-<div class="roll-row" class:strip title={strip && model.note ? model.note : undefined}>
+<div class="roll-row" class:strip use:pointerHint={strip && model.note ? model.note : undefined}>
 	<!-- the key when the roll has one, so a roll made under one language still reads in the language
 	     the log is being READ in; `label` is the English fallback every custom roll has -->
 	<span class="roll-label">{rollLabel}</span>
@@ -243,7 +250,7 @@
 				>{$_('roller.attacks', { values: { count: attacks.length } })}</span
 			>
 			{#each model.byType as t, i (i)}
-				<span class="roll-type-sum" title={damageTypeLabel(t.type, $_) || undefined}>
+				<span class="roll-type-sum" use:pointerHint={damageTypeLabel(t.type, $_) || undefined}>
 					<DamageIcon type={t.type} size={14} /><span>{t.total}</span>
 				</span>
 			{/each}
@@ -332,7 +339,10 @@
 							<span class="roll-answer-sum">{shown(model.total)}</span>
 							<span class="roll-formula">
 								{#each model.byType as t, i (i)}
-									<span class="roll-type-sum" title={damageTypeLabel(t.type, $_) || undefined}>
+									<span
+										class="roll-type-sum"
+										use:pointerHint={damageTypeLabel(t.type, $_) || undefined}
+									>
 										<DamageIcon type={t.type} size={14} /><span>{t.total}</span>
 									</span>
 								{/each}

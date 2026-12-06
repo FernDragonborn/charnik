@@ -9,6 +9,8 @@
 	//    "this is a test" and "this line is active" can't be read as the same signal.
 	//  · the menu is a CONTINUATION of the line, not a dropdown over it: same width, joined borders,
 	//    so the pills appear to grow downward.
+	import { pointerHint, provenance, openHintFromKeyboard } from '#lib/actions/provenance.ts';
+	import { isContextMenuKey } from '#lib/actions/contextAct.ts';
 	import { _ } from '#lib/i18n/index.ts';
 	import { tick } from 'svelte';
 	import DamageIcon from './DamageIcon.svelte';
@@ -133,7 +135,21 @@
 		inputs?.[at]?.focus();
 	}
 
+	/** The token the caret stands after — the one Backspace would open — explains itself on the
+	 *  context-menu key: its hint has no tab stop, and this is its keyboard path. */
+	function explainTokenAtCaret(event: KeyboardEvent): boolean {
+		if (!isContextMenuKey(event) || caret === 0) return false;
+		const tokens = input
+			?.closest('.roller-line')
+			?.querySelectorAll<HTMLElement>('.roller-pill, .roller-raw, .roller-note');
+		const token = tokens?.[caret - 1];
+		if (!token) return false;
+		event.preventDefault();
+		return openHintFromKeyboard(token);
+	}
+
 	function onKeydown(event: KeyboardEvent): void {
+		if (explainTokenAtCaret(event)) return;
 		const held = event.ctrlKey || event.metaKey;
 		// walk a token left: what is typed folds back into the line and the token before it opens.
 		// Ctrl+Z is the same move — the browser's own undo would restore the TEXT of a token while the
@@ -236,6 +252,11 @@
 	 *  the selection. While the pill's own type menu is open the arrows and Enter belong to THAT, so a
 	 *  picker opened by a click is still finishable without the mouse. */
 	function onPillKey(event: KeyboardEvent, at: number): void {
+		if (isContextMenuKey(event) && event.currentTarget instanceof HTMLElement) {
+			event.preventDefault();
+			openHintFromKeyboard(event.currentTarget);
+			return;
+		}
 		const row = picking === at ? diceTray.menu[diceTray.highlight] : undefined;
 		if (picking === at && event.key === 'ArrowDown') diceTray.selectDown();
 		else if (picking === at && event.key === 'ArrowUp') diceTray.selectUp();
@@ -272,9 +293,9 @@
      that is exactly what it is — something the parser could not turn into a pill (§4). -->
 {#snippet pillView(pill: RollerPill, at: number)}
 	{#if pill.kind === PILL_KIND.raw}
-		<span class="roller-raw" title={$_('roller.rawHeld')}>{pill.text}</span>
+		<span class="roller-raw" use:pointerHint={$_('roller.rawHeld')}>{pill.text}</span>
 	{:else if pill.kind === PILL_KIND.note}
-		<span class="roller-note" title={$_('roller.noteHint')}>{pill.text}</span>
+		<span class="roller-note" use:pointerHint={$_('roller.noteHint')}>{pill.text}</span>
 	{:else}
 		<!-- Focusable but NOT in the tab order on purpose: a line can hold half a dozen pills, and
 		     tabbing through every one to leave the roller would be worse than the affordance is worth.
@@ -287,7 +308,7 @@
 			draggable="true"
 			role="button"
 			tabindex="-1"
-			title={pill.kind === PILL_KIND.damageType
+			use:pointerHint={pill.kind === PILL_KIND.damageType
 				? pill.inherited
 					? $_('roller.inheritedType', { values: { type: pill.type ?? '' } })
 					: (pill.type ?? '')
@@ -359,7 +380,7 @@
 		class="roller-group"
 		class:typed={closedByType(group)}
 		class:untyped={untyped(group)}
-		title={untyped(group) ? $_('roller.untypedGroup') : undefined}
+		use:pointerHint={untyped(group) ? $_('roller.untypedGroup') : undefined}
 	>
 		{#each group as at (at)}{@const pill = line.pills[at]}{#if pill}{@render pillView(
 					pill,
@@ -493,7 +514,7 @@
 		<button
 			type="button"
 			class="roller-state advantage {cue}"
-			title={$_('roller.advantageCycle')}
+			use:provenance={$_('roller.advantageCycle')}
 			aria-label={$_('roller.advantageCycle')}
 			onclick={() => diceTray.cycleAdvantage(index)}
 		>
@@ -504,7 +525,7 @@
 			type="button"
 			class="roller-state crit"
 			class:on={line.crit}
-			title={$_('roller.critHint')}
+			use:provenance={$_('roller.critHint')}
 			aria-label={$_('roller.critHint')}
 			aria-pressed={line.crit}
 			onclick={() => diceTray.toggleCrit(index)}>×2</button

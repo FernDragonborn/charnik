@@ -34,17 +34,6 @@
       already stands on Settings ▸ General, a longer double-tap window would go beside it, and one
       pane asked for once beats three settings arriving separately.
 
-- [~] **TITLE-POPOVER · an explanation appears where the pointer is, not where Windows decides.**
-      The pass is done: every `title` that EXPLAINED a control or a value is the provenance popover
-      now, and what a `title` may still be is [`../internals/ui.md`](../internals/ui.md) ▸ rule 3.
-      One group was left on purpose, waiting on something that is not this mechanism:
-      **the roller's own surfaces** — 13 in `RollRow`, 6 in `RollerLine`: which die a face came
-      from, what a modifier is made of, why a pill is held. Each would become a tab stop, inside a
-      toast that is gone in seconds and inside a line whose keyboard model is a caret walking
-      tokens. **Decided:** they become the hover popover with no Tab stop of their own; from the
-      keyboard, the token the log line's caret is on opens its explanation by the context-menu key
-      or Shift+F10, as a row does. The toast has no keyboard path: its line is in the log.
-
 - [ ] **THEME-FOLLOWS-SYSTEM · a first start is dark on a light desktop — 0.9.0.** The AppImage
       catalog (appimage.github.io) lists Charnik and its test asks for a light default, with dark
       only when the system is set to dark or the player picks it. Today `defaults()` in
