@@ -58,7 +58,16 @@ and a panel's rows share one Tab stop with their controls on the arrows.
      revealed on row hover is rejected (dead on touch, twitchy across twenty rows). Whether the wide
      desktop takes the same answer is this session's call, made on a rendered variant.
 
-  Nothing here is blocked on code. What it needs first is RENDERED variants of the wide desktop.
+  **Decided: C** (`design-preview/combat-rail-variants.html`, the maintainer's call). The rail
+  holds the character's head — name, hit points, exhaustion, combat and concentration, rests, time
+  passing — above the roll log; the body is the panels alone and scrolls on its own. Changed from
+  the render: the exhaustion block is narrower, the playbar's "log ›" goes (the log is on screen),
+  the log scrolls inside its own part of the rail, and **the border between head and log is dragged
+  up or down**, its height kept per player. The rail is not a third panel column, so
+  `ui.panelColumns` keeps its meaning and nothing migrates.
+  **Decided, part 4:** the wide desktop keeps its furniture at rest — it is a pointer's screen, and
+  the keyboard already has Alt+↑/↓ and the row menu. Arranging as a mode stays the phone's and the
+  narrow desktop's.
 
 - [~] **NARROW-DESKTOP · the column layout for a small desktop window** (`narrow-desktop-variants.html`).
   A fixed top — the character in one block, one strip that becomes the turn — the last roll at the
@@ -208,7 +217,8 @@ and a panel's rows share one Tab stop with their controls on the arrows.
   a hidden tab or panel is shown again from inside arranging ("Show the Actions tab").
   **Built:** the phone and narrow desktop show grips, pins, eyes and visibility switches while
   arranging. Done hides them. Each hidden tab can be selected and shown while arranging. [to audit]
-  **Open:** Which arrangement controls does the wide desktop take with the rail (COMBAT-RAIL ▸ 4)?
+  **Decided:** the wide desktop takes none of it — its grips, pins and eyes stay where they are
+  (COMBAT-RAIL ▸ part 4).
 
 - [~] **ROW-MENU · hold a row, or right-click it** (P10, P14, P17, P23): the one place a row's
   secondary acts live — why the number is what it is, the roll's swing, Pin to Mine, Open in the
