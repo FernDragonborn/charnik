@@ -15,7 +15,7 @@ function rowBeside(row: Element, rowSelector: string, forward: boolean): Element
 /**
  * Remove the row holding `control`, then put focus somewhere real — the same control in the row
  * that takes its place, else in the row before, else `fallback` — and never on `<body>`, which is
- * where a removed control leaves it (`work/ui.md` ▸ KEYBOARD-NAV). Rows are keyed, so a neighbour's
+ * where a removed control leaves it (`internals/ui.md` ▸ Accessibility). Rows are keyed, so a neighbour's
  * element survives the removal and is still the one to focus.
  */
 export async function removeKeepingFocus(

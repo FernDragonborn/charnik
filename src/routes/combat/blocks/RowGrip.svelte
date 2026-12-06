@@ -1,5 +1,7 @@
 <script lang="ts">
-	// The handle that moves one row of a panel — a drag for a pointer, the arrow keys for everyone else.
+	// The handle that moves one row of a panel — a drag for a pointer. The keyboard moves the row from
+	// wherever it stands in it, by Alt+↑/↓ as an editor moves a line, so the handle is no cell of its
+	// own: it is out of the Tab order and the row's arrow walk.
 	//
 	// It is NOT a `<button>`: `svelte-dnd-action` discards a press whose target carries a `value`, and
 	// every button does (`PanelCard`'s grip carries the whole story). It sits BESIDE a row that is
@@ -7,9 +9,10 @@
 	// the last time this shape was built — and INSIDE one that is not, so that a row which expands
 	// anchors the handle to its header rather than to everything the header opens. Hence the swallowed
 	// click: inside a <summary>, a press on the handle would otherwise toggle the row.
-	import { provenance } from '#lib/actions/provenance.ts';
+	import { pointerHint } from '#lib/actions/provenance.ts';
 	import Icon from '#lib/components/Icon.svelte';
 	import { tick } from 'svelte';
+	import { FOCUSABLE } from '#lib/actions/trapFocus.ts';
 	import { dragHandle } from 'svelte-dnd-action';
 	import { _ } from '#lib/i18n/index.ts';
 
@@ -28,28 +31,54 @@
 	} = $props();
 
 	const label = $derived($_('combat.moveRow', { values: { name } }));
-	const ARROW_MOVE: Record<string, -1 | 1> = { ArrowUp: -1, ArrowDown: 1 };
+	/** A row's controls, the ones `rowGrid` took out of the Tab order included. */
+	const CELLS = `${FOCUSABLE}, [data-grid-cell]`;
+	const ALT_ARROW_MOVE: Record<string, -1 | 1> = { ArrowUp: -1, ArrowDown: 1 };
+	let grip = $state<HTMLElement>();
 
-	function moveOnArrow(event: KeyboardEvent): void {
-		const by = ARROW_MOVE[event.code];
-		if (!by) return;
+	/** Alt+↑/↓ anywhere in the row the handle belongs to — its host, which is also what reveals it. */
+	function moveOnAltArrow(event: KeyboardEvent): void {
+		const by = ALT_ARROW_MOVE[event.code];
+		if (!by || !event.altKey || event.ctrlKey || event.shiftKey || event.metaKey) return;
+		const host = grip?.parentElement;
+		if (!host || !(event.target instanceof HTMLElement)) return;
 		event.preventDefault(); // the panel would scroll instead
+		const cell = [...host.querySelectorAll<HTMLElement>(CELLS)].indexOf(event.target);
 		onmove(by);
-		// the library rebuilds the row's nodes, so the grip holding the caret is gone by the time the
-		// move lands — a reorder must not cost the keyboard its place
-		void tick().then(() => document.getElementById(`${panel}-grip-${id}`)?.focus());
+		// the library rebuilds the row's nodes, so the control holding the focus is gone by the time
+		// the move lands — a reorder must not cost the keyboard its place
+		void tick().then(() => {
+			const moved = document.getElementById(`${panel}-grip-${id}`)?.parentElement;
+			moved?.querySelectorAll<HTMLElement>(CELLS)[Math.max(0, cell)]?.focus();
+		});
 	}
+
+	/** `dragHandle` hands its handle `tabIndex = 0` whenever it recomputes its state; the keyboard's
+	 *  way to move a row is Alt+↑/↓ on the row, so the handle is put back out of the Tab order. */
+	function outOfTabOrder(handle: HTMLElement) {
+		const keepOut = () => {
+			if (handle.tabIndex !== -1) handle.tabIndex = -1;
+		};
+		keepOut();
+		const watch = new MutationObserver(keepOut);
+		watch.observe(handle, { attributes: true, attributeFilter: ['tabindex'] });
+		return { destroy: () => watch.disconnect() };
+	}
+
+	$effect(() => {
+		const host = grip?.parentElement;
+		host?.addEventListener('keydown', moveOnAltArrow);
+		return () => host?.removeEventListener('keydown', moveOnAltArrow);
+	});
 </script>
 
 <span
 	id="{panel}-grip-{id}"
 	class="row-grip"
 	use:dragHandle
-	role="button"
-	tabindex="0"
-	aria-label={label}
-	use:provenance={label}
-	onkeydown={moveOnArrow}
+	use:outOfTabOrder
+	bind:this={grip}
+	use:pointerHint={label}
 	><span class="grip-icon" aria-hidden="true"><Icon name="grip-vertical" /></span></span
 >
 
@@ -106,8 +135,7 @@
 	}
 	/* whatever row HOSTS the handle reveals it — one rule instead of a list that grows a line every
 	   time a panel gets a different wrapper */
-	:global(:hover) > .row-grip,
-	.row-grip:focus-visible {
+	:global(:hover) > .row-grip {
 		opacity: 1;
 	}
 	/* where there is no hover there is no reveal, so the grip has to be its own affordance — quiet,

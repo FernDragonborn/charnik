@@ -20,7 +20,7 @@
 {#if max > 0}
 	<div class="exhaustion">
 		{#if max <= 6}
-			<!-- the pips are one Tab stop walked by ←/→ (KEYBOARD-NAV); the steppers beside are the rest -->
+			<!-- the pips are one Tab stop walked by ←/→ (the keyboard standard); the steppers beside are the rest -->
 			<div class="gauge-grid" use:rowGrid={'.pips'}>
 				<div class="gauge pips" role="group" aria-label={$_('combat.exhaustion.gauge')}>
 					{#each pips as i (i)}

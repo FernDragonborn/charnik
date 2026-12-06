@@ -8,7 +8,7 @@ BEFORE writing a CSS class or a TS helper, so existing ones get reused instead o
 Regenerate with `pnpm surface`. Covers `src/lib` only (routes/tests excluded),
 EXCEPT the duplicate-suspects section, which scans all of `src`.
 
-## Duplicate suspects (134)
+## Duplicate suspects (133)
 
 Review list, NOT a gate: same names / identical bodies / identical literal arrays in
 2+ files. Before adding to it, check whether the shared home already exists; before
@@ -63,12 +63,12 @@ reused for genuinely different things) — judge, then either merge or leave.
 - `AMOUNT_MAX` ×2 — src/lib/table-link/wire-schema.ts · src/routes/table/AskComposer.svelte
 - `answerOf` ×2 — src/lib/actions/focusHalo.ts · src/routes/build/blocks/StartingEquipmentPane.svelte
 - `answerReask` ×2 — src/routes/build/blocks/SheetInventory.svelte · src/routes/combat/blocks/panels/InventoryPanel.svelte
-- `ARROW_MOVE` ×2 — src/routes/combat/blocks/PanelCard.svelte · src/routes/combat/blocks/RowGrip.svelte
 - `articleKey` ×2 — src/lib/content/edition-pairs.ts · src/lib/content/sources.svelte.ts
 - `because` ×2 — src/lib/actions/dragMotion.ts · src/lib/content/remote/pack-update-state.svelte.ts
 - `blankDraft` ×2 — src/lib/content/homebrew.ts · src/routes/build/draft.ts
 - `carrier` ×2 — src/lib/effects/plugin.bench.ts · src/test-support/plugin-fixtures.ts
 - `CASES` ×2 — src/routes/dev/roller/+page.svelte · src/routes/dev/rolltoast/+page.svelte
+- `CELLS` ×2 — src/lib/actions/rowGrid.ts · src/routes/combat/blocks/RowGrip.svelte
 - `change` ×2 — src/lib/play/changes.ts · src/lib/play/delta.ts
 - `closeOnOutside` ×2 — src/lib/actions/anchored.ts · src/routes/combat/CombatMenus.svelte
 - `COMMANDS` ×2 — src/lib/components/CommandPalette.svelte · src/routes/dev/table-link/+page.svelte
@@ -103,7 +103,6 @@ reused for genuinely different things) — judge, then either merge or leave.
 - `MIDDLE_BUTTON` ×2 — src/routes/+layout.svelte · src/routes/dev/page-reach/+page.svelte
 - `MODES` ×2 — src/lib/components/settings/TableSettings.svelte · src/lib/dice/roller-sources.ts
 - `moved` ×2 — src/lib/components/OrphanDialog.svelte · src/lib/storage/memory.ts
-- `moveOnArrow` ×2 — src/routes/combat/blocks/PanelCard.svelte · src/routes/combat/blocks/RowGrip.svelte
 - `NOTE_KEY` ×2 — src/lib/combat/roll.ts · src/lib/rules/pipeline.ts
 - `onDown` ×2 — src/lib/actions/detailsMenu.ts · src/lib/components/LanguagePicker.svelte
 - `onTouchStart` ×2 — src/lib/actions/contextAct.ts · src/lib/actions/dragMotion.ts
@@ -2883,7 +2882,7 @@ A shared class lives in exactly ONE place. Reuse before making a scoped lookalik
 
 ### `src/lib/util/region-cycle.ts`
 
-- `const REGION_ATTRIBUTE` — * The attribute that makes an element a region F6 reaches (`work/ui.md` ▸ KEYBOARD-NAV, the * maintainer's call): the…
+- `const REGION_ATTRIBUTE` — * The attribute that makes an element a region F6 reaches (`internals/ui.md` ▸ Accessibility): the top bar, the hero,…
 - `function cycleRegion` — * F6 to the next region, Shift+F6 to the one before, wrapping round; the focus lands on a region's * first control — …
 
 ### `src/lib/util/remove-keeping-focus.ts`
@@ -2912,4 +2911,4 @@ A shared class lives in exactly ONE place. Reuse before making a scoped lookalik
 - `function didYouMean` — The suffix to append to an error reason: ` — did you mean "x" or "y"?`, or '' if nothing is * close.
 
 ---
-_68 tokens · 116 global classes · 64 components · 1760 exports across 251 modules · 134 duplicate suspects._
+_68 tokens · 116 global classes · 64 components · 1760 exports across 251 modules · 133 duplicate suspects._

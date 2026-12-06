@@ -1039,6 +1039,19 @@ sentence, which is copy and will be rewritten.
 Keyboard navigation is there from the start: correct Tab and Shift+Tab order, visible focus, ARIA
 roles and labels.
 
+**The keyboard works by one standard**, from the WAI-ARIA APG
+(<https://www.w3.org/WAI/ARIA/apg/practices/keyboard-interface/>, the Toolbar, Grid, Dialog and Menu
+patterns), WCAG 2.2 (2.1.4, 2.4.3, 2.4.7, 2.4.11) and Microsoft's desktop guidance (F6 between panes),
+and every new surface is built to it: **Tab moves between widgets, never between items** — a list, a
+strip of pills or a row of pips is one Tab stop with the arrows inside (roving tabindex or
+`aria-activedescendant`), remembering its last item; ↑/↓ in a list, ←/→ in a strip (mirrored right to
+left), Home/End to the ends, Enter as a click; a popup takes the focus when it opens and gives it back
+to its trigger when it closes; Escape closes one layer; after an action the focus lands on something
+real (the next row, then the previous, then the list), never on `<body>`; a shortcut of printable
+keys works only inside its widget (2.1.4), a global one takes Ctrl and matches `e.code`. Every stop
+shows a ring — a control that drops the browser's (`all: unset`, a borderless input) gives its box
+one — and no sticky bar covers a focused control at 1280, 768 or 512px, walked both ways.
+
 **Every dialog traps focus** (`trapFocus`) and hands it back to what opened it. It opens on the first
 answer in its footer — what declines, by the house footer — so an Enter pressed by habit says no,
 and takes the focus back if a navigation settling hands it to `<body>`. **A dialog's answers show
@@ -1055,7 +1068,10 @@ closes once the focus lands outside it, and Escape closes it and hands the focus
 rows, a row's own controls are its cells on ←/→ (mirrored right to left), Home and End go to a row's
 first and last cell, Ctrl+Home and Ctrl+End to the first and last row, and Tab leaves from — and
 comes back to — the cell last used. The APG grid pattern by roving tabindex; a control that answers
-an arrow itself, a grip moving its row, keeps it, and so does anything editable.
+an arrow itself keeps it, and so does anything editable. **Alt+↑/↓ moves the row** from whichever
+cell holds the focus, as an editor moves a line, and the focus stays on that cell in the row's new
+place (`RowGrip`, which listens on the row it belongs to). The drag handle is a pointer's alone: it
+is no cell and no Tab stop, though `svelte-dnd-action` hands it one and the grip takes it back.
 
 **F6 and Shift+F6 walk the regions** (`cycleRegion`, from the root layout's key handler): every
 element marked `data-region` in page order — the top bar, and on the play screen the hero, the
@@ -1073,7 +1089,7 @@ own-words editor. Escape leaves the editor first, then returns from the row menu
 
 **`Ctrl+K` opens the command palette** — all content and every character. Views switch by tab bar
 or from the palette. A local search of the active character (`Ctrl+Shift+K`) and `Ctrl+1..4` between
-views are not built; they are KEYBOARD-NAV's (`../work/ui.md`).
+views are not built (`../work/ui.md` ▸ KEYBOARD-SHORTCUTS).
 
 **Every search box compares through `foldForSearch`** (`lib/util/search-fold.ts`): case-blind, and
 every apostrophe-like mark (`’ ‘ ʼ ´ \``, primes) reads as `'`, so «м'ята» finds «мʼята» however the

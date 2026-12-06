@@ -1055,7 +1055,7 @@
 			"speed": "Speed (ft)",
 			"to": "to {target}"
 		},
-		"moveRow": "Move {name} — drag, or use the arrow keys",
+		"moveRow": "Move {name} — drag, or Alt+↑/↓ in the row",
 		"notice": {
 			"logNotSaved": "A roll was not written to the log",
 			"deadCannotHeal": "A dead character cannot rest or heal",

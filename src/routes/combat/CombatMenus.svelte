@@ -170,7 +170,7 @@
 	});
 
 	/*
-	 * A combat menu is a POPUP that takes the focus and lets it go (work/ui.md ▸ KEYBOARD-NAV, the
+	 * A combat menu is a POPUP that takes the focus and lets it go (internals/ui.md ▸ Accessibility, the
 	 * maintainer's call over a modal): it opens with the focus inside, and closes once the focus
 	 * LANDS outside it — Tab out of its last control. A press on nothing focusable is closeOnOutside's
 	 * to judge, so only a real element taking the focus counts here.

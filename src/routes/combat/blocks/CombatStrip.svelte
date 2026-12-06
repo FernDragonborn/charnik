@@ -125,7 +125,7 @@
 			<div class="resources-block">
 				<span class="bar-label eyebrow">{$_('combat.section.resources')}</span>
 				<!-- each resource is a row of the grid: its name and its pips are cells on ←/→, the
-				     resources one Tab stop walked by ↑/↓ (KEYBOARD-NAV) -->
+				     resources one Tab stop walked by ↑/↓ (the keyboard standard) -->
 				<div class="resource-chips" use:rowGrid={'.resource'}>
 					{#each s.resources as r (r.id)}
 						{@const spent = combat.resources.resourceSpent(r.id)}

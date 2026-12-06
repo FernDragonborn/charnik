@@ -87,7 +87,7 @@
 	});
 
 	/** Escape takes off one layer at a time: the card being read, then the search typed, then the
-	 *  inspector itself (KEYBOARD-NAV). A search is cleared through its own input event, so whichever
+	 *  inspector itself (the keyboard standard). A search is cleared through its own input event, so whichever
 	 *  picker owns the box hears it. */
 	function escapeOneLayer(event: KeyboardEvent) {
 		if (event.code !== 'Escape' || event.defaultPrevented) return;

@@ -2,7 +2,7 @@ import type { Action } from 'svelte/action';
 import { FOCUSABLE } from './trapFocus';
 
 /*
- * A list of rows as ONE Tab stop (`work/ui.md` ▸ KEYBOARD-NAV, the maintainer's call): the rows are
+ * A list of rows as ONE Tab stop (`internals/ui.md` ▸ Accessibility): the rows are
  * walked by ↑/↓, a row's own controls — prepare, cast, pin, remove — are its cells on ←/→, Home and
  * End go to a row's first and last cell, Ctrl+Home and Ctrl+End to the first and last row, and Tab
  * leaves the list from whichever cell it last stood on. The APG grid pattern, by roving tabindex.

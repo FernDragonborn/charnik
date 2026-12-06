@@ -167,7 +167,7 @@
 		>{/if}
 </div>
 {#if asTab || !collapsed[pid]}
-	<!-- the panel's rows are ONE Tab stop, walked by the arrows (work/ui.md ▸ KEYBOARD-NAV) -->
+	<!-- the panel's rows are ONE Tab stop, walked by the arrows (internals/ui.md ▸ Accessibility) -->
 	<div class="panel-body" class:arranging={asTab && furniture} use:rowGrid={PANEL_ROWS}>
 		{#if pid === 'skills'}
 			<SkillsPanel {s} touchMenu={!furniture} />
