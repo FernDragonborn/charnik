@@ -15,14 +15,15 @@
 	import Exhaustion from './Exhaustion.svelte';
 	import { app } from '#lib/stores/app.svelte.ts';
 
-	let { c, s }: { c: Character; s: CharacterSheet } = $props();
+	// inRail: the wide desktop's rail stacks the name over the hit points (COMBAT-RAIL)
+	let { c, s, inRail = false }: { c: Character; s: CharacterSheet; inRail?: boolean } = $props();
 	const className = $derived(combat.className);
 	const speciesName = $derived(combat.speciesName);
 	const xp = $derived(combat.experience.progress);
 	const number = (n: number) => n.toLocaleString(app.activeLocale);
 </script>
 
-<section class="hero" data-region>
+<section class="hero" class:in-rail={inRail} data-region>
 	<div class="who">
 		<!-- shown only when this character HAS one: an empty placeholder on every sheet would be a
 		     permanent nag for the many players who never add a picture -->
@@ -85,6 +86,20 @@
 		gap: var(--space-5);
 		align-items: end;
 		margin-bottom: var(--space-4);
+	}
+	.hero.in-rail {
+		grid-template-columns: minmax(0, 1fr);
+		gap: var(--space-3);
+		margin-bottom: 0;
+	}
+	/* the hit points take the width; in a narrow rail the exhaustion block goes under them rather
+	   than squeezing the amount field out */
+	.hero.in-rail .hp-col > :global(:first-child) {
+		flex: 1 1 260px;
+		min-width: 0;
+	}
+	.hero.in-rail h1 {
+		font-size: var(--font-size-h1);
 	}
 	/* HP panel (primary) + Exhaustion block (its own component) side by side — read left→right.
 	   `wrap` is the narrow-screen fallback: exhaustion drops below HP instead of overflowing. */

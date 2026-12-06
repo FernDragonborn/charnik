@@ -771,6 +771,11 @@
 	main:has(> :global(.phone-play), > :global(.column-play)) {
 		padding-block-end: 0;
 	}
+	/* the wide play screen scrolls inside its own body, beside a rail that stays */
+	main:has(> :global(.wide-play)) {
+		overflow: hidden;
+		padding: 0;
+	}
 	main:has(> :global(.phone-play)) {
 		padding-block-start: var(--space-2);
 	}

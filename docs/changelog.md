@@ -7,6 +7,10 @@ that were still text, and a pass over every screen for what a player could not r
 
 ### The play screen at every width
 
+- **On a wide desktop the character and the roll log stand in a rail on the right** that never
+  scrolls away; the panels scroll beside it, and the border between the character and the log
+  can be dragged.
+
 - **A desktop window dragged small deals the panels into columns of tabs** under one fixed top
   block; each column remembers its tab, shows its spell slots, and opens Actions on the attacks.
 - **Under a finger the play screen shows one tab at a time**, with the tab bar under the thumb and
