@@ -156,10 +156,18 @@ export async function recreateDemoCharacter(): Promise<Character> {
 	return characters.active ?? demo;
 }
 
+/** How many lately opened characters Sit as lists ahead of the rest. */
+const RECENT_CHARACTERS_KEPT = 5;
+
 /** Open a saved character as the active one (returns null if the save is bad/missing). */
 export async function openCharacter(slug: string): Promise<Character | null> {
 	characters.active = await adoptBySlug(slug);
 	bumpGuid();
+	if (characters.active)
+		app.recentCharacters = [slug, ...app.recentCharacters.filter((id) => id !== slug)].slice(
+			0,
+			RECENT_CHARACTERS_KEPT,
+		);
 	return characters.active;
 }
 

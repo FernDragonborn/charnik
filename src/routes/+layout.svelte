@@ -92,7 +92,7 @@
 	} from '#lib/update/updater.svelte.ts';
 	import { initDiag, captureGlobalErrors, logger } from '#lib/diag/logger.ts';
 	import DiagnosticsModal from '#lib/components/DiagnosticsModal.svelte';
-	import { table } from './table/table-view-model.svelte';
+	import { TABLE_ROLE, table } from './table/table-view-model.svelte';
 	import TableRequestDialog from './table/TableRequestDialog.svelte';
 
 	let { children } = $props();
@@ -155,15 +155,15 @@
 		void (intent === RELOAD_INTENT.reload ? reloadApp() : softRefresh());
 	}
 
-	// the table is in the navigation only in a build that has one to sit at
+	// the table is reached from the Roster; the bar names it only while this app holds a seat there
 	// every internal link goes through `resolve`, which carries the base path the web demo is served
 	// under (GitHub Pages serves it at /<repo>) and is empty on the desktop
 	const nav = $derived([
 		{ href: resolve(''), key: 'nav.roster', compactIcon: 'user-round' as const },
 		{ href: resolve('combat'), key: 'nav.combat', compactIcon: 'swords' as const },
 		{ href: resolve('compendium'), key: 'nav.compendium', compactIcon: 'book-open' as const },
-		...(table.available
-			? [{ href: resolve('table'), key: 'nav.table', compactIcon: 'table-2' as const }]
+		...(table.role !== TABLE_ROLE.none
+			? [{ href: resolve('table'), key: 'nav.table', compactIcon: 'users' as const }]
 			: []),
 		{ href: resolve('settings'), key: 'nav.settings', compactIcon: 'settings' as const },
 	]);

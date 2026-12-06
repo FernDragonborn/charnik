@@ -1,18 +1,13 @@
 <script lang="ts">
 	// The Table screen: no seat yet (open a table, or join one), a GM's seat, or a player's. A thin
 	// shell over `table` — what a seat keeps and does is `table-view-model.svelte.ts`.
-	import { provenance } from '#lib/actions/provenance.ts';
 	import { onMount } from 'svelte';
-	import { resolve } from '$app/paths';
 	import ConfirmDialog from '#lib/components/ConfirmDialog.svelte';
-	import Icon from '#lib/components/Icon.svelte';
-	import TableRouteDialog from './TableRouteDialog.svelte';
 	import Switch from '#lib/components/Switch.svelte';
 	import { _ } from '#lib/i18n/index.ts';
-	import { app } from '#lib/stores/app.svelte.ts';
 	import { toast } from '#lib/toast/toast.ts';
 	import { loadContentStore } from '#lib/content/store.svelte.ts';
-	import { CONNECTION, RELAY_MODE, type RememberedTable } from '#lib/table-link/types.ts';
+	import { CONNECTION } from '#lib/table-link/types.ts';
 	import { combat } from '../combat/combat-view-model.svelte';
 	import { ASK_STATUS, TABLE_ROLE, table, type AskedRow } from './table-view-model.svelte';
 	import { rollPassed } from './requested-roll';
@@ -21,14 +16,9 @@
 	import TableSeatCard from './TableSeatCard.svelte';
 	import TableLogPanel from './TableLogPanel.svelte';
 	import TableRollResult from './TableRollResult.svelte';
+	import RosterTables from './RosterTables.svelte';
 
-	let tableName = $state('');
-	let invite = $state('');
 	let confirmClose = $state(false);
-	/** The first Open on this device asks how players will reach the table (`TableRouteDialog`). */
-	let askRoute = $state(false);
-	/** A remembered table about to be forgotten, while the person is asked. */
-	let confirmForget = $state<RememberedTable | null>(null);
 
 	// joining sits the open character down, so the screen names who that is before the press
 	onMount(() => {
@@ -39,17 +29,6 @@
 	});
 
 	const character = $derived(combat.character);
-	/** The relay a table opened here is reached through, as its host — what a person recognises. */
-	const relayHost = $derived.by(() => {
-		if (app.tableRelay.mode !== RELAY_MODE.custom) return '';
-		try {
-			return new URL(app.tableRelay.url).host;
-		} catch {
-			// not a web address yet: shown as typed, and refused by name when the table is opened
-			return app.tableRelay.url;
-		}
-	});
-
 	async function copyInvite(): Promise<void> {
 		if (!table.invite) return;
 		try {
@@ -182,164 +161,16 @@
 		</div>
 		<TableLogPanel />
 	{:else}
+		<!-- no seat: the same doors the Roster holds, for a page reached by its address -->
 		<header class="table-head">
 			<div>
 				<h1>{$_('table.title')}</h1>
 				<p class="muted table-blurb">{$_('table.blurb')}</p>
 			</div>
 		</header>
-
-		{#if table.problem}
-			<p class="table-problem" role="alert">
-				{#if table.problemGap}
-					{$_(
-						table.problemGap.newer
-							? 'table.problem.versionGmNewer'
-							: 'table.problem.versionGmOlder',
-						{ values: { version: table.problemGap.version } },
-					)}
-				{:else}
-					{$_(`table.problem.${table.problem}`)}
-				{/if}
-			</p>
-		{/if}
-		{#if table.busy}
-			<p class="table-busy" role="status">{$_('table.busy')}</p>
-		{/if}
-
-		{#if table.available === false}
-			<p class="card muted">{$_('table.webOnly')}</p>
-		{:else}
-			<div class="table-doors">
-				<form
-					class="card table-door"
-					aria-labelledby="table-host-title"
-					onsubmit={(e) => {
-						e.preventDefault();
-						if (!tableName.trim()) return;
-						if (app.tableRelayConfirmed) void table.host(tableName);
-						else askRoute = true;
-					}}
-				>
-					<h2 id="table-host-title">{$_('table.host.title')}</h2>
-					<p class="muted">{$_('table.host.blurb')}</p>
-					<label class="eyebrow" for="table-name">{$_('table.host.name')}</label>
-					<input
-						id="table-name"
-						class="text-field table-field"
-						maxlength="40"
-						autocomplete="off"
-						placeholder={$_('table.host.namePlaceholder')}
-						bind:value={tableName}
-					/>
-					<p class="muted">
-						{$_('table.host.relay')}: {$_(`table.host.relayName.${app.tableRelay.mode}`)}{relayHost
-							? ` — ${relayHost}`
-							: ''}.
-						<a href={resolve('settings?tab=table')}>{$_('table.host.changeRelay')}</a>
-					</p>
-					<button
-						type="submit"
-						class="btn primary"
-						class:is-blocked={table.busy || !tableName.trim()}
-						aria-disabled={table.busy || !tableName.trim()}>{$_('table.host.open')}</button
-					>
-				</form>
-
-				<form
-					class="card table-door"
-					aria-labelledby="table-join-title"
-					onsubmit={(e) => {
-						e.preventDefault();
-						if (invite.trim() && character) void table.join(invite);
-					}}
-				>
-					<h2 id="table-join-title">{$_('table.join.title')}</h2>
-					<p class="muted">{$_('table.join.blurb')}</p>
-					<label class="eyebrow" for="table-join-invite">{$_('table.join.invite')}</label>
-					<input
-						id="table-join-invite"
-						class="text-field table-field table-invite-text"
-						autocomplete="off"
-						spellcheck="false"
-						placeholder={$_('table.join.invitePlaceholder')}
-						bind:value={invite}
-					/>
-					<p class="muted" id="table-join-as">
-						{character
-							? $_('table.join.as', { values: { name: character.build.name } })
-							: $_('table.join.noCharacter')}
-					</p>
-					<button
-						type="submit"
-						class="btn primary"
-						class:is-blocked={table.busy || !invite.trim() || !character}
-						aria-disabled={table.busy || !invite.trim() || !character}
-						aria-describedby="table-join-as">{$_('table.join.join')}</button
-					>
-				</form>
-			</div>
-			{#if table.remembered.length}
-				<section class="card table-remembered" aria-labelledby="table-remembered-title">
-					<h2 id="table-remembered-title">{$_('table.remembered.title')}</h2>
-					<p class="muted">{$_('table.remembered.blurb')}</p>
-					<ul class="table-rows">
-						{#each table.remembered as kept (kept.table)}
-							<li class="table-row">
-								<b>{kept.name}</b>
-								<span class="muted">{$_(`table.remembered.as.${kept.role}`)}</span>
-								<span class="table-row-spacer"></span>
-								<button
-									type="button"
-									class="btn primary"
-									class:is-blocked={table.busy}
-									aria-disabled={table.busy}
-									onclick={() => void table.returnTo(kept)}>{$_('table.remembered.return')}</button
-								>
-								<button
-									type="button"
-									class="icon-button"
-									class:is-blocked={table.busy}
-									aria-disabled={table.busy}
-									use:provenance={$_('table.remembered.forget')}
-									aria-label={$_('table.remembered.forget')}
-									onclick={() => (confirmForget = kept)}><Icon name="x" size={12} /></button
-								>
-							</li>
-						{/each}
-					</ul>
-				</section>
-			{/if}
-		{/if}
+		<RosterTables />
 	{/if}
 </section>
-
-{#if confirmForget}
-	{@const kept = confirmForget}
-	<ConfirmDialog
-		ask={$_('table.remembered.forgetAsk')}
-		title={kept.name}
-		message={$_(`table.remembered.forgetBody.${kept.role}`)}
-		confirmLabel={$_('table.remembered.forget')}
-		danger
-		onConfirm={() => {
-			confirmForget = null;
-			void table.forget(kept);
-		}}
-		onCancel={() => (confirmForget = null)}
-	/>
-{/if}
-
-{#if askRoute}
-	<TableRouteDialog
-		onOpen={() => {
-			askRoute = false;
-			app.tableRelayConfirmed = true;
-			void table.host(tableName);
-		}}
-		onCancel={() => (askRoute = false)}
-	/>
-{/if}
 
 {#if confirmClose}
 	<ConfirmDialog
@@ -381,38 +212,10 @@
 		margin: var(--space-2) 0 0;
 		max-width: 70ch;
 	}
-	.table-problem,
-	.table-busy {
-		margin: 0;
-		padding: var(--space-2-5) var(--space-3);
-		border: var(--border-thin) solid var(--color-warning);
-		border-radius: var(--radius);
-		color: var(--color-warning);
-		font-size: var(--font-size-body);
-	}
-	.table-busy {
-		border-color: var(--color-good);
-		color: var(--color-good);
-	}
-	.table-doors,
 	.table-seats {
 		display: grid;
 		grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr));
 		gap: var(--space-4);
-	}
-	.table-door {
-		display: flex;
-		flex-direction: column;
-		align-items: flex-start;
-		gap: var(--space-2);
-	}
-	.table-door h2 {
-		margin: 0;
-		font-family: var(--font-display);
-		font-size: var(--font-size-h5);
-	}
-	.table-door p {
-		margin: 0;
 	}
 	.table-field {
 		width: 100%;
@@ -464,15 +267,6 @@
 	.table-asked-row .table-asked-status.is-declined {
 		color: var(--color-warning);
 		border-color: var(--color-warning);
-	}
-	.table-remembered {
-		display: flex;
-		flex-direction: column;
-		gap: var(--space-2);
-	}
-	.table-remembered h2,
-	.table-remembered p {
-		margin: 0;
 	}
 	.table-status {
 		display: flex;

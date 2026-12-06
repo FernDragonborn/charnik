@@ -324,19 +324,9 @@ and a panel's rows share one Tab stop with their controls on the arrows.
     its count and its answer; the last roll and the dice tray stay in sight. The band eases in from
     the bottom (`../internals/ui.md` ▸ A change of height never jumps).
 
-- [ ] **TABLE-ENTRY · where a player looks for the table.** The maintainer, the first time, looked
-  for tables beside the roster and did not see the Table item in the menu. A table is sat at AS a
-  character, so the roster is where the thought starts; the Table screen is where it lives now. The
-  phone mock puts a seat mark in the title bar once seated, which says so and leads to leaving (P35b:
-  "Seated. The GM sees this character's sheet and can ask you for rolls."). Open: whether a
-  character's card carries a way to the table — join as this character, return to the table they sat
-  at — and whether the menu item stays beside it. Decided with rendered variants, not names.
-  **Decided: T2** (`design-preview/table-entry-variants.html`, the maintainer's call): the Roster
-  holds a Tables section under the characters — Join a table and Host a table, the table you sit
-  at with Open and Leave, the tables sat at before with Return — and the Table menu item goes; the
-  seat mark in the bar stays. Join opens in place: the GM's invitation pasted, who sits picked in one
-  field that opens a list to type in (the character open on the play screen first and already
-  chosen, the ones played lately next, then the rest by name),
-  then the native question and the six digits (`../internals/table-link.md` ▸ The invitation and
-  the door). Each roster card gains a portrait slot on its left; a seated character's portrait
-  carries a small seat badge naming the table on hover, so the card keeps its height.
+- [~] **TABLE-ENTRY · where a player looks for the table.** A table is sat at AS a character, so the
+  Roster is where the thought starts. **Built (T2,** `design-preview/archive/table-entry-variants.html`**):**
+  the Roster's Tables, the portrait slot on every card and the seat badge, the Sit as list, and the
+  bar's Table entry only while a seat is held (`../internals/table-link.md` ▸ The screen).
+  **Left:** the badge says "Seated at a table" where the mock names the table — a player's seat does
+  not hold the table's name yet, which the remembered tables already keep.

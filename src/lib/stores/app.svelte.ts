@@ -62,6 +62,8 @@ interface AppState {
 	/** Where the player moved the border between the wide rail's head and its log, in px; null
 	 *  while the head keeps its own height (`combat/blocks/RailSplitter.svelte`). */
 	railHeadHeight: number | null;
+	/** The characters opened lately, newest first — the order Sit as offers them in. */
+	recentCharacters: string[];
 }
 
 const STORAGE_KEY = 'charnik:app';
@@ -82,6 +84,7 @@ function defaults(): AppState {
 		tableGmRollsTo: AUDIENCE.gm,
 		dataFolderNotice: null,
 		railHeadHeight: null,
+		recentCharacters: [],
 	};
 }
 
@@ -101,6 +104,9 @@ function load(): AppState {
 		seededBundledIds: Array.isArray(saved.seededBundledIds)
 			? saved.seededBundledIds
 			: base.seededBundledIds,
+		recentCharacters: Array.isArray(saved.recentCharacters)
+			? saved.recentCharacters
+			: base.recentCharacters,
 	};
 }
 
@@ -122,6 +128,7 @@ function persist(): void {
 		tableGmRollsTo: app.tableGmRollsTo,
 		dataFolderNotice: app.dataFolderNotice,
 		railHeadHeight: app.railHeadHeight,
+		recentCharacters: app.recentCharacters,
 	});
 }
 
