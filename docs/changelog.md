@@ -7,6 +7,10 @@ that were still text, and a pass over every screen for what a player could not r
 
 ### The play screen at every width
 
+- **At 0 hit points a phone shows the death-save block itself** in the head — rescue's ground from
+  one side, death's from the other, the roll between — with Heal or I was revived under it at a
+  finger's size, and every save and the take-back arrow easy to hit.
+
 - **A phone asks for the concentration save under your thumb**: "Keep Hex? · CON save DC 11", with
   Drop it and Roll. On a narrow desktop a GM's request waits in an amber band over the last roll,
   which stays in sight with the dice tray.

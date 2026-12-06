@@ -260,7 +260,7 @@ and a panel's rows share one Tab stop with their controls on the arrows.
   instead of five fields (P15 — *new idea*). In the roll tray "± mod" adds to the lit line (P20b).
   On the desktops it is an option, not a replacement: a keyboard types the number.
 
-- [ ] **AT-ZERO-HP · the top block at 0 hit points is redrawn** — both desktop mocks mark it *to be
+- [~] **AT-ZERO-HP · the top block at 0 hit points is redrawn** — both desktop mocks mark it *to be
   redone*. Dying: the number's line becomes the saves, the roll and healing, and the block keeps its
   height (D7). Stabilized: the verdict in a word and the way back (D8). Dead: the reason on hover, the
   one button the way back (D9). The phone mock photographs today's block (P25b, P40); the hit-point
@@ -269,7 +269,7 @@ and a panel's rows share one Tab stop with their controls on the arrows.
   saves in the head itself. Around the block, no mock yet draws what 0 hit points does to the rest:
   Unconscious goes on, the concentration that ended is said, the effects still on stay in sight —
   and every end the player did not ask for (Rage, 0 hit points, a duration running out) is a notice.
-  **Decided for the phone: Z3** (`design-preview/phone-undrawn-variants.html`, the maintainer's
+  **Decided for the phone: Z3** (`design-preview/archive/phone-undrawn-variants.html`, the maintainer's
   call): the head at 0 is the desktop block itself, smaller — rescue's ground from one edge, death's
   from the other, the Death save between them — because its tension is the point. The heal is a
   full finger-sized button under the block, never a pill inside it; AC, initiative and speed share
@@ -281,6 +281,9 @@ and a panel's rows share one Tab stop with their controls on the arrows.
   height and width, never the 22px drawing.
   Every step between the forms — down, stabilized, dead, back up — and the condition line that
   changes with them follows `../internals/ui.md` ▸ A change of height never jumps.
+  **Built:** the phone's Z3 (`../internals/ui.md` ▸ On the narrow layouts' head). **Left:** the
+  strip saying which concentration ended; and exhaustion, which at 0 lives only in its chip now that
+  the hit points' popover closes there.
 
 - [~] **PLAY-UNDRAWN · three play states no mock draws.** A tap outside a sheet must not reach the
   row under it — only P20 draws that. A phone strip with a concentration save owed, and the phone's

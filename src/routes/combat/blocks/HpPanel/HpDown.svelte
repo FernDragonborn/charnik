@@ -25,6 +25,7 @@
 		shown = null,
 		played,
 		pencil,
+		fingered = false,
 	}: {
 		c: Character;
 		motion: DownMotion;
@@ -33,6 +34,9 @@
 		/** Was the ending watched? Then the winning ground is seen to cross the block first. */
 		played: boolean;
 		pencil: Snippet;
+		/** The narrow head's block: the heal and the revival stand under it at a finger's size, and
+		 *  every target inside it is as large as the ground it is drawn on (AT-ZERO-HP, Z3). */
+		fingered?: boolean;
 	} = $props();
 
 	const { openMenu } = combat;
@@ -153,7 +157,12 @@
 	{/if}
 {/snippet}
 
-<div class="hp-face down {over ?? ''}" class:over={!!over} inert={shown ? true : undefined}>
+<div
+	class="hp-face down {over ?? ''}"
+	class:over={!!over}
+	class:fingered
+	inert={shown ? true : undefined}
+>
 	<div class="grounds">
 		<DownSide tone="good" earned={earned.good} motion={playing} />
 		<DownSide tone="bad" earned={earned.bad} motion={playing} />
@@ -175,7 +184,7 @@
 				>
 					<DiceIcon size={18} /><span class="roll-words">{$_('combat.hp.deathSave')}</span>
 				</button>
-				{@render heal()}
+				{#if !fingered}{@render heal()}{/if}
 				{@render sameBlow()}
 			</div>
 		</div>
@@ -187,10 +196,10 @@
 			{#if dead && cause}
 				<small>{$_(DEATH_CAUSE_LABEL[cause])}</small>
 				<!-- healing does not raise the dead; a revival does, and it is the player's to say -->
-				<button type="button" class="revive" onclick={combat.revive}
-					>{$_('combat.death.revived')}</button
-				>
-			{:else}
+				{#if !fingered}<button type="button" class="revive" onclick={combat.revive}
+						>{$_('combat.death.revived')}</button
+					>{/if}
+			{:else if !fingered}
 				{@render heal()}
 			{/if}
 			{@render sameBlow()}
@@ -391,6 +400,37 @@
 		font-size: var(--font-size-xs);
 		cursor: pointer;
 	}
+	/* the narrow head's targets: each save fills its share of its ground, the arrow its corner */
+	.fingered {
+		padding: var(--space-2);
+	}
+	/* the roll keeps its words, so it takes its own width and the saves share what is left */
+	.fingered .line {
+		grid-template-columns: 1fr auto 1fr;
+		column-gap: var(--space-1);
+	}
+	.fingered .saves {
+		align-self: stretch;
+		align-items: stretch;
+		justify-items: stretch;
+	}
+	.fingered .save {
+		justify-content: center;
+		align-items: center;
+		min-height: var(--size-touch);
+	}
+	.fingered .save :global(svg) {
+		width: var(--size-5-5);
+		height: var(--size-5-5);
+	}
+	.fingered .take-back {
+		top: 0;
+		inset-inline-end: 0;
+		width: var(--size-touch);
+		height: var(--size-touch);
+		justify-content: center;
+		align-items: center;
+	}
 	.take-back {
 		position: absolute;
 		top: var(--space-2);
@@ -437,10 +477,12 @@
 			clip-path: inset(50%);
 			white-space: nowrap;
 		}
-		.verdict .hp-heal {
+		.verdict .hp-heal,
+		.fingered .roll {
 			padding-inline: var(--space-2-5);
 		}
-		.verdict .hp-heal-words {
+		.verdict .hp-heal-words,
+		.fingered .roll-words {
 			position: static;
 			width: auto;
 			height: auto;

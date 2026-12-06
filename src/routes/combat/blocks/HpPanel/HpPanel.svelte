@@ -19,7 +19,12 @@
 	import MotionMenu from './MotionMenu.svelte';
 	import { PREVIEW_FIGHT, type DownShown } from './down-motions';
 
-	let { c, s }: { c: Character; s: CharacterSheet } = $props();
+	// fingered: the narrow head's block (`HpDown` ▸ fingered)
+	let {
+		c,
+		s,
+		fingered = false,
+	}: { c: Character; s: CharacterSheet; fingered?: boolean } = $props();
 
 	const down = $derived(c.play.hp.current <= 0 || !!c.play.death);
 	const chosen = $derived(downMotionOf(c.ui.downMotion));
@@ -133,7 +138,14 @@
 <!-- beside the label, for a block with no room beside itself -->
 {#snippet pencil()}{@render pencilButton('inside')}{/snippet}
 
-<div class="hp-block" class:tense class:still={playing === 'none'} class:choosing bind:this={block}>
+<div
+	class="hp-block"
+	class:fingered
+	class:tense
+	class:still={playing === 'none'}
+	class:choosing
+	bind:this={block}
+>
 	{#if !down && !choosing}
 		<HpStanding {c} {s} {pencil} />
 	{/if}
@@ -161,6 +173,7 @@
 								shown={rising ?? (down ? null : PREVIEW_FIGHT)}
 								played={seenAlive}
 								{pencil}
+								{fingered}
 							/>
 						</div>
 					</div>
@@ -193,6 +206,10 @@
 	.hp-block :global(.hp-face) {
 		box-sizing: border-box;
 		height: 7.3125rem;
+	}
+	/* the narrow head's block holds the saves and the roll alone, its heal standing under it */
+	.hp-block.fingered :global(.hp-face) {
+		height: 6.5rem;
 	}
 
 	/* ---- the way back up: the face just left, wiped away from rescue's edge. At rest these
