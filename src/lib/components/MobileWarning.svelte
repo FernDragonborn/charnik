@@ -95,7 +95,7 @@
 		flex-direction: column;
 		gap: var(--space-4);
 		padding: var(--space-6) var(--space-5);
-		border: 1px solid var(--color-border);
+		border: var(--border-thin) solid var(--color-border);
 		border-radius: var(--radius);
 		background: var(--color-surface);
 		box-shadow: var(--shadow-2);
@@ -131,7 +131,7 @@
 		font-size: var(--font-size-sm);
 		color: var(--color-text-muted);
 		background: transparent;
-		border: 1px solid var(--color-border);
+		border: var(--border-thin) solid var(--color-border);
 		border-radius: var(--radius-sm);
 	}
 	.continue:hover {

@@ -78,7 +78,7 @@
 		margin-inline-end: var(--roll-tab-reserve);
 		padding: var(--space-1-5) var(--space-3) var(--space-2-5);
 		background: var(--color-surface);
-		border: 1px solid var(--color-border-strong);
+		border: var(--border-thin) solid var(--color-border-strong);
 		border-radius: var(--radius-md);
 		box-shadow: 0 6px 18px var(--color-overlay);
 	}

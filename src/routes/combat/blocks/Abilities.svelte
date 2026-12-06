@@ -89,14 +89,14 @@
 		   column is about 250px (work/play-layout.md ▸ NARROW-DESKTOP) */
 		grid-template-columns: repeat(auto-fit, minmax(min(100%, 5rem), 1fr));
 		gap: var(--space-2-5);
-		margin-bottom: 22px;
+		margin-bottom: var(--space-4-75);
 	}
 	/* UBUG-18: the ability cards are panels like every other block on the sheet, so they sit on
 	   --color-surface with their inner controls on --color-surface-2 (the HpPanel relationship), not
 	   the other way round — the inverted pair read as a different, darker kind of block. */
 	.ability {
 		background: var(--color-surface);
-		border: 1px solid var(--color-border);
+		border: var(--border-thin) solid var(--color-border);
 		border-radius: var(--radius-md);
 		padding: var(--space-3) var(--space-2);
 		color: var(--color-text);
@@ -153,7 +153,7 @@
 		line-height: 1;
 		color: var(--color-text-muted);
 		background: var(--color-surface-2);
-		border: 1px solid var(--color-border);
+		border: var(--border-thin) solid var(--color-border);
 		border-radius: var(--radius);
 		padding: var(--space-1) var(--space-1-5);
 		cursor: pointer;
@@ -180,7 +180,7 @@
 		width: 6px;
 		height: 6px;
 		border-radius: 50%;
-		border: 1.5px solid var(--color-border-strong);
+		border: var(--border-medium) solid var(--color-border-strong);
 	}
 	.ability .ability-save .prof-dot.on {
 		background: var(--color-resource);

@@ -161,7 +161,13 @@ reused for genuinely different things) — judge, then either merge or leave.
 
 Style **only** through these — never hardcode a color/size. Names are semantic.
 
-**misc** — `--space-0`, `--space-1`, `--space-1-5`, `--space-2`, `--space-2-5`, `--space-3`, `--space-4`, `--space-5`, `--space-6`, `--space-8`
+**misc** — `--space-0`
+
+**2px** — `--space-1`, `--space-1-5`, `--space-2`, `--space-2-5`, `--space-3`
+
+**14px** — `--space-4`
+
+**22px** — `--space-5`, `--space-6`, `--space-8`, `--border-thin`, `--border-medium`, `--border-thick`, `--size-3`, `--size-3-5`, `--size-4`, `--size-4-5`, `--size-5`, `--size-5-5`, `--size-6`, `--size-6-5`, `--size-7`, `--size-7-5`, `--size-8`, `--size-8-5`, `--size-9`, `--size-touch`
 
 **a hairline rounding — a tag, a 2px-ish inset marker** — `--radius-sm`
 
@@ -2902,4 +2908,4 @@ A shared class lives in exactly ONE place. Reuse before making a scoped lookalik
 - `function didYouMean` — The suffix to append to an error reason: ` — did you mean "x" or "y"?`, or '' if nothing is * close.
 
 ---
-_51 tokens · 116 global classes · 64 components · 1757 exports across 251 modules · 133 duplicate suspects._
+_68 tokens · 116 global classes · 64 components · 1757 exports across 251 modules · 133 duplicate suspects._

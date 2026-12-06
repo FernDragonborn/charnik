@@ -177,7 +177,7 @@
 	.phone-tabs {
 		flex: none;
 		display: flex;
-		border-top: 1px solid var(--color-border);
+		border-top: var(--border-thin) solid var(--color-border);
 		background: var(--color-surface);
 	}
 	/* the bar is the character's tabs, each a finger's width at least (P8). The free space is shared
@@ -185,12 +185,12 @@
 	   keeps a gap to its neighbour at 320 */
 	.phone-tab {
 		flex: 1 1 auto;
-		min-width: 44px;
-		min-height: 44px;
+		min-width: var(--size-touch);
+		min-height: var(--size-touch);
 		padding: var(--space-2) var(--space-1);
 		background: transparent;
 		border: 0;
-		border-top: 2px solid transparent;
+		border-top: var(--border-thick) solid transparent;
 		color: var(--color-text-muted);
 		font-size: var(--font-size-xs);
 		cursor: pointer;

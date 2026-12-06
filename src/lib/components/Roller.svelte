@@ -119,7 +119,7 @@
 	.roller-panel {
 		position: relative;
 		background: var(--color-surface);
-		border: 1px solid var(--color-border-strong);
+		border: var(--border-thin) solid var(--color-border-strong);
 		border-radius: var(--radius-md);
 		box-shadow: 0 6px 18px var(--color-overlay);
 	}
@@ -130,16 +130,16 @@
 		gap: var(--space-1-5);
 		padding: var(--space-2-5) var(--space-3);
 		background: var(--color-surface-2);
-		border-bottom: 1px solid var(--color-border);
+		border-bottom: var(--border-thin) solid var(--color-border);
 		border-radius: var(--radius-md) var(--radius-md) 0 0;
 	}
 	.roller-die-btn {
 		flex: none;
-		min-width: 34px;
-		height: 28px;
+		min-width: var(--size-8-5);
+		height: var(--size-7);
 		padding: 0 var(--space-2);
 		border-radius: var(--radius);
-		border: 1px solid var(--color-border-strong);
+		border: var(--border-thin) solid var(--color-border-strong);
 		background: var(--color-surface);
 		color: var(--color-text);
 		font-family: var(--font-body);
@@ -165,7 +165,7 @@
 	}
 	.roller-extra {
 		padding: var(--space-1) var(--space-2);
-		border: 1px dashed var(--color-border-strong);
+		border: var(--border-thin) dashed var(--color-border-strong);
 		border-radius: var(--radius-sm);
 		background: transparent;
 		color: var(--color-text-muted);
@@ -178,7 +178,7 @@
 		color: var(--color-text);
 	}
 	.roller-label {
-		padding: var(--space-2) 14px 0;
+		padding: var(--space-2) var(--space-3-5) 0;
 		font-family: var(--font-display);
 		font-size: var(--font-size-body);
 		font-weight: 700;
@@ -197,7 +197,7 @@
 		margin: 0 var(--space-3) var(--space-3);
 		padding: var(--space-2) var(--space-2-5);
 		background: var(--color-resource-soft);
-		border: 1px solid var(--color-resource-line);
+		border: var(--border-thin) solid var(--color-resource-line);
 		border-radius: var(--radius);
 		font-size: var(--font-size-xs);
 		color: var(--color-text);
@@ -216,8 +216,8 @@
 		display: flex;
 		align-items: center;
 		justify-content: center;
-		width: 18px;
-		height: 18px;
+		width: var(--size-4-5);
+		height: var(--size-4-5);
 		border-radius: var(--radius-full);
 		background: var(--color-warning);
 		color: var(--color-warning-text);
@@ -228,9 +228,9 @@
 		position: absolute;
 		top: 100%;
 		inset-inline-end: 20px;
-		height: 36px;
-		padding: 0 18px;
-		border: 1px solid var(--color-border-strong);
+		height: var(--size-9);
+		padding: 0 var(--space-4-25);
+		border: var(--border-thin) solid var(--color-border-strong);
 		border-top: 0;
 		border-radius: 0 0 var(--radius-md) var(--radius-md);
 		background: var(--color-accent-deep);

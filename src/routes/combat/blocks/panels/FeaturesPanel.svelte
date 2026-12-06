@@ -241,7 +241,7 @@
 		padding: var(--space-2) 0 var(--space-1);
 	}
 	.feature-section:not(:first-child) {
-		border-top: 1px solid var(--color-border);
+		border-top: var(--border-thin) solid var(--color-border);
 		margin-top: var(--space-1);
 	}
 	/* the grip sits BESIDE the row, never inside it (RowGrip's own comment) */

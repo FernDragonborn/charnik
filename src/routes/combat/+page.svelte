@@ -196,7 +196,7 @@
 		align-items: stretch;
 		flex-wrap: wrap;
 		gap: var(--space-2-5);
-		margin-bottom: 18px;
+		margin-bottom: var(--space-4-25);
 	}
 	.statusrow > :global(:first-child:not(:last-child)) {
 		flex: 1 1 320px;
@@ -210,7 +210,7 @@
 	   top-to-bottom so a block's height never bumps another into the next column. */
 	.panels {
 		display: flex;
-		gap: 18px;
+		gap: var(--space-4-25);
 		align-items: stretch;
 	}
 	/* stretch + min-height so the whole column (incl. empty tail below the last card)
@@ -221,7 +221,7 @@
 		min-height: 160px;
 		display: flex;
 		flex-direction: column;
-		gap: 18px;
+		gap: var(--space-4-25);
 	}
 	@media (max-width: 760px) {
 		.panels {

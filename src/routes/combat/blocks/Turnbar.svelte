@@ -136,7 +136,7 @@
 		}
 		/* label-less, the pill is only as wide as its pips — keep a finger-sized target */
 		.turnbar .turn-slot {
-			min-width: 34px;
+			min-width: var(--size-8-5);
 			justify-content: center;
 		}
 	}
@@ -150,7 +150,7 @@
 		font-weight: 600;
 		font-size: var(--font-size-xs);
 		background: var(--color-surface-2);
-		border: 1px solid var(--color-border);
+		border: var(--border-thin) solid var(--color-border);
 		border-radius: var(--radius-full);
 		padding: var(--space-1) var(--space-2-5);
 		color: var(--color-text);
@@ -205,10 +205,10 @@
 	}
 	.action-economy-reset {
 		background: var(--color-surface-2);
-		border: 1px solid var(--color-border);
+		border: var(--border-thin) solid var(--color-border);
 		border-radius: var(--radius-full);
-		width: 28px;
-		height: 28px;
+		width: var(--size-7);
+		height: var(--size-7);
 		cursor: pointer;
 		color: var(--color-text-muted);
 		font-size: var(--font-size-body);
@@ -222,7 +222,7 @@
 		font-weight: 700;
 		font-size: var(--font-size-sm);
 		background: var(--color-accent-deep);
-		border: 1px solid var(--color-accent-deep);
+		border: var(--border-thin) solid var(--color-accent-deep);
 		color: var(--color-accent-text);
 		border-radius: var(--radius);
 		padding: var(--space-1-5) 15px;

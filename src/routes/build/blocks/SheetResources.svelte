@@ -57,7 +57,7 @@
 		display: flex;
 		flex-direction: column;
 		gap: var(--space-1-5);
-		border: 1px solid var(--color-border);
+		border: var(--border-thin) solid var(--color-border);
 		background: var(--color-surface-2);
 		border-radius: var(--radius-md);
 		padding: var(--space-2-5) var(--space-3);

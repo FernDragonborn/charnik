@@ -95,13 +95,13 @@
 <style>
 	.dactions {
 		display: flex;
-		gap: 14px;
+		gap: var(--space-3-5);
 		align-items: center;
 		margin: var(--space-1) 0 var(--space-4);
 		flex-wrap: wrap;
 	}
 	.pick {
 		color: var(--color-text-muted);
-		padding: 20px 22px;
+		padding: var(--space-4-5) var(--space-4-75);
 	}
 </style>

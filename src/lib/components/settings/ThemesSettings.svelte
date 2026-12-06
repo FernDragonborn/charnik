@@ -327,7 +327,7 @@
 		flex-direction: column;
 		gap: var(--space-2);
 		background: var(--color-surface-2);
-		border: 1px solid var(--color-border);
+		border: var(--border-thin) solid var(--color-border);
 		border-radius: var(--radius);
 		padding: var(--space-3);
 		position: relative;
@@ -378,14 +378,14 @@
 		gap: var(--space-1);
 	}
 	.swatch {
-		width: 18px;
-		height: 18px;
+		width: var(--size-4-5);
+		height: var(--size-4-5);
 		border-radius: var(--radius-xs);
-		border: 1px solid var(--color-border-strong);
+		border: var(--border-thin) solid var(--color-border-strong);
 	}
 	.swatch-lg {
-		width: 30px;
-		height: 26px;
+		width: var(--size-7-5);
+		height: var(--size-6-5);
 		flex: none;
 	}
 	.theme-actions {
@@ -398,7 +398,7 @@
 		display: flex;
 		align-items: center;
 		gap: var(--space-2-5);
-		margin-bottom: 18px;
+		margin-bottom: var(--space-4-25);
 	}
 	.name-input {
 		flex: 1;
@@ -439,10 +439,10 @@
 	}
 	.color-input {
 		flex: none;
-		width: 30px;
-		height: 26px;
+		width: var(--size-7-5);
+		height: var(--size-6-5);
 		padding: 0;
-		border: 1px solid var(--color-border-strong);
+		border: var(--border-thin) solid var(--color-border-strong);
 		border-radius: var(--radius-xs);
 		background: transparent;
 		cursor: pointer;

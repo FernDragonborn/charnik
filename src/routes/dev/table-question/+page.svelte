@@ -154,6 +154,6 @@
 	iframe {
 		box-sizing: content-box;
 		display: block;
-		border: 1px solid var(--color-border);
+		border: var(--border-thin) solid var(--color-border);
 	}
 </style>

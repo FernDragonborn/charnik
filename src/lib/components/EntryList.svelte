@@ -120,7 +120,7 @@
 
 <style>
 	.list {
-		border-inline-end: 1px solid var(--color-border);
+		border-inline-end: var(--border-thin) solid var(--color-border);
 		background: var(--color-surface);
 		display: flex;
 		flex-direction: column;
@@ -131,7 +131,7 @@
 		align-items: center;
 		gap: var(--space-2);
 		padding: var(--space-3) var(--space-3);
-		border-bottom: 1px solid var(--color-border);
+		border-bottom: var(--border-thin) solid var(--color-border);
 		font-size: var(--font-size-sm);
 	}
 	.lsearch input {
@@ -147,7 +147,7 @@
 		flex-wrap: wrap;
 		gap: var(--space-1-5);
 		padding: var(--space-2) var(--space-3);
-		border-bottom: 1px solid var(--color-border);
+		border-bottom: var(--border-thin) solid var(--color-border);
 	}
 	.rows {
 		overflow: auto;
@@ -164,7 +164,7 @@
 		align-items: center;
 		gap: var(--space-2-5);
 		padding: var(--space-2) var(--space-3);
-		border-top: 1px solid var(--color-border);
+		border-top: var(--border-thin) solid var(--color-border);
 		cursor: pointer;
 	}
 	.entry-row:hover {
@@ -178,7 +178,7 @@
 	   highlight without selecting anything, so the two must not wear one look */
 	.entry-row.highlighted {
 		background: var(--color-surface-2);
-		outline: 1px solid var(--color-border-strong);
+		outline: var(--border-thin) solid var(--color-border-strong);
 		outline-offset: -1px;
 	}
 	.acts {
@@ -195,7 +195,7 @@
 		font-family: var(--font-mono);
 		font-size: var(--font-size-micro);
 		color: var(--color-text-muted);
-		border: 1px solid var(--color-border);
+		border: var(--border-thin) solid var(--color-border);
 		border-radius: var(--radius-full);
 		padding: 0 var(--space-1-5);
 		white-space: nowrap;

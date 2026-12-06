@@ -198,7 +198,7 @@
 		flex-wrap: wrap;
 		align-items: center;
 		gap: var(--space-2);
-		margin-bottom: 14px;
+		margin-bottom: var(--space-3-5);
 	}
 	.toggle {
 		display: inline-flex;
@@ -211,13 +211,13 @@
 		border-radius: var(--radius-full);
 		cursor: pointer;
 		background: var(--color-surface);
-		border: 1px solid var(--color-border);
+		border: var(--border-thin) solid var(--color-border);
 		color: var(--color-text-muted);
 	}
 	.toggle .toggle-state {
 		font-family: var(--font-mono);
 		font-size: var(--font-size-micro);
-		border: 1px solid var(--color-border-strong);
+		border: var(--border-thin) solid var(--color-border-strong);
 		border-radius: var(--radius-sm);
 		padding: 1px var(--space-1-5);
 		color: inherit;
@@ -269,12 +269,12 @@
 		display: inline-flex;
 		align-items: center;
 		justify-content: center;
-		width: 24px;
-		height: 24px;
+		width: var(--size-6);
+		height: var(--size-6);
 		border-radius: var(--radius-full);
 		cursor: pointer;
 		background: var(--color-surface-2);
-		border: 1px solid var(--color-border-strong);
+		border: var(--border-thin) solid var(--color-border-strong);
 		color: var(--color-text-muted);
 	}
 	.conc-end:hover,
@@ -303,7 +303,7 @@
 		font-family: var(--font-mono);
 		font-size: var(--font-size-xs);
 		background: var(--color-surface-2);
-		border: 1px solid var(--color-border-strong);
+		border: var(--border-thin) solid var(--color-border-strong);
 		border-radius: var(--radius-sm);
 		color: var(--color-text);
 		padding: var(--space-1);
@@ -317,7 +317,7 @@
 		border-radius: var(--radius-full);
 		cursor: pointer;
 		background: var(--color-surface-2);
-		border: 1px solid var(--color-border-strong);
+		border: var(--border-thin) solid var(--color-border-strong);
 		color: var(--color-text-muted);
 	}
 	.conc-act:hover,

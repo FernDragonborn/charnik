@@ -240,7 +240,7 @@
 	.sheet {
 		display: flex;
 		flex-direction: column;
-		gap: 14px;
+		gap: var(--space-3-5);
 		overflow: auto;
 		min-height: 0;
 		padding-inline-end: var(--space-1);
@@ -250,7 +250,7 @@
 	.sheet-pair {
 		display: grid;
 		grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
-		gap: 14px;
+		gap: var(--space-3-5);
 		align-items: start;
 	}
 	@media (max-width: 900px) {
@@ -266,7 +266,7 @@
 	   unreachable wherever the list happens to be (ui.md §1). Exactly one region inside the pane
 	   scrolls, and the pane picks which. */
 	.inspector {
-		border-inline-start: 1px solid var(--color-border);
+		border-inline-start: var(--border-thin) solid var(--color-border);
 		background: var(--color-bg);
 		overflow: hidden;
 		min-height: 0;
@@ -288,7 +288,7 @@
 		}
 		.inspector {
 			border-inline-start: 0;
-			border-top: 1px solid var(--color-border);
+			border-top: var(--border-thin) solid var(--color-border);
 			padding-inline-start: 0;
 			padding-top: var(--space-4);
 		}

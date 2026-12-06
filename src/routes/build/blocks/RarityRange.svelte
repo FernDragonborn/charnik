@@ -79,7 +79,7 @@
 		position: relative;
 		flex: 1 1 auto;
 		min-width: 6rem;
-		height: 18px;
+		height: var(--size-4-5);
 		display: flex;
 		align-items: center;
 	}
@@ -112,20 +112,20 @@
 	.track input::-webkit-slider-thumb {
 		appearance: none;
 		pointer-events: auto;
-		width: 14px;
-		height: 14px;
+		width: var(--size-3-5);
+		height: var(--size-3-5);
 		border-radius: var(--radius-full);
 		background: var(--color-text);
-		border: 2px solid var(--color-bg);
+		border: var(--border-thick) solid var(--color-bg);
 		cursor: pointer;
 	}
 	.track input::-moz-range-thumb {
 		pointer-events: auto;
-		width: 14px;
-		height: 14px;
+		width: var(--size-3-5);
+		height: var(--size-3-5);
 		border-radius: var(--radius-full);
 		background: var(--color-text);
-		border: 2px solid var(--color-bg);
+		border: var(--border-thick) solid var(--color-bg);
 		cursor: pointer;
 	}
 	/* the ring belongs to the HANDLE, not to the input: the input is the whole track, so the default

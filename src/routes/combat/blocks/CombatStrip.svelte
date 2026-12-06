@@ -213,7 +213,7 @@
 		display: grid;
 		grid-template-columns: repeat(3, 1fr);
 		gap: var(--space-3);
-		margin-bottom: 22px;
+		margin-bottom: var(--space-4-75);
 		align-items: stretch;
 	}
 	/* passive-senses + defenses rows span the full stat width */
@@ -271,7 +271,7 @@
 		justify-content: flex-start;
 		text-align: start;
 		background: var(--color-surface);
-		border: 1px solid var(--color-border-strong);
+		border: var(--border-thin) solid var(--color-border-strong);
 		border-radius: var(--radius-lg);
 		padding: var(--space-3) 15px;
 		color: var(--color-text);
@@ -325,9 +325,9 @@
 		flex-direction: column;
 		gap: var(--space-2);
 		background: var(--color-surface);
-		border: 1px solid var(--color-border);
+		border: var(--border-thin) solid var(--color-border);
 		border-radius: var(--radius-lg);
-		padding: var(--space-3) 14px;
+		padding: var(--space-3) var(--space-3-5);
 	}
 	.resource-chips {
 		display: flex;
@@ -346,7 +346,7 @@
 		font-size: var(--font-size-xs);
 		color: var(--color-text);
 		background: var(--color-surface-2);
-		border: 1px solid var(--color-border);
+		border: var(--border-thin) solid var(--color-border);
 		border-radius: var(--radius-full);
 		padding: var(--space-1) var(--space-2-5);
 	}
@@ -372,10 +372,10 @@
 	.resource-pip {
 		display: inline-block;
 		position: relative;
-		width: 12px;
-		height: 12px;
+		width: var(--size-3);
+		height: var(--size-3);
 		padding: 0;
-		border: 1px solid var(--color-resource);
+		border: var(--border-thin) solid var(--color-resource);
 		border-radius: 50%;
 		background: var(--color-resource);
 		cursor: pointer;
@@ -396,9 +396,9 @@
 		display: flex;
 		flex-wrap: wrap;
 		align-items: baseline;
-		gap: 14px;
+		gap: var(--space-3-5);
 		background: var(--color-surface);
-		border: 1px solid var(--color-border);
+		border: var(--border-thin) solid var(--color-border);
 		border-radius: var(--radius-md);
 		padding: var(--space-2-5) var(--space-4);
 	}
@@ -440,7 +440,7 @@
 		font-size: var(--font-size-xs);
 		color: var(--color-text-muted);
 		background: transparent;
-		border: 1px solid transparent;
+		border: var(--border-thin) solid transparent;
 		border-radius: var(--radius-sm);
 		padding: var(--space-1) var(--space-2);
 		cursor: pointer;

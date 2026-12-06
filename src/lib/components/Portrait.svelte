@@ -75,7 +75,7 @@
 		inline-size: var(--portrait-size);
 		block-size: var(--portrait-size);
 		border-radius: var(--radius-md);
-		border: 1px solid var(--color-border-strong);
+		border: var(--border-thin) solid var(--color-border-strong);
 		object-fit: cover;
 		background: var(--color-surface-2);
 	}

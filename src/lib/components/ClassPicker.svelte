@@ -106,7 +106,7 @@
 		align-items: center;
 		gap: var(--space-1-5);
 		font-size: var(--font-size-sm);
-		border: 1px solid var(--color-border);
+		border: var(--border-thin) solid var(--color-border);
 		border-radius: var(--radius-full);
 		padding: var(--space-1) var(--space-3) var(--space-1) var(--space-2);
 		background: transparent;
@@ -123,12 +123,12 @@
 		background: var(--color-accent-soft);
 	}
 	.cls .box {
-		width: 14px;
-		height: 14px;
+		width: var(--size-3-5);
+		height: var(--size-3-5);
 		display: grid;
 		place-items: center;
 		font-size: var(--font-size-micro);
-		border: 1px solid currentColor;
+		border: var(--border-thin) solid currentColor;
 		border-radius: var(--radius-xs);
 	}
 	.customs {
@@ -142,7 +142,7 @@
 		align-items: center;
 		gap: var(--space-1);
 		font-size: var(--font-size-xs);
-		border: 1px dashed var(--color-border-strong);
+		border: var(--border-thin) dashed var(--color-border-strong);
 		border-radius: var(--radius-full);
 		padding: var(--space-1) var(--space-1-5) var(--space-1) var(--space-2-5);
 		color: var(--color-text);
@@ -154,7 +154,7 @@
 		cursor: pointer;
 		font-size: var(--font-size-body);
 		line-height: 1;
-		padding: 0 2px;
+		padding: 0 var(--space-0-5);
 	}
 	.custom-chip .rm:hover {
 		color: var(--color-accent-bright);
@@ -167,7 +167,7 @@
 	.add-input {
 		flex: 1;
 		background: var(--color-surface);
-		border: 1px solid var(--color-border);
+		border: var(--border-thin) solid var(--color-border);
 		border-radius: var(--radius);
 		padding: var(--space-1-5) var(--space-2-5);
 		color: var(--color-text);
@@ -176,7 +176,7 @@
 	.add-btn {
 		font-size: var(--font-size-sm);
 		font-weight: 600;
-		border: 1px solid var(--color-border-strong);
+		border: var(--border-thin) solid var(--color-border-strong);
 		background: var(--color-surface-2);
 		border-radius: var(--radius);
 		padding: var(--space-1-5) var(--space-3);

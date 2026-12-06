@@ -157,7 +157,7 @@
 		max-width: 100%;
 		min-height: 56px;
 		background: var(--color-surface);
-		border: 1px solid var(--color-border);
+		border: var(--border-thin) solid var(--color-border);
 		border-radius: var(--radius-md);
 		overflow: hidden;
 		/* a request: the strip widens for it and takes the asking colour; one glow as it settles,
@@ -200,7 +200,7 @@
 		justify-content: center;
 		flex: 1;
 		min-width: 0;
-		padding: 0 14px;
+		padding: 0 var(--space-3-5);
 	}
 	.request-who {
 		font-size: var(--font-size-xs);
@@ -222,13 +222,13 @@
 		align-items: center;
 		gap: var(--space-1-5);
 		padding: 0 var(--space-2-5);
-		border-inline-start: 1px solid var(--color-border);
+		border-inline-start: var(--border-thin) solid var(--color-border);
 		align-self: stretch;
 	}
 	.no-roll {
 		display: flex;
 		align-items: center;
-		padding: var(--space-2) 14px;
+		padding: var(--space-2) var(--space-3-5);
 		font-size: var(--font-size-xs);
 		color: var(--color-text-muted);
 	}
@@ -239,7 +239,7 @@
 		gap: var(--space-1);
 		padding: 0 var(--space-2-5);
 		border: 0;
-		border-inline-start: 1px solid var(--color-border);
+		border-inline-start: var(--border-thin) solid var(--color-border);
 		background: var(--color-surface-2);
 		font-family: var(--font-mono);
 		font-size: var(--font-size-xs);

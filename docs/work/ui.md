@@ -11,16 +11,6 @@
   - [ ] **The guided ("walk me through it") second mode.** Design the guided build and level-up
         flows together. The inspector's targets provide the steps for a second entry point onto the
         same view-model.
-- [ ] **PX-SCALE · the sizes components still write as px get a scale of their own.** 815 px
-  literals sit in `<style>` blocks, most in
-  `HpPanel/DownSide`, `EditContentForm`, `CombatMenus` and the compendium entry. Every one that
-  equals a spacing, radius or font-size token is already that token, so what is left needs a
-  decision first: 287 `1px` and 80 `2px` are border widths (a `--border-*` pair), the rest are
-  widths and heights of controls and icons and in-between spacings (2, 3, 5, 7 px) with no token
-  of their own. Widths inside `@container`/`@media` conditions stay literal — CSS does not read a
-  custom property there. **Decided:** a border pair, a small set of control and icon sizes, and the
-  half steps of the spacing scale, as tokens in `styles/tokens.css`. Verified the way the first pass was: `tools/visual/shot.mjs` before and
-  after, zero pixels of drift.
 - [ ] **LOCALE-DROP-IN · a language a user adds is a file they drop in — and nothing loads one yet.**
   `i18n/index.ts` discovers locales from a registry so a new one needs no component change, but the
   registry holds only the catalogs built in (`LOCALES`): no reader picks a `<id>.json` up from the

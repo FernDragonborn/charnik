@@ -866,7 +866,7 @@
 		overflow: auto;
 		z-index: 51;
 		background: var(--color-surface);
-		border: 1px solid var(--color-border-strong);
+		border: var(--border-thin) solid var(--color-border-strong);
 		border-radius: var(--radius-lg);
 		box-shadow: 0 18px 40px var(--color-overlay);
 		padding-bottom: var(--space-1-5);
@@ -890,7 +890,7 @@
 		background: transparent;
 		border: 0;
 		box-shadow: none;
-		padding: var(--space-1) var(--space-4) 20px;
+		padding: var(--space-1) var(--space-4) var(--space-4-5);
 	}
 	.popup-heading {
 		display: flex;
@@ -898,7 +898,7 @@
 		justify-content: space-between;
 		font-size: var(--font-size-micro);
 		padding: var(--space-2-5) var(--space-3);
-		border-bottom: 1px solid var(--color-border);
+		border-bottom: var(--border-thin) solid var(--color-border);
 	}
 	.row-why {
 		margin: 0;
@@ -950,7 +950,7 @@
 		color: var(--color-text-muted);
 	}
 	.menu-row .effect-icon {
-		width: 18px;
+		width: var(--size-4-5);
 		text-align: center;
 		color: var(--color-good);
 	}
@@ -965,8 +965,8 @@
 	.passive-eye {
 		display: inline-grid;
 		place-items: center;
-		width: 22px;
-		height: 16px;
+		width: var(--size-5-5);
+		height: var(--size-4);
 		flex: none;
 		color: var(--color-text-muted);
 		opacity: 0.55;
@@ -1005,7 +1005,7 @@
 		align-items: center;
 		gap: var(--space-2-5);
 		padding: var(--space-3) var(--space-3);
-		border-bottom: 1px solid var(--color-border);
+		border-bottom: var(--border-thin) solid var(--color-border);
 		font-size: var(--font-size-body);
 	}
 	.search input {
@@ -1036,7 +1036,7 @@
 		flex: 1;
 		min-width: 0;
 		background: var(--color-surface-2);
-		border: 1px solid var(--color-border);
+		border: var(--border-thin) solid var(--color-border);
 		border-radius: var(--radius);
 		color: var(--color-text);
 		font: inherit;
@@ -1046,10 +1046,10 @@
 		font-family: var(--font-display);
 		font-weight: 700;
 		background: var(--color-good-soft);
-		border: 1px solid var(--color-good);
+		border: var(--border-thin) solid var(--color-good);
 		color: var(--color-good);
 		border-radius: var(--radius);
-		padding: var(--space-2) 14px;
+		padding: var(--space-2) var(--space-3-5);
 		cursor: pointer;
 	}
 	.note {
@@ -1069,12 +1069,12 @@
 		gap: var(--space-2);
 	}
 	.modifier-sign {
-		width: 36px;
+		width: var(--size-9);
 		font-family: var(--font-mono);
 		font-size: var(--font-size-md);
 		font-weight: 700;
 		background: var(--color-surface-2);
-		border: 1px solid var(--color-border);
+		border: var(--border-thin) solid var(--color-border);
 		border-radius: var(--radius);
 		color: var(--color-text);
 		cursor: pointer;
@@ -1083,7 +1083,7 @@
 		width: 58px;
 		text-align: center;
 		background: var(--color-surface-2);
-		border: 1px solid var(--color-border);
+		border: var(--border-thin) solid var(--color-border);
 		border-radius: var(--radius);
 		color: var(--color-text);
 		font: inherit;
@@ -1114,7 +1114,7 @@
 		gap: var(--space-2);
 	}
 	.hitdice-pick {
-		min-width: 18px;
+		min-width: var(--size-4-5);
 		text-align: center;
 		font-family: var(--font-mono);
 		font-size: var(--font-size-sm);
@@ -1123,15 +1123,15 @@
 	/* --- pin skills (two-column) --- */
 	.pin-wrap {
 		column-count: 2;
-		column-gap: 14px;
-		column-rule: 1px solid var(--color-border);
+		column-gap: var(--space-3-5);
+		column-rule: var(--border-thin) solid var(--color-border);
 		padding: var(--space-1-5);
 	}
 	.pin-wrap .category-block {
 		break-inside: avoid;
 	}
 	.pin-wrap .section {
-		padding: var(--space-1-5) var(--space-1-5) 2px;
+		padding: var(--space-1-5) var(--space-1-5) var(--space-0-5);
 	}
 	.pin-wrap .menu-row .skill-name {
 		font-size: var(--font-size-sm);

@@ -155,7 +155,7 @@
 		flex: 1;
 		min-height: 0;
 		overflow: auto;
-		padding: 2px;
+		padding: var(--space-0-5);
 	}
 	/* auto-fill rather than a fixed column count: the inspector takes a share of the window, so the
 	   same grid is four across at 1280 and six on a wide screen. */
@@ -180,7 +180,7 @@
 		align-items: center;
 		gap: var(--space-1);
 		padding: var(--space-2) var(--space-1);
-		border: 1px solid var(--color-border);
+		border: var(--border-thin) solid var(--color-border);
 		border-radius: var(--radius-md);
 		background: var(--color-surface);
 		text-align: center;

@@ -171,7 +171,7 @@
 		   rather than growing past the viewport on a pack with a few hundred items */
 		height: min(32.5rem, 62vh);
 		background: var(--color-surface);
-		border: 1px solid var(--color-border-strong);
+		border: var(--border-thin) solid var(--color-border-strong);
 		border-radius: var(--radius-lg);
 		box-shadow: var(--shadow-2);
 		overflow: hidden;
@@ -183,7 +183,7 @@
 		align-items: center;
 		justify-content: space-between;
 		padding: var(--space-3) var(--space-4);
-		border-bottom: 1px solid var(--color-border);
+		border-bottom: var(--border-thin) solid var(--color-border);
 	}
 	.head h2 {
 		margin: 0;

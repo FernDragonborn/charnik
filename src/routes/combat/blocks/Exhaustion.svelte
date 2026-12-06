@@ -70,7 +70,7 @@
 		flex: none;
 		width: 128px;
 		background: var(--color-surface);
-		border: 1px solid var(--color-border);
+		border: var(--border-thin) solid var(--color-border);
 		border-radius: var(--radius-lg);
 		padding: var(--space-3);
 		display: flex;
@@ -82,7 +82,7 @@
 	}
 	.gauge {
 		flex: none;
-		width: 22px;
+		width: var(--size-5-5);
 		min-height: 78px;
 		display: flex;
 		flex-direction: column-reverse;
@@ -96,7 +96,7 @@
 		padding: 0;
 		border-radius: var(--radius-sm);
 		background: var(--color-surface-2);
-		border: 1px solid var(--color-border);
+		border: var(--border-thin) solid var(--color-border);
 		cursor: pointer;
 	}
 	.pip.on {
@@ -108,7 +108,7 @@
 	.gauge.smooth {
 		border-radius: var(--radius-sm);
 		background: var(--color-surface-2);
-		border: 1px solid var(--color-border);
+		border: var(--border-thin) solid var(--color-border);
 		overflow: hidden;
 	}
 	.gauge.smooth .fill {
@@ -159,7 +159,7 @@
 		font-weight: 600;
 		border-radius: var(--radius-sm);
 		background: var(--color-surface-2);
-		border: 1px solid var(--color-border);
+		border: var(--border-thin) solid var(--color-border);
 		color: var(--color-text);
 		cursor: pointer;
 	}

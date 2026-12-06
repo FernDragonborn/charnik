@@ -416,13 +416,13 @@
 		padding: var(--space-1-5) var(--space-4);
 		cursor: pointer;
 		background: var(--color-accent-deep);
-		border: 1px solid var(--color-accent-deep);
+		border: var(--border-thin) solid var(--color-accent-deep);
 		color: var(--color-accent-text);
 	}
 	.two-column {
 		display: grid;
 		grid-template-columns: minmax(300px, 390px) 1fr;
-		border: 1px solid var(--color-border);
+		border: var(--border-thin) solid var(--color-border);
 		border-radius: var(--radius-lg);
 		overflow: hidden;
 		height: calc(100vh - 175px);

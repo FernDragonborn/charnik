@@ -178,6 +178,6 @@
 	}
 	/* layout is the global .chips; what stays here is where this one sits */
 	.tags {
-		margin-top: 2px;
+		margin-top: var(--space-0-5);
 	}
 </style>

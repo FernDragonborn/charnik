@@ -270,7 +270,7 @@
 		width: min(600px, calc(100vw - 2 * var(--space-4)));
 		z-index: 51;
 		background: var(--color-surface);
-		border: 1px solid var(--color-border-strong);
+		border: var(--border-thin) solid var(--color-border-strong);
 		border-radius: var(--radius-lg);
 		box-shadow: var(--shadow-2);
 		overflow: hidden;
@@ -278,7 +278,7 @@
 	.input {
 		width: 100%;
 		border: 0;
-		border-bottom: 1px solid var(--color-border);
+		border-bottom: var(--border-thin) solid var(--color-border);
 		background: transparent;
 		padding: var(--space-4);
 		font-size: var(--font-size-lg);
@@ -321,9 +321,9 @@
 		letter-spacing: 0.04em;
 		text-transform: uppercase;
 		color: var(--color-text-muted);
-		border: 1px solid var(--color-border);
+		border: var(--border-thin) solid var(--color-border);
 		border-radius: var(--radius-sm);
-		padding: 2px var(--space-1-5);
+		padding: var(--space-0-5) var(--space-1-5);
 	}
 	.item-text {
 		min-width: 0;

@@ -177,7 +177,7 @@
 		align-items: center;
 		gap: var(--space-4);
 		background: var(--color-surface-2);
-		border: 1px solid var(--color-border);
+		border: var(--border-thin) solid var(--color-border);
 		border-radius: var(--radius-md);
 		padding: var(--space-3) var(--space-4);
 	}
@@ -201,7 +201,7 @@
 	.plugin-sub {
 		font-size: var(--font-size-sm);
 		color: var(--color-text-muted);
-		margin-top: 2px;
+		margin-top: var(--space-0-5);
 	}
 	.mono {
 		font-family: var(--font-mono);
@@ -220,9 +220,9 @@
 		flex: none;
 		font-size: var(--font-size-xs);
 		font-family: var(--font-mono);
-		padding: 2px var(--space-2);
+		padding: var(--space-0-5) var(--space-2);
 		border-radius: var(--radius-full);
-		border: 1px solid var(--color-border);
+		border: var(--border-thin) solid var(--color-border);
 		color: var(--color-text-muted);
 	}
 	.status-enabled {

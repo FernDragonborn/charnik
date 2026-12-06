@@ -177,7 +177,7 @@
 	}
 	.panel {
 		background: var(--color-surface);
-		border: 1px solid var(--color-border);
+		border: var(--border-thin) solid var(--color-border);
 		border-radius: var(--radius-md);
 		padding: var(--space-5);
 	}

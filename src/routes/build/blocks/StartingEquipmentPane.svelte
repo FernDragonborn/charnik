@@ -171,7 +171,7 @@
 		margin-bottom: var(--space-2);
 	}
 	.alt {
-		border: 1px solid var(--color-border);
+		border: var(--border-thin) solid var(--color-border);
 		border-radius: var(--radius);
 		background: var(--color-surface);
 		padding: var(--space-2) var(--space-2-5);
@@ -223,7 +223,7 @@
 		margin-inline-start: var(--space-1);
 	}
 	.ask {
-		border: 1px solid var(--color-accent);
+		border: var(--border-thin) solid var(--color-accent);
 		border-radius: var(--radius-xs);
 		padding: 0 var(--space-1);
 		color: var(--color-accent);

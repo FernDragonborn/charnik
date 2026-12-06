@@ -379,7 +379,7 @@
 		font-size: var(--font-size-sm);
 		line-height: 1.55;
 		white-space: pre-wrap;
-		border-top: 1px solid var(--color-border);
+		border-top: var(--border-thin) solid var(--color-border);
 		padding-top: var(--space-2);
 		max-height: 12rem;
 		overflow: auto;
@@ -405,7 +405,7 @@
 		align-items: flex-start;
 		gap: var(--space-1);
 		padding: var(--space-1-5) var(--space-2-5);
-		border: 1px solid var(--color-border);
+		border: var(--border-thin) solid var(--color-border);
 		border-radius: var(--radius);
 		background: transparent;
 		color: var(--color-text);
@@ -424,7 +424,7 @@
 		border-color: var(--color-text);
 	}
 	.orphan-entry {
-		border-top: 1px solid var(--color-border);
+		border-top: var(--border-thin) solid var(--color-border);
 		padding-top: var(--space-2);
 		display: flex;
 		flex-direction: column;

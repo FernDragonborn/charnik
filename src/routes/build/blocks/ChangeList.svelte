@@ -37,7 +37,7 @@
 
 <style>
 	.changes {
-		border: 1px solid var(--color-border-strong);
+		border: var(--border-thin) solid var(--color-border-strong);
 		background: var(--color-surface-2);
 		border-radius: var(--radius-md);
 		padding: var(--space-2-5) var(--space-3);

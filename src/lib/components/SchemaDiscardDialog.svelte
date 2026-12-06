@@ -122,7 +122,7 @@
 	.sub {
 		font-size: var(--font-size-sm);
 		color: var(--color-text-muted);
-		margin-top: 2px;
+		margin-top: var(--space-0-5);
 	}
 	.tail {
 		margin: 0;

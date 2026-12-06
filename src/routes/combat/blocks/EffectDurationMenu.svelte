@@ -85,7 +85,7 @@
 		position: fixed;
 		z-index: 61;
 		background: var(--color-surface-2);
-		border: 1px solid var(--color-border-strong);
+		border: var(--border-thin) solid var(--color-border-strong);
 		border-radius: var(--radius);
 		box-shadow: 0 12px 30px var(--color-overlay);
 		padding: var(--space-1);
@@ -94,9 +94,9 @@
 	.dur-step-row {
 		display: flex;
 		gap: var(--space-1);
-		padding: 2px;
+		padding: var(--space-0-5);
 		margin-bottom: var(--space-1);
-		border-bottom: 1px solid var(--color-border);
+		border-bottom: var(--border-thin) solid var(--color-border);
 	}
 	.dur-step-row button {
 		flex: 1;
@@ -104,7 +104,7 @@
 		font-size: var(--font-size-body);
 		color: var(--color-text);
 		background: var(--color-surface);
-		border: 1px solid var(--color-border-strong);
+		border: var(--border-thin) solid var(--color-border-strong);
 		border-radius: var(--radius-sm);
 		padding: var(--space-1) 0;
 		cursor: pointer;
@@ -148,7 +148,7 @@
 		font-family: var(--font-mono);
 		font-size: var(--font-size-xs);
 		background: var(--color-surface);
-		border: 1px solid var(--color-border-strong);
+		border: var(--border-thin) solid var(--color-border-strong);
 		border-radius: var(--radius-sm);
 		color: var(--color-text);
 		padding: var(--space-1) var(--space-1-5);
@@ -164,7 +164,7 @@
 		font-size: var(--font-size-xs);
 		color: var(--color-resource);
 		background: transparent;
-		border: 1px solid var(--color-border-strong);
+		border: var(--border-thin) solid var(--color-border-strong);
 		border-radius: var(--radius-sm);
 		padding: var(--space-1) var(--space-2);
 		cursor: pointer;

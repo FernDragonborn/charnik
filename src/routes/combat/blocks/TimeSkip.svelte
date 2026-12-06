@@ -68,7 +68,7 @@
 		font-weight: 600;
 		font-size: var(--font-size-xs);
 		background: var(--color-surface-2);
-		border: 1px solid var(--color-border);
+		border: var(--border-thin) solid var(--color-border);
 		border-radius: var(--radius-full);
 		padding: var(--space-1) var(--space-2-5);
 		cursor: pointer;

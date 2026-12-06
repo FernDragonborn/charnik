@@ -214,7 +214,7 @@
 		overflow-wrap: anywhere;
 	}
 	.table-seat-system {
-		border: 1px solid var(--color-border);
+		border: var(--border-thin) solid var(--color-border);
 		border-radius: var(--radius-sm);
 		padding: 0 var(--space-1-5);
 		margin-inline-start: var(--space-1);

@@ -197,7 +197,7 @@
 		align-items: center;
 		gap: var(--space-2);
 		padding: var(--space-1-5) 0;
-		border-top: 1px solid var(--color-border);
+		border-top: var(--border-thin) solid var(--color-border);
 	}
 	.arow:first-of-type {
 		border-top: 0;
@@ -231,6 +231,6 @@
 		flex-direction: column;
 		gap: var(--space-2);
 		padding-top: var(--space-2-5);
-		border-top: 1px solid var(--color-border);
+		border-top: var(--border-thin) solid var(--color-border);
 	}
 </style>

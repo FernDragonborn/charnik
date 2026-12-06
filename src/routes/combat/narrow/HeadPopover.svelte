@@ -56,7 +56,7 @@
 		max-width: min(24rem, calc(100vw - 2 * var(--space-2)));
 		padding: var(--space-3);
 		background: var(--color-surface);
-		border: 1px solid var(--color-border-strong);
+		border: var(--border-thin) solid var(--color-border-strong);
 		border-radius: var(--radius-md);
 		box-shadow: var(--shadow-2);
 	}

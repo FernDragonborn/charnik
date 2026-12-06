@@ -91,7 +91,7 @@
 		align-items: center;
 		gap: 1px;
 		background: var(--color-surface);
-		border: 1px solid var(--color-border);
+		border: var(--border-thin) solid var(--color-border);
 		border-radius: var(--radius);
 		padding: var(--space-2) var(--space-1);
 		text-align: center;
@@ -114,7 +114,7 @@
 	}
 	.meta-cell {
 		background: var(--color-surface);
-		border: 1px solid var(--color-border);
+		border: var(--border-thin) solid var(--color-border);
 		border-radius: var(--radius-md);
 		padding: var(--space-1-5) var(--space-2-5);
 	}
@@ -125,7 +125,7 @@
 		font-family: var(--font-display);
 		font-weight: 600;
 		font-size: var(--font-size-body);
-		margin-top: 2px;
+		margin-top: var(--space-0-5);
 		overflow-wrap: anywhere;
 	}
 	@container article (max-width: 560px) {

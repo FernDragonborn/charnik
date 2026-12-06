@@ -112,14 +112,14 @@
 		display: flex;
 		align-items: center;
 		gap: var(--space-2-5);
-		margin: var(--space-1) 0 14px;
+		margin: var(--space-1) 0 var(--space-3-5);
 	}
 	.stat-chip {
 		font-family: var(--font-mono);
 		font-size: var(--font-size-micro);
 		border-radius: var(--radius-sm);
-		padding: 2px var(--space-1-5);
-		border: 1px solid var(--color-border);
+		padding: var(--space-0-5) var(--space-1-5);
+		border: var(--border-thin) solid var(--color-border);
 		color: var(--color-text-muted);
 		white-space: nowrap;
 	}
@@ -156,7 +156,7 @@
 		align-items: center;
 		justify-content: center;
 		gap: var(--space-1-5);
-		border: 1px solid var(--color-border-strong);
+		border: var(--border-thin) solid var(--color-border-strong);
 		border-radius: var(--radius-md);
 		background: var(--color-surface-2);
 		padding: var(--space-3) var(--space-2-5);
@@ -199,7 +199,7 @@
 	}
 	.stat-cell {
 		background: var(--color-surface-2);
-		border: 1px solid var(--color-border);
+		border: var(--border-thin) solid var(--color-border);
 		border-radius: var(--radius);
 		padding: var(--space-1-5) var(--space-2-5);
 	}
@@ -210,7 +210,7 @@
 		font-family: var(--font-display);
 		font-weight: 600;
 		font-size: var(--font-size-body);
-		margin-top: 2px;
+		margin-top: var(--space-0-5);
 	}
 	.homebrew-mark {
 		color: var(--color-resource);

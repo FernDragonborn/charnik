@@ -309,7 +309,7 @@
 		opacity: 0.6;
 	}
 	.spell-rows {
-		margin-top: 2px;
+		margin-top: var(--space-0-5);
 		container-type: inline-size;
 	}
 	/* mono/uppercase/tracking/muted come from the shared .eyebrow primitive; keep layout + micro size */
@@ -336,14 +336,14 @@
 		align-items: center;
 		gap: var(--space-2);
 		padding: var(--space-1-5) var(--space-1-5);
-		border-top: 1px solid var(--color-border);
+		border-top: var(--border-thin) solid var(--color-border);
 		border-radius: var(--radius);
 		break-inside: avoid;
 		width: 100%;
 		color: var(--color-text);
 	}
 	.spgroup:first-child .spell-category {
-		padding-top: 2px;
+		padding-top: var(--space-0-5);
 	}
 	.spell-row:hover {
 		background: var(--color-surface-2);
@@ -411,8 +411,8 @@
 		font-family: var(--font-mono);
 		font-size: var(--font-size-micro);
 		border-radius: var(--radius-sm);
-		padding: 2px var(--space-1);
-		border: 1px solid var(--color-border);
+		padding: var(--space-0-5) var(--space-1);
+		border: var(--border-thin) solid var(--color-border);
 		color: var(--color-text-muted);
 		white-space: nowrap;
 		text-align: center;
@@ -481,7 +481,7 @@
 		height: 8px;
 		padding: 0;
 		border-radius: 50%;
-		border: 1.5px solid var(--color-border-strong);
+		border: var(--border-medium) solid var(--color-border-strong);
 		background: transparent;
 		margin-inline-end: var(--space-2);
 		vertical-align: middle;
@@ -512,8 +512,8 @@
 		display: inline-flex;
 		align-items: center;
 		justify-content: center;
-		width: 18px;
-		height: 18px;
+		width: var(--size-4-5);
+		height: var(--size-4-5);
 		background: transparent;
 		border: 0;
 		color: var(--color-border-strong);
@@ -544,7 +544,7 @@
 	.armor-block {
 		margin: var(--space-1) 0 var(--space-1-5);
 		padding: var(--space-1) var(--space-2);
-		border: 1px solid var(--color-danger);
+		border: var(--border-thin) solid var(--color-danger);
 		border-radius: var(--radius-xs);
 		color: var(--color-danger);
 		font-size: 0.85em;
@@ -555,7 +555,7 @@
 		background: transparent;
 		margin-inline-start: var(--space-1-5);
 		padding: 0 var(--space-1);
-		border: 1px solid var(--color-border);
+		border: var(--border-thin) solid var(--color-border);
 		border-radius: var(--radius-xs);
 		color: var(--color-text-muted);
 		font-family: var(--font-mono);

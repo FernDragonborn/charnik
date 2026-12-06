@@ -51,7 +51,7 @@
 	cursor: pointer;
 	display: block;
 	border-radius: var(--radius-md);
-	border: 1px solid transparent;
+	border: var(--border-thin) solid transparent;
 }
 .build-page .slot:hover {
 	border-color: var(--color-border-strong);
@@ -86,7 +86,7 @@
 }
 /* An empty slot offers room for a choice; the todo list owns required-choice warnings. */
 .build-page .slot.empty {
-	border: 1px dashed var(--color-border-strong);
+	border: var(--border-thin) dashed var(--color-border-strong);
 	color: var(--color-text-muted);
 }
 .build-page .slot.empty:hover {
@@ -96,7 +96,7 @@
 
 /* a big readout tile (AC / Max HP / Initiative / …) */
 .build-page .tile {
-	border: 1px solid var(--color-border);
+	border: var(--border-thin) solid var(--color-border);
 	background: var(--color-surface);
 	border-radius: var(--radius-md);
 	padding: var(--space-2-5) var(--space-2);
@@ -123,7 +123,7 @@
 	display: inline-flex;
 	align-items: center;
 	gap: var(--space-1);
-	border: 1px solid var(--color-border-strong);
+	border: var(--border-thin) solid var(--color-border-strong);
 	background: var(--color-surface-2);
 	border-radius: var(--radius-full);
 	padding: var(--space-1) var(--space-2-5);
@@ -163,16 +163,16 @@
 }
 .build-page .pip.off {
 	background: transparent;
-	border: 1px solid var(--color-border-strong);
+	border: var(--border-thin) solid var(--color-border-strong);
 }
 
 /* the compendium article inside an inspector pane — a card for WikiDetail to sit in. It scrolls with
    the pane, not inside its own box, because the pane is already the scroll region. */
 .build-page .article {
-	border: 1px solid var(--color-border);
+	border: var(--border-thin) solid var(--color-border);
 	border-radius: var(--radius-md);
 	background: var(--color-surface);
-	padding: var(--space-1) 14px var(--space-3);
+	padding: var(--space-1) var(--space-3-5) var(--space-3);
 }
 
 /* two lines of a content row's prose, then an ellipsis — the sheet summarises, the inspector reads */
@@ -222,9 +222,9 @@
 	font-family: var(--font-mono);
 	font-size: var(--font-size-micro);
 	color: var(--color-text-muted);
-	border: 1px solid var(--color-border);
+	border: var(--border-thin) solid var(--color-border);
 	border-radius: var(--radius-sm);
-	padding: 2px 0;
+	padding: var(--space-0-5) 0;
 }
 .build-page .ftext {
 	min-width: 0;
@@ -260,19 +260,19 @@
 	font-size: var(--font-size-sm);
 	color: var(--color-text);
 	background: var(--color-surface-2);
-	border: 1px solid var(--color-border);
+	border: var(--border-thin) solid var(--color-border);
 	border-radius: var(--radius);
 	padding: var(--space-1-5) var(--space-2-5);
 	cursor: pointer;
 }
 .build-page select:focus-visible {
-	outline: 2px solid var(--color-accent);
+	outline: var(--border-thick) solid var(--color-accent);
 	outline-offset: 1px;
 }
 /* a select that reads as inline text inside a row (class/subclass/feat) */
 .build-page .bare {
 	background: transparent;
-	border: 1px solid transparent;
+	border: var(--border-thin) solid transparent;
 	padding: var(--space-1) var(--space-1);
 	border-radius: var(--radius-sm);
 	font-family: var(--font-display);
@@ -320,7 +320,7 @@
 	padding: var(--space-1) var(--space-2-5);
 	border-radius: var(--radius-full);
 	background: var(--color-surface-2);
-	border: 1px solid var(--color-border);
+	border: var(--border-thin) solid var(--color-border);
 	color: var(--color-text);
 	cursor: pointer;
 }
@@ -341,7 +341,7 @@
 	cursor: not-allowed;
 }
 .build-page .pick-chip:focus-visible {
-	outline: 2px solid var(--color-accent);
+	outline: var(--border-thick) solid var(--color-accent);
 	outline-offset: 1px;
 }
 
@@ -352,11 +352,11 @@
 	all: unset;
 	box-sizing: border-box;
 	flex: none;
-	width: 22px;
-	height: 22px;
+	width: var(--size-5-5);
+	height: var(--size-5-5);
 	align-self: center;
 	cursor: pointer;
-	border: 1.5px solid var(--color-border-strong);
+	border: var(--border-medium) solid var(--color-border-strong);
 	border-radius: 50%;
 	display: grid;
 	place-items: center;

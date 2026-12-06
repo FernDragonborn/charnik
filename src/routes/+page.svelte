@@ -235,9 +235,9 @@
 <style>
 	.demobanner {
 		display: block;
-		margin: var(--space-1) 0 22px;
-		padding: 18px 22px;
-		border: 1px solid var(--color-accent);
+		margin: var(--space-1) 0 var(--space-4-75);
+		padding: var(--space-4-25) var(--space-4-75);
+		border: var(--border-thin) solid var(--color-accent);
 		border-inline-start-width: 5px;
 		border-radius: var(--radius-md);
 		background: var(--color-accent-soft, var(--color-surface));
@@ -250,7 +250,7 @@
 		font-size: var(--font-size-xs);
 		font-weight: 700;
 		color: var(--color-accent-bright);
-		border: 1px solid var(--color-accent);
+		border: var(--border-thin) solid var(--color-accent);
 		border-radius: var(--radius-full);
 		padding: var(--space-1) var(--space-2-5);
 		margin-bottom: var(--space-2-5);
@@ -270,14 +270,14 @@
 	}
 	.db-download {
 		display: inline-block;
-		margin-top: 14px;
+		margin-top: var(--space-3-5);
 		font-family: var(--font-display);
 		font-weight: 700;
 		font-size: var(--font-size-body);
 		text-decoration: none;
 		color: var(--color-accent-text);
 		background: var(--color-accent-deep);
-		border: 1px solid var(--color-accent-deep);
+		border: var(--border-thin) solid var(--color-accent-deep);
 		border-radius: var(--radius);
 		padding: var(--space-2) var(--space-4);
 	}
@@ -293,7 +293,7 @@
 		justify-content: space-between;
 		align-items: flex-end;
 		gap: var(--space-3);
-		margin-bottom: 18px;
+		margin-bottom: var(--space-4-25);
 	}
 	.page :global(h1) {
 		font-family: var(--font-display);
@@ -314,7 +314,7 @@
 		font-size: var(--font-size-sm);
 		text-decoration: none;
 		background: var(--color-accent-deep);
-		border: 1px solid var(--color-accent-deep);
+		border: var(--border-thin) solid var(--color-accent-deep);
 		color: var(--color-accent-text);
 		border-radius: var(--radius);
 		padding: var(--space-2) var(--space-4);
@@ -347,7 +347,7 @@
 		background: transparent;
 		border: 0;
 		color: var(--color-text);
-		padding: 14px var(--space-4);
+		padding: var(--space-3-5) var(--space-4);
 		cursor: pointer;
 		text-decoration: none;
 	}
@@ -366,7 +366,7 @@
 		text-transform: uppercase;
 		letter-spacing: var(--tracking-label);
 		color: var(--color-accent-bright);
-		border: 1px solid var(--color-accent-deep);
+		border: var(--border-thin) solid var(--color-accent-deep);
 		border-radius: var(--radius-full);
 		padding: 1px var(--space-1-5);
 		margin-inline-start: var(--space-1-5);
@@ -390,7 +390,7 @@
 		text-transform: capitalize;
 	}
 	.sysbadge {
-		border: 1px solid var(--color-border);
+		border: var(--border-thin) solid var(--color-border);
 		border-radius: var(--radius-sm);
 		padding: 1px var(--space-1-5);
 		text-transform: none;
@@ -404,10 +404,10 @@
 		align-items: center;
 		background: transparent;
 		border: 0;
-		border-inline-start: 1px solid var(--color-border);
+		border-inline-start: var(--border-thin) solid var(--color-border);
 		color: var(--color-border-strong);
 		cursor: pointer;
-		padding: 0 14px;
+		padding: 0 var(--space-3-5);
 		font-size: var(--font-size-sm);
 	}
 	.roster-delete:hover {

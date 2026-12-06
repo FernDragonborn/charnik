@@ -594,7 +594,7 @@
 		align-items: flex-start;
 		justify-content: space-between;
 		padding: var(--space-3);
-		border: 1px solid var(--color-border);
+		border: var(--border-thin) solid var(--color-border);
 		border-radius: var(--radius);
 		background: var(--color-surface);
 	}
@@ -604,7 +604,7 @@
 	.pack-meta {
 		display: flex;
 		flex-direction: column;
-		gap: 2px;
+		gap: var(--space-0-5);
 		min-width: 0;
 	}
 	.pack-name {
@@ -634,7 +634,7 @@
 	}
 	/* a failed SAVE is not a failed update: the disk is fine, the promise is not */
 	.pack-problem.strong {
-		border: 1px solid var(--color-danger);
+		border: var(--border-thin) solid var(--color-danger);
 		border-radius: var(--radius);
 		padding: var(--space-2) var(--space-3);
 		color: var(--color-danger);
@@ -657,7 +657,7 @@
 		padding: var(--space-1-5) var(--space-2-5);
 		color: var(--color-text);
 		background: var(--color-surface-2);
-		border: 1px solid var(--color-border);
+		border: var(--border-thin) solid var(--color-border);
 		border-radius: var(--radius);
 	}
 	/* The folder a pack lands in, editable inline — on a collision before installing, and afterwards

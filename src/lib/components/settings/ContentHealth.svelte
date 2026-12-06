@@ -307,21 +307,21 @@
 	.editing-text {
 		display: flex;
 		flex-direction: column;
-		gap: 2px;
+		gap: var(--space-0-5);
 		min-width: 0;
 	}
 	.counts {
 		display: flex;
 		flex-wrap: wrap;
 		gap: var(--space-2);
-		margin-bottom: 18px;
+		margin-bottom: var(--space-4-25);
 	}
 	.count {
 		font-family: var(--font-mono);
 		font-size: var(--font-size-xs);
 		padding: var(--space-1) var(--space-2-5);
 		border-radius: var(--radius-full);
-		border: 1px solid var(--color-border-strong);
+		border: var(--border-thin) solid var(--color-border-strong);
 		color: var(--color-text);
 	}
 	.count.zero {
@@ -340,7 +340,7 @@
 	}
 	.group-label {
 		font-size: var(--font-size-micro);
-		margin: 18px 0 var(--space-2);
+		margin: var(--space-4-25) 0 var(--space-2);
 	}
 	/* the "what it means / what to do" that every row in the group shares — said once above them
 	   instead of repeated on forty identical rows */
@@ -374,7 +374,7 @@
 		text-transform: uppercase;
 		color: var(--color-text);
 		background: var(--color-surface-2);
-		border: 1px solid var(--color-border-strong);
+		border: var(--border-thin) solid var(--color-border-strong);
 		border-radius: var(--radius-full);
 		padding: var(--space-1) var(--space-2-5);
 		cursor: pointer;
@@ -384,7 +384,7 @@
 		color: var(--color-accent-bright);
 	}
 	.row {
-		border: 1px solid var(--color-border);
+		border: var(--border-thin) solid var(--color-border);
 		border-inline-start-width: 3px;
 		border-radius: var(--radius);
 		padding: var(--space-2) var(--space-3);
@@ -410,7 +410,7 @@
 	.row-msg {
 		font-size: var(--font-size-sm);
 		color: var(--color-text-muted);
-		margin-top: 2px;
+		margin-top: var(--space-0-5);
 	}
 	/* the exact token/column/id, demoted under the sentence: the panel is the homebrew author's
 	   debugger too, so the detail is quieter but never dropped (UX-1) */

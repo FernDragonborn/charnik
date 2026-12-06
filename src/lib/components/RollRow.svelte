@@ -389,7 +389,7 @@
 	.strip .roll-total.big-total {
 		padding: 0 var(--space-2-5);
 		font-size: var(--font-size-body);
-		border-inline-start: 1px solid var(--color-border);
+		border-inline-start: var(--border-thin) solid var(--color-border);
 	}
 
 	.roll-label {
@@ -436,7 +436,7 @@
 		min-width: 5.5rem;
 		display: flex;
 		flex-direction: column;
-		gap: 2px;
+		gap: var(--space-0-5);
 		padding: var(--space-2) var(--space-2-5);
 		background: var(--color-surface-2);
 		border-radius: var(--radius);
@@ -620,7 +620,7 @@
 		background: color-mix(in srgb, var(--color-text) 10%, transparent);
 	}
 	.roll-dice-group.tappable:focus-visible {
-		outline: 2px solid var(--color-accent);
+		outline: var(--border-thick) solid var(--color-accent);
 		outline-offset: 1px;
 	}
 	/* one die face — a number, not a chip. Colour says what it did. */
@@ -712,7 +712,7 @@
 	/* several dice of one damage type share a bracket — a crit's doubled d8s are one thing, not two */
 	.roll-die-divider {
 		width: 1px;
-		height: 12px;
+		height: var(--size-3);
 		background: var(--color-border-strong);
 	}
 	/* The SHAPES are the shared `.advantage-cue` (styles/components.css); only the colours are ours.
@@ -762,8 +762,8 @@
 		align-items: center;
 		justify-content: flex-end;
 		gap: var(--space-1);
-		padding: var(--space-1-5) var(--space-3) var(--space-1-5) 14px;
-		border-inline-start: 1px solid var(--color-border);
+		padding: var(--space-1-5) var(--space-3) var(--space-1-5) var(--space-3-5);
+		border-inline-start: var(--border-thin) solid var(--color-border);
 	}
 	.roll-damage-part {
 		display: inline-flex;

@@ -93,7 +93,7 @@
 
 <style>
 	.page {
-		padding: 20px;
+		padding: var(--space-4-5);
 		display: flex;
 		flex-direction: column;
 		gap: var(--space-3);
@@ -127,10 +127,10 @@
 	   against an auto-height parent that collapses to "however tall the content is" — which is the
 	   one shape this page exists to catch a break in. */
 	.frame {
-		border: 1px solid var(--color-border);
+		border: var(--border-thin) solid var(--color-border);
 		border-radius: var(--radius-lg);
 		background: var(--color-bg);
-		padding: 14px;
+		padding: var(--space-3-5);
 		height: 720px;
 		overflow: hidden;
 	}

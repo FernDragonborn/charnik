@@ -145,7 +145,7 @@
 	.row3 {
 		display: grid;
 		grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-		gap: 14px;
+		gap: var(--space-3-5);
 		align-items: start;
 	}
 	.saves {
@@ -157,7 +157,7 @@
 		display: flex;
 		align-items: baseline;
 		gap: var(--space-1-5);
-		border: 1px solid var(--color-border);
+		border: var(--border-thin) solid var(--color-border);
 		background: var(--color-surface-2);
 		border-radius: var(--radius);
 		padding: var(--space-1-5) var(--space-2);
