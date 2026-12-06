@@ -97,6 +97,8 @@ const spellEntry = z.object({
 	/** Prepared casters toggle this; always-prepared (domain/feat) can't be unset. */
 	prepared: z.boolean().default(false),
 	alwaysPrepared: z.boolean().default(false),
+	/** A spell learned from a particular class's book. Copied spells use no level-up allowance. */
+	spellbook: z.object({ caster: ref, copied: z.literal(true).optional() }).optional(),
 });
 
 /** What a spell-granting feat (Magic Initiate) was answered with: which class list its spells come

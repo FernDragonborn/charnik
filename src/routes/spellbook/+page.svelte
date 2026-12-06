@@ -45,6 +45,8 @@
 	let query = $state('');
 	let selected = $state<LoadedRow | null>(null);
 	let filter = $state<'all' | 'prepared' | 'pinned'>('all');
+	let copyFor = $state<string | null>(null);
+	let savingCopy = $state(false);
 	// true once onMount resolves — lets the markup tell "still loading" apart from "loaded, no
 	// character" (the user deleted the demo and has none of their own → the empty state).
 	let loaded = $state(false);
@@ -80,17 +82,87 @@
 	});
 	const entryOf = $derived(new Map(resolved.map((x) => [x.row.effectiveId, x.entry])));
 	const isPrepared = (e: SpellEntry) => e.prepared || e.alwaysPrepared;
+	const sheet = $derived(graph && character ? deriveSheet(character, graph, isRowActive) : null);
+	const books = $derived(sheet?.spellcasting.classes.filter((caster) => caster.spellbook) ?? []);
+	const copyBook = $derived(books.find((book) => book.classEffectiveId === copyFor));
+	const copyable = $derived.by(() => {
+		const book = copyBook;
+		if (!book || !character || !graph) return [];
+		const access = new Set(book.accessSpellIds);
+		return graph
+			.list('spell', { system: character.system })
+			.filter(
+				(row) =>
+					isRowActive(row) &&
+					access.has(row.effectiveId) &&
+					!entryOf.has(row.effectiveId) &&
+					row.data.level > 0 &&
+					row.data.level <= book.maxSpellLevel,
+			);
+	});
+
+	function startCopy(caster: string | null) {
+		copyFor = caster;
+		query = '';
+		selected = null;
+	}
+
+	async function copySpell() {
+		const current = character;
+		const row = selected;
+		if (
+			savingCopy ||
+			!current ||
+			!copyBook ||
+			!row ||
+			!copyable.some((spell) => spell.effectiveId === row.effectiveId)
+		)
+			return;
+		const entry: SpellEntry = {
+			spell: row.effectiveId,
+			prepared: false,
+			alwaysPrepared: false,
+			spellbook: { caster: copyBook.classEffectiveId, copied: true },
+		};
+		current.build.spells.push(entry);
+		savingCopy = true;
+		const saved = await saveCharacterGuarded(current);
+		savingCopy = false;
+		if (!saved) {
+			current.build.spells = current.build.spells.filter((spell) => spell.spell !== entry.spell);
+			return;
+		}
+		startCopy(null);
+		filter = 'all';
+		selected = row;
+	}
+
+	async function removeCopy() {
+		const current = character;
+		const entry = selEntry;
+		if (savingCopy || !current || !entry?.spellbook?.copied) return;
+		const index = current.build.spells.findIndex((spell) => spell.spell === entry.spell);
+		if (index < 0) return;
+		current.build.spells.splice(index, 1);
+		savingCopy = true;
+		const saved = await saveCharacterGuarded(current);
+		savingCopy = false;
+		if (saved) selected = null;
+		else current.build.spells.splice(index, 0, entry);
+	}
 
 	const groups = $derived.by(() => {
 		const q = foldForSearch(query.trim());
-		const rows = resolved
-			.filter(({ entry, row }) => {
-				if (q && !foldForSearch(rowName(row)).includes(q)) return false;
-				if (filter === 'prepared' && !isPrepared(entry)) return false;
-				if (filter === 'pinned' && !isPinned(row.effectiveId)) return false;
-				return true;
-			})
-			.map((x) => x.row);
+		const rows = copyBook
+			? copyable.filter((row) => !q || foldForSearch(rowName(row)).includes(q))
+			: resolved
+					.filter(({ entry, row }) => {
+						if (q && !foldForSearch(rowName(row)).includes(q)) return false;
+						if (filter === 'prepared' && !isPrepared(entry)) return false;
+						if (filter === 'pinned' && !isPinned(row.effectiveId)) return false;
+						return true;
+					})
+					.map((x) => x.row);
 		return toEntryGroups(groupEntries(rows, 'spell', $_), (r) => rowName(r), $_);
 	});
 
@@ -98,7 +170,6 @@
 		selected ? buildDetail(selected, 'spell', { locale: app.activeLocale }) : null,
 	);
 	const selEntry = $derived(selected ? entryOf.get(selected.effectiveId) : undefined);
-	const sheet = $derived(graph && character ? deriveSheet(character, graph, isRowActive) : null);
 	// A18-tail: per-class prepared accounting (attribute each prepared spell to the class that grants
 	// it). Single caster collapses to one row; multiclass shows + enforces a cap per class.
 	const preparedTallies = $derived(preparedTalliesOf(character, sheet));
@@ -137,7 +208,7 @@
 			locale: app.activeLocale,
 			caster: casterForSpell(sheet, selected.effectiveId),
 		});
-		if (row) combat.cast(row, event);
+		if (row) combat.cast(row, event, { ritual: !isPrepared(entry) && row.ritualCast });
 	}
 	// the slot pools beside the prepared count, so the slot a cast takes is seen to go
 	const slotPools = $derived(
@@ -182,6 +253,22 @@
 			>
 		{/each}
 		<span class="spacer"></span>
+		{#if copyBook}
+			<button class="pill-btn" onclick={() => startCopy(null)}>{$_('app.cancel')}</button>
+		{:else}
+			{#each books as book (book.classEffectiveId)}
+				{@const classRow = graph.get(book.classEffectiveId)}
+				<button
+					class="pill-btn"
+					aria-label={$_('spellbook.copyFor', {
+						values: { class: classRow ? rowName(classRow) : book.className },
+					})}
+					onclick={() => startCopy(book.classEffectiveId)}
+				>
+					{$_('spellbook.copy')}
+				</button>
+			{/each}
+		{/if}
 
 		<button class="cta" onclick={() => goto(resolve(`combat`))}>{$_('spellbook.done')}</button>
 	</div>
@@ -190,67 +277,91 @@
 		<EntryList
 			{groups}
 			bind:searchValue={query}
-			searchPlaceholder={$_('spellbook.search')}
+			searchPlaceholder={$_(copyBook ? 'spellbook.searchCopy' : 'spellbook.search')}
 			selectedId={selected?.effectiveId ?? null}
 			onselect={(e) => (selected = e.row)}
 		>
 			{#snippet filters()}
-				<Chip active={filter === 'all'} onclick={() => (filter = 'all')}
-					>{$_('spellbook.filterAll')}</Chip
-				>
+				{#if !copyBook}
+					<Chip active={filter === 'all'} onclick={() => (filter = 'all')}
+						>{$_('spellbook.filterAll')}</Chip
+					>
 
-				<Chip active={filter === 'prepared'} onclick={() => (filter = 'prepared')}
-					>{$_('spellbook.filterPrepared')}</Chip
-				>
+					<Chip active={filter === 'prepared'} onclick={() => (filter = 'prepared')}
+						>{$_('spellbook.filterPrepared')}</Chip
+					>
 
-				<Chip active={filter === 'pinned'} onclick={() => (filter = 'pinned')}
-					>{$_('spellbook.filterPinned')}</Chip
-				>
+					<Chip active={filter === 'pinned'} onclick={() => (filter = 'pinned')}
+						>{$_('spellbook.filterPinned')}</Chip
+					>
+				{/if}
 			{/snippet}
 			{#snippet leading(e)}
-				<EyeToggle
-					on={!isHidden(e.id)}
-					title={$_('spellbook.showOnSheet')}
-					onclick={() => toggleHidden(e.id)}
-				/>
+				{#if !copyBook}
+					<EyeToggle
+						on={!isHidden(e.id)}
+						title={$_('spellbook.showOnSheet')}
+						onclick={() => toggleHidden(e.id)}
+					/>
+				{/if}
 				<Pin on={isPinned(e.id)} title={$_('spellbook.pinToBar')} onclick={() => togglePin(e.id)} />
 			{/snippet}
 			{#snippet trailing(e)}
-				{@const en = entryOf.get(e.id)}
-				<Switch
-					on={en ? isPrepared(en) : false}
-					lock={en?.alwaysPrepared ?? false}
-					title={$_(en?.alwaysPrepared ? 'spellbook.alwaysPrepared' : 'spellbook.prepare')}
-					onclick={() => togglePrepare(e.id)}
-				/>
+				{#if !copyBook}
+					{@const en = entryOf.get(e.id)}
+					<Switch
+						on={en ? isPrepared(en) : false}
+						lock={en?.alwaysPrepared ?? false}
+						title={$_(en?.alwaysPrepared ? 'spellbook.alwaysPrepared' : 'spellbook.prepare')}
+						onclick={() => togglePrepare(e.id)}
+					/>
+				{/if}
 			{/snippet}
 		</EntryList>
 
 		<WikiDetail {detail}>
 			{#snippet actions()}
-				<button class="cta" onclick={cast}><DiceIcon size={14} /> {$_('spellbook.cast')}</button>
-				<span class="detail-toggle">
-					{$_('spellbook.detailPrepared')}
-					<Switch
-						on={selEntry ? isPrepared(selEntry) : false}
-						lock={selEntry?.alwaysPrepared ?? false}
-						onclick={() => selected && togglePrepare(selected.effectiveId)}
-					/>
-				</span>
-				<span class="detail-toggle">
-					{$_('spellbook.showOnSheet')}
-					<Switch
-						on={selected ? !isHidden(selected.effectiveId) : false}
-						onclick={() => selected && toggleHidden(selected.effectiveId)}
-					/>
-				</span>
-				<span class="detail-toggle">
-					{$_('spellbook.filterPinned')}
-					<Switch
-						on={selected ? isPinned(selected.effectiveId) : false}
-						onclick={() => selected && togglePin(selected.effectiveId)}
-					/>
-				</span>
+				{#if copyBook}
+					<button class="cta" onclick={copySpell}>{$_('spellbook.copy')}</button>
+					<span class="subtext">{$_('spellbook.copyCost')}</span>
+				{:else}
+					{@const caster = selected ? casterForSpell(sheet, selected.effectiveId) : undefined}
+					{@const bookUnprepared =
+						!!caster?.spellbook &&
+						selected?.type === 'spell' &&
+						selected.data.level > 0 &&
+						(!selEntry || !isPrepared(selEntry))}
+					{@const ritual = selected?.type === 'spell' && selected.data.ritual}
+					<button class="cta" disabled={bookUnprepared && !ritual} onclick={cast}
+						><DiceIcon size={14} />
+						{$_(bookUnprepared && ritual ? 'spellbook.castRitual' : 'spellbook.cast')}</button
+					>
+					<span class="detail-toggle">
+						{$_('spellbook.detailPrepared')}
+						<Switch
+							on={selEntry ? isPrepared(selEntry) : false}
+							lock={selEntry?.alwaysPrepared ?? false}
+							onclick={() => selected && togglePrepare(selected.effectiveId)}
+						/>
+					</span>
+					<span class="detail-toggle">
+						{$_('spellbook.showOnSheet')}
+						<Switch
+							on={selected ? !isHidden(selected.effectiveId) : false}
+							onclick={() => selected && toggleHidden(selected.effectiveId)}
+						/>
+					</span>
+					<span class="detail-toggle">
+						{$_('spellbook.filterPinned')}
+						<Switch
+							on={selected ? isPinned(selected.effectiveId) : false}
+							onclick={() => selected && togglePin(selected.effectiveId)}
+						/>
+					</span>
+					{#if selEntry?.spellbook?.copied}
+						<button class="pill-btn" onclick={removeCopy}>{$_('spellbook.removeCopy')}</button>
+					{/if}
+				{/if}
 			{/snippet}
 		</WikiDetail>
 	</div>

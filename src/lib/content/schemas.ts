@@ -550,6 +550,8 @@ const classCastingSchema = z.object({
 	level: z.coerce.number().int().min(1).max(20),
 	cantrips_known: optInt,
 	prepared_known: optInt,
+	/** Cumulative spells added to a spellbook by class levels, before copied spells. */
+	spellbook_known: optInt,
 });
 
 /** The XP total at which a character reaches a level — one row per level of the edition's

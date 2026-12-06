@@ -41,6 +41,7 @@ export interface BuildTodo {
 	/** The spell list a spells todo is about — a class's, or a feat's (Magic Initiate) — so its link
 	 *  opens that list rather than whichever the pane showed last. */
 	profileId?: string;
+	prepareSpells?: boolean;
 }
 
 /** An empty field is required in BOTH modes — Strict vs Free decides whether a CAP is enforced, not
@@ -110,18 +111,28 @@ function spellTodos(d: BuildTodoInput): BuildTodo[] {
 		const profileId = pc.profile.classEffectiveId;
 		const canPick = (cantrips: boolean) =>
 			pc.groups.some((g) => cantrips === (g.level === 0) && g.spells.length > 0);
-		const short: [number, string, string, boolean][] = [
-			[pc.profile.cantripCap - pc.cantripsChosen, 'cantrips', 'cantripsOver', canPick(true)],
-			[pc.profile.preparedCap - pc.leveledChosen, 'spells', 'spellsOver', canPick(false)],
+		const short: [number, string, string, boolean, boolean][] = [
+			[pc.profile.cantripCap - pc.cantripsChosen, 'cantrips', 'cantripsOver', canPick(true), false],
 		];
-		for (const [delta, underKey, overKey, pickable] of short) {
+		const book = pc.profile.spellbook;
+		if (pc.bookCounts && book)
+			short.push([pc.bookCounts.cap - pc.bookCounts.learned, 'spellbookLearn', 'spellbookOver', canPick(false), false]);
+		short.push([
+			pc.profile.preparedCap - pc.leveledChosen,
+			book ? 'spellbookPrepare' : 'spells',
+			'spellsOver',
+			book ? book.entries.length > pc.leveledChosen : canPick(false),
+			!!book,
+		]);
+		for (const [delta, underKey, overKey, pickable, prepareSpells] of short) {
 			if (delta > 0)
 				out.push({
 					kind: 'spells',
-					key: named ? `${underKey}For` : underKey,
+					key: named && (underKey === 'spells' || underKey === 'cantrips') ? `${underKey}For` : underKey,
 					values: { count: delta, ...values },
 					required: pickable,
 					profileId,
+					...(prepareSpells ? { prepareSpells } : {}),
 				});
 			// over-cap is a RULE, not an empty field — only Strict cares
 			else if (delta < 0 && d.strict)
@@ -131,6 +142,7 @@ function spellTodos(d: BuildTodoInput): BuildTodo[] {
 					values: { count: -delta },
 					required: true,
 					profileId,
+					...(prepareSpells ? { prepareSpells } : {}),
 				});
 		}
 	}

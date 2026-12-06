@@ -205,8 +205,15 @@ export function buildSpellPicker({
 					casterForSpell(classSheet, id)?.classId === profile.classId,
 			);
 		const cantripsChosen = chosenForThisClass.filter((id) => chosenLevel(id) === 0).length;
-		const leveledChosen = chosenForThisClass.filter((id) => chosenLevel(id) > 0).length;
-		return { profile, groups, cantripsChosen, leveledChosen };
+		const book = profile.spellbook;
+		const leveledChosen = book
+			? book.entries.filter((entry) => entry.prepared && !entry.alwaysPrepared && !profile.grantedSpells.includes(entry.spell)).length
+			: chosenForThisClass.filter((id) => chosenLevel(id) > 0).length;
+		const bookCounts = book ? {
+			cap: book.grants.reduce((total, grant) => total + grant.count, 0),
+			learned: book.entries.filter((entry) => !entry.spellbook?.copied).length,
+		} : null;
+		return { profile, groups, cantripsChosen, leveledChosen, bookCounts };
 	});
 }
 

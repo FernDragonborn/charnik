@@ -259,6 +259,27 @@ export function preparedCap(
 /** The highest spell level a slot can be. */
 export const MAX_SLOT_LEVEL = 9;
 
+/** Level-up additions can only use the levels the class could cast at the time. */
+export interface SpellbookGrant {
+	maxLevel: number;
+	count: number;
+}
+
+export function spellsFitBookGrants(
+	levels: readonly number[],
+	grants: readonly SpellbookGrant[],
+): boolean {
+	for (let level = 1; level <= MAX_SLOT_LEVEL; level++) {
+		const used = levels.filter((spellLevel) => spellLevel >= level).length;
+		const available = grants.reduce(
+			(total, grant) => total + (grant.maxLevel >= level ? grant.count : 0),
+			0,
+		);
+		if (used > available) return false;
+	}
+	return true;
+}
+
 /**
  * The table's slot counts plus the slots a feature gave on top of them (`play.spellSlotsGained`).
  * A gained slot is a slot of that level and nothing less: it is spent, upcast into and shown like

@@ -100,6 +100,35 @@ describe.each(['5e', '5.5e'] as const)('cast actions · %s', (system) => {
 		expect(out.character.play.spellSlotsSpent).toEqual({});
 	});
 
+	it('a Wizard can ritual a book spell without preparing it and spends a slot only once prepared', () => {
+		const ref = spell('detect_magic');
+		const wizard = caster('wizard', 1, (c) => {
+			c.build.spells = [
+				{
+					spell: ref,
+					prepared: false,
+					alwaysPrepared: false,
+					spellbook: { caster: `class:${source}:wizard`, copied: true },
+				},
+			];
+		});
+		expect(castSpell(wizard, { spell: ref }, ctx).refused).toBe(true);
+		const ritual = castSpell(wizard, { spell: ref, ritual: true }, ctx);
+		expect(ritual.asks?.[0]).toMatchObject({ ritual: true });
+		expect(ritual.character.play.spellSlotsSpent).toEqual({});
+		expect(castSpell(wizard, { spell: spell('identify'), ritual: true }, ctx).refused).toBe(true);
+		const prepared = {
+			...wizard,
+			build: {
+				...wizard.build,
+				spells: wizard.build.spells.map((entry) => ({ ...entry, prepared: true })),
+			},
+		};
+		expect(castSpell(prepared, { spell: ref }, ctx).character.play.spellSlotsSpent).toEqual({
+			'1': 1,
+		});
+	});
+
 	it('a new concentration spell takes the old one down, in one step', () => {
 		const first = castSpell(caster('cleric', 5), { spell: spell('bless') }, ctx).character;
 		const second = castSpell(first, { spell: spell('shield_of_faith') }, ctx).character;

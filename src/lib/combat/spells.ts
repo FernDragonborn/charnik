@@ -375,7 +375,7 @@ export function spellRow(
 		charLevel?: number;
 		locale?: string;
 		/** The class the spell is cast as — whose ritual casting, if any, the row answers for. */
-		caster?: Pick<SpellcastingClass, 'ritualSource'> | undefined;
+		caster?: Pick<SpellcastingClass, 'ritualSource' | 'spellbook'> | undefined;
 	} = {},
 ): SpellRow | null {
 	const row = graph.get(ref);
@@ -405,7 +405,11 @@ export function spellRow(
 		healModifier: d.heal_modifier ?? '',
 		concentration: d.concentration ?? false,
 		ritual: d.ritual ?? false,
-		ritualCast: canCastAsRitual(caster, { ritual: d.ritual ?? false, isPrepared: prep !== '' }),
+		ritualCast: canCastAsRitual(caster, {
+			ref,
+			ritual: d.ritual ?? false,
+			isPrepared: prep !== '',
+		}),
 		prepState: prep,
 	};
 }

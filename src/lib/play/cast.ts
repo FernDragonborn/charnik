@@ -184,18 +184,6 @@ function weaponFor(
 	return weapons.length > 1 ? undefined : (weapons[0]?.id ?? null);
 }
 
-/** May this cast be a ritual? Only where it was asked for and the class it is cast as allows. */
-function isRitual(character: Character, sheet: CharacterSheet, spell: CastSpell, asked: boolean) {
-	const entry = spellEntries(character, sheet).find((known) => known.spell === spell.subject.ref);
-	return (
-		asked &&
-		canCastAsRitual(casterForSpell(sheet, spell.subject.ref), {
-			ritual: spell.data.ritual ?? false,
-			isPrepared: !!entry && (entry.prepared || entry.alwaysPrepared),
-		})
-	);
-}
-
 /**
  * Pay for a cast, all of it or none: the pool or the slot, and the turn slot the casting time
  * costs. `slot` is the slot key that was spent — `null` for a cast that spends none (a cantrip, a
@@ -376,7 +364,25 @@ export function castSpell(character: Character, intent: CastIntent, ctx: PlayCon
 		tokens: tokensOf(row),
 		name: localizedName(row, ctx.locale),
 	};
-	const ritual = isRitual(character, sheet, spell, intent.ritual === true);
+	const casterProfile = casterForSpell(sheet, intent.spell);
+	const entry = spellEntries(character, sheet).find((known) => known.spell === intent.spell);
+	const isPrepared = !!entry && (entry.prepared || entry.alwaysPrepared);
+	const ritual =
+		intent.ritual === true &&
+		canCastAsRitual(casterProfile, {
+			ref: intent.spell,
+			ritual: spell.data.ritual ?? false,
+			isPrepared,
+		});
+	if (
+		casterProfile?.spellbook &&
+		row.data.level > 0 &&
+		!intent.pool &&
+		!ritual &&
+		!isPrepared &&
+		(entry || intent.ritual)
+	)
+		return refusal(character, { text: { key: 'combat.notice.bookSpellUnprepared' } });
 	if (!ritual && !intent.pool && innateNeedsPool(character, sheet, spell))
 		return refusal(character, { text: { key: 'combat.notice.innateCastNeedsPool' } });
 	const weapon = weaponFor(character, spell, intent, ctx);

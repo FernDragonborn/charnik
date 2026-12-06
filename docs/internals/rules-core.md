@@ -197,12 +197,16 @@ Invulnerability) stay prose `higher_level` — a permanent exclusion, not a gap.
 levels contribute nothing** — Pact Magic is a separate pool alongside it. A single-class caster reads
 its own table by its own level.
 
-**The known-set is one concept with three populations.** Wizard = a spellbook the player owns and
-grows; sorcerer, bard and ranger = a self-known list; cleric and druid = a curated prepared set sized
-by data. Prepared is then a subset of the known-set, and the cap is a column, never a formula in
-code. A **per-class picker appears only when multiclassed** — one caster class gets a flat list,
-which is the 99% case; with two, each class gets its own block, its own caps and its own attribution
-for a spell that sits on both lists.
+**A spellbook has a learning allowance and a separate prepared limit.** A caster whose
+`class_casting` rows declare `spellbook_known` adds the increase in that column at each class
+level. Those additions can only learn spells the class's own slot table reaches at that level.
+The builder lets the player learn and prepare in separate modes. Copied spells enter the book
+unprepared and sit outside the class-level learning allowance. Spellbook rituals use the book's
+contents. A slot cast uses the prepared subset.
+
+Each casting profile in the builder has its own list and caps. A class that knows its spells
+counts the leveled choices against its known limit. A class that prepares its list uses its
+edition's preparation allowance.
 
 **Spell ↔ class access is a bidirectional UNION index**, so neither side has to edit the other's
 files: a spell may tag its classes, and a class may list spell ids in its own `spell_lists` file.
@@ -244,13 +248,11 @@ The builder's spell picker follows the page's Strict/Free toggle like every othe
 offers only what is legal through the access map and the caps, Free offers everything, for homebrew
 and house rules.
 
-## Preparation, and the two kinds of caster
+## Preparation
 
-A **prepared** caster (cleric, druid, wizard, paladin) keeps a known or spellbook pool and prepares a
-subset: a per-spell toggle against a cap of class level plus the ability modifier, with
-always-prepared and domain spells flagged, and rituals castable unprepared where the class allows
-it. A **known** caster (sorcerer, bard, warlock, ranger) skips preparation — everything known is
-castable.
+Preparing a spell uses the caster's `prepared_known` table count where present, or the 2014
+edition's ability-and-class-level rule. Always-prepared spells sit outside the limit. In the
+Spellbook, copying says the time and gold cost so the player can account for them at the table.
 
 **A spell a feature grants is derived, never stored.** A class feature or its held option names spells
 in its `spells` column
