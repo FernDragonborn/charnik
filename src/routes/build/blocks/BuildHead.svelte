@@ -16,6 +16,7 @@
 	import { provenance } from '#lib/actions/provenance.ts';
 	import type { SystemId } from '#lib/stores/app.svelte.ts';
 	const b = build;
+	const nameLabel = $derived($_('build.nameLabel'));
 
 	let photoInput = $state<HTMLInputElement | null>(null);
 
@@ -74,8 +75,8 @@
 	</div>
 
 	<label class="namewrap">
-		<span class="visually-hidden">{$_('build.nameLabel')}</span>
-		<input class="nameinput" placeholder={$_('build.namePlaceholder')} bind:value={b.draft.name} />
+		<span class="name-label" aria-hidden="true">{nameLabel}</span>
+		<input class="nameinput" aria-label={nameLabel} placeholder={$_('build.namePlaceholder')} bind:value={b.draft.name} />
 	</label>
 
 	<span class="level" use:provenance={$_('build.levelTotal')}>
@@ -166,7 +167,6 @@
 {/if}
 
 <style>
-	/* `.visually-hidden` is the global screen-reader util in app.css — no local copy (C2). */
 	.head {
 		display: flex;
 		align-items: center;
@@ -221,6 +221,23 @@
 		flex: 1;
 		min-width: 180px;
 		max-width: 320px;
+	}
+	.name-label {
+		display: none;
+	}
+	@media (max-width: 440px) {
+		.namewrap {
+			flex: 0 0 100%;
+			min-inline-size: 0;
+			max-inline-size: none;
+			display: grid;
+			gap: var(--space-1);
+		}
+		.name-label {
+			display: block;
+			color: var(--color-text-muted);
+			font-size: var(--font-size-sm);
+		}
 	}
 	.nameinput {
 		width: 100%;

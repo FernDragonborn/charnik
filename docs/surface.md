@@ -357,7 +357,7 @@ A shared class lives in exactly ONE place. Reuse before making a scoped lookalik
 | **LinkedRows** | `parent`, `graph`, `locale`, `onopen`, `onadd` | The linked half of an article that owns a second table (`linked-tables.ts` says which): the |
 | **Loading** | `message`, `error` | Full-view loading screen shown while the sheet/content is being loaded (the derive can take a |
 | **MissingContentModal** | — | The rules are gone (REL-4). |
-| **MobileWarning** | — |  |
+| **MobileWarning** | `onDismiss` |  |
 | **MonsterHead** | `detail`, `monster`, `editable`, `draft`, `titleAside` |  |
 | **NoCharacter** | — | Shared empty state for the play views (Combat / Spellbook) when there's no active character — |
 | **OrphanDialog** | `orphans`, `startAt`, `graph`, `onDone` | A draft whose entry is gone — deleted, renamed, or its source switched off. |

@@ -274,8 +274,7 @@ position and are given per wave, because most of them were learned the hard way.
        layouts that use them. The attack row's property display (MASTERY-HALF) is part of the rail
        design.
     3. **N3** including guided build and level-up, **PHONE-ROUTES, UNDRAWN-SCREENS,
-       PICK-CONTROL-STUDY, LOCALE-DROP-IN and ITEM-AT-THE-TABLE**. Include **ABOUT-ATTRIBUTION**
-       in the About UI.
+       PICK-CONTROL-STUDY, LOCALE-DROP-IN and ITEM-AT-THE-TABLE**.
     4. **THEME-FOLLOWS-SYSTEM, THEME-REDESIGN and THEME-PACK**, in that order. The AppImage
        catalog also requires **APPIMAGE-UPDATE-INFO** and **CATALOG-SCREENSHOT** for 0.9.0.
     5. **A11Y-TIMING, UI-READING-2 and ONBOARD** once the screens and controls they cover settle.

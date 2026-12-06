@@ -2,6 +2,7 @@ import adapter from '@sveltejs/adapter-static';
 import { sveltekit } from '@sveltejs/kit/vite';
 import { defineConfig, type Plugin } from 'vite';
 import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { requireContentRepo } from './tools/content-repo.mjs';
 import { vendorContent } from './tools/build-static-content.mjs';
 
@@ -69,6 +70,9 @@ function basePath(): '' | `/${string}` {
 export default defineConfig({
 	define: {
 		__APP_VERSION__: JSON.stringify(appVersion),
+		__SRD_ATTRIBUTION__: JSON.stringify(
+			readFileSync(join(requireContentRepo(), 'ATTRIBUTION.md'), 'utf8'),
+		),
 	},
 	// Don't let Vite's dev watcher descend into the Rust build tree — `src-tauri/target` holds a
 	// locked `app.exe` during a Tauri build/run, which crashes chokidar with EBUSY (standard

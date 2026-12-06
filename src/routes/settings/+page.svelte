@@ -9,6 +9,7 @@
 	import { walkInlineOptions } from '#lib/util/option-walk.ts';
 	import { loadContentStore, content } from '#lib/content/store.svelte.ts';
 	import { detectCollisions, isOwnFork } from '#lib/content/sources.svelte.ts';
+	import ArticleProse from '#lib/components/ArticleProse.svelte';
 	import GeneralSettings from '#lib/components/settings/GeneralSettings.svelte';
 	import StorageSettings from '#lib/components/settings/StorageSettings.svelte';
 	import ContentHealth from '#lib/components/settings/ContentHealth.svelte';
@@ -31,6 +32,7 @@
 		'collisions',
 		'plugins',
 		'table',
+		'about',
 	] as const;
 	type Tab = (typeof TAB_IDS)[number];
 
@@ -78,6 +80,7 @@
 		{ id: 'plugins' },
 		// only where the build has a table to open
 		...(table.available ? [{ id: 'table' as const }] : []),
+		{ id: 'about' },
 	]);
 </script>
 
@@ -127,6 +130,14 @@
 			<CollisionManager />
 		{:else if tab === 'table' && table.available}
 			<TableSettings />
+		{:else if tab === 'about'}
+			<section class="sec-head">
+				<h2>Charnik {__APP_VERSION__}</h2>
+				<p class="sec-note">{$_('settings.about.license')}</p>
+			</section>
+			<div class="about-attribution" lang="en">
+				<ArticleProse bodyMarkdown={__SRD_ATTRIBUTION__} />
+			</div>
 		{:else}
 			<PluginsSettings />
 		{/if}
@@ -136,6 +147,18 @@
 <style>
 	.settings {
 		max-width: 820px;
+	}
+	.about-attribution {
+		max-inline-size: 65ch;
+		line-height: 1.6;
+	}
+	.about-attribution :global(h1) {
+		font-family: var(--font-display);
+		font-size: var(--font-size-lg);
+	}
+	.about-attribution :global(h2) {
+		font-family: var(--font-display);
+		font-size: var(--font-size-md);
 	}
 	h1 {
 		font-family: var(--font-display);

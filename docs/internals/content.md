@@ -718,6 +718,9 @@ the editor's "Healing adds".
 
 ## The content repo
 
+Settings ▸ About shows the app version and licence beside the SRD attribution. Vite reads the
+statement from the content repository's `ATTRIBUTION.md` and embeds it in the build.
+
 The shipped SRD content is a separate repository, `charnik-content-srd`, so rules data can be
 corrected and released without an app build. `tools/content-repo.mjs` is the one seam that resolves
 where it is; the vendoring step and the content tests both go through it.

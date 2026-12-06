@@ -61,6 +61,7 @@
 	import Star from '@lucide/svelte/icons/star';
 	import Sun from '@lucide/svelte/icons/sun';
 	import Swords from '@lucide/svelte/icons/swords';
+	import Table2 from '@lucide/svelte/icons/table-2';
 	import Target from '@lucide/svelte/icons/target';
 	import Tent from '@lucide/svelte/icons/tent';
 	import Trash2 from '@lucide/svelte/icons/trash-2';
@@ -120,6 +121,7 @@
 		star: Star,
 		sun: Sun,
 		swords: Swords,
+		'table-2': Table2,
 		target: Target,
 		tent: Tent,
 		timer: Timer,

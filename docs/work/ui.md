@@ -146,16 +146,6 @@
         cancel. Keep search available without focusing a text field on every touch entry. Design
         the create and level-up paths with N3. Verify both editions from roster to saved character,
         including resuming a draft and making a level-up choice.
-  - [ ] **Phone navigation.** At 320px in Ukrainian, `Довідник` and `Налаштування` have zero visible
-        width before the navigation strip scrolls. Tapping Continue on the first-visit warning
-        focuses the skip link. It overlays the wordmark and roster link. After swiping the strip
-        left, it intercepts a tap on `Довідник` and sends it to `#main`. Give the compendium a visible
-        entrance from the roster and restore focus after the warning without covering navigation.
-        Keep the skip link available by keyboard.
-  - [ ] **Builder name field.** At 393px in English the field is 191px wide and truncates its
-        placeholder beside the level and undo controls. Give the name a visible label and a row
-        wide enough to edit it.
-
 - [ ] **UNDRAWN-SCREENS · what no builder, roster, settings or compendium mock draws.** Editing a
       character other than through level-up, and a level-up kept as a draft; the builder between
       1100px and a phone; where a character's starting languages come from and how many, said beside
