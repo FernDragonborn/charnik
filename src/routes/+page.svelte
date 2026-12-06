@@ -6,6 +6,12 @@
 	import { resolve } from '$app/paths';
 	import Icon from '#lib/components/Icon.svelte';
 	import DataFolderNotice from './DataFolderNotice.svelte';
+	import Portrait from '#lib/components/Portrait.svelte';
+	import { initialsOf } from '#lib/character/initials.ts';
+	import RosterTables from './table/RosterTables.svelte';
+	import { CONNECTION } from '#lib/table-link/types.ts';
+	import { combat } from './combat/combat-view-model.svelte';
+	import { TABLE_ROLE, table } from './table/table-view-model.svelte';
 	import { app } from '#lib/stores/app.svelte.ts';
 	import { isDemo } from '#lib/config/demo.ts';
 	import { DEMO_ID } from '#lib/demo/sheet.ts';
@@ -25,6 +31,12 @@
 	import { sayIfFails, toast } from '#lib/toast/toast.ts';
 
 	const demo = isDemo();
+	/** The character a player's seat sits as: the one open on the play screen, once let in. */
+	const seatedId = $derived(
+		table.role === TABLE_ROLE.player && table.connection === CONNECTION.connected
+			? (combat.character?.id ?? null)
+			: null,
+	);
 
 	let loading = $state(true);
 	let error = $state('');
@@ -172,6 +184,18 @@
 			{/each}
 			{#each characters.roster as c (c.id)}
 				<li class="card roster-card">
+					<span class="roster-portrait" aria-hidden="true">
+						{#if c.photo}
+							<Portrait source={{ kind: 'stored', id: c.id, name: c.photo }} size={52} />
+						{:else}
+							{initialsOf(c.name)}
+						{/if}
+						{#if c.id === seatedId}
+							<span class="roster-seat" use:provenance={$_('table.roster.seatedAt')}
+								><Icon name="users" size={12} /></span
+							>
+						{/if}
+					</span>
 					<button class="roster-open" onclick={() => open(c.id, c.name)}>
 						<span class="roster-name"
 							>{c.name}{#if c.id === DEMO_ID}
@@ -213,6 +237,8 @@
 			{/each}
 		</ul>
 	{/if}
+
+	{#if table.available}<RosterTables />{/if}
 
 	{#if confirming}
 		<ConfirmDialog
@@ -340,6 +366,32 @@
 		gap: 0;
 		padding: 0;
 		overflow: hidden;
+	}
+	/* the face first: a character is recognised by it before the name is read */
+	.roster-portrait {
+		position: relative;
+		flex: none;
+		width: 76px;
+		display: grid;
+		place-items: center;
+		background: var(--color-bg);
+		border-inline-end: var(--border-thin) solid var(--color-border);
+		color: var(--color-text-muted);
+		font: 700 var(--font-size-lg) var(--font-display);
+		letter-spacing: var(--tracking-label);
+	}
+	/* seated at a table: a badge on the face, so the card keeps its height */
+	.roster-seat {
+		position: absolute;
+		inset-block-end: var(--space-1-5);
+		inset-inline-end: var(--space-1-5);
+		display: grid;
+		place-items: center;
+		width: var(--size-5);
+		height: var(--size-5);
+		border-radius: var(--radius-full);
+		background: var(--color-good);
+		color: var(--color-bg);
 	}
 	.roster-open {
 		flex: 1;

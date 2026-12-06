@@ -7,6 +7,10 @@ that were still text, and a pass over every screen for what a player could not r
 
 ### The play screen at every width
 
+- **Tables are on the Roster.** Join a table or host one under your characters; pick who sits from
+  a list you can type in; the seat you hold and the tables you sat at stand there with Open, Leave
+  and Return. Every character card shows its portrait, and a seated one wears a small badge.
+
 - **On a wide desktop the character and the roll log stand in a rail on the right** that never
   scrolls away; the panels scroll beside it, and the border between the character and the log
   can be dragged.

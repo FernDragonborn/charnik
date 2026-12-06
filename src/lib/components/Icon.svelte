@@ -71,6 +71,8 @@
 	import TriangleAlert from '@lucide/svelte/icons/triangle-alert';
 	import Upload from '@lucide/svelte/icons/upload';
 	import UserRound from '@lucide/svelte/icons/user-round';
+	import Users from '@lucide/svelte/icons/users';
+	import LogIn from '@lucide/svelte/icons/log-in';
 	import X from '@lucide/svelte/icons/x';
 	import Zap from '@lucide/svelte/icons/zap';
 
@@ -133,6 +135,8 @@
 		'triangle-alert': TriangleAlert,
 		upload: Upload,
 		'user-round': UserRound,
+		users: Users,
+		'log-in': LogIn,
 		x: X,
 		zap: Zap,
 	};

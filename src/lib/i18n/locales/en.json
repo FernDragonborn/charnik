@@ -2844,7 +2844,7 @@
 			"subtitle": "Asked once on this device. The public relay works across the internet with nothing to set up; Settings ▸ Table changes it later."
 		},
 		"host": {
-			"title": "Open a table",
+			"title": "Host a table",
 			"blurb": "You are the GM. Players join with an invitation you hand them, and each one sits only after you let them in.",
 			"name": "Table name",
 			"namePlaceholder": "Thursday game",
@@ -2860,11 +2860,16 @@
 		"join": {
 			"title": "Join a table",
 			"blurb": "You sit as the character you are playing. The GM sees that character's sheet across the table — not your notes, inventory or build.",
-			"invite": "Invitation",
+			"invite": "Invitation from the GM",
 			"invitePlaceholder": "charnik-table:…",
 			"as": "You join as {name}",
 			"noCharacter": "Open a character first: you join as the one you are playing.",
-			"join": "Join table"
+			"join": "Join",
+			"sitAs": "Sit as",
+			"next": "Charnik asks before it goes online. Then your app shows six digits — read them to the GM, who lets you in.",
+			"nobody": "No character yet",
+			"searchCharacters": "Type a name",
+			"noMatch": "No character by that name"
 		},
 		"gm": {
 			"eyebrow": "You are the GM",
@@ -3025,6 +3030,13 @@
 			"versionRefusedGmOlder": "{name} tried to join with Charnik {version}, which is newer than yours. Update Charnik so they can sit at the table.",
 			"withoutIpv6": "IPv6 is not available on this computer any more, so the table is open on IPv4 alone. Players who reached it over IPv6 need a new invitation.",
 			"answerLost": "The GM's app did not get your answer — the connection may have dropped."
+		},
+		"roster": {
+			"title": "Tables",
+			"open": "Open",
+			"leave": "Leave",
+			"cancel": "Cancel",
+			"seatedAt": "Seated at a table"
 		}
 	},
 	"units": {

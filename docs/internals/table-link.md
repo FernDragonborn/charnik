@@ -248,15 +248,24 @@ On the GM's side an answer is believed only from the participant who was asked, 
 ## The screen
 
 **The table is in the app only where the build has one.** `TableLink.available()` asks the build
-without opening anything, and the navigation's Table entry and Settings ▸ Table exist only when
-it says yes — so a release build, which has no table link, shows neither.
+without opening anything, and the Roster's Tables and Settings ▸ Table exist only when it says
+yes — so a release build, which has no table link, shows neither.
 
-`/table` is one screen in three states (`routes/table/+page.svelte`):
+**A table is found on the Roster** (`routes/table/RosterTables.svelte`), because it is sat at AS a
+character. Under the characters: Join a table and Host a table, each opening in place; the seat
+this app holds, with Open and Leave (Cancel while the GM has not let the player in, beside the six
+digits to read); and the tables sat at before, each with Return and a small × to forget it. Why the
+last seat was not given or ended is said above them, as a sentence that says what to change. Join
+asks for the invitation and for who sits, in one field that opens a list to type in
+(`CharacterPicker`): the character open on the play screen first and already chosen, the ones
+opened lately next, then the rest by name — and joining opens the one picked, since a seat
+publishes the open character. Host asks for the table's name and shows the relay it will be
+reached through, with a link to change it. A seated player's card carries a small badge on its
+portrait, so the card keeps its height. The bar's Table entry appears only while a seat is held.
 
-- **No seat**: open a table (its name, and the relay it will be reached through with a link to
-  change it) or join one (the invitation, and the name of the character who will sit). Why the
-  last seat was not given or ended is said above both, as a sentence that says what to change.
-  Below them, the tables this app remembers, each with Return and a small × to forget it.
+`/table` is the seat's screen (`routes/table/+page.svelte`), and with no seat it shows the Roster's
+doors under its own title for a page reached by its address:
+
 - **A GM's seat**: the invitation with its copy button and the door's switch; a card per player
   (`TableSeatCard`) — hit points, death saves, AC, initiative, speed, saves, passives, states,
   what they resist, skills folded away — where every number carries the provenance popover the

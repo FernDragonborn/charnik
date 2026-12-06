@@ -40,6 +40,8 @@ export interface RosterEntry {
 	level: number;
 	/** e.g. "Wizard 3 / Fighter 1" — best-effort from class refs (id segment). */
 	classes: string;
+	/** The portrait's file name in the character's folder, when there is one. */
+	photo?: string;
 	error?: string;
 }
 
@@ -508,6 +510,7 @@ export function rosterEntryOf(c: Character): RosterEntry {
 		system: c.system,
 		level: c.build.classes.reduce((n, cl) => n + cl.level, 0),
 		classes: c.build.classes.map((cl) => `${cl.class.split(':').pop()} ${cl.level}`).join(' / '),
+		...(c.build.photo ? { photo: c.build.photo } : {}),
 	};
 }
 
