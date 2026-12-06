@@ -61,7 +61,8 @@ and a panel's rows share one Tab stop with their controls on the arrows.
   **Decided: C** (`design-preview/combat-rail-variants.html`, the maintainer's call). The rail
   holds the character's head — name, hit points, exhaustion, combat and concentration, rests, time
   passing — above the roll log; the body is the panels alone and scrolls on its own. Changed from
-  the render: the exhaustion block is narrower, the playbar's "log ›" goes (the log is on screen),
+  the render: the exhaustion block is narrower — its title over the pips, the number and the two steppers
+  beside them (the M2 render) — the playbar's "log ›" goes (the log is on screen),
   the log scrolls inside its own part of the rail, and **the border between head and log is dragged
   up or down**, its height kept per player. The rail is not a third panel column, so
   `ui.panelColumns` keeps its meaning and nothing migrates.
@@ -242,8 +243,10 @@ and a panel's rows share one Tab stop with their controls on the arrows.
   and `spellsPinned` is exactly that, keyed by the same `type:source:id` identity everything else uses.
   So a resource and an inventory row pin by their own refs through the same mechanism.
   **Where a pin lands is the phone mock's Mine tab** (P1): one surface that spans attacks, spells,
-  actions, resources, skills and items, reached by ROW-MENU's Pin to Mine. Open: where Mine stands on
-  the narrow and wide desktop, which have no tab bar — a panel of its own, or the top of the rail.
+  actions, resources, skills and items, reached by ROW-MENU's Pin to Mine. **Decided** (`design-preview/mine-desktop-variants.html`, the maintainer's call): on the
+  narrow desktop Mine is the first tab of the first column, as on the phone; on the wide desktop it
+  stands in the rail between the head and the log (M2), and the dragged border is the one between
+  Mine and the log.
   **One rule it must not break:** a pin is a VIEW preference. It never changes what a character has,
   and un-pinning is always one click from where the pin shows (`AGENTS.md` ▸ Reverse states).
 
