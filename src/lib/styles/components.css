@@ -461,6 +461,13 @@ button.turn-pip {
 	align-items: center;
 	justify-content: center;
 }
+/* a glyph is drawn at 14px and a finger is not: under one the press is a square a finger finds */
+@media (pointer: coarse) {
+	.icon-button {
+		min-inline-size: var(--size-6);
+		min-block-size: var(--size-6);
+	}
+}
 
 /* --- drawn icons (Icon.svelte / Lucide, plus our two hand-drawn ones — DiceIcon, EyeIcon) — global
    because the svg belongs to the icon component, so no consumer's scoped style can reach it. Sitting

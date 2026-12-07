@@ -5,6 +5,8 @@
 	import { PACT_SLOT_KEY } from '#lib/rules/spellcasting.ts';
 	import { walkInlineOptions } from '#lib/util/option-walk.ts';
 	import { combat } from '../../combat-view-model.svelte';
+	import { playLayout } from '../../play-layout.svelte.ts';
+	import PoolStepper from '../PoolStepper.svelte';
 
 	const slots = $derived(combat.casting.slotReadings);
 	const keys = $derived(slots.map((slot) => slot.key));
@@ -12,6 +14,14 @@
 	const active = $derived(slots.find((slot) => slot.key === picked) ?? slots[0]);
 	const cellId = (key: string) => `spell-slot-cell-${key}`;
 	const rank = (level: number) => $_('spellLevel.nth', { values: { level } });
+	const activeName = $derived(
+		active?.key === PACT_SLOT_KEY
+			? $_('combat.spells.pactMagic', { values: { level: active.level } })
+			: rank(active?.level ?? 0),
+	);
+	const pick = (index: number) => {
+		if (active) combat.resources.slotClick(active.key, active.full, active.spent, index);
+	};
 
 	function walkCells(event: KeyboardEvent, key: string): void {
 		walkInlineOptions(event, {
@@ -57,18 +67,24 @@
 		aria-labelledby={cellId(active.key)}
 		use:rowGrid={'.spell-slot-pips'}
 	>
-		<span class="eyebrow">
-			{active.key === PACT_SLOT_KEY
-				? $_('combat.spells.pactMagic', { values: { level: active.level } })
-				: rank(active.level)}
-		</span>
+		<span class="eyebrow">{activeName}</span>
 		<span class="spell-slot-pips">
-			<SlotPips
-				full={active.full}
-				spent={active.spent}
-				title={$_('combat.spells.slotPip')}
-				onpick={(index) => combat.resources.slotClick(active.key, active.full, active.spent, index)}
-			/>
+			{#if playLayout.byFinger}
+				<PoolStepper
+					name={activeName}
+					left={active.full - active.spent}
+					full={active.full}
+					restorable
+					onpip={pick}
+				/>
+			{:else}
+				<SlotPips
+					full={active.full}
+					spent={active.spent}
+					title={$_('combat.spells.slotPip')}
+					onpick={pick}
+				/>
+			{/if}
 		</span>
 	</div>
 {/if}

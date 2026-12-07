@@ -67,7 +67,7 @@ and a panel's rows share one Tab stop with their controls on the arrows.
   narrow desktop's.
 
 - [~] **PHONE-PLAY · the play screen on a phone** (`narrow-combat-variants.html`, 360px, phone-sized
-  text). It replaces MOBILE-ALPHA's narrow layout. A top block — name, ⋯, hit points, AC,
+  text). A top block — name, ⋯, hit points, AC,
   Initiative, Speed, the effects row — then the tab's content, then the log's strip, then a tab bar:
   **Mine · Actions · Spells · Skills · Items · Bio**.
   **Built** (`../internals/ui.md` ▸ A narrow window): the layout for a finger, the narrow top block
@@ -118,7 +118,7 @@ and a panel's rows share one Tab stop with their controls on the arrows.
     (P33), a number when a higher slot buys something else (P33b, Hold Person), and the spell's own
     sentence once on top when it says it only in words (P33c). A ritual offers both ways with what
     each costs (P34). A level-20 wizard's slots: the whole level header is the target and opens a
-    stepper with Restore (P5) — which is what MOBILE-ALPHA's too-small slot pips lacked.
+    stepper with Restore (P5).
   - **Rolling.** One tap on an attack rolls to hit and damage, and the log's strip grows into the
     result (P18); a natural 20 is gold with doubled dice (P19); the dice button, or "Roll…" in a
     row's menu, opens the tray, where a tap on a token changes it (P20) and "± mod" opens NUMBER-PAD,
@@ -140,33 +140,6 @@ and a panel's rows share one Tab stop with their controls on the arrows.
     (P48). Movement: a tap spends a step, the chip counts down, holding it sets the step or resets,
     and the next turn refills it (P49); tapping Speed in the top block only explains the number (P49b).
   - **The table** on a phone is TABLE-REQUEST-PLAYBAR's phone answer and TABLE-ENTRY's seat mark.
-
-- [~] **MOBILE-ALPHA · the narrow layout is usable, not finished.** Nothing overflows any more: at
-  393px and 320px, in English and Ukrainian, no route scrolls the document sideways and no box inside
-  `main` escapes it. The one threshold and the rules behind it are
-  [`../internals/ui.md`](../internals/ui.md) ▸ A narrow window; the check is `tools/visual/narrow.mjs`.
-  The banner stays and says alpha rather than absent. The hit-point block's narrow form — one row
-  under the bar, and at 0 hit points the roll and healing as icons between the saves — is the one
-  built for now; a second, with the field on its own row and two worded halves under it, is drawn
-  in `design-preview/damage-type-under-temp.html` and was passed over, not rejected. It closes when
-  PHONE-PLAY replaces it; until then two tails stand, and PHONE-PLAY answers both:
-  - [ ] **The row drag handle cannot pass the finger probe, and should not try.** `span.row-grip`
-        is 6px wide and misses 2 of 8 probe points — the two horizontal ones, 11px either side of the
-        mark: the left lands on the card's own border, the right INSIDE the row's hover pill. Passing
-        needs a 24px target and the whole gutter between card edge and row is 10px, so the only way
-        through is to overlap the row — and a handle that swallows taps meant for the row it sits
-        beside is worse than one that is hard to hit. An invisible `::after` expander reaching back
-        across the card's padding was TRIED and removed — measured, it changed the count not at all.
-        The answer is Arrange: grips appear only while arranging (P9).
-  - [ ] **Four tap targets, all of them in combat.** Hit-tested at 393px rather than measured as
-        boxes: the controls that LOOK broken (`.prep` at 8×8, `.pin-star` at 18×18) already carry a
-        `::before` expander and fill a finger square, and every route but combat comes back clean.
-        What is left is `.slot-pip` (12×12, misses 4 of 8 probe points), `.resource-pip` (12×12,
-        misses 1), exhaustion's `.pip` (22×10, misses 2), and the inventory row's quantity stepper
-        (22×22, misses 1). Each sits ~4px from a neighbour, so the `::before` trick cannot grow it
-        without stealing the neighbour's taps. PHONE-PLAY replaces each with a larger target: the slot
-        level header opens a stepper (P5), the quantity lives in the item's own box (P14), exhaustion
-        sits behind the hit points (D5). `tools/visual/narrow.mjs` prints the list on every run.
 
 ## Controls the layouts share
 

@@ -158,6 +158,12 @@
 		padding: var(--space-1) var(--space-1-5);
 		cursor: pointer;
 	}
+	/* under a finger the save is a whole press, not a 21px strip at the card's foot */
+	@media (pointer: coarse) {
+		.ability .ability-save {
+			min-block-size: var(--size-8);
+		}
+	}
 	.ability .ability-save:hover {
 		border-color: var(--color-accent);
 		color: var(--color-text);

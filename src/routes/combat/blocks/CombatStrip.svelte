@@ -10,6 +10,8 @@
 	import DefenseStrip, { hasDefenseChips } from '#lib/components/DefenseStrip.svelte';
 	import type { CharacterSheet } from '#lib/character/derive.ts';
 	import { combat } from '../combat-view-model.svelte';
+	import { playLayout } from '../play-layout.svelte.ts';
+	import PoolStepper from './PoolStepper.svelte';
 	import {
 		why,
 		whyPassive,
@@ -149,7 +151,14 @@
 								})}
 								onclick={() => combat.useResourceOrEnter(r.id, r.max)}>{r.name}</button
 							>
-							{#if Number.isFinite(r.max) && r.max <= PIP_CAP}
+							{#if Number.isFinite(r.max) && playLayout.byFinger}
+								<PoolStepper
+									name={r.name}
+									left={r.max - spent}
+									full={r.max}
+									onpip={(i) => combat.resources.resourceClick(r.id, r.max, i)}
+								/>
+							{:else if Number.isFinite(r.max) && r.max <= PIP_CAP}
 								<span class="resource-pips">
 									{#each range(r.max) as i (i)}
 										<button
