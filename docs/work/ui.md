@@ -41,6 +41,18 @@
   two-state pick the sheet grows later — a versatile weapon's grip, a damage type chosen per
   instance — asks the same question, and answering it once settles the house pattern rather than one
   control. Until then the shipped rendering stands.
+  **The session, for the maintainer to run** (it needs players, so it is not an agent's to close):
+  1. A player who has not used Charnik, on a character of their own with a finesse weapon, on the
+     play screen. Nothing on screen or in what is said names the ability chip.
+  2. Ask for the play, not the control: "your rogue stabs with the dagger — roll it". Then, after
+     the roll: "you'd rather have used Strength there — do that".
+  3. Write down where their eyes and pointer go before they act, how long the second task takes, and
+     whether they look for a choice on the row at all or go elsewhere (the menu, the sheet, asking).
+  4. Only after both tasks, show the three renderings (the shipped one and the two recorded) and ask
+     which one they would have found; that answer is the weaker evidence and is noted as such.
+  Five players answer it. If most never look for a choice on the row, the finding is about the shape
+  (a standing control may be the wrong one), and the next step is drawing alternatives to it, not
+  picking among the three.
 
 - [ ] **ONBOARD · First-run onboarding — 1.0.0.** Schedule its design session once the 0.9.0 UI settles.
   Introduce the roll tray's Shift-click shortcut, `Ctrl+K` and the editable CSV files on disk.
