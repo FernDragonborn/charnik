@@ -333,7 +333,12 @@
 		title={rowName(previewRow)}
 		{detail}
 		taken={taken.has(previewId)}
-		ontake={() => ontake(previewId)}
+		ontake={() => {
+			// a take lands back on the list, as the double-click does: on a phone the card covers the
+			// list and the walk's Next, and a card left open over a choice already made says nothing new
+			ontake(previewId);
+			picker.close();
+		}}
 		onclose={picker.close}
 	/>
 {:else if peeking && list && peekRow}

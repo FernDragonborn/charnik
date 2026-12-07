@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { FINGER_QUERY } from '#lib/config/narrow-window.ts';
 	// The search row every builder picker opens with: an icon, the query, and how many options are
 	// left. One component rather than one per picker — the grid and the sectioned list ask the same
 	// question of the same lists, and two copies of a search box drift.
@@ -38,8 +39,10 @@
 	// "the walk happens from the search box", and with focus that never moves the box's
 	// `aria-activedescendant` is the only thing a screen reader has to go on — but nothing moved focus
 	// in, and the pane is the last column in the DOM: 89 Tab stops from the card that opened it.
+	// …except under a finger: there a focused box is a keyboard thrown over the list on every entry,
+	// and search is one tap away instead.
 	$effect(() => {
-		element?.focus();
+		if (!matchMedia(FINGER_QUERY).matches) element?.focus();
 	});
 </script>
 
