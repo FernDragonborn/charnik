@@ -598,6 +598,7 @@
 			"tabs": "Вкладки"
 		},
 		"narrow": {
+			"moreEffects": "Ще {count, plural, one {# ефект} few {# ефекти} many {# ефектів} other {# ефектів}} — показати всі",
 			"addEffect": "Додати стан чи ефект",
 			"tab": {
 				"effects": "Ефекти",
