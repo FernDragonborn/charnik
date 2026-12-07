@@ -10,9 +10,25 @@
 	import { skillRoll } from '#lib/combat/sheet-roll-specs.ts';
 	import { provenance } from '#lib/actions/provenance.ts';
 	import { contextAct } from '#lib/actions/contextAct.ts';
+	import { MINE_KIND } from '#lib/combat/mine.ts';
+	import Icon from '#lib/components/Icon.svelte';
 
-	let { s, touchMenu = false }: { s: CharacterSheet; touchMenu?: boolean } = $props();
+	let {
+		s,
+		touchMenu = false,
+		only,
+	}: {
+		s: CharacterSheet;
+		touchMenu?: boolean;
+		/** Mine's skills, in Mine's order: those rows alone, with no ability columns around them. */
+		only?: readonly string[];
+	} = $props();
 	const { roll } = combat;
+	const onlySkills = $derived(
+		(only ?? []).flatMap((id) =>
+			(Object.keys(SKILL_ABILITY) as SkillId[]).filter((skill) => skill === id),
+		),
+	);
 
 	/** A skill's row menu: what its number is made of, and the check rolled with a swing. */
 	const skillMenu = (skill: SkillId, e: Event) => {
@@ -24,6 +40,7 @@
 				title: $_(`skillName.${skill}`, { default: titleCase(skill) }),
 				why: why(sk, $_),
 				roll: (swing) => combat.rollSwung(check.name, check.mod, swing, check.target),
+				pin: combat.mine.pinFor(MINE_KIND.skill, skill),
 			},
 			e,
 		);
@@ -46,48 +63,65 @@
 	} as const;
 </script>
 
-<div class="sklgrid">
-	{#each ABIL as ab (ab)}
-		{@const list = (Object.keys(SKILL_ABILITY) as SkillId[]).filter((k) => SKILL_ABILITY[k] === ab)}
-		{#if list.length}
-			<div class="category-block">
-				<div class="ability-heading">{$_(`abilityName.${ab}`)}</div>
-				{#each list as skill (skill)}
-					{@const sk = s.skills[skill]}
-					{#if sk}
-						<button
-							class="skill-row"
-							use:provenance={why(sk, $_)}
-							use:contextAct={{ open: (e) => skillMenu(skill, e), touch: touchMenu }}
-							onclick={(e) => {
-								const check = skillRoll(skill, s);
-								roll(check.name, check.mod, e, check.target);
-							}}
-						>
-							<i
-								class="prof-dot"
-								class:on={sk.prof === 'proficient' || sk.prof === 'expertise'}
-								class:partial={sk.prof === 'partial'}
-								class:expertise={sk.prof === 'expertise'}
-								title={$_(PROF_LABEL[sk.prof])}
-							></i>
-							<!-- the dot is a mark, and a mark with only a `title` says nothing to a screen reader;
-							     an untrained skill says nothing either way, eighteen times over -->
-							{#if sk.prof !== 'none'}<span class="visually-hidden">{$_(PROF_LABEL[sk.prof])}</span
-								>{/if}
-							<span class="skill-name"
-								>{$_(`skillName.${skill}`, { default: titleCase(skill) })}</span
-							>
-							<b class="skill-mod">{signed(sk.value)}</b>
-						</button>
-					{/if}
-				{/each}
-			</div>
-		{/if}
-	{/each}
-</div>
+{#snippet skillRow(skill: SkillId)}
+	{@const sk = s.skills[skill]}
+	{#if sk}
+		<button
+			class="skill-row"
+			use:provenance={why(sk, $_)}
+			use:contextAct={{ open: (e) => skillMenu(skill, e), touch: touchMenu }}
+			onclick={(e) => {
+				const check = skillRoll(skill, s);
+				roll(check.name, check.mod, e, check.target);
+			}}
+		>
+			<i
+				class="prof-dot"
+				class:on={sk.prof === 'proficient' || sk.prof === 'expertise'}
+				class:partial={sk.prof === 'partial'}
+				class:expertise={sk.prof === 'expertise'}
+				title={$_(PROF_LABEL[sk.prof])}
+			></i>
+			<!-- the dot is a mark, and a mark with only a `title` says nothing to a screen reader;
+				     an untrained skill says nothing either way, eighteen times over -->
+			{#if sk.prof !== 'none'}<span class="visually-hidden">{$_(PROF_LABEL[sk.prof])}</span>{/if}
+			<span class="skill-name">{$_(`skillName.${skill}`, { default: titleCase(skill) })}</span>
+			{#if combat.mine.isPinned(MINE_KIND.skill, skill)}<span class="skill-pinned"
+					><Icon name="star" size={11} fill="currentColor" /><span class="visually-hidden"
+						>{$_('combat.mine.pinned')}</span
+					></span
+				>{/if}
+			<b class="skill-mod">{signed(sk.value)}</b>
+		</button>
+	{/if}
+{/snippet}
 
-{#if s.tools.length}
+{#if only}
+	<div class="skill-only">
+		{#each onlySkills as skill (skill)}{@render skillRow(skill)}{/each}
+	</div>
+{:else}
+	<div class="sklgrid">
+		{#each ABIL as ab (ab)}
+			{@const list = (Object.keys(SKILL_ABILITY) as SkillId[]).filter(
+				(k) => SKILL_ABILITY[k] === ab,
+			)}
+			{#if list.length}
+				<div class="category-block">
+					<div class="ability-heading">{$_(`abilityName.${ab}`)}</div>
+					{#each list as skill (skill)}
+						{@const sk = s.skills[skill]}
+						{#if sk}
+							{@render skillRow(skill)}
+						{/if}
+					{/each}
+				</div>
+			{/if}
+		{/each}
+	</div>
+{/if}
+
+{#if s.tools.length && !only}
 	<div class="category-block tools">
 		<div class="ability-heading">{$_('combat.skills.tools')}</div>
 		{#each s.tools as tool (tool.id)}
@@ -130,6 +164,14 @@
 {/if}
 
 <style>
+	/* in Mine and among its own ability's skills alike: the star says the row is in Mine */
+	.skill-pinned {
+		color: var(--color-resource);
+	}
+	.skill-only {
+		display: flex;
+		flex-direction: column;
+	}
 	.sklgrid {
 		column-count: 2;
 		column-gap: var(--space-4);

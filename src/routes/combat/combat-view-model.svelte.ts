@@ -22,6 +22,7 @@ import type { Character, ShortRestMode } from '#lib/character/schema.ts';
 import { arrangementOf, editableArrangementOf } from '#lib/character/arrangement.ts';
 import { playLayout } from './play-layout.svelte.ts';
 import { characterFeatures } from '#lib/character/features.ts';
+import { MineView } from './mine-view.svelte.ts';
 import { FeatureView } from './feature-view.svelte';
 import {
 	ACTION_COST,
@@ -119,6 +120,8 @@ class CombatVM {
 	/** HP, damage/healing and death — see hit-points.svelte.ts. */
 	hp = new HitPoints(() => this);
 	/** Which features show, which are pinned, and the presets that set both — see feature-view.svelte.ts. */
+	/** What this screen pinned to Mine, and the one pin every row's menu offers — mine-view.svelte.ts. */
+	mine = new MineView(() => this.character);
 	featureView = new FeatureView(
 		() => this.character,
 		() => this.features,

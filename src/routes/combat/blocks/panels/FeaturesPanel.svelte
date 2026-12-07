@@ -38,7 +38,14 @@
 	} from '#lib/character/features.ts';
 
 	/** The pinned group's key — not a FeatureSection, because it is not a source, it is a choice. */
-	let { layoutControls = true }: { layoutControls?: boolean } = $props();
+	let {
+		layoutControls = true,
+		only,
+	}: {
+		layoutControls?: boolean;
+		/** Mine's features, in Mine's order: those rows alone, with no sections around them. */
+		only?: readonly string[];
+	} = $props();
 	const PINNED = 'pinned';
 
 	// reading order: what a player looks up most often first
@@ -66,7 +73,7 @@
 	/** The pinned group first, then the sections with their pinned members removed. One saved order
 	 *  serves them all: `ordered` sorts each group's own members by it, and a group a player has never
 	 *  dragged keeps the reading order it was gathered in. */
-	const groups = $derived(
+	const sectioned = $derived(
 		[
 			{ key: PINNED, items: features.filter((f) => combat.featureView.isPinned(idOf(f))) },
 			...ORDER.map((key) => ({
@@ -85,6 +92,17 @@
 			})
 			.filter((g) => g.items.length),
 	);
+	const groups = $derived(
+		only
+			? [
+					{
+						key: PINNED,
+						items: only.flatMap((id) => features.find((f) => idOf(f) === id) ?? []),
+						mixed: true,
+					},
+				]
+			: sectioned,
+	);
 
 	/** A drag rewrites ONE group; the saved order is the flat concatenation of every group after it,
 	 *  so one array keeps serving all of them. */
@@ -101,12 +119,12 @@
 </script>
 
 {#each groups as group (group.key)}
-	<div class="feature-section eyebrow">{$_(`combat.features.${group.key}`)}</div>
+	{#if !only}<div class="feature-section eyebrow">{$_(`combat.features.${group.key}`)}</div>{/if}
 	<div
 		class="dnd-rows"
 		use:dragMotion={layoutControls}
 		use:dndzone={{
-			dragDisabled: !layoutControls,
+			dragDisabled: !layoutControls || !!only,
 			items: itemsFor(group),
 			// one dnd type PER GROUP, so a row cannot be dropped into a section it does not belong to. A
 			// shared type let it: the target zone accepted the row, the next derive put it back where its

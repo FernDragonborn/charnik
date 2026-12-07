@@ -1,7 +1,7 @@
 <script lang="ts">
-	// The wide desktop's rail (`work/play-layout.md` ▸ COMBAT-RAIL, C): the character's head over the
+	// The wide desktop's rail (`internals/ui.md` ▸ Panels): the character's head and Mine over the
 	// roll log, beside a body that scrolls on its own. Neither part leaves the screen when the panels
-	// scroll; the border between them is the player's to move.
+	// scroll; the border between Mine and the log is the player's to move (M2).
 	import type { Character } from '#lib/character/schema.ts';
 	import type { CharacterSheet } from '#lib/character/derive.ts';
 	import { _ } from '#lib/i18n/index.ts';
@@ -13,10 +13,12 @@
 	import Playbar from './Playbar.svelte';
 	import RailSplitter from './RailSplitter.svelte';
 	import RollLog from '../menus/RollLog.svelte';
+	import MinePanel from './MinePanel.svelte';
 
 	let { c, s }: { c: Character; s: CharacterSheet } = $props();
 	let head = $state<HTMLElement | null>(null);
 	let rail = $state<HTMLElement | null>(null);
+	let ordering = $state(false);
 </script>
 
 <aside class="combat-rail" bind:this={rail} aria-label={$_('combat.rail.label')}>
@@ -35,6 +37,21 @@
 			{/if}
 			<Playbar withLogCue={false} />
 		</div>
+		<section class="rail-mine" data-region aria-labelledby="rail-mine-heading">
+			<div class="rail-mine-head">
+				<h2 id="rail-mine-heading" class="eyebrow">{$_('combat.panel.mine')}</h2>
+				<!-- the wide desktop has no Arrange mode of its own: Mine's order is set here -->
+				<button
+					type="button"
+					class="pill-btn"
+					class:accent={ordering}
+					aria-pressed={ordering}
+					onclick={() => (ordering = !ordering)}
+					>{$_(ordering ? 'combat.arrange.done' : 'combat.arrange.start')}</button
+				>
+			</div>
+			<MinePanel {s} {ordering} />
+		</section>
 	</div>
 	<RailSplitter {head} {rail} />
 	<section class="rail-log" data-region aria-label={$_('combat.log.rollLog')}>
@@ -80,6 +97,20 @@
 		margin-bottom: 0;
 		flex-wrap: wrap;
 		height: auto;
+	}
+	.rail-mine {
+		padding-top: var(--space-3);
+		border-top: var(--border-thin) solid var(--color-border);
+	}
+	.rail-mine-head {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: var(--space-2);
+		margin-bottom: var(--space-2);
+	}
+	.rail-mine h2 {
+		margin: 0;
 	}
 	.rail-log {
 		flex: 1 1 0;

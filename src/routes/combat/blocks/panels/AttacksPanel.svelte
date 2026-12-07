@@ -24,12 +24,28 @@
 	import { dndzone } from 'svelte-dnd-action';
 	import { dragMotion, TOUCH_HOLD_MS, NO_LIBRARY_TAB_STOPS } from '#lib/actions/dragMotion.ts';
 	import RowGrip from '../RowGrip.svelte';
-	import { ROW_PANEL, uniqueRowKeys } from '#lib/combat/row-order.ts';
+	import { pinnedFirst, ROW_PANEL, uniqueRowKeys } from '#lib/combat/row-order.ts';
+	import { MINE_KIND } from '#lib/combat/mine.ts';
+	import MinePin from '../MinePin.svelte';
 	import type { Attack } from '#lib/combat/attacks.ts';
 	// the player's own order, applied where it is a view concern; the VM hands over the rows the
 	// character actually has, and this reconciles them against what was arranged
-	let { layoutControls = true }: { layoutControls?: boolean } = $props();
-	const attacks = $derived(combat.layout.ordered(ROW_PANEL.attacks, combat.attacks, (a) => a.id));
+	let {
+		layoutControls = true,
+		only,
+	}: {
+		layoutControls?: boolean;
+		/** Mine's rows of this kind, in Mine's order: those alone, bare, with nothing to arrange. */
+		only?: readonly string[];
+	} = $props();
+	const attacks = $derived(
+		only
+			? only.flatMap((id) => combat.attacks.find((at) => at.id === id) ?? [])
+			: pinnedFirst(
+					combat.layout.ordered(ROW_PANEL.attacks, combat.attacks, (a) => a.id),
+					(at) => combat.mine.isPinned(MINE_KIND.attack, at.id),
+				),
+	);
 
 	/** What an extra attack's control says on hover and on focus: what it costs, what it rolls, and
 	 *  the rule's own text — or, once it is made, why it will not fire again this turn. */
@@ -65,6 +81,7 @@
 						? combat.extraAttackRoll(at, extra, null, swing)
 						: combat.attackRoll(at, null, swing),
 				compendium: at.weaponRef ? articleHref(at.weaponRef) : undefined,
+				...(extra ? {} : { pin: combat.mine.pinFor(MINE_KIND.attack, at.id) }),
 			},
 			e,
 		);
@@ -84,7 +101,7 @@
 	const perAction = $derived(combat.sheet?.attacksPerAction);
 </script>
 
-{#if perAction && perAction.value > 1}
+{#if perAction && perAction.value > 1 && !only}
 	<div class="eyebrow" use:provenance={why(perAction, $_)}>
 		{$_('combat.attacksPerAction', { values: { count: perAction.value } })}
 	</div>
@@ -94,7 +111,7 @@
 	class="dnd-rows"
 	use:dragMotion={layoutControls}
 	use:dndzone={{
-		dragDisabled: !layoutControls,
+		dragDisabled: !layoutControls || !!only,
 		items,
 		type: 'attack-row',
 		// on a finger a drag is TAKEN, not started: hold still and the row becomes yours to move.
@@ -151,6 +168,7 @@
 							class="combat-row-marker">{attackMeta(at, $_)}</span
 						>
 					</button>
+					<MinePin kind={MINE_KIND.attack} id={at.id} name={attackName(at, $_)} />
 					<!-- FINESSE-ABILITY: RAW hands the player this choice every swing, and the app used to take
 					     it silently. Rendered only where there IS a choice, and BESIDE the row rather than
 					     inside it — a control nested in a row-wide button is what cost the keyboard its walk

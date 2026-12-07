@@ -14,7 +14,15 @@
 	import { dragMotion, TOUCH_HOLD_MS, NO_LIBRARY_TAB_STOPS } from '#lib/actions/dragMotion.ts';
 	import RowGrip from '../RowGrip.svelte';
 	import AttacksPanel from './AttacksPanel.svelte';
-	import { movedOrder, orderRows, reorderRowSubset, ROW_PANEL } from '#lib/combat/row-order.ts';
+	import {
+		movedOrder,
+		orderRows,
+		pinnedFirst,
+		reorderRowSubset,
+		ROW_PANEL,
+	} from '#lib/combat/row-order.ts';
+	import { MINE_KIND } from '#lib/combat/mine.ts';
+	import MinePin from '../MinePin.svelte';
 	import { why, type StandardAction } from '#lib/combat/helpers.ts';
 	import { ACTION_DEFAULT, ATTACK_ACTION_ID } from '#lib/combat/actions.ts';
 	import { ROLL_SWING, type RollSwing, type RowMenuSpec } from '#lib/combat/row-menu.ts';
@@ -23,8 +31,16 @@
 	 *  one list: a spend-option that opens the character's whole turn has as much claim to the top as
 	 *  Dash does. The kind rides on the row because each renders differently, not because each sorts
 	 *  differently. */
-	let { layoutControls = true, phone = false }: { layoutControls?: boolean; phone?: boolean } =
-		$props();
+	let {
+		layoutControls = true,
+		phone = false,
+		only,
+	}: {
+		layoutControls?: boolean;
+		phone?: boolean;
+		/** Mine's rows of this kind, in Mine's order: those alone, bare, with nothing to arrange. */
+		only?: readonly string[];
+	} = $props();
 	const ROW_KIND = { action: 'action', roll: 'roll', spend: 'spend' } as const;
 	const GROUP = { action: 'action', bonus: 'bonus', reaction: 'reaction', other: 'other' } as const;
 	const PHONE_GROUPS = [
@@ -58,7 +74,7 @@
 	/* A standard action keeps its bare id, so an order saved before the other two joined it still
 	   applies; the newcomers carry their kind, since nothing guarantees a resource option and an
 	   action do not share a name. */
-	const rows = $derived(
+	const allRows = $derived(
 		combat.layout.ordered(
 			ROW_PANEL.actions,
 			[
@@ -82,6 +98,11 @@
 			],
 			(row) => row.id,
 		),
+	);
+	const rows = $derived(
+		only
+			? only.flatMap((id) => allRows.find((row) => row.id === id) ?? [])
+			: pinnedFirst(allRows, (row) => combat.mine.isPinned(MINE_KIND.action, row.id)),
 	);
 	let dragging = $state<{ group: PhoneGroup | null; items: ActionRow[] } | null>(null);
 	const phoneGroups = $derived(
@@ -165,7 +186,7 @@
 				};
 				break;
 		}
-		combat.menus.openRowMenu(spec, event);
+		combat.menus.openRowMenu({ ...spec, pin: combat.mine.pinFor(MINE_KIND.action, row.id) }, event);
 	}
 
 	function applyOrder(order: string[], group: PhoneGroup | null): void {
@@ -187,7 +208,9 @@
 	}
 </script>
 
-{#if phone}
+{#if only}
+	{@render actionRows(rows, null)}
+{:else if phone}
 	{#each phoneGroups as group (group.id)}
 		{#if group.id !== GROUP.other || group.rows.length}
 			{@const label = $_(group.label)}
@@ -278,7 +301,7 @@
 		class="dnd-rows"
 		use:dragMotion={layoutControls}
 		use:dndzone={{
-			dragDisabled: !layoutControls,
+			dragDisabled: !layoutControls || !!only,
 			items,
 			type: group === null ? 'action-row' : `action-row-${group}`,
 			// on a finger a drag is TAKEN, not started: hold still and the row becomes yours to move.
@@ -397,6 +420,7 @@
 						<span class="combat-row-marker">{$_(`combat.actionType.${o.actionType}`)}</span>
 					</button>
 				{/if}
+				<MinePin kind={MINE_KIND.action} id={row.id} name={nameOf(row)} />
 			</div>
 		{/each}
 	</div>

@@ -10,7 +10,10 @@ import type { CharacterUi } from './schema.ts';
 export const ARRANGEMENT_SCREEN = { desktop: 'desktop', phone: 'phone' } as const;
 export type ArrangementScreen = (typeof ARRANGEMENT_SCREEN)[keyof typeof ARRANGEMENT_SCREEN];
 
-export type Arrangement = Pick<CharacterUi, 'rowOrder' | 'spellsPinned' | 'featuresPinned'>;
+export type Arrangement = Pick<
+	CharacterUi,
+	'rowOrder' | 'spellsPinned' | 'featuresPinned' | 'rowsPinned'
+>;
 
 /** What this screen shows. */
 export const arrangementOf = (ui: CharacterUi, screen: ArrangementScreen): Arrangement =>
@@ -25,6 +28,7 @@ export function editableArrangementOf(ui: CharacterUi, screen: ArrangementScreen
 		),
 		spellsPinned: [...ui.spellsPinned],
 		featuresPinned: [...ui.featuresPinned],
+		rowsPinned: [...ui.rowsPinned],
 	};
 	return ui.phoneArrangement;
 }

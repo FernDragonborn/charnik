@@ -16,6 +16,7 @@
 	import { provenance } from '#lib/actions/provenance.ts';
 	import { ISSUE_KEY } from '#lib/effects/token-parser.ts';
 	import { spellcastingBlock } from '#lib/play/cast.ts';
+	import type { SpellGroup } from '#lib/combat/spells.ts';
 	import { sayText } from '#lib/util/say.ts';
 	import { playLayout } from '../../play-layout.svelte.ts';
 	import PoolStepper from '../PoolStepper.svelte';
@@ -24,14 +25,31 @@
 		s,
 		compact = false,
 		layoutControls = true,
+		only,
 	}: {
 		s: CharacterSheet;
 		compact?: boolean;
 		layoutControls?: boolean;
+		/** Mine's spells, in Mine's order: those rows alone, with no list around them. */
+		only?: readonly string[];
 	} = $props();
+	/** The one group a Mine run draws, its rows in Mine's order. */
+	const MINE_ONLY = 'mine';
 	const spellGroups = $derived(combat.spellGroups);
+	const allRows = $derived(spellGroups.flatMap((group) => group.rows));
 	const groups = $derived(
-		compact ? spellGroups.filter((group) => group.key !== PACT_SLOT_KEY) : spellGroups,
+		only
+			? [
+					{
+						key: MINE_ONLY,
+						label: '',
+						slots: null,
+						rows: only.flatMap((ref) => allRows.find((row) => row.ref === ref) ?? []),
+					} satisfies SpellGroup,
+				]
+			: compact
+				? spellGroups.filter((group) => group.key !== PACT_SLOT_KEY)
+				: spellGroups,
 	);
 	const pinned = $derived(combat.pinned);
 	const castingBlock = $derived(spellcastingBlock(s));
@@ -118,59 +136,61 @@
 
 {#if s.spellcasting.classes.length}
 	{@const multi = s.spellcasting.classes.length > 1}
-	{#if compact && blockedReason}
-		<div class="armor-block" role="status">
-			<Icon name="triangle-alert" size={13} />{blockedReason}
+	{#if !only}
+		{#if compact && blockedReason}
+			<div class="armor-block" role="status">
+				<Icon name="triangle-alert" size={13} />{blockedReason}
+			</div>
+		{:else if slotReason}
+			<div class="armor-block" role="status">
+				<Icon name="triangle-alert" size={13} />{slotReason}
+			</div>
+		{/if}
+		<div class="cast-line">
+			{#each s.spellcasting.classes as sc, i (sc.classEffectiveId)}
+				{#if compact}
+					<div class="spell-caster-tag">
+						<b class="cast-class">{sc.className}</b>
+						<span>{@render castingNumbers(sc)}</span>
+					</div>
+				{:else}
+					{#if i > 0}<span class="cast-separator">&nbsp;·&nbsp;</span>{/if}
+					{#if multi}<b class="cast-class">{sc.className}</b>{/if}{@render castingNumbers(sc)}
+				{/if}
+			{/each}
+			{#if !compact && !multi}
+				{$_('combat.spells.everySpell')}{/if}
 		</div>
-	{:else if slotReason}
-		<div class="armor-block" role="status">
-			<Icon name="triangle-alert" size={13} />{slotReason}
-		</div>
-	{/if}
-	<div class="cast-line">
-		{#each s.spellcasting.classes as sc, i (sc.classEffectiveId)}
-			{#if compact}
-				<div class="spell-caster-tag">
-					<b class="cast-class">{sc.className}</b>
-					<span>{@render castingNumbers(sc)}</span>
-				</div>
-			{:else}
-				{#if i > 0}<span class="cast-separator">&nbsp;·&nbsp;</span>{/if}
-				{#if multi}<b class="cast-class">{sc.className}</b>{/if}{@render castingNumbers(sc)}
-			{/if}
-		{/each}
-		{#if !compact && !multi}
-			{$_('combat.spells.everySpell')}{/if}
-	</div>
-	{#if !compact && combat.armorBlock}
-		<!-- the `title` stays the rules note verbatim: it is the same sentence Content health shows for
+		{#if !compact && combat.armorBlock}
+			<!-- the `title` stays the rules note verbatim: it is the same sentence Content health shows for
 		     this block, and that copy is its own i18n domain (docs/internals/ui.md ▸ Error copy) -->
-		<div
-			class="armor-block"
-			use:provenance={$_('combat.spells.armorBlockNote', {
-				values: { category: $_(`armorCategory.${combat.armorBlock.category}`) },
-			})}
-		>
-			<Icon name="triangle-alert" size={13} />
-			{$_('combat.spells.castingBlocked', { values: { armor: combat.armorBlock.source } })}
-		</div>
+			<div
+				class="armor-block"
+				use:provenance={$_('combat.spells.armorBlockNote', {
+					values: { category: $_(`armorCategory.${combat.armorBlock.category}`) },
+				})}
+			>
+				<Icon name="triangle-alert" size={13} />
+				{$_('combat.spells.castingBlocked', { values: { armor: combat.armorBlock.source } })}
+			</div>
+		{/if}
+		{#if !compact && combat.formBlock}
+			<!-- the same kind of rule-based block, for the same reason: the player sees WHY before they try -->
+			<div class="armor-block" use:provenance={$_('combat.spells.formBlockNote')}>
+				<Icon name="triangle-alert" size={13} />
+				{$_('combat.spells.formBlocked', { values: { form: combat.formBlock.source } })}
+			</div>
+		{/if}
+		{#if compact}<SpellSlotCells />{/if}
 	{/if}
-	{#if !compact && combat.formBlock}
-		<!-- the same kind of rule-based block, for the same reason: the player sees WHY before they try -->
-		<div class="armor-block" use:provenance={$_('combat.spells.formBlockNote')}>
-			<Icon name="triangle-alert" size={13} />
-			{$_('combat.spells.formBlocked', { values: { form: combat.formBlock.source } })}
-		</div>
-	{/if}
-	{#if compact}<SpellSlotCells />{/if}
 	<div class="spell-rows" class:casting-blocked={compact && !!blockedReason}>
-		{#each featSpellGaps as gap, index (index)}
+		{#each only ? [] : featSpellGaps as gap, index (index)}
 			<div class="armor-block">
 				<Icon name="triangle-alert" size={13} />
 				{sayText(gap, $_)}
 			</div>
 		{/each}
-		{#each compact ? [] : s.facts.spellcastingBlocks as block, index (index)}
+		{#each compact || only ? [] : s.facts.spellcastingBlocks as block, index (index)}
 			<div class="armor-block" use:provenance={$_('combat.spells.stateBlockNote')}>
 				<Icon name="triangle-alert" size={13} />
 				{$_('combat.spells.stateBlocked', { values: { source: block.source } })}
@@ -178,7 +198,7 @@
 		{/each}
 		{#each groups as g (g.key)}
 			<div class="spgroup">
-				<div class="spell-category eyebrow" class:star={g.key === 'pinned'}>
+				<div class="spell-category eyebrow" class:star={g.key === 'pinned'} hidden={!!only}>
 					{groupName(g)}
 					{#if !compact && g.slots && playLayout.byFinger}{@const sl = g.slots}<PoolStepper
 							name={groupName(g)}

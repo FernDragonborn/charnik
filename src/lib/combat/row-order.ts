@@ -70,3 +70,9 @@ export function uniqueRowKeys(ids: readonly string[]): string[] {
 		return nth === 1 ? id : `${id}#${nth}`;
 	});
 }
+
+/** A panel's pinned rows stand on top of it, each part keeping its own order (`combat/mine.ts`). */
+export const pinnedFirst = <T>(rows: readonly T[], pinned: (row: T) => boolean): T[] => [
+	...rows.filter(pinned),
+	...rows.filter((row) => !pinned(row)),
+];

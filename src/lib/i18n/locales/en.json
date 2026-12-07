@@ -618,8 +618,8 @@
 			"disadvantage": "Disadvantage",
 			"roll": "Roll",
 			"advantage": "Advantage",
-			"pin": "Pin",
-			"unpin": "Unpin",
+			"pin": "Pin to Mine",
+			"unpin": "Unpin from Mine",
 			"compendium": "Open in the compendium"
 		},
 		"arrange": {
@@ -1158,7 +1158,8 @@
 			"moveHandle": "Move the {panel} panel — drag it, or use the arrow keys",
 			"autoCalc": "Auto-calc",
 			"autoCalcHint": "Auto-calculate derived stats from effects (off → base values only)",
-			"notes": "Notes"
+			"notes": "Notes",
+			"mine": "Mine"
 		},
 		"playEvent": {
 			"turn_start": "turn start"
@@ -1434,6 +1435,12 @@
 			"regainOne": "Regain one {name}",
 			"restore": "Restore",
 			"restoreAll": "Restore every {name}"
+		},
+		"mine": {
+			"unpinRow": "Unpin {name} from Mine",
+			"pinned": "In Mine",
+			"groupByKind": "Group by kind",
+			"empty": "Nothing is pinned yet. Open a row’s menu — right-click it, or hold it under a finger — and choose Pin to Mine."
 		}
 	},
 	"command": {

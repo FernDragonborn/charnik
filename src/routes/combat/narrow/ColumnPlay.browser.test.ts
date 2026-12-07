@@ -58,7 +58,8 @@ describe('active column tab', () => {
 		const original = newCharacter('columns', 'Columns', '5.5e');
 		const group = playLayout.groups[0];
 		const tab = group?.at(-1);
-		if (!group || !tab) throw new Error('The first column must have tabs');
+		const firstTab = group?.[0];
+		if (!group || !tab || !firstTab) throw new Error('The first column must have tabs');
 		original.ui.columnTabs[group.join(',')] = tab;
 		const c = characterSchema.parse(original);
 		combat.character = c;
@@ -66,14 +67,14 @@ describe('active column tab', () => {
 		if (!s) throw new Error('The character must have a sheet');
 		await render(ColumnPlay, { c, s });
 		const chosen = document.getElementById(`pane-tab-${tab}`);
-		const first = document.getElementById('pane-tab-actions');
+		const first = document.getElementById(`pane-tab-${firstTab}`);
 		expect(chosen?.getAttribute('aria-selected')).toBe('true');
 		chosen?.focus();
 		press('Home');
 		await tick();
 		expect(document.activeElement).toBe(first);
 		expect(first?.getAttribute('aria-selected')).toBe('true');
-		expect(combat.character?.ui.columnTabs[group.join(',')]).toBe('actions');
+		expect(combat.character?.ui.columnTabs[group.join(',')]).toBe(firstTab);
 		const root = document.documentElement;
 		const direction = root.dir;
 		try {

@@ -58,106 +58,14 @@ and a panel's rows share one Tab stop with their controls on the arrows.
   up or down**, its height kept per player. The rail is not a third panel column, so
   `ui.panelColumns` keeps its meaning and nothing migrates.
   **Built** (`../internals/ui.md` ▸ Panels, and the views made of them): the rail, the narrower
-  exhaustion, the log in place of its cue, the border dragged or moved by ↑/↓. **Left:** Mine
-  between the head and the log (M2), which waits for RESOURCE-PIN's pins; and the maintainer's own
-  check of dragging the border with a mouse and of the rail's look on an installed build — the ↑/↓
+  exhaustion, the log in place of its cue, the border dragged or moved by ↑/↓. Mine stands
+  between the head and the log (M2). **Left:** the maintainer's own check of dragging the border with a mouse and of the rail's look on an installed build — the ↑/↓
   path, the stored height and the double click are driven in Playwright.
   **Decided, part 4:** the wide desktop keeps its layout controls at rest — it is a pointer's screen, and
   the keyboard already has Alt+↑/↓ and the row menu. Arranging as a mode stays the phone's and the
   narrow desktop's.
 
-- [~] **PHONE-PLAY · the play screen on a phone** (`narrow-combat-variants.html`, 360px, phone-sized
-  text). A top block — name, ⋯, hit points, AC,
-  Initiative, Speed, the effects row — then the tab's content, then the log's strip, then a tab bar:
-  **Mine · Actions · Spells · Skills · Items · Bio**.
-  **Built** (`../internals/ui.md` ▸ A narrow window): the layout for a finger, the narrow top block
-  with the name on a line of its own, the controls and time in one sliding strip, the six tabs with
-  Spells left out of a sheet that casts nothing, the last roll above the bar. The bar omits hidden
-  tabs and uses the space for the sheet when only Mine is visible.
-  Actions groups attacks and ability options by turn cost. A Standard actions row opens the
-  edition's available choices in a sheet and closes after the player picks one (P3, P3b).
-  Items shows one row per stack in folding categories. Its detail sheet has large quantity
-  controls and the item's acts (P13, P14). The equipment picker adds one per row press and lets
-  the player reduce each stack (P41). Using the last consumable removes its row and the strip
-  says how many remain (P47).
-  What Use does and which items offer it is `mechanics.md` ▸ ITEM-ACTS.
-  Driven at 393 by finger: hiding every tab but Mine drops the bar and Arrange still brings each
-  back; the Standard actions sheet closes on a pick and on Escape with focus back on its row; Items
-  adds one per press with the way back, its detail's quantity presses are a finger wide, and the
-  last Use leaves the list and says 0 left.
-  **Left:** Mine as the pinned set and the item detail's Pin to Mine, which RESOURCE-PIN builds;
-  every *new idea* frame is its own item.
-  **Built against the mock's frames:** the top bar tucked and pulled down from the sheet's top (the
-  maintainer's call), the strip's time behind the clock (P36), Skills (P4) and Items' top card (P13).
-  The effects row counts what is out of sight as "+N ›", measured as it scrolls, and the count opens
-  every effect (P27). Bio is About, Features and Notes (P16–P16c), the play notes a panel of their
-  own on the desktop.
-  - **The tabs.** *Mine* is the character's pinned set — RESOURCE-PIN's answer (P1). Out of combat,
-    combat, rests and time sit under the vitals on every tab (P1); in combat that strip becomes the
-    turn — round, movement, Next, ✕ ends combat (P2). *Actions* lists what this character does by
-    action, bonus action and reaction; the standard actions wait behind one row that opens a list of
-    words, not icons, and closes after the tap (P3, P3b). *Skills* is the six abilities with their
-    skills grouped under them, tools last, passives at the foot (P4). The bar is the character's tabs
-    spread evenly; a tab with nothing in it is not drawn, a tab the player hid is not drawn, and a
-    character who wants only Mine has no bar at all (P8).
-  - **Rows.** Holding a row — right-click on a desktop — opens why its number is what it is, the
-    roll's swing (disadvantage · roll · advantage), Pin to Mine and Open in the compendium (P10).
-    Tapping a feature opens its text, the player's own wording and the pin (P17); closing the own-words
-    box keeps the text, an arrow restores the original, and a toast offers Undo (P45, P45b).
-  - **Items and Bio.** Items is one line each under foldable categories — Equipped & attuned,
-    Consumables, Armor & weapons not in use, Gear — with load, attunement and coins on top (P13);
-    tapping an item shows everything it can do: damage, weight and value, quantity, equip, pin,
-    compendium, remove (P14). Adding an item makes the whole row the target and shows a taken item's
-    count with the way back (P41); using a consumable spends one and says so, and the last one leaves
-    the list (P47). Bio has three inner tabs: About (portrait, backstory), Features (everything the
-    character has, with the app's own filters), Notes (P16–P16c).
-  - **Spells.** Filled dot prepared, ring always prepared, a mark for concentration (P21). Tapping a
-    spell casts it: the slot is spent, the dice rolled, the save named (P22). Holding one shows what
-    pays for it, whether it is prepared, and the pin (P23). The reason a spell cannot be cast stands on
-    top and the rows grey out (P24). Which slot pays lists every level that can, with the dice it buys
-    (P33), a number when a higher slot buys something else (P33b, Hold Person), and the spell's own
-    sentence once on top when it says it only in words (P33c). A ritual offers both ways with what
-    each costs (P34). A level-20 wizard's slots: the whole level header is the target and opens a
-    stepper with Restore (P5).
-  - **Rolling.** One tap on an attack rolls to hit and damage, and the log's strip grows into the
-    result (P18); a natural 20 is gold with doubled dice (P19); the dice button, or "Roll…" in a
-    row's menu, opens the tray, where a tap on a token changes it (P20) and "± mod" opens NUMBER-PAD,
-    never the phone keyboard (P20b). Tapping an ability opens a box with its check and its save as two
-    big buttons (the unnumbered frame after P31). Two attacks in one action are a box each (`../internals/ui.md` ▸ the phone's last roll).
-  - **States and resources.** AC shows its parts, the shield where its number is, the defenses and
-    senses (P6). The hit-point block is the app's own, photographed at 360 (P25, P25b, P40 — its
-    redraw is built: `../internals/ui.md` ▸ On the narrow layouts' head). Short rest spends hit dice here; a long rest needs no sheet, it restores
-    and says so (P26). "+N ›" opens every effect behind the row's chips (P27); adding a condition is a
-    list to tap, typing only narrows it (P28); the effects row never disappears, its last chip is the
-    way in (P31); how long an effect lasts sits behind its duration (P42); a custom modifier is a stat,
-    a sign and an amount (P43). Resources sit in one card, and an active Rage shows where it bites
-    (P29). Wild Shape shows the beast's numbers, says the character's own hit points wait, and offers
-    the table choice of what the form keeps (P32). Passing time sits behind the clock, each step
-    expiring what runs out; dawn and dusk appear only when something on the sheet returns then (P36).
-    A notice takes the log's strip for a moment, then is a line in the log (P37); a second
-    concentration spell moves concentration without asking and the notice says what ended (P38). A
-    question before something is paid shows what each choice costs, and closing it spends nothing
-    (P48). Movement: a tap spends a step, the chip counts down, holding it sets the step or resets,
-    and the next turn refills it (P49); tapping Speed in the top block only explains the number (P49b).
-  - **The table** on a phone is TABLE-REQUEST-PLAYBAR's phone answer and TABLE-ENTRY's seat mark.
-
 ## Controls the layouts share
-
-- [ ] **RESOURCE-PIN · pin ANY trackable thing to the play surface, not only spells.** Asked for in
-  feedback. Today `ui.spellsPinned` pins spells to the top of the combat spell list and nothing else
-  can be pinned — so a Barbarian hunting Rage, or a player who wants the two potions they are actually
-  carrying within reach, scrolls a panel for them mid-turn.
-  **The shape already exists and is the cheap half**: a pin is a per-character array of refs on `ui`,
-  and `spellsPinned` is exactly that, keyed by the same `type:source:id` identity everything else uses.
-  So a resource and an inventory row pin by their own refs through the same mechanism.
-  Each new pin list joins `Arrangement` (`character/arrangement.ts`), so the phone keeps its own.
-  **Where a pin lands is the phone mock's Mine tab** (P1): one surface that spans attacks, spells,
-  actions, resources, skills and items, reached by the row menu's Pin to Mine. **Decided** (`design-preview/mine-desktop-variants.html`, the maintainer's call): on the
-  narrow desktop Mine is the first tab of the first column, as on the phone; on the wide desktop it
-  stands in the rail between the head and the log (M2), and the dragged border is the one between
-  Mine and the log.
-  **One rule it must not break:** a pin is a VIEW preference. It never changes what a character has,
-  and un-pinning is always one click from where the pin shows (`AGENTS.md` ▸ Reverse states).
 
 - [ ] **NUMBER-PAD · one pad for every amount** (P7, P15, P20b). A keypad with the amount on top,
   never the phone's keyboard. For damage it shows every damage type as its glyph with the
