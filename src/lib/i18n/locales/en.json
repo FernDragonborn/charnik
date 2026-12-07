@@ -598,6 +598,7 @@
 			"tabs": "Tabs"
 		},
 		"narrow": {
+			"moreEffects": "{count, plural, one {# more effect} other {# more effects}} — show them all",
 			"addEffect": "Add a condition or effect",
 			"tab": {
 				"effects": "Effects",

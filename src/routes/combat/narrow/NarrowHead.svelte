@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { rescueFocus } from '#lib/actions/rescueFocus.ts';
+	import { CLIP_COUNTED, CLIP_END, countClipped } from '#lib/actions/countClipped.ts';
 	// The character in one block, for a desktop window dragged small (`internals/ui.md` ▸ A narrow window,
 	// `design-preview/narrow-desktop-variants.html`): who, how hurt, the three numbers
 	// and what is on them. Each opens what stood around it on the wide screen — the name its title line
@@ -49,6 +50,8 @@
 		open = open?.what === what ? null : { what, anchor };
 	};
 	const close = () => (open = null);
+	/** How many effect chips the phone's one-line row cannot show (P27). */
+	let clippedEffects = $state(0);
 	// the hit points' popover hangs from a block that is not there at 0 hit points, where the head
 	// itself is the block (Z3)
 	$effect(() => {
@@ -201,7 +204,7 @@
 	</div>
 	<!-- what is on the character, one chip each — concentration first, with its way out — and the way
 	     in last, so the row never disappears (the mock's chips line) -->
-	<div class="chips">
+	<div class="chips" use:countClipped={(count) => (clippedEffects = count)}>
 		{#if combat.conc}
 			{@const conc = combat.conc}
 			{@const owed = combat.hp.owedConcentrationSaves.length > 0}
@@ -248,16 +251,30 @@
 				class="chip"
 				class:good={effect.positive}
 				class:bad={!effect.positive}
+				{...{ [CLIP_COUNTED]: '' }}
 				aria-expanded={open?.what === OPEN.effects}
 				onclick={(e) => toggle(OPEN.effects, e)}>{effect.label}</button
 			>
 		{/each}
-		<button
-			class="chip add"
-			aria-label={$_('combat.narrow.addEffect')}
-			use:provenance={$_('combat.narrow.addEffect')}
-			onclick={(e) => combat.openMenu('addstate', e)}><Icon name="plus" size={11} /></button
-		>
+		<!-- P27: what the line cannot show is counted at its end, and the count opens all of it -->
+		<span class="chips-end" {...{ [CLIP_END]: '' }}>
+			{#if clippedEffects > 0}
+				<button
+					type="button"
+					class="chip more"
+					aria-expanded={open?.what === OPEN.effects}
+					aria-label={$_('combat.narrow.moreEffects', { values: { count: clippedEffects } })}
+					onclick={(e) => toggle(OPEN.effects, e)}
+					>+{clippedEffects} <Icon name="chevron-right" size={11} /></button
+				>
+			{/if}
+			<button
+				class="chip add"
+				aria-label={$_('combat.narrow.addEffect')}
+				use:provenance={$_('combat.narrow.addEffect')}
+				onclick={(e) => combat.openMenu('addstate', e)}><Icon name="plus" size={11} /></button
+			>
+		</span>
 	</div>
 </section>
 
@@ -503,6 +520,10 @@
 	.chip.add {
 		border-style: dashed;
 		cursor: pointer;
+	}
+	.chips-end {
+		display: inline-flex;
+		gap: var(--space-1);
 	}
 	.chip-x {
 		display: inline-grid;

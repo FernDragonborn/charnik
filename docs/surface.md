@@ -8,7 +8,7 @@ BEFORE writing a CSS class or a TS helper, so existing ones get reused instead o
 Regenerate with `pnpm surface`. Covers `src/lib` only (routes/tests excluded),
 EXCEPT the duplicate-suspects section, which scans all of `src`.
 
-## Duplicate suspects (138)
+## Duplicate suspects (139)
 
 Review list, NOT a gate: same names / identical bodies / identical literal arrays in
 2+ files. Before adding to it, check whether the shared home already exists; before
@@ -103,6 +103,7 @@ reused for genuinely different things) — judge, then either merge or leave.
 - `MARGIN` ×2 — src/lib/actions/anchored.ts · src/routes/build/card-placement.ts
 - `MARKER` ×2 — src/lib/combat/actions.ts · src/routes/dev/locked-seed/+page.svelte
 - `MAX_MAIN_JS_BYTES` ×2 — src/lib/effects/plugin-host.ts · src/lib/effects/plugin-sandbox.ts
+- `measure` ×2 — src/lib/actions/countClipped.ts · src/routes/build/blocks/SectionedPicker.svelte
 - `MIDDLE_BUTTON` ×2 — src/routes/+layout.svelte · src/routes/dev/page-reach/+page.svelte
 - `MODES` ×2 — src/lib/components/settings/TableSettings.svelte · src/lib/dice/roller-sources.ts
 - `moved` ×2 — src/lib/components/OrphanDialog.svelte · src/lib/storage/memory.ts
@@ -605,7 +606,7 @@ A shared class lives in exactly ONE place. Reuse before making a scoped lookalik
 - `function simulateUpdateAvailable` — Dev-only: light the update chip without a published release, to preview its styling/states.
 - `function installUpdate` — Download + install the update the last check found, reporting progress; Rust restarts into the * new version when it …
 
-## Library functions & types (237 modules)
+## Library functions & types (238 modules)
 
 ### `src/lib/actions/anchored.ts`
 
@@ -616,6 +617,12 @@ A shared class lives in exactly ONE place. Reuse before making a scoped lookalik
 
 - `const isContextMenuKey` — The keyboard's way to ask for what a right click gives: the context-menu key, or Shift+F10.
 - `const contextAct` — * A row's secondary menu.
+
+### `src/lib/actions/countClipped.ts`
+
+- `const CLIP_COUNTED` — A child the row counts when it cannot be seen whole.
+- `const CLIP_END` — The part of the row pinned to its inline end: what stands under it is hidden too.
+- `const countClipped` — * Reports how many of a sideways-scrolling row's counted children are out of sight, past either * edge or under its p…
 
 ### `src/lib/actions/detailsMenu.ts`
 
@@ -2936,4 +2943,4 @@ A shared class lives in exactly ONE place. Reuse before making a scoped lookalik
 - `function didYouMean` — The suffix to append to an error reason: ` — did you mean "x" or "y"?`, or '' if nothing is * close.
 
 ---
-_68 tokens · 116 global classes · 63 components · 1772 exports across 254 modules · 138 duplicate suspects._
+_68 tokens · 116 global classes · 63 components · 1775 exports across 255 modules · 139 duplicate suspects._

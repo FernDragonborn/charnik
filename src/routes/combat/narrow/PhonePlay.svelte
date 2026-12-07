@@ -152,15 +152,17 @@
 		overflow: auto;
 		overscroll-behavior-y: contain;
 	}
-	/* the effects stay one line, as the mock draws them: they slide sideways and the way in stays at
-	   the end */
+	/* the effects stay one line, as the mock draws them: they slide sideways, and the count of what
+	   is out of sight and the way in stay at the end (P27) */
 	.phone-play :global(.narrow-head .chips) {
 		flex-wrap: nowrap;
 		overflow-x: auto;
 	}
-	.phone-play :global(.narrow-head .chip.add) {
+	/* its padding is surface too, so a chip half under it ends at a gap rather than as a sliver */
+	.phone-play :global(.narrow-head .chips-end) {
 		position: sticky;
 		inset-inline-end: 0;
+		padding-inline-start: var(--space-2);
 		background: var(--color-surface);
 	}
 	.phone-panel + .phone-panel,

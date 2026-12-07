@@ -89,7 +89,8 @@ and a panel's rows share one Tab stop with their controls on the arrows.
   which are their own items.
   **Built against the mock's frames:** the top bar tucked and pulled down from the sheet's top (the
   maintainer's call), the strip's time behind the clock (P36), Skills (P4) and Items' top card (P13).
-  **Left:** the effects row slides sideways where P27 counts what does not fit as "+N ›".
+  The effects row counts what is out of sight as "+N ›", measured as it scrolls, and the count opens
+  every effect (P27).
   - **The tabs.** *Mine* is the character's pinned set — RESOURCE-PIN's answer (P1). Out of combat,
     combat, rests and time sit under the vitals on every tab (P1); in combat that strip becomes the
     turn — round, movement, Next, ✕ ends combat (P2). *Actions* lists what this character does by
