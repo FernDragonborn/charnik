@@ -11,6 +11,11 @@
   - [ ] **The guided ("walk me through it") second mode.** Design the guided build and level-up
         flows together. The inspector's targets provide the steps for a second entry point onto the
         same view-model.
+        Three answers are drawn in `design-preview/guided-build-variants.html`, each for a new
+        character and a level-up on the desktop and a phone: A a list of steps beside the picker,
+        B one question per screen with the sheet folded to a strip, C a "What next" card in the
+        resting inspector and no separate mode. PHONE-ROUTES' builder task takes the same pick.
+        **Left:** the maintainer's pick.
 - [ ] **LOCALE-DROP-IN · a language a user adds is a file they drop in — and nothing loads one yet.**
   `i18n/index.ts` discovers locales from a registry so a new one needs no component change, but the
   registry holds only the catalogs built in (`LOCALES`): no reader picks a `<id>.json` up from the
@@ -58,6 +63,12 @@
       built-ins in `tokens.css` is redrawn. Two or three rendered variants of each go to
       `design-preview/` for the maintainer to choose from. The light one is what the AppImage
       catalog's screenshot shows on a first start.
+      Three pairs are drawn on the real combat screen in `design-preview/theme-redesign-variants.html`
+      (built by overriding the colour tokens of one snapshot): A ink and parchment (warm, crimson and
+      gold kept), B crisp slate and paper (today's look with more separation), C verdigris and stone
+      (cool, a copper accent). Each passes AA for text on its surfaces. Their strong border stands at
+      about 1.7:1 on a surface, as today's does, and THEME-PACK's 3:1 line for borders and controls
+      applies to the pick as well. **Left:** the maintainer's pick.
 - [ ] **THEME-PACK · more bundled themes, each with a light counterpart.** The maintainer's list,
       dark: Base16 Default Dark, Base2Tone Desert Dark, Brogrammer, Ciapre, FunForest, Gruvbox
       Dark, JetBrains Dracula, SeaShells. Light: each one's own light variant where the scheme has
@@ -91,12 +102,16 @@
         cancel. Keep search available without focusing a text field on every touch entry. Design
         the create and level-up paths with N3. Verify both editions from roster to saved character,
         including resuming a draft and making a level-up choice.
+        **Left:** N3's pick of `design-preview/guided-build-variants.html`, whose phone frames are
+        this task's.
 - [ ] **UNDRAWN-SCREENS · what no builder, roster, settings or compendium mock draws.** Editing a
       character other than through level-up, and a level-up kept as a draft; the builder between
       1100px and a phone; where a character's starting languages come from and how many, said beside
       the picks; the roster's search, sort, duplicate and rename; character export and import on the
       web; the way back to a bundled theme that was deleted; an article's history; a fork tied to the
       row it forks; "Restore demo character" on an empty roster. Each is drawn before it is built.
+      All ten are drawn with two answers each in `design-preview/undrawn-screens-variants.html`.
+      **Left:** the maintainer's pick, screen by screen.
 
 - [ ] **UI-READING-2 · the second reading of the UI, for use.** The first one (desktop 1024–1536,
       the play screen at 320–1536) stopped short of: a 5e character in play; drags and Arrange; Wild

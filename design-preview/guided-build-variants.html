@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>The guided build and level-up (N3)</title>
+<style>
+	:root {
+		--color-bg: #0f1116; --color-surface: #171a21; --color-surface-2: #1f232c;
+		--color-border: #272c37; --color-border-strong: #333a47; --color-text: #e6e8ec; --color-text-muted: #878f9d;
+		--color-accent: #cf2b40; --color-accent-deep: #b3243a; --color-accent-soft: #241317;
+		--color-good: #3bb8a6; --color-resource: #caa24a; --color-warning: #e0a44b;
+	}
+	* { box-sizing: border-box; }
+	body { margin: 0; padding: 2rem; background: var(--color-bg); color: var(--color-text); font: 14px/1.5 Inter, system-ui, sans-serif; }
+	h1, h2, h3, .display { font-family: 'Space Grotesk', system-ui, sans-serif; }
+	h2 { margin: 3rem 0 0.25rem; }
+	p.lead { max-width: 86ch; color: var(--color-text-muted); }
+	.boards { display: flex; gap: 1.5rem; flex-wrap: wrap; align-items: flex-start; }
+	.label { font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--color-text-muted); margin: 0.75rem 0 0.4rem; }
+	.win { background: var(--color-bg); border: 1px solid var(--color-border-strong); border-radius: 12px; overflow: hidden; }
+	.desk { width: 900px; height: 520px; display: grid; grid-template-columns: 1fr 380px; }
+	.phone { width: 393px; height: 760px; display: flex; flex-direction: column; }
+	.sheet { padding: 1rem; overflow: hidden; border-inline-end: 1px solid var(--color-border); }
+	.sheet .blk { background: var(--color-surface); border: 1px solid var(--color-border); border-radius: 10px; padding: 0.6rem 0.8rem; margin-bottom: 0.6rem; }
+	.slot { border: 1px dashed var(--color-border-strong); color: var(--color-text-muted); border-radius: 8px; padding: 0.35rem 0.6rem; display: inline-block; margin: 0.15rem; font-size: 12px; }
+	.slot.on { border-style: solid; border-color: var(--color-accent); color: var(--color-text); background: var(--color-accent-soft); }
+	.slot.done { border-style: solid; color: var(--color-text); }
+	.insp { padding: 1rem; display: flex; flex-direction: column; gap: 0.6rem; background: var(--color-surface); }
+	.eyebrow { font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--color-text-muted); }
+	.opt { border: 1px solid var(--color-border); border-radius: 8px; padding: 0.45rem 0.6rem; display: flex; justify-content: space-between; }
+	.opt.sel { border-color: var(--color-accent); background: var(--color-accent-soft); }
+	.diff { font-size: 12px; color: var(--color-good); }
+	.btn { display: inline-flex; align-items: center; justify-content: center; min-height: 36px; padding: 0 0.9rem; border-radius: 8px; border: 1px solid var(--color-border-strong); background: var(--color-surface-2); color: var(--color-text); font-weight: 600; font-size: 13px; }
+	.btn.primary { background: var(--color-accent-deep); border-color: var(--color-accent-deep); color: #fff; }
+	.btn.ghost { background: none; border-color: transparent; color: var(--color-text-muted); }
+	.foot { margin-top: auto; display: flex; gap: 0.5rem; justify-content: space-between; align-items: center; }
+	.steps { display: flex; flex-direction: column; gap: 0.15rem; font-size: 13px; }
+	.step { display: flex; gap: 0.5rem; align-items: center; padding: 0.2rem 0.4rem; border-radius: 6px; color: var(--color-text-muted); }
+	.step b { width: 1.3rem; height: 1.3rem; border-radius: 50%; display: grid; place-items: center; font-size: 11px; border: 1px solid var(--color-border-strong); }
+	.step.done { color: var(--color-text); } .step.done b { background: var(--color-good); border-color: var(--color-good); color: #0f1116; }
+	.step.now { color: var(--color-text); background: var(--color-accent-soft); } .step.now b { border-color: var(--color-accent); color: var(--color-accent); }
+	.bar { height: 4px; background: var(--color-surface-2); border-radius: 2px; overflow: hidden; } .bar i { display: block; height: 100%; background: var(--color-accent); }
+	.head { padding: 0.7rem 1rem; border-bottom: 1px solid var(--color-border); display: flex; align-items: center; gap: 0.6rem; }
+	.card { margin: auto; width: 560px; background: var(--color-surface); border: 1px solid var(--color-border); border-radius: 12px; padding: 1.2rem; display: flex; flex-direction: column; gap: 0.6rem; }
+	.strip { display: flex; gap: 1rem; padding: 0.5rem 1rem; border-top: 1px solid var(--color-border); font-size: 12px; color: var(--color-text-muted); background: var(--color-surface); }
+	.strip b { color: var(--color-text); }
+	.next { border: 1px solid var(--color-accent); background: var(--color-accent-soft); border-radius: 10px; padding: 0.7rem; display: flex; flex-direction: column; gap: 0.4rem; }
+	.todo { font-size: 13px; display: flex; flex-direction: column; gap: 0.2rem; } .todo span { color: var(--color-text-muted); } .todo span.done { text-decoration: line-through; }
+	.ph-body { flex: 1; padding: 0.9rem; display: flex; flex-direction: column; gap: 0.55rem; overflow: hidden; }
+	.ph-foot { padding: 0.7rem 0.9rem; border-top: 1px solid var(--color-border); display: flex; gap: 0.5rem; background: var(--color-surface); }
+	.ph-foot .btn { flex: 1; min-height: 44px; }
+	.note { font-size: 12px; color: var(--color-text-muted); }
+</style></head><body>
+<h1>The guided build and level-up (N3)</h1>
+<p class="lead">The builder is a live sheet plus an inspector (<code>internals/ui.md</code> ▸ The builder is a live sheet, not a form). A guided mode is a second way in to the same view-model: it walks the player through the inspector's targets in order. Nothing is picked blind on any variant, because each step is the same picker with its article and its diff. The rows below are placeholders that show the shape, not game data. Each variant is drawn for a new character and for a level-up, on the desktop and on a phone. PHONE-ROUTES' builder task is designed with it.</p>
+
+<!-- ================= A ================= -->
+<h2>A · a list of steps beside the picker</h2>
+<p class="lead">The inspector gains a numbered list of the steps the draft still owes, built from the todo list. The current step's picker sits under it, and the sheet stays live on the left. Next is pressed when the step is filled. A step can also be skipped, which leaves it on the todo list, and any step can be opened from the list. On a phone the list folds to a line of progress over the picker.</p>
+<div class="boards">
+	<div><div class="label">Desktop · new character</div>
+	<div class="win desk">
+		<div class="sheet">
+			<div class="blk"><span class="eyebrow">Identity</span><br><span class="slot done">Class · chosen</span><span class="slot on">Species · choosing</span><span class="slot">Background</span></div>
+			<div class="blk"><span class="eyebrow">Abilities</span><br><span class="slot">Six scores</span></div>
+			<div class="blk"><span class="eyebrow">Proficiencies</span><br><span class="slot">Skills</span><span class="slot">Languages</span></div>
+			<div class="blk"><span class="eyebrow">Equipment</span><br><span class="slot">Starting kit</span></div>
+		</div>
+		<div class="insp">
+			<div class="steps">
+				<div class="step done"><b>✓</b>Class</div>
+				<div class="step now"><b>2</b>Species</div>
+				<div class="step"><b>3</b>Background</div>
+				<div class="step"><b>4</b>Ability scores</div>
+				<div class="step"><b>5</b>Skills and languages</div>
+				<div class="step"><b>6</b>Equipment</div>
+				<div class="step"><b>7</b>Review and create</div>
+			</div>
+			<div class="eyebrow">Species</div>
+			<div class="opt sel"><span>Species one</span><span class="diff">speed, traits →</span></div>
+			<div class="opt"><span>Species two</span></div>
+			<div class="opt"><span>Species three</span></div>
+			<div class="foot"><span class="btn ghost">Back</span><span class="btn ghost">Skip for now</span><span class="btn primary">Next · Background</span></div>
+		</div>
+	</div></div>
+	<div><div class="label">Phone · level-up</div>
+	<div class="win phone">
+		<div class="head"><span class="display">Level 4 → 5</span><span style="margin-inline-start:auto" class="note">step 2 of 4</span></div>
+		<div style="padding:0 0.9rem"><div class="bar"><i style="width:40%"></i></div></div>
+		<div class="ph-body">
+			<div class="eyebrow">Spells learned at this level</div>
+			<div class="opt sel"><span>Spell one</span><span class="diff">+1 known</span></div>
+			<div class="opt"><span>Spell two</span></div>
+			<div class="opt"><span>Spell three</span></div>
+			<div class="note">The article opens over the list; Take returns here.</div>
+		</div>
+		<div class="ph-foot"><span class="btn">Back</span><span class="btn primary">Next · Feat</span></div>
+	</div></div>
+</div>
+
+<!-- ================= B ================= -->
+<h2>B · one question at a time, with the sheet as a summary</h2>
+<p class="lead">Guided mode replaces the two panes with one centred card per question, as a wizard does. The live sheet shrinks to a strip at the bottom of the card that names what the answers have made so far, and pressing it opens the full sheet. This variant is the calmest for a first character and the closest to the phone layout. Its cost is that the sheet the player is building is out of sight while they answer.</p>
+<div class="boards">
+	<div><div class="label">Desktop · new character</div>
+	<div class="win desk" style="display:flex;flex-direction:column">
+		<div class="head"><span class="display">New character</span><div class="bar" style="flex:1;margin:0 1rem"><i style="width:28%"></i></div><span class="note">2 of 7</span></div>
+		<div class="card">
+			<div class="display" style="font-size:20px">Which species?</div>
+			<div class="note">Your species gives your speed, your size and a few traits.</div>
+			<div class="opt sel"><span>Species one</span><span class="diff">speed, traits →</span></div>
+			<div class="opt"><span>Species two</span></div>
+			<div class="opt"><span>Species three</span></div>
+			<div class="foot"><span class="btn ghost">Back</span><span class="btn primary">Next</span></div>
+		</div>
+		<div class="strip"><span>So far: <b>Class one 1</b></span><span>HP <b>—</b></span><span>AC <b>—</b></span><span style="margin-inline-start:auto">Open the sheet ›</span></div>
+	</div></div>
+	<div><div class="label">Phone · new character</div>
+	<div class="win phone">
+		<div class="head"><span class="display">Which species?</span><span style="margin-inline-start:auto" class="note">2 of 7</span></div>
+		<div class="ph-body">
+			<div class="opt sel"><span>Species one</span><span class="diff">speed →</span></div>
+			<div class="opt"><span>Species two</span></div>
+			<div class="opt"><span>Species three</span></div>
+			<div class="opt"><span>Species four</span></div>
+		</div>
+		<div class="strip"><span>So far: <b>Class one 1</b></span><span style="margin-inline-start:auto">Sheet ›</span></div>
+		<div class="ph-foot"><span class="btn">Back</span><span class="btn primary">Next</span></div>
+	</div></div>
+</div>
+
+<!-- ================= C ================= -->
+<h2>C · “What next” in the resting inspector</h2>
+<p class="lead">This variant adds no separate mode. While nothing is chosen, the inspector rests on a “What next” card: the first unfilled choice from the todo list, with one press to open it. Taking a choice brings the player back to the card, which now names the next one. The list below it shows the rest, and the player may still click anything on the sheet. It needs the least new machinery, and an experienced player never sees a wizard. On a phone the card is the first thing on the builder screen, and the whole sheet scrolls under it.</p>
+<div class="boards">
+	<div><div class="label">Desktop · level-up</div>
+	<div class="win desk">
+		<div class="sheet">
+			<div class="blk"><span class="eyebrow">Class one · level 5</span><br><span class="slot done">Hit points</span><span class="slot">Feat or ability scores</span><span class="slot">Spells learned</span></div>
+			<div class="blk"><span class="eyebrow">Features at level 5</span><br><span class="slot done">Feature one</span><span class="slot done">Feature two</span></div>
+		</div>
+		<div class="insp">
+			<div class="next">
+				<span class="eyebrow">What next · 2 left</span>
+				<div class="display" style="font-size:17px">Choose a feat or two ability score increases</div>
+				<div class="note">Level 4 grants it. You can still click anything on the sheet.</div>
+				<span class="btn primary" style="align-self:flex-start">Choose</span>
+			</div>
+			<div class="todo"><span class="done">Hit points</span><span>Feat or ability scores</span><span>Spells learned · 1</span></div>
+			<div class="foot"><span class="note">Nothing required? Save the level.</span><span class="btn">Save level 5</span></div>
+		</div>
+	</div></div>
+	<div><div class="label">Phone · new character</div>
+	<div class="win phone">
+		<div class="head"><span class="display">New character</span></div>
+		<div class="ph-body">
+			<div class="next">
+				<span class="eyebrow">What next · 5 left</span>
+				<div class="display" style="font-size:17px">Choose a species</div>
+				<span class="btn primary" style="align-self:flex-start;min-height:44px">Choose</span>
+			</div>
+			<div class="blk" style="background:var(--color-surface);border:1px solid var(--color-border);border-radius:10px;padding:0.6rem 0.8rem"><span class="eyebrow">Identity</span><br><span class="slot done">Class</span><span class="slot">Species</span><span class="slot">Background</span></div>
+			<div class="blk" style="background:var(--color-surface);border:1px solid var(--color-border);border-radius:10px;padding:0.6rem 0.8rem"><span class="eyebrow">Abilities</span><br><span class="slot">Six scores</span></div>
+			<div class="note">The sheet scrolls under the card; a choice opens full screen and returns here.</div>
+		</div>
+		<div class="ph-foot"><span class="btn">Review</span><span class="btn primary">Create</span></div>
+	</div></div>
+</div>
+</body></html>

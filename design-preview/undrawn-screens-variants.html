@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>The screens no mock draws (UNDRAWN-SCREENS)</title>
+<style>
+	:root {
+		--color-bg: #0f1116; --color-surface: #171a21; --color-surface-2: #1f232c;
+		--color-border: #272c37; --color-border-strong: #333a47; --color-text: #e6e8ec; --color-text-muted: #878f9d;
+		--color-accent: #cf2b40; --color-accent-deep: #b3243a; --color-accent-soft: #241317; --color-accent-bright: #ef6b78;
+		--color-good: #3bb8a6; --color-resource: #caa24a; --color-warning: #e0a44b; --color-danger: #e0635a;
+	}
+	* { box-sizing: border-box; }
+	body { margin: 0; padding: 2rem; background: var(--color-bg); color: var(--color-text); font: 14px/1.5 Inter, system-ui, sans-serif; }
+	h1, h2, h3, .display { font-family: 'Space Grotesk', system-ui, sans-serif; }
+	h2 { margin: 3rem 0 0.25rem; } h3 { margin: 0 0 0.25rem; font-size: 14px; }
+	p.lead { max-width: 90ch; color: var(--color-text-muted); margin-top: 0.25rem; }
+	.boards { display: flex; gap: 1.5rem; flex-wrap: wrap; align-items: flex-start; }
+	.variant { width: 460px; } .variant > p { color: var(--color-text-muted); font-size: 13px; margin: 0.2rem 0 0.5rem; }
+	.win { background: var(--color-bg); border: 1px solid var(--color-border-strong); border-radius: 12px; overflow: hidden; padding: 0.8rem; display: flex; flex-direction: column; gap: 0.5rem; min-height: 230px; }
+	.card { background: var(--color-surface); border: 1px solid var(--color-border); border-radius: 10px; padding: 0.55rem 0.75rem; display: flex; align-items: center; gap: 0.6rem; }
+	.card .grow { flex: 1; } .muted, .note { color: var(--color-text-muted); font-size: 12px; }
+	.btn { display: inline-flex; align-items: center; justify-content: center; min-height: 32px; padding: 0 0.75rem; border-radius: 8px; border: 1px solid var(--color-border-strong); background: var(--color-surface-2); color: var(--color-text); font-weight: 600; font-size: 12px; white-space: nowrap; }
+	.btn.primary { background: var(--color-accent-deep); border-color: var(--color-accent-deep); color: #fff; }
+	.btn.ghost { background: none; border-color: transparent; color: var(--color-text-muted); }
+	.row { display: flex; gap: 0.5rem; align-items: center; flex-wrap: wrap; }
+	.field { flex: 1; min-height: 32px; border: 1px solid var(--color-border-strong); border-radius: 8px; padding: 0.3rem 0.6rem; color: var(--color-text-muted); font-size: 12px; background: var(--color-surface); }
+	.pill { font-size: 11px; padding: 0.05rem 0.5rem; border-radius: 999px; border: 1px solid var(--color-border-strong); color: var(--color-text-muted); }
+	.pill.on { border-color: var(--color-accent); color: var(--color-text); background: var(--color-accent-soft); }
+	.pill.draft { border-color: var(--color-warning); color: var(--color-warning); }
+	.menu { background: var(--color-surface-2); border: 1px solid var(--color-border-strong); border-radius: 8px; padding: 0.3rem; font-size: 12px; display: flex; flex-direction: column; min-width: 150px; align-self: flex-end; }
+	.menu span { padding: 0.25rem 0.5rem; border-radius: 6px; } .menu span.danger { color: var(--color-danger); }
+	.portrait { width: 34px; height: 34px; border-radius: 8px; background: var(--color-surface-2); border: 1px solid var(--color-border); flex: none; }
+	.eyebrow { font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--color-text-muted); }
+	.slot { border: 1px dashed var(--color-border-strong); color: var(--color-text-muted); border-radius: 8px; padding: 0.25rem 0.55rem; font-size: 12px; display: inline-block; }
+	.slot.done { border-style: solid; color: var(--color-text); }
+	.banner { border: 1px solid var(--color-warning); border-radius: 10px; padding: 0.55rem 0.75rem; display: flex; gap: 0.6rem; align-items: center; font-size: 13px; }
+	.timeline { border-inline-start: 2px solid var(--color-border-strong); margin-inline-start: 0.4rem; padding-inline-start: 0.8rem; display: flex; flex-direction: column; gap: 0.45rem; font-size: 12px; }
+	.timeline b { font-weight: 600; }
+	.split { display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; }
+	.diff-old { color: var(--color-danger); text-decoration: line-through; } .diff-new { color: var(--color-good); }
+	.small { width: 220px; } .tabs { display: flex; gap: 0.25rem; } .tabs span { font-size: 12px; padding: 0.2rem 0.6rem; border-radius: 6px; color: var(--color-text-muted); } .tabs span.on { background: var(--color-surface-2); color: var(--color-text); }
+</style></head><body>
+<h1>The screens no mock draws (UNDRAWN-SCREENS)</h1>
+<p class="lead">Every one of these is drawn before it is built. Each screen has two answers, and the pick is per screen. Names and rows are placeholders that show the shape, not game data.</p>
+
+<!-- 1 -->
+<h2>1 · Editing a character other than through level-up</h2>
+<p class="lead">Fixing a typo in a name, swapping a skill the player picked by mistake, or correcting a score rolled at the table. Today the only way back into the builder is a level-up.</p>
+<div class="boards">
+	<div class="variant"><h3>A · “Edit build” opens the builder on the character</h3><p>The same live sheet and inspector, with every choice open (the Free rules). Save writes the character back, and Cancel drops the edit. The undo stack covers the session.</p>
+	<div class="win"><div class="row"><span class="display">Editing Character one</span><span class="pill draft">unsaved edit</span><span style="margin-inline-start:auto" class="btn ghost">Cancel</span><span class="btn primary">Save changes</span></div>
+	<div class="card"><span class="grow">Skills</span><span class="slot done">Skill one</span><span class="slot done">Skill two</span></div>
+	<div class="card"><span class="grow">Ability scores</span><span class="slot done">15 14 13 12 10 8</span></div>
+	<div class="note">Leaving keeps the edit as a draft beside the character, as a new build does.</div></div></div>
+	<div class="variant"><h3>B · edit in place on the play sheet</h3><p>An “Edit” toggle on the play screen turns each built fact into a field: the name, the scores and the picks. Each change is said in the log and can be undone there. No second screen is involved.</p>
+	<div class="win"><div class="row"><span class="display">Character one</span><span class="pill on">Editing</span><span style="margin-inline-start:auto" class="btn">Done</span></div>
+	<div class="card"><span class="grow">STR</span><span class="field" style="flex:none;width:60px">15</span><span class="grow">DEX</span><span class="field" style="flex:none;width:60px">14</span></div>
+	<div class="card"><span class="grow">Skills</span><span class="slot done">Skill one ✕</span><span class="slot">+ swap</span></div>
+	<div class="note">Log: “Edited: STR 14 → 15 · Undo”.</div></div></div>
+</div>
+
+<!-- 2 -->
+<h2>2 · A level-up kept as a draft</h2>
+<p class="lead">The player leaves the level-up half done. It is kept, and the character still plays at the old level.</p>
+<div class="boards">
+	<div class="variant"><h3>A · on the roster card</h3><p>The card gains a “level 5 in progress” chip that resumes the draft, and its menu can discard it.</p>
+	<div class="win"><div class="card"><span class="portrait"></span><span class="grow"><b>Character one</b><br><span class="muted">Class one · level 4</span></span><span class="pill draft">level 5 in progress</span></div>
+	<div class="card"><span class="portrait"></span><span class="grow"><b>Character two</b><br><span class="muted">Class two · level 2</span></span></div></div></div>
+	<div class="variant"><h3>B · on the play screen</h3><p>A banner over the sheet says the level-up waits and offers Resume and Discard. It is where the player looks when the session starts.</p>
+	<div class="win"><div class="banner"><span class="grow">Level 5 is half chosen. 2 choices left.</span><span class="btn">Discard</span><span class="btn primary">Resume</span></div>
+	<div class="card"><span class="grow display">Character one · level 4</span></div><div class="note">The sheet plays at level 4 until the level is saved.</div></div></div>
+</div>
+
+<!-- 3 -->
+<h2>3 · The builder between 1100px and a phone</h2>
+<p class="lead">Below 1100px, the sheet and the inspector side by side leave too little room for either.</p>
+<div class="boards">
+	<div class="variant"><h3>A · the inspector becomes a drawer</h3><p>The sheet takes the full width. A choice opens the inspector as a drawer from the end edge, 480px wide, over the sheet. Esc or the scrim closes it and returns focus to the slot.</p>
+	<div class="win" style="position:relative;min-height:260px"><div class="card"><span class="slot done">Class</span><span class="slot">Species</span><span class="slot">Background</span></div><div class="card"><span class="slot">Six scores</span></div>
+	<div style="position:absolute;inset:0 0 0 45%;background:var(--color-surface);border-inline-start:1px solid var(--color-border-strong);padding:0.8rem;display:flex;flex-direction:column;gap:0.4rem"><span class="eyebrow">Species</span><span class="card">Species one</span><span class="card">Species two</span></div></div></div>
+	<div class="variant"><h3>B · two tabs, Sheet and Choose</h3><p>One pane at a time under a tab pair. Opening a slot switches to Choose, and taking a choice switches back to the sheet with the slot in view.</p>
+	<div class="win"><div class="tabs"><span>Sheet</span><span class="on">Choose · Species</span></div><span class="card">Species one</span><span class="card">Species two</span><span class="card">Species three</span></div></div>
+</div>
+
+<!-- 4 -->
+<h2>4 · Where starting languages come from, and how many</h2>
+<p class="lead">The picker lists languages, but nothing says who grants them or how many are still owed.</p>
+<div class="boards">
+	<div class="variant"><h3>A · a ledger over the list</h3><p>One line per grant, its source and its count, then a remaining count. Each fixed language is listed under the source that grants it.</p>
+	<div class="win"><div class="card" style="flex-direction:column;align-items:stretch;gap:0.2rem"><div class="row"><span class="grow">From your species</span><span class="muted">Language one (fixed)</span></div><div class="row"><span class="grow">From your background</span><span class="muted">choose 1 · 0 left</span></div><div class="row"><span class="grow"><b>Still to choose</b></span><b>1</b></div></div>
+	<span class="card">Language two <span class="pill" style="margin-inline-start:auto">background</span></span><span class="card">Language three</span></div></div>
+	<div class="variant"><h3>B · a source tag on each pick</h3><p>No ledger. The slot heading counts what remains (“Languages · 1 of 3 to choose”), and each taken language carries a chip naming who granted it.</p>
+	<div class="win"><div class="eyebrow">Languages · 1 of 3 to choose</div><span class="card">Language one <span class="pill" style="margin-inline-start:auto">species</span></span><span class="card">Language two <span class="pill" style="margin-inline-start:auto">background</span></span><span class="card" style="border-style:dashed;color:var(--color-text-muted)">Choose one more</span></div></div>
+</div>
+
+<!-- 5 -->
+<h2>5 · The roster's search, sort, duplicate and rename</h2>
+<p class="lead">Many characters need finding and ordering, and a character needs a copy and a new name without a trip to the builder.</p>
+<div class="boards">
+	<div class="variant"><h3>A · a toolbar and a card menu</h3><p>A search field and a sort picker (recent, name, level) sit over the cards. Each card's ⋯ menu holds Rename (inline), Duplicate, Export and Delete.</p>
+	<div class="win"><div class="row"><span class="field">Search characters</span><span class="btn">Sort: recent ▾</span></div>
+	<div class="card"><span class="portrait"></span><span class="grow"><b>Character one</b><br><span class="muted">Class one · level 4</span></span><span class="btn ghost">⋯</span></div>
+	<div class="menu"><span>Rename</span><span>Duplicate</span><span>Export</span><span class="danger">Delete</span></div></div></div>
+	<div class="variant"><h3>B · search only past a count, actions on the card's face</h3><p>Search appears once there are more than eight characters. The card shows icons for Duplicate and Delete on hover and focus, and a click on the name renames it in place. The order is always most recently played.</p>
+	<div class="win"><div class="card"><span class="portrait"></span><span class="grow"><span class="field" style="display:inline-block;width:180px;color:var(--color-text)">Character one|</span><br><span class="muted">Class one · level 4</span></span><span class="btn ghost">⧉</span><span class="btn ghost">🗑</span></div>
+	<div class="card"><span class="portrait"></span><span class="grow"><b>Character two</b><br><span class="muted">Class two · level 2</span></span></div></div></div>
+</div>
+
+<!-- 6 -->
+<h2>6 · Character export and import on the web</h2>
+<p class="lead">On the web the characters live in the browser, and there is no folder to copy. Export has to be a file download, and import has to be a file pick.</p>
+<div class="boards">
+	<div class="variant"><h3>A · on the roster</h3><p>The roster's footer has Export all and Import. Import says what it found before it writes, and it never overwrites a character with the same id without asking.</p>
+	<div class="win"><div class="card"><span class="grow">3 characters</span><span class="btn">Import…</span><span class="btn">Export all</span></div><div class="banner" style="border-color:var(--color-good)"><span class="grow">The file holds 2 characters. 1 is already here.</span><span class="btn">Keep both</span><span class="btn primary">Import</span></div></div></div>
+	<div class="variant"><h3>B · in Settings ▸ Data only</h3><p>Settings keeps one Characters section, beside the backups, with the same two buttons and a note saying the browser is the only copy. The roster gets a one-line pointer to it the first time a character is created.</p>
+	<div class="win"><div class="eyebrow">Settings ▸ Data ▸ Characters</div><div class="card"><span class="grow note">They are saved in this browser only. Export them to keep a copy.</span></div><div class="row"><span class="btn">Import…</span><span class="btn primary">Export all</span></div></div></div>
+</div>
+
+<!-- 7 -->
+<h2>7 · The way back to a bundled theme that was deleted</h2>
+<div class="boards">
+	<div class="variant"><h3>A · “Restore bundled themes”</h3><p>One button at the foot of the theme list puts back every bundled theme that is missing. It is disabled, with the reason given, when none is.</p>
+	<div class="win"><span class="card">Dark (built in)</span><span class="card">Light (built in)</span><span class="card">Theme one</span><div class="row"><span class="btn">Restore 2 bundled themes</span></div></div></div>
+	<div class="variant"><h3>B · deleted ones stay listed, greyed</h3><p>A deleted bundled theme stays in the list, struck through, with Restore. The list then never shrinks unexpectedly.</p>
+	<div class="win"><span class="card">Theme one</span><span class="card" style="opacity:0.6"><span class="grow" style="text-decoration:line-through">Theme two</span><span class="btn">Restore</span></span><span class="card" style="opacity:0.6"><span class="grow" style="text-decoration:line-through">Theme three</span><span class="btn">Restore</span></span></div></div>
+</div>
+
+<!-- 8 -->
+<h2>8 · An article's history</h2>
+<p class="lead">What a pack update or an edit changed in a row, so a number that moved can be traced.</p>
+<div class="boards">
+	<div class="variant"><h3>A · a History tab on the article</h3><p>Each version is listed with who changed it (a pack version or “your edit”) and its changed cells as before → after.</p>
+	<div class="win"><div class="tabs"><span>Article</span><span class="on">History</span></div><div class="timeline"><div><b>Pack 1.4</b> · <span class="muted">cost</span> <span class="diff-old">5 GP</span> → <span class="diff-new">10 GP</span></div><div><b>Your edit</b> · <span class="muted">text</span> one sentence changed</div><div><b>Pack 1.2</b> · first seen</div></div></div></div>
+	<div class="variant"><h3>B · a “changed” mark that opens a diff</h3><p>No tab. An article changed since the player last looked carries a small “changed” mark, and pressing it shows the last change only, side by side.</p>
+	<div class="win"><div class="row"><span class="display">Item one</span><span class="pill on">changed in pack 1.4</span></div><div class="split"><div class="card" style="flex-direction:column;align-items:stretch"><span class="eyebrow">Before</span><span class="diff-old">Cost 5 GP</span></div><div class="card" style="flex-direction:column;align-items:stretch"><span class="eyebrow">Now</span><span class="diff-new">Cost 10 GP</span></div></div></div></div>
+</div>
+
+<!-- 9 -->
+<h2>9 · A fork tied to the row it forks</h2>
+<p class="lead">When a player's own copy of a shipped row is edited, the fork and its original should point to each other. A pack update to the original then shows up on the fork.</p>
+<div class="boards">
+	<div class="variant"><h3>A · a line under the title</h3><p>“Your version of Item one (SRD) · compare · go to the original”. When the original changes in a pack, the line turns amber and offers to take the change.</p>
+	<div class="win"><span class="display">Item one</span><div class="banner"><span class="grow">Your version of <u>Item one</u> (D&amp;D 5.5e). The original changed in pack 1.4.</span><span class="btn">Compare</span></div></div></div>
+	<div class="variant"><h3>B · an edition-style toggle</h3><p>The fork and the original are grouped like the two editions of a row: a toggle switches between Yours and the original. Search shows the pair as one result.</p>
+	<div class="win"><div class="row"><span class="display">Item one</span><span class="tabs" style="margin-inline-start:auto"><span class="on">Yours</span><span>Original</span></span></div><div class="card"><span class="grow note">Cost <span class="diff-new">12 GP</span> · the original says 10 GP</span></div></div></div>
+</div>
+
+<!-- 10 -->
+<h2>10 · “Restore demo character” on an empty roster</h2>
+<p class="lead">The play screen already offers it when no character exists, and the roster does not.</p>
+<div class="boards">
+	<div class="variant"><h3>A · beside New character</h3><p>The empty roster's call to action says what is missing and offers both ways in. A new character is the primary one.</p>
+	<div class="win" style="align-items:center;justify-content:center;text-align:center"><span class="muted">No characters yet. Create one to get started.</span><div class="row"><span class="btn primary">+ New character</span><span class="btn">Restore the demo character</span></div></div></div>
+	<div class="variant"><h3>B · a demo card standing in the empty grid</h3><p>An outlined placeholder card for the demo character, with Restore on its face. It shows what a card looks like before the player has one.</p>
+	<div class="win"><div class="card" style="border-style:dashed"><span class="portrait"></span><span class="grow"><b>Demo character</b><br><span class="muted">Shows the play screen with a ready-made sheet</span></span><span class="btn">Restore</span></div><div class="row"><span class="btn primary">+ New character</span></div></div></div>
+</div>
+</body></html>
