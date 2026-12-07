@@ -15,12 +15,28 @@
   enters the graph through the existing write path rather than living on one character. A GM — or
   any player — can share an item with the whole table: it travels as a temporary file over the table
   link, every seat sees it while the table lasts, and a player who keeps it saves it as their own
-  homebrew. It closes before 0.9.0.
-  **Left:** the short form (what the minimum row says, and seeding "like a Longsword, but…" from an
-  existing row); the share over the table and the temporary file's lifetime
-  (`../internals/table-link.md` names what may cross the wire, so the item kind joins it); keeping a
-  shared item. Where the form starts and how a shared item reaches the other seats are drawn two ways
-  each in `design-preview/item-at-the-table-variants.html`; the build waits on the maintainer's pick.
+  homebrew. It is built in the release after 0.9.0, the first thing in its wave — the maintainer's
+  call; 0.9.0 carries the description only.
+  **What the build is**, sized from the code:
+  - **The row.** A new item row through `saveHomebrewRow` (it de-duplicates the id and stamps the
+    file), seeded from the item it is like by `rowToDraft` the way a fork is: its `category`, `tags`,
+    `damage`, `weight_lb` and `cost` are COPIED into the new row, which then stands on its own. It
+    does not name the item through `base_item_id`: that column resolves within the row's own source
+    by a settled decision (`resolved-item.ts` — one pack is never authoritative over another), and a
+    Homebrew row naming the SRD's longsword would resolve to nothing. The player's changes are those
+    cells, typed into fields — never read out of a sentence (prose is not data) — and the one line of
+    what it does is `text_en`. A magic bonus (+1) is not one of the fields: the shipped `+N` rows
+    carry it through `bonus_choice`, a question asked per instance, not a number on a row.
+  - **The two ways in.** The Add list (`AddItemPopover`, the same `SectionedPicker` the builder
+    mounts) gains a last line, "Make <search text>", and the inventory row menu gains "Make one like
+    this…"; both open one form, which adds the saved row with `combat.inventory.add` once the
+    content graph has reloaded with it. Phone: the form is the sheet the Add list already opens in.
+  - **The share.** "Share with the table" sends the row as an offer. A player's app can send no
+    `request` today (`wire.rs`: each side parses only what the OTHER sends), so a player's share goes
+    to the GM, who hands it on the way a log record is handed on; the offer frame is closed and
+    bounded like every other (one row, its cells capped). It arrives in the request bar with Read
+    it, Decline and Take; Take writes it into the player's own homebrew and adds it. It lives as a
+    temporary file while the table does. `internals/table-link.md` ▸ What crosses the wire gains it.
   Nothing is blocked on code: `inventoryEntry` already carries a player's own answer (`base`), the
   homebrew write path already exists end to end, and `resolveItem` already merges an authored row
   over a mundane one.
