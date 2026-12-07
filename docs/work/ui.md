@@ -22,7 +22,7 @@
       the play screen at 320–1536) stopped short of: a 5e character in play; drags and Arrange; Wild
       Shape, coins, rituals and upcasting; table requests on a real table; the desktop-only panes
       (content updates, plugins, the data folder, file watching); the content-health and drift
-      dialogs; RTL. Read the same way — a Playwright drive per finding, its measurement beside it, a
+      dialogs. Read the same way — a Playwright drive per finding, its measurement beside it, a
       box per finding in the tracker its subject owns. A screen reader, hover timing and a real phone
       are the maintainer's.
 
