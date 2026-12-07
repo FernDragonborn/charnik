@@ -262,8 +262,8 @@ position and are given per wave, because most of them were learned the hard way.
   1. **PICK-CONTROL-STUDY**.
   2. **THEME-PACK**.
   3. **APPIMAGE-UPDATE-INFO** and **CATALOG-SCREENSHOT**, which the AppImage catalog requires.
-  4. **UI-READING-2** — last, over screens and controls that have
-      settled.
+  4. **UI-READING-2** — last, over screens and controls that have settled — and what it finds:
+     UPCAST-NOTE-ONCE, PACT-ROW-DICE.
 
   **The maintainer's checks** — what no harness reaches, collected so a session does not wait on
   them: COMBAT-RAIL's border dragged with a mouse and the rail's look on an installed build; on a
@@ -322,7 +322,8 @@ position and are given per wave, because most of them were learned the hard way.
   FEATURE-PASSIVES naming the passive kind. MASTERY-HALF's tail sits here: the properties whose
   rule is still only text. A17's tail sits here too: a Tome warlock casts rituals, and the Book of
   Shadows' own two are still text. So do Mystic Arcanum, SCOPED-BONUS's class and school scopes and E4.
-- **Deliberately in no wave:** DISTRIBUTION-EXPANSION (the 1.0.0 pre-release, its own session, blocked on
+- **Deliberately in no wave:** RTL-READING, which waits until the screens stop changing;
+  DISTRIBUTION-EXPANSION (the 1.0.0 pre-release, its own session, blocked on
   accounts, not on code), ANY-HOST-PACKAGE-DISTRIBUTION (post-1.0), COMPANION (four design answers
   await sign-off), TABLE-LINK-MACOS-STORE (the maintainer's check on a Mac, not soon) and ONBOARD
   (the 1.0.0 release, not 0.9.0).

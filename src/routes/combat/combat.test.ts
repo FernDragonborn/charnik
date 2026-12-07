@@ -673,7 +673,7 @@ describe('CombatVM · structured upcast folds into the cast roll (UPCAST slice 1
 		expect(combat.journal.log[0]?.labelValues?.slot).toBe(3);
 		expect(combat.journal.log[0]?.noteParts?.[1]).toEqual({
 			key: 'roller.note.upcastPreview',
-			values: { preview: '+2d8' },
+			values: { slot: 3, preview: '+2d8' }, // every value the string names, or ICU prints it raw
 		});
 	});
 

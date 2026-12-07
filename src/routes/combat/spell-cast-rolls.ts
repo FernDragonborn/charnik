@@ -258,7 +258,7 @@ export class SpellCastRolls {
 						},
 					]
 				: []),
-			...(preview ? [{ key: NOTE_KEY.upcastPreview, values: { preview } }] : []),
+			...(preview ? [{ key: NOTE_KEY.upcastPreview, values: { slot: slotLevel, preview } }] : []),
 			...(unread.length
 				? [{ key: NOTE_KEY.damageUnread, values: { fragments: { list: unread } } }]
 				: []),
