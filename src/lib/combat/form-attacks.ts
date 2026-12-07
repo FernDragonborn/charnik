@@ -32,7 +32,7 @@ function formAttacks(row: MonsterRow): Attack[] {
 			damageParts: parseDamageParts(damage.replaceAll(',', ';')),
 			// the reach or range is the one thing the column says about the attack beyond its numbers,
 			// and it does not say WHICH of the two it is — so it is printed as written, under no word
-			meta: { kinds: [], propertyRows: [], ...(reach ? { property: ['', reach] } : {}) },
+			meta: { kinds: [], properties: reach ? [['', reach]] : [], propertyRows: [] },
 			scopes: [],
 		});
 	}

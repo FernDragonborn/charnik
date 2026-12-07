@@ -102,7 +102,7 @@ describe('weapon mastery · the attack row says it only when the character may u
 
 		// a weapon whose ONLY property is its mastery (mace, flail, morningstar) says nothing extra
 		// rather than advertising a property the character cannot use
-		expect(before?.meta.property).toBeDefined(); // the greataxe has `heavy`/`two_handed` besides
+		expect(before?.meta.properties.length).toBe(2); // the greataxe has `heavy`/`two_handed` besides
 
 		character.build.masteries = ['greataxe'];
 		// the shipped property, whatever the pack says it is — not a name from memory
@@ -122,7 +122,7 @@ describe('weapon mastery · the attack row says it only when the character may u
 		const rowFor = () =>
 			computeAttacks(character, deriveSheet(character, graph), graph).find((a) => a.id === 'mace');
 
-		expect(rowFor()?.meta.property).toBeUndefined();
+		expect(rowFor()?.meta.properties).toEqual([]);
 		expect(rowFor()?.meta.mastery).toBeUndefined();
 
 		character.build.masteries = ['mace'];

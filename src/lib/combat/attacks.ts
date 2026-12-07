@@ -210,16 +210,15 @@ const extraAttackRow = (extra: ExtraAttack, parts: DamagePart[], mod: number): E
 	),
 });
 
-/** What an attack row's sub-line is made of: what kind of weapon it is, then the first thing it can
- *  do ("martial melee · versatile 1d10"). */
+/** What an attack row's sub-line is made of: what kind of weapon it is, then everything it can do
+ *  ("martial melee · thrown 20/60 · versatile 1d10"). */
 interface AttackMeta {
 	/** The kind tags, in a fixed order, so two weapons of the same kind never read differently
 	 *  because their CSV cells were written in another order. */
 	kinds: string[];
-	/** The weapon's first property, name and value (`['versatile', '1d10']`). */
-	property?: [name: string, value: string];
-	/** The rows that say what the weapon's plain properties do, for each one a pack describes — the
-	 *  sub-line has room to print one property, and the surface explains them all. */
+	/** The weapon's properties in its own order, each a name and a value (`['versatile', '1d10']`). */
+	properties: [name: string, value: string][];
+	/** The rows that say what the weapon's plain properties do, for each one a pack describes. */
 	propertyRows: WeaponPropertyRow[];
 	/** The weapon's mastery property, set ONLY when this character has drilled this kind of
 	 *  weapon — RAW the property does nothing until a feature unlocks it, so a row that printed it
@@ -235,13 +234,12 @@ export const attackPropertyRows = ({ meta }: Attack): WeaponPropertyRow[] =>
 /** An attack row's sub-line, in the reader's language. A tag's NAME is a vocabulary and reads from
  *  the catalog; its VALUE is data (`versatile 1d10`, `thrown 20/60`) and passes through untranslated. */
 export function attackMeta({ meta }: Attack, translate?: Translate): string {
-	const property = meta.property;
 	return [
 		meta.kinds.map((t) => itemTagLabel(t, translate)).join(' '),
 		// a property with no NAME is a bare value (a form attack's reach), printed as written
-		property
-			? [property[0] && itemTagLabel(property[0], translate), property[1]].filter(Boolean).join(' ')
-			: '',
+		...meta.properties.map(([name, value]) =>
+			[name && itemTagLabel(name, translate), value].filter(Boolean).join(' '),
+		),
 		// the mastery reads as its own NAME and not as `mastery: vex`: it is the thing the player
 		// chose this weapon for, and the tag name adds nothing they do not already know
 		meta.mastery ? masteryText(meta.mastery, translate) : '',
@@ -262,10 +260,9 @@ function metaTags(
 	const properties = [...tags].filter(
 		([name]) => !kinds.includes(name) && name !== ITEM_TAG.mastery,
 	);
-	const property = properties[0];
 	return {
 		kinds,
-		...(property ? { property } : {}),
+		properties,
 		propertyRows: properties.flatMap(([name]) => rows.get(name) ?? []),
 		...(mastery ? { mastery } : {}),
 	};
@@ -343,7 +340,7 @@ function unarmedStrike(
 			},
 		],
 		...(swing.rules.dex ? { finesse: { kindId: UNARMED_STRIKE_ID, ability: swing.ability } } : {}),
-		meta: { kinds: [ITEM_TAG.melee], propertyRows: [] },
+		meta: { kinds: [ITEM_TAG.melee], properties: [], propertyRows: [] },
 		...(unarmedScoped.notes.length || unarmedDamage.notes.length
 			? { notes: [...unarmedScoped.notes, ...unarmedDamage.notes] }
 			: {}),

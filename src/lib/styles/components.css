@@ -742,6 +742,8 @@ svg.hand-drawn {
 	font-size: var(--font-size-xs);
 	color: var(--color-text-muted);
 	justify-self: end;
+	/* a weapon's every property can wrap a sub-line to two lines; both stay against the row's end */
+	text-align: end;
 }
 
 /* --- dialog shell: full-screen dark-backdrop modal (content-review pop-ups) ---
