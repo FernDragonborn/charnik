@@ -191,7 +191,10 @@ one, which keeps its hue, until it clears; every move is listed in a snapshot
 (`bundled-themes.test.ts`), so a published colour is never changed silently, and the same test holds
 every bundled theme to the lines. The schemes' values and their sources and licences live in
 `styles/scheme-palettes.ts`. A bundled theme seeds as a file once, so a copy already on a player's
-disk keeps the tokens it was seeded with.
+disk keeps the tokens it was seeded with. Charnik's own palettes — Ink and Parchment, Slate and
+Paper, Verdigris and Stone, each dark and light — are drawn as tokens rather than made from a
+scheme, sit beside the built-in Dark and Light rather than replacing them, and are held to the
+same lines by the same test.
 
 **Which theme is on screen is two picks and a mode** (`styles/theme-choice.ts`, the reactive half in
 `stores/theme-on-screen.svelte.ts`). The player picks a light theme and a dark theme, each from every
