@@ -8,8 +8,9 @@
 	import { build } from '../build-view-model.svelte';
 	const b = build;
 
-	// the parent owns navigation-on-save (goto Combat); this bar just triggers it.
-	let { create }: { create: () => void } = $props();
+	// the parent owns navigation-on-save (goto Combat); this bar just triggers it. `discard` drops an
+	// edit or a level-up and leaves the character as it was saved.
+	let { create, discard }: { create: () => void; discard: () => void } = $props();
 </script>
 
 <div class="card review" class:ready={b.canCreate}>
@@ -41,6 +42,11 @@
 		<PluginNeeds issues={b.sheet?.deriveIssues ?? []} />
 	</div>
 
+	{#if b.edit}
+		<button class="pill-btn discard" disabled={b.saving} onclick={discard}
+			>{$_('build.review.discardEdit')}</button
+		>
+	{/if}
 	<button class="create" disabled={!b.canCreate || b.saving} onclick={create}>
 		{#if b.saving}
 			{$_('build.review.saving')}

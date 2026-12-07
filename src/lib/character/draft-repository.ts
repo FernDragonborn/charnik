@@ -27,6 +27,18 @@ export interface DraftRecord<TDraft = unknown, TPicks = unknown> {
 	draft: TDraft;
 	/** `[classRef, picks][]` — a Map does not survive JSON. */
 	classPicks: [string, TPicks][];
+	/** The character this draft edits — a level-up or an edit left half done. Absent on a new build.
+	 *  The character keeps playing as saved until the draft is. */
+	of?: string;
+}
+
+/** The unfinished edit of one character, if one is waiting. A character has at most one: opening
+ *  it again resumes this one rather than starting another. */
+export async function findDraftOf(
+	storage: Storage,
+	characterId: string,
+): Promise<DraftRecord | null> {
+	return (await listDrafts(storage)).find((record) => record.of === characterId) ?? null;
 }
 
 export async function saveDraft(storage: Storage, record: DraftRecord): Promise<void> {

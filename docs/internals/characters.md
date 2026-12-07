@@ -144,9 +144,17 @@ reconstruction of them.
 
 **Nothing here validates.** A draft is the user's unfinished work, not data anything computes from, so
 an unreadable file is dropped from the roster rather than repaired into something they did not build —
-the opposite of `character.json`, which is migrated forward. Two things are never written: a draft
-holding no decision yet (opening the builder must not litter the data folder), and any edit of an
-existing character, whose own save is already the record. Creating the character deletes the draft, and an autosave still pending from before writes nothing after it.
+the opposite of `character.json`, which is migrated forward. A draft holding no decision yet is never
+written: opening the builder must not litter the data folder. Creating the character deletes the
+draft, and an autosave still pending from before writes nothing after it.
+
+**An edit or a level-up left half done is a draft of its character** (`DraftRecord.of`). It is written
+only once it differs from the save — an untouched edit leaves nothing — and a character has at most
+one: the builder opened on that character, by the roster's pencil or the draft's own card, resumes it
+by hydrating the character and laying the draft over it, so Save still writes that character. Until
+then the character plays as saved, and the play screen says the edit waits, with Resume and Discard
+(`routes/combat/PendingEditBanner.svelte`; a level higher than the save's reads as a level-up). The
+builder's Discard changes drops the draft and leaves the character as it was.
 
 ## The demo character
 

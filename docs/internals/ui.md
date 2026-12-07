@@ -672,8 +672,9 @@ same under `<rowId>:<feature id>`, named for the feature. Jumping straight
 to level 8 cannot silently skip three choices. A todo is `required` or a nudge: `blocking` gates
 Create, and the nudges — the starting equipment and the items it still asks for — sit under their own
 heading in the resting inspector, quieter, because a table that buys its kit with gold has nothing
-left to do. `blocking` gates Create; leaving is not intercepted,
-because the draft autosaves and waits in the roster (`characters.md`).
+left to do. `blocking` gates Create; leaving is not intercepted, for a new build or an edit,
+because the draft autosaves and waits — on the roster, and for an edit on the play screen too
+(`characters.md`).
 
 **Starting equipment is a pane of cards** (`StartingEquipmentPane`, `starting-kit-picks.svelte.ts`),
 opened from the Equipment card or its nudge, while creating only: a row of cards per line the book
