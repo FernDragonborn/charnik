@@ -282,7 +282,7 @@ function resolveFileType(
  * scopes it — which is also what keeps every saved reference resolving verbatim, since a kind is
  * spelled the way the type it replaced was.
  */
-const identityScope = (type: ContentType, kind: string | undefined): string =>
+export const identityScope = (type: ContentType, kind: string | undefined): string =>
 	(MERGED_TYPES.has(type) && kind?.trim()) || type;
 
 /** The types another type was merged INTO — the only ones whose rows scope their slug by `kind`.

@@ -261,7 +261,7 @@ position and are given per wave, because most of them were learned the hard way.
   The order is dependency order: a later entry builds on what an earlier one settles.
   1. **MASTERY-HALF** — the attack row's property display, part of the rail design.
   2. **N3** with its guided build and level-up.
-  3. **PHONE-ROUTES**, then **UNDRAWN-SCREENS**.
+  3. **PHONE-ROUTES**.
   4. **PICK-CONTROL-STUDY**, **ITEM-AT-THE-TABLE**.
   5. **THEME-PACK**.
   6. **APPIMAGE-UPDATE-INFO** and **CATALOG-SCREENSHOT**, which the AppImage catalog requires.

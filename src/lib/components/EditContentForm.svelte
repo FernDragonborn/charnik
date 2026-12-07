@@ -276,6 +276,7 @@
 					? await upsertHomebrewRow(getUserStorage(), type, draft, {
 							file: editTarget,
 							mode: editShipped ? UPSERT_MODE.fork : UPSERT_MODE.edit,
+							...(editShipped && editRow ? { forkedFrom: editRow.effectiveId } : {}),
 						})
 					: await saveHomebrewRow(getUserStorage(), type, draft, target);
 			if (!res.ok) {

@@ -539,6 +539,16 @@ other version is still there. **An override SORTS, it does not hide**: the homeb
 in every group (`homebrewFirst`) and both coexist, which is what source-namespaced identity promises;
 choosing one is `collisions.json`.
 
+**A row keeps a record of what changed it**, in `row-history.json` in the data folder, keyed by
+effective id: each pack update that rewrites a row adds the cells it changed and the pack it came from,
+each save of the player's own row adds the cells the save changed, and a fork adds the row it copied.
+The article's History tab reads it, newest first; a cell longer than a short value is named rather than
+quoted. Only what the app itself wrote is there, so a row from before the record began, or a CSV edited
+outside the app, has no entries and says so. **A fork and its original point to each other** through
+that record: the fork's article carries a line naming the original, with Compare (the columns the two
+now differ in) and a way back to it, and that line turns to a warning when a pack update changed the
+original after the fork was made; the original's article offers the player's own version.
+
 **An unsaved form is a draft file**, restored when the form reopens for any reason. One
 self-contained JSON per draft under `drafts/`, discovered by scanning — no index, by the rule above.
 The file carries its own target (`type`, `source`, `id`, a locale for a translation, or a GUID for a

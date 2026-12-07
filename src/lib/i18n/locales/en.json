@@ -1529,7 +1529,29 @@
 		"settingsData": "Settings → Data",
 		"sourceLine": "Source: {source} · {pack}",
 		"types": "Content types",
-		"vitals": "Vitals"
+		"vitals": "Vitals",
+		"history": {
+			"tabs": "Article views",
+			"tab": {
+				"article": "Article",
+				"history": "History"
+			},
+			"byPack": "Pack {pack}",
+			"byEdit": "Your edit",
+			"byFork": "Your copy made",
+			"proseChanged": "text changed",
+			"none": "No change to this row has been seen since Charnik began keeping a record of them."
+		},
+		"fork": {
+			"yourVersion": "Your version of {name} ({edition}).",
+			"originalChanged": "The original changed in a pack update since.",
+			"compare": "Compare",
+			"openOriginal": "Go to the original",
+			"differsIn": "Differs from the original in: {columns}",
+			"same": "Same as the original.",
+			"youHaveOne": "You have your own version of this.",
+			"openYours": "Open yours"
+		}
 	},
 	"contentDrift": {
 		"title": "Content files changed outside Charnik",
