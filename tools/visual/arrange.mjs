@@ -134,6 +134,9 @@ for (const p of PROFILES) {
 	);
 	await press(page.locator('main button[aria-label="Pin above the rest"]').first());
 	await press(arrange);
+	// out of Arrange the phone's Bio reopens on About; the features are its own inner tab
+	const featuresTab = page.getByRole('tab', { name: 'Features', exact: true });
+	if (p.tablist === '.phone-tabs') await press(featuresTab.first());
 	const stars = page.locator('main button.feature-pin');
 	check(
 		'done: the pinned feature keeps its star',
