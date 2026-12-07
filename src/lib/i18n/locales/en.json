@@ -569,6 +569,15 @@
 			"fromClass": "granted by a class",
 			"classChoice": "{class} tool proficiency",
 			"choose": "Choose a tool"
+		},
+		"guide": {
+			"start": "Walk me through it",
+			"steps": "Steps",
+			"stepOf": "Step {step} of {total}",
+			"back": "Back",
+			"skip": "Skip for now",
+			"next": "Next · {step}",
+			"finish": "Finish"
 		}
 	},
 	"coinName": {
