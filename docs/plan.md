@@ -262,7 +262,7 @@ position and are given per wave, because most of them were learned the hard way.
   1. **MASTERY-HALF** — the attack row's property display, part of the rail design.
   2. **N3** with its guided build and level-up.
   3. **PHONE-ROUTES**, then **UNDRAWN-SCREENS**.
-  4. **PICK-CONTROL-STUDY**, **LOCALE-DROP-IN**, **ITEM-AT-THE-TABLE**.
+  4. **PICK-CONTROL-STUDY**, **ITEM-AT-THE-TABLE**.
   5. **THEME-REDESIGN**, then **THEME-PACK**.
   6. **APPIMAGE-UPDATE-INFO** and **CATALOG-SCREENSHOT**, which the AppImage catalog requires.
   7. **A11Y-TIMING**, **UI-READING-2**, **ONBOARD** — last, over screens and controls that have

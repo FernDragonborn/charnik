@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { toast } from '#lib/toast/toast.ts';
+	import { sayIfFails, toast } from '#lib/toast/toast.ts';
 	// Appearance & language settings: theme, UI locale, the compendium/search edition filter — and
 	// the one RULE option that lives here, because it is a table's house ruling rather than a
 	// character's: how a crit doubles damage.
@@ -17,7 +17,15 @@
 		type ThemeMode,
 	} from '#lib/styles/theme-choice.ts';
 	import { SYSTEMS, SYSTEM_LABELS } from '#lib/rules/pipeline.ts';
-	import { LOCALES, _ } from '#lib/i18n/index.ts';
+	import { _, type LocaleMeta } from '#lib/i18n/index.ts';
+	import {
+		addLocaleFile,
+		installedLocales,
+		isDroppedLocale,
+		removeLocale,
+	} from '#lib/i18n/dropped-locales.svelte.ts';
+	import ConfirmDialog from '../ConfirmDialog.svelte';
+	import { getUserStorage } from '#lib/storage/provider.ts';
 	import { CRIT_METHOD, type CritMethod } from '#lib/rules/dice.ts';
 	import { REDUCE_MOTION_CHOICES } from '#lib/util/motion.ts';
 
@@ -44,6 +52,39 @@
 			],
 		})),
 	);
+
+	let localeInput = $state<HTMLInputElement>();
+	let removing = $state<LocaleMeta | null>(null);
+
+	async function onLocaleFile(e: Event) {
+		const input = e.currentTarget as HTMLInputElement;
+		const file = input.files?.[0];
+		input.value = ''; // the same file may be picked again after it is fixed
+		if (!file) return;
+		const added = await addLocaleFile(getUserStorage(), file.name, await file.text());
+		if (typeof added === 'string') {
+			toast($_('settings.languages.refused', { values: { file: file.name } }), {
+				description: $_(`settings.languages.problem.${added}`),
+			});
+			return;
+		}
+		toast.success($_('settings.languages.added', { values: { name: added.meta.label } }), {
+			...(added.dropped
+				? {
+						description: $_('settings.languages.dropped', {
+							values: { count: added.dropped },
+						}),
+					}
+				: {}),
+		});
+	}
+
+	function removeLanguage() {
+		const gone = removing;
+		removing = null;
+		if (gone)
+			sayIfFails($_('settings.languages.removeFailed'), removeLocale(getUserStorage(), gone.id));
+	}
 
 	// An edition may be toggled off to hide it from the compendium/search, but never the last one
 	// (that would blank all content) — keep at least one active.
@@ -103,15 +144,48 @@
 <div class="setting-row">
 	<span class="setting-label">{$_('settings.language')}</span>
 	<div class="setting-options">
-		{#each LOCALES as l (l.id)}
+		{#each installedLocales as l (l.id)}
 			<button
 				class="pill-btn"
 				class:accent={app.activeLocale === l.id}
+				aria-pressed={app.activeLocale === l.id}
+				lang={l.id}
 				onclick={() => (app.activeLocale = l.id)}>{l.label}</button
 			>
+			{#if isDroppedLocale(l.id)}
+				<button
+					class="btn ghost"
+					aria-label={$_('settings.languages.remove', { values: { name: l.label } })}
+					use:provenance={$_('settings.languages.remove', { values: { name: l.label } })}
+					onclick={() => (removing = l)}><Icon name="x" size={13} /></button
+				>
+			{/if}
 		{/each}
+		<button class="btn ghost" onclick={() => localeInput?.click()}
+			><Icon name="upload" size={13} /> {$_('settings.languages.add')}</button
+		>
+		<input
+			bind:this={localeInput}
+			type="file"
+			accept="application/json,.json"
+			hidden
+			onchange={onLocaleFile}
+		/>
 	</div>
 </div>
+<p class="sec-note crit-note">{$_('settings.languages.note')}</p>
+
+{#if removing}
+	<ConfirmDialog
+		ask={$_('settings.languages.removeAsk')}
+		title={removing.label}
+		message={$_('settings.languages.removeBody')}
+		confirmLabel={$_('settings.languages.removeConfirm')}
+		danger
+		onConfirm={removeLanguage}
+		onCancel={() => (removing = null)}
+	/>
+{/if}
 
 <div class="setting-row">
 	<span class="setting-label">{$_('settings.general.editions')}</span>

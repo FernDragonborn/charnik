@@ -8,7 +8,8 @@ import { get } from 'svelte/store';
 import { DAMAGE_TYPES } from '#lib/components/damage-glyphs.ts';
 import type { ContentGraph } from '#lib/content/loader.ts';
 import { localesOf, namesByLocale } from '#lib/content/names.ts';
-import { FALLBACK_LOCALE, LOCALES, json } from '#lib/i18n/index.ts';
+import { FALLBACK_LOCALE, json } from '#lib/i18n/index.ts';
+import { installedLocales } from '#lib/i18n/dropped-locales.svelte.ts';
 import { ADVANTAGE_MODE, type AdvantageMode } from '#lib/rules/dice.ts';
 import type { NamedRollSource } from './roller-vocabulary';
 
@@ -19,7 +20,7 @@ import type { NamedRollSource } from './roller-vocabulary';
 function uiNames(english: string, messageKey: string): Record<string, string> {
 	const lookup = get(json);
 	const names: Record<string, string> = { [FALLBACK_LOCALE]: english };
-	for (const { id } of LOCALES) {
+	for (const { id } of installedLocales) {
 		const text = lookup(messageKey, id);
 		if (typeof text === 'string') names[id] = text;
 	}
