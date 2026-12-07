@@ -23,6 +23,7 @@ import { arrangementOf, editableArrangementOf } from '#lib/character/arrangement
 import { playLayout } from './play-layout.svelte.ts';
 import { characterFeatures } from '#lib/character/features.ts';
 import { MineView } from './mine-view.svelte.ts';
+import { InitiativeOffer } from './initiative-offer.svelte.ts';
 import { FeatureView } from './feature-view.svelte';
 import {
 	ACTION_COST,
@@ -409,7 +410,12 @@ class CombatVM {
 		this.executor.activateResourceOption(...args);
 	useResourceOrEnter = (...args: Parameters<ActionExecutor['useResourceOrEnter']>) =>
 		this.executor.useResourceOrEnter(...args);
-	toggleCombat = () => this.executor.toggleCombat();
+	/** The last-roll line's initiative roll after combat starts — initiative-offer.svelte.ts. */
+	initiative = new InitiativeOffer(() => ({ character: this.character, log: this.journal.log }));
+	toggleCombat = () => {
+		this.executor.toggleCombat();
+		this.initiative.noteToggled();
+	};
 	nextTurn = () => this.executor.nextTurn();
 	/** The catalog KEY for how the spell list is grouped — the panel header words it. */
 	groupByLabel = $derived(`combat.spells.groupBy.${this.spellGroupBy}`);

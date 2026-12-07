@@ -1454,6 +1454,10 @@
 			"starterDecline": "No thanks",
 			"groupByKind": "Group by kind",
 			"empty": "Nothing is pinned yet. Open a row’s menu — right-click it, or hold it under a finger — and choose Pin to Mine."
+		},
+		"initiativeOffer": {
+			"started": "Combat started",
+			"roll": "Roll {mod}"
 		}
 	},
 	"command": {

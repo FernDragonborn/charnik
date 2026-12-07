@@ -65,16 +65,6 @@ and a panel's rows share one Tab stop with their controls on the arrows.
   the keyboard already has Alt+↑/↓ and the row menu. Arranging as a mode stays the phone's and the
   narrow desktop's.
 
-## New behaviour the phone mock proposes
-
-- [ ] **INITIATIVE-OFFER · starting combat offers the initiative roll** (P30 — *new idea*). The app
-  starts round 1 and asks nothing; the strip offers "Combat started · initiative · Roll +4". It only
-  suggests — ignoring it changes nothing (`AGENTS.md` ▸ a play-tracker never auto-applies).
-  **Shape:** the view-model notes when combat was entered here; the last-roll line (`Playbar`, every
-  layout) shows the offer while the character is in combat, still in the round the fight began, and
-  nothing has been rolled since — the first roll of any kind, or leaving combat, takes it away. Its
-  Roll is the same initiative roll the strip's tile makes.
-
 ## The table on each layout
 
 - [~] **TABLE-REQUEST-PLAYBAR · a GM's request waits beside the sheet, not over it.** The wide

@@ -365,6 +365,12 @@ turn — so it cannot decide correctly even when it wants to. And forcing breaks
 concentration prompt on every Damage press fires again when someone enters 72, then 71, then +1 to
 fix it.
 
+Starting combat is the plainest case. The app starts round 1 and asks nothing; the last-roll line
+then offers "Combat started · Initiative · Roll +4" (`combat/initiative-offer.svelte.ts`), the same
+roll as the initiative tile. The offer stands while the character is in combat, still in the
+round the fight began, and nothing has been rolled since combat was entered on this screen. The
+first roll of any kind, or leaving combat, takes it away, and ignoring it changes nothing.
+
 Two play-sheet switches are this rule and nothing else. **Ammunition is counted only if the table
 counts it** (`ui.trackAmmunition`, off by default): a shot spends one from the stack it fires, and
 only once the turn has paid for it. 5.5e matches the weapon's `ammo:<kind>` to the stack's; SRD 5.1
