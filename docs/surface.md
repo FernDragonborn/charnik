@@ -31,6 +31,7 @@ reused for genuinely different things) — judge, then either merge or leave.
 - `toggle` ×5 — src/lib/components/ClassPicker.svelte · src/lib/components/settings/PluginsSettings.svelte · src/routes/combat/narrow/NarrowHead.svelte · src/routes/compendium/[...entry]/+page.svelte · src/routes/table/RosterTables.svelte
 - `add` ×4 — src/lib/components/UpcastBuilder.svelte · src/routes/build/ability-allocation.svelte.ts · src/routes/build/blocks/ItemInstanceAsk.svelte · src/routes/build/blocks/OwnEntries.svelte
 - `cell` ×4 — src/lib/components/UpcastBuilder.svelte · src/lib/content/edition-pairs.ts · src/lib/content/locale-merge.ts · src/lib/content/migrations.ts
+- `fileOf` ×4 — src/lib/character/draft-repository.ts · src/lib/character/repository.ts · src/lib/i18n/dropped-locales.svelte.ts · src/lib/styles/themeFiles.ts
 - `files` ×4 — src/lib/character/draft-repository.ts · src/lib/components/settings/PackTranslationBackups.svelte · src/lib/content/review.svelte.ts · src/lib/storage/fetch.ts
 - `nameOf` ×4 — src/routes/build/blocks/OptionsPane.svelte · src/routes/combat/blocks/panels/ActionsPanel.svelte · src/routes/combat/blocks/panels/FeaturesPanel.svelte · src/routes/combat/play-outcomes.ts
 - `num` ×4 — src/lib/build/sheet-diff.ts · src/lib/character/derive-stats.ts · src/lib/character/spellcasting.ts · src/lib/effects/expression-evaluator.ts
@@ -41,7 +42,6 @@ reused for genuinely different things) — judge, then either merge or leave.
 - `show` ×4 — src/lib/actions/focusHalo.ts · src/lib/actions/provenance.ts · src/routes/dev/storage/+page.svelte · src/routes/table/CharacterPicker.svelte
 - `cleanup` ×3 — src/routes/dev/characters-write/+page.svelte · src/routes/dev/packs-write/+page.svelte · src/routes/dev/storage-edges/+page.svelte
 - `fieldLabel` ×3 — src/lib/components/EditContentForm.svelte · src/lib/components/OrphanDialog.svelte · src/lib/content/detail.ts
-- `fileOf` ×3 — src/lib/character/draft-repository.ts · src/lib/character/repository.ts · src/lib/styles/themeFiles.ts
 - `has` ×3 — src/lib/components/ClassPicker.svelte · src/lib/content/translate.ts · src/routes/dev/plugin-consent/+page.svelte
 - `inEdition` ×3 — src/lib/content/search.ts · src/routes/compendium/[...entry]/+page.svelte · src/routes/translate/+page.svelte
 - `isOpen` ×3 — src/lib/play/option-activation.ts · src/lib/rules/spellcasting.ts · src/routes/build/blocks/SectionedPicker.svelte
@@ -404,7 +404,7 @@ A shared class lives in exactly ONE place. Reuse before making a scoped lookalik
 | **UpcastBuilder** | `value` | The `upcast` cell, built rather than typed. |
 | **WikiDetail** | `detail`, `actions`, `footer`, `titleAside`, `editable`, `draft` | Right-pane wiki detail: a thin DISPATCHER. |
 
-## Stores & reactive state (18 modules)
+## Stores & reactive state (19 modules)
 
 ### `src/lib/character/health.svelte.ts`
 
@@ -580,6 +580,14 @@ A shared class lives in exactly ONE place. Reuse before making a scoped lookalik
 - `type PluginStatus` — The one status label the Settings list renders per plugin.
 - `function pluginStatus`
 
+### `src/lib/i18n/dropped-locales.svelte.ts`
+
+- `const installedLocales`
+- `const isDroppedLocale`
+- `function loadDroppedLocales`
+- `function addLocaleFile` — Add a picked catalog: kept as written in `locales/`, then installed.
+- `function removeLocale` — The way out: the file goes, the language leaves the switchers, and a UI in it returns to English.
+
 ### `src/lib/stores/app.svelte.ts`
 
 - `type SystemId` — Derived from the content-schema SYSTEMS list — ONE source of truth for the editions.
@@ -616,7 +624,7 @@ A shared class lives in exactly ONE place. Reuse before making a scoped lookalik
 - `function simulateUpdateAvailable` — Dev-only: light the update chip without a published release, to preview its styling/states.
 - `function installUpdate` — Download + install the update the last check found, reporting progress; Rust restarts into the * new version when it …
 
-## Library functions & types (241 modules)
+## Library functions & types (242 modules)
 
 ### `src/lib/actions/anchored.ts`
 
@@ -2260,6 +2268,15 @@ A shared class lives in exactly ONE place. Reuse before making a scoped lookalik
 - `function evalUpcast` — * Evaluate an `upcast` cell against a CAST ctx (must already carry `slot`/`spell_level` — build it * with `withCastSl…
 - `function combinePools` — Merge a delta pool + flat onto a base pool + flat (the damage/heal `base + delta` combine).
 
+### `src/lib/i18n/dropped-catalog.ts`
+
+- `type CatalogMessages`
+- `interface DroppedCatalog`
+- `const CATALOG_PROBLEM`
+- `type CatalogProblem`
+- `function localeIdOf` — A BCP-47-shaped id from a file name: `de.json`, `pt-BR.json`.
+- `function readCatalog`
+
 ### `src/lib/i18n/index.ts`
 
 - `type Dir`
@@ -3002,4 +3019,4 @@ A shared class lives in exactly ONE place. Reuse before making a scoped lookalik
 - `function didYouMean` — The suffix to append to an error reason: ` — did you mean "x" or "y"?`, or '' if nothing is * close.
 
 ---
-_68 tokens · 118 global classes · 64 components · 1816 exports across 259 modules · 142 duplicate suspects._
+_68 tokens · 118 global classes · 64 components · 1827 exports across 261 modules · 142 duplicate suspects._

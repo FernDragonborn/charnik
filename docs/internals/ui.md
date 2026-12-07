@@ -200,8 +200,7 @@ Everything else is on you.
 
 **A box side is logical, never physical:** `margin-inline-start`, `padding-inline-end`,
 `border-inline-start`, `text-align: start`. A physical side stays put when the UI is mirrored, and
-Charnik discovers its locales — an RTL catalog is meant to be a file a user drops in, not a release
-we plan (`../work/ui.md` ▸ LOCALE-DROP-IN).
+Charnik discovers its locales — an RTL catalog is a file a user drops in, not a release we plan.
 Stylelint's `property-disallowed-list` holds the line. Bare `left`/`right` offsets are still allowed:
 they anchor a `fixed`/`absolute` box to the viewport, and some are written from JS — where the side
 is a real choice, ask `getComputedStyle(el).direction`, as `card-placement.ts` does.
@@ -1048,6 +1047,15 @@ them. The picks and what was turned down are `design-preview/archive/favicon-var
 the app's iconography, and not in a status or kind map. Map to an `IconName` and render it.
 
 ## Strings live in the catalogs, and so do the things that produce them
+
+**A language a player adds is a file.** One `<code>.json` shaped like `locales/en.json`, kept under
+`locales/` in the data folder, naming itself under `locale.name`; desktop reads the folder at start,
+and Settings ▸ General adds one from a picked file on either platform (written through `Storage`, so
+on the web it lives in IndexedDB) and removes it again (`i18n/dropped-locales.svelte.ts`). It joins
+every switcher, the roller's vocabulary and the translate page through `installedLocales`, falls back
+to English key by key, and cannot replace a built-in language. Its strings are untrusted: a message
+that does not parse as ICU is dropped at load and counted to the player — formatting it later would
+throw inside whatever screen asked — and every `{@html}` of one goes through `sanitizeHtml`.
 
 A user-facing sentence is a key in `src/lib/i18n/locales/*.json`, rendered with `$_('ns.key', {
 values })`. That much is the AGENTS.md rule. The part that is easy to get wrong is everything

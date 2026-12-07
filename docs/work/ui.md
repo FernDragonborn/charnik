@@ -16,15 +16,6 @@
         B one question per screen with the sheet folded to a strip, C a "What next" card in the
         resting inspector and no separate mode. PHONE-ROUTES' builder task takes the same pick.
         **Left:** the maintainer's pick.
-- [ ] **LOCALE-DROP-IN · a language a user adds is a file they drop in — and nothing loads one yet.**
-  `i18n/index.ts` discovers locales from a registry so a new one needs no component change, but the
-  registry holds only the catalogs built in (`LOCALES`): no reader picks a `<id>.json` up from the
-  data folder, and Settings has no way to add one. Doable from the UI, live, like every other
-  content: a catalog under `locales/` in the data folder joins the switcher, falls back to English
-  key by key, and its strings stay untrusted — every `{@html}` of one already goes through
-  `sanitizeHtml`. Desktop reads the folder; on web the file is picked in Settings. Until then the
-  "a user can drop in a catalog" sentences in `security.md` and the code describe this item, not
-  the app (`../audit-oct-27.md` ▸ Docs this audit proved wrong).
 - [ ] **A11Y-TIMING · the timings a gesture depends on belong to the player, not to us.** The touch
       hold is 150ms of silence plus a 400ms fill (`internals/ui.md` ▸ rule 16), chosen to match the
       500ms native long-press — and the web gives no way to read the machine's own setting for it,

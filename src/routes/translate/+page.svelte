@@ -33,7 +33,8 @@
 	import { app, inActiveEdition } from '#lib/stores/app.svelte.ts';
 	import { isReadOnlyContent } from '#lib/config/demo.ts';
 	import { errText } from '#lib/util/format.ts';
-	import { _, LOCALES } from '#lib/i18n/index.ts';
+	import { _ } from '#lib/i18n/index.ts';
+	import { installedLocales } from '#lib/i18n/dropped-locales.svelte.ts';
 
 	// A demo build is read-only for content: browse + preview edits, but saving is blocked (the
 	// shipped SRD isn't writable in the hosted demo). Not a bare platform gate — the real web build
@@ -61,7 +62,7 @@
 	/** Into what, the first time: the reader's own language, unless that is what is read from — then
 	 *  the first other language the content has. No language is named here: they are discovered. */
 	const firstTarget = (): string =>
-		[app.activeLocale, ...locales, ...LOCALES.map((locale) => locale.id)].find(
+		[app.activeLocale, ...locales, ...installedLocales.map((locale) => locale.id)].find(
 			(locale) => locale !== sourceLocale,
 		) ?? sourceLocale;
 	let targetLocale = $state(savedT.targetLocale ?? firstTarget());

@@ -19,6 +19,7 @@
 	import { BUNDLED_THEMES } from '#lib/styles/presetThemes.ts';
 	import { initThemes } from '#lib/styles/themeFiles.ts';
 	import { THEME_KIND } from '#lib/styles/theme-choice.ts';
+	import { loadDroppedLocales } from '#lib/i18n/dropped-locales.svelte.ts';
 	import { themeOnScreen } from '#lib/stores/theme-on-screen.svelte.ts';
 	import { ui } from '#lib/stores/ui.svelte.ts';
 	import { dirFor, locale as i18nLocale, _ } from '#lib/i18n/index.ts';
@@ -269,6 +270,7 @@
 		if (detectPlatform() !== Platform.Desktop) {
 			void loadContentStore();
 			void syncThemes(); // web: IndexedDB storage is always ready
+			void loadDroppedLocales(getUserStorage());
 			// unasked, a browser may evict the IndexedDB the characters live in to free space; a refusal
 			// changes nothing the page can do, so it is logged rather than said
 			navigator.storage
@@ -293,6 +295,7 @@
 			void table.resume();
 			void loadPlugins(); // desktop-only L3 discovery; consented+enabled plugins wake up
 			void syncThemes(); // load user themes from the data dir now it's granted
+			void loadDroppedLocales(getUserStorage());
 			void overrides.load(getUserStorage());
 			// Content-pack updates (REL-4). First put back what the last check already found — that
 			// costs nothing and needs no permission, it is a conclusion we reached, not a new request.
@@ -347,6 +350,7 @@
 		startCharacterWatcher();
 		void loadPlugins();
 		void syncThemes(); // data dir just chosen → load/seed themes there
+		void loadDroppedLocales(getUserStorage());
 		void overrides.load(getUserStorage());
 	}
 	// Drift is shown first (a quick date/hash confirm), then the metadata prompt.

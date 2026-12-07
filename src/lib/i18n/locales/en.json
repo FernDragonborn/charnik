@@ -2677,6 +2677,24 @@
 			},
 			"firewallNote": "Windows will ask whether Charnik may use the network the first time a table opens. Allow it on private networks: without that, players on your network cannot reach a table with no relay.",
 			"joiningNote": "When you JOIN a table, your app uses the relay named in the GM's invitation, and asks you first."
+		},
+		"languages": {
+			"add": "Add a language…",
+			"note": "A language is one JSON file shaped like Charnik’s own English catalog, named for its language code (de.json) and naming itself under locale.name. What it leaves out stays in English. It is kept in the data folder’s locales/ folder.",
+			"added": "{name} added",
+			"dropped": "{count, plural, one {# line did not read and stays in English.} other {# lines did not read and stay in English.}}",
+			"refused": "{file} was not added",
+			"problem": {
+				"badName": "Its name is not a language code. Name it for one, such as de.json or pt-BR.json.",
+				"builtIn": "That language is built in already.",
+				"notJson": "It does not read as JSON.",
+				"empty": "It holds no line of text."
+			},
+			"remove": "Remove {name}",
+			"removeAsk": "Remove language",
+			"removeBody": "Its file is removed from the data folder. A screen in this language turns back to English.",
+			"removeConfirm": "Remove",
+			"removeFailed": "The language was not removed"
 		}
 	},
 	"skillName": {
@@ -3128,5 +3146,8 @@
 		"clear": "Clear",
 		"back": "Delete the last digit",
 		"sign": "Change the sign"
+	},
+	"locale": {
+		"name": "English"
 	}
 }
