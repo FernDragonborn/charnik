@@ -105,6 +105,11 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
           TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
+          # AppImageUpdate's address for this app, embedded by linuxdeploy's AppImage plugin, which
+          # also writes the .zsync beside the AppImage. It has to go in at build time: the updater
+          # signs the finished file, and editing the AppImage afterwards breaks its .sig. Ignored on
+          # Windows, where nothing reads it.
+          LDAI_UPDATE_INFORMATION: gh-releases-zsync|FernDragonborn|charnik|latest|charnik_*_amd64.AppImage.zsync
         with:
           # Signing is release-only: the base config keeps createUpdaterArtifacts OFF so anyone can
           # `pnpm tauri build` from source without the key; this overlay turns it back ON here, where
@@ -116,3 +121,14 @@ jobs:
           releaseBody: ${{ steps.notes.outputs.body }}
           releaseDraft: false
           prerelease: false
+
+      # tauri-action uploads only the files it knows, and the .zsync is not one of them; without it the
+      # address embedded above points at nothing
+      - name: Upload the AppImage's zsync
+        if: runner.os == 'Linux'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        # the tag tauri-action made: v + the version in tauri.conf.json, which is where it reads it
+        run: >-
+          gh release upload "v$(jq -r .version src-tauri/tauri.conf.json)"
+          src-tauri/target/release/bundle/appimage/*.AppImage.zsync --clobber
