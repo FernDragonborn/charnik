@@ -20,6 +20,9 @@
 				>{$_('build.review.stillToDo', { values: { count: b.blocking.length } })}</span
 			>
 			<div class="todos">
+				<button class="pill-btn todo guide" onclick={b.startGuide}
+					><Icon name="chevron-right" size={12} />{$_('build.guide.start')}</button
+				>
 				{#each b.blocking as todo (todo.key + JSON.stringify(todo.values ?? {}))}
 					{@const target = b.todoTarget(todo)}
 					{@const text = $_(`build.todo.${todo.key}`, { values: todo.values })}

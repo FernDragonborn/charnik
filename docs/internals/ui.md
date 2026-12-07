@@ -645,6 +645,15 @@ back to the slot that opened it. At rest there is no drawer, and the review bar 
 carries the todos. On a phone (640px and under) the inspector stacks under the sheet until
 PHONE-ROUTES gives the builder its phone form.
 
+**"Walk me through it" is a second way into the same builder**, offered in the resting inspector and in
+the review bar while anything is owed. It walks the inspector through the draft's todos one target at a
+time (`guide.svelte.ts`), so every step is the ordinary picker with its article and its diff, and a
+level-up walks the level's own todos with the sheet still on the left. The steps sit numbered over the
+picker; a step whose todo is gone is ticked and keeps its place, and a todo a pick raises (a species
+that owes a lineage) becomes the next step. Back, Skip for now and Next move the walk; Next waits for
+the step to be filled, any step can be opened from the list or from the sheet, the last Next finishes,
+and closing the inspector ends the walk. On a phone the list folds to one line of progress.
+
 **Nothing is picked blind, and that is the whole point of the page.** An option shows the reused
 `WikiDetail` — one article renderer, never a builder-only summary — plus **what taking it would do to
 the sheet**, computed by applying the candidate to a trial draft and diffing the two derived sheets

@@ -23,7 +23,10 @@
 	import FormsPane from './FormsPane.svelte';
 	import OptionsPane from './OptionsPane.svelte';
 	import StartingEquipmentPane from './StartingEquipmentPane.svelte';
-	import type { Component } from 'svelte';
+	import GuideSteps from './GuideSteps.svelte';
+	import { isStepDone, walkable } from '../guide-steps';
+	import { targetForTodo, sameTarget } from '../inspector-specs';
+	import { untrack, type Component } from 'svelte';
 	const b = build;
 
 	/** Which component answers each edit target. A table keyed by the pane union, so a pane added to
@@ -89,6 +92,27 @@
 	/** Escape takes off one layer at a time: the card being read, then the search typed, then the
 	 *  inspector itself (the keyboard standard). A search is cleared through its own input event, so whichever
 	 *  picker owns the box hears it. */
+	// The walk is the page's own: /dev/inspector's extra panes show a target, not a walk.
+	const guiding = $derived(ins === build.inspector && b.guide.active);
+	$effect(() => {
+		const todos = b.todos;
+		if (b.guide.active) untrack(() => b.guide.sync(todos));
+	});
+	// a target opened from the sheet that is one of the steps becomes the current step; closing the
+	// pane any way at all ends the walk, since there is no step left on screen to walk from
+	$effect(() => {
+		const target = ins.target;
+		if (!guiding) return;
+		untrack(() => {
+			if (!target) return b.guide.stop();
+			const at = b.guide.steps.findIndex((step) => sameTarget(targetForTodo(step), target));
+			if (at >= 0 && at !== b.guide.current) b.guide.current = at;
+		});
+	});
+	const step = $derived(b.guide.steps[b.guide.current] ?? null);
+	const stepDone = $derived(step ? isStepDone(step, b.todos) : false);
+	const nextStep = $derived(b.guide.steps[b.guide.current + 1] ?? null);
+
 	function escapeOneLayer(event: KeyboardEvent) {
 		if (event.code !== 'Escape' || event.defaultPrevented) return;
 		const box = event.target;
@@ -115,6 +139,9 @@
 		</div>
 		<h2>{$_('build.inspector.restingTitle')}</h2>
 		<p class="blurb">{$_('build.inspector.restingBody')}</p>
+		{#if ins === build.inspector && walkable(b.todos).length}
+			<button class="btn primary guide-start" onclick={b.startGuide}>{$_('build.guide.start')}</button>
+		{/if}
 		{#if b.blocking.length}
 			<div class="resting">
 				<span class="eyebrow">{$_('build.inspector.stillToDo')}</span>
@@ -167,6 +194,8 @@
 			</button>
 		</div>
 
+		{#if guiding}<GuideSteps />{/if}
+
 		<h2>{$_(`build.spec.${spec.titleKey}`, { values: spec.values })}</h2>
 		<p class="blurb">{$_(`build.spec.${spec.blurbKey}`, { values: spec.values })}</p>
 
@@ -188,9 +217,27 @@
 
 		<!-- No Take button: a click on a row commits it. What is left here is the way OUT, which a
 		     reversible choice still needs and which nothing else offers. -->
-		{#if ins.pick?.clearable && ins.pick.currentId}
+		{#if guiding || (ins.pick?.clearable && ins.pick.currentId)}
 			<footer class="foot">
-				<button class="btn ghost" onclick={ins.clear}>{$_('build.inspector.clear')}</button>
+				{#if ins.pick?.clearable && ins.pick.currentId}
+					<button class="btn ghost" onclick={ins.clear}>{$_('build.inspector.clear')}</button>
+				{/if}
+				{#if guiding}
+					<span class="spacer"></span>
+					<button class="btn ghost" disabled={b.guide.current === 0} onclick={() => b.guideGo(-1)}
+						>{$_('build.guide.back')}</button
+					>
+					{#if !stepDone}
+						<button class="btn ghost" onclick={() => b.guideGo(1)}>{$_('build.guide.skip')}</button>
+					{/if}
+					<button class="btn primary" disabled={!stepDone} onclick={() => b.guideGo(1)}
+						>{nextStep
+							? $_('build.guide.next', {
+									values: { step: $_(`build.todo.${nextStep.key}`, { values: nextStep.values }) },
+								})
+							: $_('build.guide.finish')}</button
+					>
+				{/if}
 			</footer>
 		{/if}
 	{/if}
@@ -302,5 +349,9 @@
 	}
 	.foot .btn {
 		flex: none;
+	}
+	.guide-start {
+		align-self: flex-start;
+		margin-block-end: var(--space-3);
 	}
 </style>

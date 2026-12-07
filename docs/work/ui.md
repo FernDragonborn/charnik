@@ -4,20 +4,6 @@
 > [`../internals/ui.md`](../internals/ui.md); the ORDER is [`plan.md`](../plan.md) ▸ Implementation order.
 > Every open item gates 0.9.0.
 
-- [~] **N3 · Builder/level-up redesign — descriptions everywhere.** Requirement: NOTHING is picked
-  blind (spells, feats, subclasses, maneuvers, features). The live-sheet-plus-inspector shape is
-  built and its contract is `docs/internals/ui.md` ▸ "The builder is a live sheet, not a form" +
-  "the picker contract". A feature's choices render here as the Feature options pane (`OptionsPane`). Open tails:
-  - [ ] **The guided ("walk me through it") second mode.** Design the guided build and level-up
-        flows together. The inspector's targets provide the steps for a second entry point onto the
-        same view-model.
-        Three answers are drawn in `design-preview/guided-build-variants.html`, each for a new
-        character and a level-up on the desktop and a phone: A a list of steps beside the picker,
-        B one question per screen with the sheet folded to a strip, C a "What next" card in the
-        resting inspector and no separate mode. PHONE-ROUTES' builder task takes the same pick.
-        **Picked: A**, with one change for the level-up: the sheet stays readable on the left, as it
-        is in the builder, and the level-up's steps and changes sit in the inspector rather than
-        replacing the sheet. **Left:** build it.
 - [~] **THEME-PACK · more bundled themes, each with a light counterpart.** Built
       (`../internals/ui.md` ▸ A bundled palette): Base16 Default Dark and Light, Base2Tone Desert
       Dark and Light, Brogrammer, Ciapre, Fun Forrest (the scheme's own spelling of FunForest),
@@ -43,7 +29,8 @@
         the create and level-up paths with N3. Verify both editions from roster to saved character,
         including resuming a draft and making a level-up choice.
         N3 picked A of `design-preview/guided-build-variants.html`; its phone frames are this task's.
-        **Left:** build it with N3.
+        The walk itself is built (`../internals/ui.md` ▸ The builder is a live sheet), and on a phone
+        its steps fold to a line of progress. **Left:** everything else above, at phone width.
 - [ ] **UI-READING-2 · the second reading of the UI, for use.** The first one (desktop 1024–1536,
       the play screen at 320–1536) stopped short of: a 5e character in play; drags and Arrange; Wild
       Shape, coins, rituals and upcasting; table requests on a real table; the desktop-only panes

@@ -70,6 +70,7 @@ import {
 import type { DraftRecord } from '#lib/character/draft-repository.ts';
 import { DraftSession } from './draft-session.svelte';
 import { DraftHistory } from './draft-history.svelte';
+import { BuildGuide } from './guide.svelte';
 import { parseClassPicks, switchClass, type ClassScopedPicks } from './class-picks-cache';
 
 /** The id a character with no usable name gets. Not copy — an id, and one the user never reads. */
@@ -140,6 +141,7 @@ export class BuildVM {
 		this.drafts.renew();
 		this.history.reset();
 		this.inspector.close(); // a pane open on a slot the blank draft does not have
+		this.guide.stop();
 	};
 
 	/** The unfinished build on disk — autosave, resume, discard. See `draft-session`. */
@@ -184,6 +186,7 @@ export class BuildVM {
 		this.drafts.adopt(record);
 		this.history.reset();
 		this.inspector.close();
+		this.guide.stop();
 	};
 
 	/** Load an existing character into the draft (for level-up / editing). Straightforward fields map
@@ -208,6 +211,7 @@ export class BuildVM {
 		// this edit navigated away from, and saving discards whatever guid it is holding.
 		this.drafts.renew();
 		this.inspector.close();
+		this.guide.stop();
 		this.edit = {
 			id: char.id,
 			play: char.play,
@@ -703,6 +707,27 @@ export class BuildVM {
 	/** The rest — worth doing, never in the way of creating the character. */
 	nudges = $derived(this.todos.filter((t) => !t.required));
 	canCreate = $derived(this.blocking.length === 0);
+
+	/** The walk through the todos, one inspector target at a time (`guide.svelte.ts`). */
+	guide = new BuildGuide();
+	startGuide = () => {
+		const first = this.guide.start(this.todos);
+		if (first) this.openTodo(first);
+	};
+	/** Move the walk on or back; past the last step it ends, and the resting pane says what is left. */
+	guideGo = (by: 1 | -1) => {
+		const step = this.guide.go(by);
+		if (step) this.openTodo(step);
+		else if (by === 1) this.endGuide();
+	};
+	guideJump = (index: number) => {
+		const step = this.guide.jump(index);
+		if (step) this.openTodo(step);
+	};
+	endGuide = () => {
+		this.guide.stop();
+		this.inspector.close();
+	};
 
 	/** A portrait the player picked but has not saved: downscaled bytes with nowhere to land yet,
 	 *  because a character has no folder until it is created. Cleared once written. */
