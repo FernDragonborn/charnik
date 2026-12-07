@@ -26,6 +26,12 @@
       box per finding in the tracker its subject owns. A screen reader, hover timing and a real phone
       are the maintainer's.
 
+- [ ] **RTL-READING · the app read right to left, once its interface is settled.** The interface
+  is still moving, so mirroring it now is work the next layout change undoes — the maintainer's
+  call. **Left:** when the screens stop changing, drive every route under `dir="rtl"` at desktop and
+  phone widths and fix what does not mirror: glyphs that point along the line (back, onward, a
+  collapsed row) first.
+
 - [ ] **LEVELUP-ENTRY · a level-up opens on a builder that says it is finished.** Level up on the
   play screen opens the builder on the saved character at its saved level: the review bar reads
   Ready and Save changes, and the walk is not offered, until the player presses + on a class — the
