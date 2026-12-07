@@ -16,7 +16,7 @@
 		type MineEntry,
 	} from '#lib/combat/mine.ts';
 	import { movedOrder } from '#lib/combat/row-order.ts';
-	import { dragMotion, NO_LIBRARY_TAB_STOPS, TOUCH_HOLD_MS } from '#lib/actions/dragMotion.ts';
+	import { dragMotion, NO_LIBRARY_TAB_STOPS, touchHoldMs } from '#lib/actions/dragMotion.ts';
 	import Switch from '#lib/components/Switch.svelte';
 	import { _ } from '#lib/i18n/index.ts';
 	import { app } from '#lib/stores/app.svelte.ts';
@@ -116,7 +116,7 @@
 				use:dndzone={{
 					items: shownItems,
 					type: MINE_ROW_ORDER,
-					delayTouchStart: TOUCH_HOLD_MS,
+					delayTouchStart: touchHoldMs(),
 					flipDurationMs: 150,
 					dropTargetStyle: {},
 					...NO_LIBRARY_TAB_STOPS,

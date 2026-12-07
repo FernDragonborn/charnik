@@ -1,6 +1,6 @@
 import type { Action } from 'svelte/action';
 
-/** How far a finger draws before a pull commits: a gesture's distance, as TOUCH_HOLD_MS is its time. */
+/** How far a finger draws before a pull commits: a gesture's distance, as touchHoldMs() is its time. */
 export const PULL_COMMIT_PX = 48;
 
 export interface PullToRevealOptions {

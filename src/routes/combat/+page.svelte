@@ -5,7 +5,7 @@
 	import { onMount } from 'svelte';
 	import { _ } from '#lib/i18n/index.ts';
 	import { dragHandleZone } from 'svelte-dnd-action';
-	import { dragMotion, TOUCH_HOLD_MS, NO_LIBRARY_TAB_STOPS } from '#lib/actions/dragMotion.ts';
+	import { dragMotion, touchHoldMs, NO_LIBRARY_TAB_STOPS } from '#lib/actions/dragMotion.ts';
 	import { combat } from './combat-view-model.svelte';
 	import { content } from '#lib/content/store.svelte.ts';
 	import { saveCharacterGuarded, saveCharacterToStore } from '#lib/character/store.svelte.ts';
@@ -139,7 +139,7 @@
 								type: 'panel',
 								// on a finger a drag is TAKEN, not started: hold still and the row becomes yours to move.
 								// The wait is shown by `dragMotion`'s ring and must stay its two halves added up.
-								delayTouchStart: TOUCH_HOLD_MS,
+								delayTouchStart: touchHoldMs(),
 								flipDurationMs,
 								dropTargetStyle: {},
 								...NO_LIBRARY_TAB_STOPS,

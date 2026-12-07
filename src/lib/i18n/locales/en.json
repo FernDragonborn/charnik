@@ -2312,7 +2312,14 @@
 			"themePick": {
 				"light": "Light theme",
 				"dark": "Dark theme"
-			}
+			},
+			"touchHold": "Touch and hold",
+			"touchHoldName": {
+				"short": "Short · 0.3 s",
+				"standard": "Standard · 0.55 s",
+				"long": "Long · 1.5 s"
+			},
+			"touchHoldNote": "How long a finger rests on a row before the row is taken to move or its menu opens. The ring under the finger fills for that long. A double tap is timed by your system, and is set there."
 		},
 		"health": {
 			"allClear": "All loaded content is healthy — no problems found.",

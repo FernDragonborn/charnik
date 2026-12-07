@@ -1,6 +1,8 @@
 import { tick } from 'svelte';
 import type { Action } from 'svelte/action';
 import { motionWanted } from '#lib/util/motion.ts';
+import { touchHoldLengthMs } from '#lib/util/touch-hold.ts';
+import { app } from '#lib/stores/app.svelte.ts';
 
 /*
  * The weight of a dragged block: the two beats `svelte-dnd-action` does not animate.
@@ -38,14 +40,13 @@ import { motionWanted } from '#lib/util/motion.ts';
  */
 /** Silence before the ring appears — long enough that an ordinary tap never draws one. */
 const HOLD_QUIET_MS = 150;
-/** The ring's fill. It closes exactly as the drag arms, so the ring IS the wait, not a decoration of
- *  it — `delayTouchStart` on every zone must stay HOLD_QUIET_MS + HOLD_FILL_MS. */
-const HOLD_FILL_MS = 400;
-/** What every zone passes as `delayTouchStart`: the silence plus the fill, so the ring closes at the
- *  exact moment the drag arms. Native long-press is 500ms on both phone platforms and the web cannot
- *  read the machine's own setting for it — there is no API — so this is a number we choose, and one
- *  a player may eventually be given (`work/ui.md` ▸ A11Y-TIMING). */
-export const TOUCH_HOLD_MS = HOLD_QUIET_MS + HOLD_FILL_MS;
+
+/** What every zone passes as `delayTouchStart`: the player's hold length (`util/touch-hold.ts`), the
+ *  silence plus the ring's fill, so the ring closes at the exact moment the drag arms. Read per use,
+ *  so a changed setting holds from the next touch. */
+export const touchHoldMs = (): number => touchHoldLengthMs(app.touchHold);
+/** The ring's fill. It closes exactly as the drag arms, so the ring IS the wait, not a decoration of it. */
+const holdFillMs = (): number => touchHoldMs() - HOLD_QUIET_MS;
 
 /** What every zone passes so the LIBRARY adds no Tab stops of its own: left at its default it makes
  *  the list and every row focusable, which is one stop per row on top of the row's own controls
@@ -129,7 +130,7 @@ function watchTouchHold(zone: HTMLElement, active: () => boolean): () => void {
 		const arc = el.querySelector<SVGCircleElement>('.arc');
 		arc?.animate(
 			[{ strokeDashoffset: arc.getAttribute('stroke-dasharray') }, { strokeDashoffset: '0' }],
-			{ duration: HOLD_FILL_MS, easing: 'linear', fill: 'forwards' },
+			{ duration: holdFillMs(), easing: 'linear', fill: 'forwards' },
 		);
 	}
 

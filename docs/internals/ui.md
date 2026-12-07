@@ -522,7 +522,8 @@ good", so they are pinned here and every component follows them.
     hold still and the thing becomes yours to move — and every draggable surface in the app uses the
     same hold, the same wait and the same indicator. A list that armed differently from the list
     beside it would be two gestures to learn for one idea.
-    The wait is **150ms of silence, then a ring that fills for 400ms**, arming at 550ms. The silence
+    The wait is **150ms of silence, then a ring that fills for the rest of the player's hold**, arming
+    at 550ms by default. The silence
     is what keeps an ordinary tap (about 100ms) from flashing a ring on the commonest gesture in the
     app; the ring is the wait itself, closing exactly as the drag arms, so it is never decoration.
     **A finger that MOVES is scrolling**, and the attempt is dropped — the library does not
@@ -530,13 +531,15 @@ good", so they are pinned here and every component follows them.
     same 3px of drift it gives up at. A second finger is a pinch and takes no ring either.
     The holding is `delayTouchStart` on every zone; the showing is `actions/dragMotion.ts`, which
     listens in the CAPTURE phase because the library's own handler sits on the item and stops the
-    event from ever bubbling. The two halves are one constant — `TOUCH_HOLD_MS` — so they cannot
+    event from ever bubbling. The two halves come from one length — `touchHoldMs()` — so they cannot
     drift apart.
-    **The number is ours to choose and nobody else's to tell us.** Native long-press is 500ms on both
-    phone platforms; Android even lets a user change it (Accessibility ▸ Touch & hold delay) and the
-    web is given no way to read that — there is no API, and `pointer: coarse` says only that it is a
-    finger. So the app picks, and a player who needs a different one will need the app to offer it
-    (`work/ui.md` ▸ A11Y-TIMING).
+    **The length is the player's.** Native long-press is 500ms on both phone platforms; Android lets a
+    user change it (Accessibility ▸ Touch & hold delay) and the web is given no way to read that —
+    there is no API, and `pointer: coarse` says only that it is a finger. So Settings ▸ General asks,
+    beside Reduce motion: short 300ms and long 1500ms are Android's own, standard 550ms sits just past
+    the native long-press so a hold meant for the system's menu is not taken from it
+    (`util/touch-hold.ts`). It is read per touch, so a change holds from the next one. A double tap is
+    not ours to time: the browser fires `dblclick` on the system's own window, which the system sets.
 
 17. **A dragged thing has mass.** Motion here is not decoration — it is the only way a pointer
     gesture reports what it is doing to a layout. Three beats, and the library supplies only the

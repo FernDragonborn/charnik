@@ -2,7 +2,9 @@ import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { render } from 'vitest-browser-svelte';
 import { tick } from 'svelte';
 import { startI18n } from '#lib/i18n/index.ts';
-import { TOUCH_HOLD_MS } from '#lib/actions/dragMotion.ts';
+import { touchHoldMs } from '#lib/actions/dragMotion.ts';
+import { app } from '#lib/stores/app.svelte.ts';
+import { TOUCH_HOLD } from '#lib/util/touch-hold.ts';
 import { newCharacter, SYSTEMS } from '#lib/character/schema.ts';
 import { makeTempContentRoot } from '../../test-support/fixtures';
 import { combat } from './combat-view-model.svelte';
@@ -72,6 +74,31 @@ describe.each(SYSTEMS)('attack, action and feature menus · %s', (system) => {
 		expect(document.activeElement).toBe(row);
 	});
 
+	it("waits as long as the player's touch-hold setting says", async () => {
+		await render(AttacksPanel, { layoutControls: false });
+		await render(CombatMenus);
+		const row = document.querySelector<HTMLButtonElement>('.row-line .combat-row');
+		if (!row) throw new Error('The attack must have a row');
+		const finger = new Touch({ target: row, identifier: 1, clientX: 30, clientY: 30 });
+		app.touchHold = TOUCH_HOLD.long;
+		vi.useFakeTimers();
+		try {
+			sendTouch(row, 'touchstart', [finger]);
+			vi.advanceTimersByTime(550);
+			await tick();
+			expect(combat.overlay).toBeNull();
+			vi.advanceTimersByTime(1500 - 550);
+			await tick();
+			expect(popup()?.querySelector('.popup-heading')?.textContent).toContain('Unarmed Strike');
+			sendTouch(row, 'touchend', []);
+			pressKey(document.activeElement, 'Escape');
+			await tick();
+		} finally {
+			vi.useRealTimers();
+			app.touchHold = TOUCH_HOLD.standard;
+		}
+	});
+
 	it('uses a tap for the attack and consumes a hold without rolling', async () => {
 		await render(AttacksPanel, { layoutControls: false });
 		await render(CombatMenus);
@@ -82,7 +109,7 @@ describe.each(SYSTEMS)('attack, action and feature menus · %s', (system) => {
 		vi.useFakeTimers();
 		try {
 			sendTouch(row, 'touchstart', [finger]);
-			vi.advanceTimersByTime(TOUCH_HOLD_MS - 1);
+			vi.advanceTimersByTime(touchHoldMs() - 1);
 			expect(combat.overlay).toBeNull();
 			expect(sendTouch(row, 'touchend', [])).toBe(true);
 			row.click();
@@ -91,7 +118,7 @@ describe.each(SYSTEMS)('attack, action and feature menus · %s', (system) => {
 			expect(tapEntry?.damage?.length).toBeGreaterThan(0);
 
 			sendTouch(row, 'touchstart', [finger]);
-			vi.advanceTimersByTime(TOUCH_HOLD_MS);
+			vi.advanceTimersByTime(touchHoldMs());
 			await tick();
 			expect(popup()?.querySelector('.popup-heading')?.textContent).toContain('Unarmed Strike');
 			expect(sendTouch(row, 'touchend', [])).toBe(false);
@@ -115,12 +142,12 @@ describe.each(SYSTEMS)('attack, action and feature menus · %s', (system) => {
 		try {
 			sendTouch(row, 'touchstart', [finger]);
 			sendTouch(row, 'touchmove', [moved]);
-			vi.advanceTimersByTime(TOUCH_HOLD_MS);
+			vi.advanceTimersByTime(touchHoldMs());
 			expect(combat.overlay).toBeNull();
 
 			sendTouch(row, 'touchstart', [finger]);
 			sendTouch(document.body, 'touchstart', [finger, second]);
-			vi.advanceTimersByTime(TOUCH_HOLD_MS);
+			vi.advanceTimersByTime(touchHoldMs());
 			expect(combat.overlay).toBeNull();
 		} finally {
 			vi.useRealTimers();
