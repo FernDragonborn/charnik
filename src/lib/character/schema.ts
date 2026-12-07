@@ -503,6 +503,9 @@ const uiSchema = z
 		/** How Mine orders its rows: grouped by kind, or in the player's own order across kinds (kept
 		 *  in `rowOrder.mine`). An open enum read through `mineOrderOf`. */
 		mineOrder: z.string().default('kind'),
+		/** Whether an empty Mine still offers its starter set (`mineStarterOf`): `offer` until the
+		 *  player pins it or declines it, for the character on every screen. */
+		mineStarter: z.string().default('offer'),
 		/** The phone's own row order and pins (`character/arrangement.ts`). Absent until the player
 		 *  first arranges on a phone, and until then the phone reads the desktop's. */
 		phoneArrangement: z

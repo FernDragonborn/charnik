@@ -84,10 +84,6 @@ and a panel's rows share one Tab stop with their controls on the arrows.
   nothing has been rolled since — the first roll of any kind, or leaving combat, takes it away. Its
   Roll is the same initiative roll the strip's tile makes.
 
-- [ ] **MINE-STARTER-SET · a new character's Mine is never empty** (P39 — *new idea*). Its attacks,
-  prepared spells and resources are offered as a set, with the line "Rearrange or unpin anything
-  later" and how to pin by hand. Offered, not imposed: declining leaves Mine empty with that hint.
-
 ## The table on each layout
 
 - [~] **TABLE-REQUEST-PLAYBAR · a GM's request waits beside the sheet, not over it.** The wide

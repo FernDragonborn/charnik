@@ -9,6 +9,10 @@ import {
 	mineKey,
 	mineOrderOf,
 	mineRuns,
+	MINE_STARTER,
+	mineStarterOf,
+	pinAll,
+	starterEntries,
 	togglePinned,
 } from './mine.ts';
 
@@ -72,5 +76,34 @@ describe('Mine', () => {
 		const a = empty();
 		a.rowsPinned = ['mount|horse', 'resource|rage'];
 		expect(mineEntries(a, MINE_ORDER.kind).map(mineKey)).toEqual(['resource|rage']);
+	});
+
+	it('offers attacks, each prepared spell once and resources, and pins only what is not pinned', () => {
+		const starter = starterEntries({
+			attackIds: ['greataxe'],
+			spells: [
+				{ ref: 'spell:SRD:hex', prepState: 'on' },
+				{ ref: 'spell:SRD:hex', prepState: 'on' },
+				{ ref: 'spell:SRD:light', prepState: 'always' },
+				{ ref: 'spell:SRD:fly', prepState: '' },
+			],
+			resourceIds: ['rage'],
+		});
+		expect(starter.map(mineKey)).toEqual([
+			'attack|greataxe',
+			'spell|spell:SRD:hex',
+			'spell|spell:SRD:light',
+			'resource|rage',
+		]);
+		const a = empty();
+		togglePinned(a, { kind: MINE_KIND.resource, id: 'rage' });
+		pinAll(a, starter);
+		expect(a.spellsPinned).toEqual(['spell:SRD:hex', 'spell:SRD:light']);
+		expect(a.rowsPinned).toEqual(['resource|rage', 'attack|greataxe']);
+	});
+
+	it('reads an unknown starter state as settled, so nothing is offered twice', () => {
+		expect(mineStarterOf('offer')).toBe(MINE_STARTER.offer);
+		expect(mineStarterOf('later')).toBe(MINE_STARTER.settled);
 	});
 });

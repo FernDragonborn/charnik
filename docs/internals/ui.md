@@ -59,7 +59,11 @@ Mine orders by kind — attacks, spells, actions, features, resources, skills, i
 by kind off, in the player's own order across kinds (`ui.mineOrder`, `rowOrder.mine`), set in Arrange
 by drag or Alt+↑/↓. It stands as the phone's first tab under the six abilities, the narrow desktop's
 first tab of its first column, and the wide rail between the head and the log, where its own
-Arrange button stands in for the Arrange mode that screen has not got. An empty Mine says how to pin.
+Arrange button stands in for the Arrange mode that screen has not got. An empty Mine says how to pin,
+and until the player takes it or declines it, it offers a starter set — the character's attacks, its
+prepared spells and its resources, named in the offer — with "Rearrange or unpin anything later".
+Taking it pins the set on every screen; either answer is kept (`ui.mineStarter`), so the offer is made
+once per character.
 
 **Conditions are not their own panel, and not their own picker.** A condition is an effect of kind
 `apply_condition`, so ONE "Effects & conditions" list is the single source of truth for what is
