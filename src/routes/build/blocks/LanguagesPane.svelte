@@ -19,19 +19,29 @@
 	let highlighted = $state<string | null>(null);
 	const shown = $derived(filterByName(b.languageList, query));
 
-	// what was chosen, and what the background and the class features leave to choose, as one line
-	const summary = $derived(
-		[
-			$_('build.languages.chosen', { values: { count: b.draft.selectedLanguages.length } }),
-			b.languagesGranted.choices > 0
-				? $_('build.languages.ofChoice', {
-						values: { count: b.languagesGranted.choices, left: b.languagesOwed },
-					})
-				: '',
-		]
-			.filter(Boolean)
-			.join(' · '),
-	);
+	// One line per source of languages — the edition's rule, the species, the background, a class
+	// feature — with what it teaches outright and how many it leaves to choose, so the count owed
+	// says whose it is.
+	const ledger = $derived.by(() => {
+		const { granted, choicesFrom } = b.languagesGranted;
+		const sources = [...new Set([...granted.map((g) => g.from), ...choicesFrom.map((c) => c.from)])];
+		return sources.map((from) => ({
+			key: from?.effectiveId ?? '',
+			label: from ? $_('build.languages.from', { values: { source: rowName(from) } }) : $_('build.languages.everyoneSource'),
+			text: [
+				granted
+					.filter((g) => g.from === from)
+					.map((g) => rowName(g.row))
+					.join(', '),
+				choicesFrom
+					.filter((c) => c.from === from)
+					.map((c) => $_('build.languages.choose', { values: { count: c.count } }))
+					.join(''),
+			]
+				.filter(Boolean)
+				.join(' · '),
+		}));
+	});
 
 	const pickerId = $props.id();
 	const picker = new PickerReading(
@@ -49,7 +59,20 @@
 	);
 </script>
 
-<p class="subtext">{summary}</p>
+<ul class="language-ledger">
+	{#each ledger as line (line.key)}
+		<li>
+			<span class="eyebrow">{line.label}</span>
+			<span>{line.text}</span>
+		</li>
+	{/each}
+	{#if b.languagesGranted.choices}
+		<li class="owed" class:done={!b.languagesOwed}>
+			<span class="eyebrow">{$_('build.languages.stillToChoose')}</span>
+			<b>{b.languagesOwed}</b>
+		</li>
+	{/if}
+</ul>
 
 <PickerSearch
 	bind:query
@@ -152,3 +175,26 @@
 	placeholder={$_('build.own.toolsHint')}
 	bind:entries={b.draft.customTools}
 />
+
+<style>
+	.language-ledger {
+		list-style: none;
+		margin: 0 0 var(--space-2);
+		padding: 0;
+		display: grid;
+		gap: var(--space-1);
+		font-size: var(--font-size-sm);
+	}
+	.language-ledger li {
+		display: flex;
+		flex-wrap: wrap;
+		gap: var(--space-1) var(--space-2);
+		align-items: baseline;
+	}
+	.language-ledger .owed b {
+		color: var(--color-warning);
+	}
+	.language-ledger .owed.done b {
+		color: var(--color-good);
+	}
+</style>
