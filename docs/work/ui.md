@@ -2,7 +2,7 @@
 
 > Tracker. Screens, the builder, accessibility and UI copy. The contracts are
 > [`../internals/ui.md`](../internals/ui.md); the ORDER is [`plan.md`](../plan.md) ▸ Implementation order.
-> Every open item gates 0.9.0.
+> Every open item gates 0.9.0, except ONBOARD, which is the 1.0.0 release's.
 
 - [~] **THEME-PACK · more bundled themes, each with a light counterpart.** Built
       (`../internals/ui.md` ▸ A bundled palette): Base16 Default Dark and Light, Base2Tone Desert
@@ -58,7 +58,7 @@
   instance — asks the same question, and answering it once settles the house pattern rather than one
   control. Until then the shipped rendering stands.
 
-- [ ] **ONBOARD · First-run onboarding.** Schedule its design session once the 0.9.0 UI settles.
+- [ ] **ONBOARD · First-run onboarding — 1.0.0.** Schedule its design session once the 0.9.0 UI settles.
   Introduce the roll tray's Shift-click shortcut, `Ctrl+K` and the editable CSV files on disk.
   Surface eligible damage pills when they can be clicked.
   **Maintainer constraints:**
