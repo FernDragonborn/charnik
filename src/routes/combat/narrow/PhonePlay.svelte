@@ -9,6 +9,7 @@
 	import NarrowHead from './NarrowHead.svelte';
 	import PlayStrip from './PlayStrip.svelte';
 	import Playbar from '../blocks/Playbar.svelte';
+	import PhoneBio from './PhoneBio.svelte';
 	import PanelCard from '../blocks/PanelCard.svelte';
 	import CombatStrip from '../blocks/CombatStrip.svelte';
 	import Abilities from '../blocks/Abilities.svelte';
@@ -46,13 +47,14 @@
 	const MINE = 'mine';
 	const SPELLS = 'spells';
 	const SKILLS = 'skills';
+	const BIO = 'bio';
 	const TABS = [
 		{ id: MINE, panels: ['attacks', 'effects'] },
 		{ id: 'actions', panels: ['actions'] },
 		{ id: SPELLS, panels: ['spells'] },
 		{ id: SKILLS, panels: ['skills'] },
 		{ id: 'items', panels: ['inventory'] },
-		{ id: 'bio', panels: ['features'] },
+		{ id: BIO, panels: ['features'] },
 	] as const;
 	type TabId = (typeof TABS)[number]['id'];
 
@@ -67,6 +69,9 @@
 	const barShown = $derived(tabs.length > 1);
 	let picked = $state<TabId>(MINE);
 	const on = $derived(tabs.find((tab) => tab.id === picked) ?? tabs[0]);
+	/** Bio plays as its three inner tabs (P16); arranging it is ordering its features, as a panel. */
+	const bioShown = $derived(on?.id === BIO && !arranging);
+	const panelsShown = $derived(bioShown ? [] : (on?.panels ?? []));
 	const tabName = (id: TabId) => $_(`combat.phone.tab.${id}`);
 	const tabId = (id: TabId) => `phone-tab-${id}`;
 
@@ -106,9 +111,10 @@
 		{/if}
 		<!-- P4: the six abilities, their skills under them, and what is looked up last at the foot -->
 		{#if on?.id === SKILLS}<Abilities {s} compact />{/if}
-		{#each on?.panels ?? [] as pid (pid)}
+		{#each panelsShown as pid (pid)}
 			<div class="phone-panel"><PanelCard {pid} {c} {s} asTab phone /></div>
 		{/each}
+		{#if bioShown}<PhoneBio {c} {s} />{/if}
 		{#if on?.id === SKILLS}<div class="phone-foot"><CombatStrip {s} tiles={false} /></div>{/if}
 	</div>
 

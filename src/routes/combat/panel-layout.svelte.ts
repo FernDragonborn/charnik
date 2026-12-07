@@ -26,7 +26,7 @@ export class PanelLayout {
 	collapsed = $state<Record<string, boolean>>({});
 	// two independent column arrays (svelte-dnd-action items need an id)
 	columns = $state<{ id: string }[][]>([
-		[{ id: 'skills' }, { id: 'spells' }, { id: 'features' }],
+		[{ id: 'skills' }, { id: 'spells' }, { id: 'features' }, { id: 'notes' }],
 		[{ id: 'attacks' }, { id: 'effects' }, { id: 'actions' }, { id: 'inventory' }],
 	]);
 	flipDurationMs = 150;

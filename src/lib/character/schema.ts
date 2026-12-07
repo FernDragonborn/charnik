@@ -286,6 +286,9 @@ const playSchema = z.object({
 		max: z.number().int().optional(),
 		temp: z.number().int().min(0).default(0),
 	}),
+	/** What the player writes while playing, one line per bullet. Play-state rather than build: it
+	 *  is the session's record, where `build.notes` is who the character was made to be. */
+	notes: z.string().default(''),
 	/** Hit dice spent since the last long rest (keyed by die, e.g. "d10"). */
 	hitDiceSpent: z.record(z.string(), z.number().int().min(0)).default({}),
 	/** Spell slots spent, keyed by slot level "1".."9" (+ "pact" for warlock). */

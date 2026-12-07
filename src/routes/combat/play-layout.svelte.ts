@@ -19,12 +19,12 @@ export type PlayLayout = (typeof PLAY_LAYOUT)[keyof typeof PLAY_LAYOUT];
 export const COLUMN_GROUPS = {
 	two: [
 		['actions', 'spells', 'inventory'],
-		['skills', 'effects', 'features'],
+		['skills', 'effects', 'features', 'notes'],
 	],
 	three: [
 		['actions', 'inventory'],
 		['spells', 'effects'],
-		['skills', 'features'],
+		['skills', 'features', 'notes'],
 	],
 } as const;
 
