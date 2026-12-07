@@ -18,19 +18,8 @@
 - [ ] **PHONE-ROUTES · the screens other than play, at phone width.** Exercise the tasks with touch
       at 393×800 in English and 320×680 in Ukrainian, as well as a wide mouse viewport. Keep the
       character's edition, article edition switches, and the same draft and picker behavior.
-  - [ ] **Builder tasks and review.** On a fresh build at 393×800, the first class row starts at
-        y858 and Create at y2591. The initial viewport has no required-choice list. Tapping Species
-        moves `main` down the sheet and scrolls the document another 428px, so `main` ends at y372
-        with blank space below. The Human article covers the inspector's diff, and Take keeps it
-        open until the player closes the article and then the inspector. Give the phone a visible
-        list of remaining choices and a reachable review action. Bring one picker or article into
-        view at a time, show the diff before taking, and return to the originating step on take or
-        cancel. Keep search available without focusing a text field on every touch entry. Design
-        the create and level-up paths with N3. Verify both editions from roster to saved character,
-        including resuming a draft and making a level-up choice.
-        N3 picked A of `design-preview/guided-build-variants.html`; its phone frames are this task's.
-        The walk itself is built (`../internals/ui.md` ▸ The builder is a live sheet), and on a phone
-        its steps fold to a line of progress. **Left:** everything else above, at phone width.
+      The builder is done (`../internals/ui.md` ▸ The builder is a live sheet). **Left:** the roster,
+      the compendium and Settings, read the same way.
 - [ ] **UI-READING-2 · the second reading of the UI, for use.** The first one (desktop 1024–1536,
       the play screen at 320–1536) stopped short of: a 5e character in play; drags and Arrange; Wild
       Shape, coins, rituals and upcasting; table requests on a real table; the desktop-only panes

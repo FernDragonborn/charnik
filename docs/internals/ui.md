@@ -642,8 +642,11 @@ The todo list, not the slot's border, says which choices are required.
 cannot sit side by side: the sheet takes the whole width and a choice opens the inspector as a 480px
 drawer from the end edge, over a scrim. Escape or a press on the scrim closes it, and the focus goes
 back to the slot that opened it. At rest there is no drawer, and the review bar under the sheet
-carries the todos. On a phone (640px and under) the inspector stacks under the sheet until
-PHONE-ROUTES gives the builder its phone form.
+carries the todos. On a phone (640px and under) the drawer is the whole screen, so one picker or one
+article is in view at a time and closing it lands back on the sheet; the review bar sticks to the
+bottom of the screen, its todos one line that scrolls sideways, so what is owed and Create are always in
+reach. Under a finger the picker's search box does not take the focus on entry, since a focused box
+throws the keyboard over the list; search is one tap away.
 
 **"Walk me through it" is a second way into the same builder**, offered in the resting inspector and in
 the review bar while anything is owed. It walks the inspector through the draft's todos one target at a
@@ -790,6 +793,8 @@ Anything that clamps a content row's text owes a click that shows the rest.
    beside it; in the grid it skips the diff, which is the one thing that pane exists to show, and
    that is a deliberate trade: it is for someone who already knows what they want, and Ctrl+Z is the
    way back. The teaser announces it, because a shortcut nobody is told about is not one.
+   Either way a take closes the article and lands back on the list: a card left open over a choice
+   already made says nothing new, and on a phone it covers the list and the walk's Next.
 7. **Two tiers of reading**: hover/focus shows a compact teaser card (meta line + a clamped few
    lines, `pointer-events: none` so it needs no hover-bridge and can never be the thing you try to
    scroll); click opens the full popover. Baldur's Gate 3 is the reference for both.

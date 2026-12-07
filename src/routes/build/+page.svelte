@@ -12,7 +12,6 @@
 	import { page } from '$app/state';
 	import { resolve } from '$app/paths';
 	import { build } from './build-view-model.svelte';
-	import { targetKey } from './inspector.svelte';
 	import { loadCharacterBySlug } from '#lib/character/store.svelte.ts';
 	import { findDraftOf, loadDraft } from '#lib/character/draft-repository.ts';
 	import { getUserStorage } from '#lib/storage/provider.ts';
@@ -137,22 +136,6 @@
 		void goto(resolve(`combat`));
 	}
 
-	// Under the stacked layout of a phone (the media query below) the inspector sits under the whole
-	// sheet, so a press that opens it showed nothing at all: a NEW target brings it into view. Between
-	// that and 1100px it is a drawer over the sheet instead, and needs no scroll.
-	const STACKED_QUERY = '(max-width: 640px)';
-	let inspectorEl = $state<HTMLElement>();
-	// undefined until the first run: whatever the page opens on by itself is not a press
-	let shownKey: string | null | undefined;
-	$effect(() => {
-		const target = build.inspector.target;
-		const key = target ? targetKey(target) : null;
-		const opened = shownKey !== undefined && key !== null && key !== shownKey;
-		shownKey = key;
-		if (opened && inspectorEl && matchMedia(STACKED_QUERY).matches)
-			inspectorEl.scrollIntoView({ block: 'start' });
-	});
-
 	async function create() {
 		const wasEdit = Boolean(build.edit);
 		const id = await build.save();
@@ -207,7 +190,6 @@
 			<aside
 				class="inspector scrolly"
 				class:open={!!b.inspector.target}
-				bind:this={inspectorEl}
 				aria-label={$_('build.inspector.label')}
 			>
 				<Inspector />
@@ -276,9 +258,10 @@
 	.drawer-scrim {
 		display: none;
 	}
-	/* between a phone and ~1100px the sheet takes the whole width and a choice opens the inspector as a
-	   drawer from the end edge, over the sheet; at rest, with nothing chosen, there is no drawer */
-	@media (min-width: 641px) and (max-width: 1100px) {
+	/* under ~1100px the sheet takes the whole width and a choice opens the inspector as a drawer from
+	   the end edge, over the sheet — on a phone the drawer is the whole screen, so one picker is in view
+	   at a time and closing it lands back on the sheet where the press was; at rest there is no drawer */
+	@media (max-width: 1100px) {
 		.split {
 			grid-template-columns: minmax(0, 1fr);
 		}
@@ -303,24 +286,9 @@
 			background: var(--color-overlay);
 		}
 	}
-	/* on a phone the inspector can't hold a list and a diff beside the sheet — it moves below, still a
-	   full pane rather than a squeezed column */
 	@media (max-width: 640px) {
-		.build-page {
-			height: auto;
-		}
-		.split {
-			grid-template-columns: minmax(0, 1fr);
-		}
-		.sheet,
 		.inspector {
-			overflow: visible;
-		}
-		.inspector {
-			border-inline-start: 0;
-			border-top: var(--border-thin) solid var(--color-border);
-			padding-inline-start: 0;
-			padding-top: var(--space-4);
+			padding: var(--space-3);
 		}
 	}
 </style>
