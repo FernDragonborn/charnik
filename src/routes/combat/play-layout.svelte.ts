@@ -1,9 +1,10 @@
 /*
- * Which layout the play screen takes (`work/play-layout.md` ▸ LAYOUT-WIDTHS): a finger gets the phone
+ * Which layout the play screen takes (`internals/ui.md` ▸ A narrow window): a finger gets the phone
  * layout, a mouse in a window below the columns threshold gets the panels dealt into columns of tabs,
  * and anything wider keeps the panel columns it has. Read live, so dragging the window re-lays it.
  */
 import { MediaQuery } from 'svelte/reactivity';
+import { ARRANGEMENT_SCREEN, type ArrangementScreen } from '#lib/character/arrangement.ts';
 import {
 	COLUMNS_WINDOW_QUERY,
 	FINGER_QUERY,
@@ -37,6 +38,13 @@ class PlayLayoutWatch {
 		if (this.finger.current && this.narrow.current) return PLAY_LAYOUT.phone;
 		if (this.columns.current) return PLAY_LAYOUT.columns;
 		return PLAY_LAYOUT.wide;
+	}
+
+	/** Whose row order and pins the sheet shows: the phone's own, or the one the desktops share. */
+	get screen(): ArrangementScreen {
+		return this.current === PLAY_LAYOUT.phone
+			? ARRANGEMENT_SCREEN.phone
+			: ARRANGEMENT_SCREEN.desktop;
 	}
 
 	/** The empty log's hint: tap to a finger, click to a mouse. */

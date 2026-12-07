@@ -210,6 +210,10 @@ launch, which is exactly what `actionsHidden` and then `panelsCollapsed` each di
 here. `panelsCollapsed` is the one that also holds the two sheet SECTIONS (`abilities`, `combat`),
 so it is never reconciled against the panel list the way `panelColumns` is.
 
+`ui.phoneArrangement` holds the phone's own `rowOrder`, `spellsPinned` and `featuresPinned`
+(`character/arrangement.ts`). It is absent until the player first changes one of them on a phone, and
+while it is absent the phone reads the desktop's.
+
 `ui.columnTabs` keeps the active tab for each group of panels in the narrow desktop layout.
 An older save opens each group's first tab and keeps its panel, row and pin settings.
 `ui.playTabsHidden` records which tabs the player hides on the phone and the column layout.

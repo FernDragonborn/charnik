@@ -2288,7 +2288,7 @@ describe('CombatVM · UBUG-16 — a resource chip RUNS its action, it is not a b
 describe('PanelLayout · a saved layout is reconciled with the panels that exist (N1)', () => {
 	it('picks a tab independently for each set of column tabs', () => {
 		const c = newCharacter('columns', 'Columns', '5e');
-		const layout = new PanelLayout(undefined, undefined, undefined, () => c.ui);
+		const layout = new PanelLayout(undefined, undefined, () => c.ui);
 		const narrow = ['actions', 'spells', 'inventory'];
 		const broad = ['actions', 'inventory'];
 		layout.pickColumnTab(narrow, 'spells');
@@ -2301,7 +2301,7 @@ describe('PanelLayout · a saved layout is reconciled with the panels that exist
 
 	it('hides and restores tabs without changing their saved selection or the other layout', () => {
 		const c = newCharacter('arrange', 'Arrange', '5e');
-		const layout = new PanelLayout(undefined, undefined, undefined, () => c.ui);
+		const layout = new PanelLayout(undefined, undefined, () => c.ui);
 		const group = ['actions', 'spells'];
 		layout.pickColumnTab(group, 'spells');
 		layout.toggleTabShown('columns', 'spells');
@@ -2366,7 +2366,6 @@ describe('PanelLayout · a saved layout is reconciled with the panels that exist
 		const saved: string[][] = [];
 		const layout = new PanelLayout(
 			() => {},
-			() => undefined,
 			(ids) => saved.push(ids),
 		);
 		layout.toggle('skills');

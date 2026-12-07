@@ -605,7 +605,7 @@ A shared class lives in exactly ONE place. Reuse before making a scoped lookalik
 - `function simulateUpdateAvailable` — Dev-only: light the update chip without a published release, to preview its styling/states.
 - `function installUpdate` — Download + install the update the last check found, reporting progress; Rust restarts into the * new version when it …
 
-## Library functions & types (236 modules)
+## Library functions & types (237 modules)
 
 ### `src/lib/actions/anchored.ts`
 
@@ -765,6 +765,14 @@ A shared class lives in exactly ONE place. Reuse before making a scoped lookalik
 - `function firedAmmunition` — What a weapon fires: the kind when its row names one, `null` when it fires ammunition of a kind * its source never st…
 - `interface CarriedStack` — One carried thing, as far as this question needs it.
 - `function ammunitionStacks` — The stacks a shot may come from: ammunition of the fired kind, or every stack of ammunition when * the weapon names n…
+
+### `src/lib/character/arrangement.ts`
+
+- `const ARRANGEMENT_SCREEN`
+- `type ArrangementScreen`
+- `type Arrangement`
+- `const arrangementOf` — What this screen shows.
+- `function editableArrangementOf` — What this screen changes — on a phone, its own copy, made from the desktop's on first use.
 
 ### `src/lib/character/assemble.ts`
 
@@ -1314,7 +1322,7 @@ A shared class lives in exactly ONE place. Reuse before making a scoped lookalik
 ### `src/lib/config/narrow-window.ts`
 
 - `const NARROW_WINDOW_QUERY` — Where the app's narrow layout starts (`docs/internals/ui.md` ▸ A narrow window): one width, so * the warning, the lay…
-- `const FINGER_QUERY` — A finger rather than a mouse — what tells a phone from a desktop window dragged small * (`work/play-layout.md` ▸ LAYO…
+- `const FINGER_QUERY` — A finger rather than a mouse — what tells a phone from a desktop window dragged small * (`internals/ui.md` ▸ A narrow…
 - `const COLUMNS_WINDOW_QUERY` — Below this a mouse-driven play screen deals its panels into columns of tabs * (`work/play-layout.md` ▸ NARROW-DESKTOP…
 - `const THREE_COLUMNS_QUERY` — Wide enough for three columns of tabs rather than two.
 
@@ -2928,4 +2936,4 @@ A shared class lives in exactly ONE place. Reuse before making a scoped lookalik
 - `function didYouMean` — The suffix to append to an error reason: ` — did you mean "x" or "y"?`, or '' if nothing is * close.
 
 ---
-_68 tokens · 116 global classes · 63 components · 1767 exports across 253 modules · 138 duplicate suspects._
+_68 tokens · 116 global classes · 63 components · 1772 exports across 254 modules · 138 duplicate suspects._

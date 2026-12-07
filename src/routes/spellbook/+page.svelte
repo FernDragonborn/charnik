@@ -194,7 +194,7 @@
 		if (e) e.prepared = !e.prepared;
 		if (character) void saveCharacterGuarded(character);
 	}
-	const isPinned = (id: string) => character?.ui.spellsPinned.includes(id) ?? false;
+	const isPinned = (id: string) => combat.pinned[id] === true;
 	function togglePin(id: string) {
 		if (!character) return;
 		combat.togglePin(id);

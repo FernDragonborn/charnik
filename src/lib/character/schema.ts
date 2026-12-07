@@ -493,6 +493,15 @@ const uiSchema = z
 		 *  holds twice is one entry: a player hiding "Ability Score Improvement" means all of them. */
 		featuresHidden: z.array(z.string()).default([]),
 		featuresPinned: z.array(z.string()).default([]),
+		/** The phone's own row order and pins (`character/arrangement.ts`). Absent until the player
+		 *  first arranges on a phone, and until then the phone reads the desktop's. */
+		phoneArrangement: z
+			.object({
+				rowOrder: z.record(z.string(), z.array(z.string())).default({}),
+				spellsPinned: z.array(z.string()).default([]),
+				featuresPinned: z.array(z.string()).default([]),
+			})
+			.optional(),
 		/** Coin denominations this character does not use, hidden from the purse (electrum is why this
 		 *  exists). A view preference, so hiding a coin never touches what is in it. */
 		coinsHidden: z.array(z.string()).default([]),

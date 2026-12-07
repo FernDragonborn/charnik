@@ -93,6 +93,10 @@ does not reliably hit. It HIT-TESTS rather than reading boxes, because most of t
 already carry an invisible `::before` expander — a box-size census calls those broken and sends you to
 fix what is already fixed.
 
+**`tools/visual/layout-widths.mjs`** says which layout the play screen takes at each threshold's edge,
+fresh and with the window dragged across it, and fails on a wrong layout or a page that scrolls
+sideways. Run it after touching `config/narrow-window.ts` or `play-layout.svelte.ts`.
+
 Also here: `tools/visual/css-dups.mjs`, `css-name-collisions.mjs`, `css-classes.mjs`, and the
 class-refactor helpers `hoist-class.mjs` and `rename-class.mjs`.
 
