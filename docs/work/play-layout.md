@@ -81,10 +81,12 @@ and a panel's rows share one Tab stop with their controls on the arrows.
   the player reduce each stack (P41). Using the last consumable removes its row and the strip
   says how many remain (P47).
   What Use does and which items offer it is `mechanics.md` ▸ ITEM-ACTS.
-  **Left:** the audit of the tab bar's hidden tabs, the Standard actions sheet (P3, P3b) and the
-  Items tab (P13, P14, P41, P47).
-  Mine as the pinned set — until RESOURCE-PIN it shows the attacks and the effects;
-  the item detail's Pin to Mine; and every *new idea* frame, which are their own items.
+  Driven at 393 by finger: hiding every tab but Mine drops the bar and Arrange still brings each
+  back; the Standard actions sheet closes on a pick and on Escape with focus back on its row; Items
+  adds one per press with the way back, its detail's quantity presses are a finger wide, and the
+  last Use leaves the list and says 0 left.
+  **Left:** Mine as the pinned set and the item detail's Pin to Mine, which RESOURCE-PIN builds;
+  every *new idea* frame is its own item.
   **Built against the mock's frames:** the top bar tucked and pulled down from the sheet's top (the
   maintainer's call), the strip's time behind the clock (P36), Skills (P4) and Items' top card (P13).
   The effects row counts what is out of sight as "+N ›", measured as it scrolls, and the count opens
