@@ -89,7 +89,7 @@ a row that English clears. `--width=` / `--height=` take one size, e.g. a landsc
 `--theme=light` selects the light theme. Both tools run with reduced motion. Same `BASE` caveat as above.
 
 It prints one advisory beside the failures: a **tap-target census** of controls a 24×24 finger square
-does not reliably hit. It HIT-TESTS rather than reading boxes, because most of the small controls here
+does not reliably hit, on every route and on each of the phone play screen's tabs. It HIT-TESTS rather than reading boxes, because most of the small controls here
 already carry an invisible `::before` expander — a box-size census calls those broken and sends you to
 fix what is already fixed.
 

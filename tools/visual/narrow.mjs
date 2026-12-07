@@ -184,6 +184,15 @@ for (const profile of PROFILES) {
 		if (width === PROFILES.find(({ touch }) => touch)?.width) {
 			for (const target of await page.evaluate(findSmallTargets))
 				smallTargets.add(`${route}  ${target}`);
+			// the phone's play screen shows one tab at a time: every tab is its own set of controls
+			const phoneTabs = page.locator('.phone-tab');
+			for (let tab = 1; tab < (await phoneTabs.count()); tab++) {
+				await phoneTabs.nth(tab).tap();
+				await page.waitForTimeout(250);
+				const name = await phoneTabs.nth(tab).innerText();
+				for (const target of await page.evaluate(findSmallTargets))
+					smallTargets.add(`${route} ▸ ${name}  ${target}`);
+			}
 		}
 	}
 	await context.close();

@@ -206,6 +206,12 @@ The play screen chooses among three layouts live (`config/narrow-window.ts`, `pl
   popover lists (`CharacterFacts.svelte`) and the story from the builder (`build.notes`); Features;
   and Notes, what the player writes while playing (`play.notes`). Both texts are one bullet per
   line, a line added from the field at their foot and the whole text behind Edit (`NoteLines`).
+  Under a finger (`playLayout.byFinger`, any width) a pool is never a row of pips: spell slots and
+  resource uses are a stepper — spend one, regain one, and Restore for the slots (P5,
+  `PoolStepper.svelte`), each press the pip index a mouse's pip row hands the same play action. A
+  press that only shows on hover does not stand there invisible: the spell row's ⇡ is hidden and
+  its picker is an act in the row's menu, which every pointer and the keyboard reach. Every
+  control on the phone's tabs passes the finger probe (`tools/visual/narrow.mjs` walks each tab).
   The desktop layouts show the play notes as their own Notes panel, so a line written on the phone
   is there on the desktop. Arranging Bio orders its features, as the panel does elsewhere.
   `MobileWarning` uses the same pointer and width checks.

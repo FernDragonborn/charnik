@@ -259,26 +259,26 @@ position and are given per wave, because most of them were learned the hard way.
   nothing from Part 2, before it. An entry is done when its item's box is `[x]`; an item whose only
   **Left:** is a maintainer's check is done for the queue, and the check waits in the list below it.
   The order is dependency order: a later entry builds on what an earlier one settles.
-  1. **PHONE-PLAY** — its audits and its **Left:** except Mine, which waits for RESOURCE-PIN.
-  2. **MOBILE-ALPHA** — closes when PHONE-PLAY's larger targets replace its four.
-  3. **RESOURCE-PIN** — pins on every row, Mine on every layout: the phone's Mine tab, the narrow
-     desktop's first tab, the wide rail's M2 (COMBAT-RAIL's last code).
-  4. **MINE-STARTER-SET** — the set a new character's Mine is offered.
-  5. **NUMBER-PAD** — one pad for every amount.
-  6. **INITIATIVE-OFFER** — the strip offers the initiative roll.
-  7. **TABLE-REQUEST-PLAYBAR** — the phone's form (P2, P11, P12, P35).
-  8. **TABLE-ENTRY** — the seat badge names the table.
-  9. **MASTERY-HALF** — the attack row's property display, part of the rail design.
-  10. **N3** with its guided build and level-up.
-  11. **PHONE-ROUTES**, then **UNDRAWN-SCREENS**.
-  12. **PICK-CONTROL-STUDY**, **LOCALE-DROP-IN**, **ITEM-AT-THE-TABLE**.
-  13. **THEME-FOLLOWS-SYSTEM**, then **THEME-REDESIGN**, then **THEME-PACK**.
-  14. **APPIMAGE-UPDATE-INFO** and **CATALOG-SCREENSHOT**, which the AppImage catalog requires.
-  15. **A11Y-TIMING**, **UI-READING-2**, **ONBOARD** — last, over screens and controls that have
+  1. **RESOURCE-PIN** — pins on every row, Mine on every layout: the phone's Mine tab, the narrow
+     desktop's first tab, the wide rail's M2 (COMBAT-RAIL's last code). Its Mine closes PHONE-PLAY.
+  2. **MINE-STARTER-SET** — the set a new character's Mine is offered.
+  3. **NUMBER-PAD** — one pad for every amount.
+  4. **INITIATIVE-OFFER** — the strip offers the initiative roll.
+  5. **TABLE-REQUEST-PLAYBAR** — the phone's form (P2, P11, P12, P35).
+  6. **TABLE-ENTRY** — the seat badge names the table.
+  7. **MASTERY-HALF** — the attack row's property display, part of the rail design.
+  8. **N3** with its guided build and level-up.
+  9. **PHONE-ROUTES**, then **UNDRAWN-SCREENS**.
+  10. **PICK-CONTROL-STUDY**, **LOCALE-DROP-IN**, **ITEM-AT-THE-TABLE**.
+  11. **THEME-FOLLOWS-SYSTEM**, then **THEME-REDESIGN**, then **THEME-PACK**.
+  12. **APPIMAGE-UPDATE-INFO** and **CATALOG-SCREENSHOT**, which the AppImage catalog requires.
+  13. **A11Y-TIMING**, **UI-READING-2**, **ONBOARD** — last, over screens and controls that have
       settled.
 
   **The maintainer's checks** — what no harness reaches, collected so a session does not wait on
-  them: COMBAT-RAIL's border dragged with a mouse and the rail's look on an installed build.
+  them: COMBAT-RAIL's border dragged with a mouse and the rail's look on an installed build; on a
+  real phone or tablet, a tap inside a draggable row pressing once and the slot and resource
+  steppers under a thumb.
 
   **Part 2 · a table, minimally.** TABLE-LINK-MVP, the smallest table worth sitting at, to the
   specification in `internals/table-link.md`: a GM hosts and players join with approval outside

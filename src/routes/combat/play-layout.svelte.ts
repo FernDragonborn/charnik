@@ -47,6 +47,11 @@ class PlayLayoutWatch {
 			: ARRANGEMENT_SCREEN.desktop;
 	}
 
+	/** A finger rather than a mouse, whatever the width: what swaps a row of pips for a stepper. */
+	get byFinger(): boolean {
+		return this.finger.current;
+	}
+
 	/** The empty log's hint: tap to a finger, click to a mouse. */
 	get noRollsKey(): string {
 		return this.finger.current ? 'combat.log.noRolls' : 'combat.log.noRollsClick';

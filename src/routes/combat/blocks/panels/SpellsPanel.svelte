@@ -8,7 +8,6 @@
 	import SpellSlotCells from './SpellSlotCells.svelte';
 	import { _ } from '#lib/i18n/index.ts';
 	import { abilityShortLabel } from '#lib/util/format.ts';
-	import { toast } from '#lib/toast/toast.ts';
 	import type { CharacterSheet } from '#lib/character/derive.ts';
 	import { casterForSpell, type SpellcastingClass } from '#lib/character/spellcasting.ts';
 	import { PACT_SLOT_KEY } from '#lib/rules/spellcasting.ts';
@@ -18,6 +17,8 @@
 	import { ISSUE_KEY } from '#lib/effects/token-parser.ts';
 	import { spellcastingBlock } from '#lib/play/cast.ts';
 	import { sayText } from '#lib/util/say.ts';
+	import { playLayout } from '../../play-layout.svelte.ts';
+	import PoolStepper from '../PoolStepper.svelte';
 
 	let {
 		s,
@@ -65,10 +66,22 @@
 				)
 			: '';
 
+	/** A spell cast as a bonus action or a reaction says so; an action is the default and says nothing. */
+	const castTime = (r: Row) =>
+		r.castTimeIcon
+			? $_(r.castTimeIcon === 'react' ? 'combat.spells.reaction' : 'combat.spells.bonusAction')
+			: '';
+
+	const groupName = (g: (typeof groups)[number]) =>
+		g.labelKey
+			? $_(g.labelKey, { default: g.label, ...(g.labelValues ? { values: g.labelValues } : {}) })
+			: g.label;
+
 	function spellMenu(r: Row, event: Event): void {
 		const caster = casterForSpell(s, r.ref);
 		const parts = [
 			says(r),
+			castTime(r),
 			resolutionLabel(r),
 			...(caster
 				? [
@@ -84,6 +97,12 @@
 				why: parts.join('\n'),
 				pin: { on: !!pinned[r.ref], toggle: () => combat.togglePin(r.ref) },
 				compendium: articleHref(r.ref),
+				// the way to a higher slot or a pool where the row's ⇡ cannot be seen: under a finger
+				// there is no hover to show it, and a keyboard reaches the menu from the row
+				acts:
+					r.level > 0 && combat.hasCastChoice(r)
+						? [{ label: $_('combat.spells.castUpcast'), run: (e) => combat.openUpcast(r, e) }]
+						: [],
 			},
 			event,
 		);
@@ -160,13 +179,14 @@
 		{#each groups as g (g.key)}
 			<div class="spgroup">
 				<div class="spell-category eyebrow" class:star={g.key === 'pinned'}>
-					{g.labelKey
-						? $_(g.labelKey, {
-								default: g.label,
-								...(g.labelValues ? { values: g.labelValues } : {}),
-							})
-						: g.label}
-					{#if !compact && g.slots}{@const sl = g.slots}<SlotPips
+					{groupName(g)}
+					{#if !compact && g.slots && playLayout.byFinger}{@const sl = g.slots}<PoolStepper
+							name={groupName(g)}
+							left={sl.full - sl.spent}
+							full={sl.full}
+							restorable
+							onpip={(i) => slotClick(g.key, sl.full, sl.spent, i)}
+						/>{:else if !compact && g.slots}{@const sl = g.slots}<SlotPips
 							full={sl.full}
 							spent={sl.spent}
 							title={$_('combat.spells.slotPip')}
@@ -244,19 +264,16 @@
 							</span>
 						{:else}<span></span>{/if}
 						<span class="spell-level"
-							>{#if r.castTimeIcon}{@const when = $_(
-									r.castTimeIcon === 'react'
-										? 'combat.spells.reaction'
-										: 'combat.spells.bonusAction',
-								)}<button
+							><!-- the casting time is a mark, not a press: it is said on hover and in the row's menu,
+							     and a 12px target beside the cast is too small for a finger -->{#if r.castTimeIcon}<span
 									class="cast-icon"
-									use:provenance={when}
-									aria-label={when}
-									onclick={() => toast($_('combat.notice.castingTime', { values: { when } }))}
+									role="img"
+									use:provenance={castTime(r)}
+									aria-label={castTime(r)}
 									><Icon
 										name={r.castTimeIcon === 'react' ? 'corner-down-left' : 'zap'}
 										size={12}
-									/></button
+									/></span
 								>{/if}{#if r.level > 0 && combat.hasCastChoice(r)}<!-- cast-SOURCE picker: more than one way to pay — a higher slot (item 1) or a pool instead of a slot (FEAT-FREE-CAST) --><button
 									class="upcast-btn"
 									aria-label={$_('combat.spells.castUpcast')}
@@ -474,6 +491,13 @@
 	.spell-row .spell-level .upcast-btn:hover {
 		opacity: 1;
 		background: var(--color-resource-soft);
+	}
+	/* no hover under a finger, so the ⇡ would stand invisible and still take taps: its picker is in
+	   the row's menu there */
+	@media (pointer: coarse) {
+		.spell-row .spell-level .upcast-btn {
+			display: none;
+		}
 	}
 	.prep {
 		position: relative;

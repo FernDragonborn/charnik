@@ -1083,7 +1083,6 @@
 			"actionUnresolvedBody": "Its formula “{formula}” could not be worked out. Content health says what is wrong with it.",
 			"effectMissing": "{name} can’t take effect",
 			"effectMissingBody": "It applies “{id}”, and no effect by that name is loaded — add it to your effects file, or correct the name on the option.",
-			"castingTime": "Casting time: {when}",
 			"castingReaction": "reaction",
 			"castingBonus": "bonus action",
 			"actionUsed": "{name} — action used",
@@ -1429,6 +1428,12 @@
 			"addLine": "Add a line…",
 			"edit": "Edit",
 			"done": "Done"
+		},
+		"pool": {
+			"spendOne": "Spend one {name}",
+			"regainOne": "Regain one {name}",
+			"restore": "Restore",
+			"restoreAll": "Restore every {name}"
 		}
 	},
 	"command": {
