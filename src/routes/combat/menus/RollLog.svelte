@@ -32,7 +32,8 @@
 	const actions = $derived(actionRuns(combat.journal.log));
 	/** What the GM is waiting on stands above the rolls, with every answer — the tray among them,
 	 *  which the playbar has no room to offer. */
-	const asked = $derived(table.asks.shown);
+	// the queue: every request waiting, oldest first, each with every answer (P12, P35)
+	const asked = $derived(table.asks.requests);
 
 	/** An act and what followed from it: the act stays in view, what it led to folds away
 	 *  (audit-oct-27 U7) — the delta under the act already says what moved. */
@@ -60,16 +61,27 @@
 </script>
 
 <div class="log-head"><span class="menu-title eyebrow">{$_('combat.log.rollLog')}</span></div>
-{#if asked}
-	<section class="log-asked system-question" aria-labelledby="log-asked-what">
-		<span class="eyebrow">{$_('table.prompt.title')}</span>
-		<p class="log-asked-what" id="log-asked-what">
-			<TableRequestLine
-				request={asked.request}
-				sheetState={(id) => table.asks.stateFor(id)?.label}
-			/>
-		</p>
-		<div class="log-asked-answers"><TableRequestAnswers pending={asked} /></div>
+{#if asked.length}
+	<section class="log-asked system-question" aria-labelledby="log-asked-title">
+		<span class="eyebrow" id="log-asked-title"
+			>{$_('table.prompt.waiting', { values: { count: asked.length } })}</span
+		>
+		<p class="log-asked-note">{$_('table.prompt.subtitle')}</p>
+		{#each asked as pending (pending.requestId)}
+			{@const defended = table.asks.defendedOf(pending.request)}
+			<div class="log-asked-one" role="group" aria-label={$_('table.prompt.title')}>
+				<p class="log-asked-what">
+					<TableRequestLine
+						request={pending.request}
+						sheetState={(id) => table.asks.stateFor(id)?.label}
+					/>{#if defended}
+						<span class="log-asked-after"
+							>{$_('table.prompt.afterDefenses', { values: { final: defended.final } })}</span
+						>{/if}
+				</p>
+				<div class="log-asked-answers"><TableRequestAnswers {pending} /></div>
+			</div>
+		{/each}
 	</section>
 {/if}
 <div class="log-scroll">
@@ -153,6 +165,22 @@
 		border: var(--border-thin) solid var(--color-accent-deep);
 		border-radius: var(--radius);
 		background: var(--color-accent-soft);
+	}
+	.log-asked-note {
+		margin: 0;
+		font-size: var(--font-size-xs);
+		color: var(--color-text-muted);
+	}
+	.log-asked-one + .log-asked-one {
+		padding-top: var(--space-1-5);
+		border-top: var(--border-thin) solid var(--color-accent-deep);
+	}
+	.log-asked-after {
+		margin-inline-start: var(--space-1-5);
+		font-family: inherit;
+		font-weight: 400;
+		font-size: var(--font-size-sm);
+		color: var(--color-text-muted);
 	}
 	.log-asked-what {
 		margin: 0;

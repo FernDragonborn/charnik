@@ -100,8 +100,9 @@
 	// asks instead (`TableRequestDialog`).
 	const narrow = new MediaQuery(NARROW_WINDOW_QUERY);
 	/** The narrow desktop's columns hold the request in a band over the line, at any width they run. */
-	const banded = $derived(playLayout.current === PLAY_LAYOUT.columns);
-	const holds = $derived(!narrow.current || banded);
+	const banded = $derived(!phone && playLayout.current === PLAY_LAYOUT.columns);
+	// a phone holds it in this strip on every tab, under the thumb (P11): its count opens the queue
+	const holds = $derived(!narrow.current || banded || phone);
 	$effect(() => {
 		table.asks.playbarHolds = holds;
 		return () => {
@@ -152,6 +153,30 @@
 	{/key}
 {/snippet}
 
+{#snippet phoneRequestFace(pending: NonNullable<typeof table.asks.shown>)}
+	{#key pending.requestId}
+		<div class="request-face phone-request" role="group" aria-labelledby="playbar-request-what">
+			<span class="request-said phone-request-said" id="playbar-request-what"
+				><b>{$_('table.prompt.short')}</b> · <TableRequestLine
+					request={pending.request}
+					sheetState={(id) => table.asks.stateFor(id)?.label}
+				/>{#if defended}
+					· {$_('table.prompt.afterDefenses', { values: { final: defended.final } })}{/if}</span
+			>
+			<!-- the queue: every request with every answer, then the log -->
+			<button
+				type="button"
+				class="count-pill phone-request-count"
+				aria-label={$_('table.prompt.queue', { values: { count: waiting } })}
+				onclick={(e) => openMenu('log', e)}>{waiting}</button
+			>
+			<span class="request-answers system-question">
+				<TableRequestAnswers {pending} acceptOnly />
+			</span>
+		</div>
+	{/key}
+{/snippet}
+
 <div class="playbar" class:phone class:banded={pending && banded}>
 	<!-- said once as it arrives: a live region announces a CHANGE, so it stands here empty before the
 	     request does, rather than arriving with its words already in it -->
@@ -163,7 +188,7 @@
 	>
 	{#if pending && banded}
 		<!-- the narrow desktop asks in a band over the line, so the last roll and the tray stay in
-		     sight while the request waits (work/play-layout.md ▸ TABLE-REQUEST-PLAYBAR, N2) -->
+		     sight while the request waits (internals/table-link.md ▸ A request waits beside the sheet, N2) -->
 		<div class="request-band">{@render requestFace(pending)}</div>
 	{/if}
 	<div
@@ -171,7 +196,9 @@
 		class:empty={!last && !(pending && !banded) && !lineNotice}
 		class:asking={!!pending && !banded}
 	>
-		{#if pending && !banded}
+		{#if pending && phone}
+			{@render phoneRequestFace(pending)}
+		{:else if pending && !banded}
 			{@render requestFace(pending)}
 		{:else if owedSave && combat.conc}
 			<div class="owed-save" role="group" aria-labelledby="playbar-owed-save">
@@ -391,6 +418,22 @@
 		align-items: center;
 		gap: var(--space-2);
 		padding: var(--space-2) var(--space-3);
+	}
+	.phone-request {
+		gap: var(--space-2);
+		padding-inline-end: var(--space-2);
+	}
+	.phone-request-said {
+		display: block;
+		padding: 0 var(--space-2) 0 var(--space-3);
+		font-size: var(--font-size-sm);
+		overflow-wrap: anywhere;
+	}
+	.phone-request-count {
+		flex: none;
+		min-inline-size: var(--size-touch);
+		min-block-size: var(--size-touch);
+		cursor: pointer;
 	}
 	.owed-said {
 		flex: 1;

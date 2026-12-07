@@ -33,6 +33,7 @@ import {
 	type RememberedTable,
 	type RequestId,
 	type TableAnswer,
+	type TableId,
 	type TableLink,
 	type TableRequest,
 	type TableRole,
@@ -99,6 +100,8 @@ export class TableVM {
 	// --- a player's seat --------------------------------------------------------------------------
 	/** The digits to read to the GM. */
 	code = $state('');
+	/** The table a player's seat is at, so the seat can be named from the tables remembered. */
+	private playerTable = $state<TableId | null>(null);
 	connection = $state<ConnectionState>(CONNECTION.connecting);
 	/** What the GM asked of this player, waiting for a press. */
 	asks = new PlayerRequests(
@@ -161,6 +164,7 @@ export class TableVM {
 
 	private async sitAsPlayer(seat: PlayerSeat): Promise<void> {
 		this.playerSeat = seat;
+		this.playerTable = seat.table;
 		this.code = seat.code;
 		this.connection = CONNECTION.connecting;
 		this.asks.clear();
@@ -223,6 +227,13 @@ export class TableVM {
 	/** The tables this app can return to: sat at, and not left. */
 	remembered = $state<RememberedTable[]>([]);
 
+	/** The name of the table a player's seat is at, as remembered; empty until the list is loaded. */
+	seatTableName = $derived(
+		this.remembered.find(
+			(known) => known.table === this.playerTable && known.role === TABLE_ROLE.player,
+		)?.name ?? '',
+	);
+
 	loadRemembered = async (): Promise<void> => {
 		this.remembered = await this.link().remembered();
 	};
@@ -268,6 +279,7 @@ export class TableVM {
 		this.stopListening = null;
 		this.gmSeat = null;
 		this.playerSeat = null;
+		this.playerTable = null;
 		this.role = TABLE_ROLE.none;
 		this.players = [];
 		this.asked = [];

@@ -3037,7 +3037,10 @@
 			"inTray": "Build in the tray",
 			"afterDefenses": "{final} after your defenses",
 			"cannotRoll": "This sheet has nothing by that name to roll, so you can only decline.",
-			"cannotEffect": "This app has no state called “{id}” — the GM may be using content you do not have. You can only decline."
+			"cannotEffect": "This app has no state called “{id}” — the GM may be using content you do not have. You can only decline.",
+			"short": "GM asks",
+			"queue": "{count} waiting — open the queue",
+			"waiting": "Waiting on you · {count}"
 		},
 		"remembered": {
 			"title": "Tables you sat at",
@@ -3090,7 +3093,8 @@
 			"open": "Open",
 			"leave": "Leave",
 			"cancel": "Cancel",
-			"seatedAt": "Seated at a table"
+			"seatedAt": "Seated at a table",
+			"seatedAtName": "Seated at {name}"
 		}
 	},
 	"units": {
