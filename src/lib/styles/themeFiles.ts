@@ -19,6 +19,7 @@ interface ThemeFile {
 	format: 'charnik-theme';
 	version: 1;
 	name: string;
+	kind?: string;
 	tokens: Record<string, string>;
 }
 
@@ -53,6 +54,7 @@ export function serializeTheme(theme: CustomTheme): string {
 		format: 'charnik-theme',
 		version: 1,
 		name: theme.name,
+		...(theme.kind ? { kind: theme.kind } : {}),
 		tokens: sanitizeThemeTokens(theme.tokens),
 	};
 	return JSON.stringify(file, null, 2);
@@ -71,7 +73,9 @@ export function themeFromJson(
 	if (Object.keys(tokens).length === 0) return null; // not a theme (or all-unsafe)
 	const name =
 		(typeof obj.name === 'string' && obj.name.trim()) || fallbackName || 'Imported theme';
-	return { id: uniqueThemeId(name, taken), name, tokens };
+	// the kind is a short word kept as written: it is compared, never injected into CSS
+	const kind = typeof obj.kind === 'string' && /^[a-z-]{1,20}$/.test(obj.kind) ? obj.kind : null;
+	return { id: uniqueThemeId(name, taken), name, ...(kind ? { kind } : {}), tokens };
 }
 
 /** Load every theme file from `themes/`, newest-first-agnostic. Bad/foreign files are skipped, never

@@ -18,6 +18,8 @@
 	import { registerCustomThemes } from '#lib/styles/customThemes.ts';
 	import { BUNDLED_THEMES } from '#lib/styles/presetThemes.ts';
 	import { initThemes } from '#lib/styles/themeFiles.ts';
+	import { THEME_KIND } from '#lib/styles/theme-choice.ts';
+	import { themeOnScreen } from '#lib/stores/theme-on-screen.svelte.ts';
 	import { ui } from '#lib/stores/ui.svelte.ts';
 	import { dirFor, locale as i18nLocale, _ } from '#lib/i18n/index.ts';
 	import CommandPalette from '#lib/components/CommandPalette.svelte';
@@ -178,7 +180,7 @@
 		// themes are seeded into app.customThemes as files (see syncThemes), so this one list covers them.
 		registerCustomThemes(app.customThemes);
 		const el = document.documentElement;
-		el.dataset.theme = app.theme;
+		el.dataset.theme = themeOnScreen.id;
 		el.lang = app.activeLocale;
 		el.dir = dirFor(app.activeLocale);
 	});
@@ -391,10 +393,10 @@
 	}
 
 	function toggleTheme() {
-		app.theme = app.theme === 'dark' ? 'light' : 'dark';
+		themeOnScreen.toggle();
 	}
-	// svelte-sonner only accepts light/dark/system; custom theme ids render on the dark base.
-	const toasterTheme = $derived(app.theme === 'light' ? 'light' : 'dark');
+	// svelte-sonner only accepts light/dark/system: a custom theme is told by its kind
+	const toasterTheme = $derived(themeOnScreen.kind);
 
 	/** Content packs with an update waiting — the count the header chip shows. */
 	const pendingPacks = $derived(Object.keys(updates.pending).length);
@@ -482,7 +484,7 @@
 			use:provenance={$_('settings.theme')}
 			aria-label={$_('settings.theme')}
 		>
-			<Icon name={app.theme === 'dark' ? 'moon' : 'sun'} />
+			<Icon name={themeOnScreen.kind === THEME_KIND.dark ? 'moon' : 'sun'} />
 		</button>
 		<button
 			type="button"

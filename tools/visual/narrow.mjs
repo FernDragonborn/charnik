@@ -143,7 +143,10 @@ for (const profile of PROFILES) {
 	await context.addInitScript(
 		({ theme, locale }) => {
 			if (localStorage.getItem('charnik:app') === null) {
-				localStorage.setItem('charnik:app', JSON.stringify({ theme, activeLocale: locale }));
+				localStorage.setItem(
+					'charnik:app',
+					JSON.stringify({ themeMode: theme, activeLocale: locale }),
+				);
 			}
 		},
 		{ theme: THEME, locale: LOCALE },

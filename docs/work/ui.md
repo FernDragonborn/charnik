@@ -39,27 +39,8 @@
       already stands on Settings ▸ General, a longer double-tap window would go beside it, and one
       pane asked for once beats three settings arriving separately.
 
-- [ ] **THEME-FOLLOWS-SYSTEM · a first start is dark on a light desktop — 0.9.0.** The AppImage
-      catalog (appimage.github.io) lists Charnik and its test asks for a light default, with dark
-      only when the system is set to dark or the player picks it. Today `defaults()` in
-      `stores/app.svelte.ts` sets `theme: 'dark'`, and nothing reads `prefers-color-scheme`.
-      **The maintainer's model:** the player picks a light theme and a dark theme separately, from
-      every theme of that kind, and a mode chooses between the two: System (the default), Light or
-      Dark. System resolves through `matchMedia('(prefers-color-scheme: dark)')` and follows its
-      `change` event. WebKitGTK reports the GTK preference through that query. The topbar's
-      moon/sun shows which of the two is on screen, and a press switches to the other pick, a custom
-      one included — today it drops a custom theme for the built-in. That
-      makes the press an explicit Light or Dark mode.
-      **What it needs:** a theme declares its kind. `CustomTheme` gains `kind`, an open enum
-      (`light`, `dark`), and the bundled palettes declare theirs. The app state changes from one
-      `theme` field to the mode plus the two picks. A saved `theme` migrates into the pick of its
-      kind with the matching mode, so a player who chose dark keeps dark. The change also touches the
-      layout's apply, `toasterTheme`, Settings ▸ General (the mode and two pickers, with uk/en
-      strings), the fallback after a picked custom theme is deleted (the built-in of the same kind),
-      and the first paint in `app.html`, which stays dark until the layout mounts. Size: about
-      150 lines plus tests over both kinds and the migration.
 - [ ] **THEME-REDESIGN · the built-in light and dark themes are replaced by better-looking
-      ones.** The maintainer's call, made together with THEME-FOLLOWS-SYSTEM: each of the two
+      ones.** The maintainer's call: each of the two
       built-ins in `tokens.css` is redrawn. Two or three rendered variants of each go to
       `design-preview/` for the maintainer to choose from. The light one is what the AppImage
       catalog's screenshot shows on a first start.
@@ -73,7 +54,7 @@
       dark: Base16 Default Dark, Base2Tone Desert Dark, Brogrammer, Ciapre, FunForest, Gruvbox
       Dark, JetBrains Dracula, SeaShells. Light: each one's own light variant where the scheme has
       one, otherwise a light theme that suits it. They join `BUNDLED_THEMES` in
-      `styles/presetThemes.ts` with a declared kind (THEME-FOLLOWS-SYSTEM).
+      `styles/presetThemes.ts` with a declared kind (`../internals/ui.md` ▸ Which theme is on screen).
       **First, the mapping.** These are terminal and editor schemes, and a terminal scheme is about
       16 ANSI colours plus background, foreground, cursor and selection. Charnik's theme is 27
       semantic colour tokens (`THEMEABLE_TOKENS`), such as surface, border, accent, resource, good and
@@ -108,9 +89,8 @@
       character other than through level-up, and a level-up kept as a draft; the builder between
       1100px and a phone; where a character's starting languages come from and how many, said beside
       the picks; the roster's search, sort, duplicate and rename; character export and import on the
-      web; the way back to a bundled theme that was deleted; an article's history; a fork tied to the
-      row it forks; "Restore demo character" on an empty roster. Each is drawn before it is built.
-      All ten are drawn with two answers each in `design-preview/undrawn-screens-variants.html`.
+      web; an article's history; a fork tied to the row it forks; "Restore demo character" on an empty roster. Each is drawn before it is built.
+      All nine are drawn with two answers each in `design-preview/undrawn-screens-variants.html`.
       **Left:** the maintainer's pick, screen by screen.
 
 - [ ] **UI-READING-2 · the second reading of the UI, for use.** The first one (desktop 1024–1536,

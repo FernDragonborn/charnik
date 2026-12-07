@@ -263,7 +263,7 @@ position and are given per wave, because most of them were learned the hard way.
   2. **N3** with its guided build and level-up.
   3. **PHONE-ROUTES**, then **UNDRAWN-SCREENS**.
   4. **PICK-CONTROL-STUDY**, **LOCALE-DROP-IN**, **ITEM-AT-THE-TABLE**.
-  5. **THEME-FOLLOWS-SYSTEM**, then **THEME-REDESIGN**, then **THEME-PACK**.
+  5. **THEME-REDESIGN**, then **THEME-PACK**.
   6. **APPIMAGE-UPDATE-INFO** and **CATALOG-SCREENSHOT**, which the AppImage catalog requires.
   7. **A11Y-TIMING**, **UI-READING-2**, **ONBOARD** — last, over screens and controls that have
       settled.
