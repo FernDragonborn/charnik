@@ -137,9 +137,10 @@
 		void goto(resolve(`combat`));
 	}
 
-	// Under the stacked layout (the media query below) the inspector sits under the whole sheet, so a
-	// press that opens it showed nothing at all: a NEW target brings it into view.
-	const STACKED_QUERY = '(max-width: 1100px)';
+	// Under the stacked layout of a phone (the media query below) the inspector sits under the whole
+	// sheet, so a press that opens it showed nothing at all: a NEW target brings it into view. Between
+	// that and 1100px it is a drawer over the sheet instead, and needs no scroll.
+	const STACKED_QUERY = '(max-width: 640px)';
 	let inspectorEl = $state<HTMLElement>();
 	// undefined until the first run: whatever the page opens on by itself is not a press
 	let shownKey: string | null | undefined;
@@ -198,7 +199,17 @@
 				<ReviewBar create={create} discard={discardEdit} />
 			</div>
 
-			<aside class="inspector scrolly" bind:this={inspectorEl} aria-label={$_('build.inspector.label')}>
+			{#if b.inspector.target}
+				<!-- the drawer's scrim, shown only where the inspector is a drawer: a press on the sheet
+				     beside it closes it, as Escape does from inside -->
+				<div class="drawer-scrim" aria-hidden="true" onclick={() => b.inspector.close()}></div>
+			{/if}
+			<aside
+				class="inspector scrolly"
+				class:open={!!b.inspector.target}
+				bind:this={inspectorEl}
+				aria-label={$_('build.inspector.label')}
+			>
 				<Inspector />
 			</aside>
 		</div>
@@ -262,9 +273,39 @@
 		padding-inline-start: var(--space-4);
 	}
 
-	/* under ~1100px the inspector can't hold a list and a diff side by side with the sheet — it moves
-	   below, still a full pane rather than a squeezed column. */
-	@media (max-width: 1100px) {
+	.drawer-scrim {
+		display: none;
+	}
+	/* between a phone and ~1100px the sheet takes the whole width and a choice opens the inspector as a
+	   drawer from the end edge, over the sheet; at rest, with nothing chosen, there is no drawer */
+	@media (min-width: 641px) and (max-width: 1100px) {
+		.split {
+			grid-template-columns: minmax(0, 1fr);
+		}
+		.inspector {
+			position: fixed;
+			inset-block: 0;
+			inset-inline-end: 0;
+			z-index: 40;
+			width: min(480px, 100vw);
+			padding: var(--space-4);
+			box-shadow: var(--shadow-2);
+			display: none;
+		}
+		.inspector.open {
+			display: block;
+		}
+		.drawer-scrim {
+			display: block;
+			position: fixed;
+			inset: 0;
+			z-index: 39;
+			background: var(--color-overlay);
+		}
+	}
+	/* on a phone the inspector can't hold a list and a diff beside the sheet — it moves below, still a
+	   full pane rather than a squeezed column */
+	@media (max-width: 640px) {
 		.build-page {
 			height: auto;
 		}

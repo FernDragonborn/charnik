@@ -57,7 +57,7 @@
       beside New character). Built: 5, 6 and 9 (`../internals/characters.md` ▸ Characters travel as a
       file), with the demo pill kept whole on a narrow card, and 1 and 2 (`../internals/characters.md`
       ▸ An edit or a level-up left half done), and 4 (`../internals/content.md` ▸ `language_grants`).
-      **Left:** build 3, 7 and 8.
+      3 is built too (`../internals/ui.md` ▸ The builder is a live sheet). **Left:** build 7 and 8.
 
 - [ ] **UI-READING-2 · the second reading of the UI, for use.** The first one (desktop 1024–1536,
       the play screen at 320–1536) stopped short of: a 5e character in play; drags and Arrange; Wild
