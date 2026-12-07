@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { rescueFocus } from '#lib/actions/rescueFocus.ts';
-	// The character in one block, for a desktop window dragged small (`work/play-layout.md` ▸
-	// NARROW-DESKTOP, `design-preview/narrow-desktop-variants.html`): who, how hurt, the three numbers
+	// The character in one block, for a desktop window dragged small (`internals/ui.md` ▸ A narrow window,
+	// `design-preview/narrow-desktop-variants.html`): who, how hurt, the three numbers
 	// and what is on them. Each opens what stood around it on the wide screen — the name its title line
 	// (D11), the hit points the damage, healing and exhaustion (D5), the armour class what it is made of
 	// and the defenses (D10) — so the block stays one block.

@@ -86,7 +86,7 @@
 	.grid {
 		display: grid;
 		/* six across where there is room, and as many as fit where there is not — a narrow window's
-		   column is about 250px (work/play-layout.md ▸ NARROW-DESKTOP) */
+		   column is about 250px (internals/ui.md ▸ A narrow window) */
 		grid-template-columns: repeat(auto-fit, minmax(min(100%, 5rem), 1fr));
 		gap: var(--space-2-5);
 		margin-bottom: var(--space-4-75);

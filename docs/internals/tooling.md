@@ -94,8 +94,8 @@ already carry an invisible `::before` expander — a box-size census calls those
 fix what is already fixed.
 
 **`tools/visual/layout-widths.mjs`** says which layout the play screen takes at each threshold's edge,
-fresh and with the window dragged across it, and fails on a wrong layout or a page that scrolls
-sideways. Run it after touching `config/narrow-window.ts` or `play-layout.svelte.ts`.
+fresh and with the window dragged across it, and fails on a wrong layout or a document larger than
+the window either way. Run it after touching `config/narrow-window.ts` or `play-layout.svelte.ts`.
 **`tools/visual/arrange.mjs`** drives Arrange on the phone and the narrow desktop by finger, mouse and
 keyboard. It waits out the 800ms autosave before it reloads (`work/mechanics.md` ▸ WEB-SAVE-ON-LEAVE).
 

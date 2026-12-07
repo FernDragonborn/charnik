@@ -66,49 +66,6 @@ and a panel's rows share one Tab stop with their controls on the arrows.
   the keyboard already has Alt+↑/↓ and the row menu. Arranging as a mode stays the phone's and the
   narrow desktop's.
 
-- [~] **NARROW-DESKTOP · the column layout for a small desktop window** (`narrow-desktop-variants.html`).
-  A fixed top — the character in one block, one strip that becomes the turn — the last roll at the
-  bottom, and between them columns about 250px wide, each a card whose title is its tabs; the window
-  decides how many stand side by side.
-  **Built** (`../internals/ui.md` ▸ A narrow window): the layout below 1024px for a mouse, two
-  columns dealt as the mock deals them and three from 760px; the top block with the name, the hit
-  points and AC opening their popovers — the hit as one line with healing and exhaustion beside it
-  (D5), the field standing open in the block from 760px (D6), the whole block with its saves at 0
-  hit points — (D10, D11) and the effects as chips under them, exhaustion among them once above 0, concentration
-  first with its way out and the way to add one last; the Skills tab carrying the abilities, the
-  passives, the defenses and the resources; a spell row in two lines in a column; the top bar as one
-  row with the rest behind ⋯; the strip as the mock's one line — pills without glyphs, concentration
-  there only while a save is owed, the dice tray beside the log at the bottom.
-  Each group of column tabs keeps its selection across reloads.
-  The spell column shows slot cells with spend and restore pips, total dice in the slot picker,
-  ritual casting, per-profile DC and attack, and the global casting block above greyed rows
-  (D12–D15).
-  **Left:** the audit of the tab selection kept across reloads and of the spell column (D12–D15).
-  The D4 turn strip needs enough width for its controls inside the compact header.
-  A column does not scroll on its own: at 512×700 its rows (`.dnd-rows`, 963px) spill past the
-  window and the whole document scrolls to 1463px, so the last-roll line leaves the screen.
-  - **D1–D3 · a third of the screen, 512px: two columns, six panels.** Actions beside Skills (what
-    the character does on the left, what is looked up on the right; neither scrolls), Spells beside
-    Effects (concentration, bonus action and reaction marked; an action carries no mark), Items
-    beside Features (a count opens under its ×N; twenty features fit while closed).
-  - **D4 · the mouse in combat.** The strip is the turn; a number explains itself at the pointer
-    (the provenance popover, `internals/ui.md` ▸ rule 3); a feature opens in place.
-  - **D5 · clicking the hit points** opens damage, healing and temporary hit points in one popover;
-    exhaustion lives there too and becomes a chip in the top block once above 0.
-  - **D6 · half the screen, 768px: three columns**, the six tabs dealt into three groups; the
-    hit-point field has room to stand open in the top block.
-  - **D10 · clicking the AC** shows what it is made of, then the defenses and the senses — the same
-    `DefenseStrip` as the wide sheet, without its own AC number.
-  - **D11 · clicking the name** shows level, proficiency bonus, species, background, rules edition
-    and advancement mode — what the title line carries today. In the narrow window only, so the top
-    block keeps the name and the numbers; the maintainer's call.
-  - **D12–D15 · spells with slots in one column.** A level-20 wizard: one cell per level on top says
-    what is left, and the pips on a level's own line spend and restore (D12). The arrow at a row's
-    end picks which slot pays, with the dice each level buys; R casts as a ritual (D13). Two casting
-    classes: each tag carries its own DC and attack, so nobody asks which applies (D14). When
-    nothing can be cast, the reason stands on top and everything under it greys out (D15).
-  - The 0-hit-point states (D7–D9) are built (`../internals/ui.md` ▸ At 0 hit points the whole block is the fight).
-
 - [~] **PHONE-PLAY · the play screen on a phone** (`narrow-combat-variants.html`, 360px, phone-sized
   text). It replaces MOBILE-ALPHA's narrow layout. A top block — name, ⋯, hit points, AC,
   Initiative, Speed, the effects row — then the tab's content, then the log's strip, then a tab bar:

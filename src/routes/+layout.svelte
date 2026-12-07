@@ -448,7 +448,7 @@
 		{/each}
 	</nav>
 	<!-- the controls beside the navigation, said once: in the bar on a wide window, and behind ⋯ in a
-	     narrow one, where the bar stays ONE row (work/play-layout.md ▸ NARROW-DESKTOP's appbar) -->
+	     narrow one, where the bar stays ONE row (internals/ui.md ▸ A narrow window's appbar) -->
 	{#snippet feedbackButton()}
 		<button
 			type="button"

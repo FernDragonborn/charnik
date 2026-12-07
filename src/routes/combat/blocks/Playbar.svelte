@@ -36,7 +36,7 @@
 	import { PLAY_LAYOUT, playLayout } from '../play-layout.svelte';
 
 	// withDice: the narrow layouts keep the dice tray here, beside the log, since their strip has no
-	// room for it (work/play-layout.md ▸ NARROW-DESKTOP)
+	// room for it (internals/ui.md ▸ A narrow window)
 	// withLogCue: off in the wide rail, where the log stands right under the strip
 	let {
 		withDice = false,

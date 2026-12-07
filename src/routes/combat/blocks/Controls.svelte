@@ -15,7 +15,7 @@
 	import { provenance } from '#lib/actions/provenance.ts';
 	import { signed } from '#lib/util/format.ts';
 
-	// compact: the narrow layouts' strip (work/play-layout.md ▸ NARROW-DESKTOP). Concentration already
+	// compact: the narrow layouts' strip (internals/ui.md ▸ A narrow window). Concentration already
 	// stands among the top block's chips there, so this chip appears only while a save is owed, and the
 	// dice tray sits with the last roll at the bottom instead.
 	// phone: the last-roll line under the thumb asks for an owed save there, so this chip stays away

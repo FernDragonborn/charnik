@@ -1,5 +1,5 @@
 <script lang="ts">
-	// The play screen in a desktop window dragged small (`work/play-layout.md` ▸ NARROW-DESKTOP): a top
+	// The play screen in a desktop window dragged small (`internals/ui.md` ▸ A narrow window): a top
 	// that does not scroll — the character in one block, the controls, the turn or the passing of time
 	// — the last roll at the bottom, and between them the panels dealt into columns, each a card whose
 	// title is its tabs. How many columns stand side by side is the window's to decide.
@@ -145,7 +145,11 @@
 		font-weight: 600;
 		border-bottom-color: var(--color-accent);
 	}
+	/* positioned, so a `.visually-hidden` label (absolute) scrolls inside the column it belongs to; left
+	   to the document, those labels stretched it 800px past the window, and anything that scrolls a row
+	   into view scrolled the whole screen away from the last roll */
 	.pane-body {
+		position: relative;
 		flex: 1;
 		min-height: 0;
 		overflow: auto;

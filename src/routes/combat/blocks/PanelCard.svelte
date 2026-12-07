@@ -26,7 +26,7 @@
 	import InventoryPanel from './panels/InventoryPanel.svelte';
 	import FeaturesPanel from './panels/FeaturesPanel.svelte';
 
-	// asTab: shown as one tab of a column (work/play-layout.md ▸ NARROW-DESKTOP). The tab names it, so
+	// asTab: shown as one tab of a column (internals/ui.md ▸ A narrow window). The tab names it, so
 	// the title and its fold go, and a tab is not dragged; only the buttons of the panel itself stay.
 	let {
 		pid,
