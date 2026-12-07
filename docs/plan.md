@@ -265,7 +265,7 @@ position and are given per wave, because most of them were learned the hard way.
   4. **PICK-CONTROL-STUDY**, **ITEM-AT-THE-TABLE**.
   5. **THEME-REDESIGN**, then **THEME-PACK**.
   6. **APPIMAGE-UPDATE-INFO** and **CATALOG-SCREENSHOT**, which the AppImage catalog requires.
-  7. **A11Y-TIMING**, **UI-READING-2**, **ONBOARD** — last, over screens and controls that have
+  7. **UI-READING-2**, **ONBOARD** — last, over screens and controls that have
       settled.
 
   **The maintainer's checks** — what no harness reaches, collected so a session does not wait on

@@ -28,7 +28,7 @@
 	import Icon from '#lib/components/Icon.svelte';
 	import RowGrip from '../RowGrip.svelte';
 	import { dndzone } from 'svelte-dnd-action';
-	import { dragMotion, TOUCH_HOLD_MS, NO_LIBRARY_TAB_STOPS } from '#lib/actions/dragMotion.ts';
+	import { dragMotion, touchHoldMs, NO_LIBRARY_TAB_STOPS } from '#lib/actions/dragMotion.ts';
 	import { ROW_PANEL } from '#lib/combat/row-order.ts';
 	import {
 		FEATURE_SECTION,
@@ -133,7 +133,7 @@
 			type: `feature-row-${group.key}`,
 			// on a finger a drag is TAKEN, not started: hold still and the row becomes yours to move.
 			// The wait is shown by `dragMotion`'s ring and must stay its two halves added up.
-			delayTouchStart: TOUCH_HOLD_MS,
+			delayTouchStart: touchHoldMs(),
 			flipDurationMs: 150,
 			dropTargetStyle: {},
 			...NO_LIBRARY_TAB_STOPS,

@@ -11,6 +11,7 @@ import { SYSTEMS } from '#lib/content/schemas.ts';
 import { CRIT_METHOD, type CritMethod } from '#lib/rules/dice.ts';
 import { readStored, writeStored } from '#lib/util/persist.ts';
 import { REDUCE_MOTION, type ReduceMotion } from '#lib/util/motion.ts';
+import { TOUCH_HOLD, type TouchHold } from '#lib/util/touch-hold.ts';
 import type { CustomTheme } from '#lib/styles/customThemes.ts';
 import {
 	DEFAULT_THEME_CHOICE,
@@ -49,6 +50,8 @@ interface AppState extends ThemeChoice {
 	/** Whether anything moves by itself: follow the system, or overrule it (`util/motion.ts`). It
 	 *  stands over every per-character choice of an animation — that choice is kept, and not played. */
 	reduceMotion: ReduceMotion;
+	/** How long a finger holds before a row is taken (`util/touch-hold.ts`). */
+	touchHold: TouchHold;
 	/** Which relay servers a table THIS app opens is reached through (`table-link/types.ts`). A
 	 *  GM's choice: a player's app follows the invitation it was handed. */
 	tableRelay: RelaySetting;
@@ -81,6 +84,7 @@ function defaults(): AppState {
 		contentEditingMode: false,
 		critMethod: CRIT_METHOD.classic,
 		reduceMotion: REDUCE_MOTION.system,
+		touchHold: TOUCH_HOLD.standard,
 		tableRelay: { mode: RELAY_MODE.n0 },
 		tableRelayConfirmed: false,
 		tablePlayerRollsTo: AUDIENCE.table,
@@ -131,6 +135,7 @@ function persist(): void {
 		contentEditingMode: app.contentEditingMode,
 		critMethod: app.critMethod,
 		reduceMotion: app.reduceMotion,
+		touchHold: app.touchHold,
 		tableRelay: app.tableRelay,
 		tableRelayConfirmed: app.tableRelayConfirmed,
 		tablePlayerRollsTo: app.tablePlayerRollsTo,

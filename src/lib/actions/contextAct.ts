@@ -1,5 +1,5 @@
 import type { Action } from 'svelte/action';
-import { touchHoldDrifted, TOUCH_HOLD_MS } from './dragMotion';
+import { touchHoldDrifted, touchHoldMs } from './dragMotion';
 
 interface ContextActOptions {
 	open: (event: Event) => void;
@@ -69,7 +69,7 @@ export const contextAct: Action<HTMLElement, ContextActOptions> = (node, options
 			if (!options.touch || !node.contains(target)) return finish();
 			held = true;
 			target.dispatchEvent(new Event(ROW_HOLD, { bubbles: true }));
-		}, TOUCH_HOLD_MS);
+		}, touchHoldMs());
 	}
 
 	const onContextMenu = (event: MouseEvent) => {

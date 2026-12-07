@@ -624,7 +624,7 @@ A shared class lives in exactly ONE place. Reuse before making a scoped lookalik
 - `function simulateUpdateAvailable` — Dev-only: light the update chip without a published release, to preview its styling/states.
 - `function installUpdate` — Download + install the update the last check found, reporting progress; Rust restarts into the * new version when it …
 
-## Library functions & types (242 modules)
+## Library functions & types (243 modules)
 
 ### `src/lib/actions/anchored.ts`
 
@@ -652,7 +652,7 @@ A shared class lives in exactly ONE place. Reuse before making a scoped lookalik
 
 ### `src/lib/actions/dragMotion.ts`
 
-- `const TOUCH_HOLD_MS` — What every zone passes as `delayTouchStart`: the silence plus the fill, so the ring closes at the * exact moment the …
+- `const touchHoldMs` — What every zone passes as `delayTouchStart`: the player's hold length (`util/touch-hold.ts`), the * silence plus the …
 - `const NO_LIBRARY_TAB_STOPS` — What every zone passes so the LIBRARY adds no Tab stops of its own: left at its default it makes * the list and every…
 - `const touchHoldDrifted`
 - `const dragMotion`
@@ -689,7 +689,7 @@ A shared class lives in exactly ONE place. Reuse before making a scoped lookalik
 
 ### `src/lib/actions/pullToReveal.ts`
 
-- `const PULL_COMMIT_PX` — How far a finger draws before a pull commits: a gesture's distance, as TOUCH_HOLD_MS is its time.
+- `const PULL_COMMIT_PX` — How far a finger draws before a pull commits: a gesture's distance, as touchHoldMs() is its time.
 - `interface PullToRevealOptions`
 - `const pullToReveal` — A finger drawing the node down from the top reveals what hides above it, as a chat app's archive.
 
@@ -3018,5 +3018,12 @@ A shared class lives in exactly ONE place. Reuse before making a scoped lookalik
 - `function suggestClosest` — * The nearest 1–2 candidates to `input` within the length-relative cap, CLOSEST first.
 - `function didYouMean` — The suffix to append to an error reason: ` — did you mean "x" or "y"?`, or '' if nothing is * close.
 
+### `src/lib/util/touch-hold.ts`
+
+- `const TOUCH_HOLD` — An open enum, not a number field: a fourth length is a new case, never a typed value.
+- `type TouchHold`
+- `const TOUCH_HOLD_CHOICES`
+- `const touchHoldLengthMs` — A save holding a length this build does not know reads as standard.
+
 ---
-_68 tokens · 118 global classes · 64 components · 1827 exports across 261 modules · 142 duplicate suspects._
+_68 tokens · 118 global classes · 64 components · 1831 exports across 262 modules · 142 duplicate suspects._

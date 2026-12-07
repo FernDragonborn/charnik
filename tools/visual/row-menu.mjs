@@ -10,7 +10,7 @@ import { chromium } from 'playwright';
 import { dismissMobileWarning, viewportOptions } from './play-viewports.mjs';
 
 const BASE = process.env.BASE || 'http://localhost:5173';
-const HOLD_MS = 800; // past TOUCH_HOLD_MS (550)
+const HOLD_MS = 800; // past the standard touch hold (550ms, util/touch-hold.ts)
 
 /** Each row kind, where it lives, and the tab that shows it in each compact layout. */
 const ROWS = [

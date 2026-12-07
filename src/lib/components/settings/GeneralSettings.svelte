@@ -28,6 +28,7 @@
 	import { getUserStorage } from '#lib/storage/provider.ts';
 	import { CRIT_METHOD, type CritMethod } from '#lib/rules/dice.ts';
 	import { REDUCE_MOTION_CHOICES } from '#lib/util/motion.ts';
+	import { TOUCH_HOLD_CHOICES } from '#lib/util/touch-hold.ts';
 
 	// a closed vocabulary: the id is the fact, and its name and hint are catalog entries derived from
 	// it, so a method is spelled in exactly one place (docs/internals/ui.md ▸ Strings live in the catalogs)
@@ -232,6 +233,22 @@
 	</div>
 </div>
 <p class="sec-note crit-note">{$_('settings.general.reduceMotionNote')}</p>
+
+<div class="setting-row">
+	<span class="setting-label">{$_('settings.general.touchHold')}</span>
+	<div class="setting-options">
+		{#each TOUCH_HOLD_CHOICES as choice (choice)}
+			<button
+				class="pill-btn"
+				class:accent={app.touchHold === choice}
+				aria-pressed={app.touchHold === choice}
+				onclick={() => (app.touchHold = choice)}
+				>{$_(`settings.general.touchHoldName.${choice}`)}</button
+			>
+		{/each}
+	</div>
+</div>
+<p class="sec-note crit-note">{$_('settings.general.touchHoldNote')}</p>
 
 <style>
 	/* rows use the global .setting-row / .setting-label / .setting-options (components.css) */
