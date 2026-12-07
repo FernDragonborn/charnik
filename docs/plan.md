@@ -263,7 +263,7 @@ position and are given per wave, because most of them were learned the hard way.
   2. **PICK-CONTROL-STUDY**, **ITEM-AT-THE-TABLE**.
   3. **THEME-PACK**.
   4. **APPIMAGE-UPDATE-INFO** and **CATALOG-SCREENSHOT**, which the AppImage catalog requires.
-  5. **UI-READING-2**, **ONBOARD** — last, over screens and controls that have
+  5. **UI-READING-2** — last, over screens and controls that have
       settled.
 
   **The maintainer's checks** — what no harness reaches, collected so a session does not wait on
@@ -320,7 +320,8 @@ position and are given per wave, because most of them were learned the hard way.
   Shadows' own two are still text. So do Mystic Arcanum, SCOPED-BONUS's class and school scopes and E4.
 - **Deliberately in no wave:** DISTRIBUTION-EXPANSION (the 1.0.0 pre-release, its own session, blocked on
   accounts, not on code), ANY-HOST-PACKAGE-DISTRIBUTION (post-1.0), COMPANION (four design answers
-  await sign-off) and TABLE-LINK-MACOS-STORE (the maintainer's check on a Mac, not soon).
+  await sign-off), TABLE-LINK-MACOS-STORE (the maintainer's check on a Mac, not soon) and ONBOARD
+  (the 1.0.0 release, not 0.9.0).
 
 ## Verification
 Automated coverage and conventions live in [testing.md](internals/testing.md) (run
