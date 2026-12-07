@@ -638,7 +638,12 @@ Two panes, full-bleed, each scrolling on its own. **Left: the whole character sh
 every block renders what the draft currently derives, every changeable thing on it opens the inspector
 on that choice, and an unfilled thing renders as a neutral, grey-dashed slot saying what can go there.
 The todo list, not the slot's border, says which choices are required.
-**Right: the inspector** (`clamp(520px, 40vw, 880px)`), one choice at a time.
+**Right: the inspector** (`clamp(520px, 40vw, 880px)`), one choice at a time. Below 1100px the two
+cannot sit side by side: the sheet takes the whole width and a choice opens the inspector as a 480px
+drawer from the end edge, over a scrim. Escape or a press on the scrim closes it, and the focus goes
+back to the slot that opened it. At rest there is no drawer, and the review bar under the sheet
+carries the todos. On a phone (640px and under) the inspector stacks under the sheet until
+PHONE-ROUTES gives the builder its phone form.
 
 **Nothing is picked blind, and that is the whole point of the page.** An option shows the reused
 `WikiDetail` — one article renderer, never a builder-only summary — plus **what taking it would do to
