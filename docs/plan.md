@@ -259,11 +259,10 @@ position and are given per wave, because most of them were learned the hard way.
   nothing from Part 2, before it. An entry is done when its item's box is `[x]`; an item whose only
   **Left:** is a maintainer's check is done for the queue, and the check waits in the list below it.
   The order is dependency order: a later entry builds on what an earlier one settles.
-  1. **PHONE-ROUTES**.
-  2. **PICK-CONTROL-STUDY**, **ITEM-AT-THE-TABLE**.
-  3. **THEME-PACK**.
-  4. **APPIMAGE-UPDATE-INFO** and **CATALOG-SCREENSHOT**, which the AppImage catalog requires.
-  5. **UI-READING-2** — last, over screens and controls that have
+  1. **PICK-CONTROL-STUDY**, **ITEM-AT-THE-TABLE**.
+  2. **THEME-PACK**.
+  3. **APPIMAGE-UPDATE-INFO** and **CATALOG-SCREENSHOT**, which the AppImage catalog requires.
+  4. **UI-READING-2** — last, over screens and controls that have
       settled.
 
   **The maintainer's checks** — what no harness reaches, collected so a session does not wait on

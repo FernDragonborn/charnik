@@ -48,7 +48,7 @@
 	{#if spell.ritual}<span class="stat-chip util">{$_('compendium.ritual')}</span>{/if}
 	{#if spell.concentration}<span class="stat-chip save">{$_('compendium.concentration')}</span>{/if}
 </div>
-<div class="strip" class:norolls={!rolls}>
+<div class="strip">
 	{#if rolls}
 		<div class="spell-effect {spell.resChip}">
 			<span class="stat-chip {spell.resChip}">{sayText(spell.resLabel, $_)}</span>
@@ -139,15 +139,22 @@
 		color: var(--color-text-muted);
 		border-color: var(--color-border-strong);
 	}
+	/* the effect beside the cells while both fit, the cells under it where they do not (a 320px
+	   phone): a fixed two-column grid pushed the pair 35px past the card there. The cells take nearly
+	   all of the spare room; the effect only takes the row when it is alone on it. */
 	.strip {
-		display: grid;
-		grid-template-columns: 168px 1fr;
+		display: flex;
+		flex-wrap: wrap;
 		gap: var(--space-3);
-		align-items: start;
+		align-items: flex-start;
 		margin-bottom: var(--space-1);
 	}
-	.strip.norolls {
-		grid-template-columns: 1fr;
+	.strip > .spell-effect {
+		flex: 1 0 168px;
+	}
+	.strip > .stat-cells {
+		flex: 999 1 264px;
+		min-width: 0;
 	}
 	.spell-effect {
 		min-height: 116px;
@@ -218,15 +225,13 @@
 		margin-inline-start: 1px;
 	}
 	@container article (max-width: 560px) {
-		.strip {
-			grid-template-columns: 1fr;
-		}
 		/* Stacked, the effect tile stops being a 168px column and becomes a ROW. Centring one die and
 		   two buttons inside a full-width 116px box put the head's loudest element in a band of empty
 		   space — the same "mostly nothing" the list rows had. */
 		.spell-effect {
 			min-height: 0;
 			flex-direction: row;
+			flex-wrap: wrap;
 			justify-content: flex-start;
 			gap: var(--space-2-5);
 			padding: var(--space-2) var(--space-3);

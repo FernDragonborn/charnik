@@ -130,13 +130,16 @@
 		display: flex;
 		align-items: center;
 		gap: var(--space-2);
-		padding: var(--space-3) var(--space-3);
+		padding-inline: var(--space-3);
 		border-bottom: var(--border-thin) solid var(--color-border);
 		font-size: var(--font-size-sm);
 	}
+	/* the height is the input's own padding, not the row's: a press anywhere on the row that looks like
+	   the field lands in it, where a padded row left a 20px strip that took the focus */
 	.lsearch input {
 		all: unset;
 		flex: 1;
+		padding-block: var(--space-3);
 		color: var(--color-text);
 	}
 	/* `all: unset` takes the input's ring away, and the row is the field the eye looks for */

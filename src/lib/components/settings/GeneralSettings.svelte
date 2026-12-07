@@ -255,7 +255,10 @@
 	.theme-pick {
 		font-size: var(--font-size-sm);
 		padding: var(--space-1) var(--space-2);
-		min-inline-size: 14rem;
+		/* a fixed share of a wide row, never more than the row has: at 320px the label column leaves
+		   ~150px, and a 14rem floor pushed the box past the screen's edge */
+		inline-size: 14rem;
+		max-inline-size: 100%;
 		cursor: pointer;
 	}
 	.crit-note {
