@@ -24,10 +24,20 @@
 	import { dragMotion, TOUCH_HOLD_MS, NO_LIBRARY_TAB_STOPS } from '#lib/actions/dragMotion.ts';
 	import RowGrip from '../RowGrip.svelte';
 	import { INVENTORY_GROUP, inventoryGroupOf, type InventoryRow } from '../../inventory.svelte';
-	import { movedOrder, reorderRowSubset } from '#lib/combat/row-order.ts';
+	import { movedOrder, pinnedFirst, reorderRowSubset } from '#lib/combat/row-order.ts';
+	import { MINE_KIND } from '#lib/combat/mine.ts';
+	import MinePin from '../MinePin.svelte';
 
-	let { layoutControls = true, phone = false }: { layoutControls?: boolean; phone?: boolean } =
-		$props();
+	let {
+		layoutControls = true,
+		phone = false,
+		only,
+	}: {
+		layoutControls?: boolean;
+		phone?: boolean;
+		/** Mine's items, in Mine's order: those rows alone, with no load, purse or groups around them. */
+		only?: readonly string[];
+	} = $props();
 	const inv = $derived(combat.inventory);
 	/** The add dialog is mounted from here rather than from the combat shell: it belongs to this
 	 *  panel's one control, and nothing else opens it. */
@@ -45,7 +55,12 @@
 	type Group = (typeof INVENTORY_GROUP)[keyof typeof INVENTORY_GROUP];
 	let dragging = $state<{ group: Group | null; items: Item[] } | null>(null);
 	/* the item carries its ROW — see `AttacksPanel` for what a lookup by id cost the shadow item */
-	const items = $derived(rows.map((row) => ({ id: row.entry.iid, row })));
+	const items = $derived(
+		(only
+			? only.flatMap((iid) => rows.find((row) => row.entry.iid === iid) ?? [])
+			: pinnedFirst(rows, (row) => combat.mine.isPinned(MINE_KIND.item, row.entry.iid))
+		).map((row) => ({ id: row.entry.iid, row })),
+	);
 	const groups = $derived(
 		Object.values(INVENTORY_GROUP).map((group) => ({
 			group,
@@ -104,6 +119,7 @@
 			{
 				title: row.name,
 				compendium: row.item ? articleHref(row.item.row.effectiveId) : undefined,
+				pin: combat.mine.pinFor(MINE_KIND.item, row.entry.iid),
 				acts: [
 					{
 						label: $_('combat.inventory.remove', { values: { name: row.name } }),
@@ -129,70 +145,73 @@
 	};
 </script>
 
-<!-- P13: on a phone the load and the purse are one card on top, the coins one line -->
-<div class="holdings" class:phone-holdings={phone}>
-	<div class="load">
-		<span class="eyebrow">{$_('combat.inventory.load')}</span>
-		<!-- ui.md rule 3 lists carrying capacity among the values that must explain themselves — and the
+{#if !only}
+	<!-- P13: on a phone the load and the purse are one card on top, the coins one line -->
+	<div class="holdings" class:phone-holdings={phone}>
+		<div class="load">
+			<span class="eyebrow">{$_('combat.inventory.load')}</span>
+			<!-- ui.md rule 3 lists carrying capacity among the values that must explain themselves — and the
 	     5e encumbrance tiers live ONLY in this value's notes, so without the popover the two thresholds
 	     that change a 2014 character's speed are computed and unreachable -->
-		<span class="load-figure" use:provenance={capacityWhy}>
-			{$_('combat.inventory.weight', {
-				values: { carried: Math.round(inv.carriedLb), capacity: inv.capacityLb },
-			})}
-			<span class="metric"
-				>({$_('units.kilograms', { values: { kg: kilograms(inv.carriedLb) } })} / {$_(
-					'units.kilograms',
-					{ values: { kg: kilograms(inv.capacityLb) } },
-				)})</span
-			>
-		</span>
-		<span class="spacer"></span>
-		<span class="attune" class:full={inv.attunementFull}>
-			{$_('combat.inventory.attuned', {
-				values: { count: inv.attuned, cap: ATTUNEMENT_CAP },
-			})}
-		</span>
-	</div>
-	<div class="meter" class:good={!inv.overCapacity} class:over={inv.overCapacity}>
-		<span style:width="{inv.load * 100}%"></span>
-	</div>
-	{#if inv.overCapacity}
-		<p class="note">{$_('combat.inventory.overCapacity')}</p>
-	{/if}
+			<span class="load-figure" use:provenance={capacityWhy}>
+				{$_('combat.inventory.weight', {
+					values: { carried: Math.round(inv.carriedLb), capacity: inv.capacityLb },
+				})}
+				<span class="metric"
+					>({$_('units.kilograms', { values: { kg: kilograms(inv.carriedLb) } })} / {$_(
+						'units.kilograms',
+						{ values: { kg: kilograms(inv.capacityLb) } },
+					)})</span
+				>
+			</span>
+			<span class="spacer"></span>
+			<span class="attune" class:full={inv.attunementFull}>
+				{$_('combat.inventory.attuned', {
+					values: { count: inv.attuned, cap: ATTUNEMENT_CAP },
+				})}
+			</span>
+		</div>
+		<div class="meter" class:good={!inv.overCapacity} class:over={inv.overCapacity}>
+			<span style:width="{inv.load * 100}%"></span>
+		</div>
+		{#if inv.overCapacity}
+			<p class="note">{$_('combat.inventory.overCapacity')}</p>
+		{/if}
 
-	<!-- The purse. Money is play-state, not an inventory row (`rules/currency.ts` says why), so it sits
+		<!-- The purse. Money is play-state, not an inventory row (`rules/currency.ts` says why), so it sits
      above the items with its own line — and the exchange reference sits with it, because "is 12 sp
      enough" is a question you have while looking at the coins, not one worth a trip elsewhere. -->
-	<div class="purse">
-		{#each inv.shownCoins as coin (coin.id)}
-			<label class="coin">
-				<span class="coin-name">{$_(`coinName.${coin.id}`)}</span>
-				<input
-					type="number"
-					min="0"
-					value={inv.coinOf(coin.id)}
-					oninput={(e) => inv.setCoin(coin.id, Number(e.currentTarget.value))}
-					aria-label={$_(`coinNameLong.${coin.id}`)}
-				/>
-			</label>
-		{/each}
-		{#if phone}
-			<!-- which coins stand here: on a wider screen the panel's own header asks it -->
-			<button
-				class="coins-pick"
-				aria-label={$_('combat.panel.coins')}
-				use:provenance={$_('combat.panel.coins')}
-				onclick={(e) => combat.openMenu('coins', e)}><Icon name="chevron-right" size={14} /></button
-			>
-		{/if}
+		<div class="purse">
+			{#each inv.shownCoins as coin (coin.id)}
+				<label class="coin">
+					<span class="coin-name">{$_(`coinName.${coin.id}`)}</span>
+					<input
+						type="number"
+						min="0"
+						value={inv.coinOf(coin.id)}
+						oninput={(e) => inv.setCoin(coin.id, Number(e.currentTarget.value))}
+						aria-label={$_(`coinNameLong.${coin.id}`)}
+					/>
+				</label>
+			{/each}
+			{#if phone}
+				<!-- which coins stand here: on a wider screen the panel's own header asks it -->
+				<button
+					class="coins-pick"
+					aria-label={$_('combat.panel.coins')}
+					use:provenance={$_('combat.panel.coins')}
+					onclick={(e) => combat.openMenu('coins', e)}
+					><Icon name="chevron-right" size={14} /></button
+				>
+			{/if}
+		</div>
+		{#if !phone}<p class="note rates">{$_('combat.inventory.exchange')}</p>{/if}
 	</div>
-	{#if !phone}<p class="note rates">{$_('combat.inventory.exchange')}</p>{/if}
-</div>
 
-<!-- Adding is a BUILD act done from play, so it is a control here and not only a link away: the
+	<!-- Adding is a BUILD act done from play, so it is a control here and not only a link away: the
      moment you notice you are carrying something is mid-session, not in the builder. -->
-{#if !phone}<div class="items-head">
+{/if}
+{#if !phone && !only}<div class="items-head">
 		<span class="eyebrow">{$_('combat.inventory.items')}</span>
 		{@render addButton()}
 	</div>{/if}
@@ -211,7 +230,9 @@
 	</button>
 {/snippet}
 
-{#if phone && items.length}
+{#if only}
+	{@render inventoryRows(items, null)}
+{:else if phone && items.length}
 	{#each groups as group (group.group)}
 		{#if group.items.length}
 			<details class="play-group" open={group.group !== INVENTORY_GROUP.gear}>
@@ -226,7 +247,7 @@
 {:else}
 	{@render inventoryRows(items, null)}
 {/if}
-{#if phone}{@render addButton()}{/if}
+{#if phone && !only}{@render addButton()}{/if}
 
 <!-- The order of what you carry is the PLAYER's, and it is the array itself — so a drag here needs no
      stored layout of its own, unlike the panels. The other panels are deliberately not draggable: their
@@ -238,7 +259,7 @@
 		class="items"
 		use:dragMotion={layoutControls}
 		use:dndzone={{
-			dragDisabled: !layoutControls,
+			dragDisabled: !layoutControls || !!only,
 			items: visible,
 			type: group === null ? 'inventory-row' : `inventory-row-${group}`,
 			// on a finger a drag is TAKEN, not started: hold still and the row becomes yours to move.
@@ -298,6 +319,7 @@
 							{#if row.consumable || row.entry.qty > 1}<span class="qty-tag">×{row.entry.qty}</span
 								>{/if}
 						</button>
+						<MinePin kind={MINE_KIND.item} id={row.entry.iid} name={row.name} />
 						{#if row.consumable}
 							<button type="button" class="pill-btn item-quick" onclick={() => consume(row)}>
 								{$_('combat.inventory.use')}
@@ -334,6 +356,7 @@
 						{:else}
 							<span class="nm">{row.name}</span>
 						{/if}
+						<MinePin kind={MINE_KIND.item} id={row.entry.iid} name={row.name} />
 						{#if row.entry.qty > 1}<span class="qty-tag">×{row.entry.qty}</span>{/if}
 						<span class="meta">{row.meta}</span>
 						{#if row.weightLb}<span class="wt"
@@ -498,6 +521,14 @@
 					{$_('combat.inventory.askWhich')}
 				</button>
 			{/if}
+			<button
+				type="button"
+				class="pill-btn"
+				class:accent={combat.mine.isPinned(MINE_KIND.item, detail.entry.iid)}
+				aria-pressed={combat.mine.isPinned(MINE_KIND.item, detail.entry.iid)}
+				onclick={() => combat.mine.togglePin(MINE_KIND.item, detail.entry.iid)}
+				><Icon name="star" />{$_('combat.rowMenu.pin')}</button
+			>
 			{#if itemLink}<a class="pill-btn" href={itemLink}
 					><Icon name="book-open" />{$_('combat.rowMenu.compendium')}</a
 				>{/if}

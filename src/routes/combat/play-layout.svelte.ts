@@ -18,11 +18,11 @@ export type PlayLayout = (typeof PLAY_LAYOUT)[keyof typeof PLAY_LAYOUT];
 /** The panels each column holds, as the mock deals them (`narrow-desktop-variants.html`). */
 export const COLUMN_GROUPS = {
 	two: [
-		['actions', 'spells', 'inventory'],
+		['mine', 'actions', 'spells', 'inventory'],
 		['skills', 'effects', 'features', 'notes'],
 	],
 	three: [
-		['actions', 'inventory'],
+		['mine', 'actions', 'inventory'],
 		['spells', 'effects'],
 		['skills', 'features', 'notes'],
 	],

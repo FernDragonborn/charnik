@@ -41,13 +41,25 @@ that arrangement is per character and lives in `ui`, not in `play` (`characters.
 
 **On the wide desktop the play screen is a body and a rail** (`combat/blocks/CombatRail.svelte`).
 The rail holds the character's head — the name, hit points and exhaustion, the toggles and rests,
-the time or turn bar and the last roll — over the roll log, which stands there instead of behind a
-"log ›" cue. Main does not scroll on this screen: the body scrolls under a rail that stays, and the
-log scrolls inside its own part. The border between head and log is a separator a pointer drags and
-↑/↓ moves; the height it leaves is the player's on this device (`app.railHeadHeight`), and a double
+the time or turn bar and the last roll — and Mine under it (M2), over the roll log, which stands
+there instead of behind a "log ›" cue. Main does not scroll on this screen: the body scrolls under a
+rail that stays, and the log scrolls inside its own part. The border between Mine and the log is a
+separator a pointer drags and ↑/↓ moves; the height it leaves is the player's on this device (`app.railHeadHeight`), and a double
 click gives the head its own height back. The rail is not a panel column, so `ui.panelColumns`
 means what it meant. The body and both parts of the rail are positioned, so a visually hidden label
 inside them scrolls with them instead of lengthening the page.
+
+**Mine is the rows a player pinned, from every panel, on one surface** (`combat/mine.ts`,
+`MinePanel.svelte`). Attacks, spells, actions, features, resources, skills and items pin from their
+row's menu (Pin to Mine), and an item from its phone detail as well. A pin is one fact: the pinned row
+also stands on top of its own panel with a star, and the star, the menu or the row's star in Mine
+unpins it from both. Each run of one kind in Mine is drawn by that kind's own panel given only its
+rows (`only`), so the row in Mine is the row the panel shows, with its roll, its menu and its pips.
+Mine orders by kind — attacks, spells, actions, features, resources, skills, items — or, with Group
+by kind off, in the player's own order across kinds (`ui.mineOrder`, `rowOrder.mine`), set in Arrange
+by drag or Alt+↑/↓. It stands as the phone's first tab under the six abilities, the narrow desktop's
+first tab of its first column, and the wide rail between the head and the log, where its own
+Arrange button stands in for the Arrange mode that screen has not got. An empty Mine says how to pin.
 
 **Conditions are not their own panel, and not their own picker.** A condition is an effect of kind
 `apply_condition`, so ONE "Effects & conditions" list is the single source of truth for what is
@@ -251,10 +263,10 @@ and keep their names. Each column scrolls on its own, and the page never does; `
 fails on a document taller than the window.
 
 The compact header's Arrange switch reveals row grips, pins, visibility controls and hidden tabs.
-In Arrange, open a tab and use its visibility switch. Mine on the phone stays visible. Done returns
-the sheet to play. A phone whose only visible tab is Mine gives its space to the sheet. Out of
-Arrange a row carries no layout controls, except that a pinned spell or feature keeps its star, so
-one press unpins it (P23). The wide desktop takes none of this: its grips, pins and eyes stay on its
+In Arrange, open a tab and use its visibility switch. Mine on the phone stays visible, and arranging
+it is choosing its order. Done returns the sheet to play. A phone whose only visible tab is Mine
+gives its space to the sheet. Out of Arrange a row carries no layout controls, except that a pinned
+row keeps its star, so one press unpins it (P23). The wide desktop takes none of this: its grips, pins and eyes stay on its
 rows (COMBAT-RAIL ▸ part 4). The switch's name says what it does next — Arrange, then Done — so it
 carries no pressed state as well.
 

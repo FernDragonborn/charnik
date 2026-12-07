@@ -204,14 +204,17 @@ this build does not draw still loads. What may overrule it is the app's own Redu
 
 **What a player chose to see is `ui`, and all of it is stored the same way**: an array of ids or refs
 per panel — `spellsHidden` / `spellsPinned`, `actionsHidden`, `featuresHidden` / `featuresPinned`,
-`panelsCollapsed` — plus `rowOrder`, keyed by panel, for the lists that are derived and so have no
+`rowsPinned` (every other kind Mine holds, as `<kind>|<id>`), `panelsCollapsed` — plus `rowOrder`, keyed by panel, for the lists that are derived and so have no
 array of their own (`combat/row-order.ts`). One shape, because these are one question asked of
 several panels; a panel that kept its answer in view-model state instead would forget it on the next
 launch, which is exactly what `actionsHidden` and then `panelsCollapsed` each did before they moved
 here. `panelsCollapsed` is the one that also holds the two sheet SECTIONS (`abilities`, `combat`),
 so it is never reconciled against the panel list the way `panelColumns` is.
 
-`ui.phoneArrangement` holds the phone's own `rowOrder`, `spellsPinned` and `featuresPinned`
+`ui.mineOrder` is how Mine orders its rows — `kind`, or `free` by `rowOrder.mine` — an open enum read
+through `mineOrderOf`.
+
+`ui.phoneArrangement` holds the phone's own `rowOrder`, `spellsPinned`, `featuresPinned` and `rowsPinned`
 (`character/arrangement.ts`). It is absent until the player first changes one of them on a phone, and
 while it is absent the phone reads the desktop's.
 

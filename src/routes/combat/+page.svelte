@@ -112,7 +112,7 @@
 	{@const s = sheet}
 	{@const c = character}
 	{#if playLayout.current === PLAY_LAYOUT.phone}
-		<!-- a finger: one tab at a time, the tab bar under the thumb (work/play-layout.md ▸ PHONE-PLAY) -->
+		<!-- a finger: one tab at a time, the tab bar under the thumb (internals/ui.md ▸ A narrow window) -->
 		<PhonePlay {c} {s} />
 	{:else if playLayout.current === PLAY_LAYOUT.columns}
 		<!-- a desktop window dragged small: the panels dealt into columns of tabs (internals/ui.md ▸

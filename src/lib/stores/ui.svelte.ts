@@ -23,8 +23,8 @@ export const ui = $state<UiState>({
 	commandPaletteOpen: false,
 	commandPaletteScope: PALETTE_SCOPE.everything,
 	/** The phone's play screen tucks the app's top bar away while it is mounted; pulling its sheet
-	 *  down from the top draws the bar back, as a chat app's hidden archive (`work/play-layout.md` ▸
-	 *  PHONE-PLAY). */
+	 *  down from the top draws the bar back, as a chat app's hidden archive (`internals/ui.md` ▸
+	 *  A narrow window). */
 	topbarTucked: false,
 	/** How far the bar has been pulled into view, in px, while the finger is still down. */
 	topbarPull: 0,

@@ -496,6 +496,13 @@ const uiSchema = z
 		 *  holds twice is one entry: a player hiding "Ability Score Improvement" means all of them. */
 		featuresHidden: z.array(z.string()).default([]),
 		featuresPinned: z.array(z.string()).default([]),
+		/** Every other row pinned to Mine, as `<kind>|<id>` (`combat/mine.ts`): attacks and actions by
+		 *  their row ids, resources by pool id, skills by key, items by inventory entry. Spells and
+		 *  features keep their own lists above — a pin is one fact, and those lists already are it. */
+		rowsPinned: z.array(z.string()).default([]),
+		/** How Mine orders its rows: grouped by kind, or in the player's own order across kinds (kept
+		 *  in `rowOrder.mine`). An open enum read through `mineOrderOf`. */
+		mineOrder: z.string().default('kind'),
 		/** The phone's own row order and pins (`character/arrangement.ts`). Absent until the player
 		 *  first arranges on a phone, and until then the phone reads the desktop's. */
 		phoneArrangement: z
@@ -503,6 +510,7 @@ const uiSchema = z
 				rowOrder: z.record(z.string(), z.array(z.string())).default({}),
 				spellsPinned: z.array(z.string()).default([]),
 				featuresPinned: z.array(z.string()).default([]),
+				rowsPinned: z.array(z.string()).default([]),
 			})
 			.optional(),
 		/** Coin denominations this character does not use, hidden from the purse (electrum is why this

@@ -15,7 +15,7 @@ const HOLD_MS = 800; // past TOUCH_HOLD_MS (550)
 /** Each row kind, where it lives, and the tab that shows it in each compact layout. */
 const ROWS = [
 	{ kind: 'skill', row: 'main .skill-row', phoneTab: 'Skills', columnTab: 'Skills' },
-	{ kind: 'attack', row: 'main .row-line', phoneTab: 'Mine', columnTab: 'Actions' },
+	{ kind: 'attack', row: 'main .row-line', phoneTab: 'Actions', columnTab: 'Actions' },
 	{
 		kind: 'action',
 		row: 'main .row-wrap:not(:has(.feature-item))',
@@ -26,7 +26,7 @@ const ROWS = [
 	{
 		kind: 'feature',
 		row: 'main .row-wrap:has(.feature-item)',
-		phoneTab: 'Bio',
+		phoneTab: ['Bio', 'Features'],
 		columnTab: 'Features',
 	},
 	{ kind: 'item', row: 'main .inv-row', phoneTab: 'Items', columnTab: 'Items' },
@@ -62,10 +62,12 @@ const menu = (page) => page.locator('.popup[role=dialog]');
 const menuTitle = async (page) =>
 	(await menu(page).count()) ? (await menu(page).locator('.popup-heading').innerText()).trim() : '';
 
-async function showTab(page, name) {
-	if (!name) return;
-	const tab = page.getByRole('tab', { name, exact: true }).first();
-	if (await tab.count()) await tab.click();
+/** A tab by its name, or a path of tabs inside tabs (the phone's Bio holds its features). */
+async function showTab(page, names) {
+	for (const name of [names ?? []].flat()) {
+		const tab = page.getByRole('tab', { name, exact: true }).first();
+		if (await tab.count()) await tab.click();
+	}
 }
 
 async function desktopPass(label, profile, tabOf) {

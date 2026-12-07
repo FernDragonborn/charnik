@@ -1,5 +1,5 @@
 <script lang="ts">
-	// The play screen under a finger (`work/play-layout.md` ▸ PHONE-PLAY,
+	// The play screen under a finger (`internals/ui.md` ▸ A narrow window,
 	// `design-preview/narrow-combat-variants.html`): the character in one block on top, the controls
 	// under it, one tab's content between, the last roll above the tab bar, and the tab bar under the
 	// thumb. A tab with nothing in it is not drawn (P8).
@@ -43,13 +43,13 @@
 	};
 
 	/** The tabs, in the mock's order, and the panels each one shows. Mine is the character's own set:
-	 *  until any row can be pinned there (RESOURCE-PIN), it holds the attacks and what is on them. */
+	 *  the six abilities over whatever they pinned (P1). */
 	const MINE = 'mine';
 	const SPELLS = 'spells';
 	const SKILLS = 'skills';
 	const BIO = 'bio';
 	const TABS = [
-		{ id: MINE, panels: ['attacks', 'effects'] },
+		{ id: MINE, panels: ['mine'] },
 		{ id: 'actions', panels: ['actions'] },
 		{ id: SPELLS, panels: ['spells'] },
 		{ id: SKILLS, panels: ['skills'] },
@@ -110,7 +110,7 @@
 			<ArrangeTab layout={PLAY_LAYOUT.phone} id={on.id} name={tabName(on.id)} />
 		{/if}
 		<!-- P4: the six abilities, their skills under them, and what is looked up last at the foot -->
-		{#if on?.id === SKILLS}<Abilities {s} compact />{/if}
+		{#if on?.id === SKILLS || (on?.id === MINE && !arranging)}<Abilities {s} compact />{/if}
 		{#each panelsShown as pid (pid)}
 			<div class="phone-panel"><PanelCard {pid} {c} {s} asTab phone /></div>
 		{/each}

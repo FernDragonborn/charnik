@@ -1,5 +1,5 @@
 <script lang="ts">
-	// The narrow layouts' one strip (`internals/ui.md` ▸ A narrow window, PHONE-PLAY): the controls
+	// The narrow layouts' one strip (`internals/ui.md` ▸ A narrow window): the controls
 	// and the turn or the passing of time side by side, sliding sideways when the window is too narrow
 	// for both rather than taking a second row. On a phone the steps of time wait behind the clock (P36).
 	import type { Character } from '#lib/character/schema.ts';

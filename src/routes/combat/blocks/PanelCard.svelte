@@ -25,6 +25,7 @@
 	import SpellsPanel from './panels/SpellsPanel.svelte';
 	import InventoryPanel from './panels/InventoryPanel.svelte';
 	import NoteLines from './NoteLines.svelte';
+	import MinePanel from './MinePanel.svelte';
 	import FeaturesPanel from './panels/FeaturesPanel.svelte';
 
 	// asTab: shown as one tab of a column (internals/ui.md ▸ A narrow window). The tab names it, so
@@ -184,6 +185,8 @@
 			<InventoryPanel {layoutControls} {phone} />
 		{:else if pid === 'features'}
 			<FeaturesPanel {layoutControls} />
+		{:else if pid === 'mine'}
+			<MinePanel {s} {phone} />
 		{:else if pid === 'notes'}
 			<NoteLines
 				heading={$_('combat.panel.notes')}

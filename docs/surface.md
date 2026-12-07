@@ -8,7 +8,7 @@ BEFORE writing a CSS class or a TS helper, so existing ones get reused instead o
 Regenerate with `pnpm surface`. Covers `src/lib` only (routes/tests excluded),
 EXCEPT the duplicate-suspects section, which scans all of `src`.
 
-## Duplicate suspects (139)
+## Duplicate suspects (140)
 
 Review list, NOT a gate: same names / identical bodies / identical literal arrays in
 2+ files. Before adding to it, check whether the shared home already exists; before
@@ -94,6 +94,7 @@ reused for genuinely different things) — judge, then either merge or leave.
 - `follow` ×2 — src/lib/actions/anchored.ts · src/routes/combat/CombatMenus.svelte
 - `GAP` ×2 — src/lib/actions/anchored.ts · src/routes/build/card-placement.ts
 - `inScope` ×2 — src/lib/combat/attack-properties.ts · src/lib/combat/roll.ts
+- `isPinned` ×2 — src/lib/combat/mine.ts · src/routes/spellbook/+page.svelte
 - `isRecord` ×2 — src/lib/character/migrations.ts · src/lib/play/delta.ts
 - `KEY` ×2 — src/lib/actions/focusHalo.ts · src/routes/table/asked-log.ts
 - `KINDS` ×2 — src/routes/dev/table-question/+page.svelte · src/routes/table/AskComposer.svelte
@@ -114,7 +115,7 @@ reused for genuinely different things) — judge, then either merge or leave.
 - `ORDER` ×2 — src/lib/play/delta.ts · src/routes/combat/blocks/panels/FeaturesPanel.svelte
 - `PACK` ×2 — src/routes/dev/packs-write/+page.svelte · src/routes/dev/storage-edges/+page.svelte
 - `picks` ×2 — src/routes/build/form-picks.svelte.ts · src/routes/build/option-picks.svelte.ts
-- `PIP_CAP` ×2 — src/routes/combat/blocks/CombatStrip.svelte · src/routes/combat/blocks/panels/EffectsPanel.svelte
+- `PIP_CAP` ×2 — src/routes/combat/blocks/ResourceChip.svelte · src/routes/combat/blocks/panels/EffectsPanel.svelte
 - `rank` ×2 — src/routes/combat/blocks/panels/SpellSlotCells.svelte · src/routes/table/sit-as-order.ts
 - `read` ×2 — src/lib/play/delta.ts · src/routes/build/blocks/ChangeList.svelte
 - `reask` ×2 — src/routes/build/blocks/SheetInventory.svelte · src/routes/combat/blocks/panels/InventoryPanel.svelte
@@ -606,7 +607,7 @@ A shared class lives in exactly ONE place. Reuse before making a scoped lookalik
 - `function simulateUpdateAvailable` — Dev-only: light the update chip without a published release, to preview its styling/states.
 - `function installUpdate` — Download + install the update the last check found, reporting progress; Rust restarts into the * new version when it …
 
-## Library functions & types (238 modules)
+## Library functions & types (239 modules)
 
 ### `src/lib/actions/anchored.ts`
 
@@ -1212,6 +1213,21 @@ A shared class lives in exactly ONE place. Reuse before making a scoped lookalik
 - `re-export titleCase` — re-exported so existing importers (`#lib/combat/helpers.ts`) keep working after the F1/F2 dedup
 - `re-export signed` — re-exported so existing importers (`#lib/combat/helpers.ts`) keep working after the F1/F2 dedup
 
+### `src/lib/combat/mine.ts`
+
+- `const MINE_KIND` — What a pinned row is, in the order Mine groups them.
+- `type MineKind`
+- `const MINE_ORDER` — How Mine orders its rows.
+- `type MineOrder`
+- `const mineOrderOf`
+- `const MINE_ROW_ORDER` — The `rowOrder` key Mine's own order is kept under.
+- `interface MineEntry`
+- `const mineKey`
+- `const isPinned`
+- `function togglePinned` — Pin or unpin, in place on an arrangement this screen may change.
+- `function mineEntries` — Mine's rows in the order it shows them.
+- `function mineRuns` — Consecutive rows of one kind, each drawn by its own panel.
+
 ### `src/lib/combat/roll.ts`
 
 - `type TypedRoll` — A rolled damage slice carrying its damage type ("slashing", "radiant").
@@ -1266,6 +1282,7 @@ A shared class lives in exactly ONE place. Reuse before making a scoped lookalik
 - `function movedOrder` — The order after moving one row a step — `-1` up, `1` down.
 - `function reorderRowSubset` — Replace a category's positions in the full order without moving its neighbours.
 - `function uniqueRowKeys` — * One key per row for a list whose ids may repeat — an attack is named for its weapon, and the same * weapon can stan…
+- `const pinnedFirst` — A panel's pinned rows stand on top of it, each part keeping its own order (`combat/mine.ts`).
 
 ### `src/lib/combat/sheet-roll-specs.ts`
 
@@ -2943,4 +2960,4 @@ A shared class lives in exactly ONE place. Reuse before making a scoped lookalik
 - `function didYouMean` — The suffix to append to an error reason: ` — did you mean "x" or "y"?`, or '' if nothing is * close.
 
 ---
-_68 tokens · 116 global classes · 63 components · 1775 exports across 255 modules · 139 duplicate suspects._
+_68 tokens · 116 global classes · 63 components · 1788 exports across 256 modules · 140 duplicate suspects._

@@ -10,8 +10,7 @@
 	import DefenseStrip, { hasDefenseChips } from '#lib/components/DefenseStrip.svelte';
 	import type { CharacterSheet } from '#lib/character/derive.ts';
 	import { combat } from '../combat-view-model.svelte';
-	import { playLayout } from '../play-layout.svelte.ts';
-	import PoolStepper from './PoolStepper.svelte';
+	import ResourceChip from './ResourceChip.svelte';
 	import {
 		why,
 		whyPassive,
@@ -19,10 +18,7 @@
 		shownTrace,
 		signed,
 		metres,
-		range,
-		rechargeLabel,
 	} from '#lib/combat/helpers.ts';
-	import { sayText } from '#lib/util/say.ts';
 	import { provenance } from '#lib/actions/provenance.ts';
 	import { rowGrid } from '#lib/actions/rowGrid.ts';
 	import { SOURCE_KEY } from '#lib/rules/pipeline.ts';
@@ -40,10 +36,6 @@
 	const collapsed = $derived(combat.layout.collapsed);
 	const { toggle } = combat.layout;
 	const { roll, openMenu } = combat;
-
-	// Above this many pips a row is a wall of dots (and a garbage homebrew `max` could OOM the
-	// render) — past the cap we show a numeric counter instead of pips (B10).
-	const PIP_CAP = 20;
 
 	const system = $derived(combat.character?.system);
 
@@ -130,55 +122,7 @@
 				     resources one Tab stop walked by ↑/↓ (the keyboard standard) -->
 				<div class="resource-chips" use:rowGrid={'.resource'}>
 					{#each s.resources as r (r.id)}
-						{@const spent = combat.resources.resourceSpent(r.id)}
-						<!-- the chip's NAME is the "use one" action (UBUG-8): when the pool has exactly ONE
-						     action-option it RUNS it (Second Wind heals, Rage enters the state — cost + turn
-						     slot included, UBUG-16); with several or none it decrements the pool. The pips
-						     beside it set the count manually, and they are real buttons for the same reason
-						     the slot pips in the Spells panel are: a pip nested in the chip's `<button>` is
-						     invalid content that the chip then swallows the tab stop of, leaving a keyboard
-						     able to SPEND a use and never to restore one. -->
-						<span class="resource">
-							<button
-								type="button"
-								class="resource-use"
-								use:provenance={$_('combat.resource.useOneTitle', {
-									values: {
-										name: r.name,
-										recharge: sayText(rechargeLabel(r.recharge), $_),
-										source: r.source,
-									},
-								})}
-								onclick={() => combat.useResourceOrEnter(r.id, r.max)}>{r.name}</button
-							>
-							{#if Number.isFinite(r.max) && playLayout.byFinger}
-								<PoolStepper
-									name={r.name}
-									left={r.max - spent}
-									full={r.max}
-									onpip={(i) => combat.resources.resourceClick(r.id, r.max, i)}
-								/>
-							{:else if Number.isFinite(r.max) && r.max <= PIP_CAP}
-								<span class="resource-pips">
-									{#each range(r.max) as i (i)}
-										<button
-											type="button"
-											class="resource-pip"
-											class:used={i >= r.max - spent}
-											aria-label="{r.name} {i + 1}"
-											onclick={() => combat.resources.resourceClick(r.id, r.max, i)}
-										></button>
-									{/each}
-								</span>
-								<small>{r.max - spent}/{r.max}</small>
-							{:else if Number.isFinite(r.max)}
-								<!-- too many to draw as pips (B10): numeric counter only -->
-								<small>{r.max - spent}/{r.max}</small>
-							{:else}
-								<!-- an unlimited pool (`inf` max — 5e Rage at 20): count uses since recharge -->
-								<small>{spent} · ∞</small>
-							{/if}
-						</span>
+						<ResourceChip {r} />
 					{/each}
 				</div>
 			</div>
@@ -344,63 +288,6 @@
 		align-content: flex-start;
 		gap: var(--space-1-5);
 	}
-	/* the chip's NAME is the "use one" button (UBUG-8) and fills it, so the chip still reads as one
-	   clickable thing and highlights on hover */
-	.resource-chips .resource {
-		display: inline-flex;
-		align-items: center;
-		gap: var(--space-1-5);
-		font-family: var(--font-display);
-		font-weight: 600;
-		font-size: var(--font-size-xs);
-		color: var(--color-text);
-		background: var(--color-surface-2);
-		border: var(--border-thin) solid var(--color-border);
-		border-radius: var(--radius-full);
-		padding: var(--space-1) var(--space-2-5);
-	}
-	.resource-chips .resource-use {
-		padding: 0;
-		border: 0;
-		background: transparent;
-		font: inherit;
-		color: inherit;
-		cursor: pointer;
-	}
-	.resource-chips .resource small {
-		font-family: var(--font-mono);
-		color: var(--color-text-muted);
-	}
-	.resource-chips .resource:hover {
-		background: var(--color-border);
-	}
-	.resource-pips {
-		display: inline-flex;
-		gap: var(--space-1);
-	}
-	.resource-pip {
-		display: inline-block;
-		position: relative;
-		width: var(--size-3);
-		height: var(--size-3);
-		padding: 0;
-		border: var(--border-thin) solid var(--color-resource);
-		border-radius: 50%;
-		background: var(--color-resource);
-		cursor: pointer;
-	}
-	/* a 12px dot is below any reasonable pointer target; the inset grows the hit area without moving
-	   what is drawn (ui.md ▸ Every interactive element says so) */
-	.resource-pip::before {
-		content: '';
-		position: absolute;
-		inset: -3px;
-	}
-	.resource-pip.used {
-		background: transparent;
-		border-color: var(--color-border-strong);
-	}
-
 	.senses-strip {
 		display: flex;
 		flex-wrap: wrap;
