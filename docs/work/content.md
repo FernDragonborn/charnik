@@ -95,6 +95,11 @@
     `ac` is a number. The 116 appendix rows of the 2014 pack keep that one line at the top of their
     text, which is all that is left of the stat block they used to repeat there; the 201 chapter
     rows, and the 2024 pack, do not carry the note at all.
+  - **A 5e Dragonborn has no Draconic Ancestry to choose.** The SRD 5.1 row carries the ten-dragon
+    table in its text (damage type, breath shape, save), and the 2024 pack ships the same choice as
+    ten `species_options` rows with `ancestry`. The 2014 pack has none, so a 5e Dragonborn built in
+    the app is asked nothing and gets no damage resistance; the breath weapon's damage, area and save
+    are the same gap as on the 2024 rows. The ten rows follow the 2024 shape, from the table.
   - **Legendary actions are prose in both packs** (2014: 23 rows, 2024: 30); nothing reads them
     yet. A proficiency bonus needs no column — it follows from `cr`.
 - [~] **E4 · the spells whose effect is still only prose.** A cast leaves the spell's own effect
