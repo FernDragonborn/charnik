@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Opening a level-up (LEVELUP-ENTRY)</title>
+<style>
+	:root {
+		--color-bg: #0f1116; --color-surface: #171a21; --color-surface-2: #1f232c;
+		--color-border: #272c37; --color-border-strong: #333a47; --color-text: #e6e8ec; --color-text-muted: #878f9d;
+		--color-accent: #cf2b40; --color-accent-deep: #b3243a; --color-accent-soft: #241317;
+		--color-good: #3bb8a6; --color-resource: #caa24a;
+	}
+	* { box-sizing: border-box; }
+	body { margin: 0; padding: 2rem; background: var(--color-bg); color: var(--color-text); font: 14px/1.5 Inter, system-ui, sans-serif; }
+	h1, h2, h3 { font-family: 'Space Grotesk', system-ui, sans-serif; }
+	h2 { margin: 3rem 0 0.25rem; } h3 { margin: 0 0 0.25rem; font-size: 15px; }
+	p.lead { max-width: 92ch; color: var(--color-text-muted); }
+	.variant p { max-width: 62ch; color: var(--color-text-muted); margin: 0 0 0.6rem; font-size: 13px; }
+	.boards { display: flex; gap: 2rem; flex-wrap: wrap; align-items: flex-start; }
+	.label { font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--color-text-muted); margin: 0.75rem 0 0.4rem; }
+	.win { width: 760px; background: var(--color-bg); border: 1px solid var(--color-border-strong); border-radius: 12px; overflow: hidden; display: grid; grid-template-columns: 1fr 260px; }
+	.sheet { padding: 1rem; display: flex; flex-direction: column; gap: 0.6rem; border-inline-end: 1px solid var(--color-border); }
+	.insp { padding: 1rem; display: flex; flex-direction: column; gap: 0.5rem; background: var(--color-surface); }
+	.head { display: flex; align-items: baseline; gap: 0.6rem; }
+	.head h4 { margin: 0; font: 600 18px 'Space Grotesk', sans-serif; }
+	.lvl b { font-size: 22px; } .lvl small { color: var(--color-text-muted); }
+	.card { background: var(--color-surface); border: 1px solid var(--color-border); border-radius: 10px; padding: 0.6rem 0.75rem; display: flex; align-items: center; gap: 0.6rem; }
+	.card.hot { border-color: var(--color-accent); box-shadow: 0 0 0 3px var(--color-accent-soft); }
+	.grow { flex: 1; } .muted { color: var(--color-text-muted); } .sm { font-size: 12px; }
+	.step { display: inline-flex; align-items: center; border: 1px solid var(--color-border-strong); border-radius: 8px; overflow: hidden; }
+	.step span { padding: 0.15rem 0.55rem; } .step .n { font-weight: 700; border-inline: 1px solid var(--color-border-strong); }
+	.step.hot { border-color: var(--color-accent); } .step .plus.hot { background: var(--color-accent-deep); color: #fff; }
+	.new { font-size: 11px; color: var(--color-good); border: 1px solid var(--color-good); border-radius: 999px; padding: 0 0.45rem; }
+	.feat { font-size: 12px; color: var(--color-text-muted); }
+	.feat b { color: var(--color-good); font-weight: 600; }
+	.bar { grid-column: 1 / -1; display: flex; align-items: center; gap: 0.6rem; padding: 0.6rem 1rem; border-top: 1px solid var(--color-border); background: var(--color-surface); font-size: 13px; }
+	.btn { display: inline-flex; align-items: center; min-height: 32px; padding: 0 0.85rem; border-radius: 8px; border: 1px solid var(--color-border-strong); background: var(--color-surface-2); color: var(--color-text); font-weight: 600; font-size: 13px; }
+	.btn.primary { background: var(--color-accent-deep); border-color: var(--color-accent-deep); color: #fff; }
+	.btn.off { opacity: 0.45; }
+	.eyebrow { font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--color-text-muted); }
+	.eyebrow.ok { color: var(--color-good); }
+	.opt { display: flex; align-items: center; gap: 0.5rem; padding: 0.5rem 0.6rem; border: 1px solid var(--color-border); border-radius: 8px; font-size: 13px; }
+	.opt.on { border-color: var(--color-accent); background: var(--color-accent-soft); }
+	ol.steps { margin: 0; padding: 0; list-style: none; font-size: 12px; color: var(--color-text-muted); display: flex; flex-direction: column; gap: 0.2rem; }
+	ol.steps li.cur { color: var(--color-text); font-weight: 600; }
+</style></head><body>
+<h1>Opening a level-up (LEVELUP-ENTRY)</h1>
+<p class="lead">Level up on the play screen opens the builder on the saved character at its saved level. Today it reads Ready with Save changes lit, and offers no walk, until the player presses + on a class, and nothing but one line in the resting inspector points at that +. The three answers below are drawn on a level-3 Barbarian / level-1 Rogue, so the multiclass case shows; a one-class character is noted under each. Class and feature names are placeholders taken from the sheet, not new game data.</p>
+
+<div class="boards">
+	<div class="variant"><h3>A · the level is already added, as a default you can take back</h3>
+	<p>A one-class character arrives raised by one: the class card shows 4, marked “new”, with the features the level brings listed under it, and − on the card takes it back. A multiclass character arrives raised in the class listed first, with the same − on it and + on the others, so moving the level is two presses. The walk starts on its own if the level owes a choice.</p>
+	<div class="label">Desktop · builder on entry</div>
+	<div class="win">
+		<div class="sheet">
+			<div class="head"><h4>Level up</h4><span class="lvl"><b>5</b> <small>LEVEL · PROF +3</small></span></div>
+			<div class="card hot"><span class="grow"><b>Barbarian</b> <span class="new">new level</span><br><span class="feat">level 4 brings <b>Ability Score Improvement</b></span></span><span class="step hot"><span>−</span><span class="n">4</span><span class="plus">+</span></span></div>
+			<div class="card"><span class="grow"><b>Rogue</b><br><span class="feat">level 2 would bring Cunning Action</span></span><span class="step"><span class="muted">−</span><span class="n">1</span><span>+</span></span></div>
+		</div>
+		<div class="insp">
+			<span class="eyebrow">Walk · 1 of 1</span>
+			<ol class="steps"><li class="cur">1 Ability Score Improvement</li></ol>
+			<div class="opt on">+2 to one ability</div><div class="opt">+1 to two</div><div class="opt">A feat</div>
+		</div>
+		<div class="bar"><span class="grow">Still to do — 1</span><span class="btn">Discard</span><span class="btn primary off">Save level 5</span></div>
+	</div></div>
+
+	<div class="variant"><h3>B · the walk asks which class gains the level</h3>
+	<p>Nothing is added on entry. The walk opens at once on one question, “Which class gains level 5?”, each class shown with what its next level brings, plus “A new class”. The pick raises that class and the walk goes on to whatever the level owes. A one-class character sees the same question with one answer and “A new class” — one press to go on.</p>
+	<div class="label">Desktop · builder on entry</div>
+	<div class="win">
+		<div class="sheet">
+			<div class="head"><h4>Level up</h4><span class="lvl"><b>4</b> <small>LEVEL · PROF +2</small></span></div>
+			<div class="card"><span class="grow"><b>Barbarian</b></span><span class="step"><span class="muted">−</span><span class="n">3</span><span>+</span></span></div>
+			<div class="card"><span class="grow"><b>Rogue</b></span><span class="step"><span class="muted">−</span><span class="n">1</span><span>+</span></span></div>
+		</div>
+		<div class="insp">
+			<span class="eyebrow">Walk · 1 of 2</span>
+			<ol class="steps"><li class="cur">1 Which class gains level 5?</li><li>2 What the level owes</li></ol>
+			<div class="opt on"><span class="grow"><b>Barbarian 4</b><br><span class="feat">Ability Score Improvement</span></span></div>
+			<div class="opt"><span class="grow"><b>Rogue 2</b><br><span class="feat">Cunning Action</span></span></div>
+			<div class="opt"><span class="grow">A new class</span></div>
+		</div>
+		<div class="bar"><span class="grow">Still to do — 1 · Choose the class that gains level 5</span><span class="btn">Discard</span><span class="btn primary off">Save</span></div>
+	</div></div>
+
+	<div class="variant"><h3>C · nothing is added, but the page says so and Save waits</h3>
+	<p>The smallest change. Entry raises nothing; the review bar holds one todo, “Raise a class to level 5”, Save waits on it, and the + on each class card is lit. The walk is offered and its first step opens the class cards. A one-class character has one lit +.</p>
+	<div class="label">Desktop · builder on entry</div>
+	<div class="win">
+		<div class="sheet">
+			<div class="head"><h4>Level up</h4><span class="lvl"><b>4</b> <small>LEVEL · PROF +2</small></span></div>
+			<div class="card hot"><span class="grow"><b>Barbarian</b><br><span class="feat">+ adds level 4: Ability Score Improvement</span></span><span class="step"><span class="muted">−</span><span class="n">3</span><span class="plus hot">+</span></span></div>
+			<div class="card hot"><span class="grow"><b>Rogue</b><br><span class="feat">+ adds level 2: Cunning Action</span></span><span class="step"><span class="muted">−</span><span class="n">1</span><span class="plus hot">+</span></span></div>
+		</div>
+		<div class="insp">
+			<span class="eyebrow">Still to do</span>
+			<p class="sm muted" style="margin:0">Raise a class to level 5 with its +, or add a class.</p>
+			<span class="btn primary" style="align-self:flex-start">Walk me through it</span>
+		</div>
+		<div class="bar"><span class="grow">Still to do — 1 · Raise a class to level 5</span><span class="btn">Discard</span><span class="btn primary off">Save</span></div>
+	</div></div>
+</div>
+</body></html>

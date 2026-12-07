@@ -34,7 +34,9 @@
   no todo; + gave level 2 (23 hit points, Reckless Attack, Danger Sense) and level 3 the subclass
   step the walk then opened. A one-class character could arrive with its class already raised, as a
   default the player sees and takes back with −, and a multiclass one could be asked which class
-  gains the level as the walk's first step. **Left:** draw those, the maintainer picks.
+  gains the level as the walk's first step. Drawn three ways in `design-preview/levelup-entry-variants.html`
+  (A the level added as a default, B the walk asks which class, C nothing added but Save waits on a
+  lit +). **Left:** the maintainer's pick, then the build.
 
 - [ ] **PICK-CONTROL-STUDY · which rendering of a two-state choice players actually read — asked of
   users, not of us.** FINESSE-ABILITY shipped the first one: both abilities standing with the live
