@@ -7,6 +7,8 @@
 	import Icon from '#lib/components/Icon.svelte';
 	import DataFolderNotice from './DataFolderNotice.svelte';
 	import Portrait from '#lib/components/Portrait.svelte';
+	import NoCharacter from '#lib/components/NoCharacter.svelte';
+	import CharacterTransferButtons from '#lib/components/CharacterTransferButtons.svelte';
 	import { initialsOf } from '#lib/character/initials.ts';
 	import RosterTables from './table/RosterTables.svelte';
 	import { CONNECTION } from '#lib/table-link/types.ts';
@@ -18,11 +20,18 @@
 	import { sanitizeHtml } from '#lib/content/markdown.ts';
 	import { _ } from '#lib/i18n/index.ts';
 	import {
+		characterFileText,
 		characters,
+		duplicateCharacter,
 		loadRoster,
 		openCharacter,
 		removeCharacter,
+		renameCharacter,
 	} from '#lib/character/store.svelte.ts';
+	import { detailsMenu } from '#lib/actions/detailsMenu.ts';
+	import { takeFocus } from '#lib/actions/takeFocus.ts';
+	import { downloadFile } from '#lib/util/download-file.ts';
+	import { ROSTER_SORT, ROSTER_SORTS, rosterInOrder, type RosterSort } from './roster-order';
 	import { listDrafts, deleteDraft, type DraftRecord } from '#lib/character/draft-repository.ts';
 	import { getUserStorage } from '#lib/storage/provider.ts';
 	import { systemShortLabel } from '#lib/rules/pipeline.ts';
@@ -85,6 +94,31 @@
 		target?.focus();
 	}
 
+	let query = $state('');
+	let sort = $state<RosterSort>(ROSTER_SORT.recent);
+	const shown = $derived(rosterInOrder(characters.roster, query, sort, app.recentCharacters));
+
+	/** The card whose name is being typed over, and what is typed so far. */
+	let renaming = $state<{ id: string; text: string } | null>(null);
+	async function finishRename(): Promise<void> {
+		const asked = renaming;
+		renaming = null;
+		const entry = asked && characters.roster.find((c) => c.id === asked.id);
+		const name = asked?.text.trim();
+		if (!asked || !entry || !name || name === entry.name) return;
+		await renameCharacter(asked.id, name);
+	}
+
+	/** The card's ⋯ menu closes before its action runs, so a dialog or a field it opens takes over. */
+	const closeMenu = (event: Event): void => {
+		if (event.currentTarget instanceof Element)
+			event.currentTarget.closest('details')?.removeAttribute('open');
+	};
+
+	async function exportOne(id: string, name: string): Promise<void> {
+		downloadFile(`${name || id}.json`, await characterFileText(id));
+	}
+
 	async function discardDraft(guid: string) {
 		await deleteDraft(getUserStorage(), guid);
 		await reloadDrafts();
@@ -140,8 +174,37 @@
 	{:else if error}
 		<p class="roster-error">{$_('roster.storageError')} {error}</p>
 	{:else if characters.roster.length === 0 && drafts.length === 0}
-		<p class="muted">{$_('roster.empty')}</p>
+		<NoCharacter body={$_('roster.empty')} />
 	{:else}
+		{#if characters.roster.length}
+			<div class="roster-tools">
+				<input
+					class="text-field roster-search"
+					type="search"
+					bind:value={query}
+					placeholder={$_('roster.search')}
+					aria-label={$_('roster.search')}
+				/>
+				<details class="disclosure roster-sort" use:detailsMenu>
+					<summary class="pill-btn"
+						>{$_('roster.sortBy')} · <b>{$_(`roster.sort.${sort}`)}</b></summary
+					>
+					<div class="dropdown-menu">
+						{#each ROSTER_SORTS as option (option)}
+							<button
+								class="dropdown-option"
+								class:on={sort === option}
+								onclick={(event) => {
+									sort = option;
+									closeMenu(event);
+								}}>{$_(`roster.sort.${option}`)}</button
+							>
+						{/each}
+					</div>
+				</details>
+			</div>
+		{/if}
+		{#if query && !shown.length}<p class="muted">{$_('roster.noMatch')}</p>{/if}
 		<ul class="list" bind:this={list}>
 			<!-- An unfinished character uses the same card; clicking it resumes the build. -->
 			{#each drafts as d (d.guid)}
@@ -182,7 +245,7 @@
 					</button>
 				</li>
 			{/each}
-			{#each characters.roster as c (c.id)}
+			{#each shown as c (c.id)}
 				<li class="card roster-card">
 					<span class="roster-portrait" aria-hidden="true">
 						{#if c.photo}
@@ -199,46 +262,107 @@
 							>
 						{/if}
 					</span>
-					<button class="roster-open" onclick={() => open(c.id, c.name)}>
-						<span class="roster-name"
-							>{c.name}{#if c.id === DEMO_ID}
-								<span class="roster-tag">{$_('roster.demoTag')}</span>{/if}</span
+					{#if renaming?.id === c.id}
+						<form
+							class="roster-open"
+							onsubmit={(event) => {
+								event.preventDefault();
+								sayIfFails($_('app.actionFailed'), finishRename());
+							}}
 						>
-						<span class="roster-subtitle">
-							{c.classes || $_('roster.level', { values: { level: c.level } })}
-							{#if c.system}<span class="sysbadge">{systemShortLabel(c.system)}</span>{/if}
-							{#if c.error}<span class="roster-error"
-									><Icon name="triangle-alert" size={13} />
-									{c.error}</span
-								>{/if}
-						</span>
-					</button>
+							<input
+								class="text-field roster-rename"
+								bind:value={renaming.text}
+								aria-label={$_('roster.renameField', { values: { name: c.name } })}
+								use:takeFocus
+								onblur={() => sayIfFails($_('app.actionFailed'), finishRename())}
+								onkeydown={(event) => {
+									if (event.code === 'Escape') {
+										event.preventDefault();
+										renaming = null;
+									}
+								}}
+							/>
+						</form>
+					{:else}
+						<button class="roster-open" onclick={() => open(c.id, c.name)}>
+							<span class="roster-name"
+								>{c.name}{#if c.id === DEMO_ID}
+									<span class="roster-tag">{$_('roster.demoTag')}</span>{/if}</span
+							>
+							<span class="roster-subtitle">
+								{c.classes || $_('roster.level', { values: { level: c.level } })}
+								{#if c.system}<span class="sysbadge">{systemShortLabel(c.system)}</span>{/if}
+								{#if c.error}<span class="roster-error"
+										><Icon name="triangle-alert" size={13} />
+										{c.error}</span
+									>{/if}
+							</span>
+						</button>
+					{/if}
 					<a
 						class="roster-delete"
 						href={resolve(`build?edit=${c.id}`)}
 						use:provenance={$_('roster.edit', { values: { name: c.name } })}
 						aria-label={$_('roster.edit', { values: { name: c.name } })}><Icon name="pencil" /></a
 					>
-					<button
-						class="roster-delete"
-						use:provenance={$_('roster.delete', { values: { name: c.name } })}
-						aria-label={$_('roster.delete', { values: { name: c.name } })}
-						onclick={(event) => {
-							confirming = {
-								ask: $_('roster.deleteAsk'),
-								title: c.name,
-								body: $_('roster.deleteBody'),
-								label: $_('roster.deleteConfirm'),
-								run: () => removeCharacter(c.id),
-								card: cardOf(event),
-							};
-						}}
-					>
-						<Icon name="x" />
-					</button>
+					<details class="disclosure roster-menu" use:detailsMenu>
+						<summary
+							class="roster-delete"
+							use:provenance={$_('roster.actions', { values: { name: c.name } })}
+							aria-label={$_('roster.actions', { values: { name: c.name } })}
+							><Icon name="ellipsis" /></summary
+						>
+						<div class="dropdown-menu">
+							<button
+								class="dropdown-option"
+								onclick={(event) => {
+									closeMenu(event);
+									renaming = { id: c.id, text: c.name };
+								}}>{$_('roster.rename')}</button
+							>
+							<button
+								class="dropdown-option"
+								onclick={(event) => {
+									closeMenu(event);
+									sayIfFails($_('app.actionFailed'), duplicateCharacter(c.id));
+								}}>{$_('roster.duplicate')}</button
+							>
+							<button
+								class="dropdown-option"
+								onclick={(event) => {
+									closeMenu(event);
+									sayIfFails($_('app.actionFailed'), exportOne(c.id, c.name));
+								}}>{$_('roster.exportOne')}</button
+							>
+							<button
+								class="dropdown-option danger"
+								onclick={(event) => {
+									closeMenu(event);
+									confirming = {
+										ask: $_('roster.deleteAsk'),
+										title: c.name,
+										body: $_('roster.deleteBody'),
+										label: $_('roster.deleteConfirm'),
+										run: () => removeCharacter(c.id),
+										card: cardOf(event),
+									};
+								}}>{$_('roster.deleteOption')}</button
+							>
+						</div>
+					</details>
 				</li>
 			{/each}
 		</ul>
+	{/if}
+	{#if !loading && !error}
+		<!-- on the web the browser is the only copy, so the way out stands where the characters are -->
+		<footer class="roster-transfer">
+			<span class="muted"
+				>{$_('settings.transfer.count', { values: { count: characters.roster.length } })}</span
+			>
+			<CharacterTransferButtons />
+		</footer>
 	{/if}
 
 	{#if table.available}<RosterTables />{/if}
@@ -265,6 +389,18 @@
 </section>
 
 <style>
+	.roster-transfer {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		justify-content: flex-end;
+		gap: var(--space-2);
+		margin-top: var(--space-3);
+	}
+	.roster-transfer .muted {
+		margin-inline-end: auto;
+		font-size: var(--font-size-sm);
+	}
 	.demobanner {
 		display: block;
 		margin: var(--space-1) 0 var(--space-4-75);
@@ -363,16 +499,18 @@
 		grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
 		gap: var(--space-2-5);
 	}
+	/* no overflow clip: the ⋯ menu hangs past the card's edge; the portrait rounds its own corners */
 	.roster-card {
 		display: flex;
 		align-items: stretch;
 		gap: 0;
 		padding: 0;
-		overflow: hidden;
 	}
 	/* the face first: a character is recognised by it before the name is read */
 	.roster-portrait {
 		position: relative;
+		border-start-start-radius: inherit;
+		border-end-start-radius: inherit;
 		flex: none;
 		width: 76px;
 		display: grid;
@@ -427,13 +565,17 @@
 		border: var(--border-thin) solid var(--color-accent-deep);
 		border-radius: var(--radius-full);
 		padding: 1px var(--space-1-5);
-		margin-inline-start: var(--space-1-5);
-		vertical-align: middle;
+		white-space: nowrap;
 	}
 	.roster-open:hover {
 		background: var(--color-surface-2);
 	}
+	/* the tag sits beside the name, or whole on the next line where the card is narrow */
 	.roster-name {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: var(--space-1) var(--space-1-5);
 		font-family: var(--font-display);
 		font-weight: 600;
 		font-size: var(--font-size-md);
@@ -467,6 +609,40 @@
 		cursor: pointer;
 		padding: 0 var(--space-3-5);
 		font-size: var(--font-size-sm);
+	}
+	.roster-menu {
+		display: flex;
+	}
+	.roster-menu summary {
+		cursor: pointer;
+	}
+	/* the menu opens toward the card, from its end edge */
+	.roster-menu .dropdown-menu {
+		inset-inline: auto 0;
+	}
+	.dropdown-option.danger {
+		color: var(--color-danger);
+	}
+	.roster-tools {
+		display: flex;
+		flex-wrap: wrap;
+		gap: var(--space-2);
+		align-items: center;
+		margin-bottom: var(--space-3);
+	}
+	.roster-search,
+	.roster-rename {
+		padding: var(--space-1-5) var(--space-2-5);
+		font: inherit;
+		font-size: var(--font-size-sm);
+	}
+	.roster-search {
+		flex: 1 1 14rem;
+		max-width: 24rem;
+	}
+	.roster-rename {
+		width: 100%;
+		font-family: var(--font-display);
 	}
 	.roster-delete:hover {
 		color: var(--color-accent-bright);

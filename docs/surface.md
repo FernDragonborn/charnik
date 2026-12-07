@@ -8,7 +8,7 @@ BEFORE writing a CSS class or a TS helper, so existing ones get reused instead o
 Regenerate with `pnpm surface`. Covers `src/lib` only (routes/tests excluded),
 EXCEPT the duplicate-suspects section, which scans all of `src`.
 
-## Duplicate suspects (144)
+## Duplicate suspects (145)
 
 Review list, NOT a gate: same names / identical bodies / identical literal arrays in
 2+ files. Before adding to it, check whether the shared home already exists; before
@@ -54,6 +54,7 @@ reused for genuinely different things) — judge, then either merge or leave.
 - `onClick` ×3 — src/lib/actions/provenance.ts · src/lib/components/RollButton.svelte · src/routes/+layout.svelte
 - `onDown` ×3 — src/lib/actions/detailsMenu.ts · src/lib/components/LanguagePicker.svelte · src/routes/table/CharacterPicker.svelte
 - `onKey` ×3 — src/lib/actions/detailsMenu.ts · src/routes/build/+page.svelte · src/routes/combat/blocks/HpPanel/HitLine.svelte
+- `rank` ×3 — src/routes/combat/blocks/panels/SpellSlotCells.svelte · src/routes/roster-order.ts · src/routes/table/sit-as-order.ts
 - `rather` ×3 — src/lib/dice/roll-lines.ts · src/lib/play/outcome.ts · src/lib/rules/proficiency.ts
 - `refusal` ×3 — src/lib/play/cast.ts · src/lib/play/option-activation.ts · src/lib/play/turn.ts
 - `refused` ×3 — src/routes/dev/page-reach/+page.svelte · src/routes/dev/self-update/+page.svelte · src/routes/dev/table-link/+page.svelte
@@ -73,6 +74,7 @@ reused for genuinely different things) — judge, then either merge or leave.
 - `CELLS` ×2 — src/lib/actions/rowGrid.ts · src/routes/combat/blocks/RowGrip.svelte
 - `change` ×2 — src/lib/play/changes.ts · src/lib/play/delta.ts
 - `choose` ×2 — src/lib/components/LanguagePicker.svelte · src/lib/components/settings/TableSettings.svelte
+- `closeMenu` ×2 — src/routes/+page.svelte · src/routes/combat/blocks/HpPanel/HitLine.svelte
 - `closeOnOutside` ×2 — src/lib/actions/anchored.ts · src/routes/combat/CombatMenus.svelte
 - `COMMANDS` ×2 — src/lib/components/CommandPalette.svelte · src/routes/dev/table-link/+page.svelte
 - `CONFIG_PATH` ×2 — src/lib/content/packs.svelte.ts · src/lib/content/sources.svelte.ts
@@ -121,7 +123,6 @@ reused for genuinely different things) — judge, then either merge or leave.
 - `PACK` ×2 — src/routes/dev/packs-write/+page.svelte · src/routes/dev/storage-edges/+page.svelte
 - `picks` ×2 — src/routes/build/form-picks.svelte.ts · src/routes/build/option-picks.svelte.ts
 - `PIP_CAP` ×2 — src/routes/combat/blocks/ResourceChip.svelte · src/routes/combat/blocks/panels/EffectsPanel.svelte
-- `rank` ×2 — src/routes/combat/blocks/panels/SpellSlotCells.svelte · src/routes/table/sit-as-order.ts
 - `read` ×2 — src/lib/play/delta.ts · src/routes/build/blocks/ChangeList.svelte
 - `reask` ×2 — src/routes/build/blocks/SheetInventory.svelte · src/routes/combat/blocks/panels/InventoryPanel.svelte
 - `record` ×2 — src/lib/diag/logger.ts · src/lib/effects/plugin-store.svelte.ts
@@ -208,7 +209,7 @@ Style **only** through these — never hardcode a color/size. Names are semantic
 
 **the light a moving surface catches: a spark, a shaft, a bright edge** — `--color-overlay`, `--color-accent`, `--color-accent-bright`, `--color-accent-deep`, `--color-accent-soft`, `--color-resource`, `--color-good`, `--color-good-line`, `--color-resource-line`, `--color-warning-text`, `--color-danger-soft`, `--color-death`, `--color-glint`
 
-## Global CSS classes (118)
+## Global CSS classes (121)
 
 A shared class lives in exactly ONE place. Reuse before making a scoped lookalike.
 
@@ -251,9 +252,12 @@ A shared class lives in exactly ONE place. Reuse before making a scoped lookalik
 | `.dialog-sub` | components.css | what the title concerns, under it; a path is smaller and lighter, so a long folder reads as one line of detail |
 | `.dialog-subtitle` | components.css |  |
 | `.dialog-title` | components.css |  |
+| `.disclosure` | components.css | --- a <details> used as a dropdown menu (`actions/detailsMenu.ts`): the compendium's Group, Filter and Edit, the rost… |
 | `.dnd-rows` | components.css | --- a reorderable list of combat rows: the zone, and one row beside its grip --- A combat row IS a button, so its gri… |
 | `.drag-handle` | components.css | The grip is a SPAN with a button role, not a <button>: `svelte-dnd-action` discards a press whose target has a `value… |
 | `.dragging-panel` | components.css |  |
+| `.dropdown-menu` | components.css |  |
+| `.dropdown-option` | components.css |  |
 | `.durpill` | components.css | duration / generic mono pill |
 | `.explanation-stack` | components.css | Texts of different lengths said in one place: every one stands in the same grid cell, so the box keeps the height of … |
 | `.eyebrow` | components.css |  |
@@ -333,7 +337,7 @@ A shared class lives in exactly ONE place. Reuse before making a scoped lookalik
 | `.visually-hidden` | app.css | Screen-reader-only content (labels, live regions). |
 | `.vulnerable` | components.css |  |
 
-## Shared components (64)
+## Shared components (65)
 
 | Component | Props | Purpose |
 | --- | --- | --- |
@@ -343,7 +347,8 @@ A shared class lives in exactly ONE place. Reuse before making a scoped lookalik
 		/** What one found instance of a `+1/+2/+3` row with no base is called — empty for every other
 		 *  row. Only asked while translating` | The shared PROSE of a wiki article: body text (+ optional "at higher levels" and spell material), |
 | **CharacterConflictDialog** | — | "Something outside Charnik changed this character" — asked when a save was refused because |
-| **CharacterTransfer** | — | Every character out as one file, and a file of them back in. |
+| **CharacterTransfer** | — |  |
+| **CharacterTransferButtons** | — | Every character out as one file, and a file of them back in. |
 | **Chip** | `active`, `onclick`, `children` | A filter / tag chip. |
 | **ClassPicker** | `value`, `options`, `onChange` |  |
 | **CollisionManager** | — | Collision resolution (collisions.json, PLAN invariant). |
@@ -377,7 +382,7 @@ A shared class lives in exactly ONE place. Reuse before making a scoped lookalik
 | **MissingContentModal** | — | The rules are gone (REL-4). |
 | **MobileWarning** | `onDismiss` |  |
 | **MonsterHead** | `detail`, `monster`, `editable`, `draft`, `titleAside` |  |
-| **NoCharacter** | — | Shared empty state for the play views (Combat / Spellbook) when there's no active character — |
+| **NoCharacter** | `body` | Shared empty state for the play views (Combat / Spellbook) and the roster when there's no character — |
 | **NumberPad** | `typed`, `signed` | One pad for every amount under a finger (`internals/ui.md` ▸ A narrow window): the hit points, |
 | **OrphanDialog** | `orphans`, `startAt`, `graph`, `onDone` | A draft whose entry is gone — deleted, renamed, or its source switched off. |
 | **OwnWords** | `rowId`, `original`, `inMenu`, `rewriting` | "Say it the way your table says it." Any article's description can be replaced with the |
@@ -431,6 +436,9 @@ A shared class lives in exactly ONE place. Reuse before making a scoped lookalik
 - `function stopCharacterWatcher`
 - `function saveCharacterGuarded` — * Persist a character and SAY SO when it does not happen.
 - `function restoreBackup` — * Put one of a character's snapshots back as its live save, and make what is on screen agree.
+- `function renameCharacter` — Give a character a new name in place, without a trip through the builder.
+- `function duplicateCharacter` — A copy of a character beside it, under a new id; the portrait stays with the original.
+- `function characterFileText` — One character as a file, in the shape an import reads.
 - `function removeCharacter` — Delete a character and refresh the roster.
 
 ### `src/lib/content/overrides.svelte.ts`
@@ -809,8 +817,11 @@ A shared class lives in exactly ONE place. Reuse before making a scoped lookalik
 ### `src/lib/character/character-transfer.ts`
 
 - `function exportCharacters` — Every character that reads, as one file's text.
+- `interface ImportPreview` — What a file holds, read before anything is written: the saves in it, how many of them are already * here (by id), and…
 - `interface ImportOutcome` — What an import brought in, and what it refused with the reason the save gave.
-- `function importCharacters` — Each save in the file becomes a NEW character beside the ones there: an import never writes over * a character, even …
+- `function readImport`
+- `function writeImport` — Each save becomes a NEW character beside the ones there: an import never writes over a * character, even one that cam…
+- `function importCharacters`
 
 ### `src/lib/character/derive-assemble.ts`
 
@@ -3059,4 +3070,4 @@ A shared class lives in exactly ONE place. Reuse before making a scoped lookalik
 - `const touchHoldLengthMs` — A save holding a length this build does not know reads as standard.
 
 ---
-_68 tokens · 118 global classes · 64 components · 1856 exports across 264 modules · 144 duplicate suspects._
+_68 tokens · 121 global classes · 65 components · 1862 exports across 264 modules · 145 duplicate suspects._

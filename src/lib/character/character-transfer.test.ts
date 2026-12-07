@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { MemoryStorage } from '../storage/memory';
-import { exportCharacters, importCharacters } from './character-transfer';
+import { exportCharacters, importCharacters, readImport } from './character-transfer';
 import { listCharacters, saveCharacter, SAVE_MODE } from './repository';
 import { buildCharacter } from '../../test-support/fixtures';
 
@@ -27,5 +27,20 @@ describe('characters as a file the player keeps', () => {
 		expect(bad.imported).toEqual([]);
 		expect(bad.refused).toHaveLength(1);
 		expect((await importCharacters(storage, 'not json')).refused).toHaveLength(1);
+	});
+
+	it('says what a file holds and how much of it is already here before it writes', async () => {
+		const storage = new MemoryStorage();
+		await saveCharacter(storage, buildCharacter({ id: 'hero', name: 'Hero' }), SAVE_MODE.overwrite);
+		const file = JSON.stringify([
+			buildCharacter({ id: 'hero', name: 'Hero' }),
+			buildCharacter({ id: 'other', name: 'Other' }),
+			{ nope: true },
+		]);
+		const preview = await readImport(storage, file);
+		expect(preview.saves.map((save) => save.build.name)).toEqual(['Hero', 'Other']);
+		expect(preview.alreadyHere).toBe(1);
+		expect(preview.refused).toHaveLength(1);
+		expect(await listCharacters(storage)).toHaveLength(1);
 	});
 });

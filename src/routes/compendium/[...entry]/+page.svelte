@@ -924,57 +924,9 @@
 		gap: var(--space-2);
 		margin-bottom: var(--space-3);
 	}
-	.disclosure {
-		position: relative;
-	}
-	/* summaries carry .pill-btn for the shared pill look; only the summary-specific marker removal and
-	   open-state accent stay local */
-	.disclosure summary {
-		list-style: none;
-	}
-	.disclosure summary::-webkit-details-marker {
-		display: none;
-	}
-	.disclosure summary b {
-		color: var(--color-text);
-	}
-	.disclosure[open] summary {
-		color: var(--color-text);
-		border-color: var(--color-border-strong);
-	}
-	.dropdown-menu {
-		position: absolute;
-		z-index: 20;
-		top: calc(100% + 5px);
-		inset-inline-start: 0;
-		background: var(--color-surface);
-		border: var(--border-thin) solid var(--color-border-strong);
-		border-radius: var(--radius-md);
-		padding: var(--space-1-5);
-		box-shadow: var(--shadow-2);
-		min-width: 160px;
-	}
 	.dropdown-menu.wide {
 		width: max(320px, 100%);
 		max-width: 460px;
-	}
-	.dropdown-option {
-		display: block;
-		width: 100%;
-		text-align: start;
-		background: transparent;
-		border: 0;
-		color: var(--color-text);
-		font: inherit;
-		padding: var(--space-1-5) var(--space-2);
-		border-radius: var(--radius-sm);
-		cursor: pointer;
-	}
-	.dropdown-option:hover {
-		background: var(--color-surface-2);
-	}
-	.dropdown-option.on {
-		color: var(--color-accent-bright);
 	}
 	.dropdown-section {
 		font-size: var(--font-size-micro);

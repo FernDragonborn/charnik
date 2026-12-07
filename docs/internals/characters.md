@@ -259,11 +259,15 @@ row (a class entry, an inventory row) are not carried.
 The default save holds **id references only**. A **bundle export** additionally embeds the content
 rows it references, so a character survives being sent to someone who does not have the packs.
 
-**Characters travel as a file** (`character-transfer.ts`, Settings ▸ Data): an array of saves exactly
-as written, one bare save read as well. It is how a web player's characters leave the browser's
-storage. Each save is read through the same parse → migrate → validate as a load, and an import adds
-it as a NEW character with a fresh id — never over one already there. A portrait is a file beside the
-save, so it stays behind.
+**Characters travel as a file** (`character-transfer.ts`; the same two buttons under the roster and in
+Settings ▸ Data): an array of saves exactly as written, one bare save read as well. It is how a web
+player's characters leave the browser's storage. Each save is read through the same parse → migrate →
+validate as a load, and the import says what the file holds — how many, and how many are already
+here — before it writes anything. It then adds each as a NEW character with a fresh id, never over
+one already there. A portrait is a file beside the save, so it stays behind. A card's ⋯ menu exports
+one character in the same shape, duplicates it the same way an import adds it, and renames it in
+place; the roster's search reads names and classes, and its sort is recent (the characters opened
+lately, then by name), name or level.
 
 When referenced content is missing, render everything that is still possible and **flag what is
 not** — never fail the whole sheet over one absent row.

@@ -54,8 +54,8 @@
       3 A (the inspector becomes a drawer), 4 A (a ledger over the list), 5 A (a toolbar and a card
       menu) redrawn on today's roster cards, 6 A and B both (export and import on the roster and
       in Settings ▸ Data), 7 A (a History tab), 8 A (a line under the title), 9 A (Restore demo
-      beside New character). The demo character's pill on a roster card breaks on a narrow screen
-      and is fixed with 5. **Left:** build them.
+      beside New character). Built: 5, 6 and 9 (`../internals/characters.md` ▸ Characters travel as a
+      file), with the demo pill kept whole on a narrow card. **Left:** build 1, 2, 3, 4, 7 and 8.
 
 - [ ] **UI-READING-2 · the second reading of the UI, for use.** The first one (desktop 1024–1536,
       the play screen at 320–1536) stopped short of: a 5e character in play; drags and Arrange; Wild

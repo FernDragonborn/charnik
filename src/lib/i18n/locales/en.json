@@ -2219,6 +2219,20 @@
 		"modAdd": "Add to the line"
 	},
 	"roster": {
+		"search": "Search characters",
+		"sortBy": "Sort",
+		"sort": {
+			"recent": "recent",
+			"name": "name",
+			"level": "level"
+		},
+		"noMatch": "No character matches.",
+		"renameField": "New name for {name}",
+		"actions": "More for {name}",
+		"rename": "Rename",
+		"duplicate": "Duplicate",
+		"exportOne": "Export",
+		"deleteOption": "Delete",
 		"edit": "Edit {name}",
 		"loading": "Loading…",
 		"storageError": "Storage error —",
@@ -2559,6 +2573,11 @@
 			"turnOff": "Turn “{source}” off everywhere it appears"
 		},
 		"transfer": {
+			"previewTitle": "Import characters",
+			"previewFound": "{count, plural, one {The file holds # character.} other {The file holds # characters.}}",
+			"previewAlreadyHere": "{count, plural, one {# is already here; it comes in as a copy beside yours.} other {# are already here; they come in as copies beside yours.}}",
+			"previewImport": "Import",
+			"count": "{count, plural, one {# character} other {# characters}}",
 			"title": "Characters as a file",
 			"blurb": "Every character in one file to keep or hand on, and a file of them brought back in. An import adds each as a new character beside yours; portraits stay behind.",
 			"export": "Export characters",
