@@ -94,3 +94,19 @@ describe('dragMotion · the touch hold is shown', () => {
 		}
 	});
 });
+
+describe('a tap inside a draggable row is one press', () => {
+	it("drops the library's own click and keeps the browser's", () => {
+		const { row, destroy } = zoneWithARow();
+		let presses = 0;
+		row.addEventListener('click', () => presses++);
+		try {
+			// what `svelte-dnd-action` dispatches on a released touch, then what the browser sends
+			row.dispatchEvent(new Event('click', { bubbles: true, cancelable: true }));
+			row.dispatchEvent(new PointerEvent('click', { bubbles: true, cancelable: true }));
+			expect(presses).toBe(1);
+		} finally {
+			destroy();
+		}
+	});
+});

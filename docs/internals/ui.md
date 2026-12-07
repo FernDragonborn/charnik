@@ -231,7 +231,11 @@ stands above the list, and the affected rows stay readable.
 
 The compact header's Arrange switch reveals row grips, pins, visibility controls and hidden tabs.
 In Arrange, open a tab and use its visibility switch. Mine on the phone stays visible. Done returns
-the sheet to play. A phone whose only visible tab is Mine gives its space to the sheet.
+the sheet to play. A phone whose only visible tab is Mine gives its space to the sheet. Out of
+Arrange a row carries no layout controls, except that a pinned spell or feature keeps its star, so
+one press unpins it (P23). The wide desktop takes none of this: its grips, pins and eyes stay on its
+rows (COMBAT-RAIL ▸ part 4). The switch's name says what it does next — Arrange, then Done — so it
+carries no pressed state as well.
 
 On the phone the play screen fills `main` to its bottom edge, and the app's top bar is tucked away
 above it. Pulling the sheet down from its top draws the bar out, following the finger, and past

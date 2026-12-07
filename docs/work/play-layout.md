@@ -45,7 +45,7 @@ and a panel's rows share one Tab stop with their controls on the arrows.
      So 43% of the controls on the play screen exist to rearrange the play screen.
      The reason that reads as clutter rather than as richness: layout controls are BIMODAL. A sheet is
      arranged once and played for months, so those 96 stand permanently for an act performed rarely,
-     while the 129 are wanted every turn. The phone mock answers it with ARRANGE-MODE; layout controls
+     while the 129 are wanted every turn. The phone mock answers it with Arrange (`../internals/ui.md` ▸ A narrow window); layout controls
      revealed on row hover are rejected (dead on touch, twitchy across twenty rows). Whether the wide
      desktop takes the same answer is this session's call, made on a rendered variant.
 
@@ -198,7 +198,7 @@ and a panel's rows share one Tab stop with their controls on the arrows.
         through is to overlap the row — and a handle that swallows taps meant for the row it sits
         beside is worse than one that is hard to hit. An invisible `::after` expander reaching back
         across the card's padding was TRIED and removed — measured, it changed the count not at all.
-        The answer is ARRANGE-MODE: grips appear only while arranging (P9).
+        The answer is Arrange: grips appear only while arranging (P9).
   - [ ] **Four tap targets, all of them in combat.** Hit-tested at 393px rather than measured as
         boxes: the controls that LOOK broken (`.prep` at 8×8, `.pin-star` at 18×18) already carry a
         `::before` expander and fill a finger square, and every route but combat comes back clean.
@@ -210,17 +210,6 @@ and a panel's rows share one Tab stop with their controls on the arrows.
         sits behind the hit points (D5). `tools/visual/narrow.mjs` prints the list on every run.
 
 ## Controls the layouts share
-
-- [~] **ARRANGE-MODE · one switch for all the layout controls** (P9; COMBAT-RAIL ▸ 4). A sliders icon in
-  the title bar turns arranging on: grips, pins, eyes and the tab switches appear together, and Done
-  hides them. While it is off, a row carries no layout controls. Its reverse state is the same switch, and
-  a hidden tab or panel is shown again from inside arranging ("Show the Actions tab").
-  **Built:** the phone and narrow desktop show grips, pins, eyes and visibility switches while
-  arranging. Done hides them. Each hidden tab can be selected and shown while arranging.
-  **Decided:** the wide desktop takes none of it — its grips, pins and eyes stay where they are
-  (COMBAT-RAIL ▸ part 4).
-  **Left:** the audit — on the phone and the narrow desktop, arranging on and off, a tab hidden and
-  shown again, by finger, mouse and keyboard.
 
 - [~] **ROW-MENU · hold a row, or right-click it** (P10, P14, P17, P23): the one place a row's
   secondary acts live — why the number is what it is, the roll's swing, Pin to Mine, Open in the
@@ -245,6 +234,7 @@ and a panel's rows share one Tab stop with their controls on the arrows.
   **The shape already exists and is the cheap half**: a pin is a per-character array of refs on `ui`,
   and `spellsPinned` is exactly that, keyed by the same `type:source:id` identity everything else uses.
   So a resource and an inventory row pin by their own refs through the same mechanism.
+  Each new pin list joins `Arrangement` (`character/arrangement.ts`), so the phone keeps its own.
   **Where a pin lands is the phone mock's Mine tab** (P1): one surface that spans attacks, spells,
   actions, resources, skills and items, reached by ROW-MENU's Pin to Mine. **Decided** (`design-preview/mine-desktop-variants.html`, the maintainer's call): on the
   narrow desktop Mine is the first tab of the first column, as on the phone; on the wide desktop it
