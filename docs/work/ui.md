@@ -26,6 +26,16 @@
       box per finding in the tracker its subject owns. A screen reader, hover timing and a real phone
       are the maintainer's.
 
+- [ ] **LEVELUP-ENTRY · a level-up opens on a builder that says it is finished.** Level up on the
+  play screen opens the builder on the saved character at its saved level: the review bar reads
+  Ready and Save changes, and the walk is not offered, until the player presses + on a class — the
+  one act a level-up is for, and nothing on the page points at it but the resting inspector's line.
+  Saving there writes the character back unchanged. Measured on a 5e Barbarian: level 1 on entry,
+  no todo; + gave level 2 (23 hit points, Reckless Attack, Danger Sense) and level 3 the subclass
+  step the walk then opened. A one-class character could arrive with its class already raised, as a
+  default the player sees and takes back with −, and a multiclass one could be asked which class
+  gains the level as the walk's first step. **Left:** draw those, the maintainer picks.
+
 - [ ] **PICK-CONTROL-STUDY · which rendering of a two-state choice players actually read — asked of
   users, not of us.** FINESSE-ABILITY shipped the first one: both abilities standing with the live
   one lit (`STR DEX`), on the attack row of a finesse weapon. Three renderings went up first and the
