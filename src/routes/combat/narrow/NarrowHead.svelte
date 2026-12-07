@@ -21,6 +21,8 @@
 	import HeadPopover from './HeadPopover.svelte';
 	import CharacterFacts from './CharacterFacts.svelte';
 	import HitLine from '../blocks/HpPanel/HitLine.svelte';
+	import HpPad from '../blocks/HpPanel/HpPad.svelte';
+	import { playLayout } from '../play-layout.svelte';
 	import PanelCard from '../blocks/PanelCard.svelte';
 	import { MediaQuery } from 'svelte/reactivity';
 	import { THREE_COLUMNS_QUERY } from '#lib/config/narrow-window.ts';
@@ -282,15 +284,27 @@
 	<HeadPopover anchor={open.anchor} label={$_('combat.hp.hitPoints')} onclose={close}>
 		<!-- D5: the hit on one line — amount, type, the red press — healing and temporary hit points
 			     behind the green one, and exhaustion as a stepper -->
-		<div class="hp-quick">
-			<HitLine />
-			<!-- one popover at a time on a narrow screen: the hit points step aside for healing,
-				     which opens under the same hit-point block -->
-			<button type="button" class="hp-heal" onclick={healFromHead}
-				><Icon name="plus" size={13} />{$_('combat.hp.healOrTemp')}</button
-			>
+		{#if playLayout.byFinger}
+			<!-- P7: under a finger the hit points are the number pad, and Heal and Temp HP stand in it -->
+			<HpPad
+				ondone={() => {
+					const back = open?.anchor;
+					close();
+					back?.focus();
+				}}
+			/>
 			{#if exhaustionMax > 0}{@render exhaustionStepper()}{/if}
-		</div>
+		{:else}
+			<div class="hp-quick">
+				<HitLine />
+				<!-- one popover at a time on a narrow screen: the hit points step aside for healing,
+				     which opens under the same hit-point block -->
+				<button type="button" class="hp-heal" onclick={healFromHead}
+					><Icon name="plus" size={13} />{$_('combat.hp.healOrTemp')}</button
+				>
+				{#if exhaustionMax > 0}{@render exhaustionStepper()}{/if}
+			</div>
+		{/if}
 	</HeadPopover>
 {:else if open?.what === OPEN.effects}
 	<HeadPopover anchor={open.anchor} label={$_('combat.panel.effects')} onclose={close}>

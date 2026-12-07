@@ -8,7 +8,7 @@ BEFORE writing a CSS class or a TS helper, so existing ones get reused instead o
 Regenerate with `pnpm surface`. Covers `src/lib` only (routes/tests excluded),
 EXCEPT the duplicate-suspects section, which scans all of `src`.
 
-## Duplicate suspects (140)
+## Duplicate suspects (142)
 
 Review list, NOT a gate: same names / identical bodies / identical literal arrays in
 2+ files. Before adding to it, check whether the shared home already exists; before
@@ -21,7 +21,7 @@ reused for genuinely different things) — judge, then either merge or leave.
 - `probe` ×11 — src/routes/dev/characters-write/+page.svelte · src/routes/dev/durable-write/+page.svelte · src/routes/dev/locked-seed/+page.svelte · src/routes/dev/packs-live/+page.svelte · src/routes/dev/packs-write/+page.svelte · src/routes/dev/page-reach/+page.svelte · src/routes/dev/plugin-consent/+page.svelte · src/routes/dev/self-update/+page.svelte · src/routes/dev/storage-edges/+page.svelte · src/routes/dev/table-link/+page.svelte · src/routes/dev/table-live/+page.svelte
 - `REPORT` ×11 — src/routes/dev/characters-write/+page.svelte · src/routes/dev/durable-write/+page.svelte · src/routes/dev/locked-seed/+page.svelte · src/routes/dev/packs-live/+page.svelte · src/routes/dev/packs-write/+page.svelte · src/routes/dev/page-reach/+page.svelte · src/routes/dev/plugin-consent/+page.svelte · src/routes/dev/self-update/+page.svelte · src/routes/dev/storage-edges/+page.svelte · src/routes/dev/table-link/+page.svelte · src/routes/dev/table-live/+page.svelte
 - `check` ×10 — src/routes/dev/characters-write/+page.svelte · src/routes/dev/durable-write/+page.svelte · src/routes/dev/locked-seed/+page.svelte · src/routes/dev/packs-write/+page.svelte · src/routes/dev/page-reach/+page.svelte · src/routes/dev/plugin-consent/+page.svelte · src/routes/dev/self-update/+page.svelte · src/routes/dev/storage-edges/+page.svelte · src/routes/dev/table-link/+page.svelte · src/routes/dev/table-live/+page.svelte
-- `open` ×8 — src/lib/actions/provenance.ts · src/lib/components/OwnWords.svelte · src/lib/effects/dependency-graph.ts · src/lib/storage/tab-sync.ts · src/routes/+page.svelte · src/routes/build/blocks/SheetAbilities.svelte · src/routes/build/blocks/SheetOrigin.svelte · src/routes/build/blocks/SheetSpells.svelte
+- `open` ×9 — src/lib/actions/provenance.ts · src/lib/components/OwnWords.svelte · src/lib/effects/dependency-graph.ts · src/lib/storage/tab-sync.ts · src/routes/+page.svelte · src/routes/build/blocks/SheetAbilities.svelte · src/routes/build/blocks/SheetOrigin.svelte · src/routes/build/blocks/SheetSpells.svelte · src/routes/combat/blocks/panels/CoinPad.svelte
 - `pick` ×7 — src/routes/combat/blocks/EffectDurationMenu.svelte · src/routes/combat/blocks/HpPanel/HitLine.svelte · src/routes/combat/blocks/panels/SpellSlotCells.svelte · src/routes/compendium/[...entry]/+page.svelte · src/routes/settings/+page.svelte · src/routes/table/AskComposer.svelte · src/routes/table/CharacterPicker.svelte
 - `onKeydown` ×6 — src/lib/actions/contextAct.ts · src/lib/actions/dismissOnEscape.ts · src/lib/actions/rowGrid.ts · src/lib/actions/submitOnEnter.ts · src/lib/actions/trapFocus.ts · src/lib/components/RollerLine.svelte
 - `place` ×6 — src/lib/actions/provenance.ts · src/routes/build/blocks/PickerCard.svelte · src/routes/build/blocks/PickerPeek.svelte · src/routes/build/blocks/RarityRange.svelte · src/routes/combat/CombatMenus.svelte · src/routes/dev/storage-edges/+page.svelte
@@ -58,6 +58,7 @@ reused for genuinely different things) — judge, then either merge or leave.
 - `refusal` ×3 — src/lib/play/cast.ts · src/lib/play/option-activation.ts · src/lib/play/turn.ts
 - `refused` ×3 — src/routes/dev/page-reach/+page.svelte · src/routes/dev/self-update/+page.svelte · src/routes/dev/table-link/+page.svelte
 - `REPO` ×3 — src/routes/dev/packs-live/+page.svelte · src/routes/dev/packs-write/+page.svelte · src/routes/dev/packs/+page.svelte
+- `settle` ×3 — src/lib/actions/rowGrid.ts · src/lib/components/CharacterConflictDialog.svelte · src/routes/combat/blocks/panels/CoinPad.svelte
 - `sourceOf` ×3 — src/lib/components/RollerLine.svelte · src/lib/content/remote/diff.ts · src/lib/effects/resolver.ts
 - `adoptCharacter` ×2 — src/lib/character/repository.ts · src/lib/play/outcome.ts
 - `AMOUNT_MAX` ×2 — src/lib/table-link/wire-schema.ts · src/routes/table/AskComposer.svelte
@@ -77,6 +78,7 @@ reused for genuinely different things) — judge, then either merge or leave.
 - `CONTENT_DIR` ×2 — src/lib/content/disk.ts · src/lib/effects/plugin-host.ts
 - `countOf` ×2 — src/lib/components/settings/DataConflictDialog.svelte · src/routes/combat/delta-text.ts
 - `current` ×2 — src/lib/character/repository.ts · src/routes/combat/blocks/RailSplitter.svelte
+- `damage` ×2 — src/lib/components/DefenseStrip.svelte · src/routes/combat/blocks/HpPanel/HpPad.svelte
 - `DC_MAX` ×2 — src/lib/table-link/wire-schema.ts · src/routes/table/AskComposer.svelte
 - `DEATH_SAVE_TRACK` ×2 — src/lib/play/hit-points.ts · src/lib/table-link/wire-schema.ts
 - `deleteDraft` ×2 — src/lib/character/draft-repository.ts · src/lib/drafts/store.ts
@@ -93,6 +95,7 @@ reused for genuinely different things) — judge, then either merge or leave.
 - `fold` ×2 — src/lib/character/spellcasting.ts · src/lib/rules/pipeline.ts
 - `follow` ×2 — src/lib/actions/anchored.ts · src/routes/combat/CombatMenus.svelte
 - `GAP` ×2 — src/lib/actions/anchored.ts · src/routes/build/card-placement.ts
+- `heal` ×2 — src/lib/play/hit-points.ts · src/routes/combat/blocks/HpPanel/HpPad.svelte
 - `inScope` ×2 — src/lib/combat/attack-properties.ts · src/lib/combat/roll.ts
 - `isPinned` ×2 — src/lib/combat/mine.ts · src/routes/spellbook/+page.svelte
 - `isRecord` ×2 — src/lib/character/migrations.ts · src/lib/play/delta.ts
@@ -133,7 +136,6 @@ reused for genuinely different things) — judge, then either merge or leave.
 - `run` ×2 — src/lib/components/CommandPalette.svelte · src/routes/combat/blocks/panels/InventoryPanel.svelte
 - `same` ×2 — src/routes/build/draft-history.svelte.ts · src/routes/combat/roll-journal.svelte.ts
 - `seed` ×2 — src/routes/dev/health/+page.svelte · src/routes/dev/packs/+page.svelte
-- `settle` ×2 — src/lib/actions/rowGrid.ts · src/lib/components/CharacterConflictDialog.svelte
 - `settled` ×2 — src/lib/play/settle.ts · src/routes/dev/characters-write/+page.svelte
 - `SKILL_IDS` ×2 — src/lib/character/skills.ts · src/lib/combat/constants.ts
 - `spell` ×2 — src/lib/demo/sheet.ts · src/routes/dev/health/+page.svelte
@@ -204,7 +206,7 @@ Style **only** through these — never hardcode a color/size. Names are semantic
 
 **the light a moving surface catches: a spark, a shaft, a bright edge** — `--color-overlay`, `--color-accent`, `--color-accent-bright`, `--color-accent-deep`, `--color-accent-soft`, `--color-resource`, `--color-good`, `--color-good-line`, `--color-resource-line`, `--color-warning-text`, `--color-danger-soft`, `--color-death`, `--color-glint`
 
-## Global CSS classes (116)
+## Global CSS classes (118)
 
 A shared class lives in exactly ONE place. Reuse before making a scoped lookalike.
 
@@ -229,6 +231,7 @@ A shared class lives in exactly ONE place. Reuse before making a scoped lookalik
 | `.combat-row-marker` | components.css |  |
 | `.count-pill` | components.css | The "N of M" counter beside a title — the GM's request prompt still carries one. |
 | `.danger` | components.css | what cannot be undone: crimson words, a frame on hover — never a filled crimson block, which reads as the button to p… |
+| `.defence-mark` | components.css | a damage type's defense, beside its glyph (`hit-line.ts` ▸ DEFENCE_MARK): the hit line, its menu and the number pad's… |
 | `.detail-body` | components.css | An article renders at very different widths — a compendium half-screen, a builder inspector — so its heads size again… |
 | `.detail-eyebrow` | components.css | the two-ended article eyebrow (label left, edition/type right) shared by the spell + monster heads; the `.monster-typ… |
 | `.detail-meta` | components.css |  |
@@ -326,8 +329,9 @@ A shared class lives in exactly ONE place. Reuse before making a scoped lookalik
 | `.types` | components.css | the type picker is every damage type there is — a dozen-odd rows. |
 | `.used` | components.css |  |
 | `.visually-hidden` | app.css | Screen-reader-only content (labels, live regions). |
+| `.vulnerable` | components.css |  |
 
-## Shared components (63)
+## Shared components (64)
 
 | Component | Props | Purpose |
 | --- | --- | --- |
@@ -372,6 +376,7 @@ A shared class lives in exactly ONE place. Reuse before making a scoped lookalik
 | **MobileWarning** | `onDismiss` |  |
 | **MonsterHead** | `detail`, `monster`, `editable`, `draft`, `titleAside` |  |
 | **NoCharacter** | — | Shared empty state for the play views (Combat / Spellbook) when there's no active character — |
+| **NumberPad** | `typed`, `signed` | One pad for every amount under a finger (`internals/ui.md` ▸ A narrow window): the hit points, |
 | **OrphanDialog** | `orphans`, `startAt`, `graph`, `onDone` | A draft whose entry is gone — deleted, renamed, or its source switched off. |
 | **OwnWords** | `rowId`, `original`, `inMenu`, `rewriting` | "Say it the way your table says it." Any article's description can be replaced with the |
 | **PackTranslationBackups** | `pack`, `backups`, `onRestored` | The way back out of `content-backups/`, under the pack whose files a run copied aside before it |
@@ -607,7 +612,7 @@ A shared class lives in exactly ONE place. Reuse before making a scoped lookalik
 - `function simulateUpdateAvailable` — Dev-only: light the update chip without a published release, to preview its styling/states.
 - `function installUpdate` — Download + install the update the last check found, reporting progress; Rust restarts into the * new version when it …
 
-## Library functions & types (239 modules)
+## Library functions & types (240 modules)
 
 ### `src/lib/actions/anchored.ts`
 
@@ -1334,6 +1339,15 @@ A shared class lives in exactly ONE place. Reuse before making a scoped lookalik
 
 - `const DAMAGE_TYPES` — The damage types the app can draw.
 - `const damageGlyph` — The glyph paths for a type, or an empty array for one the app has never heard of (homebrew is * free to invent types;…
+
+### `src/lib/components/number-pad.ts`
+
+- `const PAD_KEY` — The keys that are not digits.
+- `type PadKey`
+- `const PAD_DIGITS` — Past this many digits the pad takes no more: no amount the table says is longer.
+- `function pressPadKey` — * What the pad has typed after one key.
+- `const padAmount` — The number typed; nothing, or a sign alone, is 0.
+- `const padText` — The typed amount as the readout says it, the sign included when the pad has one.
 
 ### `src/lib/components/wikiEdit.ts`
 
@@ -2965,4 +2979,4 @@ A shared class lives in exactly ONE place. Reuse before making a scoped lookalik
 - `function didYouMean` — The suffix to append to an error reason: ` — did you mean "x" or "y"?`, or '' if nothing is * close.
 
 ---
-_68 tokens · 116 global classes · 63 components · 1793 exports across 256 modules · 140 duplicate suspects._
+_68 tokens · 118 global classes · 64 components · 1799 exports across 257 modules · 142 duplicate suspects._

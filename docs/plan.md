@@ -259,17 +259,16 @@ position and are given per wave, because most of them were learned the hard way.
   nothing from Part 2, before it. An entry is done when its item's box is `[x]`; an item whose only
   **Left:** is a maintainer's check is done for the queue, and the check waits in the list below it.
   The order is dependency order: a later entry builds on what an earlier one settles.
-  1. **NUMBER-PAD** — one pad for every amount.
-  2. **INITIATIVE-OFFER** — the strip offers the initiative roll.
-  3. **TABLE-REQUEST-PLAYBAR** — the phone's form (P2, P11, P12, P35).
-  4. **TABLE-ENTRY** — the seat badge names the table.
-  5. **MASTERY-HALF** — the attack row's property display, part of the rail design.
-  6. **N3** with its guided build and level-up.
-  7. **PHONE-ROUTES**, then **UNDRAWN-SCREENS**.
-  8. **PICK-CONTROL-STUDY**, **LOCALE-DROP-IN**, **ITEM-AT-THE-TABLE**.
-  9. **THEME-FOLLOWS-SYSTEM**, then **THEME-REDESIGN**, then **THEME-PACK**.
-  10. **APPIMAGE-UPDATE-INFO** and **CATALOG-SCREENSHOT**, which the AppImage catalog requires.
-  11. **A11Y-TIMING**, **UI-READING-2**, **ONBOARD** — last, over screens and controls that have
+  1. **INITIATIVE-OFFER** — the strip offers the initiative roll.
+  2. **TABLE-REQUEST-PLAYBAR** — the phone's form (P2, P11, P12, P35).
+  3. **TABLE-ENTRY** — the seat badge names the table.
+  4. **MASTERY-HALF** — the attack row's property display, part of the rail design.
+  5. **N3** with its guided build and level-up.
+  6. **PHONE-ROUTES**, then **UNDRAWN-SCREENS**.
+  7. **PICK-CONTROL-STUDY**, **LOCALE-DROP-IN**, **ITEM-AT-THE-TABLE**.
+  8. **THEME-FOLLOWS-SYSTEM**, then **THEME-REDESIGN**, then **THEME-PACK**.
+  9. **APPIMAGE-UPDATE-INFO** and **CATALOG-SCREENSHOT**, which the AppImage catalog requires.
+  10. **A11Y-TIMING**, **UI-READING-2**, **ONBOARD** — last, over screens and controls that have
       settled.
 
   **The maintainer's checks** — what no harness reaches, collected so a session does not wait on

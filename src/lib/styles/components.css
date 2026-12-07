@@ -1272,3 +1272,14 @@ svg.hand-drawn {
 	align-items: center;
 	gap: var(--space-3);
 }
+
+/* a damage type's defense, beside its glyph (`hit-line.ts` ▸ DEFENCE_MARK): the hit line, its menu and
+   the number pad's types */
+.defence-mark {
+	flex: none;
+	font-weight: 600;
+	color: var(--color-good);
+}
+.defence-mark.vulnerable {
+	color: var(--color-danger);
+}

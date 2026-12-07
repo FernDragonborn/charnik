@@ -27,6 +27,7 @@
 	import ChevronUp from '@lucide/svelte/icons/chevron-up';
 	import Circle from '@lucide/svelte/icons/circle';
 	import Coins from '@lucide/svelte/icons/coins';
+	import Delete from '@lucide/svelte/icons/delete';
 	import CircleDashed from '@lucide/svelte/icons/circle-dashed';
 	import CircleDot from '@lucide/svelte/icons/circle-dot';
 	import CircleMinus from '@lucide/svelte/icons/circle-minus';
@@ -94,6 +95,7 @@
 		'circle-plus': CirclePlus,
 		'circle-x': CircleX,
 		coins: Coins,
+		delete: Delete,
 		'corner-down-left': CornerDownLeft,
 		'corner-down-right': CornerDownRight,
 		download: Download,

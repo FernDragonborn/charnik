@@ -116,7 +116,9 @@
 			const furthest = viewportWidth - margin - popEl.offsetWidth;
 			if (left != null) left = Math.max(margin, Math.min(left, furthest));
 			if (right != null) right = Math.max(margin, Math.min(right, furthest));
-			if (top + popEl.offsetHeight > floor - margin) top = floor - margin - popEl.offsetHeight;
+			// the content's own height, not the box's: the box is capped, so it cannot say it outgrew it
+			const height = popEl.scrollHeight;
+			if (top + height > floor - margin) top = floor - margin - height;
 			if (top < margin) top = margin;
 		}
 		pos = {
@@ -158,6 +160,8 @@
 		// covers a menu that RESIZES while open — the add-effect list shortens as its filter narrows.
 		const refit = new ResizeObserver(reflow);
 		refit.observe(popEl);
+		// and what is in it: a box at its height cap does not change size when its content grows
+		for (const child of popEl.children) refit.observe(child);
 		window.addEventListener('scroll', follow, true);
 		window.addEventListener('resize', reflow);
 		window.addEventListener('pointerdown', closeOnOutside, true);

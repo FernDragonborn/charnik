@@ -65,15 +65,6 @@ and a panel's rows share one Tab stop with their controls on the arrows.
   the keyboard already has Alt+↑/↓ and the row menu. Arranging as a mode stays the phone's and the
   narrow desktop's.
 
-## Controls the layouts share
-
-- [ ] **NUMBER-PAD · one pad for every amount** (P7, P15, P20b). A keypad with the amount on top,
-  never the phone's keyboard. For damage it shows every damage type as its glyph with the
-  character's defenses marked on them, and says what the hit becomes after them ("Fire · ½ resist →
-  takes 6"), then Damage, Heal, Temp HP (P7 — *new idea*). For coins it spends or gains an amount
-  instead of five fields (P15 — *new idea*). In the roll tray "± mod" adds to the lit line (P20b).
-  On the desktops it is an option, not a replacement: a keyboard types the number.
-
 ## New behaviour the phone mock proposes
 
 - [ ] **INITIATIVE-OFFER · starting combat offers the initiative roll** (P30 — *new idea*). The app
