@@ -146,6 +146,16 @@
 	};
 
 	export type IconName = keyof typeof ICONS;
+
+	/** The glyphs that point along the line of text — back, onward, a collapsed row, a return — and so
+	 *  point the other way in a right-to-left locale (`.inline-directional` in components.css). */
+	const INLINE_DIRECTIONAL: ReadonlySet<IconName> = new Set<IconName>([
+		'arrow-left',
+		'chevron-right',
+		'corner-down-left',
+		'corner-down-right',
+		'undo-2',
+	]);
 </script>
 
 <script lang="ts">
@@ -169,4 +179,9 @@
 	const Glyph = $derived(ICONS[name]);
 </script>
 
-<Glyph {size} {fill} {...label ? { 'aria-label': label, role: 'img' } : {}} />
+<Glyph
+	{size}
+	{fill}
+	class={INLINE_DIRECTIONAL.has(name) ? 'inline-directional' : undefined}
+	{...label ? { 'aria-label': label, role: 'img' } : {}}
+/>

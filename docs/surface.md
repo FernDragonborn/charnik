@@ -209,7 +209,7 @@ Style **only** through these — never hardcode a color/size. Names are semantic
 
 **the light a moving surface catches: a spark, a shaft, a bright edge** — `--color-overlay`, `--color-accent`, `--color-accent-bright`, `--color-accent-deep`, `--color-accent-soft`, `--color-resource`, `--color-good`, `--color-good-line`, `--color-resource-line`, `--color-warning-text`, `--color-danger-soft`, `--color-death`, `--color-glint`
 
-## Global CSS classes (121)
+## Global CSS classes (122)
 
 A shared class lives in exactly ONE place. Reuse before making a scoped lookalike.
 
@@ -271,6 +271,7 @@ A shared class lives in exactly ONE place. Reuse before making a scoped lookalik
 | `.htoggle` | components.css |  |
 | `.icon-button` | components.css | --- ghost icon button (remove / close) --- |
 | `.icon-toggle` | components.css | --- icon-toggle: square 26×24 icon button that flips on/off (EyeToggle show-on-sheet, Pin quick-bar). |
+| `.inline-directional` | components.css |  |
 | `.inv-row` | components.css |  |
 | `.is-blocked` | components.css | BLOCKED — readable, reachable, and visibly not takeable; its popover says why. |
 | `.is-dormant` | components.css |  |
@@ -3083,4 +3084,4 @@ A shared class lives in exactly ONE place. Reuse before making a scoped lookalik
 - `const touchHoldLengthMs` — A save holding a length this build does not know reads as standard.
 
 ---
-_68 tokens · 121 global classes · 65 components · 1872 exports across 265 modules · 145 duplicate suspects._
+_68 tokens · 122 global classes · 65 components · 1872 exports across 265 modules · 145 duplicate suspects._
