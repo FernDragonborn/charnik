@@ -15,11 +15,6 @@
       The maintainer has looked at the fourteen and kept them. **Left:** a light counterpart for the
       five that publish none — Brogrammer, Ciapre, Fun Forrest, JetBrains Darcula, Sea Shells —
       which is a choice of taste, not of data.
-- [ ] **PHONE-ROUTES · the screens other than play, at phone width.** Exercise the tasks with touch
-      at 393×800 in English and 320×680 in Ukrainian, as well as a wide mouse viewport. Keep the
-      character's edition, article edition switches, and the same draft and picker behavior.
-      The builder is done (`../internals/ui.md` ▸ The builder is a live sheet). **Left:** the roster,
-      the compendium and Settings, read the same way.
 - [ ] **UI-READING-2 · the second reading of the UI, for use.** The first one (desktop 1024–1536,
       the play screen at 320–1536) stopped short of: a 5e character in play; drags and Arrange; Wild
       Shape, coins, rituals and upcasting; table requests on a real table; the desktop-only panes

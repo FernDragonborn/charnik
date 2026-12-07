@@ -691,6 +691,17 @@
 	.nav-glyph {
 		display: none;
 	}
+	/* a finger on the header: the four glyph links and the chips beside them were 27px wide */
+	@media (pointer: coarse) {
+		.nav a,
+		.chip {
+			min-inline-size: var(--size-8);
+			min-block-size: var(--size-8);
+			display: inline-flex;
+			align-items: center;
+			justify-content: center;
+		}
+	}
 	@media (max-width: 440px) {
 		.nav {
 			gap: var(--space-0);

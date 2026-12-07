@@ -616,9 +616,15 @@
 	.roster-menu summary {
 		cursor: pointer;
 	}
-	/* the menu opens toward the card, from its end edge */
-	.roster-menu .dropdown-menu {
+	/* both menus open from their end edge, toward the page: the sort sits at the end of the toolbar's
+	   line (on a phone the toolbar wraps it onto its own), so a menu hung from its start ran past
+	   the screen */
+	.roster-menu .dropdown-menu,
+	.roster-sort .dropdown-menu {
 		inset-inline: auto 0;
+	}
+	.roster-sort {
+		margin-inline-start: auto;
 	}
 	.dropdown-option.danger {
 		color: var(--color-danger);

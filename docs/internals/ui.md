@@ -277,6 +277,14 @@ The play screen chooses among three layouts live (`config/narrow-window.ts`, `pl
 - **Wide desktop.** From 1024px, the character header sits above two reorderable panel columns
   in the main scroll region.
 
+**Under a finger nothing is pressed through a sliver.** Every press takes the 32px floor the play
+screen's presses take (`--size-8`): the pills and selects of every toolbar and settings row, the
+header's links and chips (`components.css`, `+layout.svelte`, `pointer: coarse`), and a search field
+whose row looks like the field is the field, edge to edge. The other routes hold their width down to
+320px: a fixed-width control shrinks with its row rather than keeping its floor, a menu opens from the
+edge it sits against, and a spell's effect wraps its cells under it where the two do not fit side by
+side.
+
 **What a player arranges follows the screen, not the width** (`character/arrangement.ts`). The wide and
 the narrow desktop read and write one row order and one set of pins, so a window dragged small keeps
 the sheet its player arranged. The phone keeps its own — a player does not carry one sheet from a phone

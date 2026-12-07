@@ -467,6 +467,16 @@ button.turn-pip {
 		min-inline-size: var(--size-6);
 		min-block-size: var(--size-6);
 	}
+	/* the pills and selects every settings row and toolbar is made of are 27px under a mouse; under a
+	   finger they take the same floor the play screen's presses do */
+	.pill-btn,
+	select.text-field {
+		min-block-size: var(--size-8);
+	}
+	a.pill-btn {
+		display: inline-flex;
+		align-items: center;
+	}
 }
 
 /* --- drawn icons (Icon.svelte / Lucide, plus our two hand-drawn ones — DiceIcon, EyeIcon) — global
@@ -601,6 +611,8 @@ svg.hand-drawn {
 .setting-options {
 	display: flex;
 	flex-wrap: wrap;
+	/* shrinks with a narrow row instead of keeping its widest control's width */
+	min-width: 0;
 	gap: var(--space-2);
 }
 /* a filesystem path shown inline (settings Data row) — mono, muted, ellipsized */
