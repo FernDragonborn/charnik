@@ -189,6 +189,25 @@
 					})}</button
 				>
 			</div>
+		{:else if combat.initiative.shown && combat.sheet}
+			{@const initiative = combat.sheet.initiative.value}
+			<!-- P30: combat began here and nothing is rolled yet — the strip's own initiative roll, offered -->
+			<div class="initiative-offer" role="group" aria-labelledby="playbar-initiative">
+				<span class="owed-said" id="playbar-initiative"
+					><b>{$_('combat.initiativeOffer.started')}</b> · {$_('combat.roll.initiative')}</span
+				>
+				<button
+					type="button"
+					class="owed-roll"
+					onclick={(e) =>
+						combat.roll(
+							{ text: 'Initiative', key: 'combat.roll.initiative' },
+							initiative,
+							e,
+							'initiative',
+						)}>{$_('combat.initiativeOffer.roll', { values: { mod: signed(initiative) } })}</button
+				>
+			</div>
 		{:else if putOn}
 			<span class="no-roll put-on" role="status"><b>{putOn.name}</b> · {putOn.words}</span>
 			{#if putOn.delta.length}
@@ -364,6 +383,14 @@
 			opacity: 0;
 			translate: 0 var(--space-3);
 		}
+	}
+	.initiative-offer {
+		flex: 1;
+		min-width: 0;
+		display: flex;
+		align-items: center;
+		gap: var(--space-2);
+		padding: var(--space-2) var(--space-3);
 	}
 	.owed-said {
 		flex: 1;
