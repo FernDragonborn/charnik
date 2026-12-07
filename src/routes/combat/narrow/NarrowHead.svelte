@@ -118,7 +118,6 @@
 				type="button"
 				class="pill-btn narrow-arrange-toggle"
 				aria-label={$_(arranging ? 'combat.arrange.done' : 'combat.arrange.start')}
-				aria-pressed={arranging}
 				onclick={combat.layout.toggleArranging}
 			>
 				{#if arranging}{$_('combat.arrange.done')}

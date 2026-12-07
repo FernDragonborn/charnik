@@ -178,8 +178,9 @@
 							{#if group.mixed}<span class="combat-row-marker">{qualifierOf(f)}</span>{/if}
 							{#if f.at !== undefined}<span class="combat-row-hint">{f.at}</span>{/if}
 							<!-- the pin is a real button beside the name, not inside the summary's click: a
-							     control nested in a control is what cost the keyboard its walk before -->
-							{#if layoutControls}
+							     control nested in a control is what cost the keyboard its walk before. A pinned
+							     feature keeps its star outside Arrange, as a pinned spell does (P23). -->
+							{#if layoutControls || combat.featureView.isPinned(id)}
 								<button
 									class="feature-pin"
 									class:on={combat.featureView.isPinned(id)}

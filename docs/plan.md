@@ -259,25 +259,24 @@ position and are given per wave, because most of them were learned the hard way.
   nothing from Part 2, before it. An entry is done when its item's box is `[x]`; an item whose only
   **Left:** is a maintainer's check is done for the queue, and the check waits in the list below it.
   The order is dependency order: a later entry builds on what an earlier one settles.
-  1. **ARRANGE-MODE** — the audit of arranging on the phone and the narrow desktop.
-  2. **ROW-MENU** — the audit of the menu by mouse, keyboard and a held finger.
-  3. **NARROW-DESKTOP** — its audits, the D4 turn strip's width, a column that scrolls on its own.
-  4. **PHONE-PLAY** — its audits and its **Left:** except Mine, which waits for RESOURCE-PIN.
-  5. **MOBILE-ALPHA** — closes when PHONE-PLAY's larger targets replace its four.
-  6. **RESOURCE-PIN** — pins on every row, Mine on every layout: the phone's Mine tab, the narrow
+  1. **ROW-MENU** — the audit of the menu by mouse, keyboard and a held finger.
+  2. **NARROW-DESKTOP** — its audits, the D4 turn strip's width, a column that scrolls on its own.
+  3. **PHONE-PLAY** — its audits and its **Left:** except Mine, which waits for RESOURCE-PIN.
+  4. **MOBILE-ALPHA** — closes when PHONE-PLAY's larger targets replace its four.
+  5. **RESOURCE-PIN** — pins on every row, Mine on every layout: the phone's Mine tab, the narrow
      desktop's first tab, the wide rail's M2 (COMBAT-RAIL's last code).
-  7. **MINE-STARTER-SET** — the set a new character's Mine is offered.
-  8. **NUMBER-PAD** — one pad for every amount.
-  9. **INITIATIVE-OFFER** — the strip offers the initiative roll.
-  10. **TABLE-REQUEST-PLAYBAR** — the phone's form (P2, P11, P12, P35).
-  11. **TABLE-ENTRY** — the seat badge names the table.
-  12. **MASTERY-HALF** — the attack row's property display, part of the rail design.
-  13. **N3** with its guided build and level-up.
-  14. **PHONE-ROUTES**, then **UNDRAWN-SCREENS**.
-  15. **PICK-CONTROL-STUDY**, **LOCALE-DROP-IN**, **ITEM-AT-THE-TABLE**.
-  16. **THEME-FOLLOWS-SYSTEM**, then **THEME-REDESIGN**, then **THEME-PACK**.
-  17. **APPIMAGE-UPDATE-INFO** and **CATALOG-SCREENSHOT**, which the AppImage catalog requires.
-  18. **A11Y-TIMING**, **UI-READING-2**, **ONBOARD** — last, over screens and controls that have
+  6. **MINE-STARTER-SET** — the set a new character's Mine is offered.
+  7. **NUMBER-PAD** — one pad for every amount.
+  8. **INITIATIVE-OFFER** — the strip offers the initiative roll.
+  9. **TABLE-REQUEST-PLAYBAR** — the phone's form (P2, P11, P12, P35).
+  10. **TABLE-ENTRY** — the seat badge names the table.
+  11. **MASTERY-HALF** — the attack row's property display, part of the rail design.
+  12. **N3** with its guided build and level-up.
+  13. **PHONE-ROUTES**, then **UNDRAWN-SCREENS**.
+  14. **PICK-CONTROL-STUDY**, **LOCALE-DROP-IN**, **ITEM-AT-THE-TABLE**.
+  15. **THEME-FOLLOWS-SYSTEM**, then **THEME-REDESIGN**, then **THEME-PACK**.
+  16. **APPIMAGE-UPDATE-INFO** and **CATALOG-SCREENSHOT**, which the AppImage catalog requires.
+  17. **A11Y-TIMING**, **UI-READING-2**, **ONBOARD** — last, over screens and controls that have
       settled.
 
   **The maintainer's checks** — what no harness reaches, collected so a session does not wait on

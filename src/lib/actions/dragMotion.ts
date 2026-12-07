@@ -207,6 +207,7 @@ export const dragMotion: Action<HTMLElement, boolean | undefined> = (zone, enabl
 	const unwatchHold = watchTouchHold(zone, () => enabled);
 	zone.addEventListener('consider', considerListener);
 	zone.addEventListener('finalize', onFinalize);
+	zone.addEventListener('click', dropLibraryClick, true);
 	return {
 		update(next = true) {
 			enabled = next;
@@ -215,6 +216,19 @@ export const dragMotion: Action<HTMLElement, boolean | undefined> = (zone, enabl
 			unwatchHold();
 			zone.removeEventListener('consider', considerListener);
 			zone.removeEventListener('finalize', onFinalize);
+			zone.removeEventListener('click', dropLibraryClick, true);
 		},
 	};
 };
+
+/**
+ * A finger released before the hold arms gets a click from `svelte-dnd-action` (`handleFalseAlarm`),
+ * written for a `touchstart` it cancelled. Under `delayTouchStart` it cancels nothing, so the browser's
+ * own click follows, and every button in a draggable row pressed once fired twice: a pin set and unset,
+ * an eye shut and opened. The library's is a bare untrusted `Event`; the browser's is a `PointerEvent`.
+ */
+function dropLibraryClick(event: Event): void {
+	if (event.isTrusted || event instanceof MouseEvent) return;
+	event.preventDefault();
+	event.stopImmediatePropagation();
+}
