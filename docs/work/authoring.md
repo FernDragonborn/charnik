@@ -19,7 +19,8 @@
   **Left:** the short form (what the minimum row says, and seeding "like a Longsword, but…" from an
   existing row); the share over the table and the temporary file's lifetime
   (`../internals/table-link.md` names what may cross the wire, so the item kind joins it); keeping a
-  shared item.
+  shared item. Where the form starts and how a shared item reaches the other seats are drawn two ways
+  each in `design-preview/item-at-the-table-variants.html`; the build waits on the maintainer's pick.
   Nothing is blocked on code: `inventoryEntry` already carries a player's own answer (`base`), the
   homebrew write path already exists end to end, and `resolveItem` already merges an authored row
   over a mundane one.

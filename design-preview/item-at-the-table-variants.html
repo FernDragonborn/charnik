@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>An item made at the table (ITEM-AT-THE-TABLE)</title>
+<style>
+	:root {
+		--color-bg: #0f1116; --color-surface: #171a21; --color-surface-2: #1f232c;
+		--color-border: #272c37; --color-border-strong: #333a47; --color-text: #e6e8ec; --color-text-muted: #878f9d;
+		--color-accent: #cf2b40; --color-accent-deep: #b3243a; --color-accent-soft: #241317;
+		--color-good: #3bb8a6; --color-resource: #caa24a; --color-warning: #e0a44b;
+	}
+	* { box-sizing: border-box; }
+	body { margin: 0; padding: 2rem; background: var(--color-bg); color: var(--color-text); font: 14px/1.5 Inter, system-ui, sans-serif; }
+	h1, h2, h3, .display { font-family: 'Space Grotesk', system-ui, sans-serif; }
+	h2 { margin: 3rem 0 0.25rem; }
+	h3 { margin: 0 0 0.25rem; font-size: 15px; }
+	p.lead { max-width: 90ch; color: var(--color-text-muted); }
+	.variant p { max-width: 60ch; color: var(--color-text-muted); margin: 0 0 0.6rem; font-size: 13px; }
+	.boards { display: flex; gap: 2rem; flex-wrap: wrap; align-items: flex-start; }
+	.label { font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--color-text-muted); margin: 0.75rem 0 0.4rem; }
+	.win { background: var(--color-bg); border: 1px solid var(--color-border-strong); border-radius: 12px; overflow: hidden; position: relative; }
+	.desk { width: 560px; min-height: 540px; padding: 1rem; }
+	.phone { width: 393px; min-height: 640px; padding: 0.9rem; }
+	.eyebrow { font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--color-text-muted); }
+	.row { display: flex; align-items: center; gap: 0.6rem; padding: 0.45rem 0.6rem; border-bottom: 1px solid var(--color-border); font-size: 13px; }
+	.row .grow { flex: 1; } .muted { color: var(--color-text-muted); }
+	.pop { position: absolute; background: var(--color-surface); border: 1px solid var(--color-border-strong); border-radius: 10px; box-shadow: 0 8px 30px rgb(0 0 0 / 0.55); padding: 0.6rem; display: flex; flex-direction: column; gap: 0.4rem; }
+	.search { display: flex; align-items: center; gap: 0.4rem; background: var(--color-surface-2); border: 1px solid var(--color-accent); border-radius: 8px; padding: 0.4rem 0.6rem; font-size: 13px; }
+	.opt { padding: 0.35rem 0.5rem; border-radius: 6px; font-size: 13px; display: flex; justify-content: space-between; }
+	.opt:hover, .opt.on { background: var(--color-surface-2); }
+	.make { border-top: 1px solid var(--color-border); margin-top: 0.2rem; padding-top: 0.5rem; color: var(--color-accent); font-weight: 600; font-size: 13px; }
+	.form { display: grid; grid-template-columns: 7.5rem 1fr; gap: 0.45rem 0.7rem; align-items: center; font-size: 13px; }
+	.field { background: var(--color-surface-2); border: 1px solid var(--color-border-strong); border-radius: 7px; padding: 0.35rem 0.55rem; }
+	.field.ghost { color: var(--color-text-muted); }
+	.btn { display: inline-flex; align-items: center; justify-content: center; min-height: 32px; padding: 0 0.85rem; border-radius: 8px; border: 1px solid var(--color-border-strong); background: var(--color-surface-2); color: var(--color-text); font-weight: 600; font-size: 13px; }
+	.btn.primary { background: var(--color-accent-deep); border-color: var(--color-accent-deep); color: #fff; }
+	.btn.ghost { background: none; border-color: transparent; color: var(--color-text-muted); }
+	.foot { display: flex; gap: 0.5rem; justify-content: flex-end; align-items: center; margin-top: 0.4rem; }
+	.check { display: flex; align-items: center; gap: 0.4rem; font-size: 13px; margin-inline-end: auto; }
+	.check i { width: 14px; height: 14px; border: 1px solid var(--color-border-strong); border-radius: 3px; display: inline-block; }
+	.check i.on { background: var(--color-accent); border-color: var(--color-accent); }
+	.menu { position: absolute; background: var(--color-surface); border: 1px solid var(--color-border-strong); border-radius: 8px; padding: 0.3rem; font-size: 13px; box-shadow: 0 8px 30px rgb(0 0 0 / 0.55); }
+	.menu div { padding: 0.35rem 0.6rem; border-radius: 5px; } .menu div.on { background: var(--color-surface-2); }
+	.card { background: var(--color-surface); border: 1px solid var(--color-border-strong); border-radius: 10px; padding: 0.75rem; display: flex; flex-direction: column; gap: 0.4rem; }
+	.card.offer { border-color: var(--color-resource); }
+	.pill { display: inline-block; font-size: 11px; padding: 0.1rem 0.5rem; border-radius: 999px; border: 1px solid var(--color-border-strong); color: var(--color-text-muted); }
+	.pill.gold { border-color: var(--color-resource); color: var(--color-resource); }
+	.bar { display: flex; align-items: center; gap: 0.6rem; background: var(--color-surface); border: 1px solid var(--color-resource); border-radius: 10px; padding: 0.5rem 0.7rem; font-size: 13px; }
+	.tabs { display: flex; gap: 0.25rem; margin-bottom: 0.5rem; } .tabs span { font-size: 12px; padding: 0.2rem 0.6rem; border-radius: 6px; color: var(--color-text-muted); } .tabs span.on { background: var(--color-surface-2); color: var(--color-text); }
+	.note { font-size: 12px; color: var(--color-text-muted); }
+</style></head><body>
+<h1>An item made at the table (ITEM-AT-THE-TABLE)</h1>
+<p class="lead">The GM hands a player something mid-session. The item is a homebrew row written from a short form, so it joins the content graph the way every homebrew row does, and anyone at the table can share one: it travels as a temporary file over the table link, every seat sees it while the table lasts, and a player who keeps it saves it as their own homebrew. Two questions are open, drawn here two answers each. The item names below are placeholders, not game data.</p>
+
+<!-- ============ 1 ============ -->
+<h2>1 · Where making one starts</h2>
+<p class="lead">Both answers fill the same short form: a name, the item it is like (its weight, cost, damage and properties come from that row and can be changed), and a line of what it does. Add puts it in the inventory at once.</p>
+<div class="boards">
+	<div class="variant"><h3>A · at the foot of Add</h3><p>The inventory's Add list ends in “Not here? Make one”. The search text becomes the new item's name, so a player who typed what the GM said is one press from the form.</p>
+	<div class="label">Desktop · the Add list, then the form</div>
+	<div class="win desk">
+		<div class="row"><span class="eyebrow grow">Items</span><span class="btn" style="min-height:26px;width:26px;padding:0">+</span></div>
+		<div class="row"><span class="grow">Item one</span><span class="muted">3 lb</span></div>
+		<div class="row"><span class="grow">Item two</span><span class="muted">1 lb</span></div>
+		<div class="pop" style="top:44px;inset-inline-end:16px;width:250px">
+			<div class="search">⌕ <span>Item the GM gave</span></div>
+			<div class="opt muted">No item by that name</div>
+			<div class="make">＋ Make “Item the GM gave”</div>
+		</div>
+		<div class="card" style="position:absolute;inset-inline:16px;bottom:16px">
+			<span class="eyebrow">New item</span>
+			<div class="form">
+				<span>Name</span><span class="field">Item the GM gave</span>
+				<span>Like</span><span class="field">Item one ▾ <span class="muted">· its weight, cost and damage</span></span>
+				<span>Changes</span><span class="field ghost">weight 4 lb · damage +1</span>
+				<span>What it does</span><span class="field ghost">one line, shown on the row</span>
+			</div>
+			<div class="foot"><span class="check"><i></i>Share with the table</span><span class="btn ghost">Cancel</span><span class="btn primary">Add</span></div>
+		</div>
+	</div></div>
+	<div class="variant"><h3>B · “Make one like this” on an item</h3><p>An item's row menu gains “Make one like this…”, which opens the form seeded from that item. The Add list stays a list of what exists; a brand-new item starts from the nearest thing the player already holds.</p>
+	<div class="label">Desktop · a row's menu, then the form</div>
+	<div class="win desk">
+		<div class="row"><span class="eyebrow grow">Items</span><span class="btn" style="min-height:26px;width:26px;padding:0">+</span></div>
+		<div class="row" style="background:var(--color-surface-2)"><span class="grow">Item one</span><span class="muted">3 lb</span><span class="muted">⋯</span></div>
+		<div class="row"><span class="grow">Item two</span><span class="muted">1 lb</span></div>
+		<div class="menu" style="top:78px;inset-inline-end:16px;width:200px">
+			<div>Equip</div><div>Move to…</div><div class="on">Make one like this…</div><div>Remove</div>
+		</div>
+		<div class="card" style="position:absolute;inset-inline:16px;bottom:16px">
+			<span class="eyebrow">New item · like Item one</span>
+			<div class="form">
+				<span>Name</span><span class="field ghost">Item one, but…</span>
+				<span>Changes</span><span class="field ghost">weight 4 lb · damage +1</span>
+				<span>What it does</span><span class="field ghost">one line, shown on the row</span>
+			</div>
+			<div class="foot"><span class="check"><i class="on"></i>Share with the table</span><span class="btn ghost">Cancel</span><span class="btn primary">Add</span></div>
+		</div>
+	</div></div>
+</div>
+
+<!-- ============ 2 ============ -->
+<h2>2 · How a shared item reaches the other seats</h2>
+<p class="lead">The sender ticks “Share with the table”. The item travels as a temporary file and lasts while the table does; keeping it writes it into the player's own homebrew.</p>
+<div class="boards">
+	<div class="variant"><h3>X · an offer, like a request</h3><p>It arrives in the same bar a GM's request does: “The GM hands you Item the GM gave”, with Take and Decline. Take puts it in the inventory and keeps it as homebrew. Nothing lands on a sheet unasked.</p>
+	<div class="label">Phone · the play bar</div>
+	<div class="win phone">
+		<div class="tabs"><span class="on">Mine</span><span>Actions</span><span>Spells</span><span>Items</span></div>
+		<div class="row"><span class="grow">Hit points</span><b>38 / 81</b></div>
+		<div class="row"><span class="grow">Spell slots</span><span class="muted">2 of 3</span></div>
+		<div style="position:absolute;inset-inline:0.9rem;bottom:0.9rem;display:flex;flex-direction:column;gap:0.5rem">
+			<div class="bar"><span class="pill gold">From the GM</span><span class="grow"><b>Item the GM gave</b><br><span class="muted">like Item one · 4 lb · damage +1</span></span></div>
+			<div style="display:flex;gap:0.5rem"><span class="btn ghost" style="flex:1;min-height:44px">Read it</span><span class="btn" style="flex:1;min-height:44px">Decline</span><span class="btn primary" style="flex:1;min-height:44px">Take</span></div>
+		</div>
+	</div></div>
+	<div class="variant"><h3>Y · a table shelf</h3><p>Every shared item waits on a shelf at the top of the Items tab, for every seat, while the table lasts. Anyone takes one when they want it; Keep saves it as homebrew. Nothing interrupts play.</p>
+	<div class="label">Phone · the Items tab</div>
+	<div class="win phone">
+		<div class="tabs"><span>Mine</span><span>Actions</span><span>Spells</span><span class="on">Items</span></div>
+		<div class="card offer">
+			<span class="eyebrow">On the table · 2</span>
+			<div class="row" style="border:0;padding-inline:0"><span class="grow"><b>Item the GM gave</b><br><span class="muted">from the GM · like Item one</span></span><span class="btn">Take</span></div>
+			<div class="row" style="border:0;padding-inline:0"><span class="grow"><b>Item another seat made</b><br><span class="muted">from a player · like Item two</span></span><span class="btn">Take</span></div>
+		</div>
+		<div class="label">Carried</div>
+		<div class="row"><span class="grow">Item one</span><span class="muted">3 lb</span></div>
+		<div class="row"><span class="grow">Item two</span><span class="muted">1 lb</span></div>
+		<p class="note" style="margin-top:0.8rem">A taken item shows “Keep as my homebrew” on its row until the table closes.</p>
+	</div></div>
+</div>
+</body></html>
