@@ -239,8 +239,10 @@ ids, and `any` for one of the player's choice (`thieves_cant,any`); `character/f
 `featureLanguages` is its one reader. A species and its lineage carry the same column (2014 Dwarf
 `common,dwarvish`, High Elf `any`), a 2014 background its `languages` count of choices, and 5.5e's
 "Common plus two languages … from the Standard Languages table" (SRD 5.2.1, p. 20) is the edition's
-own rule in `originLanguages`, since no row carries it; `spokenLanguages` joins the two. The choices
-left are a todo, required of a new character and a reminder when editing one.
+own rule in `originLanguages`, since no row carries it; `spokenLanguages` joins the two. Each choice
+keeps the row that owes it (`choicesFrom`), so the builder's Languages pane opens on a ledger — one
+line per source, what it teaches outright and how many it leaves to choose, then the count still
+owed. The choices left are a todo, required of a new character and a reminder when editing one.
 An option may state the class `level` it opens at and one other option it `requires`; an unmet
 one is refused in Strict and noted in Free. **An option may name several parents** in `option_of`, a
 comma list, where several features offer the same choice — a 2014 Fighting Style is one row offered

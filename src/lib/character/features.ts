@@ -134,9 +134,20 @@ export interface FeatureLanguages {
 	/** `from` is the row that teaches it, or null for the edition's own rule, which no row carries. */
 	granted: { row: LoadedRow; from: LoadedRow | null }[];
 	choices: number;
+	/** Where the choices come from, in the order they were met — so a ledger can say who owes what. */
+	choicesFrom: { from: LoadedRow | null; count: number }[];
 }
 
-export const NO_FEATURE_LANGUAGES: FeatureLanguages = { granted: [], choices: 0 };
+export const NO_FEATURE_LANGUAGES: FeatureLanguages = { granted: [], choices: 0, choicesFrom: [] };
+
+/** Count `count` more languages of choice owed by `from`. */
+function owe(out: FeatureLanguages, from: LoadedRow | null, count: number): void {
+	if (count <= 0) return;
+	out.choices += count;
+	const line = out.choicesFrom.find((c) => c.from === from);
+	if (line) line.count += count;
+	else out.choicesFrom.push({ from, count });
+}
 
 export function featureLanguages<Entry extends ClassEntryLike>(
 	classes: readonly Entry[],
@@ -144,7 +155,7 @@ export function featureLanguages<Entry extends ClassEntryLike>(
 	system: string,
 	picks: Character['build']['options'],
 ): FeatureLanguages {
-	const out: FeatureLanguages = { granted: [], choices: 0 };
+	const out: FeatureLanguages = { granted: [], choices: 0, choicesFrom: [] };
 	const languages = graph.list('language', { system });
 	for (const f of activeClassFeatures(classes, graph, system)) {
 		const held = heldOptions(graph, f.row, picks).map((h) => h.row);
@@ -163,7 +174,7 @@ function readLanguageGrants(
 	languages: readonly LoadedRow[],
 ): void {
 	for (const word of splitList(cell)) {
-		if (word === LANGUAGE_OF_CHOICE) out.choices += 1;
+		if (word === LANGUAGE_OF_CHOICE) owe(out, from, 1);
 		const row = languages.find((language) => language.id === word);
 		if (row && !out.granted.some((g) => g.row.id === row.id)) out.granted.push({ row, from });
 	}
@@ -187,12 +198,12 @@ export function originLanguages(
 		background: LoadedRowByType<'background'> | undefined;
 	},
 ): FeatureLanguages {
-	const out: FeatureLanguages = { granted: [], choices: 0 };
+	const out: FeatureLanguages = { granted: [], choices: 0, choicesFrom: [] };
 	const languages = graph.list('language', { system });
 	readLanguageGrants(out, originLanguageGrants(system), null, languages);
 	for (const from of [origin.species, origin.speciesOption])
 		if (from) readLanguageGrants(out, from.data.language_grants, from, languages);
-	out.choices += Number(origin.background?.data.languages ?? 0);
+	owe(out, origin.background ?? null, Number(origin.background?.data.languages ?? 0));
 	return out;
 }
 
@@ -216,7 +227,11 @@ export function spokenLanguages<Entry extends ClassEntryLike>(
 	const taught = featureLanguages(draft.classes, graph, draft.system, draft.options);
 	for (const g of taught.granted)
 		if (!out.granted.some((x) => x.row.id === g.row.id)) out.granted.push(g);
-	return { granted: out.granted, choices: out.choices + taught.choices };
+	return {
+		granted: out.granted,
+		choices: out.choices + taught.choices,
+		choicesFrom: [...out.choicesFrom, ...taught.choicesFrom],
+	};
 }
 
 /** One option held: the row, and the answer this pick of it was given where the row asks one. */

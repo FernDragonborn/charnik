@@ -43,4 +43,17 @@ describe('originLanguages', () => {
 			choices: 2,
 		});
 	});
+
+	it('says which source owes each choice', async () => {
+		const g = await loadPacks('srd-2014');
+		const found = originLanguages(g, '5e', {
+			species: g.list('species', { system: '5e' }).find((r) => r.id === 'human'),
+			speciesOption: undefined,
+			background: g.list('background', { system: '5e' }).find((r) => r.id === 'acolyte'),
+		});
+		expect(found.choicesFrom.map((c) => [c.from?.id, c.count])).toEqual([
+			['human', 1],
+			['acolyte', 2],
+		]);
+	});
 });

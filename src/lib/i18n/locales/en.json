@@ -262,8 +262,10 @@
 			"purse": "Your purse starts with {coins}."
 		},
 		"languages": {
-			"chosen": "Chosen {count}",
-			"ofChoice": "{count} of your choice, {left} still to choose",
+			"from": "From {source}",
+			"everyoneSource": "Every character",
+			"choose": "choose {count}",
+			"stillToChoose": "Still to choose",
 			"everyone": "every character speaks it",
 			"fromFeature": "known from {feature}",
 			"search": "Search languages…"

@@ -262,8 +262,10 @@
 			"purse": "У гаманці на старті: {coins}."
 		},
 		"languages": {
-			"chosen": "Обрано {count}",
-			"ofChoice": "{count} на ваш вибір, лишилося обрати {left}",
+			"from": "Від: {source}",
+			"everyoneSource": "Кожен персонаж",
+			"choose": "оберіть {count}",
+			"stillToChoose": "Ще обрати",
 			"everyone": "нею говорить кожен персонаж",
 			"fromFeature": "відома завдяки «{feature}»",
 			"search": "Пошук мов…"
