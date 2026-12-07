@@ -43,6 +43,8 @@
 	import Loading from '#lib/components/Loading.svelte';
 	import LanguagePicker from '#lib/components/LanguagePicker.svelte';
 	import EditContentForm from '#lib/components/EditContentForm.svelte';
+	import ArticleHistory from './ArticleHistory.svelte';
+	import ForkLine from './ForkLine.svelte';
 	import LinkedRows from '#lib/components/LinkedRows.svelte';
 	import DraftsPane from '#lib/components/DraftsPane.svelte';
 	import OrphanDialog from '#lib/components/OrphanDialog.svelte';
@@ -413,6 +415,15 @@
 
 	// homebrew rows (the user's own) can be deleted or pulled back into a draft; shipped rows can't.
 	const isHomebrew = (r: LoadedRow | null) => r?.source === HOMEBREW_SOURCE;
+
+	const ARTICLE_TAB = { article: 'article', history: 'history' } as const;
+	type ArticleTab = (typeof ARTICLE_TAB)[keyof typeof ARTICLE_TAB];
+	let articleTab = $state<ArticleTab>(ARTICLE_TAB.article);
+	// another row opens on its article, never on the history the last one was showing
+	$effect(() => {
+		void selected?.effectiveId;
+		articleTab = ARTICLE_TAB.article;
+	});
 	let confirmDelete = $state<LoadedRow | null>(null); // non-null → the delete-confirm dialog is open
 
 	// A fork's own row gone, the view lands on the row it was forked from — same id, an edition in
@@ -798,7 +809,36 @@
 						/>
 					{/key}
 				{:else}
-					<WikiDetail {detail}>
+					{#snippet history()}
+						{#if selected}<ArticleHistory rowKey={selected.effectiveId} />{/if}
+					{/snippet}
+					<WikiDetail
+						{detail}
+						replaceBody={articleTab === ARTICLE_TAB.history ? history : undefined}
+					>
+						{#snippet actions()}
+							{#if selected && graph}
+								<ForkLine
+									row={selected}
+									{graph}
+									onopen={(row) => openEntry(row, { follow: true })}
+								/>
+							{/if}
+							<div
+								class="segment-group article-tabs"
+								role="tablist"
+								aria-label={$_('compendium.history.tabs')}
+							>
+								{#each Object.values(ARTICLE_TAB) as tab (tab)}
+									<button
+										role="tab"
+										class:on={articleTab === tab}
+										aria-selected={articleTab === tab}
+										onclick={() => (articleTab = tab)}>{$_(`compendium.history.tab.${tab}`)}</button
+									>
+								{/each}
+							</div>
+						{/snippet}
 						{#snippet titleAside()}
 							{#if selectedEditions.length > 1}
 								<div class="segment-group" role="group" aria-label={$_('compendium.edition')}>
@@ -991,6 +1031,9 @@
 		letter-spacing: 0.04em;
 		color: var(--color-accent-bright);
 		white-space: nowrap;
+	}
+	.article-tabs {
+		margin-block-end: var(--space-2);
 	}
 	.edition-differs {
 		margin: var(--space-4) 0 0;

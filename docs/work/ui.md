@@ -44,21 +44,6 @@
         including resuming a draft and making a level-up choice.
         N3 picked A of `design-preview/guided-build-variants.html`; its phone frames are this task's.
         **Left:** build it with N3.
-- [ ] **UNDRAWN-SCREENS · what no builder, roster, settings or compendium mock draws.** Editing a
-      character other than through level-up, and a level-up kept as a draft; the builder between
-      1100px and a phone; where a character's starting languages come from and how many, said beside
-      the picks; the roster's search, sort, duplicate and rename; character export and import on the
-      web; an article's history; a fork tied to the row it forks; "Restore demo character" on an empty roster. Each is drawn before it is built.
-      All nine are drawn with two answers each in `design-preview/undrawn-screens-variants.html`.
-      **Picked:** 1 A (Edit build opens the builder), 2 B (the draft shows on the play screen),
-      3 A (the inspector becomes a drawer), 4 A (a ledger over the list), 5 A (a toolbar and a card
-      menu) redrawn on today's roster cards, 6 A and B both (export and import on the roster and
-      in Settings ▸ Data), 7 A (a History tab), 8 A (a line under the title), 9 A (Restore demo
-      beside New character). Built: 5, 6 and 9 (`../internals/characters.md` ▸ Characters travel as a
-      file), with the demo pill kept whole on a narrow card, and 1 and 2 (`../internals/characters.md`
-      ▸ An edit or a level-up left half done), and 4 (`../internals/content.md` ▸ `language_grants`).
-      3 is built too (`../internals/ui.md` ▸ The builder is a live sheet). **Left:** build 7 and 8.
-
 - [ ] **UI-READING-2 · the second reading of the UI, for use.** The first one (desktop 1024–1536,
       the play screen at 320–1536) stopped short of: a 5e character in play; drags and Arrange; Wild
       Shape, coins, rituals and upcasting; table requests on a real table; the desktop-only panes

@@ -62,7 +62,9 @@ export function differingColumns(a: LoadedRow, b: LoadedRow): string[] {
 	const columns = new Set([...Object.keys(a.data), ...Object.keys(b.data)]);
 	const cell = (row: LoadedRow, column: string): string => {
 		for (const [key, value] of Object.entries(row.data))
-			if (key === column) return value == null ? '' : JSON.stringify(value);
+			// a CRLF a Windows-written file keeps inside a cell is no difference a reader can see
+			if (key === column)
+				return value == null ? '' : JSON.stringify(value).replaceAll('\\r\\n', '\\n');
 		return '';
 	};
 	const out: string[] = [];

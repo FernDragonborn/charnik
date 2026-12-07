@@ -22,6 +22,7 @@
 		actions,
 		footer,
 		titleAside,
+		replaceBody,
 		editable = false,
 		draft,
 	}: {
@@ -31,6 +32,8 @@
 		footer?: Snippet;
 		/** Beside the article's title — the compendium's edition switch (`internals/content.md` ▸ One article, two editions). */
 		titleAside?: Snippet;
+		/** Shown under the head instead of the article's body — the compendium's History tab. */
+		replaceBody?: Snippet | undefined;
 		editable?: boolean;
 		/** Mutated in place (its properties are bound); the parent owns the $state object. */
 		draft?: WikiEditDraft;
@@ -68,27 +71,29 @@
 
 		{#if actions}<div class="dactions">{@render actions()}</div>{/if}
 
-		<!-- BEFORE the prose, so the floated pencil sits at the top-right of the body text. Not while
+		{#if replaceBody}{@render replaceBody()}{:else}
+			<!-- BEFORE the prose, so the floated pencil sits at the top-right of the body text. Not while
 		     TRANSLATING: that pane is already editing this prose, for everyone, in the file. -->
-		{#if !editable}
-			<OwnWords rowId={detail.rowId} original={detail.bodyHtml} bind:rewriting />
-		{/if}
-		<!-- the BODY goes empty while the rewrite editor is open, so the words stand once. `higherLevel`
+			{#if !editable}
+				<OwnWords rowId={detail.rowId} original={detail.bodyHtml} bind:rewriting />
+			{/if}
+			<!-- the BODY goes empty while the rewrite editor is open, so the words stand once. `higherLevel`
 		     and `material` keep rendering: a rewrite is the one prose string the override stores, and
 		     dropping the whole block would hide two fields it cannot touch. -->
-		<ArticleProse
-			bodyMarkdown={rewriting ? '' : body}
-			{higherLevel}
-			{material}
-			instanceName={detail.instanceName ?? ''}
-			{editable}
-			{draft}
-		/>
-		<div class="source-line">
-			{sayText(detail.source, $_)}{#if detail.license}
-				· {detail.license}{/if}
-		</div>
-		{#if footer}{@render footer()}{/if}
+			<ArticleProse
+				bodyMarkdown={rewriting ? '' : body}
+				{higherLevel}
+				{material}
+				instanceName={detail.instanceName ?? ''}
+				{editable}
+				{draft}
+			/>
+			<div class="source-line">
+				{sayText(detail.source, $_)}{#if detail.license}
+					· {detail.license}{/if}
+			</div>
+			{#if footer}{@render footer()}{/if}
+		{/if}
 	{/if}
 </article>
 

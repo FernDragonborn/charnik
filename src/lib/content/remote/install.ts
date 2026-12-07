@@ -18,6 +18,7 @@
  * The content watcher needs no suppression here: its callback only re-READS (debounced), so a bulk
  * write coalesces into one reload — which is the correct reaction to content having changed.
  */
+import { recordRowChanges, rowChangesInFile, ROW_CHANGE_BY, type RowChange } from '../row-history';
 import type { Storage } from '#lib/storage/types.ts';
 import type { ContentGraph } from '../loader';
 import { rawUrl, type GithubRepo, type RemotePack } from './github';
@@ -210,8 +211,12 @@ export async function applyPackUpdate({
 		});
 	const dropping = removed.map((path) => localPathIn(diff.pack, path));
 	for (const path of dropping) await setAsideRemovedTranslations(run, path);
+	const changedRows = graph ? await rowChangesOfUpdate(storage, graph, diff.pack, merged) : [];
 	await swapInNewTree(storage, diff.pack, merged, new Set(dropping));
 	await finishCarryRun(run);
+	// best-effort: the update is already on disk, and a history that failed to write is a shorter
+	// history, not a reason to report the update itself as failed
+	await recordRowChanges(storage, changedRows).catch(() => undefined);
 
 	// the pre-download did its job; the cache is pruned as a whole after a check, so nothing is
 	// deleted here — two packs can legitimately share a blob (the cache is content-addressed)
@@ -221,6 +226,32 @@ export async function applyPackUpdate({
 		removed,
 		...(Object.keys(run.files).length > 0 ? { translations: run.files } : {}),
 	};
+}
+
+/** Each row the update rewrites, keyed as the graph knows it, with the cells that change — read from
+ *  the file on disk before the swap replaces it. */
+async function rowChangesOfUpdate(
+	storage: Storage,
+	graph: ContentGraph,
+	localPack: string,
+	files: StagedFile[],
+): Promise<{ key: string; change: RowChange }[]> {
+	const decoder = new TextDecoder();
+	const at = new Date().toISOString();
+	const out: { key: string; change: RowChange }[] = [];
+	for (const file of files) {
+		const path = localPathIn(localPack, file.path);
+		if (!path.endsWith('.csv') || !(await storage.exists(path))) continue;
+		const rows = graph.rows.filter((row) => `${row.root}/${row.file}` === path);
+		const changes = rowChangesInFile(await storage.read(path), decoder.decode(file.bytes));
+		for (const [id, cells] of changes)
+			for (const row of rows.filter((r) => r.id === id))
+				out.push({
+					key: row.effectiveId,
+					change: { at, by: ROW_CHANGE_BY.pack, pack: localPack, cells },
+				});
+	}
+	return out;
 }
 
 /** Every row the incoming bytes drop, across every file being rewritten. Decoded as text because

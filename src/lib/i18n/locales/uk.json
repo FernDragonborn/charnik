@@ -1529,7 +1529,29 @@
 		"settingsData": "Налаштування → Дані",
 		"sourceLine": "Джерело: {source} · {pack}",
 		"types": "Типи вмісту",
-		"vitals": "Показники"
+		"vitals": "Показники",
+		"history": {
+			"tabs": "Подання статті",
+			"tab": {
+				"article": "Стаття",
+				"history": "Історія"
+			},
+			"byPack": "Пак {pack}",
+			"byEdit": "Ваша правка",
+			"byFork": "Створено вашу копію",
+			"proseChanged": "текст змінено",
+			"none": "Відколи Charnik веде записи, змін у цьому рядку не було."
+		},
+		"fork": {
+			"yourVersion": "Ваша версія {name} ({edition}).",
+			"originalChanged": "Відтоді оригінал змінило оновлення пака.",
+			"compare": "Порівняти",
+			"openOriginal": "До оригіналу",
+			"differsIn": "Відрізняється від оригіналу в: {columns}",
+			"same": "Збігається з оригіналом.",
+			"youHaveOne": "У вас є власна версія цього рядка.",
+			"openYours": "Відкрити вашу"
+		}
 	},
 	"contentDrift": {
 		"title": "Файли контенту змінено поза Charnik",

@@ -5,6 +5,7 @@ import { loadPacks } from '../../test-support/real-content';
 import { MemoryStorage } from '../storage/memory';
 import type { LoadedRow } from './loader';
 import { homebrewFile, rowToDraft, UPSERT_MODE, upsertHomebrewRow } from './homebrew';
+import { forksOf, historyOf, ROW_CHANGE_BY } from './row-history';
 
 describe('a second fork of the same id', () => {
 	let old: LoadedRow;
@@ -62,5 +63,28 @@ describe('a second fork of the same id', () => {
 		);
 		expect(edited).toEqual({ ok: true, id: 'fireball' });
 		expect((await storage.read(homebrewFile('spell'))).includes('9d6 fire')).toBe(false);
+	});
+});
+
+describe('a fork and its edits in the row history', () => {
+	it('ties the fork to its original, and records each later edit cell by cell', async () => {
+		const storage = new MemoryStorage();
+		const row = (await loadPacks('srd-2024')).get('spell:SRD 5.2.1:fireball');
+		if (!row) throw new Error('the 2024 pack ships Fireball');
+		const original = 'spell:SRD 5.2.1:fireball';
+		const draft = { ...rowToDraft(row), damage: '9d6 fire' };
+		await upsertHomebrewRow(storage, 'spell', draft, {
+			file: homebrewFile('spell'),
+			mode: UPSERT_MODE.fork,
+			forkedFrom: original,
+		});
+		await upsertHomebrewRow(storage, 'spell', { ...draft, damage: '10d6 fire' });
+		const [fork] = await forksOf(storage, original);
+		expect(fork).toBe('spell:Homebrew:fireball');
+		const history = await historyOf(storage, fork ?? '');
+		expect(history.map((c) => c.by)).toEqual([ROW_CHANGE_BY.fork, ROW_CHANGE_BY.edit]);
+		expect(history[1]?.cells).toEqual([
+			{ column: 'damage', before: '9d6 fire', after: '10d6 fire' },
+		]);
 	});
 });

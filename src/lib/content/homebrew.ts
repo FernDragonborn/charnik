@@ -9,10 +9,11 @@
  * bundled SRD (we only ever write files we created). CSV is emitted UTF-8-BOM + CRLF (Excel/Cyrillic
  * safety) and the whole file is rewritten atomically (Storage.write is temp→rename in real impls).
  */
+import { cellChanges, recordRowChanges, ROW_CHANGE_BY, type RowChange } from './row-history';
 import { asText } from '../util/format';
 import Papa from 'papaparse';
 import type { Storage } from '#lib/storage/types.ts';
-import type { LoadedRow } from './loader';
+import { identityScope, type LoadedRow } from './loader';
 import { parseContentDirectives, type MetaKey } from './meta';
 import { stampWithHash } from './hash';
 import { slugify } from '#lib/util/slug.ts';
@@ -315,6 +316,8 @@ export type UpsertMode = (typeof UPSERT_MODE)[keyof typeof UPSERT_MODE];
 export interface UpsertTarget {
 	file: string;
 	mode: UpsertMode;
+	/** For a fork: the effective id of the shipped row it copies, so the two stay tied. */
+	forkedFrom?: string;
 }
 
 /** The id a fork takes: the shipped one while it is free, else that id qualified by the fork's edition
@@ -398,7 +401,10 @@ export async function upsertHomebrewRow(
 	storage: Storage,
 	type: ContentType,
 	draft: Record<string, string>,
-	{ file: targetFile, mode }: UpsertTarget = { file: homebrewFile(type), mode: UPSERT_MODE.edit },
+	{ file: targetFile, mode, forkedFrom }: UpsertTarget = {
+		file: homebrewFile(type),
+		mode: UPSERT_MODE.edit,
+	},
 ): Promise<SaveResult> {
 	if (!isHomebrewTarget(targetFile)) return notHomebrewTarget(targetFile);
 	const asked = (draft.id ?? '').trim() || slugify(draft.name_en ?? '');
@@ -419,11 +425,22 @@ export async function upsertHomebrewRow(
 	const columns = columnsWithExtras(type, [...existing, finalRow], header);
 
 	const idx = existing.findIndex((r) => r.id === id);
+	const was = idx >= 0 ? { ...existing[idx] } : null;
 	// the strict schema dropped the file's own extra columns from the draft; keep them under the edit
 	if (idx >= 0) existing[idx] = { ...existing[idx], ...finalRow };
 	else existing.push(finalRow);
 
 	await writeStampedHomebrew(storage, targetFile, { columns, rows: existing }, directives);
+	const key = `${identityScope(type, finalRow.kind)}:${finalRow.source ?? ''}:${id}`;
+	const at = new Date().toISOString();
+	const change: RowChange | null = was
+		? { at, by: ROW_CHANGE_BY.edit, cells: cellChanges(was, existing[idx] ?? finalRow) }
+		: mode === UPSERT_MODE.fork && forkedFrom
+			? { at, by: ROW_CHANGE_BY.fork, from: forkedFrom, cells: [] }
+			: null;
+	// best-effort, as the pack update's: the row is saved, and its history is the lesser record
+	if (change && (change.by !== ROW_CHANGE_BY.edit || change.cells.length))
+		await recordRowChanges(storage, [{ key, change }]).catch(() => undefined);
 	return id !== asked && holder
 		? { ok: true, id, forkedBeside: { id: asked, systems: holder.systems ?? '' } }
 		: { ok: true, id };

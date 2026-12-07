@@ -62,6 +62,7 @@ reused for genuinely different things) — judge, then either merge or leave.
 - `settle` ×3 — src/lib/actions/rowGrid.ts · src/lib/components/CharacterConflictDialog.svelte · src/routes/combat/blocks/panels/CoinPad.svelte
 - `sourceOf` ×3 — src/lib/components/RollerLine.svelte · src/lib/content/remote/diff.ts · src/lib/effects/resolver.ts
 - `take` ×3 — src/lib/stores/flash.ts · src/lib/stores/theme-on-screen.svelte.ts · src/routes/build/feat-slots.svelte.ts
+- `when` ×3 — src/lib/components/settings/DataConflictDialog.svelte · src/lib/components/settings/PackTranslationBackups.svelte · src/routes/compendium/[...entry]/ArticleHistory.svelte
 - `adoptCharacter` ×2 — src/lib/character/repository.ts · src/lib/play/outcome.ts
 - `AMOUNT_MAX` ×2 — src/lib/table-link/wire-schema.ts · src/routes/table/AskComposer.svelte
 - `answerOf` ×2 — src/lib/actions/focusHalo.ts · src/routes/build/blocks/StartingEquipmentPane.svelte
@@ -154,7 +155,6 @@ reused for genuinely different things) — judge, then either merge or leave.
 - `varNode` ×2 — src/lib/effects/expression-evaluator.ts · src/lib/effects/expression-parser.ts
 - `WALK` ×2 — src/lib/character/forms.ts · src/routes/dev/storage-edges/+page.svelte
 - `walkTabs` ×2 — src/routes/combat/narrow/ColumnPlay.svelte · src/routes/combat/narrow/PhonePlay.svelte
-- `when` ×2 — src/lib/components/settings/DataConflictDialog.svelte · src/lib/components/settings/PackTranslationBackups.svelte
 - `wordsOf` ×2 — src/lib/drafts/orphan-view.ts · src/routes/dev/table-question/+page.svelte
 
 **Identical one-liner body, different names:**
@@ -409,7 +409,7 @@ A shared class lives in exactly ONE place. Reuse before making a scoped lookalik
 | **TableSettings** | `embedded` | Settings ▸ Table: which relay servers a table THIS app opens is reached through. |
 | **ThemesSettings** | — | Settings ▸ Themes — author custom colour themes without a rebuild. |
 | **UpcastBuilder** | `value` | The `upcast` cell, built rather than typed. |
-| **WikiDetail** | `detail`, `actions`, `footer`, `titleAside`, `editable`, `draft` | Right-pane wiki detail: a thin DISPATCHER. |
+| **WikiDetail** | `detail`, `actions`, `footer`, `titleAside`, `replaceBody`, `editable`, `draft` | Right-pane wiki detail: a thin DISPATCHER. |
 
 ## Stores & reactive state (19 modules)
 
@@ -634,7 +634,7 @@ A shared class lives in exactly ONE place. Reuse before making a scoped lookalik
 - `function simulateUpdateAvailable` — Dev-only: light the update chip without a published release, to preview its styling/states.
 - `function installUpdate` — Download + install the update the last check found, reporting progress; Rust restarts into the * new version when it …
 
-## Library functions & types (245 modules)
+## Library functions & types (246 modules)
 
 ### `src/lib/actions/anchored.ts`
 
@@ -1596,6 +1596,7 @@ A shared class lives in exactly ONE place. Reuse before making a scoped lookalik
 - `function isProseLocaleColumn` — Type guard for the re-attach: narrows a raw header to the prose-locale key type, so writing it onto * the typed `RowD…
 - `function isLocStatusColumn`
 - `interface ContentSource` — One content root paired with the storage it lives in.
+- `const identityScope` — * What scopes a row's slug inside its source — the first segment of `type:source:id`.
 - `function loadContent` — Load + merge content.
 
 ### `src/lib/content/loc-status.ts`
@@ -1803,6 +1804,17 @@ A shared class lives in exactly ONE place. Reuse before making a scoped lookalik
 - `type RestampFor`
 - `function releaseAdoptedText` — Take the user's claim off a file: updates may replace it again.
 - `function restampFiles` — * The IO half: re-stamp each file through the `Storage` seam (atomic temp→rename in the real impls).
+
+### `src/lib/content/row-history.ts`
+
+- `const ROW_CHANGE_BY`
+- `interface CellChange`
+- `interface RowChange`
+- `function cellChanges` — The cells that differ between two versions of one row, in the order the columns first appear.
+- `function rowChangesInFile` — Each row two versions of one CSV both hold, by id, with the cells that changed in it.
+- `function historyOf` — What the app has seen happen to one row, oldest first.
+- `function forksOf` — Every row that is a fork of `key`, by its own key.
+- `function recordRowChanges`
 
 ### `src/lib/content/schema-cells.ts`
 
@@ -3071,4 +3083,4 @@ A shared class lives in exactly ONE place. Reuse before making a scoped lookalik
 - `const touchHoldLengthMs` — A save holding a length this build does not know reads as standard.
 
 ---
-_68 tokens · 121 global classes · 65 components · 1863 exports across 264 modules · 145 duplicate suspects._
+_68 tokens · 121 global classes · 65 components · 1872 exports across 265 modules · 145 duplicate suspects._
