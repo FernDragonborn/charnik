@@ -247,36 +247,56 @@ position and are given per wave, because most of them were learned the hard way.
   release ships without is named in that release's changelog, where a player would look for it.
 - **0.9.0 · a table can play levels 1–4 together.** The maintainer's goal: every SRD class and
   subclass works through level 4 in both editions, and players can sit at one table across their
-  own apps. Release scope:
-  - **A table, minimally.** TABLE-LINK-MVP, the smallest table worth sitting at, to the
-    specification in `internals/table-link.md`: a GM hosts and players join with approval outside
-    the webview; the GM sees each player's sheet live (hit points, AC, conditions, saves); the GM
-    asks for an ability check, a save or a skill and sees the roll land; damage a GM sends arrives
-    raw with its type and the player's app applies its defenses. No chat, no maps, no initiative
-    order. Then TABLE-LINK-FIELD: two real networks, and the feature on in a release.
-    **TABLE-LINK-FIELD blocks 0.9.0** — the maintainer's call: a release whose headline is the table
-    is not cut on one machine's word. Its drive needs a second device and a second person, so it is
-    scheduled with them, not squeezed between other work.
-    **The 0.9.0 table is desktop players.** The maintainer's call: the mobile build comes only once
-    the base engine supports the SRD through level 20 (the 5–10 and 11–20 waves below), which is
-    TABLE-LINK-PHONE. The web demo at a table does not wait for it: after TABLE-LINK-MVP, the
-    order is TABLE-LINK-LOG with TABLE-LINK-REMEMBER, then TABLE-LINK-WEB, then DEMO-FULL.
-  - **The whole UI is a 0.9.0 release gate.** Close every open item in the UI and play-layout
-    trackers, including outstanding design decisions and verification. Cover wide and narrow
-    desktop and phone-width web, with keyboard, mouse and touch where applicable. Every new
-    surface follows the keyboard standard (`internals/ui.md` ▸ Accessibility). Work in dependency
-    order:
-    1. **LAYOUT-WIDTHS, ROW-MENU, NARROW-DESKTOP, ARRANGE-MODE, PHONE-PLAY and MOBILE-ALPHA.**
-       Draw the wide desktop variants for **COMBAT-RAIL** and settle the shared layout decisions.
-       Close **RESOURCE-PIN, MINE-STARTER-SET, NUMBER-PAD,
-       INITIATIVE-OFFER, TABLE-REQUEST-PLAYBAR and TABLE-ENTRY** in the
-       layouts that use them. The attack row's property display (MASTERY-HALF) is part of the rail
-       design.
-    2. **N3** including guided build and level-up, **PHONE-ROUTES, UNDRAWN-SCREENS,
-       PICK-CONTROL-STUDY, LOCALE-DROP-IN and ITEM-AT-THE-TABLE**.
-    3. **THEME-FOLLOWS-SYSTEM, THEME-REDESIGN and THEME-PACK**, in that order. The AppImage
-       catalog also requires **APPIMAGE-UPDATE-INFO** and **CATALOG-SCREENSHOT** for 0.9.0.
-    4. **A11Y-TIMING, UI-READING-2 and ONBOARD** once the screens and controls they cover settle.
+  own apps. **The UI comes first** — the maintainer's call: the table is built on screens that have
+  stopped moving. Two parts, in this order.
+
+  **Part 1 · the whole UI, a release gate.** Every open item in `work/ui.md` and
+  `work/play-layout.md` closes, design decisions and verification included, at wide and narrow
+  desktop and phone-width web, with keyboard, mouse and touch where they apply. Every new surface
+  follows the keyboard standard (`internals/ui.md` ▸ Accessibility).
+  **This queue is where a session starts.** With no task named, take the FIRST entry that is not
+  done, read its item in its tracker, and work its **Left:** — nothing further down the queue, and
+  nothing from Part 2, before it. An entry is done when its item's box is `[x]`; an item whose only
+  **Left:** is a maintainer's check is done for the queue, and the check waits in the list below it.
+  The order is dependency order: a later entry builds on what an earlier one settles.
+  1. **LAYOUT-WIDTHS** — the audit of the three layouts' thresholds.
+  2. **ARRANGE-MODE** — the audit of arranging on the phone and the narrow desktop.
+  3. **ROW-MENU** — the audit of the menu by mouse, keyboard and a held finger.
+  4. **NARROW-DESKTOP** — its audits, the D4 turn strip's width, a column that scrolls on its own.
+  5. **PHONE-PLAY** — its audits and its **Left:** except Mine, which waits for entry 7.
+  6. **MOBILE-ALPHA** — closes when PHONE-PLAY's larger targets replace its four.
+  7. **RESOURCE-PIN** — pins on every row, Mine on every layout: the phone's Mine tab, the narrow
+     desktop's first tab, the wide rail's M2 (COMBAT-RAIL's last code).
+  8. **MINE-STARTER-SET** — the set a new character's Mine is offered.
+  9. **NUMBER-PAD** — one pad for every amount.
+  10. **INITIATIVE-OFFER** — the strip offers the initiative roll.
+  11. **TABLE-REQUEST-PLAYBAR** — the phone's form (P2, P11, P12, P35).
+  12. **TABLE-ENTRY** — the seat badge names the table.
+  13. **MASTERY-HALF** — the attack row's property display, part of the rail design.
+  14. **N3** with its guided build and level-up.
+  15. **PHONE-ROUTES**, then **UNDRAWN-SCREENS**.
+  16. **PICK-CONTROL-STUDY**, **LOCALE-DROP-IN**, **ITEM-AT-THE-TABLE**.
+  17. **THEME-FOLLOWS-SYSTEM**, then **THEME-REDESIGN**, then **THEME-PACK**.
+  18. **APPIMAGE-UPDATE-INFO** and **CATALOG-SCREENSHOT**, which the AppImage catalog requires.
+  19. **A11Y-TIMING**, **UI-READING-2**, **ONBOARD** — last, over screens and controls that have
+      settled.
+
+  **The maintainer's checks** — what no harness reaches, collected so a session does not wait on
+  them: COMBAT-RAIL's border dragged with a mouse and the rail's look on an installed build.
+
+  **Part 2 · a table, minimally.** TABLE-LINK-MVP, the smallest table worth sitting at, to the
+  specification in `internals/table-link.md`: a GM hosts and players join with approval outside
+  the webview; the GM sees each player's sheet live (hit points, AC, conditions, saves); the GM
+  asks for an ability check, a save or a skill and sees the roll land; damage a GM sends arrives
+  raw with its type and the player's app applies its defenses. No chat, no maps, no initiative
+  order. Then TABLE-LINK-FIELD: two real networks, and the feature on in a release.
+  **TABLE-LINK-FIELD blocks 0.9.0** — the maintainer's call: a release whose headline is the table
+  is not cut on one machine's word. Its drive needs a second device and a second person, so it is
+  scheduled with them, not squeezed between other work.
+  **The 0.9.0 table is desktop players.** The maintainer's call: the mobile build comes only once
+  the base engine supports the SRD through level 20 (the 5–10 and 11–20 waves below), which is
+  TABLE-LINK-PHONE. The web demo at a table does not wait for it: after TABLE-LINK-MVP, the
+  order is TABLE-LINK-LOG with TABLE-LINK-REMEMBER, then TABLE-LINK-WEB, then DEMO-FULL.
 
   **Deliberately not in a wave:** RULES-TEXT, which is transcription from the SRD.
 

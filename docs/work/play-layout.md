@@ -25,10 +25,13 @@ and a panel's rows share one Tab stop with their controls on the arrows.
   `pointer: coarse` and a width of up to 800px. Other windows below 1024px use columns, with
   three columns from 760px. At 1024px and above the play screen uses the wide desktop layout.
   **Built** ([UI](../internals/ui.md) ▸ A narrow window): `narrow.mjs` and `shot.mjs` check 512px,
-  768px and 1280px with a mouse and 393px with touch. [to audit]
+  768px and 1280px with a mouse and 393px with touch.
   **Decided:** the wide and the narrow desktop share one saved arrangement — panel order, row order,
   hidden panels and pins — and the phone keeps its own, the maintainer's call: a player does not
   carry one sheet from a phone to a desktop.
+  **Left:** the audit — drive each threshold's edge (799/800px with touch, 759/760px and
+  1023/1024px with a mouse) and confirm each window lands in its layout and the shared arrangement
+  carries between the two desktops.
 
 - [~] **COMBAT-RAIL · the wide desktop: a scrolling body beside a rail that does not scroll.**
   Three parts, and the third is the reason the other two are not a CSS tweak:
@@ -88,11 +91,12 @@ and a panel's rows share one Tab stop with their controls on the arrows.
   passives, the defenses and the resources; a spell row in two lines in a column; the top bar as one
   row with the rest behind ⋯; the strip as the mock's one line — pills without glyphs, concentration
   there only while a save is owed, the dice tray beside the log at the bottom.
-  Each group of column tabs keeps its selection across reloads. [to audit]
+  Each group of column tabs keeps its selection across reloads.
   The spell column shows slot cells with spend and restore pips, total dice in the slot picker,
   ritual casting, per-profile DC and attack, and the global casting block above greyed rows
-  (D12–D15). [to audit]
-  **Left:** the D4 turn strip needs enough width for its controls inside the compact header.
+  (D12–D15).
+  **Left:** the audit of the tab selection kept across reloads and of the spell column (D12–D15).
+  The D4 turn strip needs enough width for its controls inside the compact header.
   A column does not scroll on its own: at 512×700 its rows (`.dnd-rows`, 963px) spill past the
   window and the whole document scrolls to 1463px, so the last-roll line leaves the screen.
   - **D1–D3 · a third of the screen, 512px: two columns, six panels.** Actions beside Skills (what
@@ -124,15 +128,17 @@ and a panel's rows share one Tab stop with their controls on the arrows.
   **Built** (`../internals/ui.md` ▸ A narrow window): the layout for a finger, the narrow top block
   with the name on a line of its own, the controls and time in one sliding strip, the six tabs with
   Spells left out of a sheet that casts nothing, the last roll above the bar. The bar omits hidden
-  tabs and uses the space for the sheet when only Mine is visible. [to audit]
+  tabs and uses the space for the sheet when only Mine is visible.
   Actions groups attacks and ability options by turn cost. A Standard actions row opens the
-  edition's available choices in a sheet and closes after the player picks one (P3, P3b). [to audit]
+  edition's available choices in a sheet and closes after the player picks one (P3, P3b).
   Items shows one row per stack in folding categories. Its detail sheet has large quantity
   controls and the item's acts (P13, P14). The equipment picker adds one per row press and lets
   the player reduce each stack (P41). Using the last consumable removes its row and the strip
-  says how many remain (P47). [to audit]
+  says how many remain (P47).
   What Use does and which items offer it is `mechanics.md` ▸ ITEM-ACTS.
-  **Left:** Mine as the pinned set — until RESOURCE-PIN it shows the attacks and the effects;
+  **Left:** the audit of the tab bar's hidden tabs, the Standard actions sheet (P3, P3b) and the
+  Items tab (P13, P14, P41, P47).
+  Mine as the pinned set — until RESOURCE-PIN it shows the attacks and the effects;
   the item detail's Pin to Mine; Bio's About /
   Features / Notes (P16–P16c); and every *new idea* frame,
   which are their own items.
@@ -222,9 +228,11 @@ and a panel's rows share one Tab stop with their controls on the arrows.
   hides them. While it is off, a row carries no layout controls. Its reverse state is the same switch, and
   a hidden tab or panel is shown again from inside arranging ("Show the Actions tab").
   **Built:** the phone and narrow desktop show grips, pins, eyes and visibility switches while
-  arranging. Done hides them. Each hidden tab can be selected and shown while arranging. [to audit]
+  arranging. Done hides them. Each hidden tab can be selected and shown while arranging.
   **Decided:** the wide desktop takes none of it — its grips, pins and eyes stay where they are
   (COMBAT-RAIL ▸ part 4).
+  **Left:** the audit — on the phone and the narrow desktop, arranging on and off, a tab hidden and
+  shown again, by finger, mouse and keyboard.
 
 - [~] **ROW-MENU · hold a row, or right-click it** (P10, P14, P17, P23): the one place a row's
   secondary acts live — why the number is what it is, the roll's swing, Pin to Mine, Open in the
@@ -234,11 +242,13 @@ and a panel's rows share one Tab stop with their controls on the arrows.
   **Built** (`../internals/ui.md` ▸ Accessibility): the right click, the context-menu key and
   Shift+F10 open it on a skill (its parts and the check with a swing), a spell and a feature (the
   pin, the article) and an item (the article, Remove). Attack and action rows open the same menu,
-  spells show their casting parts, and a feature opens its own-words editor in the menu. [to audit]
+  spells show their casting parts, and a feature opens its own-words editor in the menu.
   A finger holding a row in either compact play layout opens its menu. A tap uses the row.
-  Scrolling or adding a second finger cancels the hold. Arrange keeps the drag gesture. [to audit]
+  Scrolling or adding a second finger cancels the hold. Arrange keeps the drag gesture.
   **Decided:** dismissing the own-words editor saves, an arrow restores the original, and a toast
   offers Undo, as P45–P45b draw it.
+  **Left:** the audit — every row kind by right click, context-menu key and Shift+F10, and the
+  held finger in both compact layouts, a scroll and a second finger cancelling it.
 
 - [ ] **RESOURCE-PIN · pin ANY trackable thing to the play surface, not only spells.** Asked for in
   feedback. Today `ui.spellsPinned` pins spells to the top of the combat spell list and nothing else

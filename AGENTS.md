@@ -315,6 +315,10 @@ rejected it moves to `design-preview/archive/`. When a design choice is open, of
 
 ## The docs
 
+**A session with no task named starts at the plan's queue.** `docs/plan.md` ▸ Implementation order
+numbers the open work; take the first entry not done, open its item, work its **Left:**. Do not
+pick by what looks interesting or what the last session touched.
+
 **Read `docs/README.md` before anything else in a session.** It is the full map, one line per file
 saying what that file rules on, and the tree moves — a doc you did not know exists is a decision you
 are about to re-take or contradict.
