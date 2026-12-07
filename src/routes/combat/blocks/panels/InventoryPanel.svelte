@@ -809,9 +809,10 @@
 	.quantity-label {
 		margin-inline-end: auto;
 	}
+	/* P14's large quantity presses: a finger's width each, as every other phone control */
 	.item-controls .stepper button {
-		inline-size: var(--space-6);
-		block-size: var(--space-6);
+		inline-size: var(--size-touch);
+		block-size: var(--size-touch);
 	}
 	.item-remove {
 		color: var(--color-danger);
