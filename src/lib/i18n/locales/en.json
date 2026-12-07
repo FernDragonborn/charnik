@@ -1158,7 +1158,8 @@
 			"usedThisTurn": "used this turn",
 			"moveHandle": "Move the {panel} panel — drag it, or use the arrow keys",
 			"autoCalc": "Auto-calc",
-			"autoCalcHint": "Auto-calculate derived stats from effects (off → base values only)"
+			"autoCalcHint": "Auto-calculate derived stats from effects (off → base values only)",
+			"notes": "Notes"
 		},
 		"playEvent": {
 			"turn_start": "turn start"
@@ -1416,6 +1417,18 @@
 			"drop": "Drop it",
 			"roll": "Roll {mod}",
 			"saveOwed": "{spell} · save owed"
+		},
+		"bio": {
+			"about": "About",
+			"features": "Features",
+			"notes": "Notes",
+			"sections": "Bio",
+			"story": "Story",
+			"storyEmpty": "Bonds, a debt, a flaw — whatever your table needs to remember.",
+			"notesEmpty": "What happened, who you met, what you owe — written while you play.",
+			"addLine": "Add a line…",
+			"edit": "Edit",
+			"done": "Done"
 		}
 	},
 	"command": {

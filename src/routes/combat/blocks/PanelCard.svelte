@@ -24,6 +24,7 @@
 	import EffectsPanel from './panels/EffectsPanel.svelte';
 	import SpellsPanel from './panels/SpellsPanel.svelte';
 	import InventoryPanel from './panels/InventoryPanel.svelte';
+	import NoteLines from './NoteLines.svelte';
 	import FeaturesPanel from './panels/FeaturesPanel.svelte';
 
 	// asTab: shown as one tab of a column (internals/ui.md ▸ A narrow window). The tab names it, so
@@ -183,6 +184,13 @@
 			<InventoryPanel {layoutControls} {phone} />
 		{:else if pid === 'features'}
 			<FeaturesPanel {layoutControls} />
+		{:else if pid === 'notes'}
+			<NoteLines
+				heading={$_('combat.panel.notes')}
+				headingShown={false}
+				bind:value={c.play.notes}
+				empty={$_('combat.bio.notesEmpty')}
+			/>
 		{/if}
 	</div>
 {/if}

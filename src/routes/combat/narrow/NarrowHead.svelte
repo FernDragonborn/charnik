@@ -9,20 +9,17 @@
 	import { provenance } from '#lib/actions/provenance.ts';
 	import type { Character } from '#lib/character/schema.ts';
 	import type { CharacterSheet } from '#lib/character/derive.ts';
-	import { openInBuilder } from '../open-in-builder';
-	import { localizedName } from '#lib/content/detail.ts';
 	import { signed, why } from '#lib/combat/helpers.ts';
 	import { contributionText } from '#lib/combat/effects-view.ts';
 	import { shownTrace } from '#lib/combat/shown-trace.ts';
 	import { metres } from '#lib/util/format.ts';
-	import { systemShortLabel } from '#lib/rules/pipeline.ts';
-	import { app } from '#lib/stores/app.svelte.ts';
 	import { _ } from '#lib/i18n/index.ts';
 	import DefenseStrip from '#lib/components/DefenseStrip.svelte';
 	import Icon from '#lib/components/Icon.svelte';
 	import { combat } from '../combat-view-model.svelte';
 	import HpPanel from '../blocks/HpPanel/HpPanel.svelte';
 	import HeadPopover from './HeadPopover.svelte';
+	import CharacterFacts from './CharacterFacts.svelte';
 	import HitLine from '../blocks/HpPanel/HitLine.svelte';
 	import PanelCard from '../blocks/PanelCard.svelte';
 	import { MediaQuery } from 'svelte/reactivity';
@@ -69,11 +66,6 @@
 	const exhaustionMax = $derived(combat.effects.exhaustionMax);
 	const roomForTheField = new MediaQuery(THREE_COLUMNS_QUERY);
 	const max = $derived(s.maxHp.value);
-	const xp = $derived(combat.experience.progress);
-	const backgroundName = $derived.by(() => {
-		const row = c.build.background ? combat.graph?.get(c.build.background) : undefined;
-		return row ? localizedName(row, app.activeLocale) : '';
-	});
 	const ofMax = (n: number) => `${Math.max(0, Math.min(100, (n / Math.max(1, max)) * 100))}%`;
 </script>
 
@@ -280,34 +272,7 @@
 
 {#if open?.what === OPEN.title}
 	<HeadPopover anchor={open.anchor} label={c.build.name} onclose={close}>
-		<dl class="facts">
-			<dt>{$_('combat.hero.level')}</dt>
-			<dd>
-				<button
-					class="pill-btn"
-					onclick={() => openInBuilder(c, combat.canLevelUp ? 'levelup' : 'edit')}
-					>{s.level} · {combat.canLevelUp
-						? $_(xp?.levelDue ? 'combat.hero.levelEarned' : 'combat.hero.levelUpTo', {
-								values: { level: s.level + 1 },
-							})
-						: $_('combat.hero.editCharacter')}</button
-				>
-			</dd>
-			<dt>{$_('combat.hero.proficiency')}</dt>
-			<dd>{signed(s.proficiencyBonus)}</dd>
-			{#if combat.speciesName}<dt>{$_('combat.narrow.species')}</dt>
-				<dd>{combat.speciesName}</dd>{/if}
-			{#if backgroundName}<dt>{$_('combat.narrow.background')}</dt>
-				<dd>{backgroundName}</dd>{/if}
-			<dt>{$_('combat.narrow.rules')}</dt>
-			<dd>{systemShortLabel(c.system)}</dd>
-			<dt>{$_('combat.narrow.advancement')}</dt>
-			<dd>
-				<button class="pill-btn" onclick={(e) => combat.openMenu('experience', e)}
-					>{xp ? `${$_('combat.hero.xp')} ${xp.xp}` : $_('combat.hero.milestone')}</button
-				>
-			</dd>
-		</dl>
+		<CharacterFacts {c} {s} />
 	</HeadPopover>
 {:else if open?.what === OPEN.exhaustion}
 	<HeadPopover anchor={open.anchor} label={$_('combat.exhaustion.title')} onclose={close}>
@@ -533,19 +498,6 @@
 		background: transparent;
 		color: inherit;
 		cursor: pointer;
-	}
-	.facts {
-		display: grid;
-		grid-template-columns: auto 1fr;
-		gap: var(--space-1-5) var(--space-3);
-		margin: 0;
-		font-size: var(--font-size-sm);
-	}
-	.facts dt {
-		color: var(--color-text-muted);
-	}
-	.facts dd {
-		margin: 0;
 	}
 	.hp-quick {
 		display: flex;

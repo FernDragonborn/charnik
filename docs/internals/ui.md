@@ -202,6 +202,12 @@ The play screen chooses among three layouts live (`config/narrow-window.ts`, `pl
 
 - **Phone.** A coarse primary pointer at up to 800px gets one tab at a time (`PhonePlay.svelte`).
   The tab bar under the thumb shows Mine, Actions, Spells, Skills, Items and Bio as available.
+  Bio plays as three inner tabs (`PhoneBio.svelte`): About — the portrait, the facts the name's
+  popover lists (`CharacterFacts.svelte`) and the story from the builder (`build.notes`); Features;
+  and Notes, what the player writes while playing (`play.notes`). Both texts are one bullet per
+  line, a line added from the field at their foot and the whole text behind Edit (`NoteLines`).
+  The desktop layouts show the play notes as their own Notes panel, so a line written on the phone
+  is there on the desktop. Arranging Bio orders its features, as the panel does elsewhere.
   `MobileWarning` uses the same pointer and width checks.
 - **Narrow desktop.** A mouse window below 1024px, or a coarse-pointer window above 800px and
   below 1024px, gets tabs dealt into columns (`ColumnPlay.svelte`). Two columns fit below 760px,

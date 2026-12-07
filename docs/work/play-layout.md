@@ -84,13 +84,12 @@ and a panel's rows share one Tab stop with their controls on the arrows.
   **Left:** the audit of the tab bar's hidden tabs, the Standard actions sheet (P3, P3b) and the
   Items tab (P13, P14, P41, P47).
   Mine as the pinned set — until RESOURCE-PIN it shows the attacks and the effects;
-  the item detail's Pin to Mine; Bio's About /
-  Features / Notes (P16–P16c); and every *new idea* frame,
-  which are their own items.
+  the item detail's Pin to Mine; and every *new idea* frame, which are their own items.
   **Built against the mock's frames:** the top bar tucked and pulled down from the sheet's top (the
   maintainer's call), the strip's time behind the clock (P36), Skills (P4) and Items' top card (P13).
   The effects row counts what is out of sight as "+N ›", measured as it scrolls, and the count opens
-  every effect (P27).
+  every effect (P27). Bio is About, Features and Notes (P16–P16c), the play notes a panel of their
+  own on the desktop.
   - **The tabs.** *Mine* is the character's pinned set — RESOURCE-PIN's answer (P1). Out of combat,
     combat, rests and time sit under the vitals on every tab (P1); in combat that strip becomes the
     turn — round, movement, Next, ✕ ends combat (P2). *Actions* lists what this character does by
