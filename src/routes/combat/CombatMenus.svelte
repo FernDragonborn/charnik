@@ -266,6 +266,8 @@
 {/snippet}
 
 {#if overlay}
+	<!-- the context-menu key opens a row's menu on keydown, and the browser then sends its own
+	     contextmenu to wherever the focus went: here, where its menu would stand over ours -->
 	<div
 		bind:this={popEl}
 		class="popup"
@@ -273,10 +275,12 @@
 		class:dice-tray={overlay.kind === 'dice'}
 		role="dialog"
 		tabindex="-1"
+		aria-label={overlay.kind === 'row' ? rowMenu?.title : undefined}
 		style="top:{pos.top}px; max-height:min(72vh, {pos.maxHeight}px); {pos.left != null
 			? `left:${pos.left}px`
 			: `right:${pos.right}px`}"
 		use:dismissOnEscape={escapeMenu}
+		oncontextmenu={(event) => event.preventDefault()}
 	>
 		{#if overlay.kind === 'dice'}
 			<DiceTray />
@@ -524,7 +528,7 @@
 				</button>
 			{/each}
 		{:else if overlay.kind === 'row' && rowMenu}
-			<!-- a row's own menu (work/play-layout.md ▸ ROW-MENU): what its number is made of, the roll's
+			<!-- a row's own menu (internals/ui.md ▸ Accessibility): what its number is made of, the roll's
 			     swing, its pin, its article, its own acts — only what this row has -->
 			<div class="popup-heading eyebrow">
 				{rowMenu.title}<button class="icon-button" onclick={closeToTrigger}

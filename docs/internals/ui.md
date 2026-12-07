@@ -1141,6 +1141,12 @@ is for dragging. The menu shows what makes up the row's number, its check with a
 its article and its own acts. The player's advantage or disadvantage joins the sheet's, and one of
 each cancels. Spells show the casting profile's parts and a feature opens the shared
 own-words editor. Escape leaves the editor first, then returns from the row menu to its trigger.
+On a row the menu takes the browser's own context menu's place — the maintainer's call — and the
+open menu refuses the browser's too, since the context-menu key sends one to wherever the focus went
+after it opened ours. A second finger or a scroll cancels a hold. Dismissing the own-words editor
+saves, an arrow restores the original, and a toast offers Undo (P45–P45b).
+`tools/visual/row-menu.mjs` drives every row kind by each of those ways on the wide and the narrow
+desktop and by a real held finger on the phone and the narrow desktop.
 
 **`Ctrl+K` opens the command palette** — all content and every character. **`Ctrl+Shift+K` opens
 the same palette over what the open character has** — its spells, items and features

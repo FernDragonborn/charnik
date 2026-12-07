@@ -13,7 +13,7 @@ import ActionsPanel from './blocks/panels/ActionsPanel.svelte';
 import FeaturesPanel from './blocks/panels/FeaturesPanel.svelte';
 
 /*
- * A row's menu (work/play-layout.md ▸ ROW-MENU): a right click on a skill — or Shift+F10 from the
+ * A row's menu (internals/ui.md ▸ Accessibility): a right click on a skill — or Shift+F10 from the
  * keyboard — opens what its number is made of and the check with a swing, and the swing is rolled.
  */
 beforeAll(async () => {

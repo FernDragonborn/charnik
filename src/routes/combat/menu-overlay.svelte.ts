@@ -76,7 +76,7 @@ export class MenuOverlay {
 	/** What the open row menu offers; read by the menu while `overlay.kind` is 'row'. */
 	rowMenu = $state<RowMenuSpec | null>(null);
 
-	/** Open a row's menu under the row (`work/play-layout.md` ▸ ROW-MENU). */
+	/** Open a row's menu under the row (`internals/ui.md` ▸ Accessibility). */
 	openRowMenu = (spec: RowMenuSpec, e: Event) => {
 		this.openMenu('row', e);
 		const overlay = this.overlay;

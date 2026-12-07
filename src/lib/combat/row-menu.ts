@@ -1,5 +1,5 @@
 /*
- * What a row's menu offers (`work/play-layout.md` ▸ ROW-MENU): the one place a row's secondary acts
+ * What a row's menu offers (`internals/ui.md` ▸ Accessibility): the one place a row's secondary acts
  * live — why its number is what it is, the roll's swing, its pin, the compendium, and the row's own
  * acts. A panel says what its row has; the menu shows only that.
  */
