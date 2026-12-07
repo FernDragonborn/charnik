@@ -38,11 +38,11 @@
   `gh-releases-zsync|FernDragonborn|charnik|latest|charnik_*_amd64.AppImage.zsync`. It is embedded
   at build time, before the updater signs the file, because editing the AppImage afterwards breaks
   the `.sig`. Tauri bundles through linuxdeploy's AppImage plugin, which reads
-  `LDAI_UPDATE_INFORMATION` and writes the `.zsync`. Whether that variable reaches the plugin
-  through `tauri-action` is the first thing to check on the Linux leg. The release step then uploads
-  the `.zsync`, because `tauri-action` uploads only the files it knows. Size: an `env` line and an
-  upload step in `release.yml`, then a test release to read the embedded string
-  (`--appimage-updateinformation`).
+  `LDAI_UPDATE_INFORMATION` and writes the `.zsync`; `release.yml` sets it on the build step and
+  uploads the `.zsync` after it, since `tauri-action` uploads only the files it knows.
+  **Left:** a test release, which is a pushed tag and so the maintainer's to start: read the string
+  back with `--appimage-updateinformation` and see the `.zsync` among the release's assets. If the
+  variable does not reach the plugin through `tauri-action`, the string comes back empty.
   The same report says the AppImage links the system's glibc 2.35. That is the 22.04 runner's
   deliberate floor (`release.yml`), and the catalog lists it without asking for a change.
 - [ ] **CATALOG-SCREENSHOT · the AppImage catalog's screenshot shows the main window — 0.9.0.**
