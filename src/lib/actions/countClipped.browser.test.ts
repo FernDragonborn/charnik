@@ -49,8 +49,7 @@ describe('countClipped', () => {
 
 	it('recounts when a chip goes', async () => {
 		const { node, last } = row();
-		node.querySelectorAll(`[${CLIP_COUNTED}]`)[4].remove();
-		node.querySelectorAll(`[${CLIP_COUNTED}]`)[3].remove();
+		for (const chip of [...node.querySelectorAll(`[${CLIP_COUNTED}]`)].slice(3)) chip.remove();
 		await frame();
 		expect(last()).toBe(1);
 	});

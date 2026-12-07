@@ -128,11 +128,12 @@
 		gap: var(--space-3);
 		padding: 0 var(--space-3);
 		border-bottom: var(--border-thin) solid var(--color-border);
-		overflow-x: auto;
+		/* sideways only: a scroller clips both ways, so a tab hanging even a fraction of a pixel below
+		   it (at 125% scaling) grew a vertical scrollbar on every column's head */
+		overflow: auto hidden;
 	}
 	.pane-tab {
 		padding: var(--space-2-5) 0 var(--space-2);
-		margin-bottom: -1px;
 		background: transparent;
 		border: 0;
 		border-bottom: var(--border-thick) solid transparent;
