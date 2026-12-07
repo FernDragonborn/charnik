@@ -18,19 +18,6 @@
         **Picked: A**, with one change for the level-up: the sheet stays readable on the left, as it
         is in the builder, and the level-up's steps and changes sit in the inspector rather than
         replacing the sheet. **Left:** build it.
-- [ ] **THEME-REDESIGN · the built-in light and dark themes are replaced by better-looking
-      ones.** The maintainer's call: each of the two
-      built-ins in `tokens.css` is redrawn. Two or three rendered variants of each go to
-      `design-preview/` for the maintainer to choose from. The light one is what the AppImage
-      catalog's screenshot shows on a first start.
-      Three pairs are drawn on the real combat screen in `design-preview/theme-redesign-variants.html`
-      (built by overriding the colour tokens of one snapshot): A ink and parchment (warm, crimson and
-      gold kept), B crisp slate and paper (today's look with more separation), C verdigris and stone
-      (cool, a copper accent). Each passes AA for text on its surfaces. Their strong border stands at
-      about 1.7:1 on a surface, as today's does, and THEME-PACK's 3:1 line for borders and controls
-      applies to the pick as well. **Picked:** the built-in dark and light stay as they are, and all
-      three pairs ship beside them as bundled themes — held to the same lines as THEME-PACK's.
-      **Left:** add the six to the bundled list.
 - [~] **THEME-PACK · more bundled themes, each with a light counterpart.** Built
       (`../internals/ui.md` ▸ A bundled palette): Base16 Default Dark and Light, Base2Tone Desert
       Dark and Light, Brogrammer, Ciapre, Fun Forrest (the scheme's own spelling of FunForest),
