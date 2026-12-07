@@ -177,6 +177,22 @@ disk is untrusted input and must not be able to inject CSS. **A theme's scope is
 Density, roundness and type stay app-owned even though they are tokenized: a theme that can move
 spacing turns every layout into N layouts nobody screenshots.
 
+**A bundled palette is a published scheme through one mapping** (`styles/theme-mapping.ts`), never a
+judgment call per theme. A scheme is published as base16 — sixteen slots whose roles the base16 spec
+names (tinted-theming/home ▸ styling.md) — or as a terminal scheme, read through that spec's Terminal
+column using only what every terminal scheme fills alike: the background, the foreground, ANSI 1–6
+and 8. The page is `base00` (a light scheme's runs light to dark, so its page takes `base01` and its
+cards `base00`), the text `base05` and muted text `base04`; the accent is `base0E`, the resource gold
+`base0A`, good `base0C`, success `base0B`, warning `base09` and danger `base08` — on a terminal scheme
+magenta, yellow, cyan, green, yellow again (it publishes no orange) and red. Soft tints and lines are
+mixed from those. A colour below its line — WCAG AA for text on every surface, 3:1 for a control's
+edge, AA for the ink on a filled button — is moved toward white on a dark theme and black on a light
+one, which keeps its hue, until it clears; every move is listed in a snapshot
+(`bundled-themes.test.ts`), so a published colour is never changed silently, and the same test holds
+every bundled theme to the lines. The schemes' values and their sources and licences live in
+`styles/scheme-palettes.ts`. A bundled theme seeds as a file once, so a copy already on a player's
+disk keeps the tokens it was seeded with.
+
 **Which theme is on screen is two picks and a mode** (`styles/theme-choice.ts`, the reactive half in
 `stores/theme-on-screen.svelte.ts`). The player picks a light theme and a dark theme, each from every
 theme of that kind, and the mode chooses between them: System (the default, following
