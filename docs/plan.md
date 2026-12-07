@@ -259,7 +259,7 @@ position and are given per wave, because most of them were learned the hard way.
   nothing from Part 2, before it. An entry is done when its item's box is `[x]`; an item whose only
   **Left:** is a maintainer's check is done for the queue, and the check waits in the list below it.
   The order is dependency order: a later entry builds on what an earlier one settles.
-  1. **PICK-CONTROL-STUDY**, **ITEM-AT-THE-TABLE**.
+  1. **PICK-CONTROL-STUDY**.
   2. **THEME-PACK**.
   3. **APPIMAGE-UPDATE-INFO** and **CATALOG-SCREENSHOT**, which the AppImage catalog requires.
   4. **UI-READING-2** — last, over screens and controls that have
@@ -268,7 +268,7 @@ position and are given per wave, because most of them were learned the hard way.
   **The maintainer's checks** — what no harness reaches, collected so a session does not wait on
   them: COMBAT-RAIL's border dragged with a mouse and the rail's look on an installed build; on a
   real phone or tablet, a tap inside a draggable row pressing once and the slot and resource
-  steppers under a thumb; the picks drawn for ITEM-AT-THE-TABLE, THEME-PACK and LEVELUP-ENTRY; a
+  steppers under a thumb; the picks drawn for THEME-PACK and LEVELUP-ENTRY; a
   test release for APPIMAGE-UPDATE-INFO, and the catalog's test of 0.9.0 for CATALOG-SCREENSHOT;
   PICK-CONTROL-STUDY's session with players.
 
@@ -288,7 +288,9 @@ position and are given per wave, because most of them were learned the hard way.
 
   **Deliberately not in a wave:** RULES-TEXT, which is transcription from the SRD.
 
-- **Levels 5–10, after 0.9.0 — a wave of its own.** The mechanisms the middle levels lean on, read
+- **Levels 5–10, after 0.9.0 — a wave of its own.** It opens with ITEM-AT-THE-TABLE, picked and
+  described and moved out of 0.9.0 by the maintainer's call: the GM hands an item over the same table
+  link the wave's spells travel on. The mechanisms the middle levels lean on, read
   feature by feature: a spell cast on SOMEONE ELSE (E4 — Bless on three allies; with the table link
   the effect can travel to the ally's app, so it is designed with TABLE-LINK, not after it) ·
   COMPANION (Faithful Steed, the Chain familiar, the summon spells) · a spell held outside the class
