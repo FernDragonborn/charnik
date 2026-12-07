@@ -44,3 +44,24 @@ export const isStepDone = (step: BuildTodo, todos: readonly BuildTodo[]): boolea
 	const id = stepId(step);
 	return !todos.some((todo) => stepId(todo) === id);
 };
+
+/**
+ * A step the walk has passed, that was done and is owed again — a background whose kit is a second
+ * line of starting equipment — moves to right after the current step. Left behind, the walk would
+ * finish with it open, and an optional todo is not on the review bar to say so. A step the player
+ * skipped stays where it is: that was a choice.
+ */
+export function bringReopenedAhead(
+	steps: readonly BuildTodo[],
+	todos: readonly BuildTodo[],
+	current: number,
+	doneBefore: ReadonlySet<string>,
+): { steps: BuildTodo[]; current: number } {
+	const reopened = steps.filter(
+		(step, index) => index < current && doneBefore.has(stepId(step)) && !isStepDone(step, todos),
+	);
+	if (!reopened.length) return { steps: [...steps], current };
+	const kept = steps.filter((step) => !reopened.includes(step));
+	const at = current - reopened.length;
+	return { steps: [...kept.slice(0, at + 1), ...reopened, ...kept.slice(at + 1)], current: at };
+}
