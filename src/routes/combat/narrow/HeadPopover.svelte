@@ -1,5 +1,5 @@
 <script lang="ts">
-	// What a number or the name in the narrow top block opens (`work/play-layout.md` ▸ NARROW-DESKTOP,
+	// What a number or the name in the narrow top block opens (`internals/ui.md` ▸ A narrow window,
 	// D5, D10, D11): a surface beside it, floated into the body so no column clips it, closed by a press
 	// anywhere else or by Escape — which hands the focus back to what opened it.
 	import type { Snippet } from 'svelte';

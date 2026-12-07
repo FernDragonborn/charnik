@@ -115,8 +115,8 @@
 		<!-- a finger: one tab at a time, the tab bar under the thumb (work/play-layout.md ▸ PHONE-PLAY) -->
 		<PhonePlay {c} {s} />
 	{:else if playLayout.current === PLAY_LAYOUT.columns}
-		<!-- a desktop window dragged small: the panels dealt into columns of tabs (work/play-layout.md ▸
-		     NARROW-DESKTOP) -->
+		<!-- a desktop window dragged small: the panels dealt into columns of tabs (internals/ui.md ▸
+		     A narrow window) -->
 		<ColumnPlay {c} {s} />
 	{:else}
 		<!-- the body scrolls under a rail that does not: the head and the log stay on screen

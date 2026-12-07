@@ -8,7 +8,7 @@ export const NARROW_WINDOW_QUERY = '(max-width: 800px)';
 export const FINGER_QUERY = '(pointer: coarse)';
 
 /** Below this a mouse-driven play screen deals its panels into columns of tabs
- *  (`work/play-layout.md` ▸ NARROW-DESKTOP); the mock is drawn at 512 and 768. */
+ *  (`internals/ui.md` ▸ A narrow window); the mock is drawn at 512 and 768. */
 export const COLUMNS_WINDOW_QUERY = '(max-width: 1023px)';
 
 /** Wide enough for three columns of tabs rather than two. */

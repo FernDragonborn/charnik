@@ -45,7 +45,13 @@ const layoutOf = () => {
 	if (document.querySelector('main .wide-play')) return 'wide';
 	return 'none';
 };
-const overflow = () => document.documentElement.scrollWidth - document.documentElement.clientWidth;
+/** A play screen is the window's size: anything past it, either way, is a page that scrolls away
+ *  from its last roll. */
+const overflow = () =>
+	Math.max(
+		document.documentElement.scrollWidth - document.documentElement.clientWidth,
+		document.documentElement.scrollHeight - document.documentElement.clientHeight,
+	);
 
 const browser = await chromium.launch();
 let failed = 0;

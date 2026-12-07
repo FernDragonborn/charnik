@@ -229,6 +229,15 @@ the level's spend and restore pips. Each casting profile shows its own DC and at
 The slot picker shows the total dice at each level using the cast's damage fold. A casting block
 stands above the list, and the affected rows stay readable.
 
+On the narrow desktop the character block opens its parts in place (`narrow-desktop-variants.html`):
+the hit points open damage, healing and temporary hit points with exhaustion beside them (D5), the
+field stands open in the block from 760px (D6), the AC opens what it is made of with the defenses
+and senses (D10), and the name opens level, proficiency bonus, species, background, edition and
+advancement — in the narrow window only, so the block keeps the name and the numbers, the
+maintainer's call (D11). The turn fits one line from 360px: below 760px its pills drop their words
+and keep their names. Each column scrolls on its own, and the page never does; `layout-widths.mjs`
+fails on a document taller than the window.
+
 The compact header's Arrange switch reveals row grips, pins, visibility controls and hidden tabs.
 In Arrange, open a tab and use its visibility switch. Mine on the phone stays visible. Done returns
 the sheet to play. A phone whose only visible tab is Mine gives its space to the sheet. Out of

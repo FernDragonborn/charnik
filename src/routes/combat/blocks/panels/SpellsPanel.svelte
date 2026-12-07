@@ -568,7 +568,7 @@
 		color: var(--color-accent-bright);
 		border-color: var(--color-accent-bright);
 	}
-	/* last, so it wins over the rows' own tracks above: a column of a narrow window (work/play-layout.md ▸ NARROW-DESKTOP) is about 250px, where the
+	/* last, so it wins over the rows' own tracks above: a column of a narrow window (internals/ui.md ▸ A narrow window) is about 250px, where the
 	   three fixed tracks leave the name nothing: the row takes two lines there — the name and how it
 	   is cast on top, what it rolls and how it resolves under it */
 	@container (max-width: 380px) {
