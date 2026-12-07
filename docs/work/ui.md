@@ -15,7 +15,9 @@
         character and a level-up on the desktop and a phone: A a list of steps beside the picker,
         B one question per screen with the sheet folded to a strip, C a "What next" card in the
         resting inspector and no separate mode. PHONE-ROUTES' builder task takes the same pick.
-        **Left:** the maintainer's pick.
+        **Picked: A**, with one change for the level-up: the sheet stays readable on the left, as it
+        is in the builder, and the level-up's steps and changes sit in the inspector rather than
+        replacing the sheet. **Left:** build it.
 - [ ] **THEME-REDESIGN · the built-in light and dark themes are replaced by better-looking
       ones.** The maintainer's call: each of the two
       built-ins in `tokens.css` is redrawn. Two or three rendered variants of each go to
@@ -26,7 +28,9 @@
       gold kept), B crisp slate and paper (today's look with more separation), C verdigris and stone
       (cool, a copper accent). Each passes AA for text on its surfaces. Their strong border stands at
       about 1.7:1 on a surface, as today's does, and THEME-PACK's 3:1 line for borders and controls
-      applies to the pick as well. **Left:** the maintainer's pick.
+      applies to the pick as well. **Picked:** the built-in dark and light stay as they are, and all
+      three pairs ship beside them as bundled themes — held to the same lines as THEME-PACK's.
+      **Left:** add the six to the bundled list.
 - [~] **THEME-PACK · more bundled themes, each with a light counterpart.** Built
       (`../internals/ui.md` ▸ A bundled palette): Base16 Default Dark and Light, Base2Tone Desert
       Dark and Light, Brogrammer, Ciapre, Fun Forrest (the scheme's own spelling of FunForest),
@@ -35,9 +39,9 @@
       mapping from their published base16 schemes. Each is drawn on the combat screen and the
       compendium in `design-preview/theme-pack.html` (built from the running app by
       `design-preview/_theme-pack-build.mjs`, which stays local).
-      **Left:** the maintainer's look at the fourteen, and a light counterpart for the five that
-      publish none — Brogrammer, Ciapre, Fun Forrest, JetBrains Darcula, Sea Shells — which is a
-      choice of taste, not of data.
+      The maintainer has looked at the fourteen and kept them. **Left:** a light counterpart for the
+      five that publish none — Brogrammer, Ciapre, Fun Forrest, JetBrains Darcula, Sea Shells —
+      which is a choice of taste, not of data.
 - [ ] **PHONE-ROUTES · the screens other than play, at phone width.** Exercise the tasks with touch
       at 393×800 in English and 320×680 in Ukrainian, as well as a wide mouse viewport. Keep the
       character's edition, article edition switches, and the same draft and picker behavior.
@@ -51,15 +55,20 @@
         cancel. Keep search available without focusing a text field on every touch entry. Design
         the create and level-up paths with N3. Verify both editions from roster to saved character,
         including resuming a draft and making a level-up choice.
-        **Left:** N3's pick of `design-preview/guided-build-variants.html`, whose phone frames are
-        this task's.
+        N3 picked A of `design-preview/guided-build-variants.html`; its phone frames are this task's.
+        **Left:** build it with N3.
 - [ ] **UNDRAWN-SCREENS · what no builder, roster, settings or compendium mock draws.** Editing a
       character other than through level-up, and a level-up kept as a draft; the builder between
       1100px and a phone; where a character's starting languages come from and how many, said beside
       the picks; the roster's search, sort, duplicate and rename; character export and import on the
       web; an article's history; a fork tied to the row it forks; "Restore demo character" on an empty roster. Each is drawn before it is built.
       All nine are drawn with two answers each in `design-preview/undrawn-screens-variants.html`.
-      **Left:** the maintainer's pick, screen by screen.
+      **Picked:** 1 A (Edit build opens the builder), 2 B (the draft shows on the play screen),
+      3 A (the inspector becomes a drawer), 4 A (a ledger over the list), 5 A (a toolbar and a card
+      menu) redrawn on today's roster cards, 6 A and B both (export and import on the roster and
+      in Settings ▸ Data), 7 A (a History tab), 8 A (a line under the title), 9 A (Restore demo
+      beside New character). The demo character's pill on a roster card breaks on a narrow screen
+      and is fixed with 5. **Left:** build them.
 
 - [ ] **UI-READING-2 · the second reading of the UI, for use.** The first one (desktop 1024–1536,
       the play screen at 320–1536) stopped short of: a 5e character in play; drags and Arrange; Wild

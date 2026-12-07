@@ -269,7 +269,7 @@ describe('D9 · weaponBonus (per-weapon magic +X)', () => {
 			name: 'X',
 			toHit: 0,
 			damageParts: [],
-			meta: { kinds: [], propertyRows: [] },
+			meta: { kinds: [], properties: [], propertyRows: [] },
 			scopes: [],
 			notes: [
 				{ text: '+1 attack', key: 'combat.attacks.noteAttackBonus', params: { amount: '+1' } },
@@ -297,7 +297,10 @@ describe('D9 · weaponBonus (per-weapon magic +X)', () => {
 			meta: {
 				kinds: ['martial', 'melee'],
 				propertyRows: [],
-				property: ['versatile', '1d10'] as [string, string],
+				properties: [
+					['thrown', '20/60'],
+					['versatile', '1d10'],
+				] as [string, string][],
 			},
 		};
 		const uk: Translate = (key, o) =>
@@ -308,8 +311,8 @@ describe('D9 · weaponBonus (per-weapon magic +X)', () => {
 			})[key] ??
 			o?.default ??
 			key;
-		expect(attackMeta(greatsword)).toBe('martial melee · versatile 1d10');
-		expect(attackMeta(greatsword, uk)).toBe('військова ближня · універсальна 1d10');
+		expect(attackMeta(greatsword)).toBe('martial melee · thrown 20/60 · versatile 1d10');
+		expect(attackMeta(greatsword, uk)).toBe('військова ближня · thrown 20/60 · універсальна 1d10');
 	});
 
 	it('D9-tail · a TYPED dice bonus (flaming) becomes its own extra damage part', () => {

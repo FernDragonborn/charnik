@@ -44,11 +44,8 @@
   — under Strength 13 for a melee weapon and Dexterity 13 for a ranged one in 2024, for a Small
   creature in 2014. The row says `Disadvantage (Heavy)` and the tap rolls with it.
   **Vex, Sap, Slow and Push stay text**: each acts on a creature, and the app has no target.
-  **What is left:** **an attack row prints only the weapon's first property.** It explains all of them on hover
-     and focus, as the article does. Three answers are drawn on the 2024 rows in
-     `design-preview/attack-properties-variants.html`: A every property on the sub-line, B the
-     mastery first and only what acts at the table, C the properties as chips under the row.
-     **Left:** the maintainer's pick.
+  **An attack row prints every property** on its sub-line, in the weapon's own order, after its
+  kinds and before its mastery, and wraps to a second line where the row is narrow.
   `versatile:1d10` is still the other half of this shape: data with no mechanic reading it, and a grip
   the player CHOOSES, so it wants a control before it can mean anything.
 - [ ] **SRD-TRANSCRIPTION · shipped rows are typed by hand from the SRD, and nothing parses it.**
