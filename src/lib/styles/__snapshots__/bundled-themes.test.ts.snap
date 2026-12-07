@@ -1,0 +1,94 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`the mapping > says every published colour it moved to reach its line 1`] = `
+{
+  "BASE2TONE_DESERT_DARK": [
+    "color-border-strong: #7e7767 → #847e6f (3:1)",
+    "color-text-muted: #9a9382 → #a49e8f (4.5:1)",
+    "color-good: #ac8e53 → #b49964 (4.5:1)",
+    "color-danger: #816f4b → #ada18a (4.5:1)",
+  ],
+  "BASE2TONE_DESERT_LIGHT": [
+    "color-accent-bright: #dd7c3c → #9b572a (4.5:1)",
+    "color-warning: #ffb380 → #8c6246 (4.5:1)",
+    "color-accent-deep: #dd7c3c → #a65d2d (4.5:1 under its text)",
+    "color-resource: #ffb380 → #8c6246 (4.5:1)",
+    "color-good: #ac8e53 → #78633a (4.5:1)",
+    "color-success: #ec9255 → #995f37 (4.5:1)",
+    "color-danger: #816f4b → #7b6947 (4.5:1)",
+  ],
+  "BROGRAMMER": [
+    "color-accent-bright: #4e5ab7 → #838ccd (4.5:1)",
+    "color-good: #1081d6 → #3494dc (4.5:1)",
+    "color-danger: #f81118 → #fa585d (4.5:1)",
+  ],
+  "CATPPUCCIN_LATTE": [
+    "color-accent-bright: #8839ef → #7a33d7 (4.5:1)",
+    "color-warning: #fe640b → #a54107 (4.5:1)",
+    "color-border-strong: #bcc0cc → #7a7d85 (3:1)",
+    "color-text-muted: #acb0be → #5f6169 (4.5:1)",
+    "color-resource: #df8e1d → #865511 (4.5:1)",
+    "color-good: #179299 → #116e73 (4.5:1)",
+    "color-success: #40a02b → #2d701e (4.5:1)",
+    "color-danger: #d20f39 → #bd0e33 (4.5:1)",
+  ],
+  "CATPPUCCIN_MOCHA": [
+    "color-border-strong: #45475a → #747583 (3:1)",
+    "color-text-muted: #585b70 → #8a8c9b (4.5:1)",
+  ],
+  "CIAPRE": [
+    "color-accent-bright: #724d7c → #a38baa (4.5:1)",
+    "color-border-strong: #555555 → #777777 (3:1)",
+    "color-text-muted: #8a846b → #9c9681 (4.5:1)",
+    "color-good: #5c4f4b → #9d9593 (4.5:1)",
+    "color-success: #48513b → #919789 (4.5:1)",
+    "color-danger: #8e0d16 → #c7868b (4.5:1)",
+  ],
+  "DEFAULT_DARK": [
+    "color-border-strong: #585858 → #797979 (3:1)",
+    "color-danger: #ab4642 → #c88784 (4.5:1)",
+  ],
+  "DEFAULT_LIGHT": [
+    "color-accent-bright: #ba8baf → #795a72 (4.5:1)",
+    "color-warning: #dc9656 → #845a34 (4.5:1)",
+    "color-accent-deep: #ba8baf → #8c6883 (4.5:1 under its text)",
+    "color-border-strong: #b8b8b8 → #818181 (3:1)",
+    "color-resource: #f7ca88 → #7c6544 (4.5:1)",
+    "color-good: #86c1b9 → #4a6a66 (4.5:1)",
+    "color-success: #a1b56c → #616d41 (4.5:1)",
+  ],
+  "DRACULA": [
+    "color-border-strong: #6272a4 → #7280ad (3:1)",
+    "color-danger: #ff5555 → #ff7777 (4.5:1)",
+  ],
+  "FUN_FORREST": [
+    "color-accent-bright: #8d4331 → #b58579 (4.5:1)",
+    "color-border-strong: #7f6a55 → #85715e (3:1)",
+    "color-danger: #d6262b → #e47275 (4.5:1)",
+  ],
+  "GRUVBOX_DARK_MEDIUM": [
+    "color-accent-bright: #d3869b → #dc9eaf (4.5:1)",
+    "color-warning: #fe8019 → #fe933c (4.5:1)",
+    "color-border-strong: #665c54 → #948d87 (3:1)",
+    "color-danger: #fb4934 → #fd9285 (4.5:1)",
+  ],
+  "GRUVBOX_LIGHT_MEDIUM": [
+    "color-warning: #af3a03 → #a63703 (4.5:1)",
+    "color-border-strong: #bdae93 → #847a67 (3:1)",
+    "color-resource: #b57614 → #7f530e (4.5:1)",
+    "color-good: #427b58 → #38694b (4.5:1)",
+    "color-success: #79740e → #67630c (4.5:1)",
+  ],
+  "JETBRAINS_DARCULA": [
+    "color-border-strong: #555555 → #777777 (3:1)",
+    "color-text-muted: #8a8a8a → #969696 (4.5:1)",
+    "color-success: #126e00 → #71a866 (4.5:1)",
+    "color-danger: #fa5355 → #fb6466 (4.5:1)",
+  ],
+  "SEA_SHELLS": [
+    "color-border-strong: #434b53 → #696f75 (3:1)",
+    "color-success: #027c9b → #3596af (4.5:1)",
+    "color-danger: #d15123 → #d86b44 (4.5:1)",
+  ],
+}
+`;

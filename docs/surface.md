@@ -8,7 +8,7 @@ BEFORE writing a CSS class or a TS helper, so existing ones get reused instead o
 Regenerate with `pnpm surface`. Covers `src/lib` only (routes/tests excluded),
 EXCEPT the duplicate-suspects section, which scans all of `src`.
 
-## Duplicate suspects (142)
+## Duplicate suspects (144)
 
 Review list, NOT a gate: same names / identical bodies / identical literal arrays in
 2+ files. Before adding to it, check whether the shared home already exists; before
@@ -102,6 +102,7 @@ reused for genuinely different things) — judge, then either merge or leave.
 - `isRecord` ×2 — src/lib/character/migrations.ts · src/lib/play/delta.ts
 - `KEY` ×2 — src/lib/actions/focusHalo.ts · src/routes/table/asked-log.ts
 - `KINDS` ×2 — src/routes/dev/table-question/+page.svelte · src/routes/table/AskComposer.svelte
+- `line` ×2 — src/lib/styles/theme-mapping.ts · src/routes/dev/roller/+page.svelte
 - `listDrafts` ×2 — src/lib/character/draft-repository.ts · src/lib/drafts/store.ts
 - `load` ×2 — src/lib/stores/app.svelte.ts · src/routes/+layout.ts
 - `localizedName` ×2 — src/lib/content/detail.ts · src/lib/content/names.ts
@@ -140,6 +141,7 @@ reused for genuinely different things) — judge, then either merge or leave.
 - `settled` ×2 — src/lib/play/settle.ts · src/routes/dev/characters-write/+page.svelte
 - `SKILL_IDS` ×2 — src/lib/character/skills.ts · src/lib/combat/constants.ts
 - `spell` ×2 — src/lib/demo/sheet.ts · src/routes/dev/health/+page.svelte
+- `step` ×2 — src/lib/components/RollerLine.svelte · src/lib/styles/theme-mapping.ts
 - `t` ×2 — src/lib/i18n/index.ts · src/routes/dev/storage/+page.svelte
 - `tabName` ×2 — src/routes/combat/narrow/ColumnPlay.svelte · src/routes/combat/narrow/PhonePlay.svelte
 - `TABS` ×2 — src/routes/combat/narrow/PhonePlay.svelte · src/routes/settings/+page.svelte
@@ -624,7 +626,7 @@ A shared class lives in exactly ONE place. Reuse before making a scoped lookalik
 - `function simulateUpdateAvailable` — Dev-only: light the update chip without a published release, to preview its styling/states.
 - `function installUpdate` — Download + install the update the last check found, reporting progress; Rust restarts into the * new version when it …
 
-## Library functions & types (243 modules)
+## Library functions & types (245 modules)
 
 ### `src/lib/actions/anchored.ts`
 
@@ -2802,7 +2804,24 @@ A shared class lives in exactly ONE place. Reuse before making a scoped lookalik
 
 ### `src/lib/styles/presetThemes.ts`
 
-- `const BUNDLED_THEMES` — Themes shipped with the app — selectable directly, like the built-in dark/light.
+- `const BUNDLED_THEMES`
+
+### `src/lib/styles/scheme-palettes.ts`
+
+- `const DEFAULT_DARK`
+- `const DEFAULT_LIGHT`
+- `const GRUVBOX_DARK_MEDIUM`
+- `const GRUVBOX_LIGHT_MEDIUM`
+- `const BROGRAMMER`
+- `const CIAPRE`
+- `const FUN_FORREST`
+- `const JETBRAINS_DARCULA`
+- `const SEA_SHELLS`
+- `const BASE2TONE_DESERT_DARK`
+- `const BASE2TONE_DESERT_LIGHT`
+- `const DRACULA`
+- `const CATPPUCCIN_MOCHA`
+- `const CATPPUCCIN_LATTE`
 
 ### `src/lib/styles/theme-choice.ts`
 
@@ -2822,6 +2841,20 @@ A shared class lives in exactly ONE place. Reuse before making a scoped lookalik
 - `function choiceWithPick` — Activating a theme makes it its kind's pick and puts it on screen — leaving System alone when the * system already sh…
 - `const choiceWithout` — A deleted theme's pick falls back to the built-in of the same kind.
 - `function migrateThemeChoice` — A save from before the mode existed held one `theme`: it becomes the pick of its kind, with that * mode, so a player …
+
+### `src/lib/styles/theme-mapping.ts`
+
+- `type Base16` — A base16 scheme: `base00`…`base0F`, as published.
+- `interface TerminalScheme` — A terminal scheme: the colours every terminal scheme publishes and this mapping reads.
+- `const mix` — `amount` of `toward` mixed into `from`, in sRGB as CSS `color-mix(in srgb)` does.
+- `const contrast` — WCAG 2 contrast ratio.
+- `const TEXT_CONTRAST` — WCAG AA: text, and the edges of fields and controls.
+- `const CONTROL_CONTRAST`
+- `interface ContrastMove` — One published colour the mapping had to move, and why.
+- `function rolesFromBase16`
+- `function rolesFromTerminal`
+- `function derive` — The tokens a role set becomes, with every colour brought up to its contrast line.
+- `function bundledTheme` — A bundled theme from a published scheme, through the one mapping.
 
 ### `src/lib/styles/themeFiles.ts`
 
@@ -3026,4 +3059,4 @@ A shared class lives in exactly ONE place. Reuse before making a scoped lookalik
 - `const touchHoldLengthMs` — A save holding a length this build does not know reads as standard.
 
 ---
-_68 tokens · 118 global classes · 64 components · 1831 exports across 262 modules · 142 duplicate suspects._
+_68 tokens · 118 global classes · 64 components · 1856 exports across 264 modules · 144 duplicate suspects._

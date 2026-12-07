@@ -27,26 +27,17 @@
       (cool, a copper accent). Each passes AA for text on its surfaces. Their strong border stands at
       about 1.7:1 on a surface, as today's does, and THEME-PACK's 3:1 line for borders and controls
       applies to the pick as well. **Left:** the maintainer's pick.
-- [ ] **THEME-PACK · more bundled themes, each with a light counterpart.** The maintainer's list,
-      dark: Base16 Default Dark, Base2Tone Desert Dark, Brogrammer, Ciapre, FunForest, Gruvbox
-      Dark, JetBrains Dracula, SeaShells. Light: each one's own light variant where the scheme has
-      one, otherwise a light theme that suits it. They join `BUNDLED_THEMES` in
-      `styles/presetThemes.ts` with a declared kind (`../internals/ui.md` ▸ Which theme is on screen).
-      **First, the mapping.** These are terminal and editor schemes, and a terminal scheme is about
-      16 ANSI colours plus background, foreground, cursor and selection. Charnik's theme is 27
-      semantic colour tokens (`THEMEABLE_TOKENS`), such as surface, border, accent, resource, good and
-      danger. So the item first finds out whether a published standard exists for deriving UI roles
-      from such a palette. Base16 and its successors assign each slot a role, and their spec is to be
-      read rather than recalled. The result is written into `internals/ui.md` as one mapping that
-      every bundled theme follows, instead of a judgment call per theme.
-      **Then the data.** Each palette's values are fetched from its published source, never typed
-      from memory, and its licence is checked and credited in `presetThemes.ts`, as Dracula's and
-      Catppuccin's are.
-      **Then the check.** Every theme passes a contrast test: WCAG AA, 4.5:1 for text on its
-      surfaces and 3:1 for borders and controls. The test runs over every bundled theme, so a later
-      theme cannot ship below the line. A palette that fails is adjusted in the mapping's derived
-      shades and the change is noted, never silently. Each theme is then rendered on the play screen
-      and the compendium for the maintainer to look at.
+- [~] **THEME-PACK · more bundled themes, each with a light counterpart.** Built
+      (`../internals/ui.md` ▸ A bundled palette): Base16 Default Dark and Light, Base2Tone Desert
+      Dark and Light, Brogrammer, Ciapre, Fun Forrest (the scheme's own spelling of FunForest),
+      Gruvbox Dark and Light, JetBrains Darcula (the list's "JetBrains Dracula"; the published
+      scheme is Darcula) and Sea Shells, with Dracula and both Catppuccins moved onto the same
+      mapping from their published base16 schemes. Each is drawn on the combat screen and the
+      compendium in `design-preview/theme-pack.html` (built from the running app by
+      `design-preview/_theme-pack-build.mjs`, which stays local).
+      **Left:** the maintainer's look at the fourteen, and a light counterpart for the five that
+      publish none — Brogrammer, Ciapre, Fun Forrest, JetBrains Darcula, Sea Shells — which is a
+      choice of taste, not of data.
 - [ ] **PHONE-ROUTES · the screens other than play, at phone width.** Exercise the tasks with touch
       at 393×800 in English and 320×680 in Ukrainian, as well as a wide mouse viewport. Keep the
       character's edition, article edition switches, and the same draft and picker behavior.
