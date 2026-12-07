@@ -5,7 +5,8 @@ pointer at it, not a second set of rules.
 
 ## What is still open
 
-- [The plan](plan.md) — the product spec, and **the order the open work is done in**.
+- [The plan](plan.md) — the product spec, and **the order the open work is done in**: its 0.9.0
+  queue is where a session with no task named starts.
 - [work/](work/) — the open items themselves, one file per subject: [roller](work/roller.md) ·
   [ui](work/ui.md) · [play-layout](work/play-layout.md) · [mechanics](work/mechanics.md) · [content](work/content.md) ·
   [authoring](work/authoring.md) · [code-quality](work/code-quality.md) ·

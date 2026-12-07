@@ -46,6 +46,13 @@ prose only invites a second, contradicting one later. What this buys is the reas
 exists: an agent opening a `[ ]` finds the constraints, the rejected alternatives and the acceptance
 in one block, and can start writing code without asking anything.
 
+**A started item says what is left.** A `[~]` item's body ends with **Left:** — every piece of work
+an agent can do, an audit included (what to drive, at which widths and inputs). What only the
+maintainer can confirm — a drag, hover timing, the look on an installed build — is named as the
+maintainer's check and is ALSO listed in the plan's list of checks, so a session never stops on it.
+A `[~]` with no **Left:** reads as done and is not one; an inline marker such as "to audit" is not
+a **Left:**.
+
 **A box turns `[x]` only when its item is done, tested and committed** — in code, held by a test or
 a probe the item names, and in a commit on `main`. The commit that does the work may tick the box
 itself; nothing else may. An item that moves to another tracker is ticked by the commit that adds it
