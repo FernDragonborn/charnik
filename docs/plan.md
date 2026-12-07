@@ -268,7 +268,8 @@ position and are given per wave, because most of them were learned the hard way.
   **The maintainer's checks** — what no harness reaches, collected so a session does not wait on
   them: COMBAT-RAIL's border dragged with a mouse and the rail's look on an installed build; on a
   real phone or tablet, a tap inside a draggable row pressing once and the slot and resource
-  steppers under a thumb; the picks drawn for THEME-PACK and LEVELUP-ENTRY; a
+  steppers under a thumb, and the 32px floor the pills, selects and search field take under a
+  finger (PHONE-ROUTES); the picks drawn for THEME-PACK and LEVELUP-ENTRY; a
   test release for APPIMAGE-UPDATE-INFO, and the catalog's test of 0.9.0 for CATALOG-SCREENSHOT;
   PICK-CONTROL-STUDY's session with players.
 
