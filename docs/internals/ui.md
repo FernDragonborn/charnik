@@ -661,7 +661,9 @@ the review bar while anything is owed. It walks the inspector through the draft'
 time (`guide.svelte.ts`), so every step is the ordinary picker with its article and its diff, and a
 level-up walks the level's own todos with the sheet still on the left. The steps sit numbered over the
 picker; a step whose todo is gone is ticked and keeps its place, and a todo a pick raises (a species
-that owes a lineage) becomes the next step. Back, Skip for now and Next move the walk; Next waits for
+that owes a lineage) becomes the next step. A step already passed that was done and is owed again — a
+background whose kit is a second line of starting equipment — moves to next as well, while a step the
+player skipped stays behind (`bringReopenedAhead`). Back, Skip for now and Next move the walk; Next waits for
 the step to be filled, any step can be opened from the list or from the sheet, the last Next finishes,
 and closing the inspector ends the walk. On a phone the list folds to one line of progress.
 
