@@ -859,7 +859,11 @@
 			},
 			"motionDear": "heavy",
 			"motionDearHint": "This one costs noticeably more processor time than the others.",
-			"motionReduced": "Reduce motion is on in Settings, so nothing plays. Your pick is kept."
+			"motionReduced": "Reduce motion is on in Settings, so nothing plays. Your pick is kept.",
+			"pad": {
+				"takes": "→ takes {final}",
+				"damage": "Damage {amount}"
+			}
 		},
 		"inventory": {
 			"formMerged": "Merged",
@@ -910,7 +914,12 @@
 			"damage": "Damage",
 			"weightValue": "Weight · value",
 			"unequip": "Unequip",
-			"unattune": "Unattune"
+			"unattune": "Unattune",
+			"coinPad": {
+				"holds": "{name}: {count} held",
+				"spend": "Spend {amount}",
+				"gain": "Gain {amount}"
+			}
 		},
 		"log": {
 			"damageTaken": "Damage taken: {final}",
@@ -2200,7 +2209,10 @@
 		"toHit": "to hit",
 		"typeIntoLine": "type into this line",
 		"untypedGroup": "damage with no type — it rolls anyway",
-		"attackNumber": "Attack {number}"
+		"attackNumber": "Attack {number}",
+		"modifier": "modifier",
+		"modInto": "The line it goes into",
+		"modAdd": "Add to the line"
 	},
 	"roster": {
 		"edit": "Edit {name}",
@@ -3093,5 +3105,11 @@
 	},
 	"creatureType": {
 		"humanoid": "Humanoid"
+	},
+	"numberPad": {
+		"label": "Number pad",
+		"clear": "Clear",
+		"back": "Delete the last digit",
+		"sign": "Change the sign"
 	}
 }

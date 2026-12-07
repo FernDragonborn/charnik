@@ -485,6 +485,9 @@ export class DiceTray {
 	/** The `±mod` button. It exists for VISIBILITY, not speed: typing "+2" is a thing you know how to
 	 *  do and a new player does not (§8). */
 	addMod = (): void => this.commitText(this.focus, '+1');
+	/** The number pad's modifier under a finger (P20b): an amount the player chose, into the lit line. */
+	addModAmount = (amount: number): void =>
+		this.commitText(this.focus, amount < 0 ? String(amount) : `+${amount}`);
 
 	cycleAdvantage = (index: number): void => {
 		const line = this.lineAt(index);

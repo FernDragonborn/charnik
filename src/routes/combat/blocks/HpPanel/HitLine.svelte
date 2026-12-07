@@ -16,6 +16,8 @@
 	import { damageTypeSources } from '#lib/dice/roller-sources.ts';
 	import { optionDomId, walkOptions } from '#lib/util/option-walk.ts';
 	import { combat } from '../../combat-view-model.svelte';
+	import { playLayout } from '../../play-layout.svelte';
+	import HitPadButton from './HitPadButton.svelte';
 	import { completionOf, DEFENCE_MARK, readTypedHit, typeRows, type TypeRow } from './hit-line';
 
 	/** The menu's id for the row that takes the type back off — a row needs one and `null` is not it. */
@@ -111,115 +113,121 @@
 	}
 </script>
 
-<span class="hit-line" bind:this={line} onfocusout={leftLine}>
-	<span class="hit-field" class:open={menuOpen}>
-		<input
-			bind:this={field}
-			class="hit-amount"
-			type="text"
-			inputmode="numeric"
-			autocomplete="off"
-			spellcheck="false"
-			size={Math.max(1, text.length)}
-			value={text}
-			role="combobox"
-			aria-label={$_('combat.hp.hitField')}
-			aria-expanded={menuOpen}
-			aria-controls={MENU}
-			aria-autocomplete="list"
-			aria-activedescendant={menuOpen && highlight ? optionDomId(MENU, highlight) : undefined}
-			oninput={(event) => typed(event.currentTarget.value)}
-			onkeydown={onKey}
-		/>{#if completion}<span class="hit-completion" aria-hidden="true">{completion}</span>{/if}
+{#if playLayout.byFinger}
+	<HitPadButton />
+{:else}
+	<span class="hit-line" bind:this={line} onfocusout={leftLine}>
+		<span class="hit-field" class:open={menuOpen}>
+			<input
+				bind:this={field}
+				class="hit-amount"
+				type="text"
+				inputmode="numeric"
+				autocomplete="off"
+				spellcheck="false"
+				size={Math.max(1, text.length)}
+				value={text}
+				role="combobox"
+				aria-label={$_('combat.hp.hitField')}
+				aria-expanded={menuOpen}
+				aria-controls={MENU}
+				aria-autocomplete="list"
+				aria-activedescendant={menuOpen && highlight ? optionDomId(MENU, highlight) : undefined}
+				oninput={(event) => typed(event.currentTarget.value)}
+				onkeydown={onKey}
+			/>{#if completion}<span class="hit-completion" aria-hidden="true">{completion}</span>{/if}
+			<button
+				type="button"
+				class="roller-pill type-pill hit-type"
+				class:said
+				aria-label={said ? damageTypeLabel(said, $_) : $_('combat.hp.damageTypeLabel')}
+				aria-haspopup="listbox"
+				aria-expanded={menuOpen}
+				use:provenance={said
+					? [
+							damageTypeLabel(said, $_),
+							preview
+								? $_(`combat.hp.damagePreview.${preview.bucket}`, {
+										values: { raw: preview.raw, final: preview.final },
+									})
+								: '',
+						]
+							.filter(Boolean)
+							.join('\n')
+					: $_('combat.hp.damageTypeLabel')}
+				onclick={() => (menuOpen ? closeMenu() : void openMenu())}
+			>
+				{#if said}
+					{#if damageGlyph(said).length}
+						<DamageIcon type={said} size={14} />
+					{:else}
+						<span class="hit-type-word">{damageTypeLabel(said, $_)}</span>
+					{/if}
+					{#if saidDefence}
+						<b class="defence-mark {saidDefence}">{DEFENCE_MARK[saidDefence]}</b>
+					{/if}
+				{/if}
+				<Icon name="chevron-down" size={10} />
+			</button>
+		</span>
+		<!-- red is this press and nothing else; it says a number only when a defense changed it -->
 		<button
 			type="button"
-			class="roller-pill type-pill hit-type"
-			class:said
-			aria-label={said ? damageTypeLabel(said, $_) : $_('combat.hp.damageTypeLabel')}
-			aria-haspopup="listbox"
-			aria-expanded={menuOpen}
-			use:provenance={said
-				? [
-						damageTypeLabel(said, $_),
-						preview
-							? $_(`combat.hp.damagePreview.${preview.bucket}`, {
-									values: { raw: preview.raw, final: preview.final },
-								})
-							: '',
-					]
-						.filter(Boolean)
-						.join('\n')
-				: $_('combat.hp.damageTypeLabel')}
-			onclick={() => (menuOpen ? closeMenu() : void openMenu())}
+			class="hit-take"
+			onclick={(event) => {
+				combat.damage();
+				rescueFocus(event, '.hp-face.down .roll');
+			}}
+			aria-label={$_('combat.hp.damageTitle')}
+			use:provenance={$_('combat.hp.damageTitle')}
 		>
-			{#if said}
-				{#if damageGlyph(said).length}
-					<DamageIcon type={said} size={14} />
-				{:else}
-					<span class="hit-type-word">{damageTypeLabel(said, $_)}</span>
-				{/if}
-				{#if saidDefence}
-					<b class="defence-mark {saidDefence}">{DEFENCE_MARK[saidDefence]}</b>
-				{/if}
-			{/if}
-			<Icon name="chevron-down" size={10} />
+			<Icon name="minus" size={16} />{#if preview}<b>{preview.final}</b>{/if}
 		</button>
-	</span>
-	<!-- red is this press and nothing else; it says a number only when a defense changed it -->
-	<button
-		type="button"
-		class="hit-take"
-		onclick={(event) => {
-			combat.damage();
-			rescueFocus(event, '.hp-face.down .roll');
-		}}
-		aria-label={$_('combat.hp.damageTitle')}
-		use:provenance={$_('combat.hp.damageTitle')}
-	>
-		<Icon name="minus" size={16} />{#if preview}<b>{preview.final}</b>{/if}
-	</button>
-	{#if menuOpen}
-		<div
-			class="roller-menu types hit-menu"
-			id={MENU}
-			role="listbox"
-			style:--type-rows={rowsPerColumn}
-		>
-			<div class="roller-menu-rows">
-				{#each rows as row (idOf(row))}
-					{@const defence = row.key ? hp.defenceAgainst(row.key) : null}
-					<button
-						type="button"
-						tabindex="-1"
-						id={optionDomId(MENU, idOf(row))}
-						role="option"
-						aria-selected={row.key === said}
-						class="roller-menu-row"
-						class:on={idOf(row) === highlight}
-						onmousedown={(event) => {
-							// the press must not take the caret out of the field
-							event.preventDefault();
-							pick(idOf(row));
-						}}
-					>
-						<span class="roller-menu-glyph"
-							>{#if row.key && damageGlyph(row.key).length}<DamageIcon type={row.key} />{/if}</span
+		{#if menuOpen}
+			<div
+				class="roller-menu types hit-menu"
+				id={MENU}
+				role="listbox"
+				style:--type-rows={rowsPerColumn}
+			>
+				<div class="roller-menu-rows">
+					{#each rows as row (idOf(row))}
+						{@const defence = row.key ? hp.defenceAgainst(row.key) : null}
+						<button
+							type="button"
+							tabindex="-1"
+							id={optionDomId(MENU, idOf(row))}
+							role="option"
+							aria-selected={row.key === said}
+							class="roller-menu-row"
+							class:on={idOf(row) === highlight}
+							onmousedown={(event) => {
+								// the press must not take the caret out of the field
+								event.preventDefault();
+								pick(idOf(row));
+							}}
 						>
-						<span class="roller-menu-name">
-							{#if row.at >= 0}{row.label.slice(0, row.at)}<b
-									>{row.label.slice(row.at, row.at + row.length)}</b
-								>{row.label.slice(row.at + row.length)}{:else}{row.label}{/if}
-						</span>
-						{#if defence}<b class="defence-mark {defence}">{DEFENCE_MARK[defence]}</b>{/if}
-						{#if idOf(row) === highlight}<span class="roller-menu-key">↵</span>{/if}
-					</button>
-				{:else}
-					<span class="hit-menu-empty">{$_('combat.hp.noSuchType')}</span>
-				{/each}
+							<span class="roller-menu-glyph"
+								>{#if row.key && damageGlyph(row.key).length}<DamageIcon
+										type={row.key}
+									/>{/if}</span
+							>
+							<span class="roller-menu-name">
+								{#if row.at >= 0}{row.label.slice(0, row.at)}<b
+										>{row.label.slice(row.at, row.at + row.length)}</b
+									>{row.label.slice(row.at + row.length)}{:else}{row.label}{/if}
+							</span>
+							{#if defence}<b class="defence-mark {defence}">{DEFENCE_MARK[defence]}</b>{/if}
+							{#if idOf(row) === highlight}<span class="roller-menu-key">↵</span>{/if}
+						</button>
+					{:else}
+						<span class="hit-menu-empty">{$_('combat.hp.noSuchType')}</span>
+					{/each}
+				</div>
 			</div>
-		</div>
-	{/if}
-</span>
+		{/if}
+	</span>
+{/if}
 
 <style>
 	.hit-line {
@@ -281,14 +289,6 @@
 	}
 	.hit-type-word {
 		font-weight: 500;
-	}
-	.defence-mark {
-		flex: none;
-		font-weight: 600;
-		color: var(--color-good);
-	}
-	.defence-mark.vulnerable {
-		color: var(--color-danger);
 	}
 	.hit-take {
 		display: inline-flex;

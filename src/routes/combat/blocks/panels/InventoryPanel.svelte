@@ -5,6 +5,8 @@
 	// is the four things that change mid-session — equip, attune, how many, use one up — plus the load
 	// bar. Adding an item shares the builder's search because both acts choose from the same content.
 	import Icon from '#lib/components/Icon.svelte';
+	import { playLayout } from '../../play-layout.svelte';
+	import CoinPad from './CoinPad.svelte';
 	import DialogShell from '#lib/components/DialogShell.svelte';
 	import { tick } from 'svelte';
 	import { resolve } from '$app/paths';
@@ -185,13 +187,21 @@
 			{#each inv.shownCoins as coin (coin.id)}
 				<label class="coin">
 					<span class="coin-name">{$_(`coinName.${coin.id}`)}</span>
-					<input
-						type="number"
-						min="0"
-						value={inv.coinOf(coin.id)}
-						oninput={(e) => inv.setCoin(coin.id, Number(e.currentTarget.value))}
-						aria-label={$_(`coinNameLong.${coin.id}`)}
-					/>
+					{#if playLayout.byFinger}
+						<CoinPad
+							coin={coin.id}
+							count={inv.coinOf(coin.id)}
+							onset={(count) => inv.setCoin(coin.id, count)}
+						/>
+					{:else}
+						<input
+							type="number"
+							min="0"
+							value={inv.coinOf(coin.id)}
+							oninput={(e) => inv.setCoin(coin.id, Number(e.currentTarget.value))}
+							aria-label={$_(`coinNameLong.${coin.id}`)}
+						/>
+					{/if}
 				</label>
 			{/each}
 			{#if phone}

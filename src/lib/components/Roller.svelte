@@ -6,6 +6,10 @@
 	// That is deliberate: it costs no row inside the panel and no space in the header, and the
 	// irregular silhouette it leaves is fine. An ad-hoc roll is this same tray with an empty body —
 	// not a second screen, and not a mode.
+	import { MediaQuery } from 'svelte/reactivity';
+	import { FINGER_QUERY } from '#lib/config/narrow-window.ts';
+	import NumberPad from './NumberPad.svelte';
+	import { padAmount, padText } from './number-pad.ts';
 	import RollerLine from './RollerLine.svelte';
 	import { provenance } from '#lib/actions/provenance.ts';
 	import { DICE } from '#lib/combat/helpers.ts';
@@ -29,6 +33,20 @@
 	/** The band says the FIRST thing wrong, blocking first. A warning gets it only when nothing is
 	 *  blocking — otherwise the reason you can't roll would be pushed under a note about a type. */
 	const issue = $derived(blocking[0] ?? diceTray.issues[0]);
+
+	// P20b: under a finger the modifier is the number pad, never the phone's keyboard
+	const finger = new MediaQuery(FINGER_QUERY);
+	let modPad = $state(false);
+	let modTyped = $state('');
+	const modAmount = $derived(padAmount(modTyped));
+	function toggleModPad() {
+		modTyped = '';
+		modPad = !modPad;
+	}
+	function addPadMod() {
+		diceTray.addModAmount(modAmount);
+		modPad = false;
+	}
 
 	function fire(): void {
 		const rolled = diceTray.roll();
@@ -55,9 +73,37 @@
 				type="button"
 				class="roller-die-btn ghost"
 				use:provenance={$_('roller.addModifier')}
-				onclick={diceTray.addMod}>{$_('roller.modButton')}</button
+				aria-expanded={finger.current ? modPad : undefined}
+				onclick={finger.current ? toggleModPad : diceTray.addMod}>{$_('roller.modButton')}</button
 			>
 		</div>
+		{#if finger.current && modPad}
+			<div class="roller-mod-pad">
+				<p class="roller-mod-readout" aria-live="polite">
+					<b>{padText(modTyped, true)}</b>
+					<span>{$_('roller.modifier')}</span>
+				</p>
+				<div class="roller-mod-lines" role="group" aria-label={$_('roller.modInto')}>
+					{#each diceTray.lines as line, index (index)}
+						<button
+							type="button"
+							class="pill-btn"
+							class:accent={diceTray.focus === index}
+							aria-pressed={diceTray.focus === index}
+							onclick={() => (diceTray.focus = index)}
+							>{$_(line.role === ROLLER_ROLE.damage ? 'roller.damage' : 'roller.testRoll')}</button
+						>
+					{/each}
+				</div>
+				<NumberPad signed bind:typed={modTyped} />
+				<button
+					type="button"
+					class="btn primary"
+					disabled={modAmount === 0 || !diceTray.lines.length}
+					onclick={addPadMod}>{$_('roller.modAdd')}</button
+				>
+			</div>
+		{/if}
 
 		{#if diceTray.label}<div class="roller-label">{diceTray.label}</div>{/if}
 
@@ -108,6 +154,35 @@
 </div>
 
 <style>
+	.roller-mod-pad {
+		display: flex;
+		flex-direction: column;
+		gap: var(--space-2);
+		padding: var(--space-2);
+	}
+	.roller-mod-readout {
+		display: flex;
+		align-items: baseline;
+		gap: var(--space-2);
+		margin: 0;
+	}
+	.roller-mod-readout b {
+		font-family: var(--font-display);
+		font-size: var(--font-size-xl);
+		font-variant-numeric: tabular-nums;
+	}
+	.roller-mod-readout span {
+		font-size: var(--font-size-sm);
+		color: var(--color-text-muted);
+	}
+	.roller-mod-lines {
+		display: flex;
+		flex-wrap: wrap;
+		gap: var(--space-1-5);
+	}
+	.roller-mod-pad .btn {
+		min-block-size: var(--size-touch);
+	}
 	/* the tab hangs below the panel, so the tray reserves the room for it rather than overlapping
 	   whatever comes next */
 	.roller {

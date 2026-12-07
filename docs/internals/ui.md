@@ -226,7 +226,15 @@ The play screen chooses among three layouts live (`config/narrow-window.ts`, `pl
   resource uses are a stepper — spend one, regain one, and Restore for the slots (P5,
   `PoolStepper.svelte`), each press the pip index a mouse's pip row hands the same play action. A
   press that only shows on hover does not stand there invisible: the spell row's ⇡ is hidden and
-  its picker is an act in the row's menu, which every pointer and the keyboard reach. Every
+  its picker is an act in the row's menu, which every pointer and the keyboard reach. An amount is
+  never typed on the phone's keyboard under a finger: it is the number pad (`NumberPad.svelte`, the
+  keys' arithmetic in `number-pad.ts`), which a mouse never sees, because a keyboard types the number.
+  The hit line becomes a press that opens it (`HitPadButton`, `HpPad`): the amount with what it becomes
+  after the character's defenses, every damage type as its glyph with its defense mark, and Damage,
+  Heal and Temp HP, each press saying which the one amount is. A coin is a press that spends or gains
+  an amount (`CoinPad`) — never across coins, since which coins pay is the player's call. The tray's
+  ±mod opens the pad with a ± key and the tray's lines to choose from, and adds the amount to the lit
+  one. Every
   control on the phone's tabs passes the finger probe (`tools/visual/narrow.mjs` walks each tab).
   The desktop layouts show the play notes as their own Notes panel, so a line written on the phone
   is there on the desktop. Arranging Bio orders its features, as the panel does elsewhere.
@@ -899,7 +907,9 @@ at 0 hit points that were not built; every motion runs live in
 `design-preview/death-saves-motion.html`.
 
 **Healing and temporary hit points are one green control and one popover**: one number, Heal on
-Enter, Temp HP beside it. The caret is in that number, and the number selected, the moment it opens
+Enter, Temp HP beside it. Under a finger the three stand together on the number pad instead
+(`HpPad`, ▸ A narrow window), where each press names itself, so one amount cannot be taken for the
+other. The caret is in that number, and the number selected, the moment it opens
 (`actions/takeFocus` — `autofocus` does not do this for a popover a press opened).
 
 **At 0 hit points the whole block is the fight** (`HpDown`). Rescue pulls from one edge and death
