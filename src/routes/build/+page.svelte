@@ -14,14 +14,13 @@
 	import { build } from './build-view-model.svelte';
 	import { targetKey } from './inspector.svelte';
 	import { loadCharacterBySlug } from '#lib/character/store.svelte.ts';
-	import { loadDraft } from '#lib/character/draft-repository.ts';
+	import { findDraftOf, loadDraft } from '#lib/character/draft-repository.ts';
 	import { getUserStorage } from '#lib/storage/provider.ts';
 	import { onBeforeReload } from '#lib/content/reload.ts';
 	import { content } from '#lib/content/store.svelte.ts';
 	import { ui } from '#lib/stores/ui.svelte.ts';
 	import { _ } from '#lib/i18n/index.ts';
 	import Loading from '#lib/components/Loading.svelte';
-	import ConfirmDialog from '#lib/components/ConfirmDialog.svelte';
 	import '#lib/styles/build.css';
 	import BuildHead from './blocks/BuildHead.svelte';
 	import SheetOrigin from './blocks/SheetOrigin.svelte';
@@ -75,12 +74,15 @@
 
 			return;
 		}
-		if (char) build.hydrate(char);
-		else if (guid) {
-			const record = await loadDraft(getUserStorage(), guid);
-			if (record) build.hydrateDraft(record);
-			else build.reset(); // deleted from another window, or hand-edited into nonsense
-		} else build.reset();
+		const record = guid ? await loadDraft(getUserStorage(), guid) : null;
+		// an edit left half done reopens on its character, so a Save still writes that character
+		const edited = char ?? (record?.of ? await loadCharacterBySlug(record.of) : null);
+		if (edited) {
+			build.hydrate(edited);
+			const waiting = record?.of === edited.id ? record : await findDraftOf(getUserStorage(), edited.id);
+			if (waiting) build.resumeEdit(waiting);
+		} else if (record) build.hydrateDraft(record); // a new build, or an edit whose character is gone
+		else build.reset(); // no draft by that id: deleted from another window, or hand-edited into nonsense
 	});
 
 	// Autosave. A half-built character is the thing people lose, and the two ways they lose it — a
@@ -118,23 +120,21 @@
 		return () => window.removeEventListener('keydown', onKey);
 	});
 
-	// A NEW build needs no leave guard: its draft is on disk and waiting in the roster. An edit or a
-	// level-up writes no draft — the character's own save is its record — so walking away from one
-	// with changes in it asks first. A closing tab gets the browser's own question.
+	// Leaving needs no question: an edit or a level-up with changes in it is a draft of its character,
+	// waiting on the roster and the play screen as a new build waits on the roster. A change still
+	// inside the autosave's delay is written on the way out.
 	let leaving = false;
-	let leaveTo = $state<string | null>(null);
-	beforeNavigate((nav) => {
-		if (leaving || !build.edit) return;
-		build.history.record(); // a change still inside the autosave's delay is a change
-		if (!build.history.canUndo) return;
-		nav.cancel();
-		if (nav.type !== 'leave' && nav.to) leaveTo = nav.to.url.pathname + nav.to.url.search;
+	beforeNavigate(() => {
+		if (leaving) return;
+		build.history.record();
+		void build.drafts.persist();
 	});
-	function leaveUnsaved(): void {
-		const to = leaveTo;
-		leaveTo = null;
+
+	// dropping the edit removes its draft; the character stays as it was saved
+	async function discardEdit(): Promise<void> {
+		await build.drafts.discard();
 		leaving = true;
-		if (to) void goto(to);
+		void goto(resolve(`combat`));
 	}
 
 	// Under the stacked layout (the media query below) the inspector sits under the whole sheet, so a
@@ -195,7 +195,7 @@
 				</div>
 				<SheetInventory />
 				<SheetStory />
-				<ReviewBar create={create} />
+				<ReviewBar create={create} discard={discardEdit} />
 			</div>
 
 			<aside class="inspector scrolly" bind:this={inspectorEl} aria-label={$_('build.inspector.label')}>
@@ -205,17 +205,6 @@
 	</section>
 {/if}
 
-{#if leaveTo}
-	<ConfirmDialog
-		ask={$_('build.leave.ask')}
-		title={b.draft.name || $_('build.leave.unnamed')}
-		message={$_('build.leave.message')}
-		confirmLabel={$_('build.leave.confirm')}
-		danger
-		onConfirm={leaveUnsaved}
-		onCancel={() => (leaveTo = null)}
-	/>
-{/if}
 
 <style>
 	/* the page owns the viewport height; each pane scrolls on its own (min-height:0), so the sheet

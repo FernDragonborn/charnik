@@ -273,12 +273,6 @@
 		"nameLabel": "Character name",
 		"namePlaceholder": "Name your character…",
 		"notChosen": "Not chosen",
-		"leave": {
-			"ask": "Leave without saving",
-			"unnamed": "This character",
-			"message": "The changes made here are not saved, and an edit keeps no draft to come back to.",
-			"confirm": "Leave"
-		},
 		"notice": {
 			"createFailed": "Couldn't create this character",
 			"created": "Character created.",
@@ -347,7 +341,15 @@
 			"hint": "what your features hand you, and when it comes back",
 			"pool": "{max} · {recharge} · {source}"
 		},
+		"pendingEdit": {
+			"levelUp": "Level {level} is half chosen.",
+			"edit": "An unsaved edit of {name} is waiting.",
+			"note": "The sheet plays as it was saved until the edit is.",
+			"resume": "Resume",
+			"discard": "Discard"
+		},
 		"review": {
+			"discardEdit": "Discard changes",
 			"stillToDo": "Still to do — {count}",
 			"ready": "Ready",
 			"readyBody": "Everything required is filled in. Anything else can still be changed after they exist.",

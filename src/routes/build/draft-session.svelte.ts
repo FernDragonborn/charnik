@@ -20,8 +20,10 @@ const DRAFT_SAVE_FAILED_TOAST = 'build-draft-save-failed';
 export interface DraftSessionHost {
 	draft: DraftState;
 	classPicks: Map<string, ClassScopedPicks>;
-	/** Editing a real character — its own save is the record, so no draft file is written. */
-	isEditing: boolean;
+	/** The character being edited, or null for a new build. */
+	editing: string | null;
+	/** An edit differs from the character it was opened on — only then is it worth a draft file. */
+	edited: boolean;
 }
 
 export class DraftSession {
@@ -68,10 +70,9 @@ export class DraftSession {
 
 	private writeNow = async (): Promise<void> => {
 		const host = this.host();
-		if (host.isEditing) return;
 		const storage = getUserStorage();
 		try {
-			if (!isDraftWorthKeeping(host.draft)) {
+			if (host.editing ? !host.edited : !isDraftWorthKeeping(host.draft)) {
 				await deleteDraft(storage, this.guid);
 				this.written = null;
 				return;
@@ -85,6 +86,7 @@ export class DraftSession {
 				summary: draftSummary(host.draft),
 				draft: snapshot,
 				classPicks: [...host.classPicks],
+				...(host.editing ? { of: host.editing } : {}),
 			});
 			// recorded only once the write RETURNED. Claiming it beforehand meant a full disk or a
 			// renamed folder left `written` describing a file that does not exist, and every identical
@@ -102,8 +104,8 @@ export class DraftSession {
 		}
 	};
 
-	/** The draft became a character, so the unfinished copy has nothing left to be: the session
-	 *  retires, the write in flight lands, and then its file goes. */
+	/** The draft became a character, or the player dropped the edit, so the unfinished copy has
+	 *  nothing left to be: the session retires, the write in flight lands, and then its file goes. */
 	discard = async (): Promise<void> => {
 		const guid = this.guid;
 		// retired BEFORE waiting, so a write queued behind the one in flight finds nothing new to write

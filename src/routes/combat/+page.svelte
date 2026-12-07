@@ -21,6 +21,7 @@
 	import OptionQuestionDialog from './blocks/OptionQuestionDialog.svelte';
 	import Loading from '#lib/components/Loading.svelte';
 	import NoCharacter from '#lib/components/NoCharacter.svelte';
+	import PendingEditBanner from './PendingEditBanner.svelte';
 	import PluginNeeds from '#lib/components/PluginNeeds.svelte';
 	import ColumnPlay from './narrow/ColumnPlay.svelte';
 	import PhonePlay from './narrow/PhonePlay.svelte';
@@ -111,6 +112,7 @@
 {:else}
 	{@const s = sheet}
 	{@const c = character}
+	<PendingEditBanner character={c} />
 	{#if playLayout.current === PLAY_LAYOUT.phone}
 		<!-- a finger: one tab at a time, the tab bar under the thumb (internals/ui.md ▸ A narrow window) -->
 		<PhonePlay {c} {s} />

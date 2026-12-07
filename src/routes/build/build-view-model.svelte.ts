@@ -131,6 +131,7 @@ export class BuildVM {
 	/** Reset the draft to a blank new-character state (the BuildVM is a shared singleton, so opening
 	 *  "New character" after a level-up must clear the prior edit/hydrated state). Keeps the graph. */
 	reset = () => {
+		this.editResumed = false;
 		this.spellPicks.preparing = false;
 		this.edit = null;
 		this.pickedPhoto = null; // bytes belong to the build they were picked for, not to the next one
@@ -145,8 +146,21 @@ export class BuildVM {
 	drafts = new DraftSession(() => ({
 		draft: this.draft,
 		classPicks: this.classPicks,
-		isEditing: !!this.edit
+		editing: this.edit?.id ?? null,
+		edited: this.edit !== null && (this.history.canUndo || this.editResumed),
 	}));
+
+	/** The edit came back from a draft, so it differs from the saved character even before a change. */
+	private editResumed = false;
+
+	/** Carry on with an edit left half done: the character is hydrated first, then this draft over it. */
+	resumeEdit = (record: DraftRecord): void => {
+		this.draft = parseDraftState(record.draft);
+		this.classPicks = parseClassPicks(record.classPicks);
+		this.drafts.adopt(record);
+		this.history.reset();
+		this.editResumed = true;
+	};
 
 	/** Undo / redo over the draft — see `draft-history`. The page records a step on the autosave's
 	 *  debounce, so one settled change is one step. */
@@ -160,6 +174,7 @@ export class BuildVM {
 
 	/** Resume an unfinished build, cache and all. */
 	hydrateDraft = (record: DraftRecord): void => {
+		this.editResumed = false;
 		this.spellPicks.preparing = false;
 		this.edit = null;
 		this.pickedPhoto = null; // see `reset`
@@ -175,6 +190,7 @@ export class BuildVM {
 	 *  directly (via `draftFromCharacter`); abilities become manual (base scores) with boosts carried
 	 *  in `hydratedBoosts`, and the existing feats/skills/spells carried for Strict-edit locking. */
 	hydrate = (char: Character) => {
+		this.editResumed = false;
 		this.spellPicks.preparing = false;
 		const loaded = draftFromCharacter(char); // restores the per-slot picks (UBUG-13)
 		// copied BEFORE the draft takes it: `draftFromCharacter` mints a row id for a save made before
