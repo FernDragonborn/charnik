@@ -17,6 +17,8 @@ import {
 	type FeaturePreset,
 } from '#lib/character/features.ts';
 import type { Character } from '#lib/character/schema.ts';
+import { arrangementOf, editableArrangementOf } from '#lib/character/arrangement.ts';
+import { playLayout } from './play-layout.svelte.ts';
 
 export class FeatureView {
 	constructor(
@@ -36,7 +38,9 @@ export class FeatureView {
 	/** Keyed by the ROW, so a feature a multiclass holds twice is one entry: a player hiding "Ability
 	 *  Score Improvement" means all of them. */
 	hidden = $derived(new Set<string>(this.ui?.featuresHidden ?? []));
-	pinned = $derived(new Set<string>(this.ui?.featuresPinned ?? []));
+	pinned = $derived(
+		new Set<string>(this.ui ? arrangementOf(this.ui, playLayout.screen).featuresPinned : []),
+	);
 	isHidden = (id: string): boolean => this.hidden.has(id);
 	isPinned = (id: string): boolean => this.pinned.has(id);
 
@@ -52,8 +56,9 @@ export class FeatureView {
 	togglePinned = (id: string) => {
 		const ui = this.ui;
 		if (!ui) return;
-		const cur = ui.featuresPinned ?? [];
-		ui.featuresPinned = cur.includes(id) ? cur.filter((x) => x !== id) : [...cur, id];
+		const arrangement = editableArrangementOf(ui, playLayout.screen);
+		const cur = arrangement.featuresPinned;
+		arrangement.featuresPinned = cur.includes(id) ? cur.filter((x) => x !== id) : [...cur, id];
 	};
 
 	/** The classes this character's features came from — what the menu offers to narrow to, and a

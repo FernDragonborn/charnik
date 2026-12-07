@@ -21,18 +21,6 @@ and a panel's rows share one Tab stop with their controls on the arrows.
 
 ## The layouts
 
-- [~] **LAYOUT-WIDTHS · what tells the three layouts apart.** The phone layout requires
-  `pointer: coarse` and a width of up to 800px. Other windows below 1024px use columns, with
-  three columns from 760px. At 1024px and above the play screen uses the wide desktop layout.
-  **Built** ([UI](../internals/ui.md) ▸ A narrow window): `narrow.mjs` and `shot.mjs` check 512px,
-  768px and 1280px with a mouse and 393px with touch.
-  **Decided:** the wide and the narrow desktop share one saved arrangement — panel order, row order,
-  hidden panels and pins — and the phone keeps its own, the maintainer's call: a player does not
-  carry one sheet from a phone to a desktop.
-  **Left:** the audit — drive each threshold's edge (799/800px with touch, 759/760px and
-  1023/1024px with a mouse) and confirm each window lands in its layout and the shared arrangement
-  carries between the two desktops.
-
 - [~] **COMBAT-RAIL · the wide desktop: a scrolling body beside a rail that does not scroll.**
   Three parts, and the third is the reason the other two are not a CSS tweak:
   1. **The roll log, and some blocks, move to a PINNED right rail.** The two scroll independently:

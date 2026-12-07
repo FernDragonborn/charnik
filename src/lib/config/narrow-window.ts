@@ -4,7 +4,7 @@
 export const NARROW_WINDOW_QUERY = '(max-width: 800px)';
 
 /** A finger rather than a mouse — what tells a phone from a desktop window dragged small
- *  (`work/play-layout.md` ▸ LAYOUT-WIDTHS, the maintainer's call): the pointer, not the width. */
+ *  (`internals/ui.md` ▸ A narrow window, the maintainer's call): the pointer, not the width. */
 export const FINGER_QUERY = '(pointer: coarse)';
 
 /** Below this a mouse-driven play screen deals its panels into columns of tabs

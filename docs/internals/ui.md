@@ -209,6 +209,13 @@ The play screen chooses among three layouts live (`config/narrow-window.ts`, `pl
 - **Wide desktop.** From 1024px, the character header sits above two reorderable panel columns
   in the main scroll region.
 
+**What a player arranges follows the screen, not the width** (`character/arrangement.ts`). The wide and
+the narrow desktop read and write one row order and one set of pins, so a window dragged small keeps
+the sheet its player arranged. The phone keeps its own — a player does not carry one sheet from a phone
+to a desktop, the maintainer's call — and it starts as a copy of the desktop's at the first change made
+on a phone, so arranging there never begins from nothing. Hidden tabs are kept per compact layout
+(`ui.playTabsHidden`); the wide desktop's panel order and collapsed panels are its own.
+
 The two compact layouts share a fixed character block (`NarrowHead`), one line of controls and
 time or turn state (`PlayStrip`), and the last roll with the dice tray. The character block carries
 concentration, and the strip carries it while a save is owed. In a fight the strip becomes the turn: the turn takes
@@ -287,6 +294,8 @@ the article it led to until the reader returns or opens a fresh one from the lis
   every ancestor inherits the overflow, so the renderer gives a table its own `overflow-x` scroller.
 
 Both visual tools exercise 393px with touch and 512px, 768px and 1280px with a mouse.
+`layout-widths.mjs` checks each threshold's edge — 799/800/801px with touch, 759/760px and
+1023/1024px with a mouse — on a fresh load and with the window dragged across it.
 `narrow.mjs` also checks 320px with touch and hit-tests phone controls.
 `shot.mjs` captures the layout at each width and reports interactions whose ready selector is
 unavailable. See `tooling.md` ▸ Visual regression.

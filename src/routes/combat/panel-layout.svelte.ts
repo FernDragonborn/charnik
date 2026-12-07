@@ -7,6 +7,8 @@
  */
 import { movedOrder, orderRows } from '#lib/combat/row-order.ts';
 import type { CharacterUi } from '#lib/character/schema.ts';
+import { arrangementOf, editableArrangementOf } from '#lib/character/arrangement.ts';
+import { playLayout } from './play-layout.svelte.ts';
 
 /** Which way a keyboard move goes. Up/down reorders inside a column; left/right hands the panel to
  *  the other one — between them they reach every arrangement a drag can. */
@@ -30,12 +32,11 @@ export class PanelLayout {
 	flipDurationMs = 150;
 
 	/** `persist` stores the column layout and `persistCollapsed` the collapsed ids — both onto the
-	 *  character's `ui`, which is what makes an arrangement per character rather than per app. `rows`
-	 *  reaches the character's own row-order map, which is written in place (it is `$state` on the
-	 *  character, and saving is the store's business). */
+	 *  character's `ui`, which is what makes an arrangement per character rather than per app. `ui`
+	 *  reaches the row order too, written in place (it is `$state` on the character, and saving is
+	 *  the store's business). */
 	constructor(
 		private persist: (columns: string[][]) => void = () => {},
-		private rows: () => Record<string, string[]> | undefined = () => undefined,
 		private persistCollapsed: (ids: string[]) => void = () => {},
 		private ui: () => CharacterUi | undefined = () => undefined,
 	) {}
@@ -143,7 +144,10 @@ export class PanelLayout {
 	 * Lives here rather than on CombatVM because it is the same concern the columns are: which thing
 	 * sits where on this player's screen.
 	 */
-	rowOrder = (panel: string): string[] | undefined => this.rows()?.[panel];
+	rowOrder = (panel: string): string[] | undefined => {
+		const ui = this.ui();
+		return ui && arrangementOf(ui, playLayout.screen).rowOrder[panel];
+	};
 	activeColumnTab = (group: readonly string[], visible = group): string => {
 		const picked = this.ui()?.columnTabs[group.join(',')];
 		return picked && visible.includes(picked) ? picked : (visible[0] ?? '');
@@ -157,8 +161,8 @@ export class PanelLayout {
 	ordered = <T>(panel: string, rows: readonly T[], idOf: (row: T) => string): T[] =>
 		orderRows(rows, idOf, this.rowOrder(panel));
 	setRowOrder = (panel: string, ids: string[]) => {
-		const stored = this.rows();
-		if (stored) stored[panel] = ids;
+		const ui = this.ui();
+		if (ui) editableArrangementOf(ui, playLayout.screen).rowOrder[panel] = ids;
 	};
 	/** The same reorder by keyboard — one step, for the people a drag excludes. */
 	moveRow = (panel: string, ids: readonly string[], id: string, by: -1 | 1) =>

@@ -13,7 +13,7 @@
 	// (never remounted across SPA navigation), so a dismissal lasts the whole visit but a real page
 	// reload shows the warning again — the point is that every fresh visit gets the heads-up.
 	// a finger, not a width: a desktop window dragged small is driven by a mouse and has a layout of
-	// its own (work/play-layout.md ▸ LAYOUT-WIDTHS, the maintainer's call)
+	// its own (internals/ui.md ▸ A narrow window, the maintainer's call)
 	const QUERY = `${NARROW_WINDOW_QUERY} and ${FINGER_QUERY}`;
 	let { onDismiss }: { onDismiss: () => void } = $props();
 
