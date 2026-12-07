@@ -47,6 +47,7 @@
 	import Footprints from '@lucide/svelte/icons/footprints';
 	import KeyRound from '@lucide/svelte/icons/key-round';
 	import Moon from '@lucide/svelte/icons/moon';
+	import SunMoon from '@lucide/svelte/icons/sun-moon';
 	import PawPrint from '@lucide/svelte/icons/paw-print';
 	import Pencil from '@lucide/svelte/icons/pencil';
 	import Plus from '@lucide/svelte/icons/plus';
@@ -112,6 +113,7 @@
 		footprints: Footprints,
 		'key-round': KeyRound,
 		moon: Moon,
+		'sun-moon': SunMoon,
 		'paw-print': PawPrint,
 		pencil: Pencil,
 		plus: Plus,

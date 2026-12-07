@@ -7,11 +7,13 @@
  * Palette credits: Dracula (draculatheme.com, MIT) · Catppuccin (github.com/catppuccin, MIT).
  */
 import type { CustomTheme } from './customThemes';
+import { THEME_KIND } from './theme-choice';
 
 /** Dracula — the classic dark purple/pink palette. */
 const DRACULA: CustomTheme = {
 	id: 'dracula',
 	name: 'Dracula',
+	kind: THEME_KIND.dark,
 	tokens: {
 		'color-bg': '#282a36',
 		'color-surface': '#2f313f',
@@ -46,6 +48,7 @@ const DRACULA: CustomTheme = {
 const CATPPUCCIN_MOCHA: CustomTheme = {
 	id: 'catppuccin-mocha',
 	name: 'Catppuccin Mocha',
+	kind: THEME_KIND.dark,
 	tokens: {
 		'color-bg': '#1e1e2e',
 		'color-surface': '#28283a',
@@ -80,6 +83,7 @@ const CATPPUCCIN_MOCHA: CustomTheme = {
 const CATPPUCCIN_LATTE: CustomTheme = {
 	id: 'catppuccin-latte',
 	name: 'Catppuccin Latte',
+	kind: THEME_KIND.light,
 	tokens: {
 		'color-bg': '#eff1f5',
 		'color-surface': '#ffffff',

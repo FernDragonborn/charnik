@@ -17,7 +17,7 @@ the write sites change when a view is sliced up.
 Pure stateless helpers, constants, and types sit in sibling `*.ts` files with no runes, where they
 are reusable and node-testable.
 
-Live switches (`activeSystem`, `activeLocale`, `theme`, and the per-character `layout`) flow through
+Live switches (`activeSystem`, `activeLocale`, the theme, and the per-character `layout`) flow through
 reactive stores. Nothing reloads.
 
 **`$derived` is pure.** It reads reactive state and returns a value: no mutation of other state, no
@@ -176,6 +176,20 @@ load re-sanitizes** — only known token names, only a colour or length grammar 
 disk is untrusted input and must not be able to inject CSS. **A theme's scope is COLOURS ONLY.**
 Density, roundness and type stay app-owned even though they are tokenized: a theme that can move
 spacing turns every layout into N layouts nobody screenshots.
+
+**Which theme is on screen is two picks and a mode** (`styles/theme-choice.ts`, the reactive half in
+`stores/theme-on-screen.svelte.ts`). The player picks a light theme and a dark theme, each from every
+theme of that kind, and the mode chooses between them: System (the default, following
+`prefers-color-scheme` live, which WebKitGTK answers from the GTK preference), Light or Dark. A theme
+declares its `kind` in its file, an open enum; one without it is read off its page colour, so a file
+written by hand still lands on the right side. The topbar's moon or sun names the kind on screen, and
+a press shows the other pick, which makes the mode explicit; activating a theme in Themes makes it its
+kind's pick and keeps System when the system already shows that kind. A deleted pick falls back to
+the built-in of its kind, and a save from before the mode keeps its one theme as the pick of its kind
+in that mode. The first paint reads the saved mode in `static/theme-first-paint.js` — a file, because
+the desktop's CSP refuses an inline script — so a light desktop never flashes dark; a picked custom
+theme replaces the built-in of its kind once the app mounts. The visual harness renders in a dark
+colour scheme (`tools/visual/play-viewports.mjs`), the scheme its baselines were taken in.
 
 A genuinely new shade is a **semantic** token added to *both* theme blocks (`:root` dark and
 `[data-theme='light']`). Alpha tints are `color-mix(in srgb, var(--token) N%, transparent)`, which

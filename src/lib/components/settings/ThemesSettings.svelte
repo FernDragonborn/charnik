@@ -12,6 +12,8 @@
 	import { sayIfFails, toast } from '#lib/toast/toast.ts';
 	import { _ } from '#lib/i18n/index.ts';
 	import { app } from '#lib/stores/app.svelte.ts';
+	import { themeOnScreen } from '#lib/stores/theme-on-screen.svelte.ts';
+	import { themeKindOf } from '#lib/styles/theme-choice.ts';
 	import {
 		THEMEABLE_TOKENS,
 		snapshotBaseTokens,
@@ -63,7 +65,7 @@
 	function addTheme(theme: CustomTheme, { activate: act = false, edit = false } = {}) {
 		app.customThemes = [...app.customThemes, theme];
 		persist(theme);
-		if (act) app.theme = theme.id;
+		if (act) themeOnScreen.activate(theme.id);
 		if (edit) mode = { view: 'edit', id: theme.id };
 	}
 
@@ -74,6 +76,7 @@
 		const theme: CustomTheme = {
 			id: uniqueThemeId(name, takenIds()),
 			name,
+			kind: themeKindOf(base, app.customThemes),
 			tokens: snapshotBaseTokens(base),
 		};
 		addTheme(theme, { activate: true, edit: true }); // activate so the editor previews live
@@ -82,7 +85,12 @@
 	function duplicate(src: CustomTheme) {
 		const name = $_('settings.themes.copyName', { values: { name: src.name } });
 		addTheme(
-			{ id: uniqueThemeId(name, takenIds()), name, tokens: { ...src.tokens } },
+			{
+				id: uniqueThemeId(name, takenIds()),
+				name,
+				kind: themeKindOf(src.id, app.customThemes),
+				tokens: { ...src.tokens },
+			},
 			{ edit: true },
 		);
 	}
@@ -100,7 +108,7 @@
 	function remove(id: string) {
 		app.customThemes = app.customThemes.filter((t) => t.id !== id);
 		sayIfFails($_('settings.themes.saveFailed'), removeThemeFile(getUserStorage(), id));
-		if (app.theme === id) app.theme = 'dark'; // don't leave <html> pointing at a deleted theme
+		themeOnScreen.forget(id); // don't leave <html> pointing at a deleted theme
 		if (mode.view === 'edit' && mode.id === id) mode = { view: 'list' };
 	}
 
@@ -143,7 +151,7 @@
 		toast($_('settings.notice.themeImported', { values: { name: theme.name } }));
 	}
 
-	const activate = (id: string) => (app.theme = id);
+	const activate = (id: string) => themeOnScreen.activate(id);
 	// the TOKEN's own name, deliberately untranslated: it is the key the user writes in their theme
 	// JSON, so a translated label would name something they cannot find in the file they hand-edit
 	const label = (token: ThemeableToken) => token.replace(/^color-/, '').replace(/-/g, ' ');
@@ -179,8 +187,12 @@
 	<div class="theme-grid">
 		<!-- dark / light: the only non-deletable themes (they live in tokens.css) -->
 		{#each BUILT_INS as b (b.id)}
-			<div class="theme-card" class:active={app.theme === b.id}>
-				<button class="theme-pick" aria-pressed={app.theme === b.id} onclick={() => activate(b.id)}>
+			<div class="theme-card" class:active={themeOnScreen.id === b.id}>
+				<button
+					class="theme-pick"
+					aria-pressed={themeOnScreen.id === b.id}
+					onclick={() => activate(b.id)}
+				>
 					<span class="theme-name"><Icon name={b.icon} size={13} /> {b.name}</span>
 					<span class="theme-tag eyebrow">{$_('settings.themes.builtIn')}</span>
 				</button>
@@ -194,8 +206,12 @@
 
 		<!-- every other theme: the seeded bundled palettes + the user's own — all editable + deletable -->
 		{#each app.customThemes as t (t.id)}
-			<div class="theme-card" class:active={app.theme === t.id}>
-				<button class="theme-pick" aria-pressed={app.theme === t.id} onclick={() => activate(t.id)}>
+			<div class="theme-card" class:active={themeOnScreen.id === t.id}>
+				<button
+					class="theme-pick"
+					aria-pressed={themeOnScreen.id === t.id}
+					onclick={() => activate(t.id)}
+				>
 					<span class="theme-name">{t.name}</span>
 					<span class="theme-swatches">
 						{#each SWATCHES as s (s)}
@@ -245,10 +261,10 @@
 		/>
 		<button
 			class="btn primary"
-			class:active={app.theme === editing.id}
+			class:active={themeOnScreen.id === editing.id}
 			onclick={() => activate(editing.id)}
 		>
-			{#if app.theme === editing.id}<Icon name="check" size={13} />
+			{#if themeOnScreen.id === editing.id}<Icon name="check" size={13} />
 				{$_('settings.themes.active')}{:else}{$_('settings.themes.activate')}{/if}
 		</button>
 	</div>

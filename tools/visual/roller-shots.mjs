@@ -15,7 +15,10 @@ const OUT = 'design-preview';
 mkdirSync(OUT, { recursive: true });
 
 const browser = await chromium.launch();
-const page = await browser.newPage({ viewport: { width: 1280, height: 1100 } });
+const page = await browser.newPage({
+	viewport: { width: 1280, height: 1100 },
+	colorScheme: 'dark',
+});
 await page.goto(`${BASE}/dev/roller`, { waitUntil: 'networkidle' });
 await page.evaluate((t) => document.documentElement.setAttribute('data-theme', t), THEME);
 await page.addStyleTag({ content: '*{caret-color:transparent!important}' });

@@ -7,7 +7,14 @@ export const PLAY_VIEWPORTS = [
 ];
 
 export function viewportOptions({ width, touch }, height) {
-	return { viewport: { width, height }, isMobile: touch, hasTouch: touch, reducedMotion: 'reduce' };
+	// the baselines are the dark theme, and a fresh app follows the system's colour scheme
+	return {
+		viewport: { width, height },
+		isMobile: touch,
+		hasTouch: touch,
+		reducedMotion: 'reduce',
+		colorScheme: 'dark',
+	};
 }
 
 export async function dismissMobileWarning(page) {

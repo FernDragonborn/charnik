@@ -12,21 +12,24 @@ import { CRIT_METHOD, type CritMethod } from '#lib/rules/dice.ts';
 import { readStored, writeStored } from '#lib/util/persist.ts';
 import { REDUCE_MOTION, type ReduceMotion } from '#lib/util/motion.ts';
 import type { CustomTheme } from '#lib/styles/customThemes.ts';
+import {
+	DEFAULT_THEME_CHOICE,
+	migrateThemeChoice,
+	type ThemeChoice,
+} from '#lib/styles/theme-choice.ts';
 import { AUDIENCE, RELAY_MODE, type Audience, type RelaySetting } from '#lib/table-link/types.ts';
 
 /** Derived from the content-schema SYSTEMS list — ONE source of truth for the editions. */
 export type SystemId = (typeof SYSTEMS)[number];
 export type ThemeId = 'light' | 'dark' | (string & {});
 
-interface AppState {
+interface AppState extends ThemeChoice {
 	/** Editions currently shown in the compendium/search. When more than one is active,
 	 *  lists show each row's edition tag; with a single edition it's redundant (hidden). The
 	 *  system a NEW character is built under is picked ON the build page (draft.system), not here. */
 	activeEditions: SystemId[];
 	/** UI locale; content falls back to EN when a translation is missing. */
 	activeLocale: string;
-	/** Shipped default = dark slate (see docs/plan.md #18). */
-	theme: ThemeId;
 	/** User-authored themes (token overrides), injected at runtime as `[data-theme=id]` and selectable
 	 *  like the built-ins. The source of truth is the `themes/` files; this mirrors them (a fast cache
 	 *  that avoids a first-paint flash). Managed on Settings ▸ Themes. */
@@ -72,7 +75,7 @@ function defaults(): AppState {
 	return {
 		activeEditions: [...SYSTEMS],
 		activeLocale: 'en',
-		theme: 'dark',
+		...DEFAULT_THEME_CHOICE,
 		customThemes: [],
 		seededBundledIds: [],
 		contentEditingMode: false,
@@ -91,16 +94,20 @@ function defaults(): AppState {
 function load(): AppState {
 	const base = defaults();
 	// Merge over defaults so a partial / older snapshot never leaves a field undefined.
-	const saved = readStored<Partial<AppState>>(STORAGE_KEY);
+	const saved = readStored<Partial<AppState> & { theme?: ThemeId }>(STORAGE_KEY);
 	if (!saved) return base;
+	const { theme, ...rest } = saved;
+	const customThemes = Array.isArray(saved.customThemes) ? saved.customThemes : base.customThemes;
 	return {
 		...base,
-		...saved,
+		// a save from before the mode held one `theme` (`theme-choice.ts` ▸ migrateThemeChoice)
+		...(saved.themeMode ? {} : migrateThemeChoice(theme, customThemes)),
+		...rest,
 		// never persist an empty edition set (would hide all content) — fall back to both
 		activeEditions: saved.activeEditions?.length ? saved.activeEditions : base.activeEditions,
 		// a corrupt / legacy snapshot may carry a non-array here; force arrays so the theme injector
 		// (and its layout $effect) can never throw on iterate — a throw there kills page reactivity.
-		customThemes: Array.isArray(saved.customThemes) ? saved.customThemes : base.customThemes,
+		customThemes,
 		seededBundledIds: Array.isArray(saved.seededBundledIds)
 			? saved.seededBundledIds
 			: base.seededBundledIds,
@@ -116,7 +123,9 @@ function persist(): void {
 	writeStored(STORAGE_KEY, {
 		activeEditions: app.activeEditions,
 		activeLocale: app.activeLocale,
-		theme: app.theme,
+		themeMode: app.themeMode,
+		lightTheme: app.lightTheme,
+		darkTheme: app.darkTheme,
 		customThemes: app.customThemes,
 		seededBundledIds: app.seededBundledIds,
 		contentEditingMode: app.contentEditingMode,

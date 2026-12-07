@@ -1,6 +1,6 @@
 /*
  * Runtime custom-theme injector. A custom theme is a set of design-token overrides applied under a
- * `[data-theme='<id>']` selector; selecting that id on <html> (app.theme) activates it live, exactly
+ * `[data-theme='<id>']` selector; putting that id on <html> (the light or dark pick on screen, `theme-on-screen.svelte.ts`) activates it live, exactly
  * like the built-in light/dark. This module turns a {id, name, tokens} object into that CSS and
  * injects it into <head>, so a user-authored theme needs NO rebuild.
  *
@@ -52,10 +52,13 @@ export type ThemeableToken = (typeof THEMEABLE_TOKENS)[number];
 const THEMEABLE = new Set<string>(THEMEABLE_TOKENS);
 
 export interface CustomTheme {
-	/** Stable slug used as the `data-theme` value (and `app.theme`). */
+	/** Stable slug used as the `data-theme` value (and as `app.lightTheme` or `app.darkTheme`). */
 	id: string;
 	/** Human-readable name for the theme picker. */
 	name: string;
+	/** Light or dark (`theme-choice.ts` ▸ THEME_KIND), so it can be its kind's pick. Absent on a file
+	 *  written before kinds: read off its page colour then. */
+	kind?: string;
 	/** token name (with or without the leading `--`) → CSS value. Unknown names + unsafe values drop. */
 	tokens: Record<string, string>;
 }

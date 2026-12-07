@@ -60,6 +60,7 @@ reused for genuinely different things) — judge, then either merge or leave.
 - `REPO` ×3 — src/routes/dev/packs-live/+page.svelte · src/routes/dev/packs-write/+page.svelte · src/routes/dev/packs/+page.svelte
 - `settle` ×3 — src/lib/actions/rowGrid.ts · src/lib/components/CharacterConflictDialog.svelte · src/routes/combat/blocks/panels/CoinPad.svelte
 - `sourceOf` ×3 — src/lib/components/RollerLine.svelte · src/lib/content/remote/diff.ts · src/lib/effects/resolver.ts
+- `take` ×3 — src/lib/stores/flash.ts · src/lib/stores/theme-on-screen.svelte.ts · src/routes/build/feat-slots.svelte.ts
 - `adoptCharacter` ×2 — src/lib/character/repository.ts · src/lib/play/outcome.ts
 - `AMOUNT_MAX` ×2 — src/lib/table-link/wire-schema.ts · src/routes/table/AskComposer.svelte
 - `answerOf` ×2 — src/lib/actions/focusHalo.ts · src/routes/build/blocks/StartingEquipmentPane.svelte
@@ -142,7 +143,6 @@ reused for genuinely different things) — judge, then either merge or leave.
 - `t` ×2 — src/lib/i18n/index.ts · src/routes/dev/storage/+page.svelte
 - `tabName` ×2 — src/routes/combat/narrow/ColumnPlay.svelte · src/routes/combat/narrow/PhonePlay.svelte
 - `TABS` ×2 — src/routes/combat/narrow/PhonePlay.svelte · src/routes/settings/+page.svelte
-- `take` ×2 — src/lib/stores/flash.ts · src/routes/build/feat-slots.svelte.ts
 - `takeFocus` ×2 — src/lib/actions/takeFocus.ts · src/routes/build/blocks/OwnEntries.svelte
 - `that` ×2 — src/lib/content/remote/pack-lifecycle.ts · src/lib/util/say.ts
 - `TOOL_PREFIX` ×2 — src/lib/character/derive-targets.ts · src/lib/character/granted-proficiency.ts
@@ -404,7 +404,7 @@ A shared class lives in exactly ONE place. Reuse before making a scoped lookalik
 | **UpcastBuilder** | `value` | The `upcast` cell, built rather than typed. |
 | **WikiDetail** | `detail`, `actions`, `footer`, `titleAside`, `editable`, `draft` | Right-pane wiki detail: a thin DISPATCHER. |
 
-## Stores & reactive state (17 modules)
+## Stores & reactive state (18 modules)
 
 ### `src/lib/character/health.svelte.ts`
 
@@ -598,6 +598,10 @@ A shared class lives in exactly ONE place. Reuse before making a scoped lookalik
 
 - `const motion`
 
+### `src/lib/stores/theme-on-screen.svelte.ts`
+
+- `const themeOnScreen`
+
 ### `src/lib/stores/ui.svelte.ts`
 
 - `const PALETTE_SCOPE` — What the command palette searches: everything loaded (`Ctrl+K`), or what the open character * has (`Ctrl+Shift+K`).
@@ -612,7 +616,7 @@ A shared class lives in exactly ONE place. Reuse before making a scoped lookalik
 - `function simulateUpdateAvailable` — Dev-only: light the update chip without a published release, to preview its styling/states.
 - `function installUpdate` — Download + install the update the last check found, reporting progress; Rust restarts into the * new version when it …
 
-## Library functions & types (240 modules)
+## Library functions & types (241 modules)
 
 ### `src/lib/actions/anchored.ts`
 
@@ -2783,6 +2787,25 @@ A shared class lives in exactly ONE place. Reuse before making a scoped lookalik
 
 - `const BUNDLED_THEMES` — Themes shipped with the app — selectable directly, like the built-in dark/light.
 
+### `src/lib/styles/theme-choice.ts`
+
+- `const THEME_KIND` — A theme's kind.
+- `type ThemeKind`
+- `const THEME_MODE`
+- `type ThemeMode`
+- `const THEME_MODES`
+- `const BUILT_IN_THEME` — The two themes `tokens.css` draws; their ids are their kinds.
+- `const SYSTEM_PREFERS_DARK`
+- `interface ThemeChoice`
+- `const DEFAULT_THEME_CHOICE`
+- `function themeKindOf` — A theme's kind: what it declares, else what its page colour reads as — a theme written before * kinds existed, or by …
+- `const shownKind`
+- `const shownTheme`
+- `function choiceAfterToggle` — The topbar's moon/sun: show the OTHER pick, which makes the mode explicit.
+- `function choiceWithPick` — Activating a theme makes it its kind's pick and puts it on screen — leaving System alone when the * system already sh…
+- `const choiceWithout` — A deleted theme's pick falls back to the built-in of the same kind.
+- `function migrateThemeChoice` — A save from before the mode existed held one `theme`: it becomes the pick of its kind, with that * mode, so a player …
+
 ### `src/lib/styles/themeFiles.ts`
 
 - `function slugifyThemeName` — A selector-safe slug from a display name (the file basename + `data-theme` id).
@@ -2979,4 +3002,4 @@ A shared class lives in exactly ONE place. Reuse before making a scoped lookalik
 - `function didYouMean` — The suffix to append to an error reason: ` — did you mean "x" or "y"?`, or '' if nothing is * close.
 
 ---
-_68 tokens · 118 global classes · 64 components · 1799 exports across 257 modules · 142 duplicate suspects._
+_68 tokens · 118 global classes · 64 components · 1816 exports across 259 modules · 142 duplicate suspects._

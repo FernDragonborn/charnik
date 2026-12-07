@@ -8,7 +8,14 @@
 	// character is built under is chosen on the Build page, not here.)
 	import Icon, { type IconName } from '../Icon.svelte';
 	import { provenance } from '#lib/actions/provenance.ts';
-	import { app, type SystemId, type ThemeId } from '#lib/stores/app.svelte.ts';
+	import { app, type SystemId } from '#lib/stores/app.svelte.ts';
+	import {
+		BUILT_IN_THEME,
+		THEME_KIND,
+		THEME_MODES,
+		themeKindOf,
+		type ThemeMode,
+	} from '#lib/styles/theme-choice.ts';
 	import { SYSTEMS, SYSTEM_LABELS } from '#lib/rules/pipeline.ts';
 	import { LOCALES, _ } from '#lib/i18n/index.ts';
 	import { CRIT_METHOD, type CritMethod } from '#lib/rules/dice.ts';
@@ -18,10 +25,25 @@
 	// it, so a method is spelled in exactly one place (docs/internals/ui.md ▸ Strings live in the catalogs)
 	const CRIT_METHODS: CritMethod[] = [CRIT_METHOD.classic, CRIT_METHOD.loyal];
 
-	const THEMES: { id: ThemeId; icon: IconName }[] = [
-		{ id: 'dark', icon: 'moon' },
-		{ id: 'light', icon: 'sun' },
-	];
+	const MODE_ICON: Record<ThemeMode, IconName> = {
+		system: 'sun-moon',
+		light: 'sun',
+		dark: 'moon',
+	};
+	// each pick offers the built-in of its kind first, then every theme of that kind
+	const picks = $derived(
+		[THEME_KIND.light, THEME_KIND.dark].map((kind) => ({
+			kind,
+			field: kind === THEME_KIND.light ? ('lightTheme' as const) : ('darkTheme' as const),
+			themes: [
+				{
+					id: BUILT_IN_THEME[kind],
+					name: $_(`settings.theme${kind === THEME_KIND.light ? 'Light' : 'Dark'}`),
+				},
+				...app.customThemes.filter((t) => themeKindOf(t.id, app.customThemes) === kind),
+			],
+		})),
+	);
 
 	// An edition may be toggled off to hide it from the compendium/search, but never the last one
 	// (that would blank all content) — keep at least one active.
@@ -46,14 +68,37 @@
 <div class="setting-row">
 	<span class="setting-label">{$_('settings.theme')}</span>
 	<div class="setting-options">
-		{#each THEMES as t (t.id)}
-			<button class="pill-btn" class:accent={app.theme === t.id} onclick={() => (app.theme = t.id)}
-				><Icon name={t.icon} size={13} />
-				{$_(`settings.theme${t.id === 'dark' ? 'Dark' : 'Light'}`)}</button
+		{#each THEME_MODES as mode (mode)}
+			<button
+				class="pill-btn"
+				class:accent={app.themeMode === mode}
+				aria-pressed={app.themeMode === mode}
+				onclick={() => (app.themeMode = mode)}
+				><Icon name={MODE_ICON[mode]} size={13} />
+				{$_(`settings.general.themeMode.${mode}`)}</button
 			>
 		{/each}
 	</div>
 </div>
+
+{#each picks as pick (pick.kind)}
+	<div class="setting-row">
+		<label class="setting-label" for="theme-pick-{pick.kind}"
+			>{$_(`settings.general.themePick.${pick.kind}`)}</label
+		>
+		<div class="setting-options">
+			<select
+				id="theme-pick-{pick.kind}"
+				class="text-field theme-pick"
+				bind:value={app[pick.field]}
+			>
+				{#each pick.themes as theme (theme.id)}
+					<option value={theme.id}>{theme.name}</option>
+				{/each}
+			</select>
+		</div>
+	</div>
+{/each}
 
 <div class="setting-row">
 	<span class="setting-label">{$_('settings.language')}</span>
@@ -116,6 +161,12 @@
 
 <style>
 	/* rows use the global .setting-row / .setting-label / .setting-options (components.css) */
+	.theme-pick {
+		font-size: var(--font-size-sm);
+		padding: var(--space-1) var(--space-2);
+		min-inline-size: 14rem;
+		cursor: pointer;
+	}
 	.crit-note {
 		margin-top: var(--space-1-5);
 	}
