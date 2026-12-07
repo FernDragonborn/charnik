@@ -14,7 +14,10 @@
       `design-preview/_theme-pack-build.mjs`, which stays local).
       The maintainer has looked at the fourteen and kept them. **Left:** a light counterpart for the
       five that publish none — Brogrammer, Ciapre, Fun Forrest, JetBrains Darcula, Sea Shells —
-      which is a choice of taste, not of data.
+      which is a choice of taste, not of data. Two candidates for each are drawn through the same
+      mapping in `design-preview/theme-pack-light-variants.html` (A tints the paper with the scheme's
+      text colour, B is near-white), made by `_light-variants.ts` and `_light-mock.mjs` beside it,
+      which stay local; the build waits on the maintainer's pick.
 - [ ] **UI-READING-2 · the second reading of the UI, for use.** The first one (desktop 1024–1536,
       the play screen at 320–1536) stopped short of: a 5e character in play; drags and Arrange; Wild
       Shape, coins, rituals and upcasting; table requests on a real table; the desktop-only panes
