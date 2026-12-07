@@ -166,7 +166,9 @@
 		{:else}
 			<div class="resting done">
 				<span class="eyebrow ok">{$_('build.inspector.nothingMissing')}</span>
-				<p class="blurb">{$_('build.inspector.nothingMissingBody')}</p>
+				<p class="blurb">
+					{$_(b.edit ? 'build.inspector.nothingMissingEditBody' : 'build.inspector.nothingMissingBody')}
+				</p>
 			</div>
 		{/if}
 		{#if b.nudges.length}

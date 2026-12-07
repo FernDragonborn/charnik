@@ -203,6 +203,7 @@
 			"worthDoing": "Worth doing",
 			"nothingMissing": "Nothing required is missing",
 			"nothingMissingBody": "Create the character, or keep tuning — everything here stays editable afterwards.",
+			"nothingMissingEditBody": "Save the changes, or keep tuning. To level up, raise a class with + or add another.",
 			"clear": "Clear",
 			"whatChanges": "What it would change",
 			"whatChanged": "What it changed",
