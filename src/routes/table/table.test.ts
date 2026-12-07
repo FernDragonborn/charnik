@@ -884,6 +884,18 @@ describe('a table this app sat at before', () => {
 		expect(table.role).toBe(TABLE_ROLE.player);
 	});
 
+	it("names the table a player's seat is at, and forgets it with the seat", async () => {
+		const { table, heard } = tableOfOne();
+		// the fake's player seat is always at table-1
+		const friday: RememberedTable = { table: 'table-1', role: TABLE_ROLE.player, name: 'Friday' };
+		heard.shelf = [friday];
+		await table.loadRemembered();
+		await table.returnTo(friday);
+		expect(table.seatTableName).toBe('Friday');
+		await table.leave();
+		expect(table.seatTableName).toBe('');
+	});
+
 	it('is forgotten on asking, and one gone from under the app says so', async () => {
 		const { table, heard } = tableOfOne();
 		heard.shelf = [thursday, sunday];

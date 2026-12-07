@@ -10,20 +10,25 @@
 	let {
 		pending,
 		withTray = true,
+		acceptOnly = false,
 	}: {
 		pending: PendingRequest;
 		/** The tray is offered where there is room to say it; the playbar leaves it to the log. */
 		withTray?: boolean;
+		/** The phone's strip holds the accept alone; its count opens the queue, where every answer is. */
+		acceptOnly?: boolean;
 	} = $props();
 
 	const request = $derived(pending.request);
 	const takeable = $derived(table.asks.canAccept(request));
-	const buildable = $derived(withTray && table.asks.canBuildInTray(request));
+	const buildable = $derived(withTray && !acceptOnly && table.asks.canBuildInTray(request));
 </script>
 
-<button class="btn ghost" onclick={() => void table.asks.decline(pending)}
-	>{$_('table.prompt.decline')}</button
->
+{#if !acceptOnly}
+	<button class="btn ghost" onclick={() => void table.asks.decline(pending)}
+		>{$_('table.prompt.decline')}</button
+	>
+{/if}
 {#if buildable}
 	<button class="btn" onclick={() => void table.asks.buildInTray(pending)}
 		>{$_('table.prompt.inTray')}</button

@@ -261,7 +261,8 @@ asks for the invitation and for who sits, in one field that opens a list to type
 opened lately next, then the rest by name — and joining opens the one picked, since a seat
 publishes the open character. Host asks for the table's name and shows the relay it will be
 reached through, with a link to change it. A seated player's card carries a small badge on its
-portrait, so the card keeps its height. The bar's Table entry appears only while a seat is held.
+portrait, so the card keeps its height, and the badge names the table from the tables remembered
+(`TableVM.seatTableName`) — a seat itself holds only the table's id. The bar's Table entry appears only while a seat is held.
 
 `/table` is the seat's screen (`routes/table/+page.svelte`), and with no seat it shows the Roster's
 doors under its own title for a page reached by its address:
@@ -282,7 +283,10 @@ desktop width the playbar holds it — the strip widens for it, the two long pas
 and one glow marks its arrival — and the roll log puts it first with every answer, Build in the tray
 among them, which the strip has no room for. On the narrow desktop's columns, at whatever width they
 run, it is an amber band over the last-roll line, easing up from it, so the last roll and the tray
-stay in sight. Anywhere else, and on a phone, it is
+stay in sight. On a phone it waits in the last-roll strip on every tab, under the thumb — "GM asks ·
+Roll: DEX save", what a hit comes to after the character's defenses, the accept, and the count of
+what waits — and the count opens the queue: the roll log, which lists every request waiting with
+every answer before the rolls. Anywhere else, and on a phone while it is being arranged, it is
 `TableRequestDialog`, mounted by the layout, as the house dialog, with no way out but its answers —
 Escape and a click outside answer nothing. Every place says what is asked in this app's own words,
 shows what a hit comes to after the character's defense against its type, and counts the requests

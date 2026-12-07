@@ -191,8 +191,11 @@
 							{initialsOf(c.name)}
 						{/if}
 						{#if c.id === seatedId}
-							<span class="roster-seat" use:provenance={$_('table.roster.seatedAt')}
-								><Icon name="users" size={12} /></span
+							<span
+								class="roster-seat"
+								use:provenance={table.seatTableName
+									? $_('table.roster.seatedAtName', { values: { name: table.seatTableName } })
+									: $_('table.roster.seatedAt')}><Icon name="users" size={12} /></span
 							>
 						{/if}
 					</span>

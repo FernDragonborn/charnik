@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Which properties an attack row says</title>
+<style>
+	:root {
+		--color-bg: #0f1116; --color-surface: #171a21; --color-surface-2: #1f232c;
+		--color-border: #272c37; --color-text: #e6e8ec; --color-text-muted: #878f9d;
+		--color-accent-bright: #ef6b78; --color-resource: #caa24a; --color-good: #3bb8a6;
+	}
+	body { margin: 0; padding: 2rem; background: var(--color-bg); color: var(--color-text); font: 14px/1.5 Inter, system-ui, sans-serif; }
+	h1, h2 { font-family: 'Space Grotesk', system-ui, sans-serif; }
+	h2 { margin: 2.5rem 0 0.25rem; }
+	p { max-width: 82ch; color: var(--color-text-muted); }
+	.pair { display: flex; gap: 2rem; align-items: flex-start; flex-wrap: wrap; }
+	.label { font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--color-text-muted); margin-bottom: 0.4rem; }
+	.card { background: var(--color-surface); border: 1px solid var(--color-border); border-radius: 11px; padding: 0.5rem 0.9rem; }
+	.panel { width: 520px; } .phone { width: 361px; }
+	.row { display: grid; grid-template-columns: 1fr auto; gap: 0 0.75rem; padding: 0.55rem 0; border-top: 1px solid var(--color-border); }
+	.row:first-child { border-top: 0; }
+	.name { font-weight: 600; font-family: 'Space Grotesk', system-ui, sans-serif; }
+	.hit { font-weight: 700; color: var(--color-resource); text-align: end; font-family: 'Space Grotesk', system-ui, sans-serif; }
+	.dmg { font-size: 12px; }
+	.meta { font-size: 12px; color: var(--color-text-muted); text-align: end; }
+	.mastery { color: var(--color-good); }
+	.chips { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 0.3rem; margin-top: 0.3rem; }
+	.chip { font-size: 11px; padding: 0.05rem 0.45rem; border: 1px solid var(--color-border); border-radius: 999px; color: var(--color-text-muted); }
+	.chip.mastery { border-color: var(--color-good); }
+	.now { outline: 1px dashed var(--color-accent-bright); outline-offset: 6px; border-radius: 11px; }
+</style></head><body>
+<h1>Which properties an attack row says (MASTERY-HALF)</h1>
+<p>Today a row prints the weapon's kinds, its <b>first</b> property and its mastery: <i>martial melee · heavy · Cleave</i>. The Greataxe's Two-Handed and the Trident's Versatile are never said on the row, only on hover. Every weapon below is the 2024 SRD row as shipped, held by a Fighter who drilled each mastery. Each variant is drawn at the wide desktop's panel width and at a phone's.</p>
+
+<template id="weapons">[
+	{"name":"Greataxe","hit":"+6","dmg":"1d12 +3 Slashing","kinds":"martial melee","props":["heavy","two-handed"],"act":["heavy"],"mastery":"Cleave"},
+	{"name":"Longbow","hit":"+5","dmg":"1d8 +2 Piercing","kinds":"martial ranged","props":["ammunition 150/600","heavy","two-handed"],"act":["ammunition 150/600","heavy"],"mastery":"Slow"},
+	{"name":"Dagger","hit":"+5","dmg":"1d4 +2 Piercing","kinds":"simple melee","props":["finesse","light","thrown 20/60"],"act":["finesse","light","thrown 20/60"],"mastery":"Nick"},
+	{"name":"Longsword","hit":"+6","dmg":"1d8 +3 Slashing","kinds":"martial melee","props":["versatile 1d10"],"act":["versatile 1d10"],"mastery":"Sap"},
+	{"name":"Trident","hit":"+6","dmg":"1d8 +3 Piercing","kinds":"martial melee","props":["thrown 20/60","versatile 1d10"],"act":["thrown 20/60","versatile 1d10"],"mastery":"Topple"},
+	{"name":"Hand Crossbow","hit":"+5","dmg":"1d6 +2 Piercing","kinds":"martial ranged","props":["ammunition 30/120","light","loading"],"act":["ammunition 30/120","light","loading"],"mastery":"Vex"}
+]</template>
+
+<h2>Today · the first property</h2>
+<p>For reference: what ships.</p>
+<div class="pair" data-variant="now"></div>
+
+<h2>A · every property, on the sub-line</h2>
+<p>Kinds, every property in the weapon's own order, then the mastery. Nothing is hidden, and nothing is chosen for the player. The cost is length: a three-property weapon wraps to two lines on a phone, so its row grows taller.</p>
+<div class="pair" data-variant="all"></div>
+
+<h2>B · what acts at the table, mastery first</h2>
+<p>The mastery leads, since it is what the weapon was drilled for. Then come the properties that change a roll or a choice in play: Heavy's disadvantage, Finesse's ability, Light's extra attack, a range, Loading and Versatile's grip. The kinds and Two-Handed are left to hover, because the player already knows what they hold. Every row stays one line on a phone.</p>
+<div class="pair" data-variant="act"></div>
+
+<h2>C · kinds and mastery on the line, properties as chips under it</h2>
+<p>The sub-line keeps what it has now minus the property, and every property stands as its own small chip under the row. Each chip can explain itself on hover and focus. It costs one more line on every weapon that has a property.</p>
+<div class="pair" data-variant="chips"></div>
+
+<script>
+	const weapons = JSON.parse(document.getElementById('weapons').innerHTML);
+	const line = (w, v) => {
+		const m = `<span class="mastery">${w.mastery}</span>`;
+		if (v === 'now') return [w.kinds, w.props[0], m].join(' · ');
+		if (v === 'all') return [w.kinds, ...w.props, m].join(' · ');
+		if (v === 'act') return [m, ...w.act].join(' · ');
+		return [w.kinds, m].join(' · ');
+	};
+	const row = (w, v) => `<div class="row"><div><div class="name">${w.name}</div><div class="dmg">${w.dmg}</div></div>
+		<div><div class="hit">${w.hit}</div><div class="meta">${line(w, v)}</div></div>
+		${v === 'chips' ? `<div class="chips">${w.props.map((p) => `<span class="chip">${p}</span>`).join('')}</div>` : ''}</div>`;
+	for (const box of document.querySelectorAll('[data-variant]')) {
+		const v = box.dataset.variant;
+		box.innerHTML = ['panel', 'phone'].map((size) => `<div><div class="label">${size === 'panel' ? 'Wide desktop panel · 520px' : 'Phone · 361px'}</div>
+			<div class="card ${size}">${weapons.map((w) => row(w, v)).join('')}</div></div>`).join('');
+	}
+</script>
+</body></html>

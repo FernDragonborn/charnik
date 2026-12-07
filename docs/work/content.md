@@ -45,8 +45,10 @@
   creature in 2014. The row says `Disadvantage (Heavy)` and the tap rolls with it.
   **Vex, Sap, Slow and Push stay text**: each acts on a creature, and the app has no target.
   **What is left:** **an attack row prints only the weapon's first property.** It explains all of them on hover
-     and focus, as the article does; the sub-line has room for one word, and which words earn the
-     space is a layout question for COMBAT-RAIL's session (`play-layout.md`).
+     and focus, as the article does. Three answers are drawn on the 2024 rows in
+     `design-preview/attack-properties-variants.html`: A every property on the sub-line, B the
+     mastery first and only what acts at the table, C the properties as chips under the row.
+     **Left:** the maintainer's pick.
   `versatile:1d10` is still the other half of this shape: data with no mechanic reading it, and a grip
   the player CHOOSES, so it wants a control before it can mean anything.
 - [ ] **SRD-TRANSCRIPTION · shipped rows are typed by hand from the SRD, and nothing parses it.**
