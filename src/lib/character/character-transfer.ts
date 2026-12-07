@@ -25,32 +25,58 @@ export async function exportCharacters(storage: Storage): Promise<{ text: string
 	return { text: JSON.stringify(saved, null, '\t'), count: saved.length };
 }
 
+/** What a file holds, read before anything is written: the saves in it, how many of them are already
+ *  here (by id), and each entry that is not a save, with the reason it gave. */
+export interface ImportPreview {
+	saves: Character[];
+	alreadyHere: number;
+	refused: string[];
+}
+
 /** What an import brought in, and what it refused with the reason the save gave. */
 export interface ImportOutcome {
 	imported: string[];
 	refused: string[];
 }
 
-/** Each save in the file becomes a NEW character beside the ones there: an import never writes over
- *  a character, even one that came from the same file. */
-export async function importCharacters(storage: Storage, text: string): Promise<ImportOutcome> {
+export async function readImport(storage: Storage, text: string): Promise<ImportPreview> {
 	let data: unknown;
 	try {
 		data = JSON.parse(text);
 	} catch (e) {
-		return { imported: [], refused: [(e as Error).message] };
+		return { saves: [], alreadyHere: 0, refused: [(e as Error).message] };
 	}
-	const outcome: ImportOutcome = { imported: [], refused: [] };
+	const here = new Set((await listCharacters(storage)).map((entry) => entry.id));
+	const preview: ImportPreview = { saves: [], alreadyHere: 0, refused: [] };
 	for (const item of Array.isArray(data) ? data : [data]) {
 		const res = readSavedCharacter(JSON.stringify(item));
 		if (!res.ok || !res.character) {
-			outcome.refused.push(res.error ?? '');
+			preview.refused.push(res.error ?? '');
 			continue;
 		}
-		const { photo: _notInTheFile, ...build } = res.character.build;
-		const id = await uniqueCharacterId(storage, res.character.id);
-		await saveCharacter(storage, { ...res.character, id, build }, SAVE_MODE.overwrite);
-		outcome.imported.push(build.name);
+		preview.saves.push(res.character);
+		if (here.has(res.character.id)) preview.alreadyHere++;
 	}
-	return outcome;
+	return preview;
+}
+
+/** Each save becomes a NEW character beside the ones there: an import never writes over a
+ *  character, even one that came from the same file. */
+export async function writeImport(
+	storage: Storage,
+	saves: readonly Character[],
+): Promise<string[]> {
+	const imported: string[] = [];
+	for (const save of saves) {
+		const { photo: _notInTheFile, ...build } = save.build;
+		const id = await uniqueCharacterId(storage, save.id);
+		await saveCharacter(storage, { ...save, id, build }, SAVE_MODE.overwrite);
+		imported.push(build.name);
+	}
+	return imported;
+}
+
+export async function importCharacters(storage: Storage, text: string): Promise<ImportOutcome> {
+	const { saves, refused } = await readImport(storage, text);
+	return { imported: await writeImport(storage, saves), refused };
 }

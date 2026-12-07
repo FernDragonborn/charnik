@@ -4,6 +4,7 @@
  * charnik-guid-not-counter). Persistence goes through the repository over the runtime writable
  * Storage (`getUserStorage()`), so the same code works on web (IndexedDB) and Tauri (fs).
  */
+import { writeImport } from './character-transfer';
 import { sayIfFails, toast } from '#lib/toast/toast.ts';
 import { t } from '#lib/i18n/index.ts';
 import { detectPlatform, Platform, getUserStorage } from '#lib/storage/provider.ts';
@@ -360,6 +361,33 @@ export async function restoreBackup(slug: string, path: string): Promise<LoadRes
 	if (characters.active?.id === slug && res.character) putIntoActive(res.character);
 	await loadRoster();
 	return res;
+}
+
+/** The character as the app holds it: the open copy when it is the one asked for, else the file. */
+async function currentCharacter(slug: string): Promise<Character | null> {
+	return characters.active?.id === slug ? characters.active : loadCharacterBySlug(slug);
+}
+
+/** Give a character a new name in place, without a trip through the builder. */
+export async function renameCharacter(slug: string, name: string): Promise<void> {
+	const character = await currentCharacter(slug);
+	if (!character) throw new Error(`no character ${slug}`);
+	await saveCharacterToStore({ ...character, build: { ...character.build, name } });
+}
+
+/** A copy of a character beside it, under a new id; the portrait stays with the original. */
+export async function duplicateCharacter(slug: string): Promise<void> {
+	const character = await currentCharacter(slug);
+	if (!character) throw new Error(`no character ${slug}`);
+	await writeImport(getUserStorage(), [character]);
+	await loadRoster();
+}
+
+/** One character as a file, in the shape an import reads. */
+export async function characterFileText(slug: string): Promise<string> {
+	const character = await currentCharacter(slug);
+	if (!character) throw new Error(`no character ${slug}`);
+	return JSON.stringify([character], null, '	');
 }
 
 /** Delete a character and refresh the roster. */

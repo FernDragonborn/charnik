@@ -1,5 +1,5 @@
 <script lang="ts">
-	// Shared empty state for the play views (Combat / Spellbook) when there's no active character —
+	// Shared empty state for the play views (Combat / Spellbook) and the roster when there's no character —
 	// e.g. the user deleted the demo and has no characters of their own. A small notification, not a
 	// full page: heading + one line + a primary "Create character" (→ builder) and a quiet "Restore
 	// demo" (re-seeds the demo, then lands on Combat). Kept out of the sheet logic — the pages render
@@ -9,6 +9,9 @@
 	import { _ } from '#lib/i18n/index.ts';
 	import { toastFailure } from '#lib/toast/toast.ts';
 	import { recreateDemoCharacter } from '#lib/character/store.svelte.ts';
+
+	/** What the empty page says: a play view has no character OPEN, the roster has none at all. */
+	let { body }: { body?: string } = $props();
 
 	let busy = $state(false);
 	async function restoreDemo() {
@@ -30,7 +33,7 @@
 <div class="no-character">
 	<div class="nc-card">
 		<h2 class="nc-title">{$_('noCharacter.title')}</h2>
-		<p class="nc-body">{$_('noCharacter.body')}</p>
+		<p class="nc-body">{body ?? $_('noCharacter.body')}</p>
 		<div class="nc-actions">
 			<button class="btn primary" onclick={() => goto(resolve(`build`))} disabled={busy}
 				>{$_('noCharacter.create')}</button
