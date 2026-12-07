@@ -1173,10 +1173,7 @@ min-content floor, so a too-narrow threshold clips rather than pushes. Re-measur
 in and switches to it live — a locale is never a release we plan or a list we hardcode. A missing key
 falls back to English rather than showing the key; sorting goes through `Intl.Collator` for the
 active locale, because an alphabet is not ASCII order; and an RTL locale is served by setting `dir`,
-not by a second stylesheet. Layout is written in logical sides (`inline-start`, not `left`), so it
-mirrors on its own; the drawn exceptions say so where they stand (the HP block's figure). A glyph
-that points along the line — back, onward, a collapsed row — is mirrored by `Icon` itself
-(`.inline-directional`), so a caller never handles it.
+not by a second stylesheet.
 
 **A scan for literal English is a hint, not the check.** The regions a scan misses are found by
 driving the app in Ukrainian and reading the screen — a text run followed by `{` hid three strings
