@@ -29,6 +29,13 @@ export type MineOrder = (typeof MINE_ORDER)[keyof typeof MINE_ORDER];
 export const mineOrderOf = (stored: string): MineOrder =>
 	stored === MINE_ORDER.free ? MINE_ORDER.free : MINE_ORDER.kind;
 
+/** Whether an empty Mine still offers its starter set: until the player takes it or declines it. Read
+ *  through `mineStarterOf`: a value this build does not know is `settled`, so nothing is offered twice. */
+export const MINE_STARTER = { offer: 'offer', settled: 'settled' } as const;
+export type MineStarter = (typeof MINE_STARTER)[keyof typeof MINE_STARTER];
+export const mineStarterOf = (stored: string): MineStarter =>
+	stored === MINE_STARTER.offer ? MINE_STARTER.offer : MINE_STARTER.settled;
+
 /** The `rowOrder` key Mine's own order is kept under. */
 export const MINE_ROW_ORDER = 'mine';
 
@@ -66,6 +73,25 @@ export function togglePinned(arrangement: Arrangement, entry: MineEntry): void {
 	if (entry.kind === MINE_KIND.spell) arrangement.spellsPinned = next;
 	else if (entry.kind === MINE_KIND.feature) arrangement.featuresPinned = next;
 	else arrangement.rowsPinned = next;
+}
+
+/** Pin each entry not pinned yet, in place; an entry already pinned stays where it is. */
+export function pinAll(arrangement: Arrangement, entries: readonly MineEntry[]): void {
+	for (const entry of entries) if (!isPinned(arrangement, entry)) togglePinned(arrangement, entry);
+}
+
+/** What a character's empty Mine is offered: its attacks, its prepared spells and its resources. */
+export function starterEntries(rows: {
+	attackIds: readonly string[];
+	spells: readonly { ref: string; prepState: string }[];
+	resourceIds: readonly string[];
+}): MineEntry[] {
+	const spellRefs = new Set(rows.spells.filter((r) => r.prepState).map((r) => r.ref));
+	return [
+		...rows.attackIds.map((id) => ({ kind: MINE_KIND.attack, id })),
+		...[...spellRefs].map((id) => ({ kind: MINE_KIND.spell, id })),
+		...rows.resourceIds.map((id) => ({ kind: MINE_KIND.resource, id })),
+	];
 }
 
 /** Every pin, each kind in the order it was pinned. */

@@ -12,6 +12,7 @@
 		MINE_ORDER,
 		MINE_ROW_ORDER,
 		mineKey,
+		starterEntries,
 		type MineEntry,
 	} from '#lib/combat/mine.ts';
 	import { movedOrder } from '#lib/combat/row-order.ts';
@@ -73,6 +74,17 @@
 				return combat.inventory.rows.find((r) => r.entry.iid === id)?.name ?? '';
 		}
 	}
+
+	const starter = $derived(
+		mine.offersStarter
+			? starterEntries({
+					attackIds: combat.attacks.map((a) => a.id),
+					spells: combat.spellGroups.flatMap((g) => g.rows),
+					resourceIds: s.resources.map((r) => r.id),
+				})
+			: [],
+	);
+	const starterNames = $derived(starter.map(entryName).filter(Boolean).join(', '));
 
 	type ArrangeItem = { id: string; name: string };
 	const arrangeItems = $derived(
@@ -164,6 +176,21 @@
 			{/if}
 		</div>
 	{:else}
+		{#if starter.length}
+			<section class="mine-starter" aria-label={$_('combat.mine.starterTitle')}>
+				<p class="mine-starter-title">{$_('combat.mine.starterTitle')}</p>
+				<p class="mine-starter-names">{starterNames}</p>
+				<p class="mine-empty">{$_('combat.mine.starterLater')}</p>
+				<div class="mine-starter-acts">
+					<button type="button" class="btn primary" onclick={() => mine.takeStarter(starter)}
+						>{$_('combat.mine.starterTake')}</button
+					>
+					<button type="button" class="btn" onclick={mine.declineStarter}
+						>{$_('combat.mine.starterDecline')}</button
+					>
+				</div>
+			</section>
+		{/if}
 		<p class="mine-empty">{$_('combat.mine.empty')}</p>
 	{/each}
 {/if}
@@ -181,6 +208,28 @@
 		margin: var(--space-1) 0;
 		color: var(--color-text-muted);
 		font-size: var(--font-size-sm);
+	}
+	.mine-starter {
+		display: flex;
+		flex-direction: column;
+		gap: var(--space-1);
+		padding: var(--space-2);
+		border: var(--border-thin) solid var(--color-border);
+		border-radius: var(--radius-md);
+	}
+	.mine-starter p {
+		margin: 0;
+	}
+	.mine-starter-title {
+		font-weight: 600;
+	}
+	.mine-starter-names {
+		font-size: var(--font-size-sm);
+	}
+	.mine-starter-acts {
+		display: flex;
+		flex-wrap: wrap;
+		gap: var(--space-2);
 	}
 	.mine-arrange {
 		display: flex;

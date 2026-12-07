@@ -1439,6 +1439,10 @@
 		"mine": {
 			"unpinRow": "Unpin {name} from Mine",
 			"pinned": "In Mine",
+			"starterTitle": "Pin your attacks, prepared spells and resources here?",
+			"starterLater": "Rearrange or unpin anything later.",
+			"starterTake": "Pin these",
+			"starterDecline": "No thanks",
 			"groupByKind": "Group by kind",
 			"empty": "Nothing is pinned yet. Open a row’s menu — right-click it, or hold it under a finger — and choose Pin to Mine."
 		}

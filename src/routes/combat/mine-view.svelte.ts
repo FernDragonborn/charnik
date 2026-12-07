@@ -8,10 +8,13 @@ import { arrangementOf, editableArrangementOf } from '#lib/character/arrangement
 import {
 	MINE_ORDER,
 	MINE_ROW_ORDER,
+	MINE_STARTER,
 	mineEntries,
 	mineKey,
 	mineOrderOf,
 	mineRuns,
+	mineStarterOf,
+	pinAll,
 	togglePinned,
 	type MineEntry,
 	type MineKind,
@@ -45,6 +48,25 @@ export class MineView {
 		on: this.isPinned(kind, id),
 		toggle: () => this.togglePin(kind, id),
 	});
+
+	/** Mine is empty and has not had its starter set taken or declined. */
+	offersStarter = $derived(
+		this.entries.length === 0 && mineStarterOf(this.ui?.mineStarter ?? '') === MINE_STARTER.offer,
+	);
+
+	/** Pin the starter set on every screen, since the offer is the character's and is made once. */
+	takeStarter = (entries: readonly MineEntry[]): void => {
+		const ui = this.ui;
+		if (!ui) return;
+		pinAll(ui, entries);
+		if (ui.phoneArrangement) pinAll(ui.phoneArrangement, entries);
+		ui.mineStarter = MINE_STARTER.settled;
+	};
+
+	declineStarter = (): void => {
+		const ui = this.ui;
+		if (ui) ui.mineStarter = MINE_STARTER.settled;
+	};
 
 	setOrder = (order: MineOrder): void => {
 		const ui = this.ui;

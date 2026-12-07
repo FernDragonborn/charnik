@@ -212,7 +212,8 @@ here. `panelsCollapsed` is the one that also holds the two sheet SECTIONS (`abil
 so it is never reconciled against the panel list the way `panelColumns` is.
 
 `ui.mineOrder` is how Mine orders its rows — `kind`, or `free` by `rowOrder.mine` — an open enum read
-through `mineOrderOf`.
+through `mineOrderOf`. `ui.mineStarter` is whether an empty Mine still offers its starter set —
+`offer`, or `settled` once taken or declined — read through `mineStarterOf`.
 
 `ui.phoneArrangement` holds the phone's own `rowOrder`, `spellsPinned`, `featuresPinned` and `rowsPinned`
 (`character/arrangement.ts`). It is absent until the player first changes one of them on a phone, and

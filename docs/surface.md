@@ -1220,11 +1220,16 @@ A shared class lives in exactly ONE place. Reuse before making a scoped lookalik
 - `const MINE_ORDER` — How Mine orders its rows.
 - `type MineOrder`
 - `const mineOrderOf`
+- `const MINE_STARTER` — Whether an empty Mine still offers its starter set: until the player takes it or declines it.
+- `type MineStarter`
+- `const mineStarterOf`
 - `const MINE_ROW_ORDER` — The `rowOrder` key Mine's own order is kept under.
 - `interface MineEntry`
 - `const mineKey`
 - `const isPinned`
 - `function togglePinned` — Pin or unpin, in place on an arrangement this screen may change.
+- `function pinAll` — Pin each entry not pinned yet, in place; an entry already pinned stays where it is.
+- `function starterEntries` — What a character's empty Mine is offered: its attacks, its prepared spells and its resources.
 - `function mineEntries` — Mine's rows in the order it shows them.
 - `function mineRuns` — Consecutive rows of one kind, each drawn by its own panel.
 
@@ -2960,4 +2965,4 @@ A shared class lives in exactly ONE place. Reuse before making a scoped lookalik
 - `function didYouMean` — The suffix to append to an error reason: ` — did you mean "x" or "y"?`, or '' if nothing is * close.
 
 ---
-_68 tokens · 116 global classes · 63 components · 1788 exports across 256 modules · 140 duplicate suspects._
+_68 tokens · 116 global classes · 63 components · 1793 exports across 256 modules · 140 duplicate suspects._
