@@ -69,4 +69,16 @@ describe('a combat menu and the focus', () => {
 		expect(combat.overlay).toBeNull();
 		expect(document.activeElement).toBe(opener);
 	});
+
+	it("refuses the browser's own context menu over it", async () => {
+		// the context-menu key opens a row's menu on keydown, and the browser's contextmenu then lands
+		// wherever the focus went: inside this one
+		await render(CombatMenus);
+		trigger().click();
+		await tick();
+		await tick();
+		const asked = new MouseEvent('contextmenu', { bubbles: true, cancelable: true });
+		document.activeElement?.dispatchEvent(asked);
+		expect(asked.defaultPrevented).toBe(true);
+	});
 });

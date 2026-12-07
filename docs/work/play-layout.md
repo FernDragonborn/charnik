@@ -211,22 +211,6 @@ and a panel's rows share one Tab stop with their controls on the arrows.
 
 ## Controls the layouts share
 
-- [~] **ROW-MENU · hold a row, or right-click it** (P10, P14, P17, P23): the one place a row's
-  secondary acts live — why the number is what it is, the roll's swing, Pin to Mine, Open in the
-  compendium, and the row's own acts (Remove, own words). It is reached from the keyboard too, by the
-  context-menu key and Shift+F10, per the keyboard standard. On a row it takes the browser's own context
-  menu's place — the maintainer's call.
-  **Built** (`../internals/ui.md` ▸ Accessibility): the right click, the context-menu key and
-  Shift+F10 open it on a skill (its parts and the check with a swing), a spell and a feature (the
-  pin, the article) and an item (the article, Remove). Attack and action rows open the same menu,
-  spells show their casting parts, and a feature opens its own-words editor in the menu.
-  A finger holding a row in either compact play layout opens its menu. A tap uses the row.
-  Scrolling or adding a second finger cancels the hold. Arrange keeps the drag gesture.
-  **Decided:** dismissing the own-words editor saves, an arrow restores the original, and a toast
-  offers Undo, as P45–P45b draw it.
-  **Left:** the audit — every row kind by right click, context-menu key and Shift+F10, and the
-  held finger in both compact layouts, a scroll and a second finger cancelling it.
-
 - [ ] **RESOURCE-PIN · pin ANY trackable thing to the play surface, not only spells.** Asked for in
   feedback. Today `ui.spellsPinned` pins spells to the top of the combat spell list and nothing else
   can be pinned — so a Barbarian hunting Rage, or a player who wants the two potions they are actually
@@ -236,7 +220,7 @@ and a panel's rows share one Tab stop with their controls on the arrows.
   So a resource and an inventory row pin by their own refs through the same mechanism.
   Each new pin list joins `Arrangement` (`character/arrangement.ts`), so the phone keeps its own.
   **Where a pin lands is the phone mock's Mine tab** (P1): one surface that spans attacks, spells,
-  actions, resources, skills and items, reached by ROW-MENU's Pin to Mine. **Decided** (`design-preview/mine-desktop-variants.html`, the maintainer's call): on the
+  actions, resources, skills and items, reached by the row menu's Pin to Mine. **Decided** (`design-preview/mine-desktop-variants.html`, the maintainer's call): on the
   narrow desktop Mine is the first tab of the first column, as on the phone; on the wide desktop it
   stands in the rail between the head and the log (M2), and the dragged border is the one between
   Mine and the log.
