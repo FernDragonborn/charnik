@@ -22,6 +22,13 @@ exports[`the mapping > says every published colour it moved to reach its line 1`
     "color-good: #1081d6 → #3494dc (4.5:1)",
     "color-danger: #f81118 → #fa585d (4.5:1)",
   ],
+  "BROGRAMMER_LIGHT": [
+    "color-warning: #ecba0f → #765d08 (4.5:1)",
+    "color-resource: #ecba0f → #765d08 (4.5:1)",
+    "color-good: #1081d6 → #0d67ab (4.5:1)",
+    "color-success: #2dc55e → #1b7638 (4.5:1)",
+    "color-danger: #f81118 → #c60e13 (4.5:1)",
+  ],
   "CATPPUCCIN_LATTE": [
     "color-accent-bright: #8839ef → #7a33d7 (4.5:1)",
     "color-warning: #fe640b → #a54107 (4.5:1)",
@@ -43,6 +50,11 @@ exports[`the mapping > says every published colour it moved to reach its line 1`
     "color-good: #5c4f4b → #9d9593 (4.5:1)",
     "color-success: #48513b → #919789 (4.5:1)",
     "color-danger: #8e0d16 → #c7868b (4.5:1)",
+  ],
+  "CIAPRE_LIGHT": [
+    "color-warning: #cc8b3f → #855a29 (4.5:1)",
+    "color-border-strong: #8c8e93 → #7e8084 (3:1)",
+    "color-resource: #cc8b3f → #855a29 (4.5:1)",
   ],
   "DEFAULT_DARK": [
     "color-border-strong: #585858 → #797979 (3:1)",
@@ -66,6 +78,13 @@ exports[`the mapping > says every published colour it moved to reach its line 1`
     "color-border-strong: #7f6a55 → #85715e (3:1)",
     "color-danger: #d6262b → #e47275 (4.5:1)",
   ],
+  "FUN_FORREST_LIGHT": [
+    "color-warning: #be8a13 → #7c5a0c (4.5:1)",
+    "color-resource: #be8a13 → #7c5a0c (4.5:1)",
+    "color-good: #da8213 → #8e550c (4.5:1)",
+    "color-success: #919c00 → #5e6500 (4.5:1)",
+    "color-danger: #d6262b → #c12227 (4.5:1)",
+  ],
   "GRUVBOX_DARK_MEDIUM": [
     "color-accent-bright: #d3869b → #dc9eaf (4.5:1)",
     "color-warning: #fe8019 → #fe933c (4.5:1)",
@@ -85,10 +104,28 @@ exports[`the mapping > says every published colour it moved to reach its line 1`
     "color-success: #126e00 → #71a866 (4.5:1)",
     "color-danger: #fa5355 → #fb6466 (4.5:1)",
   ],
+  "JETBRAINS_DARCULA_LIGHT": [
+    "color-accent-bright: #fa54ff → #a337a6 (4.5:1)",
+    "color-warning: #c2c300 → #616200 (4.5:1)",
+    "color-accent-deep: #fa54ff → #bc3fbf (4.5:1 under its text)",
+    "color-border-strong: #909090 → #828282 (3:1)",
+    "color-resource: #c2c300 → #616200 (4.5:1)",
+    "color-good: #33c2c1 → #1c6b6a (4.5:1)",
+    "color-danger: #fa5355 → #af3a3c (4.5:1)",
+  ],
   "SEA_SHELLS": [
     "color-border-strong: #434b53 → #696f75 (3:1)",
     "color-success: #027c9b → #3596af (4.5:1)",
     "color-danger: #d15123 → #d86b44 (4.5:1)",
+  ],
+  "SEA_SHELLS_LIGHT": [
+    "color-accent-bright: #68d4f1 → #346a79 (4.5:1)",
+    "color-warning: #fca02f → #8b581a (4.5:1)",
+    "color-accent-deep: #68d4f1 → #3e7f91 (4.5:1 under its text)",
+    "color-resource: #fca02f → #8b581a (4.5:1)",
+    "color-good: #50a3b5 → #346a76 (4.5:1)",
+    "color-success: #027c9b → #026984 (4.5:1)",
+    "color-danger: #d15123 → #a7411c (4.5:1)",
   ],
 }
 `;

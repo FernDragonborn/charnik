@@ -194,7 +194,10 @@ every bundled theme to the lines. The schemes' values and their sources and lice
 disk keeps the tokens it was seeded with. Charnik's own palettes — Ink and Parchment, Slate and
 Paper, Verdigris and Stone, each dark and light — are drawn as tokens rather than made from a
 scheme, sit beside the built-in Dark and Light rather than replacing them, and are held to the
-same lines by the same test.
+same lines by the same test. A terminal scheme that publishes no light scheme gets a light
+counterpart through the same mapping (`lightOnTintedPaper`, `lightOnNearWhite`): the dark background
+becomes the ink, and the paper is either tinted by the scheme's text colour or near-white — a choice
+of taste, picked per scheme from rendered candidates, and its moves sit in the same snapshot.
 
 **Which theme is on screen is two picks and a mode** (`styles/theme-choice.ts`, the reactive half in
 `stores/theme-on-screen.svelte.ts`). The player picks a light theme and a dark theme, each from every

@@ -2847,6 +2847,7 @@ A shared class lives in exactly ONE place. Reuse before making a scoped lookalik
 
 ### `src/lib/styles/presetThemes.ts`
 
+- `const LIGHT_COUNTERPARTS` — The light counterparts drawn for the terminal schemes that publish none, one paper picked per * scheme from rendered …
 - `const BUNDLED_THEMES`
 
 ### `src/lib/styles/scheme-palettes.ts`
@@ -2897,6 +2898,8 @@ A shared class lives in exactly ONE place. Reuse before making a scoped lookalik
 - `function rolesFromBase16`
 - `function rolesFromTerminal`
 - `function derive` — The tokens a role set becomes, with every colour brought up to its contrast line.
+- `const lightOnTintedPaper` — Paper tinted by the scheme's own text colour, so the light theme reads as the scheme's.
+- `const lightOnNearWhite` — Near-white paper with a trace of the scheme's background; the accents carry the identity.
 - `function bundledTheme` — A bundled theme from a published scheme, through the one mapping.
 
 ### `src/lib/styles/themeFiles.ts`
@@ -3102,4 +3105,4 @@ A shared class lives in exactly ONE place. Reuse before making a scoped lookalik
 - `const touchHoldLengthMs` — A save holding a length this build does not know reads as standard.
 
 ---
-_68 tokens · 121 global classes · 66 components · 1878 exports across 268 modules · 148 duplicate suspects._
+_68 tokens · 121 global classes · 66 components · 1881 exports across 268 modules · 148 duplicate suspects._

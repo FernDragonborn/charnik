@@ -4,21 +4,6 @@
 > [`../internals/ui.md`](../internals/ui.md); the ORDER is [`plan.md`](../plan.md) ▸ Implementation order.
 > Every open item gates 0.9.0, except ONBOARD, which is the 1.0.0 release's.
 
-- [~] **THEME-PACK · more bundled themes, each with a light counterpart.** Built
-      (`../internals/ui.md` ▸ A bundled palette): Base16 Default Dark and Light, Base2Tone Desert
-      Dark and Light, Brogrammer, Ciapre, Fun Forrest (the scheme's own spelling of FunForest),
-      Gruvbox Dark and Light, JetBrains Darcula (the list's "JetBrains Dracula"; the published
-      scheme is Darcula) and Sea Shells, with Dracula and both Catppuccins moved onto the same
-      mapping from their published base16 schemes. Each is drawn on the combat screen and the
-      compendium in `design-preview/theme-pack.html` (built from the running app by
-      `design-preview/_theme-pack-build.mjs`, which stays local).
-      The maintainer has looked at the fourteen and kept them. **Left:** a light counterpart for the
-      five that publish none — Brogrammer, Ciapre, Fun Forrest, JetBrains Darcula, Sea Shells —
-      which is a choice of taste, not of data. Two candidates for each are drawn through the same
-      mapping in `design-preview/theme-pack-light-variants.html` (A tints the paper with the scheme's
-      text colour, B is near-white), made by `_light-variants.ts` and `_light-mock.mjs` beside it,
-      which stay local; the build waits on the maintainer's pick.
-
 - [ ] **RTL-READING · the app read right to left, once its interface is settled.** The interface
   is still moving, so mirroring it now is work the next layout change undoes — the maintainer's
   call. **Left:** when the screens stop changing, drive every route under `dir="rtl"` at desktop and
