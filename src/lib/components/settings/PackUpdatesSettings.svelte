@@ -264,7 +264,7 @@
 							</label>
 						{/if}
 					</div>
-					<div class="pack-actions">
+					<div class="pack-actions" role="group" aria-label={found.pack}>
 						{#if found.installed}
 							<span class="pack-sub">{$_('settings.packs.alreadyInstalled')}</span>
 						{:else}
@@ -305,7 +305,7 @@
 						<div class="pack-name">{pack}</div>
 						<div class="pack-sub">{$_('settings.packs.missingNote')}</div>
 					</div>
-					<div class="pack-actions">
+					<div class="pack-actions" role="group" aria-label={pack}>
 						<button
 							class="pill-btn accent"
 							disabled={restoring}
@@ -462,7 +462,7 @@
 						{/if}
 					</div>
 
-					<div class="pack-actions">
+					<div class="pack-actions" role="group" aria-label={pack}>
 						<!-- The applied-update undo. The swap keeps ONE previous copy beside the pack, so this
 						     is "put back what I had before the last update" — the only way back once an update
 						     is in, since a pin only prevents. -->

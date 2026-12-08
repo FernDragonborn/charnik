@@ -18,13 +18,6 @@
       mapping in `design-preview/theme-pack-light-variants.html` (A tints the paper with the scheme's
       text colour, B is near-white), made by `_light-variants.ts` and `_light-mock.mjs` beside it,
       which stay local; the build waits on the maintainer's pick.
-- [ ] **UI-READING-2 · the second reading of the UI, for use.** The first one (desktop 1024–1536,
-      the play screen at 320–1536) stopped short of: a 5e character in play; drags and Arrange; Wild
-      Shape, coins, rituals and upcasting; table requests on a real table; the desktop-only panes
-      (content updates, plugins, the data folder, file watching); the content-health and drift
-      dialogs. Read the same way — a Playwright drive per finding, its measurement beside it, a
-      box per finding in the tracker its subject owns. A screen reader, hover timing and a real phone
-      are the maintainer's.
 
 - [ ] **RTL-READING · the app read right to left, once its interface is settled.** The interface
   is still moving, so mirroring it now is work the next layout change undoes — the maintainer's
