@@ -252,13 +252,6 @@ stay semi-manual.
   are picked in the builder like any other build choice rather than being walked through, and adding
   a class while levelling goes through the builder too.
 
-- [ ] **WEB-SAVE-ON-LEAVE · on the web, an edit made in the last 800ms before a reload or a closed
-  tab is lost.** The character autosave waits 800ms; `pagehide` starts `flushPendingWrites`, but an
-  IndexedDB write begun there does not outlive the page. A pin, a hidden tab or a spent slot made just
-  before the browser's own reload comes back undone. The desktop is not affected: its reload and its
-  closing window both wait on the flush.
-  **Left:** a save that survives the page going away on the web, and a drive that reloads at once.
-
 ## Spellcasting
 
 - [~] **Resource subsystem · Mystic Arcanum is a pool, not a slot.** Pools, their pips, the spend

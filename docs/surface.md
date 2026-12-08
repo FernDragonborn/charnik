@@ -425,7 +425,7 @@ A shared class lives in exactly ONE place. Reuse before making a scoped lookalik
 
 - `interface CharacterConflict` — A save the repository refused because `character.json` is not the file this app last held: the * state the player has…
 - `const characters`
-- `function loadRoster` — Load the roster; seeds the demo character on the FIRST ever run so there's something to play.
+- `function loadRoster`
 - `function loadCharacterBySlug` — Load a saved character by slug WITHOUT making it active (for the builder's edit/level-up).
 - `function ensureActiveCharacter` — The character every view (Combat / Spellbook) edits: the one opened from the Roster, or a sensible * default.
 - `function recreateDemoCharacter` — Reset the demo to a fresh build — overwrites the persisted demo save, makes it active, refreshes * the roster (also (…
@@ -638,7 +638,7 @@ A shared class lives in exactly ONE place. Reuse before making a scoped lookalik
 - `function simulateUpdateAvailable` — Dev-only: light the update chip without a published release, to preview its styling/states.
 - `function installUpdate` — Download + install the update the last check found, reporting progress; Rust restarts into the * new version when it …
 
-## Library functions & types (248 modules)
+## Library functions & types (249 modules)
 
 ### `src/lib/actions/anchored.ts`
 
@@ -998,6 +998,12 @@ A shared class lives in exactly ONE place. Reuse before making a scoped lookalik
 - `const toggleEquipped` — Put on or take off.
 - `const toggleAttuned` — Attuning is not symmetric with equipping: un-attuning is always allowed, and only the way IN can * be over the cap.
 - `const useOne` — Spend one of a consumable: the last one leaves the inventory rather than sitting at qty 0, which * would read as "car…
+
+### `src/lib/character/left-unsaved.ts`
+
+- `function putAsideUnsaved` — Keep `character` where a page about to go away can still write it.
+- `function forgetUnsaved` — The save it stood in for landed: nothing is left to write back.
+- `function writeBackLeftUnsaved` — Write back what the last page put aside, before anything reads the characters.
 
 ### `src/lib/character/level-log.ts`
 
@@ -3096,4 +3102,4 @@ A shared class lives in exactly ONE place. Reuse before making a scoped lookalik
 - `const touchHoldLengthMs` — A save holding a length this build does not know reads as standard.
 
 ---
-_68 tokens · 121 global classes · 66 components · 1875 exports across 267 modules · 148 duplicate suspects._
+_68 tokens · 121 global classes · 66 components · 1878 exports across 268 modules · 148 duplicate suspects._

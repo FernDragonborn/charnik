@@ -38,6 +38,15 @@ rather than written over a working character. Restoring is itself a save, so the
 checkpointed on the way out as far as the `save` ring's throttle allows — what makes a wrong restore
 recoverable is the other snapshots, not that one.
 
+**An edit the autosave was still waiting on survives the page going away.** The play screen saves
+800ms after the last change, and every way a page ends — a reload, a moved data folder, a closing
+window — first runs the pending save (`flushPendingWrites`). The desktop waits for it. A browser does
+not: the save reads the file before it writes, and those IndexedDB requests never answer once the
+page is gone. So the play screen's flush first puts the copy aside in `localStorage`, the one store
+a page writes synchronously, and forgets it once its save lands (`character/left-unsaved.ts`). The
+next start writes back what was left there before anything reads a character, through the checked
+save, so a copy whose own save did land is one rev behind the file and refused.
+
 **Feat spell ownership is per instance.** `build.spells` holds class selections;
 `build.featSpells[].spells` holds the selected refs for that feat's stable key. The known-spell view
 unions them and keeps feat spells always prepared without charging a class cap. A repeatable feat

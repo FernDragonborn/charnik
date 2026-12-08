@@ -97,7 +97,7 @@ fix what is already fixed.
 fresh and with the window dragged across it, and fails on a wrong layout or a document larger than
 the window either way. Run it after touching `config/narrow-window.ts` or `play-layout.svelte.ts`.
 **`tools/visual/arrange.mjs`** drives Arrange on the phone and the narrow desktop by finger, mouse and
-keyboard. It waits out the 800ms autosave before it reloads (`work/mechanics.md` ▸ WEB-SAVE-ON-LEAVE).
+keyboard.
 
 Also here: `tools/visual/css-dups.mjs`, `css-name-collisions.mjs`, `css-classes.mjs`, and the
 class-refactor helpers `hoist-class.mjs` and `rename-class.mjs`.
