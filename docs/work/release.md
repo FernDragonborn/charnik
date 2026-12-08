@@ -215,7 +215,8 @@
   action, so a hide takes the whole of it; a VTT's targets would make a single roll worth hiding
   (damage dealt to an unseen creature). Drawn three ways in
   `design-preview/table-log-hide-one-roll-variants.html` (A a Hide on each roll, B Hide opens a
-  choice, C Hide turns the rolls into a checklist); the build waits on the maintainer's pick.
+  choice, C Hide turns the rolls into a checklist). Which of them a table wants is asked of players
+  in a survey the maintainer runs; the build waits on its answer.
 - [~] **TABLE-LINK-REMEMBER · a table that is there next week — and after the app went down.**
   Specified and built to `../internals/table-link.md` ▸ Remembering a table: the key in the OS
   store, the rest where only Rust writes, the list with Return and Forget, the native question

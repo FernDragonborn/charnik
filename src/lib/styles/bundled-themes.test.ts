@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { BUNDLED_THEMES } from './presetThemes';
+import { BUNDLED_THEMES, LIGHT_COUNTERPARTS } from './presetThemes';
 import {
 	CONTROL_CONTRAST,
 	contrast,
@@ -65,7 +65,7 @@ describe.each(BUNDLED_THEMES.map((theme) => [theme.name, theme] as const))(
 describe('the mapping', () => {
 	it('says every published colour it moved to reach its line', () => {
 		const moved = Object.fromEntries(
-			Object.entries(SCHEMES).map(([name, scheme]) => {
+			Object.entries({ ...SCHEMES, ...LIGHT_COUNTERPARTS }).map(([name, scheme]) => {
 				const kind = /LIGHT|LATTE/.test(name) ? THEME_KIND.light : THEME_KIND.dark;
 				const roles =
 					'base00' in scheme ? rolesFromBase16(scheme, kind) : rolesFromTerminal(scheme, kind);

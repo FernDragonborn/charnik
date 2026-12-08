@@ -6,7 +6,7 @@
  */
 import type { CustomTheme } from './customThemes';
 import { THEME_KIND } from './theme-choice';
-import { bundledTheme } from './theme-mapping';
+import { bundledTheme, lightOnNearWhite, lightOnTintedPaper } from './theme-mapping';
 import {
 	BASE2TONE_DESERT_DARK,
 	CATPPUCCIN_LATTE,
@@ -23,6 +23,16 @@ import {
 	JETBRAINS_DARCULA,
 	SEA_SHELLS,
 } from './scheme-palettes';
+
+/** The light counterparts drawn for the terminal schemes that publish none, one paper picked per
+ *  scheme from rendered candidates (`theme-mapping.ts` ▸ `lightOnTintedPaper`, `lightOnNearWhite`). */
+export const LIGHT_COUNTERPARTS = {
+	BROGRAMMER_LIGHT: lightOnTintedPaper(BROGRAMMER),
+	CIAPRE_LIGHT: lightOnNearWhite(CIAPRE),
+	FUN_FORREST_LIGHT: lightOnTintedPaper(FUN_FORREST),
+	JETBRAINS_DARCULA_LIGHT: lightOnNearWhite(JETBRAINS_DARCULA),
+	SEA_SHELLS_LIGHT: lightOnTintedPaper(SEA_SHELLS),
+} as const;
 
 /** The schemes made through the one mapping (`theme-mapping.ts`), from their published values
  *  (`scheme-palettes.ts`, where each source and licence is credited). */
@@ -47,8 +57,17 @@ const MAPPED_THEMES: readonly CustomTheme[] = [
 		terminal: BASE2TONE_DESERT_LIGHT,
 	}),
 	bundledTheme('brogrammer', 'Brogrammer', THEME_KIND.dark, { terminal: BROGRAMMER }),
+	bundledTheme('brogrammer-light', 'Brogrammer Light', THEME_KIND.light, {
+		terminal: LIGHT_COUNTERPARTS.BROGRAMMER_LIGHT,
+	}),
 	bundledTheme('ciapre', 'Ciapre', THEME_KIND.dark, { terminal: CIAPRE }),
+	bundledTheme('ciapre-light', 'Ciapre Light', THEME_KIND.light, {
+		terminal: LIGHT_COUNTERPARTS.CIAPRE_LIGHT,
+	}),
 	bundledTheme('fun-forrest', 'Fun Forrest', THEME_KIND.dark, { terminal: FUN_FORREST }),
+	bundledTheme('fun-forrest-light', 'Fun Forrest Light', THEME_KIND.light, {
+		terminal: LIGHT_COUNTERPARTS.FUN_FORREST_LIGHT,
+	}),
 	bundledTheme('gruvbox-dark', 'Gruvbox Dark', THEME_KIND.dark, { base16: GRUVBOX_DARK_MEDIUM }),
 	bundledTheme('gruvbox-light', 'Gruvbox Light', THEME_KIND.light, {
 		base16: GRUVBOX_LIGHT_MEDIUM,
@@ -56,7 +75,13 @@ const MAPPED_THEMES: readonly CustomTheme[] = [
 	bundledTheme('jetbrains-darcula', 'JetBrains Darcula', THEME_KIND.dark, {
 		terminal: JETBRAINS_DARCULA,
 	}),
+	bundledTheme('jetbrains-darcula-light', 'JetBrains Darcula Light', THEME_KIND.light, {
+		terminal: LIGHT_COUNTERPARTS.JETBRAINS_DARCULA_LIGHT,
+	}),
 	bundledTheme('sea-shells', 'Sea Shells', THEME_KIND.dark, { terminal: SEA_SHELLS }),
+	bundledTheme('sea-shells-light', 'Sea Shells Light', THEME_KIND.light, {
+		terminal: LIGHT_COUNTERPARTS.SEA_SHELLS_LIGHT,
+	}),
 ];
 
 /** Charnik's own palettes, drawn as tokens rather than made from a published scheme, so no mapping

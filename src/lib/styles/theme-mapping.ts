@@ -206,6 +206,26 @@ export function derive(
 	};
 }
 
+/*
+ * A light counterpart for a terminal scheme that publishes none: the dark background becomes the
+ * ink, the accents stay the scheme's own, and `derive` lifts each to its line on the light ground.
+ * Which paper suits a scheme is the maintainer's pick, made per scheme from rendered candidates.
+ */
+/** Paper tinted by the scheme's own text colour, so the light theme reads as the scheme's. */
+export const lightOnTintedPaper = (scheme: TerminalScheme): TerminalScheme => ({
+	...scheme,
+	background: mix(scheme.foreground, '#ffffff', 0.82),
+	foreground: scheme.background,
+	brightBlack: mix(scheme.background, scheme.foreground, 0.55),
+});
+/** Near-white paper with a trace of the scheme's background; the accents carry the identity. */
+export const lightOnNearWhite = (scheme: TerminalScheme): TerminalScheme => ({
+	...scheme,
+	background: mix(scheme.background, '#ffffff', 0.95),
+	foreground: scheme.background,
+	brightBlack: mix(scheme.background, '#ffffff', 0.5),
+});
+
 /** A bundled theme from a published scheme, through the one mapping. */
 export function bundledTheme(
 	id: string,
