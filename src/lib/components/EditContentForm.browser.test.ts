@@ -26,6 +26,20 @@ async function until(done: () => boolean): Promise<void> {
 }
 
 describe('EditContentForm', () => {
+	it('says under Effects that a typed token is not one Charnik knows', async () => {
+		await render(EditContentFormHost, { onsave: () => {} });
+		const effects = [...document.querySelectorAll('label')]
+			.find((label) => label.textContent?.includes('Effects'))
+			?.querySelector('input');
+		if (!effects) throw new Error('the form has no effects field');
+		effects.value = 'frobnicate:ac+1; flat_bonus:ac+1';
+		effects.dispatchEvent(new Event('input', { bubbles: true }));
+		await until(() => document.querySelector('.cell-warn') !== null);
+		expect([...document.querySelectorAll('.cell-warn')].map((w) => w.textContent?.trim())).toEqual([
+			'frobnicate:ac+1 — not an effect Charnik knows: it shows as text and changes no number',
+		]);
+	});
+
 	it('leaves no draft behind a row saved inside the autosave debounce', async () => {
 		let saved = '';
 		await render(EditContentFormHost, { onsave: (id: string) => (saved = id) });

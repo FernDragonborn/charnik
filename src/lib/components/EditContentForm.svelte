@@ -42,6 +42,8 @@
 	import { sayIfFails, toast, toastFailure } from '#lib/toast/toast.ts';
 	import { app } from '#lib/stores/app.svelte.ts';
 	import { localizedName } from '#lib/content/detail.ts';
+	import { effectsField } from '#lib/content/schema-cells.ts';
+	import { lintEffectTokens } from '#lib/effects/lint-effect-tokens.ts';
 
 	// Localised field label. A localizable column (name_<loc> / text_<loc>) shows the base label plus
 	// the locale tag when it isn't the current UI language (e.g. "Name (uk)" in an EN interface);
@@ -247,6 +249,8 @@
 			? $_('homebrewForm.levelWarning', { values: { level: String(draft.level) } })
 			: '',
 	);
+	// the effects cell, checked as content health checks it: a row nobody carries is never derived
+	const effectsWarnings = $derived(lintEffectTokens(effectsField.parse(draft.effects ?? '')));
 	// existing SPELLCASTER classes to tick in the ClassPicker — only classes with a caster type have
 	// spell slots (excludes Barbarian/Fighter/Monk/Rogue); deduped by id (a class exists once per
 	// edition, same id) and sorted by name. Data-driven off the class row's `caster` column.
@@ -393,6 +397,11 @@
 					{/if}
 					{#if f.name === 'level' && levelWarning}
 						<span class="cell-warn"><Icon name="triangle-alert" size={12} /> {levelWarning}</span>
+					{/if}
+					{#if f.name === 'effects'}
+						{#each effectsWarnings as warning, i (i)}
+							<span class="cell-warn"><Icon name="triangle-alert" size={12} /> {warning}</span>
+						{/each}
 					{/if}
 				</label>
 			{/each}

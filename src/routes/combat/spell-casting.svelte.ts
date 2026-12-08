@@ -56,11 +56,16 @@ type CastOptions = {
 	weapon?: string | null;
 };
 
+type UpcastResult = ReturnType<typeof upcastAt>[number];
+
+/** Extra damage or healing dice a slot adds to the spell's own — what folds into the roll. */
+const isDiceDelta = (res: UpcastResult): boolean =>
+	!('error' in res) && (res.kind === 'damage' || res.kind === 'heal') && res.combine === 'delta';
+
 function diceDeltas(results: ReturnType<typeof upcastAt>): DamagePart[] {
 	const out: DamagePart[] = [];
 	for (const res of results) {
-		if ('error' in res || (res.kind !== 'damage' && res.kind !== 'heal') || res.combine !== 'delta')
-			continue;
+		if ('error' in res || !isDiceDelta(res)) continue;
 		if (Object.keys(res.pool).length === 0 && res.flat === 0) continue;
 		out.push({ pool: res.pool, mod: res.flat, type: res.type ?? '' });
 	}
@@ -143,14 +148,7 @@ export class SpellCasting {
 			mergeSpellDamage(r.damageParts, diceDeltas(results)),
 			translate,
 		);
-		const other = upcastPreview(
-			results.filter(
-				(res) =>
-					'error' in res ||
-					(res.kind !== 'damage' && res.kind !== 'heal') ||
-					res.combine !== 'delta',
-			),
-		);
+		const other = upcastPreview(results.filter((res) => !isDiceDelta(res)));
 		return [parts, other].filter(Boolean).join(' · ');
 	};
 
@@ -274,6 +272,21 @@ export class SpellCasting {
 	 *  or a non-scaling spell. The wording is `upcastPreview`'s; this only decides WHAT to preview. */
 	castPreview = (r: SpellRow, slotLevel: number): string =>
 		upcastPreview(this.evalUpcastAt(r, slotLevel));
+	/** The preview less the dice a slot adds: what a cast's log says once its dice are said already. */
+	previewBeyondDice = (r: SpellRow, slotLevel: number): string =>
+		upcastPreview(this.evalUpcastAt(r, slotLevel).filter((res) => !isDiceDelta(res)));
+
+	/** The slot a cast of `r` rises to when every slot the character holds sits above the spell's own
+	 *  level — a pact caster's, whose slots are all the pool's level — so its row can show the dice a
+	 *  cast rolls. Undefined when a slot of the spell's own level exists, or the spell casts without one. */
+	liftedSlot = (r: SpellRow): number | undefined => {
+		if (r.level <= 0 || !this.allowsSlots(r)) return undefined;
+		const levels = (this.host.sheet?.spellcasting.pools ?? []).flatMap((pool) =>
+			pool.spellLevel !== undefined && pool.spellLevel >= r.level ? [pool.spellLevel] : [],
+		);
+		const lowest = Math.min(...levels);
+		return levels.length > 0 && lowest > r.level ? lowest : undefined;
+	};
 
 	/** The whole ladder — every castable slot that adds something, one line each — so a player reads
 	 *  what upcasting buys BEFORE opening the picker. `translate` is the caller's own lookup, which is

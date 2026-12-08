@@ -235,3 +235,32 @@ describe('a held invocation reaches the cantrip its pick named · 5.5e', () => {
 		expect(combat.sheet?.deriveIssues).toEqual([]);
 	});
 });
+
+/*
+ * SRD 5.1 and 5.2.1 ▸ Warlock ▸ Pact Magic: every pact slot is the same level, the table's Slot
+ * Level, and a spell cast from one is cast at that level. Burning Hands' damage "increases by 1d6
+ * for each slot level above 1", so a 5th-level warlock's row reads the dice of its 3rd-level slot.
+ */
+for (const { system, pack, source } of EDITIONS) {
+	describe(`a pact caster's spell row shows the dice its slot rolls · ${system}`, () => {
+		it('Burning Hands reads 5d6 for a 5th-level warlock and 3d6 for a 5th-level wizard', async () => {
+			combat.graph = await loadPacks(pack);
+			const row = spellRow(combat.graph, `spell:${source}:burning_hands`, 'on');
+			expect(row, 'burning_hands ships').not.toBeNull();
+			if (!row) return;
+			const read = (className: string) => {
+				const c = newCharacter('probe', 'Probe', system);
+				c.build.classes = [classRow({ class: `class:${source}:${className}`, level: 5 })];
+				combat.character = c;
+				const slot = combat.casting.liftedSlot(row);
+				return {
+					slot,
+					dice:
+						slot === undefined ? row.summary : combat.casting.castReading(row, slot, (key) => key),
+				};
+			};
+			expect(read('warlock')).toEqual({ slot: 3, dice: expect.stringContaining('5d6') });
+			expect(read('wizard')).toEqual({ slot: undefined, dice: expect.stringContaining('3d6') });
+		});
+	});
+}

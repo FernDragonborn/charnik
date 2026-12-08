@@ -7,11 +7,10 @@ import { lintExpression } from './expression-evaluator';
 import { actionFormulas } from './action-token';
 import { RECHARGE_ALL } from '../rules/recharge';
 
-/** Authoring-slip warnings for one row's effect tokens (content-health): lints every L2 expression
- *  slot — guard, value, resource max, resource recharge AMOUNT, an `on_event` action's formula — for
- *  the spec-promised soft warns
- *  (mixed-type `if()`, unusual die). Parse ERRORS are not reported here; they surface at derive as
- *  issues/inert notes. */
+/** Authoring-slip warnings for one row's effect tokens (content-health, the homebrew form): a token
+ *  the vocabulary does not know, checked here because the derive only parses what a character
+ *  carries, and every L2 expression slot — guard, value, resource max, resource recharge AMOUNT, an
+ *  `on_event` action's formula — for the spec-promised soft warns (mixed-type `if()`, unusual die). */
 export function lintEffectTokens(tokens: string[]): string[] {
 	const warns: string[] = [];
 	for (const raw of tokens) {
@@ -19,6 +18,10 @@ export function lintEffectTokens(tokens: string[]): string[] {
 		const exprs: string[] = [];
 		if (g.guard !== undefined) exprs.push(g.guard);
 		const p = parseToken(g.token);
+		if (p.kind === 'unknown') {
+			warns.push(`${raw} — not an effect Charnik knows: it shows as text and changes no number`);
+			continue;
+		}
 		if (p.valueExpr) exprs.push(p.valueExpr);
 		// a LITERAL dice bonus (`+1d7`) parses to `p.dice`, not `valueExpr` — lint it too, else the most
 		// common author typo (an unusual die size in the fast-path form) would silently skip the warning

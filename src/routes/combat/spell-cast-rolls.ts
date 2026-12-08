@@ -69,6 +69,7 @@ export interface UpcastReads {
 	upcastDamageParts(r: SpellRow, slotLevel: number): DamagePart[];
 	upcastFlatDelta(r: SpellRow, slotLevel: number, kind: UpcastFlatKind): number;
 	castPreview(r: SpellRow, slotLevel: number): string;
+	previewBeyondDice(r: SpellRow, slotLevel: number): string;
 	volleyOf(r: SpellRow, slotLevel: number): number;
 }
 
@@ -235,18 +236,23 @@ export class SpellCastRolls {
 	): void {
 		const caster =
 			casterForSpell(this.host.sheet, r.ref, pool) ?? this.host.sheet?.spellcasting.classes[0];
-		// the upcast contribution + its provenance tag (B8): when actually upcast, the suffix names the
-		// slot AND what it added ("(slot 5 · +2d6)") — reusing castPreview — so the roll log / toast
-		// explains the boosted total instead of a bare number.
-		const preview = slotLevel > r.level ? this.upcast.castPreview(r, slotLevel) : '';
 		const deltas = this.upcast.upcastDamageParts(r, slotLevel);
+		// the upcast note below says the slot's dice; the preview then says only what a slot scales
+		// beyond them (targets, area, duration), so the log names each addition once
+		const saysDice = deltas.length > 0 && r.damageParts.length > 0;
+		const preview =
+			slotLevel <= r.level
+				? ''
+				: saysDice
+					? this.upcast.previewBeyondDice(r, slotLevel)
+					: this.upcast.castPreview(r, slotLevel);
 		// item 4: a fuller provenance line for the roll log — the boosted dice split into base + upcast,
 		// so a bigger total is explained ("8d6 fire base + 2d6 fire @ slot 5"), not just tagged with the slot.
 		// a damage string the parse could not fully read is a CONTENT defect, and it rides the same
 		// provenance line rather than waiting to be noticed as a total that came out short
 		const unread = r.damageParts.flatMap((p) => p.issues ?? []);
 		const noteParts: SaidText[] = [
-			...(deltas.length && r.damageParts.length
+			...(saysDice
 				? [
 						{
 							key: NOTE_KEY.upcast,

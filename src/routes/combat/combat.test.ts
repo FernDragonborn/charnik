@@ -671,9 +671,22 @@ describe('CombatVM · structured upcast folds into the cast roll (UPCAST slice 1
 		// slot ADDED rides the note beside it
 		expect(combat.journal.log[0]?.labelKey).toBe('combat.log.spell.damageSlot');
 		expect(combat.journal.log[0]?.labelValues?.slot).toBe(3);
-		expect(combat.journal.log[0]?.noteParts?.[1]).toEqual({
+		// the upcast note says the slot's dice; a preview saying them again would be the same words twice
+		expect(combat.journal.log[0]?.noteParts).toEqual([
+			{ key: 'roller.note.upcast', values: { base: '3d8 fire', added: '2d8', slot: 3 } },
+		]);
+	});
+
+	it('an upcast that scales more than dice keeps the preview for what the dice note does not say', () => {
+		character.play.spellSlotsSpent = { '2': 3 }; // spill to slot 3
+		combat.cast(spellRow(graph, `spell:${S}:scorch`, 'on')!, noModifiers);
+		const notes = combat.journal.log.flatMap((entry) => entry.noteParts ?? []);
+		expect(notes).toContainEqual({
 			key: 'roller.note.upcastPreview',
-			values: { slot: 3, preview: '+2d8' }, // every value the string names, or ICU prints it raw
+			values: {
+				slot: 3,
+				preview: combat.castPreview(spellRow(graph, `spell:${S}:scorch`, 'on')!, 3),
+			},
 		});
 	});
 
