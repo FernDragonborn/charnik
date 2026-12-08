@@ -38,6 +38,7 @@ import { content } from '#lib/content/store.svelte.ts';
 import { localizedName } from '#lib/content/detail.ts';
 import { app } from '#lib/stores/app.svelte.ts';
 import { logLevelGains } from './level-log';
+import { writeBackLeftUnsaved } from './left-unsaved';
 
 /** A save the repository refused because `character.json` is not the file this app last held: the
  *  state the player has, and what the file says now. Open until the player picks which one wins. */
@@ -79,7 +80,13 @@ async function seedDemoIfFirstRun(s: Storage): Promise<void> {
 const bumpGuid = () => (characters.guid = crypto.randomUUID());
 
 /** Load the roster; seeds the demo character on the FIRST ever run so there's something to play. */
+// what the last page left unsaved goes back before the first read of any character
+let leftUnsavedWritten: Promise<void> | undefined;
+const writeBackOnce = (): Promise<void> =>
+	(leftUnsavedWritten ??= writeBackLeftUnsaved(getUserStorage()));
+
 export async function loadRoster(): Promise<void> {
+	await writeBackOnce();
 	const s = getUserStorage();
 	await seedDemoIfFirstRun(s);
 	characters.roster = await listCharacters(s);
@@ -89,6 +96,7 @@ export async function loadRoster(): Promise<void> {
 /** Load a saved character by slug WITHOUT making it active (for the builder's edit/level-up).
  *  Returns null if the save is bad or missing. */
 export async function loadCharacterBySlug(slug: string): Promise<Character | null> {
+	await writeBackOnce();
 	const res = await loadCharacter(getUserStorage(), slug);
 	return res.ok && res.character ? res.character : null;
 }
@@ -96,6 +104,7 @@ export async function loadCharacterBySlug(slug: string): Promise<Character | nul
 /** Load the copy the play loop edits and writes back, so the file it came from is the one a later
  *  save is checked against. */
 async function adoptBySlug(slug: string): Promise<Character | null> {
+	await writeBackOnce();
 	const res = await adoptCharacter(getUserStorage(), slug);
 	return res.ok && res.character ? res.character : null;
 }

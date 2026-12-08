@@ -3,6 +3,7 @@
 	// pure helpers in #lib/combat/helpers. Markup keeps bare names via reactive read-aliases;
 	// writes/binds go through `combat.*`.
 	import { onMount } from 'svelte';
+	import { forgetUnsaved, putAsideUnsaved } from '#lib/character/left-unsaved.ts';
 	import { _ } from '#lib/i18n/index.ts';
 	import { dragHandleZone } from 'svelte-dnd-action';
 	import { dragMotion, touchHoldMs, NO_LIBRARY_TAB_STOPS } from '#lib/actions/dragMotion.ts';
@@ -87,7 +88,13 @@
 	onMount(() =>
 		onBeforeReload(async () => {
 			clearTimeout(saveTimer);
-			if (combat.character) await saveCharacterToStore(combat.character);
+			const c = combat.character;
+			if (!c) return;
+			// on the web the page may be gone before this save answers; the copy put aside is
+			// written on the next start instead (`left-unsaved.ts`)
+			putAsideUnsaved(c);
+			await saveCharacterToStore(c);
+			forgetUnsaved();
 		}),
 	);
 
