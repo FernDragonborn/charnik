@@ -272,7 +272,8 @@ position and are given per wave, because most of them were learned the hard way.
   test release for APPIMAGE-UPDATE-INFO, and the catalog's test of 0.9.0 for CATALOG-SCREENSHOT;
   PICK-CONTROL-STUDY's session with players; a GM's table requests on a real table, where each
   join asks a native question a person answers; the app read with a screen reader, and its hover
-  timing felt by hand.
+  timing felt by hand; whether to install LLVM on the Windows machine, which TABLE-LINK-WEB's
+  browser build of iroh needs, or to run that build on CI.
 
   **Part 2 · a table, minimally.** TABLE-LINK-MVP, the smallest table worth sitting at, to the
   specification in `internals/table-link.md`: a GM hosts and players join with approval outside
