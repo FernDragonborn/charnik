@@ -348,12 +348,14 @@
   shipped packs into IndexedDB as the desktop seeds them onto disk (`content/provider.ts`), and
   saves everywhere the desktop does: homebrew, an edited or translated shipped row, drafts. What is
   left:
-  - **Storage that stays.** Browser storage is evictable (`../internals/overview.md` ▸ Web), and
-    nothing calls `navigator.storage.persist()`. Chrome grants it to an installed app among
-    others, Firefox asks the person, and Safari wipes a site's script-written storage after seven
-    days without a visit unless it is a Home Screen web app — to confirm against each browser's
-    current docs. A pack can be fetched again; a character cannot, so the demo asks for
-    persistence, shows whether it got it, and keeps export in sight while it did not.
+  - **Storage that stays.** Browser storage is evictable (`../internals/overview.md` ▸ Web).
+    Settings ▸ Data says whether this browser keeps the data and asks it to on a press
+    (`BrowserStorageKeeping.svelte`): Chrome and Safari decide without asking anyone and Firefox asks
+    the person, so the request waits for a press rather than greeting a first visit with a prompt,
+    and export is named in every state but the kept one. **Left:** whether Safari's deletion of
+    script-written storage after seven days without a visit spares a persisted origin or a Home
+    Screen web app — MDN and WebKit's storage-policy post state the rule and name neither
+    exemption — which is a device test.
   - **Installable.** A manifest and a service worker for an offline shell; the app's mark (`internals/ui.md` ▸ Icons) is
     its icon.
   - **Packs.** Fetching goes through Rust on the desktop (`content/remote/` ▸ `tauriFetcher`); the
