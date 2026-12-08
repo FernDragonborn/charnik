@@ -2633,6 +2633,14 @@
 			"folder": "Folder",
 			"open": "Open folder",
 			"title": "Data location",
+			"keep": {
+				"label": "Kept by this browser",
+				"kept": "Yes — this browser keeps your data until you clear it yourself.",
+				"notKept": "Not yet — the browser may clear it when space runs short or when you have not visited for a long time. Export your characters below to keep a copy.",
+				"refused": "The browser declined, so your data may still be cleared. Export your characters below to keep a copy.",
+				"unsupported": "This browser cannot promise to keep your data. Export your characters below to keep a copy.",
+				"ask": "Ask the browser to keep it"
+			},
 			"webNote": "On the web version your data lives in this browser’s storage — there’s no folder to move. Export your characters below to take a copy with you."
 		},
 		"system": "Game system",

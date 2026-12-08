@@ -44,6 +44,7 @@
 	import DataConflictDialog from './DataConflictDialog.svelte';
 	import ConfirmDialog from '../ConfirmDialog.svelte';
 	import CharacterTransfer from './CharacterTransfer.svelte';
+	import BrowserStorageKeeping from './BrowserStorageKeeping.svelte';
 
 	const isDesktop = detectPlatform() === Platform.Desktop;
 
@@ -322,6 +323,7 @@
 	</div>
 {:else}
 	<p class="sec-note">{$_('settings.storage.webNote')}</p>
+	<BrowserStorageKeeping />
 {/if}
 
 <CharacterTransfer />

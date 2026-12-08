@@ -8,7 +8,7 @@ BEFORE writing a CSS class or a TS helper, so existing ones get reused instead o
 Regenerate with `pnpm surface`. Covers `src/lib` only (routes/tests excluded),
 EXCEPT the duplicate-suspects section, which scans all of `src`.
 
-## Duplicate suspects (145)
+## Duplicate suspects (146)
 
 Review list, NOT a gate: same names / identical bodies / identical literal arrays in
 2+ files. Before adding to it, check whether the shared home already exists; before
@@ -68,6 +68,7 @@ reused for genuinely different things) — judge, then either merge or leave.
 - `answerOf` ×2 — src/lib/actions/focusHalo.ts · src/routes/build/blocks/StartingEquipmentPane.svelte
 - `answerReask` ×2 — src/routes/build/blocks/SheetInventory.svelte · src/routes/combat/blocks/panels/InventoryPanel.svelte
 - `articleKey` ×2 — src/lib/content/edition-pairs.ts · src/lib/content/sources.svelte.ts
+- `ask` ×2 — src/lib/components/settings/BrowserStorageKeeping.svelte · src/routes/dev/plugin-consent/+page.svelte
 - `because` ×2 — src/lib/actions/dragMotion.ts · src/lib/content/remote/pack-update-state.svelte.ts
 - `blankDraft` ×2 — src/lib/content/homebrew.ts · src/routes/build/draft.ts
 - `carrier` ×2 — src/lib/effects/plugin.bench.ts · src/test-support/plugin-fixtures.ts
@@ -337,7 +338,7 @@ A shared class lives in exactly ONE place. Reuse before making a scoped lookalik
 | `.visually-hidden` | app.css | Screen-reader-only content (labels, live regions). |
 | `.vulnerable` | components.css |  |
 
-## Shared components (65)
+## Shared components (66)
 
 | Component | Props | Purpose |
 | --- | --- | --- |
@@ -346,6 +347,7 @@ A shared class lives in exactly ONE place. Reuse before making a scoped lookalik
 		/** Source spell material component — empty for non-spells. */
 		/** What one found instance of a `+1/+2/+3` row with no base is called — empty for every other
 		 *  row. Only asked while translating` | The shared PROSE of a wiki article: body text (+ optional "at higher levels" and spell material), |
+| **BrowserStorageKeeping** | — | Browser storage is evictable, and asking the browser to keep it is the web's nearest thing to a |
 | **CharacterConflictDialog** | — | "Something outside Charnik changed this character" — asked when a save was refused because |
 | **CharacterTransfer** | — |  |
 | **CharacterTransferButtons** | — | Every character out as one file, and a file of them back in. |
@@ -3082,4 +3084,4 @@ A shared class lives in exactly ONE place. Reuse before making a scoped lookalik
 - `const touchHoldLengthMs` — A save holding a length this build does not know reads as standard.
 
 ---
-_68 tokens · 121 global classes · 65 components · 1871 exports across 265 modules · 145 duplicate suspects._
+_68 tokens · 121 global classes · 66 components · 1871 exports across 265 modules · 146 duplicate suspects._
