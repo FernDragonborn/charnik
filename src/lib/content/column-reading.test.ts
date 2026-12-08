@@ -24,6 +24,29 @@ describe('an article reads a column as words, not cells', () => {
 		expect(words('speed', '30')).toBeUndefined();
 	});
 
+	it("says a class's proficiencies as words, and an either-or prerequisite with the reader's or", async () => {
+		const graph = await loadPacks('srd-2024');
+		const fighter = graph.list('class').find((r) => r.id === 'fighter');
+		if (!fighter) throw new Error('the shipped pack has no fighter');
+		const said = (column: 'weapon_profs' | 'armor_profs' | 'multiclass_prereq') =>
+			columnWords(column, fighter.data[column], { from: fighter, graph, locale: 'en' });
+		expect(said('weapon_profs')?.fallback).toBe('simple, martial');
+		expect(said('armor_profs')?.values?.items).toEqual({
+			words: ['light', 'medium', 'heavy', 'shield'].map((id) => ({ catalog: 'armorCategory', id })),
+		});
+		expect(said('multiclass_prereq')?.values?.items).toEqual({
+			words: [
+				{
+					either: [
+						{ catalog: 'abilityName', id: 'str' },
+						{ catalog: 'abilityName', id: 'dex' },
+					],
+				},
+			],
+		});
+		expect(said('multiclass_prereq')?.fallback).toBe('str or dex');
+	});
+
 	it('leaves the engine plumbing out', () => {
 		expect(columnHidden('option_of')).toBe(true);
 		expect(columnHidden('hit_die')).toBe(false);

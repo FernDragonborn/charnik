@@ -8,7 +8,7 @@ BEFORE writing a CSS class or a TS helper, so existing ones get reused instead o
 Regenerate with `pnpm surface`. Covers `src/lib` only (routes/tests excluded),
 EXCEPT the duplicate-suspects section, which scans all of `src`.
 
-## Duplicate suspects (148)
+## Duplicate suspects (149)
 
 Review list, NOT a gate: same names / identical bodies / identical literal arrays in
 2+ files. Before adding to it, check whether the shared home already exists; before
@@ -158,6 +158,7 @@ reused for genuinely different things) — judge, then either merge or leave.
 - `varNode` ×2 — src/lib/effects/expression-evaluator.ts · src/lib/effects/expression-parser.ts
 - `WALK` ×2 — src/lib/character/forms.ts · src/routes/dev/storage-edges/+page.svelte
 - `walkTabs` ×2 — src/routes/combat/narrow/ColumnPlay.svelte · src/routes/combat/narrow/PhonePlay.svelte
+- `word` ×2 — src/lib/content/column-reading.ts · src/lib/util/say.ts
 - `wordsOf` ×2 — src/lib/drafts/orphan-view.ts · src/routes/dev/table-question/+page.svelte
 
 **Identical one-liner body, different names:**
@@ -3105,4 +3106,4 @@ A shared class lives in exactly ONE place. Reuse before making a scoped lookalik
 - `const touchHoldLengthMs` — A save holding a length this build does not know reads as standard.
 
 ---
-_68 tokens · 121 global classes · 66 components · 1881 exports across 268 modules · 148 duplicate suspects._
+_68 tokens · 121 global classes · 66 components · 1881 exports across 268 modules · 149 duplicate suspects._

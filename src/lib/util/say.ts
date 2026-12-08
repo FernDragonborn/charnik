@@ -19,8 +19,9 @@ export type SaidValue =
 	| { list: readonly string[] }
 	| { words: readonly Word[] };
 
-/** A word in a plain list: data as it is, or the app's own word for an id. */
-type Word = string | { catalog: string; id: string };
+/** A word in a plain list: data as it is, the app's own word for an id, or alternatives said with the
+ *  reader's own "or" (`str|dex` → "Strength or Dexterity"). */
+type Word = string | { catalog: string; id: string } | { either: readonly Word[] };
 
 /** Which sentence, and what goes into it. */
 export interface SaidText {
@@ -63,16 +64,17 @@ function sayValue(
 		| { catalog: string; id: string }
 		| { options: readonly string[] }
 		| { list: readonly string[] }
-		| { words: readonly Word[] },
+		| { words: readonly Word[] }
+		| { either: readonly Word[] },
 	translate: Translate,
 ): string {
+	const word = (w: Word) => (typeof w === 'string' ? w : sayValue(w, translate));
+	if ('either' in value) return value.either.map(word).join(translate(OR_KEY, { default: ' or ' }));
 	const quoted = (items: readonly string[]) =>
 		items.map((option) => translate(OPTION_KEY, { values: { option }, default: `“${option}”` }));
 	if ('options' in value) return quoted(value.options).join(translate(OR_KEY, { default: ' or ' }));
 	if ('words' in value)
-		return value.words
-			.map((word) => (typeof word === 'string' ? word : sayValue(word, translate)))
-			.join(translate(LIST_SEPARATOR_KEY, { default: ', ' }));
+		return value.words.map(word).join(translate(LIST_SEPARATOR_KEY, { default: ', ' }));
 	if ('list' in value)
 		return quoted(value.list).join(translate(LIST_SEPARATOR_KEY, { default: ', ' }));
 	return translate(`${value.catalog}.${value.id}`, { default: value.id });
