@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import type { BuildTodo } from '#lib/build/build-todos.ts';
 import { bringReopenedAhead, isStepDone, mergeSteps, stepId, walkable } from './guide-steps';
 
-const todo = (kind: BuildTodo['kind'], key = kind): BuildTodo => ({ kind, key, required: true });
+const todo = (kind: BuildTodo['kind'], key: string = kind): BuildTodo => ({ kind, key, required: true });
 
 describe('guided build steps', () => {
 	const species = todo('species');
@@ -32,5 +32,16 @@ describe('guided build steps', () => {
 		expect(ahead.steps.map((t) => t.kind)).toEqual(['species', 'background', 'languages', 'abilities', 'startingEquipment']);
 		expect(ahead.current).toBe(3);
 		expect(bringReopenedAhead(steps, todos, 4, new Set()).steps).toEqual(steps);
+	});
+
+	it("tells one spell list's cantrips from its spells, and the background's boosts from the points", () => {
+		const cantrips: BuildTodo = { ...todo('spells', 'cantripsFor'), profileId: 'feat:magic_initiate' };
+		const spells: BuildTodo = { ...todo('spells', 'spellsFor'), profileId: 'feat:magic_initiate' };
+		expect(isStepDone(cantrips, [spells])).toBe(true);
+		const points = todo('abilities', 'abilityPoints');
+		const boosts = todo('abilities', 'backgroundBoosts');
+		expect(mergeSteps([points], [points, boosts], 0).map((t) => t.key)).toEqual(['abilityPoints', 'backgroundBoosts']);
+		// the wording that names the list is the same ask: a second list arriving keeps the step
+		expect(stepId({ ...cantrips, key: 'cantrips' })).toBe(stepId(cantrips));
 	});
 });

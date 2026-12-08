@@ -12,6 +12,10 @@ export function stepId(todo: BuildTodo): string {
 	return [
 		target ? targetKey(target) : '',
 		todo.kind,
+		// what it asks: a profile's cantrips and its spells share kind, target and profile, and so do
+		// a point buy and the background's boosts. `cantripsFor` is only `cantrips` worded for a
+		// character with two spell lists — the same ask, so the same step when a second list arrives.
+		todo.key.replace(/For$/, ''),
 		todo.index ?? '',
 		todo.slotKey ?? '',
 		todo.level ?? '',
