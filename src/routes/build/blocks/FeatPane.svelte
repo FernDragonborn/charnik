@@ -52,8 +52,8 @@
 {#if chosen === ASI && asi}
 	<div class="alloc">
 		<div class="segment-group small" role="group" aria-label={$_('build.feats.asiShape')}>
-			<button class:on={asi.shape === '2'} onclick={() => b.feats.setAsiShape(slotKey, '2')}>{$_('build.feats.asiTwo')}</button>
-			<button class:on={asi.shape === '1-1'} onclick={() => b.feats.setAsiShape(slotKey, '1-1')}>{$_('build.feats.asiOneOne')}</button>
+			<button class:on={asi.shape === '2'} aria-pressed={asi.shape === '2'} onclick={() => b.feats.setAsiShape(slotKey, '2')}>{$_('build.feats.asiTwo')}</button>
+			<button class:on={asi.shape === '1-1'} aria-pressed={asi.shape === '1-1'} onclick={() => b.feats.setAsiShape(slotKey, '1-1')}>{$_('build.feats.asiOneOne')}</button>
 		</div>
 		<div class="chips">
 			{#each ABILITIES as ab (ab)}

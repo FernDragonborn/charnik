@@ -348,6 +348,7 @@
 				type="button"
 				class="chip syschip"
 				class:on={hasSystem(sys)}
+				aria-pressed={hasSystem(sys)}
 				onclick={() => toggleSystem(sys)}>{systemShortLabel(sys)}</button
 			>
 		{/each}

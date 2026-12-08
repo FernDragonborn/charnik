@@ -38,7 +38,7 @@
 				     being picked for, and a bare word is not a reason to pick anything -->
 				<button
 					class="pick-chip"
-					class:on={picks.includes(id)}
+					class:on={picks.includes(id)} aria-pressed={picks.includes(id)}
 					use:provenance={rule ? describedPlainProse(rule, app.activeLocale) : ''}
 					onclick={() => b.masteryPicks.toggle(id)}
 				>

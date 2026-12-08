@@ -35,6 +35,7 @@
 				<button
 					class="pick-chip"
 					class:on={choice.picks.includes(row.effectiveId)}
+					aria-pressed={choice.picks.includes(row.effectiveId)}
 					use:provenance={bodyOf(row)}
 					onclick={() => b.formPicks.toggle(choice, row.effectiveId)}
 				>

@@ -90,7 +90,7 @@
 				{#each spellAbilities as ab (ab)}
 					<button
 						class="pick-chip"
-						class:on={spellChoice?.ability === ab}
+						class:on={spellChoice?.ability === ab} aria-pressed={spellChoice?.ability === ab}
 						onclick={() => b.feats.setFeatSpellAbility(choiceKey, ab)}
 						>{abilityShortLabel(ab, $_)}</button
 					>

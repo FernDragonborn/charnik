@@ -194,6 +194,7 @@
 							<button
 								class="dropdown-option"
 								class:on={sort === option}
+								aria-pressed={sort === option}
 								onclick={(event) => {
 									sort = option;
 									closeMenu(event);

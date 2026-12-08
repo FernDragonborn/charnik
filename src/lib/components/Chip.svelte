@@ -8,7 +8,9 @@
 	}: { active?: boolean; onclick?: () => void; children: Snippet } = $props();
 </script>
 
-<button class="chip" class:on={active} type="button" {onclick}>{@render children()}</button>
+<button class="chip" class:on={active} aria-pressed={active} type="button" {onclick}
+	>{@render children()}</button
+>
 
 <style>
 	.chip {
