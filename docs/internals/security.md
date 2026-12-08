@@ -232,6 +232,13 @@ step.
    > **applying an update is always a user action**: a pack may be downloaded automatically, never
    > applied automatically, and nothing on a timer writes to disk.
    >
+   > **On the web** there is no Rust, so the page fetches with the browser's own `fetch`
+   > (`content/remote/browser-fetch.ts`), held in JS to the same rule as `is_pack_host` — `https`,
+   > the same two hosts, no credentials or port, a redirect only to another such address, the same
+   > size ceiling. That check is the only layer there: the web policy carries no `connect-src`,
+   > because the same `<meta>` policy is enforced in the desktop webview and would cut Tauri's IPC,
+   > and with `script-src` holding, no script but the app's own can call `fetch`.
+   >
    > **The host allowlist is in capabilities, and that has a consequence worth stating: a compiled
    > capability cannot be widened at runtime, so "paste any URL" and a static allowlist are
    > mutually exclusive.** v1 therefore allows exactly `api.github.com/repos/*` and

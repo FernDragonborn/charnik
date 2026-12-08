@@ -346,8 +346,9 @@
 - **DEMO-FULL · the web demo saves, installs and fetches packs.** The maintainer's call
   (`../plan.md` ▸ The web demo carries everything a browser allows). The web build seeds the
   shipped packs into IndexedDB as the desktop seeds them onto disk (`content/provider.ts`), and
-  saves everywhere the desktop does: homebrew, an edited or translated shipped row, drafts. What is
-  left:
+  saves everywhere the desktop does: homebrew, an edited or translated shipped row, drafts. It
+  checks, installs and updates packs from GitHub through `fetch` (`content/remote/pack-fetcher.ts`;
+  both hosts answer any origin). What is left:
   - **Storage that stays.** Browser storage is evictable (`../internals/overview.md` ▸ Web).
     Settings ▸ Data says whether this browser keeps the data and asks it to on a press
     (`BrowserStorageKeeping.svelte`): Chrome and Safari decide without asking anyone and Firefox asks
@@ -358,9 +359,6 @@
     exemption — which is a device test.
   - **Installable.** A manifest and a service worker for an offline shell; the app's mark (`internals/ui.md` ▸ Icons) is
     its icon.
-  - **Packs.** Fetching goes through Rust on the desktop (`content/remote/` ▸ `tauriFetcher`); the
-    web needs a fetcher over `fetch`, which stands on the host's CORS headers — to check for
-    GitHub's raw and API hosts.
 - **DEP-1 · `glib 0.18.5` moderate advisory** (GHSA-wrw7-89jp-8q8g, dependabot #3) — transitive via
   Tauri's Linux webkit2gtk/wry backend; fix is `glib 0.20` (a gtk-rs major, pinned by Tauri, not a
   plain `cargo update`). Only affects a LINUX desktop build; Windows (WebView2) + the web target have

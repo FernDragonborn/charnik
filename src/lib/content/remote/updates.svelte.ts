@@ -71,7 +71,7 @@ import {
 // re-exported: `updates` is the state every panel and test reads, and moving its implementation is
 // no reason to move the import everyone writes (§6.1).
 export { updates };
-import { tauriFetcher } from './tauri-fetch';
+import { packFetcher } from './pack-fetcher';
 import { MAX_PREFETCH_BYTES, type PrefetchBudget, type RemoteFetcher } from './types';
 
 /** Which repos an AUTOMATIC check may contact right now (mode + throttle + pins). */
@@ -93,8 +93,8 @@ async function runCheck(opts: {
 	repo?: string;
 	fetcher?: RemoteFetcher;
 }): Promise<void> {
-	if (detectPlatform() !== Platform.Desktop) return;
-	const fetcher = opts.fetcher ?? tauriFetcher;
+	if (detectPlatform() === Platform.Headless) return;
+	const fetcher = opts.fetcher ?? packFetcher();
 	let repos: string[];
 	if (opts.repo !== undefined) repos = [opts.repo];
 	else if (opts.manual === true)
@@ -321,7 +321,7 @@ async function runApply(
 	const res = await guarded(() =>
 		applyPackUpdate({
 			storage: getUserStorage(),
-			fetcher: opts.fetcher ?? tauriFetcher,
+			fetcher: opts.fetcher ?? packFetcher(),
 			repo,
 			diff: pending.diff,
 			removeDeleted: opts.removeDeleted === true,
