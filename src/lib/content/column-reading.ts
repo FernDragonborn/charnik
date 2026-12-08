@@ -22,6 +22,8 @@ type ColumnReading =
 const SKILLS = { catalog: 'skillName' } as const;
 const ABILITIES = { catalog: 'abilityName' } as const;
 const CLASSES = { rows: 'class' } as const;
+const WEAPON_KINDS = { catalog: 'itemTag' } as const;
+const ARMOR_KINDS = { catalog: 'armorCategory' } as const;
 
 const COLUMN_READING: Readonly<Record<string, ColumnReading>> = {
 	skills: SKILLS,
@@ -31,6 +33,10 @@ const COLUMN_READING: Readonly<Record<string, ColumnReading>> = {
 	ability_choice: ABILITIES,
 	primary_ability: ABILITIES,
 	multiclass_prereq: ABILITIES,
+	weapon_profs: WEAPON_KINDS,
+	multiclass_weapon_profs: WEAPON_KINDS,
+	armor_profs: ARMOR_KINDS,
+	multiclass_armor_profs: ARMOR_KINDS,
 	spell_ability: ABILITIES,
 	spell_abilities: ABILITIES,
 	spell_choice_ability: ABILITIES,
@@ -103,7 +109,11 @@ export function columnWords(
 	const words = splitList(cell).map((entry) => {
 		if (entry === LANGUAGE_OF_CHOICE && column === 'language_grants')
 			return { catalog: 'contentValue', id: 'ofChoice' };
-		if ('catalog' in reading) return { catalog: reading.catalog, id: entry };
+		if ('catalog' in reading) {
+			const ids = entry.split('|');
+			const word = (id: string) => ({ catalog: reading.catalog, id: id.trim() });
+			return ids.length > 1 ? { either: ids.map(word) } : word(entry);
+		}
 		return namedEntry(entry, reading.rows, { from, graph, locale }).label;
 	});
 	return listOf(words);
@@ -153,9 +163,13 @@ export function columnLinks(
 }
 
 /** Words said as one list; with no catalog to hand, a catalog word falls back to its id. */
-function listOf(words: readonly (string | { catalog: string; id: string })[]): SaidText | null {
+type ListWord = string | { catalog: string; id: string } | { either: readonly ListWord[] };
+const plainWord = (w: ListWord): string =>
+	typeof w === 'string' ? w : 'either' in w ? w.either.map(plainWord).join(' or ') : w.id;
+
+function listOf(words: readonly ListWord[]): SaidText | null {
 	if (!words.length) return null;
-	const fallback = words.map((w) => (typeof w === 'string' ? w : w.id)).join(', ');
+	const fallback = words.map(plainWord).join(', ');
 	return { key: 'contentValue.list', values: { items: { words } }, fallback };
 }
 
