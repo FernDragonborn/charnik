@@ -344,10 +344,10 @@
     `wasm32-unknown-unknown` (`RUSTFLAGS='--cfg getrandom_backend="wasm_js"'`), then the player
     half, and write the spec from what fails.
 - **DEMO-FULL · the web demo saves, installs and fetches packs.** The maintainer's call
-  (`../plan.md` ▸ The web demo carries everything a browser allows). Today the hosted demo is
-  read-only by a build flag (`config/demo.ts` ▸ `isReadOnlyContent`), not by a limit of the
-  browser: IndexedDB already holds the web build's writes. What it takes:
-  - **Saving on.** The flag stops blocking the hosted build; what it still guards is re-read.
+  (`../plan.md` ▸ The web demo carries everything a browser allows). The web build seeds the
+  shipped packs into IndexedDB as the desktop seeds them onto disk (`content/provider.ts`), and
+  saves everywhere the desktop does: homebrew, an edited or translated shipped row, drafts. What is
+  left:
   - **Storage that stays.** Browser storage is evictable (`../internals/overview.md` ▸ Web), and
     nothing calls `navigator.storage.persist()`. Chrome grants it to an installed app among
     others, Firefox asks the person, and Safari wipes a site's script-written storage after seven

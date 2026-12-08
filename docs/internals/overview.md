@@ -63,9 +63,10 @@ cycle.
 - **Desktop** — Tauri fs, scoped by capabilities to the data directory and content roots, with
   traversal rejected.
 - **Tests** — a node and in-memory implementation.
-- **Web** — IndexedDB or OPFS, never `localStorage` (a 5 MB cap is not a storage story). Content is
-  fetched as static assets, `watch` is a no-op, and there is no folder picker. Browser storage is
-  evictable, so **export is the backup story**.
+- **Web** — IndexedDB or OPFS, never `localStorage` (a 5 MB cap is not a storage story). The shipped
+  packs are fetched as static assets once and seeded into IndexedDB, as the desktop seeds them onto
+  disk, so a translation or an edit of a shipped row saves; `watch` is a no-op, and there is no
+  folder picker. Browser storage is evictable, so **export is the backup story**.
 
 **`dataDir` is a folder the user can FIND.** "You own your data as plain CSV" is not true of a
 hidden per-app directory nobody can name, so the default is `<documentDir>/charnik` — visible, and
