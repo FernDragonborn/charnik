@@ -164,9 +164,12 @@ step.
    its own bundled resources) plus `script-src 'self' 'wasm-unsafe-eval'`,
    `style-src 'self' 'unsafe-inline'`, `img-src 'self' data: blob:` (a portrait is a blob URL),
    and three directives `default-src` does NOT stand in for: `form-action 'none'`,
-   `base-uri 'none'`, `object-src 'none'`. The WEB build carries the last four as a `<meta>`
-   (`vite.config.ts` ▸ `csp`) — Pages cannot send a header, and a `default-src` in that meta
-   would also be enforced inside the desktop webview and cut Tauri's IPC channel. The `'wasm-unsafe-eval'` is **required** because the
+   `base-uri 'none'`, `object-src 'none'`. The WEB build carries `script-src` and the last four
+   as a `<meta>` (`vite.config.ts` ▸ `csp`), with SvelteKit adding the hash of each page's own
+   bootstrap script — Pages cannot send a header, and a `default-src` in that meta would also be
+   enforced inside the desktop webview and cut Tauri's IPC channel. Neither policy allows `eval`,
+   so zod is told it runs without compiled parsers (`hooks.client.ts`) rather than probing for
+   them with `Function('')`, which each policy would report. The `'wasm-unsafe-eval'` is **required** because the
    app instantiates WebAssembly (`xxhash-wasm` for content hashing today; the QuickJS effects
    sandbox later); it permits WASM compilation only, **not** general `eval`. Without it
    `default-src 'self'` blocks `WebAssembly.instantiate` and content fails to load. The

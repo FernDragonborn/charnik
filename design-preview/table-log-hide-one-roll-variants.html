@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Hiding one roll of an action (TABLE-LINK-LOG)</title>
+<style>
+	:root {
+		--color-bg: #0f1116; --color-surface: #171a21; --color-surface-2: #1f232c;
+		--color-border: #272c37; --color-border-strong: #333a47; --color-text: #e6e8ec; --color-text-muted: #878f9d;
+		--color-accent: #cf2b40; --color-accent-deep: #b3243a; --color-accent-soft: #241317;
+		--color-good: #3bb8a6; --color-resource: #caa24a;
+	}
+	* { box-sizing: border-box; }
+	body { margin: 0; padding: 2rem; background: var(--color-bg); color: var(--color-text); font: 14px/1.5 Inter, system-ui, sans-serif; }
+	h1, h2, h3 { font-family: 'Space Grotesk', system-ui, sans-serif; }
+	h2 { margin: 3rem 0 0.25rem; }
+	p.lead { max-width: 92ch; color: var(--color-text-muted); }
+	.variant p { max-width: 70ch; color: var(--color-text-muted); margin: 0 0 0.6rem; font-size: 13px; }
+	.boards { display: flex; gap: 2rem; flex-wrap: wrap; align-items: flex-start; }
+	.label { font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--color-text-muted); margin: 0.75rem 0 0.4rem; }
+	.log { width: 520px; background: var(--color-surface); border: 1px solid var(--color-border-strong); border-radius: 12px; padding: 0.75rem; display: flex; flex-direction: column; gap: 0.4rem; }
+	.row { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; padding: 0.45rem 0.6rem; border-radius: 8px; background: var(--color-surface-2); }
+	.row.gm { background: var(--color-accent-soft); }
+	.time { font-size: 12px; color: var(--color-text-muted); font-variant-numeric: tabular-nums; }
+	.grow { flex: 1; }
+	.total { font-weight: 700; font-variant-numeric: tabular-nums; min-width: 2.2ch; text-align: end; }
+	.dice { font-size: 12px; color: var(--color-text-muted); }
+	.pill { font-size: 11px; border: 1px solid var(--color-border-strong); border-radius: 999px; padding: 0 0.45rem; color: var(--color-text-muted); }
+	.btn { display: inline-flex; align-items: center; min-height: 28px; padding: 0 0.6rem; border-radius: 8px; border: 1px solid transparent; background: none; color: var(--color-text-muted); font: 600 12px Inter, system-ui, sans-serif; }
+	.btn.line { border-color: var(--color-border-strong); color: var(--color-text); }
+	.btn.primary { background: var(--color-accent-deep); color: #fff; }
+	.btn.focus { outline: 2px solid var(--color-accent); outline-offset: 1px; }
+	.more { flex-basis: 100%; list-style: none; margin: 0; padding: 0 0 0 1rem; display: flex; flex-direction: column; gap: 0.2rem; }
+	.more li { display: flex; align-items: center; gap: 0.5rem; min-height: 28px; }
+	.more li.hidden-roll { color: var(--color-text-muted); font-style: italic; }
+	.more li.picked { background: var(--color-accent-soft); border-radius: 6px; padding-inline: 0.3rem; }
+	.menu { flex-basis: 100%; margin-top: 0.3rem; border: 1px solid var(--color-border-strong); border-radius: 8px; background: var(--color-bg); padding: 0.35rem; display: flex; flex-direction: column; gap: 0.1rem; }
+	.menu div { padding: 0.3rem 0.5rem; border-radius: 6px; font-size: 13px; }
+	.menu div.on { background: var(--color-surface-2); }
+	.menu hr { border: 0; border-top: 1px solid var(--color-border); margin: 0.2rem 0; }
+	.check { width: 14px; height: 14px; border: 1px solid var(--color-border-strong); border-radius: 3px; display: inline-block; }
+	.check.on { background: var(--color-accent-deep); border-color: var(--color-accent-deep); }
+	.note { font-size: 12px; color: var(--color-text-muted); flex-basis: 100%; }
+</style></head>
+<body>
+<h1>Hiding one roll of an action</h1>
+<p class="lead">An action is one record: Mira's longsword attack carries its attack roll and its damage, so Hide takes
+both. When a GM's target is a creature the players have not seen, the damage tells them its resistances while the
+attack roll tells them nothing worth keeping back. Each variant hides the damage alone. Every variant shows the GM's
+screen while the GM chooses, and then what a player sees. The record itself never changes: a hide is the GM's own
+record naming the roll.</p>
+
+<section class="variant">
+<h2>A · each roll carries its own Hide</h2>
+<p>The action's Hide stays where it is and hides the whole action. Every roll under it gets a smaller Hide of its own,
+shown on hover and on keyboard focus, so a row at rest looks as it does now. One press, no menu. The cost is a button on
+every roll, so a row carries two or three controls when it is in focus.</p>
+<div class="boards">
+	<div><div class="label">GM · damage row focused</div>
+	<div class="log">
+		<div class="row"><span class="time">20:14</span><b>Mira</b><span>Longsword</span><span class="grow"></span><span class="btn line">Hide</span>
+			<ul class="more">
+				<li><span>Attack</span><span class="grow"></span><span class="dice">d20 14 + 5</span><span class="total">19</span></li>
+				<li><span>Damage</span><span class="grow"></span><span class="dice">1d8 6 + 3 slashing</span><span class="total">9</span><span class="btn line focus">Hide this roll</span></li>
+			</ul>
+		</div>
+	</div></div>
+	<div><div class="label">Player · after</div>
+	<div class="log">
+		<div class="row"><span class="time">20:14</span><b>Mira</b><span>Longsword</span><span class="grow"></span>
+			<ul class="more">
+				<li><span>Attack</span><span class="grow"></span><span class="dice">d20 14 + 5</span><span class="total">19</span></li>
+				<li class="hidden-roll"><span>Damage hidden by the GM</span></li>
+			</ul>
+		</div>
+	</div></div>
+</div>
+</section>
+
+<section class="variant">
+<h2>B · Hide opens a choice</h2>
+<p>One control per action, as now. On an action with more than one roll, Hide opens a short menu: the whole action
+first, then each roll by name. A single-roll action hides at once, as it does now. The row at rest is unchanged, and the
+choice costs one extra press only where there is a choice to make.</p>
+<div class="boards">
+	<div><div class="label">GM · Hide pressed</div>
+	<div class="log">
+		<div class="row"><span class="time">20:14</span><b>Mira</b><span>Longsword</span><span class="grow"></span><span class="btn line">Hide ▾</span>
+			<div class="menu" role="menu">
+				<div>Hide the whole action</div>
+				<hr>
+				<div>Hide only Attack · 19</div>
+				<div class="on">Hide only Damage · 9</div>
+			</div>
+			<ul class="more">
+				<li><span>Attack</span><span class="grow"></span><span class="dice">d20 14 + 5</span><span class="total">19</span></li>
+				<li><span>Damage</span><span class="grow"></span><span class="dice">1d8 6 + 3 slashing</span><span class="total">9</span></li>
+			</ul>
+		</div>
+	</div></div>
+	<div><div class="label">Player · after</div>
+	<div class="log">
+		<div class="row"><span class="time">20:14</span><b>Mira</b><span>Longsword</span><span class="grow"></span>
+			<ul class="more">
+				<li><span>Attack</span><span class="grow"></span><span class="dice">d20 14 + 5</span><span class="total">19</span></li>
+				<li class="hidden-roll"><span>Damage hidden by the GM</span></li>
+			</ul>
+		</div>
+	</div></div>
+</div>
+</section>
+
+<section class="variant">
+<h2>C · Hide picks, then confirms</h2>
+<p>Hide on a several-roll action turns its rolls into a short checklist; the GM ticks the rolls to keep back
+and confirms. It is the slowest, but it is the one that scales to an action with many rolls (a Fireball's
+saves against five creatures), where B's menu would grow a line per roll.</p>
+<div class="boards">
+	<div><div class="label">GM · picking</div>
+	<div class="log">
+		<div class="row"><span class="time">20:14</span><b>Mira</b><span>Longsword</span><span class="grow"></span><span class="btn">Cancel</span><span class="btn primary">Hide 1 roll</span>
+			<ul class="more">
+				<li><span class="check"></span><span>Attack</span><span class="grow"></span><span class="dice">d20 14 + 5</span><span class="total">19</span></li>
+				<li class="picked"><span class="check on"></span><span>Damage</span><span class="grow"></span><span class="dice">1d8 6 + 3 slashing</span><span class="total">9</span></li>
+			</ul>
+		</div>
+	</div></div>
+	<div><div class="label">Player · after</div>
+	<div class="log">
+		<div class="row"><span class="time">20:14</span><b>Mira</b><span>Longsword</span><span class="grow"></span>
+			<ul class="more">
+				<li><span>Attack</span><span class="grow"></span><span class="dice">d20 14 + 5</span><span class="total">19</span></li>
+				<li class="hidden-roll"><span>Damage hidden by the GM</span></li>
+			</ul>
+		</div>
+	</div></div>
+</div>
+</section>
+</body></html>

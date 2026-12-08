@@ -95,9 +95,12 @@ export default defineConfig({
 			// The policy the WEB build carries, as a `<meta>` — Pages cannot send a header. Only the
 			// directives that are true of both targets: the desktop webview gets its full policy from
 			// `tauri.conf.json`, and a `default-src` here would be enforced there too, on top of it,
-			// and cut the IPC channel Tauri adds to its own.
+			// and cut the IPC channel Tauri adds to its own. `script-src` is one of those: SvelteKit adds
+			// the hash of its own bootstrap, and the wasm hasher and the plugin sandbox compile wasm,
+			// so on the web prose that escapes sanitising cannot run script.
 			csp: {
 				directives: {
+					'script-src': ['self', 'wasm-unsafe-eval'],
 					'img-src': ['self', 'data:', 'blob:'],
 					'form-action': ['none'],
 					'base-uri': ['none'],
