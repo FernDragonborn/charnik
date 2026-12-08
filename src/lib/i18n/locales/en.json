@@ -2449,7 +2449,7 @@
 		"packs": {
 			"title": "Content updates",
 			"desc": "Content packs are folders of spreadsheets — the shipped SRD is simply the one Charnik bundles. Charnik can check whether a pack’s repository has newer rules data, so a correction reaches you without a new app version. Only GitHub repository links work for now. Checking is one request per repository per day at most; APPLYING an update is always your click.",
-			"desktopOnly": "Content updates are a desktop feature — the web demo always serves the content of its own deploy.",
+			"desktopOnly": "Content updates need storage that keeps what they download, and this page has none.",
 			"mode": "Checking for updates",
 			"modes": {
 				"off": "Don’t check",

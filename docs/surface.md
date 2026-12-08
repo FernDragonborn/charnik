@@ -8,7 +8,7 @@ BEFORE writing a CSS class or a TS helper, so existing ones get reused instead o
 Regenerate with `pnpm surface`. Covers `src/lib` only (routes/tests excluded),
 EXCEPT the duplicate-suspects section, which scans all of `src`.
 
-## Duplicate suspects (146)
+## Duplicate suspects (147)
 
 Review list, NOT a gate: same names / identical bodies / identical literal arrays in
 2+ files. Before adding to it, check whether the shared home already exists; before
@@ -117,6 +117,7 @@ reused for genuinely different things) — judge, then either merge or leave.
 - `MIDDLE_BUTTON` ×2 — src/routes/+layout.svelte · src/routes/dev/page-reach/+page.svelte
 - `MODES` ×2 — src/lib/components/settings/TableSettings.svelte · src/lib/dice/roller-sources.ts
 - `moved` ×2 — src/lib/components/OrphanDialog.svelte · src/lib/storage/memory.ts
+- `NOT_MODIFIED` ×2 — src/lib/content/remote/browser-fetch.ts · src/lib/content/remote/tauri-fetch.ts
 - `NOTE_KEY` ×2 — src/lib/combat/roll.ts · src/lib/rules/pipeline.ts
 - `onkeydown` ×2 — src/routes/combat/blocks/RailSplitter.svelte · src/routes/table/CharacterPicker.svelte
 - `onTouchStart` ×2 — src/lib/actions/contextAct.ts · src/lib/actions/dragMotion.ts
@@ -636,7 +637,7 @@ A shared class lives in exactly ONE place. Reuse before making a scoped lookalik
 - `function simulateUpdateAvailable` — Dev-only: light the update chip without a published release, to preview its styling/states.
 - `function installUpdate` — Download + install the update the last check found, reporting progress; Rust restarts into the * new version when it …
 
-## Library functions & types (246 modules)
+## Library functions & types (248 modules)
 
 ### `src/lib/actions/anchored.ts`
 
@@ -1698,6 +1699,12 @@ A shared class lives in exactly ONE place. Reuse before making a scoped lookalik
 - `function reloadApp` — Flush pending writes, then reload the webview so every view re-reads fresh data from disk.
 - `function holdCloseForPendingWrites` — Whether a close request waits: never once the writes are flushed.
 
+### `src/lib/content/remote/browser-fetch.ts`
+
+- `function isPackAddress` — May this address be fetched?
+- `function readCapped` — Read a body, refusing it once it passes the ceiling rather than buffering whatever arrives.
+- `const browserFetcher`
+
 ### `src/lib/content/remote/diff.ts`
 
 - `const localPath` — Where a pack's files live locally.
@@ -1750,6 +1757,10 @@ A shared class lives in exactly ONE place. Reuse before making a scoped lookalik
 - `function pruneCache` — * Throw away staged bytes nothing is waiting for.
 - `function pluginsIn` — Does this pack ship executable code?
 - `function pluginsTouchedBy` — * Plugin namespaces whose CODE this update would rewrite — a much sharper thing to say than "this * pack contains plu…
+
+### `src/lib/content/remote/pack-fetcher.ts`
+
+- `const packFetcher`
 
 ### `src/lib/content/remote/pack-lifecycle.ts`
 
@@ -3084,4 +3095,4 @@ A shared class lives in exactly ONE place. Reuse before making a scoped lookalik
 - `const touchHoldLengthMs` — A save holding a length this build does not know reads as standard.
 
 ---
-_68 tokens · 121 global classes · 66 components · 1871 exports across 265 modules · 146 duplicate suspects._
+_68 tokens · 121 global classes · 66 components · 1875 exports across 267 modules · 147 duplicate suspects._

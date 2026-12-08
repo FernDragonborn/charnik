@@ -58,8 +58,8 @@ interface DiscoveredPack {
 }
 
 export interface UpdateState {
-	/** desktop-only feature; kept in the state (not computed in the component) so the dev preview at
-	 *  /dev/packs can force it on in a plain browser — same trick the plugin store uses */
+	/** off only where nothing persists (prerender, tests); kept in the state (not computed in the
+	 *  component) so the dev preview at /dev/packs can force it on — same trick the plugin store uses */
 	supported: boolean;
 	checking: boolean;
 	/** pack → what is waiting for a decision */
@@ -79,7 +79,7 @@ export interface UpdateState {
 }
 
 export const updates = $state<UpdateState>({
-	supported: detectPlatform() === Platform.Desktop,
+	supported: detectPlatform() !== Platform.Headless,
 	checking: false,
 	pending: {},
 	discovered: [],

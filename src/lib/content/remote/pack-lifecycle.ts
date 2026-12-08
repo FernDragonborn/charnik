@@ -52,7 +52,7 @@ import {
 	noListing,
 	checkFailure,
 } from './pack-update-state.svelte';
-import { tauriFetcher } from './tauri-fetch';
+import { packFetcher } from './pack-fetcher';
 import { type RemoteFetcher } from './types';
 import { logger } from '#lib/diag/logger.ts';
 
@@ -69,7 +69,7 @@ export async function discoverPacks(
 	clearErrors();
 	updates.discovered = [];
 	try {
-		const res = await checkRepo(opts.fetcher ?? tauriFetcher, repo);
+		const res = await checkRepo(opts.fetcher ?? packFetcher(), repo);
 		if (noListing(res)) {
 			fail(checkFailure(res, repo));
 			return;
@@ -178,7 +178,7 @@ export async function installPack(
 	const res = await guarded(async () =>
 		applyPackUpdate({
 			storage,
-			fetcher: opts.fetcher ?? tauriFetcher,
+			fetcher: opts.fetcher ?? packFetcher(),
 			repo,
 			// inside the guard too: a first install reads the disk before it writes to it
 			diff: await diffPack(storage, found.remote, local),
