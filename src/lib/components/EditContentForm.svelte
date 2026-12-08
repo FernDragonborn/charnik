@@ -37,7 +37,6 @@
 		listDrafts,
 		type DraftTarget,
 	} from '#lib/drafts/store.ts';
-	import { isReadOnlyContent } from '#lib/config/demo.ts';
 	import { _ } from '#lib/i18n/index.ts';
 	import { sayIfFails, toast, toastFailure } from '#lib/toast/toast.ts';
 	import { app } from '#lib/stores/app.svelte.ts';
@@ -111,7 +110,6 @@
 			? { kind: 'editor', type, source: editRow.source, id: editRow.id }
 			: { kind: 'add', type, addGuid },
 	);
-	const readOnly = isReadOnlyContent();
 	const uid = $props.id();
 
 	// initial-only capture is intended: the parent remounts this form with {#key type}, so the
@@ -125,7 +123,7 @@
 	/** Closing a changed form keeps the work: the autosave holds it in Drafts, and the player is told
 	 *  where it went rather than watching it vanish. */
 	function leave() {
-		if (!readOnly && JSON.stringify(draft) !== baseline)
+		if (JSON.stringify(draft) !== baseline)
 			toast($_('compendium.keptInDrafts', { values: { name: draft.name_en || '…' } }));
 		oncancel();
 	}
@@ -135,12 +133,12 @@
 	let saving = $state(false);
 
 	// auto-save the in-progress new entry (debounced) once it diverges from blank — so a closed form
-	// restores. An untouched form never spawns a draft. Skipped when content is read-only (demo).
+	// restores. An untouched form never spawns a draft.
 	let writeTimer: ReturnType<typeof setTimeout> | undefined;
 	$effect(() => {
 		const current = JSON.stringify(draft);
 		clearTimeout(writeTimer);
-		if (readOnly || current === baseline) return;
+		if (current === baseline) return;
 		const snapshot = { ...draft };
 		writeTimer = setTimeout(
 			() =>
@@ -164,8 +162,8 @@
 	onMount(async () => {
 		targets = await listTypeTargets(getUserStorage(), type, packRoots);
 		// resume the most-recent unsaved add-draft for this type (unless the parent already handed us a
-		// specific one to resume, we're editing an existing row, or content is read-only).
-		if (!resumeGuid && !editing && !readOnly) {
+		// specific one to resume, or we're editing an existing row).
+		if (!resumeGuid && !editing) {
 			const mine = (await listDrafts(getUserStorage()))
 				.filter((d) => d.target.kind === 'add' && d.target.type === type)
 				.sort((a, b) => b.savedAt.localeCompare(a.savedAt));
@@ -178,7 +176,7 @@
 			}
 		}
 		// editor mode: restore a cached edit of THIS row (deterministic key) over the row-seeded draft
-		if (editing && !readOnly) {
+		if (editing) {
 			const env = await readDraft<Record<string, string>>(getUserStorage(), draftCacheTarget);
 			if (env) {
 				draft = { ...initialDraft, ...env.data };

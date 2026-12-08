@@ -6,9 +6,7 @@
 	// nobody can guess.
 	import { _ } from '#lib/i18n/index.ts';
 	import Icon from './Icon.svelte';
-	import { isReadOnlyContent } from '#lib/config/demo.ts';
 
-	const readOnly = isReadOnlyContent();
 	import { localizedName } from '#lib/content/detail.ts';
 	import { linkOf, linkedLevel, linkedPrefill, linkedRowsOf } from '#lib/content/linked-tables.ts';
 	import type { ContentGraph, LoadedRow } from '#lib/content/loader.ts';
@@ -41,7 +39,7 @@
 
 <!-- a table with no rows is only the way to add one: where nothing can be added it is not shown,
      and elsewhere it is the add button alone, with no heading over nothing -->
-{#if link && rows.length === 0 && !readOnly}
+{#if link && rows.length === 0}
 	<button class="hb-btn linked-add-only" onclick={() => onadd(link.child, prefill)}>
 		<Icon name="plus" size={14} />
 		{$_('compendium.addLinked', { values: { type: childLabel.toLocaleLowerCase(locale) } })}

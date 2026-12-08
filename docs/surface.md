@@ -1386,7 +1386,6 @@ A shared class lives in exactly ONE place. Reuse before making a scoped lookalik
 ### `src/lib/config/demo.ts`
 
 - `function isDemo` — Show the demo banner: the hosted preview, a `PUBLIC_DEMO=true` build, OR dev (so it can be * previewed while developi…
-- `function isReadOnlyContent` — * Whether shipped content is READ-ONLY here → block saves with a message.
 
 ### `src/lib/config/narrow-window.ts`
 
@@ -3083,4 +3082,4 @@ A shared class lives in exactly ONE place. Reuse before making a scoped lookalik
 - `const touchHoldLengthMs` — A save holding a length this build does not know reads as standard.
 
 ---
-_68 tokens · 121 global classes · 65 components · 1872 exports across 265 modules · 145 duplicate suspects._
+_68 tokens · 121 global classes · 65 components · 1871 exports across 265 modules · 145 duplicate suspects._

@@ -1,19 +1,16 @@
 /*
  * The app-wide content graph, loaded once and cached.
  *
- * WEB: the shipped SRD CSVs load as static assets over `fetch` (FetchStorage), and homebrew comes
- * from IndexedDB.
- *
- * DESKTOP (Tauri): on first run we SEED the bundled SRD CSVs onto disk (into `<dataDir>/content/…`)
- * so the user can see and edit them as plain files; from then on the graph is loaded from that
- * writable folder (the same TauriStorage that holds characters + homebrew). This is what makes
- * "own your data as CSV" real on desktop — the content lives in a folder you can open, not just
- * inside the app bundle. A `CONTENT_SEED_VERSION` marker makes an app UPDATE re-seed the shipped
+ * DESKTOP and WEB: on first run we SEED the bundled SRD CSVs into the user's own storage (a
+ * `<dataDir>/content/…` folder on desktop, IndexedDB on the web) and from then on load the graph from
+ * there, beside characters and homebrew. On desktop this is what makes "own your data as CSV" real —
+ * the content lives in a folder you can open, not just inside the app bundle; on both it is what
+ * lets a translation or an edit of a shipped row be saved, since the bundled copy is read-only. A `CONTENT_SEED_VERSION` marker makes an app UPDATE re-seed the shipped
  * files when their data changed (else a returning user would be stuck on the old SRD): untouched
  * files are overwritten, hand-edited ones (hash drift) are preserved; homebrew/characters untouched.
  * A pack the user UNINSTALLED is never re-seeded — the bundled SRD is a pack like any other, so
- * deleting it sticks, and re-installing it is the same paste-a-URL flow as any pack.
- * WEB needs none of this — it always fetches the freshly-deployed static content.
+ * deleting it sticks, and re-installing it is the same paste-a-URL flow as any pack. HEADLESS
+ * (prerender, tests) reads the bundled CSVs over fetch and writes nothing.
  *
  * The set of roots is NOT a constant: each folder under `content/` is one content PACK (the shipped
  * SRD is simply the pack we bundle), discovered by scanning — see `discoverContentRoots`.
@@ -72,9 +69,9 @@ async function buildGraph(): Promise<ContentGraph> {
 		platform === Platform.Headless ? [] : [{ storage: getUserStorage(), root: HOMEBREW_ROOT }];
 
 	const bundled = new FetchStorage(BASE_PATH);
-	if (platform === Platform.Desktop) {
-		// desktop: seed/UPDATE the BUNDLED packs on disk (first run + version bumps), then read every
-		// pack that is actually installed there — which is the bundled set plus anything the user added.
+	if (platform !== Platform.Headless) {
+		// seed/UPDATE the BUNDLED packs into the user's storage (first run + version bumps), then read
+		// every pack that is actually installed there — the bundled set plus anything the user added.
 		const user = getUserStorage();
 		// an apply that was killed mid-swap left staging folders behind; settle them before anything
 		// looks at `content/`, or a half-swapped pack is what gets loaded
@@ -94,7 +91,7 @@ async function buildGraph(): Promise<ContentGraph> {
 			missingBundled.packs = shipped.filter((root) => !installed.includes(root)).map(packNameOf);
 		return loadContent(user, installed, homebrew);
 	}
-	// web + headless (build-time prerender / tests): read the bundled CSVs over fetch
+	// headless (build-time prerender / tests): read the bundled CSVs over fetch
 	return loadContent(bundled, await discoverContentRoots(bundled), homebrew);
 }
 

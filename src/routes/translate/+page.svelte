@@ -31,15 +31,10 @@
 	import type { WikiEditDraft } from '#lib/components/wikiEdit.ts';
 	import { writeDraft, readDraft, deleteDraft, type DraftTarget } from '#lib/drafts/store.ts';
 	import { app, inActiveEdition } from '#lib/stores/app.svelte.ts';
-	import { isReadOnlyContent } from '#lib/config/demo.ts';
 	import { errText } from '#lib/util/format.ts';
 	import { _ } from '#lib/i18n/index.ts';
 	import { installedLocales } from '#lib/i18n/dropped-locales.svelte.ts';
 
-	// A demo build is read-only for content: browse + preview edits, but saving is blocked (the
-	// shipped SRD isn't writable in the hosted demo). Not a bare platform gate — the real web build
-	// writes; only a demo flag (never desktop) opts out.
-	const demo = isReadOnlyContent();
 	// the guide describes files on a disk and a desktop tool; a browser has neither, and says so first
 	const canShareFiles = detectPlatform() === Platform.Desktop;
 
@@ -174,8 +169,8 @@
 			draft = fromRow;
 			baseline = JSON.stringify(fromRow);
 		});
-		// then, async, restore a cached draft if one exists for this exact target (unless read-only)
-		if (r && !demo) {
+		// then, async, restore a cached draft if one exists for this exact target
+		if (r) {
 			const restoring = readDraft<Partial<WikiEditDraft>>(
 				getUserStorage(),
 				translateTarget(r, loc),
@@ -205,7 +200,7 @@
 		const r = selected;
 		const loc = targetLocale;
 		const target = r ? `${r.effectiveId}|${loc}` : '';
-		if (demo || !r || current === baseline) {
+		if (!r || current === baseline) {
 			drafts.settle(target);
 			return;
 		}
@@ -221,10 +216,6 @@
 
 	async function save() {
 		if (!selected || saving) return;
-		if (demo) {
-			toast($_('demo.readonly'));
-			return;
-		}
 		saving = true;
 		try {
 			const target = translateTarget(selected, targetLocale);
@@ -259,7 +250,7 @@
 	// set the tracked status for the selected row + target locale, then reload + re-point `selected` at
 	// the fresh row so the control highlight and the list marker reflect the new stored value.
 	async function setStatus(status: LocStatus) {
-		if (!selected || saving || demo) return;
+		if (!selected || saving) return;
 		saving = true;
 		try {
 			await saveLocStatus(getUserStorage(), selected, targetLocale, status);
@@ -360,7 +351,7 @@
 									class="status-opt {s}"
 									class:cur={st === s}
 									aria-pressed={st === s}
-									disabled={saving || demo}
+									disabled={saving}
 									onclick={() => setStatus(s)}
 								>
 									{$_(`translate.status.${s}`)}
@@ -368,20 +359,13 @@
 							{/each}
 						</div>
 					</div>
-					<div
-						class="target-edit"
-						use:submitOnEnter={demo || saving ? undefined : () => void save()}
-					>
-						<WikiDetail detail={targetDetail} editable={!demo} {draft} />
+					<div class="target-edit" use:submitOnEnter={saving ? undefined : () => void save()}>
+						<WikiDetail detail={targetDetail} editable {draft} />
 					</div>
 					<div class="save-row">
-						{#if demo}
-							<p class="demo-note">{$_('demo.readonly')}</p>
-						{:else}
-							<button class="save" onclick={save} disabled={saving}>
-								{saving ? $_('translate.saving') : $_('translate.save')}
-							</button>
-						{/if}
+						<button class="save" onclick={save} disabled={saving}>
+							{saving ? $_('translate.saving') : $_('translate.save')}
+						</button>
 					</div>
 				{:else}
 					<p class="pick">{$_('translate.pickEntry')}</p>
@@ -552,14 +536,6 @@
 	.save:disabled {
 		opacity: 0.6;
 		cursor: default;
-	}
-	.demo-note {
-		font-size: var(--font-size-sm);
-		color: var(--color-text-muted);
-		border: var(--border-thin) solid var(--color-border);
-		border-radius: var(--radius);
-		padding: var(--space-2-5) var(--space-3);
-		margin: 0;
 	}
 	.pick {
 		color: var(--color-text-muted);
