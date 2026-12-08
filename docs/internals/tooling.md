@@ -265,6 +265,9 @@ particular type-checks *nothing*, because vite transpiles with esbuild.
   `--tsconfig` and `--no-tsconfig`, no file filter — a type gate that skips the callers is not a type
   gate. For a tight loop use `pnpm check:watch`: one full pass, then each save re-checks in about a
   second.
+- **The service worker is type-checked on its own.** It runs on the WebWorker lib, which cannot
+  share a program with the DOM one, so the root `tsconfig.json` excludes `src/service-worker/` and
+  `pnpm check` ends with `tsc -p src/service-worker` against that directory's own config.
 - **Browser tests need a local chromium.** `*.browser.test.ts` run under the `browser` vitest project;
   a fresh machine needs `pnpm exec playwright install chromium` first — and so does an OLD machine
   after a playwright bump, because each release pins its own chromium build number and the previous

@@ -1093,7 +1093,8 @@ none, so pass `label` (which becomes `aria-label` plus `role="img"`). Beside a t
 holding a gold sword, every end of the sword square or pointed, and its hilt one shape. The tab
 uses it as it is; `pnpm tauri icon src/lib/assets/favicon.svg` renders the desktop set in
 `src-tauri/icons/` from it, keeping only the files `tauri.conf.json` names and the store logos beside
-them. The picks and what was turned down are `design-preview/archive/favicon-variants.html`.
+them; with `-o static/icons -p 192,512` it renders the two sizes the web manifest names. The picks
+and what was turned down are `design-preview/archive/favicon-variants.html`.
 
 **An icon never lives in a string** — not in an i18n catalog, where a translator would carry or drop
 the app's iconography, and not in a status or kind map. Map to an `IconName` and render it.

@@ -1816,7 +1816,7 @@
 	"demo": {
 		"badge": "Demo · in active development",
 		"title": "Heads up — this demo only ships the free SRD content",
-		"body": "Charnik is in active development. We can only include the <b>SRD</b> — the part of the rules its publisher released for free under CC-BY. The rest belongs to the publisher, not us, so a lot of it legally can't be here out of the box: <b>Artificer</b>, <b>Aasimar</b>, the <b>Beholder</b>, most <b>subclasses</b>, and loads of <b>spells & monsters</b>. But nothing holds you back — make your own <b>homebrew</b> and, with the flexible spreadsheet system, add whatever you want: from species and classes to spells. You can also download the full desktop app for your computer — it keeps all your data local and needs no internet connection.",
+		"body": "Charnik is in active development. We can only include the <b>SRD</b> — the part of the rules its publisher released for free under CC-BY. The rest belongs to the publisher, not us, so a lot of it legally can't be here out of the box: <b>Artificer</b>, <b>Aasimar</b>, the <b>Beholder</b>, most <b>subclasses</b>, and loads of <b>spells & monsters</b>. But nothing holds you back — make your own <b>homebrew</b> and, with the flexible spreadsheet system, add whatever you want: from species and classes to spells. You can also download the desktop app — it keeps your data as plain files on your computer that you can open, back up and edit.",
 		"download": "⬇ Download the desktop app"
 	},
 	"drafts": {
