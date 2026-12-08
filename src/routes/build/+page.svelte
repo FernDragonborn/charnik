@@ -80,6 +80,8 @@
 			build.hydrate(edited);
 			const waiting = record?.of === edited.id ? record : await findDraftOf(getUserStorage(), edited.id);
 			if (waiting) build.resumeEdit(waiting);
+			// opened from Level up: the level to place is the first question, not a + to find
+			if (page.url.searchParams.has('levelup')) build.levelUp.begin();
 		} else if (record) build.hydrateDraft(record); // a new build, or an edit whose character is gone
 		else build.reset(); // no draft by that id: deleted from another window, or hand-edited into nonsense
 	});

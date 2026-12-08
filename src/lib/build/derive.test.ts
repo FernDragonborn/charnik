@@ -138,6 +138,7 @@ describe('buildTodos', () => {
 		hasSpecies: true,
 		needsSpeciesOption: false,
 		hasBackground: true,
+		levelOwed: null,
 		hasClass: true,
 		openSubclasses: [],
 		pointsLeft: 0,
@@ -199,7 +200,12 @@ describe('buildTodos', () => {
 			kinds({ ...done, name: '  ', hasSpecies: false, hasBackground: false, hasClass: false })
 		).toEqual(['name', 'species', 'class', 'background']);
 	});
-	it('a species with lineages needs one chosen', () => {
+	it('a level-up waits on the class that gains the level, until one has it', () => {
+		expect(buildTodos({ ...done, levelOwed: 9 })).toEqual([
+			{ kind: 'levelUp', key: 'levelUp', values: { level: 9 }, required: true },
+		]);
+	});
+		it('a species with lineages needs one chosen', () => {
 		expect(kinds({ ...done, needsSpeciesOption: true })).toEqual(['speciesOption']);
 	});
 	it('unspent points only count in point-buy', () => {

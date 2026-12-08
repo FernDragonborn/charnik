@@ -226,6 +226,20 @@
 	border-radius: var(--radius-sm);
 	padding: var(--space-0-5) 0;
 }
+/* a feature the level being placed brings — green, because red is the subclass's badge */
+.build-page .lvl.is-new {
+	border-color: var(--color-good);
+	background: var(--color-good-soft);
+	color: var(--color-good);
+}
+.build-page .new-tag {
+	margin-inline-start: var(--space-1-5);
+	font-size: var(--font-size-micro);
+	font-weight: 600;
+	letter-spacing: 0.06em;
+	text-transform: uppercase;
+	color: var(--color-good);
+}
 .build-page .ftext {
 	min-width: 0;
 	display: flex;

@@ -23,6 +23,7 @@
 	import FormsPane from './FormsPane.svelte';
 	import OptionsPane from './OptionsPane.svelte';
 	import StartingEquipmentPane from './StartingEquipmentPane.svelte';
+	import LevelUpPane from './LevelUpPane.svelte';
 	import GuideSteps from './GuideSteps.svelte';
 	import { isStepDone, walkable } from '../guide-steps';
 	import { targetForTodo, sameTarget } from '../inspector-specs';
@@ -32,6 +33,7 @@
 	/** Which component answers each edit target. A table keyed by the pane union, so a pane added to
 	 *  `EDIT_PANES` and forgotten here is a type error rather than a blank pane. */
 	const PANE_COMPONENT: Record<EditPane, Component> = {
+		levelUp: LevelUpPane,
 		abilities: AbilitiesPane,
 		originFeat: OriginFeatPane,
 		skills: SkillsPane,

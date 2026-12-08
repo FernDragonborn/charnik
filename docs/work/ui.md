@@ -10,22 +10,6 @@
   phone widths and fix what does not mirror: glyphs that point along the line (back, onward, a
   collapsed row) first.
 
-- [ ] **LEVELUP-ENTRY · a level-up opens on a builder that says it is finished.** Level up on the
-  play screen opens the builder on the saved character at its saved level: the review bar reads
-  Ready and Save changes, and the walk is not offered, until the player presses + on a class — the
-  one act a level-up is for, and nothing on the page points at it but the resting inspector's line.
-  Saving there writes the character back unchanged. Measured on a 5e Barbarian: level 1 on entry,
-  no todo; + gave level 2 (23 hit points, Reckless Attack, Danger Sense) and level 3 the subclass
-  step the walk then opened. A one-class character could arrive with its class already raised, as a
-  default the player sees and takes back with −, and a multiclass one could be asked which class
-  gains the level. The maintainer's direction: the builder stays as it is (the live sheet, one
-  choice at a time in the inspector), no class is chosen for the player, and the inspector asks
-  briefly. Entry opens the inspector on "Level 9 · which class gains it?", one press takes a class,
-  and the sheet marks what the level brought as new with a badge of its own (the red badge is the
-  subclass's). Drawn on the real builder in `design-preview/levelup-entry-variants.html`, made by
-  `_levelup-entry-build.mjs` beside it, which stays local: A1 the picker's grid of cells, A2 a plain
-  list, one line per class. **Left:** the maintainer's pick, then the build.
-
 - [ ] **PICK-CONTROL-STUDY · which rendering of a two-state choice players actually read — asked of
   users, not of us.** FINESSE-ABILITY shipped the first one: both abilities standing with the live
   one lit (`STR DEX`), on the attack row of a finesse weapon. Three renderings went up first and the

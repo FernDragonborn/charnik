@@ -29,6 +29,7 @@ import { getUserStorage } from '#lib/storage/provider.ts';
 import type { LoadedRow, LoadedRowByType } from '#lib/content/loader.ts';
 import { openSubclassChoices } from '#lib/build/derive.ts';
 import { buildTodos, type BuildTodo } from '#lib/build/build-todos.ts';
+import { LevelUpPick } from './level-up-pick.svelte';
 import { Inspector, targetForTodo } from './inspector.svelte';
 import { ClassRows } from './class-rows.svelte';
 import { SkillPicks } from './skill-picks.svelte';
@@ -135,6 +136,7 @@ export class BuildVM {
 		this.editResumed = false;
 		this.spellPicks.preparing = false;
 		this.edit = null;
+		this.levelUp.end();
 		this.pickedPhoto = null; // bytes belong to the build they were picked for, not to the next one
 		this.draft = blankDraft();
 		this.classPicks.clear();
@@ -179,6 +181,7 @@ export class BuildVM {
 		this.editResumed = false;
 		this.spellPicks.preparing = false;
 		this.edit = null;
+		this.levelUp.end();
 		this.pickedPhoto = null; // see `reset`
 		// parsed, not cast: the record is a file the user can edit and an older Charnik may have written
 		this.draft = parseDraftState(record.draft);
@@ -212,6 +215,7 @@ export class BuildVM {
 		this.drafts.renew();
 		this.inspector.close();
 		this.guide.stop();
+		this.levelUp.end();
 		this.edit = {
 			id: char.id,
 			play: char.play,
@@ -396,6 +400,8 @@ export class BuildVM {
 	/** Class-scoped picks by class ref, for as long as this draft lives. */
 	classPicks = new Map<string, ClassScopedPicks>();
 	classRow = $derived(rowOfType(this.row(this.classRows.primaryClassId), 'class'));
+	/** Which class gains the level a level-up places — see level-up-pick.svelte.ts. */
+	levelUp: LevelUpPick = new LevelUpPick(() => this);
 
 	/** Which spells are chosen, and the Strict caps over them — see spell-picks.svelte.ts. */
 	spellPicks = new SpellPicks(() => this);
@@ -652,6 +658,7 @@ export class BuildVM {
 			hasSpecies: !!this.draft.speciesId,
 			needsSpeciesOption: this.speciesOptions.length > 0 && !this.draft.speciesOptionId,
 			hasBackground: !!this.draft.backgroundId,
+			levelOwed: this.levelUp.owed ? this.levelUp.to : null,
 			hasClass: !!this.classRows.primaryClassId,
 			openSubclasses: this.openSubclasses,
 			pointsLeft: this.abilities.pointsLeft,

@@ -118,7 +118,8 @@
 			"removeClass": "Remove this class",
 			"arrives": "Arrives at level {level}.",
 			"arrivesFromSubclass": "Arrives at level {level} from your subclass.",
-			"classWord": "class"
+			"classWord": "class",
+			"new": "new"
 		},
 		"defenses": {
 			"all": "all",
@@ -461,7 +462,9 @@
 			"originFeatTitle": "Origin feat",
 			"originFeatBlurb": "Your background grants this feat outright — it is not picked and cannot be cleared. What is left here is what the feat asks you.",
 			"featureFeatTitle": "Feat from {feature}",
-			"featureFeatBlurb": "{feature} grants a feat and lets you pick which one. Whatever the feat then asks back — an ability, skills, a spell list — it asks right here."
+			"featureFeatBlurb": "{feature} grants a feat and lets you pick which one. Whatever the feat then asks back — an ability, skills, a spell list — it asks right here.",
+			"levelUpTitle": "Level {level}",
+			"levelUpBlurb": "Which class gains it?"
 		},
 		"spells": {
 			"title": "Spellcasting",
@@ -546,7 +549,8 @@
 			"spellsOver": "{count, plural, one {Remove # spell — over the cap.} other {Remove # spells — over the cap.}}",
 			"featureFeat": "{feature} ({class} {level}): choose the feat it grants.",
 			"startingEquipment": "Choose your starting equipment.",
-			"kitPicks": "{count, plural, one {Choose # more item of your starting equipment.} other {Choose # more items of your starting equipment.}}"
+			"kitPicks": "{count, plural, one {Choose # more item of your starting equipment.} other {Choose # more items of your starting equipment.}}",
+			"levelUp": "Choose which class gains level {level}."
 		},
 		"undo": "Undo (Ctrl+Z)",
 		"unnamed": "Unnamed",
@@ -579,6 +583,14 @@
 			"skip": "Skip for now",
 			"next": "Next · {step}",
 			"finish": "Finish"
+		},
+		"levelUp": {
+			"newClass": "New class",
+			"newClassSub": "level 1 in another class",
+			"nothingNew": "no new feature",
+			"brought": "What level {level} brings",
+			"readLess": "Show less",
+			"readMore": "Show more"
 		}
 	},
 	"coinName": {

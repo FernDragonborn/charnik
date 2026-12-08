@@ -73,7 +73,7 @@ export class Inspector {
 	spec = $derived.by<Spec | null>(() => {
 		const t = this.target;
 		if (!t) return null;
-		return editSpecFor(t) ?? pickSpecFor(t, this.host());
+		return editSpecFor(t, this.host()) ?? pickSpecFor(t, this.host());
 	});
 
 	pick = $derived<PickSpec | null>(this.spec?.kind === 'pick' ? this.spec : null);
