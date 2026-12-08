@@ -325,9 +325,24 @@
     script that runs in the page, and evictable (DEMO-FULL ▸ storage). iroh needs the raw Ed25519
     bytes, so a non-extractable WebCrypto key does not fit. A web seat is therefore one session by
     default, and remembering it is the person's choice, said with what it costs.
-  - **A web GM** depends on whether a browser endpoint can accept connections through its relay; n0's
-    browser examples include an echo server, which suggests it can (to confirm in code). A web player
-    comes first either way.
+  - **A web GM** depends on whether a browser endpoint can accept connections through its relay. It
+    can: iroh 1.4's `Endpoint::accept` carries no `wasm_browser` gate, and in a browser every path
+    is the relay's, so what a GM's page accepts is what its relay brings. A web player comes first
+    either way.
+  - **What the Rust carries to the browser, read from the code.** `wire.rs` is serde and
+    `data-encoding` only, and its two secrets come from `getrandom`, which needs its `wasm_js`
+    backend there. `records.rs` holds iroh's keys and signatures, and reads `Instant::now` and
+    `SystemTime::now`, which panic on `wasm32-unknown-unknown`: they become `web-time`'s, or
+    n0's own re-export of it. The player half of `session.rs` (`join` and what it starts) spawns
+    with `tokio::spawn`, derives the knocking key under `spawn_blocking`, and waits with
+    `tokio::time`; in a page those are a local spawn and the browser's timers, and the key
+    derivation either runs where it is or moves to a worker, which is a measurement to make.
+  - **A browser build of iroh compiles `ring`'s C**, with `tls-ring` as the app uses it, so the
+    machine that builds it needs clang with the wasm backend. The CI runners have one; a
+    maintainer's Windows machine without LLVM does not, and `cargo check` stops at `ring`'s build
+    script. **Left:** with clang present, build `wire.rs` and `records.rs` unchanged for
+    `wasm32-unknown-unknown` (`RUSTFLAGS='--cfg getrandom_backend="wasm_js"'`), then the player
+    half, and write the spec from what fails.
 - **DEMO-FULL · the web demo saves, installs and fetches packs.** The maintainer's call
   (`../plan.md` ▸ The web demo carries everything a browser allows). Today the hosted demo is
   read-only by a build flag (`config/demo.ts` ▸ `isReadOnlyContent`), not by a limit of the
