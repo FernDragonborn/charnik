@@ -13,6 +13,7 @@ type TodoKind =
 	| 'speciesOption'
 	| 'background'
 	| 'class'
+	| 'levelUp'
 	| 'subclass'
 	| 'abilities'
 	| 'skills'
@@ -54,6 +55,8 @@ export interface BuildTodoInput {
 	/** The species offers subraces/lineages and none is picked yet. */
 	needsSpeciesOption: boolean;
 	hasBackground: boolean;
+	/** The level a level-up places, while no class has taken it yet; `null` otherwise. */
+	levelOwed: number | null;
 	hasClass: boolean;
 	/** Class rows whose subclass is due at their level and still unchosen. */
 	openSubclasses: { index: number; className: string; level: number }[];
@@ -245,6 +248,8 @@ export function buildTodos(d: BuildTodoInput): BuildTodo[] {
 	need(!d.needsSpeciesOption, 'speciesOption');
 	need(d.hasClass, 'class');
 	need(d.hasBackground, 'background');
+	if (d.levelOwed !== null)
+		out.push({ kind: 'levelUp', key: 'levelUp', values: { level: d.levelOwed }, required: true });
 
 	for (const s of d.openSubclasses)
 		out.push({

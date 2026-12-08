@@ -266,7 +266,7 @@ position and are given per wave, because most of them were learned the hard way.
   them: COMBAT-RAIL's border dragged with a mouse and the rail's look on an installed build; on a
   real phone or tablet, a tap inside a draggable row pressing once and the slot and resource
   steppers under a thumb, and the 32px floor the pills, selects and search field take under a
-  finger (PHONE-ROUTES); the pick among LEVELUP-ENTRY's variants; a
+  finger (PHONE-ROUTES); a
   survey of players on how TABLE-LINK-LOG hides one roll of an action; a test release for APPIMAGE-UPDATE-INFO, and the catalog's test of 0.9.0 for CATALOG-SCREENSHOT;
   PICK-CONTROL-STUDY's session with players; a GM's table requests on a real table, where each
   join asks a native question a person answers; the app read with a screen reader, and its hover

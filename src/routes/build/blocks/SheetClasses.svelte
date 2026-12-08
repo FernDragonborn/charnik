@@ -33,6 +33,9 @@
 			: []
 	);
 	const gained = $derived(features.filter((f) => f.gained));
+	/** Brought by the level a level-up is placing — marked, so the player sees what the level did. */
+	const isNew = (f: (typeof features)[number]) =>
+		b.levelUp.from !== null && f.level > b.levelUp.savedLevelOf(f.classId);
 	const upcoming = $derived(features.filter((f) => !f.gained));
 
 	/** Multiclass features are two lists that happen to share a sheet, not one list: a Wizard's
@@ -191,9 +194,12 @@
 					use:provenance={$_('build.picker.readMore')}
 					onclick={() => readFeature(f.row.effectiveId)}
 				>
-					<span class="lvl" class:sub={f.fromSubclass}>{f.level}</span>
+					<span class="lvl" class:sub={f.fromSubclass && !isNew(f)} class:is-new={isNew(f)}>{f.level}</span>
 					<span class="ftext">
-						<b>{rowName(f.row)}</b>
+						<b
+							>{rowName(f.row)}{#if isNew(f)}<span class="new-tag">{$_('build.classes.new')}</span
+								>{/if}</b
+						>
 						{#if prose}<span class="clamp-2">{prose}</span>{/if}
 					</span>
 				</button>

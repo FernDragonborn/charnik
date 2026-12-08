@@ -691,7 +691,15 @@ shortcut is not a way in for someone who never learns it. A step is a snapshot o
 take back rather than one per keystroke. Nothing there knows what a class is, which is why a new field
 on the draft is undoable the moment it exists — and it is what makes the fast gestures safe to offer.
 
-**Level-up reuses this page** (`?levelup=<slug>`), and a character may be built at ANY starting level:
+**Level-up reuses this page** (`?levelup=<slug>`), and opens on the one question it is for: the
+inspector asks which class gains the new level (`level-up-pick.svelte.ts`, `LevelUpPane`), a blocking
+todo until a class has it, so Save waits on the answer and nothing is chosen for the player. One line
+per class says its next level and what that level is named for; a press gives the level, moving it
+from the class that had it, and the line opens on what the level brought, each feature a collapsed
+article that a press reads in full. A level that owes a pick of its own — a feat slot, a subclass —
+moves the inspector straight to it. The sheet marks what the level brought with a green badge and
+"new"; red stays the subclass's. A new class takes the level back and opens its class picker.
+A character may be built at ANY starting level:
 every subclass and every ASI/feat slot the chosen levels opened is its own todo line, and the
 class-features list shows every level up to this one plus a three-level look-ahead. A species that
 grants a feat by choice (`species.feat_choice`) adds one more line and one more slot, under the

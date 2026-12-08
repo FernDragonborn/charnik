@@ -257,6 +257,8 @@ export function openSubclassChoices(
 export interface ClassFeatureLine {
 	level: number;
 	className: string;
+	/** The class row's ref, as a draft's class entry holds it. */
+	classId: string;
 	row: LoadedRowByType<'class_feature'>;
 	/** False for the look-ahead rows — what the next level or two will bring. */
 	gained: boolean;
@@ -295,6 +297,7 @@ export function classFeatureLines({
 	].map((f) => ({
 		level: f.level,
 		className: nameOf(f.classRow),
+		classId: f.classRow.effectiveId,
 		row: f.row,
 		gained: f.gained,
 		fromSubclass: f.fromSubclass,

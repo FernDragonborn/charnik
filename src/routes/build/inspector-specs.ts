@@ -41,6 +41,7 @@ export type InspectorHost = Pick<
 	| 'pickSpecies'
 	| 'pickBackground'
 	| 'classRows'
+	| 'levelUp'
 >;
 
 /** Which thing on the sheet the inspector is currently about. */
@@ -88,6 +89,8 @@ export const sameTarget = (a: InspectorTarget | null, b: InspectorTarget | null)
  * one either way (ui.md §1: never a scroll container around another).
  */
 export const EDIT_PANES = {
+	// an `edit` pane: the answer is a class ROW of this character, not a content row to pick
+	levelUp: { titleKey: 'levelUpTitle', blurbKey: 'levelUpBlurb', ownsScroll: false },
 	abilities: { titleKey: 'abilitiesTitle', blurbKey: 'abilitiesBlurb', ownsScroll: false },
 	// an `edit` pane rather than a `pick` one because nothing here is chosen: the background hands the
 	// feat over, and the pane exists for the questions it then asks back
@@ -172,10 +175,11 @@ export function targetForTodo(todo: BuildTodo): InspectorTarget | null {
  *  stays the only list of them. */
 const isEditPane = (id: InspectorTarget['id']): id is EditPane => id in EDIT_PANES;
 
-export function editSpecFor(t: InspectorTarget): EditSpec | null {
+export function editSpecFor(t: InspectorTarget, b?: Pick<InspectorHost, 'levelUp'>): EditSpec | null {
 	if (!isEditPane(t.id)) return null;
 	const { titleKey, blurbKey } = EDIT_PANES[t.id];
-	return { kind: 'edit', pane: t.id, titleKey, blurbKey };
+	const level = t.id === 'levelUp' ? b?.levelUp.to : null;
+	return { kind: 'edit', pane: t.id, titleKey, blurbKey, ...(level ? { values: { level } } : {}) };
 }
 
 /** Why a settled choice cannot be re-made, as a catalog KEY — this module has no locale. */
