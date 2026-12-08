@@ -8,7 +8,7 @@ BEFORE writing a CSS class or a TS helper, so existing ones get reused instead o
 Regenerate with `pnpm surface`. Covers `src/lib` only (routes/tests excluded),
 EXCEPT the duplicate-suspects section, which scans all of `src`.
 
-## Duplicate suspects (147)
+## Duplicate suspects (148)
 
 Review list, NOT a gate: same names / identical bodies / identical literal arrays in
 2+ files. Before adding to it, check whether the shared home already exists; before
@@ -69,6 +69,7 @@ reused for genuinely different things) — judge, then either merge or leave.
 - `answerReask` ×2 — src/routes/build/blocks/SheetInventory.svelte · src/routes/combat/blocks/panels/InventoryPanel.svelte
 - `articleKey` ×2 — src/lib/content/edition-pairs.ts · src/lib/content/sources.svelte.ts
 - `ask` ×2 — src/lib/components/settings/BrowserStorageKeeping.svelte · src/routes/dev/plugin-consent/+page.svelte
+- `at` ×2 — src/lib/character/spellbook.ts · src/service-worker/index.ts
 - `because` ×2 — src/lib/actions/dragMotion.ts · src/lib/content/remote/pack-update-state.svelte.ts
 - `blankDraft` ×2 — src/lib/content/homebrew.ts · src/routes/build/draft.ts
 - `carrier` ×2 — src/lib/effects/plugin.bench.ts · src/test-support/plugin-fixtures.ts
@@ -3095,4 +3096,4 @@ A shared class lives in exactly ONE place. Reuse before making a scoped lookalik
 - `const touchHoldLengthMs` — A save holding a length this build does not know reads as standard.
 
 ---
-_68 tokens · 121 global classes · 66 components · 1875 exports across 267 modules · 147 duplicate suspects._
+_68 tokens · 121 global classes · 66 components · 1875 exports across 267 modules · 148 duplicate suspects._

@@ -1,0 +1,14 @@
+{
+	"name": "Charnik",
+	"short_name": "Charnik",
+	"description": "A character tracker for D&D 5e and 5.5e.",
+	"start_url": "./",
+	"scope": "./",
+	"display": "standalone",
+	"background_color": "#0f1116",
+	"theme_color": "#0f1116",
+	"icons": [
+		{ "src": "icons/192x192.png", "sizes": "192x192", "type": "image/png" },
+		{ "src": "icons/512x512.png", "sizes": "512x512", "type": "image/png" }
+	]
+}

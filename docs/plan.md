@@ -273,7 +273,9 @@ position and are given per wave, because most of them were learned the hard way.
   PICK-CONTROL-STUDY's session with players; a GM's table requests on a real table, where each
   join asks a native question a person answers; the app read with a screen reader, and its hover
   timing felt by hand; whether to install LLVM on the Windows machine, which TABLE-LINK-WEB's
-  browser build of iroh needs, or to run that build on CI.
+  browser build of iroh needs, or to run that build on CI; on an iPhone, whether Safari keeps the
+  web build's data past seven days without a visit once it is added to the Home Screen or its
+  storage is persisted (DEMO-FULL).
 
   **Part 2 · a table, minimally.** TABLE-LINK-MVP, the smallest table worth sitting at, to the
   specification in `internals/table-link.md`: a GM hosts and players join with approval outside

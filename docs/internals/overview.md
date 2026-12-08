@@ -66,7 +66,10 @@ cycle.
 - **Web** — IndexedDB or OPFS, never `localStorage` (a 5 MB cap is not a storage story). The shipped
   packs are fetched as static assets once and seeded into IndexedDB, as the desktop seeds them onto
   disk, so a translation or an edit of a shipped row saves; `watch` is a no-op, and there is no
-  folder picker. Browser storage is evictable, so **export is the backup story**.
+  folder picker. Browser storage is evictable, so **export is the backup story**. The build installs
+  as an app (`static/manifest.webmanifest`) and opens offline: `src/service-worker/` caches every
+  file of the deploy under its version, is registered on the web only (a desktop build ships its own
+  files), and a new deploy takes over once every tab of the old one is closed.
 
 **`dataDir` is a folder the user can FIND.** "You own your data as plain CSV" is not true of a
 hidden per-app directory nobody can name, so the default is `<documentDir>/charnik` — visible, and

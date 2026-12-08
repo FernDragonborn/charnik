@@ -348,7 +348,8 @@
   shipped packs into IndexedDB as the desktop seeds them onto disk (`content/provider.ts`), and
   saves everywhere the desktop does: homebrew, an edited or translated shipped row, drafts. It
   checks, installs and updates packs from GitHub through `fetch` (`content/remote/pack-fetcher.ts`;
-  both hosts answer any origin). What is left:
+  both hosts answer any origin). It installs as an app and opens offline
+  (`../internals/overview.md` ▸ Web). What is left:
   - **Storage that stays.** Browser storage is evictable (`../internals/overview.md` ▸ Web).
     Settings ▸ Data says whether this browser keeps the data and asks it to on a press
     (`BrowserStorageKeeping.svelte`): Chrome and Safari decide without asking anyone and Firefox asks
@@ -357,8 +358,6 @@
     script-written storage after seven days without a visit spares a persisted origin or a Home
     Screen web app — MDN and WebKit's storage-policy post state the rule and name neither
     exemption — which is a device test.
-  - **Installable.** A manifest and a service worker for an offline shell; the app's mark (`internals/ui.md` ▸ Icons) is
-    its icon.
 - **DEP-1 · `glib 0.18.5` moderate advisory** (GHSA-wrw7-89jp-8q8g, dependabot #3) — transitive via
   Tauri's Linux webkit2gtk/wry backend; fix is `glib 0.20` (a gtk-rs major, pinned by Tauri, not a
   plain `cargo update`). Only affects a LINUX desktop build; Windows (WebView2) + the web target have
