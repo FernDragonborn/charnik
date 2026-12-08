@@ -3,14 +3,18 @@
 	// the list folds to one line of progress, since the picker under it needs the height.
 	import { _ } from '#lib/i18n/index.ts';
 	import { build } from '../build-view-model.svelte';
-	import { isStepDone } from '../guide-steps';
+	import { isStepDone, stepId } from '../guide-steps';
 	const b = build;
 
 	const steps = $derived(b.guide.steps);
 	const done = $derived(b.guide.doneCount(b.todos));
+	// an open step reads what is still owed now, not the count the walk started with; a done one
+	// keeps the words it was taken with
 	const label = (index: number) => {
 		const step = steps[index];
-		return step ? $_(`build.todo.${step.key}`, { values: step.values }) : '';
+		if (!step) return '';
+		const live = b.todos.find((todo) => stepId(todo) === stepId(step)) ?? step;
+		return $_(`build.todo.${live.key}`, { values: live.values });
 	};
 </script>
 
