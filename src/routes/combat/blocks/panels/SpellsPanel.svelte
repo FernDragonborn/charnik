@@ -264,6 +264,7 @@
 								     may cast it as a ritual as things stand. The name casts normally. -->
 								<button
 									class="ritual-cast"
+									aria-label={$_('combat.spells.castRitualName', { values: { name: r.name } })}
 									aria-disabled={!!blockedReason}
 									use:provenance={blockedReason || $_('combat.spells.castRitual')}
 									onclick={(e) => cast(r, e, { ritual: true })}>R</button
