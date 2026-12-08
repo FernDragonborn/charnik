@@ -1305,6 +1305,7 @@
 			"autoHit": "auto",
 			"bonusAction": "bonus action",
 			"castRitual": "Cast as ritual (no slot, +10 min)",
+			"castRitualName": "Cast {name} as a ritual",
 			"castUpcast": "Choose what pays for this cast",
 			"castingBlocked": "Spellcasting blocked — not proficient with {armor}",
 			"everySpell": "— every spell",
