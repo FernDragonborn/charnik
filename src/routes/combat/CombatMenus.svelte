@@ -443,6 +443,7 @@
 					<button
 						class="dur-inf"
 						class:on={combat.effects.newEffectDuration === 0}
+						aria-pressed={combat.effects.newEffectDuration === 0}
 						use:provenance={$_('combat.menu.untilRemovedTitle')}
 						onclick={() => (combat.effects.newEffectDuration = 0)}
 						><Icon name="infinity" size={13} label={$_('combat.menu.untilRemoved')} /></button

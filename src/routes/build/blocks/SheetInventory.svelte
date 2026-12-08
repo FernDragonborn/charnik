@@ -109,7 +109,7 @@
 						<button aria-label={$_('build.inventory.more')} onclick={() => b.inventory.bumpQty(entry.iid, 1)}><Icon name="plus" size={11} /></button>
 					</span>
 					{#if b.inventory.equippable(entry.item)}
-						<button class="pick-chip" class:on={entry.equipped} onclick={() => b.inventory.toggleEquipped(entry.iid)}>
+						<button class="pick-chip" class:on={entry.equipped} aria-pressed={entry.equipped} onclick={() => b.inventory.toggleEquipped(entry.iid)}>
 							{$_(entry.equipped ? 'build.inventory.equipped' : 'build.inventory.equip')}
 						</button>
 					{/if}

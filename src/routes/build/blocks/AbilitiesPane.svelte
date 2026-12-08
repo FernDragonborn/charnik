@@ -25,7 +25,7 @@
 	{#each METHODS as m (m.id)}
 		<button
 			class="pick-chip"
-			class:on={b.draft.method === m.id}
+			class:on={b.draft.method === m.id} aria-pressed={b.draft.method === m.id}
 			aria-disabled={b.abilities.methodLocked ? true : undefined}
 			use:provenance={b.abilities.methodLocked ? $_('build.strictSettled') : ''}
 			onclick={() => b.abilities.setMethod(m.id)}
@@ -104,11 +104,11 @@
 			})}</span
 		>
 		<div class="segment-group small" role="group" aria-label={$_('build.abilities.boostShape')}>
-			<button class:on={b.draft.boostShape === '2-1'} onclick={() => (b.draft.boostShape = '2-1')}
+			<button class:on={b.draft.boostShape === '2-1'} aria-pressed={b.draft.boostShape === '2-1'} onclick={() => (b.draft.boostShape = '2-1')}
 				>{$_('build.abilities.shape21')}</button
 			>
 			<button
-				class:on={b.draft.boostShape === '1-1-1'}
+				class:on={b.draft.boostShape === '1-1-1'} aria-pressed={b.draft.boostShape === '1-1-1'}
 				onclick={() => (b.draft.boostShape = '1-1-1')}>{$_('build.abilities.shape111')}</button
 			>
 		</div>
@@ -116,7 +116,7 @@
 			{#each b.abilities.backgroundBoostChoices as ab (ab)}
 				<button
 					class="pick-chip"
-					class:on={b.draft.boostPicks.includes(ab)}
+					class:on={b.draft.boostPicks.includes(ab)} aria-pressed={b.draft.boostPicks.includes(ab)}
 					onclick={() => b.abilities.toggleBoostPick(ab)}
 				>
 					{abilityShortLabel(ab, $_)}{#if b.abilities.backgroundBoosts[ab]}<span class="gold"
@@ -145,7 +145,7 @@
 				{#each b.abilities.speciesBoostAbilities as ab (ab)}
 					<button
 						class="pick-chip"
-						class:on={b.draft.speciesBoostPicks.includes(ab)}
+						class:on={b.draft.speciesBoostPicks.includes(ab)} aria-pressed={b.draft.speciesBoostPicks.includes(ab)}
 						onclick={() => b.abilities.toggleSpeciesBoostPick(ab)}
 					>
 						{abilityShortLabel(ab, $_)}

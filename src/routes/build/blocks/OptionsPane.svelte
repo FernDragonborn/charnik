@@ -46,7 +46,7 @@
 					{@const taken = b.optionPicks.answersTaken(choice, option).length}
 					<button
 						class="pick-chip"
-						class:on={b.optionPicks.holds(choice, option)}
+						class:on={b.optionPicks.holds(choice, option)} aria-pressed={b.optionPicks.holds(choice, option)}
 						aria-disabled={!b.optionPicks.canToggle(choice, option)}
 						aria-expanded={option.data.answer ? opened === option.effectiveId : undefined}
 						use:provenance={describedPlainProse(option, app.activeLocale)}
@@ -81,7 +81,7 @@
 						{#each answers as spell (spell.effectiveId)}
 							<button
 								class="pick-chip"
-								class:on={taken.includes(spell.id)}
+								class:on={taken.includes(spell.id)} aria-pressed={taken.includes(spell.id)}
 								aria-disabled={!taken.includes(spell.id) &&
 									!b.optionPicks.canToggle(choice, option)}
 								onclick={() => b.optionPicks.toggleAnswer(choice, option, spell.id)}

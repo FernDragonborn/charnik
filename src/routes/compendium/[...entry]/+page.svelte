@@ -609,6 +609,7 @@
 						<button
 							class="dropdown-option"
 							class:on={groupBy === g.key}
+							aria-pressed={groupBy === g.key}
 							onclick={() => {
 								groupBy = g.key;
 								groupOpen = false;

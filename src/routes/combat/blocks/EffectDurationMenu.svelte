@@ -58,6 +58,7 @@
 			type="button"
 			class="dur-item"
 			class:on={rounds === p.rounds || (p.rounds === null && rounds == null)}
+			aria-pressed={rounds === p.rounds || (p.rounds === null && rounds == null)}
 			onclick={() => pick(p.rounds)}>{$_(p.label)}</button
 		>
 	{/each}

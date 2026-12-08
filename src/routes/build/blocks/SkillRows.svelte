@@ -60,7 +60,7 @@
 					{#if b.skillPicks.expertiseOffered(skill)}
 						<button
 							class="x2"
-							class:on={expert}
+							class:on={expert} aria-pressed={expert}
 							use:provenance={$_('build.skills.expertiseHint')}
 							onclick={() => b.skillPicks.toggleExpertise(skill)}>×2</button
 						>
