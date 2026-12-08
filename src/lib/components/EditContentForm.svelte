@@ -110,6 +110,7 @@
 			: { kind: 'add', type, addGuid },
 	);
 	const readOnly = isReadOnlyContent();
+	const uid = $props.id();
 
 	// initial-only capture is intended: the parent remounts this form with {#key type}, so the
 	// draft resets cleanly whenever the type changes. Editor mode seeds from the row; a resumed
@@ -327,13 +328,20 @@
 	</div>
 	<input class="titlein" placeholder={$_('contentField.name')} bind:value={draft.name_en} />
 	<div class="id-row">
-		<span class="id-label">id</span>
+		<span class="id-label" id="{uid}-id">id</span>
 		{#if editing}
 			<!-- id is locked in editor mode: a fork keeps the SRD id so it sorts above the original -->
-			<input class="id-input" value={draft.id} readonly aria-readonly="true" />
+			<input
+				class="id-input"
+				aria-labelledby="{uid}-id"
+				value={draft.id}
+				readonly
+				aria-readonly="true"
+			/>
 		{:else}
 			<input
 				class="id-input"
+				aria-labelledby="{uid}-id"
 				placeholder={slugify(draft.name_en ?? '') || 'auto'}
 				bind:value={draft.id}
 			/>
@@ -445,8 +453,8 @@
 		</p>
 	{:else}
 		<div class="target-row">
-			<span class="systems-label eyebrow">{$_('homebrewForm.targetLabel')}</span>
-			<select class="target-select" bind:value={sel}>
+			<span class="systems-label eyebrow" id="{uid}-target">{$_('homebrewForm.targetLabel')}</span>
+			<select class="target-select" aria-labelledby="{uid}-target" bind:value={sel}>
 				<option value={homebrewFile(type)}>{$_('homebrewForm.targetHomebrew')}</option>
 				{#each targets.filter((t) => t.file !== homebrewFile(type)) as t (t.file)}
 					<option value={t.file}

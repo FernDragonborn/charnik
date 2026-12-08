@@ -263,7 +263,7 @@ position and are given per wave, because most of them were learned the hard way.
   2. **THEME-PACK**.
   3. **APPIMAGE-UPDATE-INFO** and **CATALOG-SCREENSHOT**, which the AppImage catalog requires.
   4. **UI-READING-2** — last, over screens and controls that have settled — and what it finds:
-     UPCAST-NOTE-ONCE, PACT-ROW-DICE.
+     UPCAST-NOTE-ONCE, PACT-ROW-DICE, EFFECT-HEALTH-UNWORN.
 
   **The maintainer's checks** — what no harness reaches, collected so a session does not wait on
   them: COMBAT-RAIL's border dragged with a mouse and the rail's look on an installed build; on a
