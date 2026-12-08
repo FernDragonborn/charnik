@@ -262,8 +262,7 @@ position and are given per wave, because most of them were learned the hard way.
   1. **PICK-CONTROL-STUDY**.
   2. **THEME-PACK**.
   3. **APPIMAGE-UPDATE-INFO** and **CATALOG-SCREENSHOT**, which the AppImage catalog requires.
-  4. **UI-READING-2** — last, over screens and controls that have settled — and what it finds:
-     UPCAST-NOTE-ONCE, PACT-ROW-DICE, EFFECT-HEALTH-UNWORN.
+  4. **UPCAST-NOTE-ONCE**, **PACT-ROW-DICE** and **EFFECT-HEALTH-UNWORN**.
 
   **The maintainer's checks** — what no harness reaches, collected so a session does not wait on
   them: COMBAT-RAIL's border dragged with a mouse and the rail's look on an installed build; on a
@@ -271,7 +270,9 @@ position and are given per wave, because most of them were learned the hard way.
   steppers under a thumb, and the 32px floor the pills, selects and search field take under a
   finger (PHONE-ROUTES); the picks drawn for THEME-PACK and LEVELUP-ENTRY; a
   test release for APPIMAGE-UPDATE-INFO, and the catalog's test of 0.9.0 for CATALOG-SCREENSHOT;
-  PICK-CONTROL-STUDY's session with players.
+  PICK-CONTROL-STUDY's session with players; a GM's table requests on a real table, where each
+  join asks a native question a person answers; the app read with a screen reader, and its hover
+  timing felt by hand.
 
   **Part 2 · a table, minimally.** TABLE-LINK-MVP, the smallest table worth sitting at, to the
   specification in `internals/table-link.md`: a GM hosts and players join with approval outside
