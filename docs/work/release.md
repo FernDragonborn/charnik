@@ -213,7 +213,9 @@
   A reveal is held by `records.rs`'s and `session.rs`'s tests over the real transport and by
   `table.test.ts`. **Left:** hiding ONE roll of an action — the record is the
   action, so a hide takes the whole of it; a VTT's targets would make a single roll worth hiding
-  (damage dealt to an unseen creature), and the control is undrawn.
+  (damage dealt to an unseen creature). Drawn three ways in
+  `design-preview/table-log-hide-one-roll-variants.html` (A a Hide on each roll, B Hide opens a
+  choice, C Hide turns the rolls into a checklist); the build waits on the maintainer's pick.
 - [~] **TABLE-LINK-REMEMBER · a table that is there next week — and after the app went down.**
   Specified and built to `../internals/table-link.md` ▸ Remembering a table: the key in the OS
   store, the rest where only Rust writes, the list with Return and Forget, the native question
@@ -309,13 +311,9 @@
     web seat with that in mind.
   - **A web player first**; a web GM is read and specified beside it, since the page's prompt
     removes what kept the GM on the desktop.
-  - **The web build's CSP has no `script-src`** — `kit.csp` in `vite.config.ts` sets images,
-    forms, `base` and objects only — where the desktop's (`tauri.conf.json`) refuses inline
-    script. On the web, prose that escapes DOMPurify runs, so a prompt in the page stands on one
-    layer instead of two. A `script-src` there is the first step of this item, before any table
-    code: it is a `<meta>` the desktop webview enforces too, on top of Tauri's, so it carries
-    `'wasm-unsafe-eval'` for the plugin sandbox and SvelteKit's hashes for its own bootstrap, and
-    is driven on the real desktop app before it lands.
+  - **The web build's CSP has a `script-src`**, the desktop's own plus each page's bootstrap hash
+    (`../internals/security.md` ▸ Webview hardening), so prose that escapes DOMPurify does not run
+    on either seat and a prompt in the page stands on two layers.
   - **A backgrounded tab is a seat that drops.** Chrome freezes CPU-heavy background tabs under
     Energy Saver (from 133; <https://developer.chrome.com/blog/freezing-on-energy-saver>), throttles
     timers in long-hidden tabs, and discards tabs under memory pressure, which ends a WebSocket
