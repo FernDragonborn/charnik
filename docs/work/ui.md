@@ -18,12 +18,13 @@
   no todo; + gave level 2 (23 hit points, Reckless Attack, Danger Sense) and level 3 the subclass
   step the walk then opened. A one-class character could arrive with its class already raised, as a
   default the player sees and takes back with −, and a multiclass one could be asked which class
-  gains the level. Every answer keeps the builder as it is — the sheet live on the left, one choice
-  at a time in the inspector — and is drawn on the real builder in
-  `design-preview/levelup-entry-variants.html`, made by `_levelup-entry-build.mjs` beside it, which
-  stays local: A opens the inspector on the level as an ordinary pick among the classes, B puts an
-  empty slot for the level on the sheet and names it in the todos, C raises the first class and the
-  resting inspector says where the level went and moves it. **Left:** the maintainer's pick, then the build.
+  gains the level. The maintainer's direction: the builder stays as it is (the live sheet, one
+  choice at a time in the inspector), no class is chosen for the player, and the inspector asks
+  briefly. Entry opens the inspector on "Level 9 · which class gains it?", one press takes a class,
+  and the sheet marks what the level brought as new with a badge of its own (the red badge is the
+  subclass's). Drawn on the real builder in `design-preview/levelup-entry-variants.html`, made by
+  `_levelup-entry-build.mjs` beside it, which stays local: A1 the picker's grid of cells, A2 a plain
+  list, one line per class. **Left:** the maintainer's pick, then the build.
 
 - [ ] **PICK-CONTROL-STUDY · which rendering of a two-state choice players actually read — asked of
   users, not of us.** FINESSE-ABILITY shipped the first one: both abilities standing with the live
