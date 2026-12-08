@@ -70,8 +70,18 @@
 	type Row = (typeof combat.spellGroups)[number]['rows'][number];
 	/** What a spell row says of itself: the dice a cast rolls; failing that, what its own tokens say
 	 *  it does; failing that, the one word left for a spell whose row states neither. */
-	const says = (r: Row): string =>
-		r.summary || combat.casting.caption(r, $_) || $_('combat.spells.utility');
+	const says = (r: Row): string => {
+		const slot = combat.casting.liftedSlot(r);
+		if (slot !== undefined && r.summary) return combat.casting.castReading(r, slot, $_);
+		return r.summary || combat.casting.caption(r, $_) || $_('combat.spells.utility');
+	};
+	/** The row's text with where its dice come from, when a pact slot lifted them above the row's own. */
+	const saysWhere = (r: Row): string => {
+		const slot = combat.casting.liftedSlot(r);
+		return slot !== undefined && r.summary
+			? $_('roller.note.upcastPreview', { values: { slot, preview: says(r) } })
+			: says(r);
+	};
 	const prepLabel = (state: Row['prepState']): string =>
 		$_(state === 'always' ? 'combat.spells.alwaysPrepared' : 'combat.spells.togglePrepared');
 	const resolutionLabel = (r: Row): string =>
@@ -98,7 +108,7 @@
 	function spellMenu(r: Row, event: Event): void {
 		const caster = casterForSpell(s, r.ref);
 		const parts = [
-			says(r),
+			saysWhere(r),
 			castTime(r),
 			resolutionLabel(r),
 			...(caster
@@ -273,7 +283,7 @@
 						</span>
 						<!-- a `title` for the one thing rule 3 leaves it: the cell's own text, where the
 						     column cuts it short (Haste says three things) -->
-						<span class="spell-summary" title={says(r)}>{says(r)}</span>
+						<span class="spell-summary" title={saysWhere(r)}>{says(r)}</span>
 						{#if r.resolution}
 							<span class="resolution-tag {r.resolution}">
 								{resolutionLabel(r)}

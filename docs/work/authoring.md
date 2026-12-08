@@ -5,15 +5,6 @@
 > [`../internals/content.md`](../internals/content.md) ▸ Authoring from the UI; the ORDER is
 > [`plan.md`](../plan.md) ▸ Implementation order.
 
-- [ ] **EFFECT-HEALTH-UNWORN · an effect nothing carries is still checked.** A homebrew item saved
-  with `frobnicate:ac+1` in its effects lands in content health as healthy: effects are parsed by
-  the derive, which runs over what a character carries, so an unknown token surfaces only once some
-  character wears the row — and the author who just typed it is told nothing. The loader cannot parse
-  a token itself (the effects module is removable; `src/lib/content` never imports it).
-  **Left:** where the effects module is present, run `parseToken` over every `effects` cell once per
-  load through the same seam the derive joins at, and list each `unknown` with its file and row; the
-  homebrew form's Effects field says the same as it is typed.
-
 - [ ] **ITEM-AT-THE-TABLE · make a custom item from where you are holding it, and share it with the table.**
   A big goal, not a gap in the homebrew editor. That path authors a CONTENT ROW: you leave play, open
   the compendium, pick a type, fill a schema-driven form, and the row joins the graph for every

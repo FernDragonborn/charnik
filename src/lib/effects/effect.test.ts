@@ -789,6 +789,11 @@ describe('G1 · auto_fail / auto_succeed (forced roll outcome, e.g. paralyzed �
 });
 
 describe('lintEffectTokens · content-health soft-warns over every expression slot', () => {
+	it('names a token the vocabulary does not know, carried by a character or not', () => {
+		expect(lintEffectTokens(['frobnicate:ac+1', 'flat_bonus:ac+1'])).toEqual([
+			'frobnicate:ac+1 — not an effect Charnik knows: it shows as text and changes no number',
+		]);
+	});
 	it('warns on an unusual die in a LITERAL dice bonus (fast-path `+1d7`, was silently skipped)', () => {
 		expect(lintEffectTokens(['flat_bonus:damage+1d7']).join(' ')).toContain('unusual die d7');
 	});

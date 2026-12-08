@@ -2176,7 +2176,7 @@ A shared class lives in exactly ONE place. Reuse before making a scoped lookalik
 
 ### `src/lib/effects/lint-effect-tokens.ts`
 
-- `function lintEffectTokens` — Authoring-slip warnings for one row's effect tokens (content-health): lints every L2 expression * slot — guard, value…
+- `function lintEffectTokens` — Authoring-slip warnings for one row's effect tokens (content-health, the homebrew form): a token * the vocabulary doe…
 
 ### `src/lib/effects/plugin-host.ts`
 
