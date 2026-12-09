@@ -85,9 +85,10 @@
 - [ ] **NOTES-PANEL · the Notes panel is redone as a whole.** The maintainer's call, later than the
   rest of this wave. **Left:** variants.
 
-- [ ] **NOTICE-KEYS · two notices show their raw key.** `pactRecoveryUnavailable` (pressing Magical
-  Cunning with no spent pact slot) and `slotRecoveryInvalid` sit under `combat.log` in both catalogs
-  while the code asks `combat.notice`. Move them, and add a test that every literal `key:` in
+- [ ] **NOTICE-KEYS · three notices show their raw key.** `pactRecoveryUnavailable` (pressing
+  Magical Cunning with no spent pact slot), `slotRestored` (Magical Cunning's toast, second line) and
+  `slotRecoveryInvalid` sit under `combat.log` in both catalogs while the code asks `combat.notice`.
+  A scan of every literal key in `src` against the English catalog finds no other missing one. Move them, and add a test that every literal `key:` in
   `src/lib/play` exists in the English catalog, so the next one cannot ship. **Left:** build.
 
 - [ ] **ANIMATION-START · animations start halfway.** The first time one plays, about half of it is
@@ -97,3 +98,9 @@
 
 - [ ] **EFFECT-PILL-GAP · in the Effects panel's rows, the ⓘ and the text of a pill run together.**
   No space between the glyph and its words. **Left:** build, look at it in both themes.
+
+- [ ] **DIALOG-ARROWS · ←/→ in a dialog step among its ACTION buttons, not every button in it.**
+  `trapFocus`'s `stepAmongButtons` walks all of a dialog's buttons, so in "Found a bug?" → from
+  Send to GitHub lands on the language switcher. Scope it to the dialog's row of actions (its
+  footer), and drive every system dialog — the bug report, the disk-change one, confirmations, the
+  content-health ones — by keyboard. **Left:** build, the drive.
