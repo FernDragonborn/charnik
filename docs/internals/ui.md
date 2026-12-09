@@ -478,7 +478,8 @@ good", so they are pinned here and every component follows them.
 6. **Units are imperial first with metric in parentheses** — `30 ft (9 m)`.
 7. **Resource, slot, and economy pips are click-to-set**: clicking a filled pip empties it and every
    pip after it; clicking an empty one fills it and every pip before it. Available on the left, spent
-   on the right.
+   on the right. An economy pill with no pips left to spend (an unconscious character's turn) shows
+   one spent pip, so it keeps its height.
 8. **A panel header is** a collapse chevron, the title, right-aligned actions, and a move handle.
    Panels collapse, hide, and reorder **within the two-column area only** — never a free canvas. The
    handle is in the tab order and answers the arrow keys — up/down inside the column, left/right
@@ -900,6 +901,7 @@ during the fight it is for. **Whose die it is decides where a statement stands**
 holds being hit — the Armor Class, its case bonuses (`QualifiedDefense` with target `ac`) and what an
 attacker rolls at you (`IncomingAttack`, which has no target at all) — and the rows under a divider
 hold the rest: damage you take, conditions, each other qualified target (`Your saves`), senses. A
+sense is said here and nowhere else: the Effects panel lists no tag for it. A
 host that prints the AC beside the strip — the play sheet's tile, the narrow AC popover — passes
 `showArmorClass={false}`.
 
@@ -991,7 +993,8 @@ and then the type that owns it — amount, type, press, the order a table says "
 pass for a pointer. The type is the tray's own pill and opens the tray's two-column menu with the
 sheet's defended types leading, or is typed without leaving the field (`12 f ↵`) and found by the
 tray's own matcher, in whatever language it is typed (`hit-line.ts` over `roller-vocabulary`). The
-pill and the menu rows are the tray's classes, shared in `components.css`. The minus says a number
+pill and the menu rows are the tray's classes, shared in `components.css`; ←/→ in the menu cross
+its two columns, and the whole box of the amount takes the press that focuses it. The minus says a number
 only when a defense changed it, and its width is reserved so saying it moves nothing. The line is
 one width whatever the sheet defends; a defended type costs two presses here, or two keys. Two
 other ways of saying a hit were drawn and stand as mocks, not built: the defended types as glyph

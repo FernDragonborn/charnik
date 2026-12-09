@@ -267,6 +267,8 @@ position and are given per wave, because most of them were learned the hard way.
   3. **VOLLEY-LOG**.
   4. **ANIMATION-START**, reproduce the remaining report.
   5. **ITEMS-NARROW** and **NOTES-PANEL** — design sessions, variants first.
+  6. **SPELL-PICK-SIZE** — what changed is shown to the maintainer first, then variants.
+  7. **ITEM-ADD-ANCHOR** — reproduce on the web build first.
 
   **The maintainer's checks** — what no harness reaches, collected so a session does not wait on
   them: COMBAT-RAIL's border dragged with a mouse and the rail's look on an installed build; on a
