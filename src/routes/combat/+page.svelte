@@ -123,13 +123,15 @@
 	// autosave play-state edits back to storage (debounced), so combat persists per character
 	let saveTimer: ReturnType<typeof setTimeout>;
 	// the character the pending timer would save: switching to another inside the debounce must save
-	// this one now, or its last edit is cancelled along with the timer
+	// this one now, or its last edit is cancelled along with the timer. The same character in a new
+	// object is a fresh read of its file: the copy it replaces is stale, and writing it would make the
+	// fresh one look edited elsewhere
 	let pendingSave: Character | null = null;
 	$effect(() => {
 		const c = combat.character;
 		if (pendingSave && pendingSave !== c) {
 			clearTimeout(saveTimer);
-			void saveCharacterGuarded(pendingSave);
+			if (pendingSave.id !== c?.id) void saveCharacterGuarded(pendingSave);
 			pendingSave = null;
 		}
 		if (!c) return;
