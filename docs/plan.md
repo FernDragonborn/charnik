@@ -268,7 +268,7 @@ position and are given per wave, because most of them were learned the hard way.
      **NARROW-ACTIONS-TEXT** and **WINDOW-MIN-WIDTH** — small, each one build.
   5. **PANEL-SHORTCUTS**, then **ROW-SHORTCUTS** once its keys are picked.
   6. **NARROW-LOG**, **NARROW-HEADER-KEYS**, then **NARROW-ARRANGE-DRAG**.
-  7. **NOTICE-KEYS**, **HIT-DICE-ONE-ROLL**, **TURN-PILLS-DOWN**, **HIT-TYPE-COLUMNS**,
+  7. **DIALOG-ARROWS**, **NOTICE-KEYS**, **HIT-DICE-ONE-ROLL**, **TURN-PILLS-DOWN**, **HIT-TYPE-COLUMNS**,
      **HP-FIELD-TARGET** and **EFFECT-PILL-GAP** — small, each one build.
   8. **ANIMATION-START** and **LOG-WHEEL** — reproduce first.
   9. **ITEMS-NARROW** and **NOTES-PANEL** — design sessions, variants first.
