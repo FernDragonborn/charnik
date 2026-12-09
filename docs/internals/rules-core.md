@@ -278,7 +278,10 @@ For a species and its selected option, `spells` uses character level. The castin
 one of the abilities in `spell_abilities`, contributes no spell slots and can coexist with class
 profiles. `spell_slots:resource_only` restricts leveled spells to their linked pools unless a
 second source teaches the same spell. A pool selector such as `hellish_rebuke@2` gives the level
-of its free cast. `swap_cantrip` and `swap_cantrip_list` open a replacement from the named class
+of its free cast. A plain cast pays from that pool first while it has a use left (`castPayer`,
+`usesLeftFor` in `play/cast.ts`), and a slot only when one is chosen or the uses are gone; the play
+screen shows the uses beside the spell's name. SRD 5.2.1's species say the spell may also be cast
+"using any spell slots you have", so their rows carry no `resource_only`. `swap_cantrip` and `swap_cantrip_list` open a replacement from the named class
 list on a Long Rest; `cantrip_choice` names the class list the player picks one cantrip from at
 build, kept in `build.speciesCantrip` (the 2014 High Elf).
 

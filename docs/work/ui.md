@@ -101,6 +101,6 @@
 
 - [ ] **DIALOG-ARROWS · ←/→ in a dialog step among its ACTION buttons, not every button in it.**
   `trapFocus`'s `stepAmongButtons` walks all of a dialog's buttons, so in "Found a bug?" → from
-  Send to GitHub lands on the language switcher. Scope it to the dialog's row of actions (its
-  footer), and drive every system dialog — the bug report, the disk-change one, confirmations, the
-  content-health ones — by keyboard. **Left:** build, the drive.
+  Send to GitHub lands on the language switcher. Scope it to the dialog's answers, the ones
+  `focusHalo` walks (`internals/ui.md` ▸ Accessibility), and drive every system dialog by keyboard:
+  the bug report, the disk-change one, confirmations, the content-health ones. **Left:** build, the drive.
