@@ -184,6 +184,53 @@ function weaponFor(
 	return weapons.length > 1 ? undefined : (weapons[0]?.id ?? null);
 }
 
+/** What pays for a cast: a pool, a slot reserved, or neither (a cantrip, a ritual); or why none can. */
+function castPayer(
+	character: Character,
+	sheet: CharacterSheet,
+	spell: CastSpell,
+	how: {
+		named: ResourceDef | undefined;
+		chosen: number | undefined;
+		pact: boolean | undefined;
+		ritual: boolean;
+		allows: (r: ResourceDef) => boolean;
+	},
+): { pool: ResourceDef | undefined; reserved: { key: string } | null } | { block: SaidText } {
+	const { named, chosen, pact, ritual, allows } = how;
+	const ownUses =
+		named ??
+		(chosen === undefined && !pact && !ritual
+			? usesLeftFor(character, sheet, spell, allows)
+			: undefined);
+	const reserved =
+		ownUses || ritual
+			? null
+			: reserveSlot(spell.subject.level, sheet.spellcasting.pools, character, { chosen, pact });
+	if (reserved && 'block' in reserved) return { block: reserved.block };
+	// with no slot to take it, a leveled spell is paid from the pool linked to it, spent or not — a
+	// spent one then says so as a use of the resource would
+	const pool =
+		ownUses ??
+		(!reserved && !ritual && spell.subject.level > 0 ? sheet.resources.find(allows) : undefined);
+	return { pool, reserved };
+}
+
+/**
+ * A spell a feature lets you cast from its own uses (a Tiefling's Hellish Rebuke, Magic Initiate),
+ * while one is left: those pay first — the cast the feature exists for, and the one the row offers.
+ * A slot pays only when the player chose one, or once those uses are gone.
+ */
+function usesLeftFor(
+	character: Character,
+	sheet: CharacterSheet,
+	spell: CastSpell,
+	allows: (r: ResourceDef) => boolean,
+): ResourceDef | undefined {
+	if (spell.subject.level === 0) return undefined;
+	return sheet.resources.find((r) => allows(r) && resourceSpent(character, sheet, r.id) < r.max);
+}
+
 /**
  * Pay for a cast, all of it or none: the pool or the slot, and the turn slot the casting time
  * costs. `slot` is the slot key that was spent — `null` for a cast that spends none (a cantrip, a
@@ -208,14 +255,9 @@ function payForCast(
 	// a pool this character does not have must not cast for free
 	if (poolId && (!named || !allows(named)))
 		return none(refusal(character, { text: { key: 'combat.notice.poolCannotCast' } }));
-	const { pools } = sheet.spellcasting;
-	const reserved =
-		named || ritual ? null : reserveSlot(spell.subject.level, pools, character, { chosen, pact });
-	if (reserved && 'block' in reserved) return none(refusal(character, { text: reserved.block }));
-	// a leveled spell with no slot to take it is paid from the pool linked to it (Magic Initiate)
-	const pool =
-		named ??
-		(!reserved && !ritual && spell.subject.level > 0 ? sheet.resources.find(allows) : undefined);
+	const payer = castPayer(character, sheet, spell, { named, chosen, pact, ritual, allows });
+	if ('block' in payer) return none(refusal(character, { text: payer.block }));
+	const { pool, reserved } = payer;
 	if (pool && resourceSpent(character, sheet, pool.id) >= pool.max)
 		return none(useResource(character, pool, ctx));
 	const slot = reserved?.key ?? null;

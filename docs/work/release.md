@@ -403,3 +403,6 @@
   - **A transitive one whose parent's range already admits the patched version is a stale lockfile**,
     not a missing pin: `pnpm update <name>` moves it (`devalue`, under `svelte` and `@sveltejs/kit`),
     and nothing is written to `overrides`.
+
+- [ ] **WINDOW-MIN-WIDTH · the desktop window cannot be dragged narrower than a third of the
+  screen.** **Left:** set it from the monitor's width at start (Tauri), check on the real app.

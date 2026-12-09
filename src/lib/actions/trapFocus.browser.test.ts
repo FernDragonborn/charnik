@@ -71,4 +71,22 @@ describe('trapFocus (AUDIT F8)', () => {
 		handle?.destroy?.();
 		expect(document.activeElement).toBe(outside);
 	});
+
+	it('the arrows step between its buttons, wrapping, from a button only', () => {
+		const { node, first, last } = mount();
+		cleanup = trapFocus(node)?.destroy;
+		const arrow = (code: string) =>
+			first.ownerDocument.activeElement?.dispatchEvent(
+				new KeyboardEvent('keydown', { code, bubbles: true, cancelable: true }),
+			);
+		arrow('ArrowLeft');
+		expect(document.activeElement).toBe(last);
+		arrow('ArrowDown');
+		expect(document.activeElement).toBe(first);
+		const field = document.createElement('input');
+		node.append(field);
+		field.focus();
+		arrow('ArrowLeft');
+		expect(document.activeElement).toBe(field);
+	});
 });

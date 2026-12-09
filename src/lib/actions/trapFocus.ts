@@ -20,6 +20,35 @@ export const FOCUSABLE =
  * isn't the one to land on (the data-move dialogs open on the safe choice, not the merging one).
  * Declaring it here beats a separate `$effect(() => btn.focus())` racing the action for the focus.
  */
+/** Back or forth along the arrows, by the physical key. */
+const BUTTON_STEP: Record<string, -1 | 1> = {
+	ArrowLeft: -1,
+	ArrowUp: -1,
+	ArrowRight: 1,
+	ArrowDown: 1,
+};
+
+/**
+ * A dialog's answers are a row a hand reaches for with the arrows as much as with Tab: from a button,
+ * an arrow moves to the previous or next button, wrapping. Only from a BUTTON, and only when nothing
+ * inside took the key first — a text field, a list or a group of options keeps its arrows.
+ */
+function stepAmongButtons(node: HTMLElement, e: KeyboardEvent): boolean {
+	const by = BUTTON_STEP[e.code];
+	const active = document.activeElement;
+	if (!by || e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return false;
+	if (!(active instanceof HTMLButtonElement) || !node.contains(active)) return false;
+	const buttons = [...node.querySelectorAll<HTMLButtonElement>('button:not([disabled])')].filter(
+		(button) => button.tabIndex >= 0,
+	);
+	const at = buttons.indexOf(active);
+	const next = buttons[(at + by + buttons.length) % buttons.length];
+	if (at < 0 || !next) return false;
+	e.preventDefault();
+	next.focus();
+	return true;
+}
+
 export const trapFocus: Action<HTMLElement, HTMLElement | null | undefined> = (node, initial) => {
 	const previouslyFocused = document.activeElement as HTMLElement | null;
 
@@ -44,6 +73,7 @@ export const trapFocus: Action<HTMLElement, HTMLElement | null | undefined> = (n
 	});
 
 	const onKeydown = (e: KeyboardEvent) => {
+		if (stepAmongButtons(node, e)) return;
 		if (e.key !== 'Tab') return;
 		const items = focusable();
 		const first = items[0];

@@ -199,6 +199,17 @@ export class SpellCasting {
 		return spend && 'block' in spend ? spend.block : null;
 	};
 
+	/** The uses a feature gives this spell of its own (a Tiefling's Hellish Rebuke), spent or not —
+	 *  what the row shows, so it is plain the spell is paid from them before any slot. */
+	ownUses = (r: SpellRow): { pool: ResourceDef; left: number }[] =>
+		r.level === 0
+			? []
+			: (this.host.sheet?.resources ?? []).flatMap((pool) =>
+					poolAllowsSpell(pool, r)
+						? [{ pool, left: pool.max - this.host.resources.resourceSpent(pool.id) }]
+						: [],
+				);
+
 	castablePools = (r: SpellRow): ResourceDef[] =>
 		r.level === 0 || this.blockedReason
 			? []
