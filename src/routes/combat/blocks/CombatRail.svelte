@@ -11,7 +11,7 @@
 	import Turnbar from './Turnbar.svelte';
 	import TimeSkip from './TimeSkip.svelte';
 	import Playbar from './Playbar.svelte';
-	import RailSplitter from './RailSplitter.svelte';
+	import RailSplitter, { KEEP_PX } from './RailSplitter.svelte';
 	import RollLog from '../menus/RollLog.svelte';
 	import MinePanel from './MinePanel.svelte';
 
@@ -21,7 +21,12 @@
 	let ordering = $state(false);
 </script>
 
-<aside class="combat-rail" bind:this={rail} aria-label={$_('combat.rail.label')}>
+<aside
+	class="combat-rail"
+	bind:this={rail}
+	aria-label={$_('combat.rail.label')}
+	style:--rail-log-keep="{KEEP_PX}px"
+>
 	<div
 		class="rail-head"
 		bind:this={head}
@@ -74,8 +79,9 @@
 		position: relative;
 	}
 	.rail-head {
-		/* its own height until the border is moved; then the moved height, scrolling inside it */
-		flex: 0 0 auto;
+		/* its own height until the border is moved, then the moved height — either one giving way to the
+		   log's least when the window is shorter, and scrolling inside what is left */
+		flex: 0 1 auto;
 		min-height: 0;
 		overflow: auto;
 		padding: var(--space-4) var(--space-4) var(--space-3);
@@ -114,7 +120,7 @@
 	}
 	.rail-log {
 		flex: 1 1 0;
-		min-height: 0;
+		min-height: var(--rail-log-keep);
 		overflow: auto;
 		padding: 0 var(--space-2) var(--space-2);
 	}

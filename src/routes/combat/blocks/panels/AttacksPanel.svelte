@@ -47,25 +47,27 @@
 				),
 	);
 
-	/** What an extra attack's control says on hover and on focus: what it costs, what it rolls, and
-	 *  the rule's own text — or, once it is made, why it will not fire again this turn. */
-	const extraExplanation = (extra: ExtraAttackRow, made: boolean): string =>
-		[
-			made
-				? $_('combat.notice.extraAttackMade', { values: { name: extra.name } })
-				: $_(
-						extra.cost === EXTRA_ATTACK_WORD.bonus
-							? 'combat.attacks.extraAttackBonus'
-							: 'combat.attacks.extraAttackFree',
-						{ values: { damage: formatDamageParts(extra.damageParts, $_) } },
-					),
-			describedRules(extra.rows, app.activeLocale),
-		].join('\n');
+	/** What an extra attack's control says on hover and on focus: what it costs and what it rolls — or,
+	 *  once it is made, why it will not fire again this turn. The rule's own text is the menu's. */
+	const extraSummary = (extra: ExtraAttackRow, made: boolean): string =>
+		made
+			? $_('combat.notice.extraAttackMade', { values: { name: extra.name } })
+			: $_(
+					extra.cost === EXTRA_ATTACK_WORD.bonus
+						? 'combat.attacks.extraAttackBonus'
+						: 'combat.attacks.extraAttackFree',
+					{ values: { damage: formatDamageParts(extra.damageParts, $_) } },
+				);
 
-	/** What the row says on hover and on focus: its notes, then what each property it names does —
-	 *  one line each, so the word on the row is never the whole of what the player is told. */
+	/** What the menu says of a row: its damage, its notes, then what each property it names does — one
+	 *  line each, so the word on the row is never the whole of what the player is told. The hover keeps
+	 *  only the notes: a weapon's properties are read where the player asks for them. */
 	const rowExplanation = (at: Attack): string =>
-		[attackNotes(at, $_), describedRules(attackPropertyRows(at), app.activeLocale)]
+		[
+			formatDamageParts(at.damageParts, $_),
+			attackNotes(at, $_),
+			describedRules(attackPropertyRows(at), app.activeLocale),
+		]
 			.filter(Boolean)
 			.join('\n');
 
@@ -74,12 +76,16 @@
 			{
 				title: extra?.name ?? attackName(at, $_),
 				why: extra
-					? extraExplanation(extra, combat.economy.isRollUsed(extraAttackMark(at, extra)))
-					: [formatDamageParts(at.damageParts, $_), rowExplanation(at)].filter(Boolean).join('\n'),
+					? [
+							extraSummary(extra, combat.economy.isRollUsed(extraAttackMark(at, extra))),
+							describedRules(extra.rows, app.activeLocale),
+						].join('\n')
+					: rowExplanation(at),
 				roll: (swing) =>
 					extra
 						? combat.extraAttackRoll(at, extra, null, swing)
 						: combat.attackRoll(at, null, swing),
+				opensInTray: true,
 				compendium: at.weaponRef ? articleHref(at.weaponRef) : undefined,
 				...(extra ? {} : { pin: combat.mine.pinFor(MINE_KIND.attack, at.id) }),
 			},
@@ -158,7 +164,7 @@
 					<!-- D9: the notes explain a magic weapon's own +X (already folded into toHit/damage) on hover -->
 					<button
 						class="combat-row"
-						use:provenance={rowExplanation(at)}
+						use:provenance={attackNotes(at, $_)}
 						onclick={(e) => combat.attackRoll(at, e)}
 					>
 						<span class="row-name">{attackName(at, $_)}</span><span class="combat-row-hint"
@@ -209,7 +215,7 @@
 						aria-label={$_('combat.attacks.extraAttack', {
 							values: { name: extra.name, weapon: attackName(at, $_) },
 						})}
-						use:provenance={extraExplanation(extra, made)}
+						use:provenance={extraSummary(extra, made)}
 						onclick={(e) => combat.extraAttackRoll(at, extra, e)}
 					>
 						<Icon name="corner-down-right" size={13} />
