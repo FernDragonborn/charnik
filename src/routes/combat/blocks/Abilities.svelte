@@ -6,80 +6,112 @@
 	import { combat } from '../combat-view-model.svelte';
 	import { PLAY_LAYOUT, playLayout } from '../play-layout.svelte';
 	import { why, signed, ABIL } from '#lib/combat/helpers.ts';
-	import {
-		abilityCheckRoll,
-		savingThrowRoll,
-		type SheetRollSpec,
-	} from '#lib/combat/sheet-roll-specs.ts';
+	import { abilityCheckRoll, abilityOf, savingThrowRoll } from '#lib/combat/sheet-roll-specs.ts';
+	import { sayRollName } from '#lib/combat/roll.ts';
+	import { MINE_KIND } from '#lib/combat/mine.ts';
+	import type { Ability } from '#lib/rules/core.ts';
+	import { contextAct } from '#lib/actions/contextAct.ts';
 	import { provenance } from '#lib/actions/provenance.ts';
 	import { rowGrid } from '#lib/actions/rowGrid.ts';
 	import { _ } from '#lib/i18n/index.ts';
 	import { abilityShortLabel } from '#lib/util/format.ts';
+	import MinePin from './MinePin.svelte';
+
+	type RollKind = typeof MINE_KIND.check | typeof MINE_KIND.save;
 
 	let {
 		s,
 		compact = false,
+		only,
 	}: {
 		s: CharacterSheet;
 		/** A phone's Skills tab (P4): three across, the numbers smaller, no fold — the tab is the fold. */
 		compact?: boolean;
+		only?: { kind: RollKind; ids: readonly string[] };
 	} = $props();
 	const collapsed = $derived(combat.layout.collapsed);
 	const { toggle } = combat.layout;
-	const rollSpec = ({ name, mod, target }: SheetRollSpec, e: Event) =>
-		combat.roll(name, mod, e, target);
 </script>
 
-{#if !compact}<div class="sectlab">
-		<button class="slabtoggle" onclick={() => toggle('abilities')}
-			><span class="chevron"
-				><Icon name={collapsed.abilities ? 'chevron-right' : 'chevron-down'} size={13} /></span
-			>{$_('combat.section.abilities')}</button
-		><em>{$_('combat.section.abilitiesHint')}</em>
-	</div>{/if}
-{#if compact || !collapsed.abilities}
-	<!-- the twelve buttons are one Tab stop walked by ←/→ (the keyboard standard), and on the wide sheet a region
-	     F6 reaches; in a column or a phone's tab the pane around it is already the region -->
-	<div
-		use:rowGrid={'.grid'}
-		data-region={playLayout.current === PLAY_LAYOUT.wide ? '' : undefined}
-		role="group"
-		aria-label={$_('combat.section.abilities')}
-	>
-		<section class="grid" class:compact>
-			{#each ABIL as ab (ab)}
-				{@const a = s.abilities[ab]}
-				{@const prof = a.saveProficient}
-				<!-- a tile is NOT a button (it holds two): a check button + a save button, both keyboard-
-			     reachable — a nested <button> is invalid HTML and drops the save from the tab order -->
-				<div class="ability">
-					<button
-						type="button"
-						class="ability-check"
-						use:provenance={why(a.check, $_)}
-						onclick={(e) => rollSpec(abilityCheckRoll(ab, s), e)}
-					>
-						<span class="ability-name">
-							<b>{abilityShortLabel(ab, $_)}</b> · {a.score.value}
-						</span>
-						<!-- the folded CHECK bonus, not the raw modifier: this button rolls a check, and a row
-					     that prints one number and rolls another is the defect, not the tidier layout -->
-						<span class="ability-mod">{signed(a.check.value)}</span>
-					</button>
-					<button
-						type="button"
-						class="ability-save"
-						class:prof
-						use:provenance={why(a.save, $_)}
-						onclick={(e) => rollSpec(savingThrowRoll(ab, s), e)}
-					>
-						<i class="prof-dot" class:on={prof}></i>{$_('combat.section.save')}
-						<b>{signed(a.save.value)}</b>
-					</button>
-				</div>
-			{/each}
-		</section>
+{#snippet rollRow(ab: Ability, kind: RollKind)}
+	{@const a = s.abilities[ab]}
+	{@const save = kind === MINE_KIND.save}
+	{@const spec = save ? savingThrowRoll(ab, s) : abilityCheckRoll(ab, s)}
+	{@const label = sayRollName(spec.name, $_)}
+	{@const breakdown = why(save ? a.save : a.check, $_)}
+	{@const prof = save && a.saveProficient}
+	<div class="row-wrap">
+		<button
+			type="button"
+			data-row-tray
+			class:combat-row={only}
+			class:ability-check={!only && !save}
+			class:ability-save={!only && save}
+			class:prof
+			use:provenance={breakdown}
+			use:contextAct={{
+				open: (event) =>
+					combat.menus.openRowMenu(
+						{
+							title: label,
+							why: breakdown,
+							roll: (swing) => combat.rollSwung(spec.name, spec.mod, swing, spec.target),
+							opensInTray: true,
+							pin: combat.mine.pinFor(kind, ab),
+						},
+						event,
+					),
+				touch: true,
+			}}
+			onclick={(event) => combat.roll(spec.name, spec.mod, event, spec.target)}
+		>
+			{#if only}
+				<span class="row-name">{label}</span>
+				<b class="combat-row-hint">{signed(spec.mod)}</b>
+			{:else if save}
+				<i class="prof-dot" class:on={prof}></i>{$_('combat.section.save')}
+				<b>{signed(spec.mod)}</b>
+			{:else}
+				<span class="ability-name"><b>{abilityShortLabel(ab, $_)}</b> · {a.score.value}</span>
+				<span class="ability-mod">{signed(spec.mod)}</span>
+			{/if}
+		</button>
+		<MinePin {kind} id={ab} name={label} />
 	</div>
+{/snippet}
+
+{#if only}
+	{#each only.ids as id (id)}
+		{@const ab = abilityOf(id)}
+		{#if ab}{@render rollRow(ab, only.kind)}{/if}
+	{/each}
+{:else}
+	{#if !compact}<div class="sectlab">
+			<button class="slabtoggle" onclick={() => toggle('abilities')}
+				><span class="chevron"
+					><Icon name={collapsed.abilities ? 'chevron-right' : 'chevron-down'} size={13} /></span
+				>{$_('combat.section.abilities')}</button
+			><em>{$_('combat.section.abilitiesHint')}</em>
+		</div>{/if}
+	{#if compact || !collapsed.abilities}
+		<!-- the grid is one Tab stop walked by ←/→ (the keyboard standard), and on the wide sheet a region
+	     F6 reaches; in a column or a phone's tab the pane around it is already the region -->
+		<div
+			use:rowGrid={'.grid'}
+			data-region={playLayout.current === PLAY_LAYOUT.wide ? '' : undefined}
+			role="group"
+			aria-label={$_('combat.section.abilities')}
+		>
+			<section class="grid" class:compact>
+				{#each ABIL as ab (ab)}
+					<div class="ability">
+						{@render rollRow(ab, MINE_KIND.check)}
+						{@render rollRow(ab, MINE_KIND.save)}
+					</div>
+				{/each}
+			</section>
+		</div>
+	{/if}
 {/if}
 
 <style>

@@ -23,7 +23,7 @@ export interface RowMenuSpec {
 	/** What the number is made of — the row's provenance, one line per part. */
 	why?: string;
 	/** A d20 test rolled with the player's swing added to whatever the sheet already applies. */
-	roll?: (swing: RollSwing) => void;
+	roll?: (swing: RollSwing, event: MouseEvent) => void;
 	/** The row's own control opens its roll prefilled in the dice tray on a Shift-click — offered in
 	 *  the menu with that shortcut beside it, so the menu is where the shortcut is learned. */
 	opensInTray?: boolean;

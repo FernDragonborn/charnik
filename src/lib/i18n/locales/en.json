@@ -655,7 +655,13 @@
 			"arranging": "Arranging",
 			"currentTab": "Arranging · {tab}",
 			"done": "Done",
-			"showTab": "Show the {tab} tab"
+			"showTab": "Show the {tab} tab",
+			"playControls": "Play controls",
+			"column": "Column {number}",
+			"moveTab": "Move the {tab} tab",
+			"moveEarlier": "Move earlier in this column",
+			"moveLater": "Move later in this column",
+			"moveToColumn": "Move to column {number}"
 		},
 		"action": {
 			"attack": "Attack",
@@ -985,8 +991,6 @@
 			"concentrationEnded": "Concentration ended · {spell}",
 			"slotSpent": "{count, plural, one {Level {level} spell slot spent} other {# level {level} spell slots spent}}",
 			"slotRestored": "{count, plural, one {Level {level} spell slot restored} other {# level {level} spell slots restored}}",
-			"slotRecoveryInvalid": "The selected spell slots can no longer be recovered.",
-			"pactRecoveryUnavailable": "There are no expended Pact Magic slots to recover.",
 			"slotGained": "{count, plural, one {Level {level} spell slot gained} other {# level {level} spell slots gained}}",
 			"pactSlotSpent": "{count, plural, one {Pact slot spent} other {# pact slots spent}}",
 			"pactSlotRestored": "{count, plural, one {Pact slot restored} other {# pact slots restored}}",
@@ -1099,6 +1103,9 @@
 		},
 		"moveRow": "Move {name} — drag, or Alt+↑/↓ in the row",
 		"notice": {
+			"slotRestored": "{count, plural, one {Level {level} spell slot restored} other {# level {level} spell slots restored}}",
+			"slotRecoveryInvalid": "The selected spell slots can no longer be recovered.",
+			"pactRecoveryUnavailable": "There are no expended Pact Magic slots to recover.",
 			"logNotSaved": "A roll was not written to the log",
 			"deadCannotHeal": "A dead character cannot rest or heal",
 			"deadCannotHealBody": "Revive them first, or take back the death save that killed them.",
@@ -1236,6 +1243,7 @@
 			"concentration": "Concentration save",
 			"deathSave": "Death save",
 			"hitDie": "Hit Die {die}",
+			"hitDice": "Hit Dice",
 			"initiative": "Initiative",
 			"rerollDamage": "{name} — reroll damage, keep the higher",
 			"save": {

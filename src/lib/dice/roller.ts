@@ -173,6 +173,9 @@ const ADVANTAGE_WORDS: Record<string, AdvantageMode> = {
  *  the token parser, and the compound splitter that has to know a fragment means something. */
 const FLAT_TERM = /^([+\-−]?)(\d+)$/;
 
+const normalizeDieLetters = (text: string): string =>
+	text.replace(/(^|[+\-−])([0-9]*)[вкд](?=[0-9])/gi, '$1$2d');
+
 /**
  * `2d6+3` — a compound token → its signed terms, or null when it is not one. Whitespace parses a
  * token (§4), but no-spaces is what a person types, and a formula pasted off a statblock has none
@@ -220,11 +223,12 @@ export function parseRollerToken(raw: string, resolve: RollerResolver): ParsedRo
 			times: Math.max(1, Math.min(Number(volley[1]), MAX_DICE_PER_TERM)),
 		});
 
-	const die = parseDiceTerm(text);
+	const diceText = normalizeDieLetters(text);
+	const die = parseDiceTerm(diceText);
 	if (die)
 		return pill({
 			kind: PILL_KIND.dice,
-			text,
+			text: diceText,
 			count: die.count,
 			sides: die.sides,
 			sign: die.sign < 0 ? -1 : 1,
@@ -374,7 +378,7 @@ function wordPill(pill: RollerPill, role: RollerRole): RollerPill {
  *  line rather than becoming a pill of its own — it is a property of that die (§5) — and with no die
  *  to land on it stays raw, because a floor over nothing is not a fact we can keep. */
 export function addToken(line: RollerLine, raw: string, resolve: RollerResolver): RollerLine {
-	const compound = compoundTerms(raw.trim());
+	const compound = compoundTerms(normalizeDieLetters(raw.trim()));
 	if (compound) return compound.reduce((l, t) => addToken(l, t, resolve), line);
 	const parsed = parseRollerToken(raw, resolve);
 	if (!parsed) return line;

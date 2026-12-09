@@ -32,6 +32,7 @@
 	<span class="bar-label">{$_('combat.turn.round')} <b>{fightRound}</b></span>
 	{#each SLOTS as slot (slot)}
 		{@const label = slotLabel(slot)}
+		{@const max = combat.economy.slotMax[slot]}
 		<!-- UBUG-17: the WHOLE pill is the hit area ("spend one {label}"), not just the 12px dot: the
 		     spend button is stretched over the pill, and the pips sit above it as buttons of their
 		     own that set the count exactly (click a spent one to restore). Siblings rather than one
@@ -41,6 +42,7 @@
 			<button
 				type="button"
 				class="slot-spend"
+				aria-disabled={max === 0 || undefined}
 				onclick={() => combat.economy.trySpend(slot)}
 				use:provenance={$_('combat.turn.spendOne', { values: { label } })}
 				aria-label={$_('combat.turn.spendOne', { values: { label } })}
@@ -48,8 +50,8 @@
 				<span class="slot-label">{label}</span>
 			</button>
 			<span class="turn-pips">
-				{#each range(combat.economy.slotMax[slot]) as i (i)}
-					{@const used = i >= combat.economy.slotMax[slot] - c.play.turn[slot]}
+				{#each range(max) as i (i)}
+					{@const used = i >= max - c.play.turn[slot]}
 					<button
 						type="button"
 						class="turn-pip pip-{slot}"
@@ -61,6 +63,8 @@
 						})}
 						aria-label={$_('combat.turn.pip', { values: { label, n: i + 1 } })}
 					></button>
+				{:else}
+					<span class="turn-pip pip-{slot} used" aria-hidden="true"></span>
 				{/each}
 			</span>
 		</div>

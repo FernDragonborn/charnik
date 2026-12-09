@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { contextAct } from '#lib/actions/contextAct.ts';
-	import { articleHref } from '#lib/combat/row-menu.ts';
+	import { articleHref, type RollSwing } from '#lib/combat/row-menu.ts';
 	// Spells panel body: per-class cast line (save DC / attack), an armor-block warning, then spell
 	// groups with slot pips and rows (prepare toggle, pin, ritual-cast badge, cast on click).
 	import Icon from '#lib/components/Icon.svelte';
@@ -54,13 +54,13 @@
 	const pinned = $derived(combat.pinned);
 	const castingBlock = $derived(spellcastingBlock(s));
 	const blockedReason = $derived(castingBlock ? sayText(castingBlock, $_) : '');
-	/** What each row could not be paid with, said before the tap: such a row greys out, and the reason
-	 *  stands on top, since a phone has no hover to say it on the row (P24, D15). */
+	/** Why each row would decline a cast. The row carries its own reason. */
 	const refusals = $derived(
 		new Map(groups.flatMap((g) => g.rows).map((r) => [r, combat.slotRefusal(r)] as const)),
 	);
-	const slotRefusal = $derived([...refusals.values()].find((refusal) => refusal !== null));
-	const slotReason = $derived(slotRefusal ? sayText(slotRefusal, $_) : '');
+	const unprepared = $derived(
+		[...refusals.values()].find((refusal) => refusal?.key === 'combat.notice.bookSpellUnprepared'),
+	);
 	const featSpellGaps = $derived(
 		s.deriveIssues.filter((issue) => issue.key === ISSUE_KEY.featSpellOwnershipMissing),
 	);
@@ -106,6 +106,7 @@
 			: g.label;
 
 	function spellMenu(r: Row, event: Event): void {
+		const anchor = event.currentTarget instanceof HTMLElement ? event.currentTarget : undefined;
 		const caster = casterForSpell(s, r.ref);
 		const parts = [
 			saysWhere(r),
@@ -123,13 +124,25 @@
 			{
 				title: r.name,
 				why: parts.join('\n'),
+				...(r.resolution === 'hit'
+					? {
+							roll: (swing: RollSwing, choice: MouseEvent) =>
+								cast(r, choice, { swing, ...(anchor ? { anchor } : {}) }),
+						}
+					: {}),
 				pin: { on: !!pinned[r.ref], toggle: () => combat.togglePin(r.ref) },
+				opensInTray: r.resolution === 'hit' || r.damageParts.length > 0,
 				compendium: articleHref(r.ref),
 				// the way to a higher slot or a pool where the row's ⇡ cannot be seen: under a finger
 				// there is no hover to show it, and a keyboard reaches the menu from the row
 				acts:
 					r.level > 0 && combat.hasCastChoice(r)
-						? [{ label: $_('combat.spells.castUpcast'), run: (e) => combat.openUpcast(r, e) }]
+						? [
+								{
+									label: $_('combat.spells.castUpcast'),
+									run: (e) => combat.openUpcast(r, e, undefined, anchor),
+								},
+							]
 						: [],
 			},
 			event,
@@ -151,9 +164,9 @@
 			<div class="armor-block" role="status">
 				<Icon name="triangle-alert" size={13} />{blockedReason}
 			</div>
-		{:else if slotReason}
+		{:else if unprepared}
 			<div class="armor-block" role="status">
-				<Icon name="triangle-alert" size={13} />{slotReason}
+				<Icon name="triangle-alert" size={13} />{sayText(unprepared, $_)}
 			</div>
 		{/if}
 		<div class="cast-line">
@@ -249,6 +262,7 @@
 							></button>
 							<button
 								class="name-cast"
+								data-row-tray
 								aria-disabled={!!blockedReason || !!refusal}
 								use:provenance={blockedReason || (refusal ? sayText(refusal, $_) : '')}
 								onclick={(e) => cast(r, e)}><span class="name-main">{r.name}</span></button

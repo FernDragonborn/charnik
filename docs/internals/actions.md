@@ -126,6 +126,8 @@ A Short Rest restores selected shared spell slots when a class feature declares 
 `short_rest_slots` level budget, the `short_rest_slot_pool` it spends, and optionally a
 `short_rest_slot_max`. Each selected slot charges its level to that budget. A chosen
 `short_rest_heal` formula heals once after Hit Dice recover hit points on a Short Rest.
+The rest records all spent Hit Dice in one roll, including any per-die minimum, and reports the
+hit points actually restored.
 
 **`resource_options` surfacing + identity (design decisions):**
 - **A combat action-option (Flurry of Blows, Stunning Strike) surfaces in the ACTIONS block with a

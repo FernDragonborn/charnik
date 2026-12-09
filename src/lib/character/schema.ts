@@ -442,6 +442,7 @@ const uiSchema = z
 		panelColumns: z.array(z.array(z.string())).optional(),
 		/** Active tab for each compact column, keyed by the ordered tabs it contains. */
 		columnTabs: z.record(z.string(), z.string()).default({}),
+		compactPanelColumns: z.record(z.string(), z.array(z.array(z.string()))).default({}),
 		playTabsHidden: z
 			.object({
 				phone: z.array(z.string()).default([]),

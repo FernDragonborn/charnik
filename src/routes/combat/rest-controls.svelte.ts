@@ -152,8 +152,7 @@ export class RestControls {
 		this.hdPick = {}; // a fresh selection each time the picker opens
 		this.host().openMenu('restshort', e);
 	};
-	/** Commit the `dice` short rest: recharge, then spend each chosen Hit Die (each shows its own roll
-	 *  in the log), and close the picker. */
+	/** Commit the short rest, with one log roll for the chosen Hit Dice, and close the picker. */
 	commitShortRest = () => {
 		const choice = {
 			options: this.optionPicks,

@@ -7,6 +7,8 @@
 	import { localizedName } from '#lib/content/detail.ts';
 	import { featureKey } from '#lib/character/features.ts';
 	import { attackName } from '#lib/combat/attacks.ts';
+	import { sayRollName } from '#lib/combat/roll.ts';
+	import { abilityCheckRoll, abilityOf, savingThrowRoll } from '#lib/combat/sheet-roll-specs.ts';
 	import {
 		MINE_KIND,
 		MINE_ORDER,
@@ -28,6 +30,7 @@
 	import FeaturesPanel from './panels/FeaturesPanel.svelte';
 	import SkillsPanel from './panels/SkillsPanel.svelte';
 	import InventoryPanel from './panels/InventoryPanel.svelte';
+	import Abilities from './Abilities.svelte';
 	import ResourceChip from './ResourceChip.svelte';
 	import RowGrip from './RowGrip.svelte';
 
@@ -70,6 +73,13 @@
 				return s.resources.find((r) => r.id === id)?.name ?? '';
 			case MINE_KIND.skill:
 				return $_(`skillName.${id}`);
+			case MINE_KIND.check:
+			case MINE_KIND.save: {
+				const ab = abilityOf(id);
+				if (!ab) return '';
+				const spec = kind === MINE_KIND.save ? savingThrowRoll(ab, s) : abilityCheckRoll(ab, s);
+				return sayRollName(spec.name, $_);
+			}
 			case MINE_KIND.item:
 				return combat.inventory.rows.find((r) => r.entry.iid === id)?.name ?? '';
 		}
@@ -164,6 +174,8 @@
 				<FeaturesPanel layoutControls={false} only={run.ids} />
 			{:else if run.kind === MINE_KIND.skill}
 				<SkillsPanel {s} touchMenu only={run.ids} />
+			{:else if run.kind === MINE_KIND.check || run.kind === MINE_KIND.save}
+				<Abilities {s} only={{ kind: run.kind, ids: run.ids }} />
 			{:else if run.kind === MINE_KIND.item}
 				<InventoryPanel layoutControls={false} {phone} only={run.ids} />
 			{:else}

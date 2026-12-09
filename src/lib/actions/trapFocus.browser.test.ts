@@ -1,5 +1,6 @@
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import { trapFocus } from './trapFocus';
+import { focusHalo } from './focusHalo';
 
 // A dialog with three buttons (first/mid/last) + an outside button focus must never reach via Tab.
 function mount(): {
@@ -72,21 +73,36 @@ describe('trapFocus (AUDIT F8)', () => {
 		expect(document.activeElement).toBe(outside);
 	});
 
-	it('the arrows step between its buttons, wrapping, from a button only', () => {
+	it('the arrows walk footer actions, including a link, and stop at either end', () => {
 		const { node, first, last } = mount();
-		cleanup = trapFocus(node)?.destroy;
+		const footer = document.createElement('footer');
+		footer.className = 'dialog-foot';
+		const send = document.createElement('a');
+		send.href = '#send';
+		send.textContent = 'Send';
+		footer.append(last, send);
+		node.append(footer);
+		const trap = trapFocus(node);
+		const halo = focusHalo(node, { enterKey: 'Enter' });
+		cleanup = () => {
+			halo?.destroy?.();
+			trap?.destroy?.();
+		};
 		const arrow = (code: string) =>
 			first.ownerDocument.activeElement?.dispatchEvent(
 				new KeyboardEvent('keydown', { code, bubbles: true, cancelable: true }),
 			);
+		first.focus();
+		arrow('ArrowRight');
+		expect(document.activeElement).toBe(first);
+		last.focus();
 		arrow('ArrowLeft');
 		expect(document.activeElement).toBe(last);
-		arrow('ArrowDown');
-		expect(document.activeElement).toBe(first);
-		const field = document.createElement('input');
-		node.append(field);
-		field.focus();
+		arrow('ArrowRight');
+		expect(document.activeElement).toBe(send);
+		arrow('ArrowRight');
+		expect(document.activeElement).toBe(send);
 		arrow('ArrowLeft');
-		expect(document.activeElement).toBe(field);
+		expect(document.activeElement).toBe(last);
 	});
 });

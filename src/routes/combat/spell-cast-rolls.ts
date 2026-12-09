@@ -13,6 +13,7 @@ import { t } from '#lib/i18n/index.ts';
 import type { SaidText } from '#lib/util/say.ts';
 import { rollPool } from '#lib/rules/dice.ts';
 import { NOTE_KEY, nameFields, type RollName } from '#lib/combat/roll.ts';
+import { ROLL_SWING, type RollSwing } from '#lib/combat/row-menu.ts';
 import { SPELL_OUTCOME, saidNote, spellRollName, type SpellOutcomeKind } from './spell-roll-name';
 import type { CharacterSheet } from '#lib/character/derive.ts';
 import type { SpellcastingClass } from '#lib/character/spellcasting.ts';
@@ -124,12 +125,17 @@ export class SpellCastRolls {
 		r: SpellRow,
 		e: Event,
 		caster: SpellcastingClass,
-		cast: { up: UpcastCast; times: number },
+		cast: { up: UpcastCast; times: number; swing: RollSwing },
 	): void {
-		const { up, times } = cast;
+		const { up, times, swing } = cast;
 		const scopes = spellScopes(r, caster);
 		const fx = this.host.effectsFor('attack', scopes);
 		const later = this.host.attackAfterFirst(scopes);
+		const advantage = (effects: RollEffects) =>
+			netAdvantage({
+				advantage: effects.advantage || swing === ROLL_SWING.advantage,
+				disadvantage: effects.disadvantage || swing === ROLL_SWING.disadvantage,
+			});
 		const dmgFx = this.host.effectsFor('damage', scopes);
 		const toHit = caster.attack.value + fx.flat;
 		const parts = this.spellDamageParts(r, dmgFx, up.deltas);
@@ -148,8 +154,8 @@ export class SpellCastRolls {
 					test: {
 						dice: { 20: 1 },
 						mod: toHit,
-						advantage: netAdvantage(fx),
-						...(later ? { laterAdvantage: netAdvantage(later) } : {}),
+						advantage: advantage(fx),
+						...(later ? { laterAdvantage: advantage(later) } : {}),
 						bonusDice: fx.bonusDice,
 						mods: dieModsOf(fx),
 					},
@@ -171,7 +177,7 @@ export class SpellCastRolls {
 				(index) => ({
 					r: rollPool(
 						{ 20: 1 },
-						{ ...fx, mod: toHit, advantage: netAdvantage(index > 0 && later ? later : fx) },
+						{ ...fx, mod: toHit, advantage: advantage(index > 0 && later ? later : fx) },
 					),
 					...(hasDmg ? { damage: rollDamageParts(parts) } : {}),
 				}),
@@ -232,7 +238,17 @@ export class SpellCastRolls {
 	rollSpellCast(
 		r: SpellRow,
 		e: Event,
-		{ ritual, slotLevel, pool }: { ritual: boolean; slotLevel: number; pool?: string },
+		{
+			ritual,
+			slotLevel,
+			pool,
+			swing = ROLL_SWING.straight,
+		}: {
+			ritual: boolean;
+			slotLevel: number;
+			pool?: string;
+			swing?: RollSwing | undefined;
+		},
 	): void {
 		const caster =
 			casterForSpell(this.host.sheet, r.ref, pool) ?? this.host.sheet?.spellcasting.classes[0];
@@ -275,7 +291,7 @@ export class SpellCastRolls {
 			noteParts,
 		};
 		if (r.resolution === 'hit' && caster) {
-			this.rollSpellAttack(r, e, caster, { up, times: this.upcast.volleyOf(r, slotLevel) });
+			this.rollSpellAttack(r, e, caster, { up, times: this.upcast.volleyOf(r, slotLevel), swing });
 			return;
 		}
 		const { parts, kind } = this.spellOutcomeParts(r, caster, up, slotLevel);

@@ -2,7 +2,8 @@
 	// Thin shell: state + logic live in ./state.svelte.ts (the `combat` view-model);
 	// pure helpers in #lib/combat/helpers. Markup keeps bare names via reactive read-aliases;
 	// writes/binds go through `combat.*`.
-	import { onMount } from 'svelte';
+	import { onMount, tick } from 'svelte';
+	import { FOCUSABLE } from '#lib/actions/trapFocus.ts';
 	import { forgetUnsaved, putAsideUnsaved } from '#lib/character/left-unsaved.ts';
 	import { _ } from '#lib/i18n/index.ts';
 	import { dragHandleZone } from 'svelte-dnd-action';
@@ -38,6 +39,68 @@
 	const columns = $derived(combat.layout.columns);
 	const flipDurationMs = combat.layout.flipDurationMs;
 	const { dndConsider, dndFinalize } = combat.layout;
+
+	const PANEL_SHORTCUTS = [
+		'mine',
+		'actions',
+		'attacks',
+		'spells',
+		'inventory',
+		'skills',
+		'effects',
+		'features',
+		'notes',
+	];
+
+	async function jumpToPanel(event: KeyboardEvent): Promise<void> {
+		if (
+			!character ||
+			event.defaultPrevented ||
+			!event.ctrlKey ||
+			event.shiftKey ||
+			event.altKey ||
+			event.metaKey ||
+			document.querySelector('[aria-modal="true"]') ||
+			combat.overlay
+		)
+			return;
+		const digit = /^Digit([1-9])$/.exec(event.code)?.[1];
+		const panel = digit ? PANEL_SHORTCUTS[Number(digit) - 1] : undefined;
+		if (!panel) return;
+		const wide = playLayout.current === PLAY_LAYOUT.wide;
+		if (wide) {
+			const header = document.getElementById(`panel-title-${panel}`);
+			const mine =
+				panel === 'mine' ? document.querySelector<HTMLElement>('.rail-mine button') : null;
+			const target = header ?? mine;
+			if (!target) return;
+			event.preventDefault();
+			if (header?.getAttribute('aria-expanded') === 'false') header.click();
+			target.focus();
+			return;
+		}
+		const phone = playLayout.current === PLAY_LAYOUT.phone;
+		const bio = phone && (panel === 'features' || panel === 'notes');
+		const prefix = phone ? 'phone' : 'pane';
+		const aliases: Record<string, string> = phone
+			? { attacks: 'actions', inventory: 'items', features: 'bio', notes: 'bio' }
+			: { attacks: 'actions' };
+		const tab = document.getElementById(`${prefix}-tab-${aliases[panel] ?? panel}`);
+		if (!tab) return;
+		event.preventDefault();
+		tab.click();
+		await tick();
+		const section = bio ? document.getElementById(`phone-bio-${panel}`) : null;
+		if (section) {
+			section.click();
+			await tick();
+		}
+		const body =
+			document.querySelector<HTMLElement>(`[data-panel="${panel}"]`) ??
+			(bio ? document.getElementById('phone-bio-body') : null);
+		const control = body?.querySelector<HTMLElement>(FOCUSABLE);
+		(control ?? tab).focus();
+	}
 
 	onMount(combat.load);
 	// D8: expose the rich combat tray through the DiceTrayRequest seam while this route is mounted,
@@ -111,6 +174,8 @@
 </script>
 
 <svelte:head><title>{$_('nav.combat')} — Charnik</title></svelte:head>
+
+<svelte:window onkeydown={jumpToPanel} />
 
 {#if combat.noCharacter}
 	<NoCharacter />

@@ -9,6 +9,7 @@
 	import HeadPopover from './HeadPopover.svelte';
 	import Icon from '#lib/components/Icon.svelte';
 	import { _ } from '#lib/i18n/index.ts';
+	import { toolbarKeys } from '#lib/actions/toolbarKeys.ts';
 
 	let { c, phone = false }: { c: Character; phone?: boolean } = $props();
 
@@ -16,7 +17,14 @@
 	let timeOpen = $state(false);
 </script>
 
-<div class="play-strip" class:phone class:fighting={c.play.inCombat}>
+<div
+	class="play-strip"
+	class:phone
+	class:fighting={c.play.inCombat}
+	role="toolbar"
+	aria-label={$_('combat.arrange.playControls')}
+	use:toolbarKeys
+>
 	<Controls {c} compact {phone} />
 	{#if c.play.inCombat}<Turnbar {c} />
 	{:else if phone}

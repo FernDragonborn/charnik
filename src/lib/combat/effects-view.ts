@@ -4,6 +4,7 @@
  * debuffs / resources, and duration math. Pure. Split out of the old combat/helpers.ts junk-drawer.
  */
 import { ABILITY_IDS } from '#lib/rules/core.ts';
+import { SENSE_PREFIX } from '#lib/character/derive-targets.ts';
 import {
 	formatNote,
 	NOTE_KEY,
@@ -421,6 +422,7 @@ export function describeDerivedEffects(
 	const bySource = new Map<string, string[]>();
 	for (const f of facts.numeric) {
 		if (f.layer !== 'item' && f.layer !== 'feature') continue;
+		if (f.target.startsWith(SENSE_PREFIX)) continue;
 		const cur = bySource.get(f.source);
 		if (cur) cur.push(numericFactTag(f, translate));
 		else bySource.set(f.source, [numericFactTag(f, translate)]);

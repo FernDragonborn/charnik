@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { rescueFocus } from '#lib/actions/rescueFocus.ts';
+	import { toolbarKeys } from '#lib/actions/toolbarKeys.ts';
 	import { CLIP_COUNTED, CLIP_END, countClipped } from '#lib/actions/countClipped.ts';
 	// The character in one block, for a desktop window dragged small (`internals/ui.md` ▸ A narrow window,
 	// `design-preview/narrow-desktop-variants.html`): who, how hurt, the three numbers
@@ -92,7 +93,7 @@
 {/snippet}
 
 <section class="narrow-head" data-region>
-	<div class="headline">
+	<div class="headline" role="toolbar" aria-label={c.build.name} use:toolbarKeys>
 		<div class="narrow-title" class:arranging>
 			{#if arranging}
 				<b class="who-name"
@@ -198,7 +199,13 @@
 	</div>
 	<!-- what is on the character, one chip each — concentration first, with its way out — and the way
 	     in last, so the row never disappears (the mock's chips line) -->
-	<div class="chips" use:countClipped={(count) => (clippedEffects = count)}>
+	<div
+		class="chips"
+		role="toolbar"
+		aria-label={$_('combat.panel.effects')}
+		use:toolbarKeys
+		use:countClipped={(count) => (clippedEffects = count)}
+	>
 		{#if combat.conc}
 			{@const conc = combat.conc}
 			{@const owed = combat.hp.owedConcentrationSaves.length > 0}

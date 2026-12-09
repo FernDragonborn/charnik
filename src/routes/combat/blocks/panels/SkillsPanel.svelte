@@ -69,6 +69,7 @@
 	{#if sk}
 		<button
 			class="skill-row"
+			data-row-tray
 			use:provenance={why(sk, $_)}
 			use:contextAct={{ open: (e) => skillMenu(skill, e), touch: touchMenu }}
 			onclick={(e) => {

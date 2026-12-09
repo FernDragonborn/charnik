@@ -167,4 +167,30 @@ export class PanelLayout {
 	/** The same reorder by keyboard — one step, for the people a drag excludes. */
 	moveRow = (panel: string, ids: readonly string[], id: string, by: -1 | 1) =>
 		this.setRowOrder(panel, movedOrder(ids, id, by));
+
+	columnGroups = (): readonly (readonly string[])[] => {
+		const defaults = playLayout.groups;
+		const saved = this.ui()?.compactPanelColumns[String(defaults.length)];
+		if (!saved || saved.length !== defaults.length) return defaults;
+		const remaining = new Set<string>(defaults.flat());
+		const groups = saved.map((group) => group.filter((id) => remaining.delete(id)));
+		for (const [index, group] of defaults.entries()) {
+			groups[index]?.push(...group.filter((id) => remaining.has(id)));
+		}
+		return groups;
+	};
+
+	setColumnGroups = (groups: string[][], moved: string): void => {
+		const ui = this.ui();
+		if (!ui) return;
+		const previous = this.columnGroups();
+		const groupsKey = String(previous.length);
+		const active = previous.map((group) => this.activeColumnTab(group));
+		for (const group of previous) delete ui.columnTabs[group.join(',')];
+		ui.compactPanelColumns[groupsKey] = groups;
+		for (const [index, group] of groups.entries()) {
+			const selected = group.includes(moved) ? moved : active[index];
+			if (selected) this.pickColumnTab(group, selected);
+		}
+	};
 }

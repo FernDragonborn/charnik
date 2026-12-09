@@ -66,41 +66,9 @@
   of ten strings, which is nothing beside what the app already carries. Constraint (b) — tutorials
   repel — stands on its own and is the real reason.
 
-- [ ] **SENSES-ONCE · Darkvision is said once.** It stands in Defences ▸ Senses and again as a tag
-  under Effects ▸ From items & features; a sense lives in Defences only, so the Effects panel drops
-  sense tags. **Left:** build.
-
-- [ ] **SLOTS-QUIET · no red banner for spent slots.** Running out of slots is routine and is said
-  elsewhere already; the Spells panel stops raising it as a red warning. **Left:** build.
-
-- [ ] **PIN-ANY-ROLL · an ability check and a saving throw can be pinned to Mine**, as any other
-  roll can. **Left:** build.
-
-- [ ] **ROW-SHORTCUTS · a key for Pin to Mine on the focused row, and one that opens the dice
-  tray.** Shown beside the item in the row menu, as the tray's Shift+click is. The keys are the
-  maintainer's pick (Ctrl+P is too far from the left hand). Proposed: `Ctrl+E` to pin and `Ctrl+D`
-  for the tray — both under the left hand and free in the app; on the web build `Ctrl+D` is a
-  browser's bookmark and `Ctrl+E` its search box. **Left:** the pick, then build.
-
 - [ ] **NOTES-PANEL · the Notes panel is redone as a whole.** The maintainer's call, later than the
   rest of this wave. **Left:** variants.
 
-- [ ] **NOTICE-KEYS · three notices show their raw key.** `pactRecoveryUnavailable` (pressing
-  Magical Cunning with no spent pact slot), `slotRestored` (Magical Cunning's toast, second line) and
-  `slotRecoveryInvalid` sit under `combat.log` in both catalogs while the code asks `combat.notice`.
-  A scan of every literal key in `src` against the English catalog finds no other missing one. Move them, and add a test that every literal `key:` in
-  `src/lib/play` exists in the English catalog, so the next one cannot ship. **Left:** build.
-
-- [ ] **ANIMATION-START · animations start halfway.** The first time one plays, about half of it is
-  skipped; the turn from 0 hit points into the death-save block no longer animates at all. Nothing
-  in the recent HP-panel commits touches them. **Left:** reproduce, find the cause (a transition
-  whose first frame is already past its start, a reduced-motion read, the overscroll rule), fix.
-
-- [ ] **EFFECT-PILL-GAP · in the Effects panel's rows, the ⓘ and the text of a pill run together.**
-  No space between the glyph and its words. **Left:** build, look at it in both themes.
-
-- [ ] **DIALOG-ARROWS · ←/→ in a dialog step among its ACTION buttons, not every button in it.**
-  `trapFocus`'s `stepAmongButtons` walks all of a dialog's buttons, so in "Found a bug?" → from
-  Send to GitHub lands on the language switcher. Scope it to the dialog's answers, the ones
-  `focusHalo` walks (`internals/ui.md` ▸ Accessibility), and drive every system dialog by keyboard:
-  the bug report, the disk-change one, confirmations, the content-health ones. **Left:** build, the drive.
+- [~] **ANIMATION-START · animations start halfway.** The death-save controls fade in from their
+  first frame when the character reaches 0 HP. **Left:** reproduce the remaining report of an
+  animation skipping its start on its first run and identify the affected control.

@@ -170,7 +170,12 @@
 </div>
 {#if asTab || !collapsed[pid]}
 	<!-- the panel's rows are ONE Tab stop, walked by the arrows (internals/ui.md ▸ Accessibility) -->
-	<div class="panel-body" class:arranging={asTab && layoutControls} use:rowGrid={PANEL_ROWS}>
+	<div
+		class="panel-body"
+		data-panel={pid}
+		class:arranging={asTab && layoutControls}
+		use:rowGrid={PANEL_ROWS}
+	>
 		{#if pid === 'skills'}
 			<SkillsPanel {s} touchMenu={!layoutControls} />
 		{:else if pid === 'attacks'}
