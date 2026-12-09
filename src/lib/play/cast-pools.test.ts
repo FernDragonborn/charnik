@@ -61,6 +61,24 @@ describe.each(editions)(
 			expect(outcome.log).toEqual([]);
 		};
 
+		it('a plain cast pays from the spell’s own uses first, then a slot, and casts with no slot left', () => {
+			const character = caster();
+			const first = castSpell(character, { spell: spell('bless') }, ctx);
+			expect(first.character.play.resourcesSpent).toEqual({ blessing: 1 });
+			expect(first.character.play.spellSlotsSpent).toEqual({});
+			const second = castSpell(first.character, { spell: spell('bless') }, ctx);
+			expect(second.character.play.spellSlotsSpent).toEqual({ '1': 1 });
+			const noSlots = caster();
+			noSlots.play.spellSlotsSpent = { '1': 4, '2': 3, '3': 2 };
+			const fromUses = castSpell(noSlots, { spell: spell('bless') }, ctx);
+			expect(fromUses.refused).not.toBe(true);
+			expect(fromUses.character.play.resourcesSpent).toEqual({ blessing: 1 });
+		});
+		it('a slot the player chose pays, and leaves the uses alone', () => {
+			const outcome = castSpell(caster(), { spell: spell('bless'), slot: 1 }, ctx);
+			expect(outcome.character.play.resourcesSpent ?? {}).toEqual({});
+			expect(outcome.character.play.spellSlotsSpent).toEqual({ '1': 1 });
+		});
 		it('only a declared spell can spend the pool, and casting consumes no slot', () => {
 			const character = caster();
 			const outcome = castSpell(character, { spell: spell('bless'), pool: 'blessing' }, ctx);

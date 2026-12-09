@@ -8,6 +8,12 @@
 	box-sizing: border-box;
 }
 
+/* a scroll area stops at its ends the way a page does: no elastic pull past them on a touchpad,
+   sideways or along it, and no scroll handed on to whatever is behind it */
+* {
+	overscroll-behavior: none;
+}
+
 html {
 	font-family: var(--font-body);
 	font-size: var(--font-size-md);

@@ -1342,7 +1342,9 @@
 			"slotReading": "{name}: {left} of {full} slots left",
 			"slotPip": "tap to spend / restore",
 			"tempHp": "temp HP",
-			"togglePrepared": "tap to prepare / unprepare"
+			"togglePrepared": "tap to prepare / unprepare",
+			"ownUses": "Cast from {resource} first, without a spell slot — {left} of {max} left",
+			"ownUsesSpent": "{resource} is spent — a cast now takes a spell slot"
 		},
 		"tag": {
 			"blocksSpellcasting": "blocks spellcasting",

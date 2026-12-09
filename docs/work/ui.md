@@ -65,3 +65,21 @@
   **Text volume is not the binding reason to prefer interactive** — onboarding would add on the order
   of ten strings, which is nothing beside what the app already carries. Constraint (b) — tutorials
   repel — stands on its own and is the real reason.
+
+- [ ] **SENSES-ONCE · Darkvision is said once.** It stands in Defences ▸ Senses and again as a tag
+  under Effects ▸ From items & features; a sense lives in Defences only, so the Effects panel drops
+  sense tags. **Left:** build.
+
+- [ ] **SLOTS-QUIET · no red banner for spent slots.** Running out of slots is routine and is said
+  elsewhere already; the Spells panel stops raising it as a red warning. **Left:** build.
+
+- [ ] **PIN-ANY-ROLL · an ability check and a saving throw can be pinned to Mine**, as any other
+  roll can. **Left:** build.
+
+- [ ] **ROW-SHORTCUTS · a key for Pin to Mine on the focused row, and one that opens the dice
+  tray.** Shown beside the item in the row menu, as the tray's Shift+click is. The keys are the
+  maintainer's pick (Ctrl+P is too far from the left hand); `Ctrl+D` is a browser's bookmark on the
+  web build. **Left:** the pick, then build.
+
+- [ ] **NOTES-PANEL · the Notes panel is redone as a whole.** The maintainer's call, later than the
+  rest of this wave. **Left:** variants.

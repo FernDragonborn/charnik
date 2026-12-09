@@ -269,6 +269,17 @@
 									/></button
 								>
 							{/if}
+							{#each combat.ownUses(r) as own (own.pool.id)}
+								<!-- the spell's own uses, before any slot: a cast spends one of these first -->
+								<span
+									class="own-uses"
+									class:spent={own.left <= 0}
+									use:provenance={$_(
+										own.left > 0 ? 'combat.spells.ownUses' : 'combat.spells.ownUsesSpent',
+										{ values: { resource: own.pool.name, left: own.left, max: own.pool.max } },
+									)}>{own.left}/{own.pool.max}</span
+								>
+							{/each}
 							{#if r.ritualCast}
 								<!-- ritual cast: no spell slot (A17). Offered when the class this spell is cast as
 								     may cast it as a ritual as things stand. The name casts normally. -->
@@ -325,6 +336,20 @@
 {/if}
 
 <style>
+	/* the spell's own uses: the resource's colour, so it reads as the resource chip it is */
+	.own-uses {
+		flex: none;
+		padding: 0 var(--space-1-5);
+		border: var(--border-thin) solid var(--color-resource-line);
+		border-radius: var(--radius-full);
+		font-family: var(--font-mono);
+		font-size: var(--font-size-micro);
+		color: var(--color-resource);
+	}
+	.own-uses.spent {
+		border-color: var(--color-border);
+		color: var(--color-text-muted);
+	}
 	.cast-line {
 		font-family: var(--font-mono);
 		font-size: var(--font-size-xs);
@@ -434,6 +459,7 @@
 	.spell-row .pin-star,
 	.spell-row .ritual-cast,
 	.spell-row .spell-level .cast-icon,
+	.spell-row .own-uses,
 	.spell-row .spell-level .upcast-btn {
 		position: relative;
 		z-index: 1;

@@ -365,6 +365,32 @@ describe.each(['5e', '5.5e'] as const)('option actions · %s', (system) => {
 		expect(cast.character.play.spellSlotsSpent).toEqual({});
 	});
 
+	it('a warlock tiefling pays its species spell from the trait first; a slot only as the edition allows', () => {
+		const spell = `spell:${source}:hellish_rebuke`;
+		const warlock = (knows: boolean) =>
+			build('warlock', 3, (c) => {
+				// out of combat, so the second cast is not refused for a reaction already spent
+				c.play.inCombat = false;
+				c.build.species = `species:${source}:tiefling`;
+				if (system === '5.5e') c.build.speciesOption = `species_option:${source}:tiefling_infernal`;
+				if (knows) c.build.spells = [{ spell, prepared: false, alwaysPrepared: false }];
+			});
+		const first = castSpell(warlock(false), { spell, pool: 'innate_hellish_rebuke' }, ctx());
+		expect(first.character.play.resourcesSpent.innate_hellish_rebuke).toBe(1);
+		expect(first.character.play.spellSlotsSpent).toEqual({});
+		// the trait's use is gone: SRD 5.1 lets the trait cast it only once (a slot needs the warlock
+		// to know it); SRD 5.2.1 says it may also be cast "using any spell slots you have"
+		const again = castSpell(first.character, { spell }, ctx());
+		expect(again.refused === true).toBe(system === '5e');
+		const known = castSpell(
+			castSpell(warlock(true), { spell, pool: 'innate_hellish_rebuke' }, ctx()).character,
+			{ spell },
+			ctx(),
+		);
+		expect(known.refused).not.toBe(true);
+		expect(Object.values(known.character.play.spellSlotsSpent).reduce((n, v) => n + v, 0)).toBe(1);
+	});
+
 	it('a 2014 High Elf knows the wizard cantrip it chose, cast with Intelligence', () => {
 		if (system === '5.5e') return;
 		const elf = (cantrip?: string) =>
