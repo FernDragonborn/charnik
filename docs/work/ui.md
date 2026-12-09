@@ -41,6 +41,18 @@
   (a standing control may be the wrong one), and the next step is drawing alternatives to it, not
   picking among the three.
 
+- [ ] **SPELL-PICK-SIZE · the builder's spell picker in the Inspector is too small to choose in.**
+  The interface changes around the Inspector left the spell list a cramped menu, where a player
+  scrolling for a spell sees only a few rows at once. **Left:** find which change shrank it and lay
+  out for the maintainer what changed and how, then render two or three sizings of the picker at wide
+  and narrow desktop and phone width; the maintainer picks from seeing them before anything is built.
+
+- [ ] **ITEM-ADD-ANCHOR · adding an item opens its window at the screen's top-left corner.** On the
+  web demo, at least in the builder's inventory, the window with the chosen item and its rarity opens
+  at 0;0 instead of beside what opened it. **Left:** reproduce on the web build, find why the anchor
+  is lost there, fix it, and walk every other place an item is added (the play sheet's Items panel,
+  desktop) for the same fault.
+
 - [ ] **ONBOARD · First-run onboarding — 1.0.0.** Schedule its design session once the 0.9.0 UI settles.
   Introduce the roll tray's Shift-click shortcut, `Ctrl+K` and the editable CSV files on disk.
   Surface eligible damage pills when they can be clicked.
