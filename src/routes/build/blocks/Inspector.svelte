@@ -234,7 +234,9 @@
 					{#if !stepDone}
 						<button class="btn ghost" onclick={() => b.guideGo(1)}>{$_('build.guide.skip')}</button>
 					{/if}
-					<button class="btn primary" disabled={!stepDone} onclick={() => b.guideGo(1)}
+					<!-- Next always moves on: a player who jumped ahead past an open step walks on from there,
+					     and the open step stays on the list to come back to -->
+					<button class="btn primary" onclick={() => b.guideGo(1)}
 						>{nextStep
 							? $_('build.guide.next', {
 									values: { step: $_(`build.todo.${nextStep.key}`, { values: nextStep.values }) },

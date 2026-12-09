@@ -266,7 +266,10 @@ position and are given per wave, because most of them were learned the hard way.
      **NARROW-ACTIONS-TEXT** and **WINDOW-MIN-WIDTH** — small, each one build.
   5. **PANEL-SHORTCUTS**, then **ROW-SHORTCUTS** once its keys are picked.
   6. **NARROW-LOG**, **NARROW-HEADER-KEYS**, then **NARROW-ARRANGE-DRAG**.
-  7. **ITEMS-NARROW** and **NOTES-PANEL** — design sessions, variants first.
+  7. **NOTICE-KEYS**, **HIT-DICE-ONE-ROLL**, **TURN-PILLS-DOWN**, **HIT-TYPE-COLUMNS** and
+     **HP-FIELD-TARGET** — small, each one build.
+  8. **ANIMATION-START** and **LOG-WHEEL** — reproduce first.
+  9. **ITEMS-NARROW** and **NOTES-PANEL** — design sessions, variants first.
 
   **The maintainer's checks** — what no harness reaches, collected so a session does not wait on
   them: COMBAT-RAIL's border dragged with a mouse and the rail's look on an installed build; on a

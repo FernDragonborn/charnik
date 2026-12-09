@@ -667,13 +667,14 @@ throws the keyboard over the list; search is one tap away.
 **"Walk me through it" is a second way into the same builder**, offered in the resting inspector and in
 the review bar while anything is owed. It walks the inspector through the draft's todos one target at a
 time (`guide.svelte.ts`), so every step is the ordinary picker with its article and its diff, and a
-level-up walks the level's own todos with the sheet still on the left. The steps sit numbered over the
-picker; a step whose todo is gone is ticked and keeps its place, and a todo a pick raises (a species
+level-up walks the level's own todos with the sheet still on the left. Over the picker sits one line —
+which step of how many, its words and a bar of progress — that opens to the numbered steps; a step whose todo is gone is ticked and keeps its place, and a todo a pick raises (a species
 that owes a lineage) becomes the next step. A step already passed that was done and is owed again — a
 background whose kit is a second line of starting equipment — moves to next as well, while a step the
-player skipped stays behind (`bringReopenedAhead`). Back, Skip for now and Next move the walk; Next waits for
-the step to be filled, any step can be opened from the list or from the sheet, the last Next finishes,
-and closing the inspector ends the walk. On a phone the list folds to one line of progress.
+player skipped stays behind (`bringReopenedAhead`). Back, Skip for now and Next move the walk; Next moves
+on from an open step too, so a player who jumped ahead walks on from there. Any step can be opened from
+the list or from the sheet, the last Next finishes, and closing the inspector ends the walk. Point buy
+and the standard array are one scores step, whichever method is on.
 
 **Nothing is picked blind, and that is the whole point of the page.** An option shows the reused
 `WikiDetail` — one article renderer, never a builder-only summary — plus **what taking it would do to
