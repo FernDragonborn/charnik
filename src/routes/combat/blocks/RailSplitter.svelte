@@ -1,3 +1,9 @@
+<script lang="ts" module>
+	/** The least either part keeps, so a drag can never bury the head or the log — and the log keeps
+	 *  it before any drag too (`CombatRail`). */
+	export const KEEP_PX = 96;
+</script>
+
 <script lang="ts">
 	// The border between the rail's head and its log, moved by a drag or by ↑/↓ while focused. The
 	// height it leaves is the player's (`app.railHeadHeight`), and a double click gives the head back
@@ -6,8 +12,6 @@
 	import { app } from '#lib/stores/app.svelte.ts';
 
 	let { head, rail }: { head: HTMLElement | null; rail: HTMLElement | null } = $props();
-	/** The least either part keeps, so a drag can never bury the head or the log. */
-	const KEEP_PX = 96;
 	const KEY_STEP_PX = 24;
 
 	let from: { y: number; height: number } | null = null;

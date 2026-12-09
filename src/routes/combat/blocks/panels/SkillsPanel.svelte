@@ -40,6 +40,7 @@
 				title: $_(`skillName.${skill}`, { default: titleCase(skill) }),
 				why: why(sk, $_),
 				roll: (swing) => combat.rollSwung(check.name, check.mod, swing, check.target),
+				opensInTray: true,
 				pin: combat.mine.pinFor(MINE_KIND.skill, skill),
 			},
 			e,

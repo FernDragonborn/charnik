@@ -24,6 +24,9 @@ export interface RowMenuSpec {
 	why?: string;
 	/** A d20 test rolled with the player's swing added to whatever the sheet already applies. */
 	roll?: (swing: RollSwing) => void;
+	/** The row's own control opens its roll prefilled in the dice tray on a Shift-click — offered in
+	 *  the menu with that shortcut beside it, so the menu is where the shortcut is learned. */
+	opensInTray?: boolean;
 	pin?: { on: boolean; toggle: () => void };
 	/** The row's own article. */
 	compendium?: string | undefined;

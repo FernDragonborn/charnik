@@ -646,7 +646,9 @@
 			"advantage": "Advantage",
 			"pin": "Pin to Mine",
 			"unpin": "Unpin from Mine",
-			"compendium": "Open in the compendium"
+			"compendium": "Open in the compendium",
+			"openInTray": "Open in the dice tray",
+			"trayShortcut": "Shift+click"
 		},
 		"arrange": {
 			"start": "Arrange",

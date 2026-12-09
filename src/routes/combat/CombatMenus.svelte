@@ -15,6 +15,7 @@
 	import { submitOnEnter } from '#lib/actions/submitOnEnter.ts';
 	import { combat } from './combat-view-model.svelte';
 	import EyeIcon from '#lib/components/EyeIcon.svelte';
+	import DiceIcon from '#lib/components/DiceIcon.svelte';
 	import OwnWords from '#lib/components/OwnWords.svelte';
 	import DiceTray from './menus/DiceTray.svelte';
 	import RollLog from './menus/RollLog.svelte';
@@ -567,6 +568,22 @@
 					>
 				</div>
 			{/if}
+			{#if rowMenu.opensInTray}
+				<!-- the menu does what the shortcut does, ON the row's own control: the tray it opens is
+				     that control's tray, anchored under it, with nothing re-plumbed per row kind -->
+				<button
+					class="menu-row"
+					onclick={() => {
+						const control = combat.overlay?.returnFocus;
+						closeToTrigger();
+						control?.dispatchEvent(new MouseEvent('click', { bubbles: true, shiftKey: true }));
+					}}
+					><DiceIcon />
+					{$_('combat.rowMenu.openInTray')}<kbd class="menu-shortcut"
+						>{$_('combat.rowMenu.trayShortcut')}</kbd
+					></button
+				>
+			{/if}
 			{#if rowMenu.pin}
 				{@const pin = rowMenu.pin}
 				<button
@@ -923,6 +940,16 @@
 	}
 	.menu-row.is-gone {
 		color: var(--color-danger);
+	}
+	/* a shortcut beside the act it stands for, at the row's far end */
+	.menu-shortcut {
+		margin-inline-start: auto;
+		padding: 0 var(--space-1);
+		border: var(--border-thin) solid var(--color-border);
+		border-radius: var(--radius-sm);
+		font-family: var(--font-mono);
+		font-size: var(--font-size-micro);
+		color: var(--color-text-muted);
 	}
 	.menu-row {
 		display: flex;

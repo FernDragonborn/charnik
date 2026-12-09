@@ -45,7 +45,9 @@ the time or turn bar and the last roll — and Mine under it (M2), over the roll
 there instead of behind a "log ›" cue. Main does not scroll on this screen: the body scrolls under a
 rail that stays, and the log scrolls inside its own part. The border between Mine and the log is a
 separator a pointer drags and ↑/↓ moves; the height it leaves is the player's on this device (`app.railHeadHeight`), and a double
-click gives the head its own height back. The rail is not a panel column, so `ui.panelColumns`
+click gives the head its own height back. The log keeps the separator's least height (`KEEP_PX`)
+whatever the head's height: a head taller than the window scrolls inside itself instead of pushing the
+separator and the log off the screen. The rail is not a panel column, so `ui.panelColumns`
 means what it meant. The body and both parts of the rail are positioned, so a visually hidden label
 inside them scrolls with them instead of lengthening the page.
 
@@ -1272,7 +1274,10 @@ A right click, the context-menu key, or Shift+F10 opens it. In compact play, hol
 row opens the same menu and consumes the release. A moving finger scrolls. While arranging, holding
 is for dragging. The menu shows what makes up the row's number, its check with a swing, its pin,
 its article and its own acts. The player's advantage or disadvantage joins the sheet's, and one of
-each cancels. Spells show the casting profile's parts and a feature opens the shared
+each cancels. A row whose control opens its roll in the dice tray on a Shift-click offers that
+too, with the shortcut beside it — the menu sends the row's own control that Shift-click, so the tray
+opens under the row as it would by hand. A weapon's properties are read here, not on its hover, which
+keeps only the row's notes. Spells show the casting profile's parts and a feature opens the shared
 own-words editor. Escape leaves the editor first, then returns from the row menu to its trigger.
 On a row the menu takes the browser's own context menu's place — the maintainer's call — and the
 open menu refuses the browser's too, since the context-menu key sends one to wherever the focus went
