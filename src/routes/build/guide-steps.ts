@@ -6,6 +6,10 @@
 import type { BuildTodo } from '#lib/build/build-todos.ts';
 import { targetForTodo, targetKey } from './inspector-specs';
 
+/** Todos that are one ask worded per method: switching point buy to the standard array is still
+ *  the scores step, not that step done and a new one owed. */
+const SAME_ASK: Readonly<Record<string, string>> = { arrayValues: 'abilityPoints' };
+
 /** One todo across re-derivations: what it asks for, and of which row, slot or spell list. */
 export function stepId(todo: BuildTodo): string {
 	const target = targetForTodo(todo);
@@ -15,7 +19,7 @@ export function stepId(todo: BuildTodo): string {
 		// what it asks: a profile's cantrips and its spells share kind, target and profile, and so do
 		// a point buy and the background's boosts. `cantripsFor` is only `cantrips` worded for a
 		// character with two spell lists — the same ask, so the same step when a second list arrives.
-		todo.key.replace(/For$/, ''),
+		SAME_ASK[todo.key] ?? todo.key.replace(/For$/, ''),
 		todo.index ?? '',
 		todo.slotKey ?? '',
 		todo.level ?? '',

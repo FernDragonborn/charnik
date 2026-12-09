@@ -228,6 +228,8 @@
 		overflow: auto;
 		min-height: 0;
 		padding-inline-end: var(--space-1);
+		/* the page ends at the window's bottom edge; the gap under the last card is the sheet's own */
+		padding-block-end: var(--space-5);
 	}
 	/* skills is the taller and denser of the two, so it takes the larger share; `start` keeps the
 	   short card short instead of stretching it to match. */

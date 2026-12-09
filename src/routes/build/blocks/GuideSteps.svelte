@@ -1,7 +1,8 @@
 <script lang="ts">
-	// The walk's steps over the picker: numbered, the done ones ticked, any one openable. On a phone
-	// the list folds to one line of progress, since the picker under it needs the height.
+	// The walk's steps over the picker: one line of where the walk is, which opens to the numbered
+	// list — the done ones ticked, any one openable. The picker under it needs the height.
 	import { _ } from '#lib/i18n/index.ts';
+	import Icon from '#lib/components/Icon.svelte';
 	import { build } from '../build-view-model.svelte';
 	import { isStepDone, stepId } from '../guide-steps';
 	const b = build;
@@ -19,28 +20,38 @@
 </script>
 
 <nav class="guide-steps" aria-label={$_('build.guide.steps')}>
-	<ol class="guide-list">
-		{#each steps as step, i (i)}
-			{@const isDone = isStepDone(step, b.todos)}
-			<li>
-				<button
-					class="guide-step"
-					class:done={isDone}
-					class:now={i === b.guide.current}
-					aria-current={i === b.guide.current ? 'step' : undefined}
-					onclick={() => b.guideJump(i)}
-				>
-					<b aria-hidden="true">{isDone ? '✓' : i + 1}</b>{label(i)}
-				</button>
-			</li>
-		{/each}
-	</ol>
-	<div class="guide-progress">
-		<span>{$_('build.guide.stepOf', { values: { step: b.guide.current + 1, total: steps.length } })}</span>
-		<span class="guide-bar" role="presentation"
-			><i style:inline-size="{(done / Math.max(steps.length, 1)) * 100}%"></i></span
-		>
-	</div>
+	<!-- folded to where the walk is: the list is for jumping, and open it took half the inspector -->
+	<details class="guide-fold">
+		<summary class="guide-progress">
+			<span class="guide-now"
+				>{$_('build.guide.stepOf', { values: { step: b.guide.current + 1, total: steps.length } })} · {label(
+					b.guide.current,
+				)}</span
+			><Icon name="chevron-down" size={12} />
+			<span class="guide-bar" role="presentation"
+				><i style:inline-size="{(done / Math.max(steps.length, 1)) * 100}%"></i></span
+			>
+		</summary>
+		<ol class="guide-list">
+			{#each steps as step, i (i)}
+				{@const isDone = isStepDone(step, b.todos)}
+				<li>
+					<button
+						class="guide-step"
+						class:done={isDone}
+						class:now={i === b.guide.current}
+						aria-current={i === b.guide.current ? 'step' : undefined}
+						onclick={(event) => {
+							event.currentTarget.closest('details')?.removeAttribute('open');
+							b.guideJump(i);
+						}}
+					>
+						<b aria-hidden="true">{isDone ? '✓' : i + 1}</b>{label(i)}
+					</button>
+				</li>
+			{/each}
+		</ol>
+	</details>
 </nav>
 
 <style>
@@ -100,9 +111,34 @@
 		color: var(--color-accent);
 	}
 	.guide-progress {
-		display: none;
+		display: block;
+		padding: var(--space-1) var(--space-2);
+		border-radius: var(--radius-sm);
 		font-size: var(--font-size-sm);
+		color: var(--color-text);
+		cursor: pointer;
+		list-style: none;
+	}
+	.guide-progress :global(svg) {
+		vertical-align: middle;
+		margin-inline-start: var(--space-1);
 		color: var(--color-text-muted);
+	}
+	.guide-fold[open] .guide-progress :global(svg) {
+		rotate: 180deg;
+	}
+	.guide-progress::-webkit-details-marker {
+		display: none;
+	}
+	.guide-progress:hover {
+		background: var(--color-surface-2);
+	}
+	.guide-progress:focus-visible {
+		outline: var(--focus-ring);
+		outline-offset: var(--focus-offset);
+	}
+	.guide-fold[open] .guide-list {
+		margin-block-start: var(--space-1);
 	}
 	.guide-bar {
 		display: block;
@@ -116,13 +152,5 @@
 		display: block;
 		block-size: 100%;
 		background: var(--color-accent);
-	}
-	@media (max-width: 640px) {
-		.guide-list {
-			display: none;
-		}
-		.guide-progress {
-			display: block;
-		}
 	}
 </style>

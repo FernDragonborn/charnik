@@ -44,4 +44,9 @@ describe('guided build steps', () => {
 		// the wording that names the list is the same ask: a second list arriving keeps the step
 		expect(stepId({ ...cantrips, key: 'cantrips' })).toBe(stepId(cantrips));
 	});
+
+	it('keeps the scores one step when the point buy becomes the standard array', () => {
+		const points = todo('abilities', 'abilityPoints');
+		expect(isStepDone(points, [todo('abilities', 'arrayValues')])).toBe(false);
+	});
 });

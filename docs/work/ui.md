@@ -78,8 +78,19 @@
 
 - [ ] **ROW-SHORTCUTS · a key for Pin to Mine on the focused row, and one that opens the dice
   tray.** Shown beside the item in the row menu, as the tray's Shift+click is. The keys are the
-  maintainer's pick (Ctrl+P is too far from the left hand); `Ctrl+D` is a browser's bookmark on the
-  web build. **Left:** the pick, then build.
+  maintainer's pick (Ctrl+P is too far from the left hand). Proposed: `Ctrl+E` to pin and `Ctrl+D`
+  for the tray — both under the left hand and free in the app; on the web build `Ctrl+D` is a
+  browser's bookmark and `Ctrl+E` its search box. **Left:** the pick, then build.
 
 - [ ] **NOTES-PANEL · the Notes panel is redone as a whole.** The maintainer's call, later than the
   rest of this wave. **Left:** variants.
+
+- [ ] **NOTICE-KEYS · two notices show their raw key.** `pactRecoveryUnavailable` (pressing Magical
+  Cunning with no spent pact slot) and `slotRecoveryInvalid` sit under `combat.log` in both catalogs
+  while the code asks `combat.notice`. Move them, and add a test that every literal `key:` in
+  `src/lib/play` exists in the English catalog, so the next one cannot ship. **Left:** build.
+
+- [ ] **ANIMATION-START · animations start halfway.** The first time one plays, about half of it is
+  skipped; the turn from 0 hit points into the death-save block no longer animates at all. Nothing
+  in the recent HP-panel commits touches them. **Left:** reproduce, find the cause (a transition
+  whose first frame is already past its start, a reduced-motion read, the overscroll rule), fix.

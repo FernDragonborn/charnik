@@ -99,3 +99,17 @@ and a panel's rows share one Tab stop with their controls on the arrows.
 - [ ] **ITEMS-NARROW · the Items panel breaks below about 45% of the screen.** Its rows overflow
   their blocks. A design session, not a patch: rendered variants, picked, built — before 0.9.0.
   **Left:** variants.
+
+- [ ] **HP-FIELD-TARGET · the whole box of the damage amount takes the click.** A press on its padding
+  misses the input today; it focuses it and opens the types, as a press on the input does.
+  **Left:** build.
+
+- [ ] **TURN-PILLS-DOWN · an unconscious character's economy pills keep their height.** In a fight at
+  0 hit points every slot's maximum is 0, no pip renders, and the pills collapse to their labels;
+  they show one spent pip instead. **Left:** build, look at it.
+
+- [ ] **LOG-WHEEL · the log does not scroll under the pointer over a rest entry.** Reported over
+  "Short rest — resources restored"; a headless drive at the wide layout scrolls. Suspects: a hover
+  hint opening under the pointer (a popover is in the top layer, so a wheel over it never reaches
+  the log), and the app-wide `overscroll-behavior: none`, which also stops a nested scroller handing
+  the wheel on. **Left:** reproduce on the real app, then fix.
