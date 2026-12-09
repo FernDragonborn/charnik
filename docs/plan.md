@@ -259,6 +259,8 @@ position and are given per wave, because most of them were learned the hard way.
   nothing from Part 2, before it. An entry is done when its item's box is `[x]`; an item whose only
   **Left:** is a maintainer's check is done for the queue, and the check waits in the list below it.
   The order is dependency order: a later entry builds on what an earlier one settles.
+  Every entry of this queue gates 0.9.0, whichever tracker files it — `roller.md` and `release.md`
+  ones included — the maintainer's call: the playtest's reports close before the release.
   1. **PICK-CONTROL-STUDY**.
   2. **APPIMAGE-UPDATE-INFO** and **CATALOG-SCREENSHOT**, which the AppImage catalog requires.
   3. **VOLLEY-LOG**.
@@ -266,8 +268,8 @@ position and are given per wave, because most of them were learned the hard way.
      **NARROW-ACTIONS-TEXT** and **WINDOW-MIN-WIDTH** — small, each one build.
   5. **PANEL-SHORTCUTS**, then **ROW-SHORTCUTS** once its keys are picked.
   6. **NARROW-LOG**, **NARROW-HEADER-KEYS**, then **NARROW-ARRANGE-DRAG**.
-  7. **NOTICE-KEYS**, **HIT-DICE-ONE-ROLL**, **TURN-PILLS-DOWN**, **HIT-TYPE-COLUMNS** and
-     **HP-FIELD-TARGET** — small, each one build.
+  7. **NOTICE-KEYS**, **HIT-DICE-ONE-ROLL**, **TURN-PILLS-DOWN**, **HIT-TYPE-COLUMNS**,
+     **HP-FIELD-TARGET** and **EFFECT-PILL-GAP** — small, each one build.
   8. **ANIMATION-START** and **LOG-WHEEL** — reproduce first.
   9. **ITEMS-NARROW** and **NOTES-PANEL** — design sessions, variants first.
 

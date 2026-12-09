@@ -94,3 +94,6 @@
   skipped; the turn from 0 hit points into the death-save block no longer animates at all. Nothing
   in the recent HP-panel commits touches them. **Left:** reproduce, find the cause (a transition
   whose first frame is already past its start, a reduced-motion read, the overscroll rule), fix.
+
+- [ ] **EFFECT-PILL-GAP · in the Effects panel's rows, the ⓘ and the text of a pill run together.**
+  No space between the glyph and its words. **Left:** build, look at it in both themes.
