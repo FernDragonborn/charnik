@@ -144,7 +144,26 @@
 		return () => clearTimeout(leaving);
 	});
 	const isDesktop = browser && detectPlatform() === Platform.Desktop;
+	/** Where typing goes: a field that takes text, not a checkbox or a button that happens to be an
+	 *  input. */
+	const takesText = (el: Element | null): el is HTMLElement =>
+		el instanceof HTMLTextAreaElement ||
+		(el instanceof HTMLInputElement &&
+			!['checkbox', 'radio', 'button', 'submit', 'reset', 'range', 'color', 'file'].includes(
+				el.type,
+			)) ||
+		(el instanceof HTMLElement && el.isContentEditable);
+	/** Escape lets go of a text field — after everything else heard it: a field's own menu, or the
+	 *  dialog it stands in, takes the press first (preventDefault) and the field keeps its caret. */
+	function leaveFieldOnEscape(e: KeyboardEvent) {
+		const field = document.activeElement;
+		if (e.code !== 'Escape' || !takesText(field)) return;
+		setTimeout(() => {
+			if (!e.defaultPrevented && document.activeElement === field) field.blur();
+		});
+	}
 	function onGlobalKey(e: KeyboardEvent) {
+		leaveFieldOnEscape(e);
 		if (cycleRegion(e)) return;
 		const step = isDesktop && !e.defaultPrevented ? historyStepOf(e) : 0;
 		if (step) {

@@ -568,6 +568,15 @@
 		padding: 1px var(--space-1-5);
 		white-space: nowrap;
 	}
+	/* the card is one thing to the eye, face included, so the focus ring goes round all of it rather
+	   than round the button that fills the part beside the face */
+	.roster-open:focus-visible {
+		outline: none;
+	}
+	.roster-card:has(> .roster-open:focus-visible) {
+		outline: var(--focus-ring);
+		outline-offset: var(--focus-offset);
+	}
 	.roster-open:hover {
 		background: var(--color-surface-2);
 	}

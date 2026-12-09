@@ -41,8 +41,11 @@ that arrangement is per character and lives in `ui`, not in `play` (`characters.
 
 **On the wide desktop the play screen is a body and a rail** (`combat/blocks/CombatRail.svelte`).
 The rail holds the character's head — the name, hit points and exhaustion, the toggles and rests,
-the time or turn bar and the last roll — and Mine under it (M2), over the roll log, which stands
-there instead of behind a "log ›" cue. Main does not scroll on this screen: the body scrolls under a
+the time or turn bar — and Mine under it (M2), over the roll log, which stands there instead of
+behind a "log ›" cue. With the log in sight the strip neither points at it nor repeats its newest
+roll (`Playbar` `logInSight`): it stands only while something waits on the player — a table's
+request, the initiative offer, a line's notice. The log's entries are one line, the roll's name
+beside its boxes, and a test's lone box drops its "result" caption. Main does not scroll on this screen: the body scrolls under a
 rail that stays, and the log scrolls inside its own part. The border between Mine and the log is a
 separator a pointer drags and ↑/↓ moves; the height it leaves is the player's on this device (`app.railHeadHeight`), and a double
 click gives the head its own height back. The log keeps the separator's least height (`KEEP_PX`)

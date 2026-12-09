@@ -40,7 +40,7 @@
 			{:else}
 				<TimeSkip />
 			{/if}
-			<Playbar withLogCue={false} />
+			<Playbar logInSight />
 		</div>
 		<section class="rail-mine" data-region aria-labelledby="rail-mine-heading">
 			<div class="rail-mine-head">

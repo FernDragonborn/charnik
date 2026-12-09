@@ -400,6 +400,7 @@
 			size={(diceTray.drafts[index] ?? '').length + 1}
 			value={diceTray.drafts[index] ?? ''}
 			aria-label={$_(isTest ? 'roller.testRoll' : 'roller.damageRoll')}
+			data-first-focus={focused || undefined}
 			oninput={(e) => diceTray.type(index, e.currentTarget.value)}
 			onfocus={() => {
 				diceTray.focus = index;

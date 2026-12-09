@@ -213,6 +213,28 @@
 		padding: var(--space-0-5) 0;
 		border-top: var(--border-thin) solid var(--color-border);
 	}
+	/* The log is a history read down a column: each card puts its name beside its boxes instead of
+	   over them, and a test's lone box drops the "result" caption a single answer does not need — so a
+	   roll is one line high and the column holds several. Anything else the card carries wraps under. */
+	.log-row :global(.roll-row:not(.strip, .volley-boxes)) {
+		flex-direction: row;
+		flex-wrap: wrap;
+		align-items: center;
+	}
+	.log-row :global(.roll-row:not(.strip, .volley-boxes) > .roll-label) {
+		flex: 1 1 6rem;
+		padding: var(--space-1-5) var(--space-2);
+	}
+	.log-row :global(.roll-row:not(.strip, .volley-boxes) > .roll-lanes) {
+		gap: var(--space-1);
+		padding: var(--space-1) var(--space-1) var(--space-1) 0;
+	}
+	.log-row :global(.roll-lanes .roll-box) {
+		padding: var(--space-1) var(--space-2);
+	}
+	.log-row :global(.roll-lane > .roll-box:only-child .roll-caption) {
+		display: none;
+	}
 	.log-row:first-child {
 		border-top: 0;
 	}

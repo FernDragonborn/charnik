@@ -64,3 +64,9 @@ and a panel's rows share one Tab stop with their controls on the arrows.
   **Decided, part 4:** the wide desktop keeps its layout controls at rest — it is a pointer's screen, and
   the keyboard already has Alt+↑/↓ and the row menu. Arranging as a mode stays the phone's and the
   narrow desktop's.
+
+- [ ] **VOLLEY-LOG · a volley reads badly in the log.** Eldritch Blast's beams in the rail's log are
+  the maintainer's "looks terrible": the log's entries are one line now (name beside its boxes),
+  and a run of several throws under one bracket does not take that shape well. Redrawn as rendered
+  variants, picked, then built — before 0.9.0, the maintainer's call.
+  **Left:** variants.

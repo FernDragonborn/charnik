@@ -184,8 +184,14 @@
 		if (!overlay || !popEl) return;
 		const pop = popEl;
 		const anchor = overlay.anchor;
+		// a menu whose point is typing names the field to start in (`data-first-focus`): the dice tray
+		// opens with the caret in its line, not on its first die button
 		if (!pop.contains(document.activeElement))
-			(pop.querySelector<HTMLElement>(FOCUSABLE) ?? pop).focus();
+			(
+				pop.querySelector<HTMLElement>('[data-first-focus]') ??
+				pop.querySelector<HTMLElement>(FOCUSABLE) ??
+				pop
+			).focus();
 		// whether the focus is in here, followed by events: by the time this effect is torn down the
 		// menu may already be gone from the page, taking the focus with it
 		let holdsFocus = pop.contains(document.activeElement);

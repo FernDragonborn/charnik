@@ -261,6 +261,7 @@ position and are given per wave, because most of them were learned the hard way.
   The order is dependency order: a later entry builds on what an earlier one settles.
   1. **PICK-CONTROL-STUDY**.
   2. **APPIMAGE-UPDATE-INFO** and **CATALOG-SCREENSHOT**, which the AppImage catalog requires.
+  3. **VOLLEY-LOG**.
 
   **The maintainer's checks** — what no harness reaches, collected so a session does not wait on
   them: COMBAT-RAIL's border dragged with a mouse and the rail's look on an installed build; on a

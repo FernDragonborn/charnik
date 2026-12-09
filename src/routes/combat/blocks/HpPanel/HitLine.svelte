@@ -134,6 +134,10 @@
 				aria-autocomplete="list"
 				aria-activedescendant={menuOpen && highlight ? optionDomId(MENU, highlight) : undefined}
 				oninput={(event) => typed(event.currentTarget.value)}
+				onclick={() => {
+					// a press on the field is a hit about to be said: its types are offered at once
+					if (!menuOpen) void openMenu();
+				}}
 				onkeydown={onKey}
 			/>{#if completion}<span class="hit-completion" aria-hidden="true">{completion}</span>{/if}
 			<button
