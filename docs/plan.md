@@ -190,7 +190,8 @@ items. Each may carry **effects** (bounded vocab).
   **local/view search lives INSIDE the view** (the list's own search/filter box, e.g.
   Inventory's item filter, the Spellbook search) — `Ctrl+Shift+K` just focuses it; it is NOT
   a header button. **Views switch** via a **tab bar** (Profile · Combat · Inventory · Build),
-  `Ctrl+1..4`, or the palette. **All shortcuts match the PHYSICAL key (`e.code`, e.g.
+  `Ctrl+Shift+1..4`, or the palette. On the play screen, `Ctrl+1..9` go to panels.
+  **All shortcuts match the PHYSICAL key (`e.code`, e.g.
   `KeyK`/`Digit1`), never `e.key`** — so they work on any keyboard layout (Cyrillic etc.),
   not only English. (Also: every internal link/navigation, incl. the palette's `goto`, must
   prefix `base` from `$app/paths` or it 404s under the GitHub Pages subpath.)
@@ -264,14 +265,8 @@ position and are given per wave, because most of them were learned the hard way.
   1. **PICK-CONTROL-STUDY**.
   2. **APPIMAGE-UPDATE-INFO** and **CATALOG-SCREENSHOT**, which the AppImage catalog requires.
   3. **VOLLEY-LOG**.
-  4. **SENSES-ONCE**, **SLOTS-QUIET**, **PIN-ANY-ROLL**, **SPELL-ROW-ADVANTAGE**, **DICE-LETTERS**,
-     **NARROW-ACTIONS-TEXT** and **WINDOW-MIN-WIDTH** — small, each one build.
-  5. **PANEL-SHORTCUTS**, then **ROW-SHORTCUTS** once its keys are picked.
-  6. **NARROW-LOG**, **NARROW-HEADER-KEYS**, then **NARROW-ARRANGE-DRAG**.
-  7. **DIALOG-ARROWS**, **NOTICE-KEYS**, **HIT-DICE-ONE-ROLL**, **TURN-PILLS-DOWN**, **HIT-TYPE-COLUMNS**,
-     **HP-FIELD-TARGET** and **EFFECT-PILL-GAP** — small, each one build.
-  8. **ANIMATION-START** and **LOG-WHEEL** — reproduce first.
-  9. **ITEMS-NARROW** and **NOTES-PANEL** — design sessions, variants first.
+  4. **ANIMATION-START**, reproduce the remaining report.
+  5. **ITEMS-NARROW** and **NOTES-PANEL** — design sessions, variants first.
 
   **The maintainer's checks** — what no harness reaches, collected so a session does not wait on
   them: COMBAT-RAIL's border dragged with a mouse and the rail's look on an installed build; on a

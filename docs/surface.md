@@ -35,6 +35,7 @@ reused for genuinely different things) — judge, then either merge or leave.
 - `files` ×4 — src/lib/character/draft-repository.ts · src/lib/components/settings/PackTranslationBackups.svelte · src/lib/content/review.svelte.ts · src/lib/storage/fetch.ts
 - `nameOf` ×4 — src/routes/build/blocks/OptionsPane.svelte · src/routes/combat/blocks/panels/ActionsPanel.svelte · src/routes/combat/blocks/panels/FeaturesPanel.svelte · src/routes/combat/play-outcomes.ts
 - `num` ×4 — src/lib/build/sheet-diff.ts · src/lib/character/derive-stats.ts · src/lib/character/spellcasting.ts · src/lib/effects/expression-evaluator.ts
+- `onKey` ×4 — src/lib/actions/detailsMenu.ts · src/lib/actions/toolbarKeys.ts · src/routes/build/+page.svelte · src/routes/combat/blocks/HpPanel/HitLine.svelte
 - `persist` ×4 — src/lib/components/settings/ThemesSettings.svelte · src/lib/content/packs.svelte.ts · src/lib/content/sources.svelte.ts · src/lib/stores/app.svelte.ts
 - `rowName` ×4 — src/lib/components/OrphanDialog.svelte · src/lib/content/loader.ts · src/routes/build/rows.ts · src/routes/combat/delta-text.ts
 - `save` ×4 — src/lib/components/ContentMetaModal.svelte · src/lib/components/EditContentForm.svelte · src/lib/components/OwnWords.svelte · src/routes/translate/+page.svelte
@@ -53,7 +54,6 @@ reused for genuinely different things) — judge, then either merge or leave.
 - `of` ×3 — src/lib/character/derive-setup.ts · src/lib/content/spellAccess.ts · src/routes/build/inspector-specs.ts
 - `onClick` ×3 — src/lib/actions/provenance.ts · src/lib/components/RollButton.svelte · src/routes/+layout.svelte
 - `onDown` ×3 — src/lib/actions/detailsMenu.ts · src/lib/components/LanguagePicker.svelte · src/routes/table/CharacterPicker.svelte
-- `onKey` ×3 — src/lib/actions/detailsMenu.ts · src/routes/build/+page.svelte · src/routes/combat/blocks/HpPanel/HitLine.svelte
 - `rank` ×3 — src/routes/combat/blocks/panels/SpellSlotCells.svelte · src/routes/roster-order.ts · src/routes/table/sit-as-order.ts
 - `rather` ×3 — src/lib/dice/roll-lines.ts · src/lib/play/outcome.ts · src/lib/rules/proficiency.ts
 - `refusal` ×3 — src/lib/play/cast.ts · src/lib/play/option-activation.ts · src/lib/play/turn.ts
@@ -639,7 +639,7 @@ A shared class lives in exactly ONE place. Reuse before making a scoped lookalik
 - `function simulateUpdateAvailable` — Dev-only: light the update chip without a published release, to preview its styling/states.
 - `function installUpdate` — Download + install the update the last check found, reporting progress; Rust restarts into the * new version when it …
 
-## Library functions & types (249 modules)
+## Library functions & types (251 modules)
 
 ### `src/lib/actions/anchored.ts`
 
@@ -648,6 +648,8 @@ A shared class lives in exactly ONE place. Reuse before making a scoped lookalik
 
 ### `src/lib/actions/contextAct.ts`
 
+- `const ROW_SHORTCUT`
+- `function isRowShortcut`
 - `const isContextMenuKey` — The keyboard's way to ask for what a right click gives: the context-menu key, or Shift+F10.
 - `const contextAct` — * A row's secondary menu.
 
@@ -693,6 +695,10 @@ A shared class lives in exactly ONE place. Reuse before making a scoped lookalik
 
 - `function keepFocusOnPage` — * A control that takes itself off the page — a deleted row's ✕, a mode switch that redraws its * pane, a card a save …
 
+### `src/lib/actions/outOfTabOrder.ts`
+
+- `function outOfTabOrder` — Keep a pointer grip out of the Tab order when the drag library restores its default.
+
 ### `src/lib/actions/provenance.ts`
 
 - `type Explanation` — * What a popover says: a line of the app's own text, or a content row's PROSE — which is Markdown, * so it is said as…
@@ -728,10 +734,14 @@ A shared class lives in exactly ONE place. Reuse before making a scoped lookalik
 
 - `const takeFocus` — * Put the caret in a field the moment it appears, with what it holds selected so the first key * typed replaces it.
 
+### `src/lib/actions/toolbarKeys.ts`
+
+- `function toolbarKeys` — One Tab stop for a strip of controls.
+
 ### `src/lib/actions/trapFocus.ts`
 
 - `const FOCUSABLE` — Elements that can hold keyboard focus — the tab ring a trapped dialog cycles within, and the * question `provenance` …
-- `const trapFocus`
+- `const trapFocus` — * Trap keyboard focus inside a modal dialog (AUDIT F8) — the accessibility half the `.dialog` shell * was missing: ba…
 
 ### `src/lib/actions/wheelSideways.ts`
 
@@ -2643,6 +2653,7 @@ A shared class lives in exactly ONE place. Reuse before making a scoped lookalik
 - `function formatDicePool` — Render a dice pool back to a string ({6:2, 4:1} → "2d6 + 1d4"), largest die first.
 - `interface RollPoolOptions` — Everything a pool roll can be given besides the dice themselves.
 - `function rollPool` — * Roll a dice pool + flat mod.
+- `function summarizeRoll` — Give already-rolled dice their total and display formula without drawing again.
 - `const totalOf` — What a roll comes to: its dice, the one d20 that counts, and the flat modifier.
 - `function parseLegacyExpr` — * Read an `expr` back into dice + the trailing flat modifier.
 - `type StoredRoll` — A roll as it may come back off disk: everything a `Rolled` has, except that the parts added since * it was written ma…
@@ -3106,4 +3117,4 @@ A shared class lives in exactly ONE place. Reuse before making a scoped lookalik
 - `const touchHoldLengthMs` — A save holding a length this build does not know reads as standard.
 
 ---
-_68 tokens · 121 global classes · 66 components · 1881 exports across 268 modules · 149 duplicate suspects._
+_68 tokens · 121 global classes · 66 components · 1886 exports across 270 modules · 149 duplicate suspects._

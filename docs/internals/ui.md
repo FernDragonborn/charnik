@@ -55,13 +55,14 @@ means what it meant. The body and both parts of the rail are positioned, so a vi
 inside them scrolls with them instead of lengthening the page.
 
 **Mine is the rows a player pinned, from every panel, on one surface** (`combat/mine.ts`,
-`MinePanel.svelte`). Attacks, spells, actions, features, resources, skills and items pin from their
-row's menu (Pin to Mine), and an item from its phone detail as well. A pin is one fact: the pinned row
-also stands on top of its own panel with a star, and the star, the menu or the row's star in Mine
-unpins it from both. Each run of one kind in Mine is drawn by that kind's own panel given only its
+`MinePanel.svelte`). Attacks, spells, actions, features, resources, skills, ability checks, saving
+throws and items pin from their row's menu (Pin to Mine), and an item from its phone detail as well.
+Checks and saves pin independently, with stars on their buttons in the ability tiles. Other pinned
+rows stand on top of their panel. Unpinning from the panel or Mine clears the same pin. Each run of
+one kind in Mine is drawn by that kind's own panel given only its
 rows (`only`), so the row in Mine is the row the panel shows, with its roll, its menu and its pips.
-Mine orders by kind — attacks, spells, actions, features, resources, skills, items — or, with Group
-by kind off, in the player's own order across kinds (`ui.mineOrder`, `rowOrder.mine`), set in Arrange
+Mine orders by kind — attacks, spells, actions, features, resources, skills, checks, saves, items —
+or, with Group by kind off, in the player's own order across kinds (`ui.mineOrder`, `rowOrder.mine`), set in Arrange
 by drag or Alt+↑/↓. It stands as the phone's first tab under the six abilities, the narrow desktop's
 first tab of its first column, and the wide rail between the head and the log, where its own
 Arrange button stands in for the Arrange mode that screen has not got. An empty Mine says how to pin,
@@ -283,7 +284,8 @@ The play screen chooses among three layouts live (`config/narrow-window.ts`, `pl
   below 1024px, gets tabs dealt into columns (`ColumnPlay.svelte`). Two columns fit below 760px,
   and three fit from 760px. Each scrolls independently and restores its active tab per character.
 - **Wide desktop.** From 1024px, the character header sits above two reorderable panel columns
-  in the main scroll region.
+  in the main scroll region. At launch Tauri sets the window's minimum content width to one third
+  of the monitor it opens on.
 
 **Under a finger nothing is pressed through a sliver.** Every press takes the 32px floor the play
 screen's presses take (`--size-8`): the pills and selects of every toolbar and settings row, the
@@ -309,7 +311,9 @@ compact chrome. A component's own floor, such as 640px for the combat stat grid 
 comes from the component's contents.
 
 In the desktop spell column, slot cells show what is left at each level. The selected cell opens
-the level's spend and restore pips. Each casting profile shows its own DC and attack with provenance.
+the level's spend and restore pips. An empty pool leaves the reason on each affected spell row.
+Each casting profile shows its own DC and attack with provenance. The row menu offers advantage
+and disadvantage for a spell attack, combined with the character's existing effects.
 The slot picker shows the total dice at each level using the cast's damage fold. A casting block
 stands above the list, and the affected rows stay readable.
 
@@ -323,12 +327,20 @@ and keep their names. Each column scrolls on its own, and the page never does; `
 fails on a document taller than the window.
 
 The compact header's Arrange switch reveals row grips, pins, visibility controls and hidden tabs.
-In Arrange, open a tab and use its visibility switch. Mine on the phone stays visible, and arranging
+In Arrange, open a tab and use its visibility switch. On the narrow desktop, drag a tab's grip within
+its strip or into another column. The tab's menu (Shift+F10 or the button beside its visibility
+switch) also moves it. The two- and three-column layouts remember their orders separately.
+Mine on the phone stays visible, and arranging
 it is choosing its order. Done returns the sheet to play. A phone whose only visible tab is Mine
 gives its space to the sheet. Out of Arrange a row carries no layout controls, except that a pinned
 row keeps its star, so one press unpins it (P23). The wide desktop takes none of this: its grips, pins and eyes stay on its
 rows (COMBAT-RAIL ▸ part 4). The switch's name says what it does next — Arrange, then Done — so it
 carries no pressed state as well.
+
+The compact character header, effects chips and play controls each form a keyboard toolbar. Tab
+returns to the last control used in each toolbar, arrow keys move between controls, and text
+fields keep their editing keys. The log popup starts on the scroll surface so it can be read from
+the top. Tab enters the first entry's controls and Escape returns to the log button.
 
 On the phone the play screen fills `main` to its bottom edge, and the app's top bar is tucked away
 above it. Pulling the sheet down from its top draws the bar out, following the finger, and past
@@ -998,7 +1010,9 @@ other. The caret is in that number, and the number selected, the moment it opens
 from the other at the colours' full strength, each ground a third further per save; a save is a
 glyph — wings under a halo, the skull necrotic damage wears — and each is also pressed by hand,
 which is how a critical's second failure is said. There is no amount and no minus: a hit taken
-while down is a failure pressed. Under a right-to-left locale the grounds turn over whole.
+while down is a failure pressed. The death-save controls fade in when the fight face appears with
+motion enabled, including when both grounds are empty. Under a right-to-left locale the grounds
+turn over whole.
 
 **A ground is a window, not a fill** (`DownSide`). Each side's scene is laid out once, in pixels
 from the block's edge, and the ground is moved over it by `transform` while the scene inside is
@@ -1246,9 +1260,9 @@ keys works only inside its widget (2.1.4), a global one takes Ctrl and matches `
 shows a ring — a control that drops the browser's (`all: unset`, a borderless input) gives its box
 one — and no sticky bar covers a focused control at 1280, 768 or 512px, walked both ways.
 
-**Scroll areas stop at their ends**: `overscroll-behavior: none` on every element (`app.css`), so a
-touchpad pulls nothing past an edge. It also stops a nested scroller handing the wheel on to the one
-around it — a suspect in `work/play-layout.md` ▸ LOG-WHEEL.
+**Scroll areas stop at their ends**: `overscroll-behavior: none` is the default in `app.css`, so a
+touchpad pulls nothing past an edge. Roll log labels clip for ellipsis and pass vertical wheel
+input to the log, which scrolls.
 
 **Every dialog traps focus** (`trapFocus`) and hands it back to what opened it. It opens on the first
 answer in its footer — what declines, by the house footer — so an Enter pressed by habit says no,
@@ -1256,7 +1270,8 @@ and takes the focus back if a navigation settling hands it to `<body>`. **A dial
 their focus from the start** (`focusHalo`, on `DialogShell`): a soft halo that travels between them
 and the key that presses the focused one under it (`↵ Enter`, `↩ Return` on a Mac), in place of the
 ring — a halo that moves reads as "you are here" where a still ring reads as the button's own look.
-The left and right arrows walk the answers in the order they stand. Picked from rendered variants,
+The left and right arrows walk only the footer's buttons and links, in the order they stand.
+Picked from rendered variants,
 `design-preview/question-focus-ring.html`; the table's native question window does the same. Two things are
 deliberately NOT trapped: `CommandPalette`, which restores focus itself — a second restorer fights
 it — and the combat popovers, which are anchored menus rather than modals: one takes the focus as it opens,
@@ -1299,8 +1314,14 @@ the same palette over what the open character has** — its spells, items and fe
 (`character/owned-rows.ts`), named in the box — and running a result goes to that row on the play
 sheet with the focus on it; a row no panel shows (hidden, folded away) opens its article instead.
 The panels mark those rows with `data-ref`, the row's effective id. The other key while it is open
-switches what is searched. **`Ctrl+1..4` open the views** in the navigation's order. All of them
-match the physical key (`e.code`).
+switches what is searched. **`Ctrl+Shift+1..4` open the views** in the navigation's order.
+**`Ctrl+1..9` on the play screen** go to Mine, Actions, Attacks, Spells, Items, Skills, Effects,
+Features and Notes in that order. On narrow desktop the shortcut opens the tab and moves focus
+into the requested panel. Actions and Attacks share one tab there.
+
+On desktop, **`Ctrl+E` toggles the focused row's pin** and **`Ctrl+D` opens its roll in the tray**
+where the row offers that action. The row menu shows both shortcuts where they apply. In the
+browser, the menu and Shift+click offer the corresponding actions.
 
 **Every search box compares through `foldForSearch`** (`lib/util/search-fold.ts`): case-blind, and
 every apostrophe-like mark (`’ ‘ ʼ ´ \``, primes) reads as `'`, so «м'ята» finds «мʼята» however the

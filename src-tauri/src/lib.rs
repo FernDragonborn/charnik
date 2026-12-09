@@ -273,7 +273,7 @@ fn open_main_window(app: &tauri::AppHandle) -> Result<(), Box<dyn std::error::Er
     let dev_origin = cfg!(debug_assertions)
         .then(|| app.config().build.dev_url.as_ref().map(|dev| dev.origin()))
         .flatten();
-    tauri::WebviewWindowBuilder::from_config(app, &config)?
+    let window = tauri::WebviewWindowBuilder::from_config(app, &config)?
         // the page's click handler is the first guard against an outside link replacing the app;
         // this is the one that does not depend on the page's script running at all (S15)
         .on_navigation(move |url| {
@@ -296,6 +296,15 @@ fn open_main_window(app: &tauri::AppHandle) -> Result<(), Box<dyn std::error::Er
             tauri::webview::NewWindowResponse::Deny
         })
         .build()?;
+    #[cfg(desktop)]
+    if let Some(monitor) = window.current_monitor()? {
+        window.set_min_size(Some(tauri::PhysicalSize::new(
+            monitor.size().width.div_ceil(3),
+            1,
+        )))?;
+    }
+    #[cfg(mobile)]
+    let _ = window;
     Ok(())
 }
 

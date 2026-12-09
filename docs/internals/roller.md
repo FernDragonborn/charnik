@@ -190,6 +190,7 @@ so a per-instance target and a per-instance advantage do not exist.
   types and what a pasted statblock carries, so a compound token becomes its signed terms — but only
   when EVERY term means something arithmetic on its own. `+d4?` therefore still arrives whole and
   still blocks, and `dm's-luck` stays one label instead of a word plus an unrollable `-luck`.
+  The tray reads `в`, `к` and `д` as `d` in dice terms and displays the corrected letter.
 - **The caret is in the line.** ← / Ctrl+Z / Ctrl+arrow walk it token by token, and typing inserts
   where it stands. Enter finishes what is pending, and with nothing pending it rolls.
 - **A pill that opens a menu says so with the app's own chevron** — the one the duration select and

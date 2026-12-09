@@ -238,6 +238,8 @@ while it is absent the phone reads the desktop's.
 
 `ui.columnTabs` keeps the active tab for each group of panels in the narrow desktop layout.
 An older save opens each group's first tab and keeps its panel, row and pin settings.
+`ui.compactPanelColumns` keeps the narrow desktop's tab order and column membership by column
+count. Missing layouts use the default groups.
 `ui.playTabsHidden` records which tabs the player hides on the phone and the column layout.
 An older save shows the tabs that its character has.
 

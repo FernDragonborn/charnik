@@ -164,6 +164,7 @@
 					<!-- D9: the notes explain a magic weapon's own +X (already folded into toHit/damage) on hover -->
 					<button
 						class="combat-row"
+						data-row-tray
 						use:provenance={attackNotes(at, $_)}
 						onclick={(e) => combat.attackRoll(at, e)}
 					>
@@ -209,6 +210,7 @@
 					{@const made = combat.economy.isRollUsed(extraAttackMark(at, extra))}
 					<button
 						class="extra-attack"
+						data-row-tray
 						use:contextAct={{ open: (e) => attackMenu(at, e, extra), touch: !layoutControls }}
 						class:is-blocked={made}
 						aria-disabled={made ? true : undefined}

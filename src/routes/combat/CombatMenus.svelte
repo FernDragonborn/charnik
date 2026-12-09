@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { spendDismissingPress } from '#lib/actions/spendDismissingPress.ts';
 	import { ROLL_SWING } from '#lib/combat/row-menu.ts';
+	import { detectPlatform, Platform } from '#lib/storage/platform.ts';
 	import { FOCUSABLE } from '#lib/actions/trapFocus.ts';
 	// Anchored dropdown menus dispatcher (temp HP, level-up, add-state, custom-effect, show/hide,
 	// pin-skills, spellbook). The heavier dice-tray + roll-log bodies are their own
@@ -33,6 +34,7 @@
 
 	const overlay = $derived(combat.overlay);
 	const rowMenu = $derived(combat.menus.rowMenu);
+	const desktop = detectPlatform() === Platform.Desktop;
 	const actions = $derived(combat.actions);
 	const hiddenActions = $derived(combat.hiddenActions);
 	const passiveSkills = $derived(combat.passiveSkills);
@@ -186,12 +188,16 @@
 		const anchor = overlay.anchor;
 		// a menu whose point is typing names the field to start in (`data-first-focus`): the dice tray
 		// opens with the caret in its line, not on its first die button
-		if (!pop.contains(document.activeElement))
-			(
-				pop.querySelector<HTMLElement>('[data-first-focus]') ??
-				pop.querySelector<HTMLElement>(FOCUSABLE) ??
-				pop
-			).focus();
+		if (!pop.contains(document.activeElement)) {
+			// Start at the log itself so inspecting an entry is a separate choice.
+			const start =
+				overlay.kind === 'log'
+					? pop
+					: (pop.querySelector<HTMLElement>('[data-first-focus]') ??
+						pop.querySelector<HTMLElement>(FOCUSABLE) ??
+						pop);
+			start.focus();
+		}
 		// whether the focus is in here, followed by events: by the time this effect is torn down the
 		// menu may already be gone from the page, taking the focus with it
 		let holdsFocus = pop.contains(document.activeElement);
@@ -286,7 +292,11 @@
 		class:dice-tray={overlay.kind === 'dice'}
 		role="dialog"
 		tabindex="-1"
-		aria-label={overlay.kind === 'row' ? rowMenu?.title : undefined}
+		aria-label={overlay.kind === 'log'
+			? $_('combat.log.rollLog')
+			: overlay.kind === 'row'
+				? rowMenu?.title
+				: undefined}
 		style="top:{pos.top}px; max-height:min(72vh, {pos.maxHeight}px); {pos.left != null
 			? `left:${pos.left}px`
 			: `right:${pos.right}px`}"
@@ -553,23 +563,23 @@
 				<div class="row-swing" role="group" aria-label={$_('combat.rowMenu.swing')}>
 					<button
 						class="pill-btn"
-						onclick={() => {
+						onclick={(event) => {
 							closeToTrigger();
-							rollIt(ROLL_SWING.disadvantage);
+							rollIt(ROLL_SWING.disadvantage, event);
 						}}><Icon name="chevron-down" size={13} /> {$_('combat.rowMenu.disadvantage')}</button
 					>
 					<button
 						class="pill-btn accent"
-						onclick={() => {
+						onclick={(event) => {
 							closeToTrigger();
-							rollIt(ROLL_SWING.straight);
+							rollIt(ROLL_SWING.straight, event);
 						}}>{$_('combat.rowMenu.roll')}</button
 					>
 					<button
 						class="pill-btn"
-						onclick={() => {
+						onclick={(event) => {
 							closeToTrigger();
-							rollIt(ROLL_SWING.advantage);
+							rollIt(ROLL_SWING.advantage, event);
 						}}><Icon name="chevron-up" size={13} /> {$_('combat.rowMenu.advantage')}</button
 					>
 				</div>
@@ -580,13 +590,13 @@
 				<button
 					class="menu-row"
 					onclick={() => {
-						const control = combat.overlay?.returnFocus;
+						const row = combat.overlay?.anchor;
 						closeToTrigger();
-						control?.dispatchEvent(new MouseEvent('click', { bubbles: true, shiftKey: true }));
+						if (row) combat.menus.openRowTray(row);
 					}}
 					><DiceIcon />
 					{$_('combat.rowMenu.openInTray')}<kbd class="menu-shortcut"
-						>{$_('combat.rowMenu.trayShortcut')}</kbd
+						>{desktop ? 'Ctrl+D' : $_('combat.rowMenu.trayShortcut')}</kbd
 					></button
 				>
 			{/if}
@@ -600,7 +610,8 @@
 						pin.toggle();
 					}}
 					><Icon name="star" size={13} fill={pin.on ? 'currentColor' : 'none'} />
-					{$_(pin.on ? 'combat.rowMenu.unpin' : 'combat.rowMenu.pin')}</button
+					{$_(pin.on ? 'combat.rowMenu.unpin' : 'combat.rowMenu.pin')}
+					{#if desktop}<kbd class="menu-shortcut">Ctrl+E</kbd>{/if}</button
 				>
 			{/if}
 			{#if rowMenu.compendium}

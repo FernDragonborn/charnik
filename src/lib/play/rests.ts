@@ -6,7 +6,13 @@
  * after: a long rest is eight hours, not forever.
  */
 import { LOG_KIND } from '#lib/character/log-kind.ts';
-import { rollFormula } from '#lib/rules/dice.ts';
+import {
+	ADVANTAGE_MODE,
+	parseDiceTerm,
+	rollFormula,
+	rollPool,
+	summarizeRoll,
+} from '#lib/rules/dice.ts';
 import {
 	effectiveHpMax,
 	hitDiceRecoveredOnLongRest,
@@ -41,6 +47,7 @@ export type RestKind = 'short' | 'long';
 /** How long a rest TAKES, in hours — RAW in both editions, and the only thing that decides which
  *  round-timed effects it outlasts. */
 const REST_HOURS: Record<RestKind, number> = { short: 1, long: 8 };
+const HIT_DIE_ROLL = 'combat.roll.hitDie';
 
 /** What the player decided about a rest before taking it. Every part is optional: a rest nobody
  *  chose for takes the default each part documents. */
@@ -325,7 +332,8 @@ export function spendHitDie(
 	if (dead) return dead;
 	const sheet = ctx.derive(character);
 	const pool = sheet.hitDice.find((h) => h.die === die);
-	if (!pool) return { ...quietly(character), refused: true };
+	const term = parseDiceTerm(die);
+	if (!pool || !term) return { ...quietly(character), refused: true };
 	const spent = hitDiceSpent(character, sheet, die);
 	if (pool.max - spent <= 0)
 		return {
@@ -339,7 +347,10 @@ export function spendHitDie(
 			],
 		};
 	const con = sheet.abilities.con.mod;
-	const rolled = rollFormula(`1${die}${con >= 0 ? `+${con}` : con}`, ctx.rng);
+	const rolled = rollPool(
+		{ [term.sides]: 1 },
+		{ mod: con, minDie: 1 - con, ...(ctx.rng ? { rng: ctx.rng } : {}) },
+	);
 	const play = character.play;
 	const max = effectiveHpMax(play.hp.max ?? null, sheet.maxHp);
 	return settled(
@@ -348,13 +359,11 @@ export function spendHitDie(
 				...character,
 				play: {
 					...play,
-					hp: { ...play.hp, current: Math.min(max, play.hp.current + Math.max(1, rolled.total)) },
+					hp: { ...play.hp, current: Math.min(max, play.hp.current + rolled.total) },
 					hitDiceSpent: { ...play.hitDiceSpent, [die]: spent + 1 },
 				},
 			},
-			log: [
-				{ name: { text: `Hit Die ${die}`, key: 'combat.roll.hitDie', values: { die } }, rolled },
-			],
+			log: [{ name: { text: `Hit Die ${die}`, key: HIT_DIE_ROLL, values: { die } }, rolled }],
 			notices: [],
 		},
 		ctx,
@@ -372,6 +381,24 @@ export function diceShortRest(
 	for (const [die, count] of Object.entries(hitDice))
 		for (let i = 0; i < count; i++)
 			outcome = chain(outcome, (rested) => spendHitDie(rested, { die }, ctx));
+	const hitDiceRolls = outcome.log.flatMap(({ name, rolled }) =>
+		name.key === HIT_DIE_ROLL && rolled ? [rolled] : [],
+	);
+	if (hitDiceRolls.length > 0) {
+		const rolled = summarizeRoll({
+			dice: hitDiceRolls.flatMap((roll) => [...roll.d20s, ...roll.dice]),
+			d20s: [],
+			advantage: ADVANTAGE_MODE.neither,
+			mod: hitDiceRolls.reduce((sum, roll) => sum + roll.mod, 0),
+		});
+		outcome = {
+			...outcome,
+			log: [
+				...outcome.log.filter((line) => line.name.key !== HIT_DIE_ROLL),
+				{ name: { text: 'Hit Dice', key: 'combat.roll.hitDice' }, rolled },
+			],
+		};
+	}
 	if (outcome.character.play.hp.current > hpBeforeDice && choice.healFrom)
 		outcome = chain(outcome, (rested) => {
 			const benefit = shortRestHealingOptions(rested, ctx.graph).find(
@@ -391,10 +418,21 @@ export function diceShortRest(
 			const healed = heal(rested, { amount: Math.max(0, rolled.total) }, ctx);
 			return { ...healed, log: [{ name: { text: name }, rolled }, ...healed.log] };
 		});
-	return chain(outcome, (rested) => ({
-		...quietly(rested),
-		notices: [{ text: { key: 'combat.notice.shortRestTaken' }, kind: LOG_KIND.rest }],
-	}));
+	if (!hitDiceRolls.length) return outcome;
+	const [, ...otherNotices] = outcome.notices;
+	return {
+		...outcome,
+		notices: [
+			{
+				text: {
+					key: 'combat.notice.shortRestHealed',
+					values: { hp: outcome.character.play.hp.current - hpBeforeDice },
+				},
+				kind: LOG_KIND.rest,
+			},
+			...otherNotices,
+		],
+	};
 }
 
 /** The `half` short rest (a house variant): recharge and heal half the maximum, no Hit Dice spent. */

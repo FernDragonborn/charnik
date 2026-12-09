@@ -43,6 +43,14 @@ const type = (
 ): RollerLine => tokens.reduce((line, t) => addToken(line, t, resolve), emptyLine(role));
 
 describe('parseRollerToken', () => {
+	it.each(['в', 'к', 'д', 'В', 'К', 'Д'])('reads %s as a die letter in the tray', (letter) => {
+		const line = type(ROLLER_ROLE.test, `1${letter}20+2`);
+		expect(line.pills).toMatchObject([
+			{ kind: PILL_KIND.dice, text: '1d20', count: 1, sides: 20 },
+			{ kind: PILL_KIND.flat, amount: 2 },
+		]);
+	});
+
 	it('reads dice with and without an explicit count, and keeps the sign', () => {
 		expect(parseRollerToken('2d6', resolve)).toMatchObject({
 			kind: TOKEN_KIND.pill,

@@ -200,8 +200,16 @@ describe.each(['5e', '5.5e'] as const)('resource and rest actions · %s', (syste
 		expect(out.character.play.hp.current).toBe(33);
 		expect(out.character.play.hitDiceSpent).toEqual({ d8: 2 });
 		expect(out.character.play.resourcesSpent[pool.id]).toBe(0);
-		expect(out.log).toHaveLength(2);
-		expect(out.notices.at(-1)?.text).toEqual({ key: 'combat.notice.shortRestTaken' });
+		expect(out.log).toHaveLength(1);
+		expect(out.log[0]?.rolled).toMatchObject({
+			dice: [{ face: 1 }, { face: 8 }],
+			mod: 4,
+			total: 13,
+		});
+		expect(out.notices[0]?.text).toEqual({
+			key: 'combat.notice.shortRestHealed',
+			values: { hp: 13 },
+		});
 	});
 
 	it('the half short rest heals half the maximum and spends no Hit Dice', () => {

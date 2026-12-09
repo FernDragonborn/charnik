@@ -71,45 +71,6 @@ and a panel's rows share one Tab stop with their controls on the arrows.
   variants, picked, then built — before 0.9.0, the maintainer's call.
   **Left:** variants.
 
-- [ ] **PANEL-SHORTCUTS · Ctrl+digit walks the play screen's panels.** On the play screen `Ctrl+1..9`
-  switches between its panels (and, on a narrow window, moves the focus into the panel it opened);
-  the app's views move to `Ctrl+Shift+1..4`. The maintainer's call: the panels are what a player
-  switches between at the table, the views far less often. `internals/ui.md` and this plan's
-  shortcut lines say `Ctrl+1..4` today and change with it.
-  **Left:** build, both widths; the palette's hints and the docs.
-
-- [ ] **NARROW-LOG · the log opened on a narrow window.** Opening it shows a hover hint for an entry
-  the pointer is not on, and its list does not scroll. **Left:** find why the hint opens (focus
-  landing on an entry with a hint) and what holds the scroll; fix both; drive it in Playwright.
-
-- [ ] **NARROW-ARRANGE-DRAG · Arrange on a narrow window moves panels, not only hides them.** A panel
-  is dragged to another place in its column's tabs, or into another column. Mouse, finger and a
-  keyboard path (the row menu's move-to). **Left:** build; the drag itself is the maintainer's check.
-
-- [ ] **NARROW-HEADER-KEYS · the narrow window's head is too many Tab stops, and their focus ring
-  is cut.** Everything above the panels is one Tab stop per control; group them so Tab enters a
-  group and arrows walk it (the toolbar pattern, `internals/ui.md` ▸ Accessibility). The focus ring
-  is clipped top and bottom in several places there. **Left:** the groups, the clipping, a keyboard
-  drive.
-
-- [ ] **NARROW-ACTIONS-TEXT · an action's description runs the card's full width.** On a narrow
-  window an Actions row's text (Magical Cunning) wraps in its left column beside the controls; it
-  takes the row's whole width under them instead. **Left:** build, look at it.
-
 - [ ] **ITEMS-NARROW · the Items panel breaks below about 45% of the screen.** Its rows overflow
   their blocks. A design session, not a patch: rendered variants, picked, built — before 0.9.0.
   **Left:** variants.
-
-- [ ] **HP-FIELD-TARGET · the whole box of the damage amount takes the click.** A press on its padding
-  misses the input today; it focuses it and opens the types, as a press on the input does.
-  **Left:** build.
-
-- [ ] **TURN-PILLS-DOWN · an unconscious character's economy pills keep their height.** In a fight at
-  0 hit points every slot's maximum is 0, no pip renders, and the pills collapse to their labels;
-  they show one spent pip instead. **Left:** build, look at it.
-
-- [ ] **LOG-WHEEL · the log does not scroll under the pointer over a rest entry.** Reported over
-  "Short rest — resources restored"; a headless drive at the wide layout scrolls. Suspects: a hover
-  hint opening under the pointer (a popover is in the top layer, so a wheel over it never reaches
-  the log), and the app-wide `overscroll-behavior: none`, which also stops a nested scroller handing
-  the wheel on. **Left:** reproduce on the real app, then fix.

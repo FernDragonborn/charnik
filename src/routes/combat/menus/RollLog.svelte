@@ -224,6 +224,8 @@
 	.log-row :global(.roll-row:not(.strip, .volley-boxes) > .roll-label) {
 		flex: 1 1 6rem;
 		padding: var(--space-1-5) var(--space-2);
+		/* The label clips for ellipsis, so it must pass the wheel to the log. */
+		overscroll-behavior-y: auto;
 	}
 	.log-row :global(.roll-row:not(.strip, .volley-boxes) > .roll-lanes) {
 		gap: var(--space-1);

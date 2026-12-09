@@ -11,6 +11,7 @@ import { toast } from '#lib/toast/toast.ts';
 import { t, translator, type Translate } from '#lib/i18n/index.ts';
 import { sayText, type SaidText } from '#lib/util/say.ts';
 import { NOTE_KEY } from '#lib/combat/roll.ts';
+import type { RollSwing } from '#lib/combat/row-menu.ts';
 import { canCastWithSlots, casterForSpell, spellEntries } from '#lib/character/spellcasting.ts';
 import { upcastPreview } from './spell-roll-name';
 import type { Character } from '#lib/character/schema.ts';
@@ -54,6 +55,8 @@ type CastOptions = {
 	pool?: string;
 	pact?: boolean;
 	weapon?: string | null;
+	swing?: RollSwing | undefined;
+	anchor?: HTMLElement;
 };
 
 type UpcastResult = ReturnType<typeof upcastAt>[number];
@@ -81,6 +84,7 @@ export interface CastingHost extends CastRollsHost {
 	/** The attacks the sheet shows — the weapons a magic-weapon buff can be laid on. */
 	attacks: Attack[];
 	overlay: { kind: MenuKind; top: number; left: number | null; right: number | null } | null;
+	openMenuAt(kind: MenuKind, anchor: HTMLElement): void;
 	/** Carry out a play-state action on the open character, and hand back what came of it. */
 	enact(action: (character: Character, ctx: PlayContext) => PlayOutcome): PlayOutcome | null;
 }
@@ -249,35 +253,38 @@ export class SpellCasting {
 
 	/** The spell whose upcast slot-picker is open (drives the `upcast` overlay menu — item 1). */
 	upcastSpell = $state<SpellRow | null>(null);
+	private upcastSwing: RollSwing | undefined;
 	/** Open the slot-picker for a leveled spell (the ⇡ affordance), anchored under the click. */
-	openUpcast = (r: SpellRow, e: Event) => {
+	openUpcast = (r: SpellRow, e: Event, swing?: RollSwing, anchor?: HTMLElement) => {
 		if (this.blockedReason) {
 			toast(this.blockedReason);
 			return;
 		}
 		this.upcastSpell = r;
-		this.host.openMenu('upcast', e);
+		this.upcastSwing = swing;
+		if (anchor) this.host.openMenuAt('upcast', anchor);
+		else this.host.openMenu('upcast', e);
 	};
 	/** Cast the picker's spell at the chosen slot, then close the picker. */
 	castAtSlot = (slot: number, e: Event) => {
 		const r = this.upcastSpell;
 		if (!r) return;
 		this.host.overlay = null;
-		this.cast(r, e, { slot });
+		this.cast(r, e, { slot, swing: this.upcastSwing });
 	};
 	/** Cast the picker's spell with a Pact Magic slot, then close the picker. */
 	castWithPact = (e: Event) => {
 		const r = this.upcastSpell;
 		if (!r) return;
 		this.host.overlay = null;
-		this.cast(r, e, { pact: true });
+		this.cast(r, e, { pact: true, swing: this.upcastSwing });
 	};
 	/** Cast the picker's spell paid for by a POOL rather than a slot, then close the picker. */
 	castFromPool = (pool: string, e: Event) => {
 		const r = this.upcastSpell;
 		if (!r) return;
 		this.host.overlay = null;
-		this.cast(r, e, { pool });
+		this.cast(r, e, { pool, swing: this.upcastSwing });
 	};
 	/** What casting `r` from `slotLevel` yields beyond its base, as one line. Empty at the base slot
 	 *  or a non-scaling spell. The wording is `upcastPreview`'s; this only decides WHAT to preview. */
@@ -325,7 +332,7 @@ export class SpellCasting {
 	 * or make the cast's rolls. `opts.slot` overrides the auto-lowest slot (the upcast picker) and is
 	 * honoured or blocked, never downshifted.
 	 */
-	cast = (r: SpellRow, e: Event, opts: CastOptions = {}) => {
+	cast = (r: SpellRow, e: Event, { swing, anchor, ...opts }: CastOptions = {}) => {
 		if (
 			r.level > 0 &&
 			!opts.ritual &&
@@ -333,18 +340,20 @@ export class SpellCasting {
 			!this.allowsSlots(r) &&
 			this.castablePools(r).length
 		) {
-			this.openUpcast(r, e);
+			this.openUpcast(r, e, swing, anchor);
 			return;
 		}
 		const outcome = this.host.enact((c, ctx) => castSpell(c, { spell: r.ref, ...opts }, ctx));
 		for (const ask of outcome?.asks ?? [])
 			if (ask.kind === PLAY_REQUEST.weapon) {
-				this.enchanting = { r, opts };
-				this.host.openMenu('enchantweapon', e);
+				this.enchanting = { r, opts: { ...opts, swing } };
+				if (anchor) this.host.openMenuAt('enchantweapon', anchor);
+				else this.host.openMenu('enchantweapon', e);
 			} else if (ask.kind === PLAY_REQUEST.cast)
 				this.rolls.rollSpellCast(r, e, {
 					ritual: ask.ritual,
 					slotLevel: ask.slotLevel,
+					swing,
 					...(opts.pool ? { pool: opts.pool } : {}),
 				});
 	};

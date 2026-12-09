@@ -29,6 +29,22 @@ function leafValues(node: Catalog, prefix = ''): [string, string][] {
 }
 
 describe('i18n catalogs', () => {
+	it('translates every literal text key in the play actions', () => {
+		const english = new Set(leafKeys(en));
+		const actions = import.meta.glob<string>(['../play/**/*.ts', '!../play/**/*.test.ts'], {
+			eager: true,
+			query: '?raw',
+			import: 'default',
+		});
+		const missing = Object.entries(actions).flatMap(([file, source]) =>
+			[...source.matchAll(/\bkey:\s*['"]([\w.]+)['"]/g)].flatMap(([, key]) =>
+				key && !english.has(key) ? [`${file}: ${key}`] : [],
+			),
+		);
+		expect(Object.keys(actions).length).toBeGreaterThan(0);
+		expect(missing).toEqual([]);
+	});
+
 	it('every locale in the registry is bundled here', () => {
 		expect(Object.keys(CATALOGS).sort()).toEqual(LOCALES.map((l) => l.id).sort());
 	});

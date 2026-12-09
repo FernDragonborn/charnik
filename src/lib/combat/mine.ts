@@ -18,6 +18,8 @@ export const MINE_KIND = {
 	feature: 'feature',
 	resource: 'resource',
 	skill: 'skill',
+	check: 'check',
+	save: 'save',
 	item: 'item',
 } as const;
 export type MineKind = (typeof MINE_KIND)[keyof typeof MINE_KIND];

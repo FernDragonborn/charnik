@@ -23,6 +23,7 @@
 	/** The menu's id for the row that takes the type back off — a row needs one and `null` is not it. */
 	const UNTYPED = 'untyped';
 	const MENU = 'hit-type';
+	const AMOUNT = 'hit-amount';
 
 	const hp = combat.hp;
 	let field: HTMLInputElement | undefined = $state();
@@ -83,6 +84,31 @@
 				closeMenu();
 				return;
 			}
+			if (
+				!event.altKey &&
+				!event.ctrlKey &&
+				!event.metaKey &&
+				!event.shiftKey &&
+				(event.code === 'ArrowLeft' || event.code === 'ArrowRight')
+			) {
+				const at = rows.findIndex((row) => idOf(row) === highlight);
+				const rtl =
+					getComputedStyle(
+						event.currentTarget instanceof HTMLElement
+							? event.currentTarget
+							: document.documentElement,
+					).direction === 'rtl';
+				const forward = event.code === (rtl ? 'ArrowLeft' : 'ArrowRight');
+				const across =
+					forward && at < rowsPerColumn
+						? rows[Math.min(at + rowsPerColumn, rows.length - 1)]
+						: !forward && at >= rowsPerColumn
+							? rows[at - rowsPerColumn]
+							: undefined;
+				if (across) highlight = idOf(across);
+				event.preventDefault();
+				return;
+			}
 			const walked = walkOptions(event, {
 				ids: rows.map(idOf),
 				previewId: highlight,
@@ -118,8 +144,10 @@
 {:else}
 	<span class="hit-line" bind:this={line} onfocusout={leftLine}>
 		<span class="hit-field" class:open={menuOpen}>
+			<label class="hit-field-label" for={AMOUNT} aria-hidden="true"></label>
 			<input
 				bind:this={field}
+				id={AMOUNT}
 				class="hit-amount"
 				type="text"
 				inputmode="numeric"
@@ -222,7 +250,11 @@
 									>{row.label.slice(row.at + row.length)}{:else}{row.label}{/if}
 							</span>
 							{#if defence}<b class="defence-mark {defence}">{DEFENCE_MARK[defence]}</b>{/if}
-							{#if idOf(row) === highlight}<span class="roller-menu-key">↵</span>{/if}
+							<span
+								class="roller-menu-key"
+								class:inactive-key={idOf(row) !== highlight}
+								aria-hidden="true">↵</span
+							>
 						</button>
 					{:else}
 						<span class="hit-menu-empty">{$_('combat.hp.noSuchType')}</span>
@@ -242,6 +274,7 @@
 	}
 	/* one field: the amount, then the type that owns it */
 	.hit-field {
+		position: relative;
 		display: inline-flex;
 		align-items: center;
 		gap: var(--space-1-5);
@@ -251,6 +284,15 @@
 		border: var(--border-thin) solid var(--color-border);
 		border-radius: var(--radius);
 		cursor: text;
+	}
+	.hit-field-label {
+		position: absolute;
+		inset: 0;
+		cursor: text;
+	}
+	.hit-amount,
+	.hit-type {
+		position: relative;
 	}
 	.hit-field:focus-within {
 		border-color: var(--color-border-strong);
@@ -331,6 +373,9 @@
 		padding: var(--space-1-5) var(--space-2);
 		font-size: var(--font-size-xs);
 		color: var(--color-text-muted);
+	}
+	.inactive-key {
+		visibility: hidden;
 	}
 
 	/* ---- under a finger at any width, everything pressed is 44px ---- */

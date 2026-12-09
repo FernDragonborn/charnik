@@ -163,6 +163,7 @@
 	.phone-play :global(.narrow-head .chips) {
 		flex-wrap: nowrap;
 		overflow-x: auto;
+		padding-block: var(--space-1);
 	}
 	/* its padding is surface too, so a chip half under it ends at a gap rather than as a sliver */
 	.phone-play :global(.narrow-head .chips-end) {

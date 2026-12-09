@@ -14,6 +14,7 @@
 	import { tick } from 'svelte';
 	import { FOCUSABLE } from '#lib/actions/trapFocus.ts';
 	import { dragHandle } from 'svelte-dnd-action';
+	import { outOfTabOrder } from '#lib/actions/outOfTabOrder.ts';
 	import { _ } from '#lib/i18n/index.ts';
 
 	let {
@@ -51,18 +52,6 @@
 			const moved = document.getElementById(`${panel}-grip-${id}`)?.parentElement;
 			moved?.querySelectorAll<HTMLElement>(CELLS)[Math.max(0, cell)]?.focus();
 		});
-	}
-
-	/** `dragHandle` hands its handle `tabIndex = 0` whenever it recomputes its state; the keyboard's
-	 *  way to move a row is Alt+↑/↓ on the row, so the handle is put back out of the Tab order. */
-	function outOfTabOrder(handle: HTMLElement) {
-		const keepOut = () => {
-			if (handle.tabIndex !== -1) handle.tabIndex = -1;
-		};
-		keepOut();
-		const watch = new MutationObserver(keepOut);
-		watch.observe(handle, { attributes: true, attributeFilter: ['tabindex'] });
-		return { destroy: () => watch.disconnect() };
 	}
 
 	$effect(() => {

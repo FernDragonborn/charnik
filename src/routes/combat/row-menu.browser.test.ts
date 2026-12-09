@@ -9,6 +9,8 @@ import { newCharacter, SYSTEMS } from '#lib/character/schema.ts';
 import { makeTempContentRoot } from '../../test-support/fixtures';
 import { combat } from './combat-view-model.svelte';
 import CombatMenus from './CombatMenus.svelte';
+import Abilities from './blocks/Abilities.svelte';
+import MinePanel from './blocks/MinePanel.svelte';
 import SkillsPanel from './blocks/panels/SkillsPanel.svelte';
 import AttacksPanel from './blocks/panels/AttacksPanel.svelte';
 import ActionsPanel from './blocks/panels/ActionsPanel.svelte';
@@ -229,3 +231,36 @@ describe('a skill row’s menu', () => {
 		expect(combat.journal.log[0]?.advantage).toBe('advantage');
 	});
 });
+
+it.each(SYSTEMS)(
+	'pins a check and a save for the same ability independently · %s',
+	async (system) => {
+		combat.character = newCharacter('ability-pins', 'Ability pins', system);
+		combat.overlay = null;
+		const sheet = combat.sheet;
+		if (!sheet) throw new Error('The character must have a sheet');
+		const abilities = await render(Abilities, { s: sheet });
+		const mine = await render(MinePanel, { s: sheet });
+		const menus = await render(CombatMenus);
+
+		for (const part of ['check', 'save']) {
+			const row = abilities.container.querySelector(`.ability-${part}`);
+			pressKey(row, 'F10', true);
+			await menus.getByRole('button', { name: 'Pin to Mine' }).click();
+		}
+		const check = mine.getByRole('button', { name: /^STR check / });
+		const save = mine.getByRole('button', { name: /^STR save / });
+		await expect.element(check).toBeVisible();
+		await save.click({ button: 'right' });
+		await menus.getByRole('button', { name: 'Advantage', exact: true }).click();
+		expect(combat.journal.log[0]?.labelKey).toBe('combat.roll.save.str');
+		expect(combat.journal.log[0]?.advantage).toBe('advantage');
+
+		await mine.locator.getByRole('button', { name: 'Unpin STR save from Mine' }).click();
+		await expect.element(save).not.toBeInTheDocument();
+		await expect
+			.element(abilities.locator.getByRole('button', { name: 'Unpin STR save from Mine' }))
+			.not.toBeInTheDocument();
+		await expect.element(check).toBeVisible();
+	},
+);

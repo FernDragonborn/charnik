@@ -430,6 +430,7 @@
 	/* display-only rules note (not engine-computed) — muted so it reads as reference, and
 	   allowed to wrap since it carries a sentence, not a short tag */
 	.effect-tag--note {
+		gap: var(--space-1);
 		color: var(--color-text-muted);
 		border-color: var(--color-border-strong);
 		background: transparent;

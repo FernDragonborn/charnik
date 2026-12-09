@@ -26,6 +26,7 @@
 		kind: 'page';
 		key: string;
 		label: string;
+		shortcut: string;
 		/** Already resolved: `resolve` checks each route where it is named. */
 		href: string;
 	}
@@ -48,10 +49,11 @@
 		{ key: 'combat', labelKey: 'nav.combat', href: resolve('combat') },
 		{ key: 'compendium', labelKey: 'nav.compendium', href: resolve('compendium') },
 		{ key: 'settings', labelKey: 'nav.settings', href: resolve('settings') },
-	];
-
-	/** `Ctrl+1..4` open the views in the navigation's order, by the physical key. */
-	const VIEW_KEYS = ['Digit1', 'Digit2', 'Digit3', 'Digit4'];
+	].map((command, index) => ({
+		...command,
+		code: `Digit${index + 1}`,
+		shortcut: `Ctrl+Shift+${index + 1}`,
+	}));
 
 	// Visibility lives in the shared ui store so the header search chip can open the same palette.
 	let query = $state('');
@@ -109,6 +111,7 @@
 					kind: 'page',
 					key: c.key,
 					label: $_(c.labelKey),
+					shortcut: c.shortcut,
 					href: c.href,
 				})),
 	);
@@ -212,7 +215,7 @@
 
 	function onWindowKeydown(e: KeyboardEvent) {
 		// physical key (e.code) so Ctrl+K fires on any layout (Cyrillic etc.)
-		if (!(e.ctrlKey || e.metaKey) || e.altKey) return;
+		if (e.defaultPrevented || !(e.ctrlKey || e.metaKey) || e.altKey) return;
 		if (e.code === 'KeyK') {
 			e.preventDefault();
 			const scope = e.shiftKey ? PALETTE_SCOPE.character : PALETTE_SCOPE.everything;
@@ -221,11 +224,11 @@
 			ui.commandPaletteScope = scope;
 			return;
 		}
-		const view = VIEW_KEYS.indexOf(e.code);
-		if (view >= 0 && !e.shiftKey) {
+		const view = COMMANDS.find((command) => command.code === e.code);
+		if (view && e.shiftKey) {
 			e.preventDefault();
 			closePalette();
-			void goto(COMMANDS[view]?.href ?? resolve('')).then(() =>
+			void goto(view.href).then(() =>
 				document.getElementById('main')?.focus({ preventScroll: true }),
 			);
 		}
@@ -324,6 +327,7 @@
 							>{/if}
 					{:else}
 						<span class="item-name">{it.label}</span>
+						<kbd class="menu-shortcut">{it.shortcut}</kbd>
 					{/if}
 				</li>
 			{:else}

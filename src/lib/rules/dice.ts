@@ -521,14 +521,21 @@ export function rollPool(dice: Record<number, number>, opts: RollPoolOptions | R
 			});
 		}
 	if (o.crit) for (const d of [...rolled]) rolled.push(critTwin(d, o.crit, rollOne, o.maxDie));
-	const roll = { dice: rolled, d20s: pool.d20s, advantage: advantageFromSign(advantage), mod };
 	return {
-		...roll,
+		...summarizeRoll({
+			dice: rolled,
+			d20s: pool.d20s,
+			advantage: advantageFromSign(advantage),
+			mod,
+		}),
 		...(o.modParts ? { modParts: o.modParts } : {}),
 		...(Object.keys(mods).length ? { mods } : {}),
-		total: totalOf(roll),
-		expr: formatExpr(roll),
 	};
+}
+
+/** Give already-rolled dice their total and display formula without drawing again. */
+export function summarizeRoll(roll: Pick<Rolled, 'dice' | 'd20s' | 'advantage' | 'mod'>): Rolled {
+	return { ...roll, total: totalOf(roll), expr: formatExpr(roll) };
 }
 
 /** What a roll comes to: its dice, the one d20 that counts, and the flat modifier. The one place the

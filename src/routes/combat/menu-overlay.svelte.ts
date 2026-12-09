@@ -18,6 +18,7 @@ import { registerDiceTray, type DiceTrayRequest } from '#lib/dice/tray.svelte.ts
 import type { RollJournal } from './roll-journal.svelte';
 import type { RowMenuSpec } from '#lib/combat/row-menu.ts';
 import { FOCUSABLE } from '#lib/actions/trapFocus.ts';
+import { isRowShortcut, ROW_SHORTCUT } from '#lib/actions/contextAct.ts';
 
 /** What the menus need from the sheet around them: somewhere to put a prefilled roll. */
 export interface MenuOverlayHost {
@@ -39,6 +40,7 @@ export interface OpenOverlay {
 }
 
 const ROW_CONTROLS = `summary, ${FOCUSABLE}`;
+const TRAY_CONTROL = '[data-row-tray]';
 
 export class MenuOverlay {
 	constructor(private host: () => MenuOverlayHost) {}
@@ -78,6 +80,16 @@ export class MenuOverlay {
 
 	/** Open a row's menu under the row (`internals/ui.md` ▸ Accessibility). */
 	openRowMenu = (spec: RowMenuSpec, e: Event) => {
+		if (isRowShortcut(e) && e.currentTarget instanceof HTMLElement) {
+			if (e.code === ROW_SHORTCUT.pin && spec.pin) {
+				e.preventDefault();
+				spec.pin.toggle();
+			} else if (e.code === ROW_SHORTCUT.tray && spec.opensInTray) {
+				e.preventDefault();
+				this.openRowTray(e.currentTarget);
+			}
+			return;
+		}
 		this.openMenu('row', e);
 		const overlay = this.overlay;
 		if (overlay?.kind !== 'row' || !overlay.anchor) return;
@@ -93,6 +105,11 @@ export class MenuOverlay {
 		overlay.returnFocus =
 			trigger ??
 			(overlay.anchor.matches(ROW_CONTROLS) ? overlay.anchor : (first ?? overlay.anchor));
+	};
+
+	openRowTray = (row: HTMLElement) => {
+		const control = row.matches(TRAY_CONTROL) ? row : row.querySelector<HTMLElement>(TRAY_CONTROL);
+		control?.dispatchEvent(new MouseEvent('click', { bubbles: true, shiftKey: true }));
 	};
 
 	openDice = (e: Event) => {

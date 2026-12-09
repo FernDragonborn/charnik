@@ -893,7 +893,7 @@ svg.hand-drawn {
 .dialog-foot[data-focus-shown] > .focus-key {
 	opacity: 1;
 }
-.dialog-foot[data-focus-shown] button:focus-visible {
+.dialog-foot[data-focus-shown] :is(button, a[href]):focus-visible {
 	outline: none;
 }
 .dialog-spacer {

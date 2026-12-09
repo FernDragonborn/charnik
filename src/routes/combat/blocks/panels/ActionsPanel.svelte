@@ -344,7 +344,7 @@
 				{/if}
 				{#if row.kind === ROW_KIND.action}
 					{@const a = row.a}
-					<button class="combat-row" onclick={(e) => combat.actionClick(a, e)}>
+					<button class="combat-row action-description" onclick={(e) => combat.actionClick(a, e)}>
 						<span class="row-name">{$_(a.nameKey)}</span><span class="combat-row-hint"
 							>{a.hint || '—'}</span
 						>
@@ -394,7 +394,7 @@
 				     unreadable (ui.md ▸ rule 10). The click still lands — the executor refuses it with the
 				     same sentence. -->
 					<button
-						class="combat-row"
+						class="combat-row action-description"
 						class:is-blocked={blocked}
 						aria-disabled={blocked}
 						use:provenance={!o.available
@@ -427,6 +427,15 @@
 {/snippet}
 
 <style>
+	@media (width <= 1023px) {
+		.action-description .combat-row-marker {
+			grid-area: 2 / 2;
+		}
+		.action-description .combat-row-desc {
+			grid-column: 1 / -1;
+			grid-row: 3;
+		}
+	}
 	.standard-actions {
 		width: 100%;
 		cursor: pointer;

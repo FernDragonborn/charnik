@@ -1,4 +1,5 @@
 import type { Action } from 'svelte/action';
+import { detectPlatform, Platform } from '#lib/storage/platform.ts';
 import { touchHoldDrifted, touchHoldMs } from './dragMotion';
 
 interface ContextActOptions {
@@ -7,6 +8,22 @@ interface ContextActOptions {
 }
 
 const ROW_HOLD = 'charnik:row-hold';
+export const ROW_SHORTCUT = { pin: 'KeyE', tray: 'KeyD' } as const;
+
+export function isRowShortcut(event: Event): event is KeyboardEvent {
+	return (
+		event instanceof KeyboardEvent &&
+		event.ctrlKey &&
+		!event.metaKey &&
+		!event.altKey &&
+		!event.shiftKey &&
+		!event.defaultPrevented &&
+		!event.repeat &&
+		(event.code === ROW_SHORTCUT.pin || event.code === ROW_SHORTCUT.tray) &&
+		detectPlatform() === Platform.Desktop &&
+		!(event.target instanceof Element && event.target.closest('input, textarea, [contenteditable]'))
+	);
+}
 
 /** The keyboard's way to ask for what a right click gives: the context-menu key, or Shift+F10. */
 export const isContextMenuKey = (event: KeyboardEvent): boolean =>
@@ -79,8 +96,8 @@ export const contextAct: Action<HTMLElement, ContextActOptions> = (node, options
 	};
 	const onKeydown = (event: KeyboardEvent) => {
 		const asked = isContextMenuKey(event);
-		if (!asked) return;
-		event.preventDefault();
+		if (!asked && !isRowShortcut(event)) return;
+		if (asked) event.preventDefault();
 		options.open(event);
 	};
 	const onHold = (event: Event) => options.open(event);

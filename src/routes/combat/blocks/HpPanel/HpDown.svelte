@@ -160,6 +160,7 @@
 <div
 	class="hp-face down {over ?? ''}"
 	class:over={!!over}
+	class:entering={!shown && !over && motion !== 'none'}
 	class:fingered
 	inert={shown ? true : undefined}
 >
@@ -247,6 +248,12 @@
 		align-items: center;
 		height: 100%;
 		transition: opacity 0.35s;
+	}
+	/* At 0 HP the line mounts with both grounds empty, so no save motion marks the change. */
+	@starting-style {
+		.entering .line {
+			opacity: 0;
+		}
 	}
 	.over .line {
 		opacity: 0;

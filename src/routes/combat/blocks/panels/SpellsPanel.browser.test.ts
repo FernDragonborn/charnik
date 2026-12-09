@@ -12,6 +12,7 @@ import CombatMenus from '../../CombatMenus.svelte';
 const SOURCE = 'Test pack';
 const FEAT = `feat:${SOURCE}:spell_feat`;
 const SPELL = `spell:${SOURCE}:test_spell`;
+const SLOT_SPELL = `spell:${SOURCE}:slot_spell`;
 const FIXTURE_SYSTEMS = SYSTEMS.join(',');
 let graph: ContentGraph;
 
@@ -34,6 +35,7 @@ beforeAll(async () => {
 		'spells_srd.csv': [
 			'id,systems,source,name_en,level,school,classes,casting_time,range,components,duration,resolution,save_ability',
 			`test_spell,"${FIXTURE_SYSTEMS}",${SOURCE},Test spell,0,evocation,"first,second",action,self,V,instant,save,dex`,
+			`slot_spell,"${FIXTURE_SYSTEMS}",${SOURCE},Slot spell,1,evocation,first,action,self,V,instant,save,dex`,
 		],
 	});
 });
@@ -77,6 +79,24 @@ describe.each(SYSTEMS)('spell panel with repeatable feat profiles · %s', (syste
 		expect(castButton?.disabled).toBe(false);
 		expect(castButton?.textContent).toContain('Test spell');
 		expect(document.querySelector('.armor-block')?.textContent).toContain('Casting block');
+	});
+
+	it('shows empty slots without a panel warning and enables casting when a slot returns', async () => {
+		const character = combat.character;
+		if (!character) throw new Error('The character must exist');
+		character.build.classes = [classRow({ class: `class:${SOURCE}:first`, level: 3 })];
+		character.build.spells = [{ spell: SLOT_SPELL, prepared: true, alwaysPrepared: false }];
+		character.play.spellSlotsSpent = { '1': 4, '2': 2 };
+		const s = combat.sheet;
+		if (!s) throw new Error('The character must have a sheet');
+		await render(SpellsPanel, { s });
+		const spell = () => document.querySelector(`[data-ref="${SLOT_SPELL}"] .name-cast`);
+		expect(spell()?.textContent).toContain('Slot spell');
+		expect(spell()?.getAttribute('aria-disabled')).toBe('true');
+		expect(document.querySelector('.armor-block')).toBeNull();
+		character.play.spellSlotsSpent = {};
+		await tick();
+		expect(spell()?.getAttribute('aria-disabled')).toBe('false');
 	});
 
 	it('opens the spell and its casting profile in the row menu', async () => {

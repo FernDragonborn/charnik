@@ -5,8 +5,21 @@
 	// title is its tabs. How many columns stand side by side is the window's to decide.
 	import type { Character } from '#lib/character/schema.ts';
 	import type { CharacterSheet } from '#lib/character/derive.ts';
+	import { tick } from 'svelte';
+	import {
+		dragHandle,
+		dragHandleZone,
+		SHADOW_ITEM_MARKER_PROPERTY_NAME,
+		type DndEvent,
+	} from 'svelte-dnd-action';
+	import { isContextMenuKey } from '#lib/actions/contextAct.ts';
+	import { dragMotion, touchHoldMs, NO_LIBRARY_TAB_STOPS } from '#lib/actions/dragMotion.ts';
+	import { outOfTabOrder } from '#lib/actions/outOfTabOrder.ts';
+	import Icon from '#lib/components/Icon.svelte';
+	import type { RowMenuAct } from '#lib/combat/row-menu.ts';
+	import { movedOrder } from '#lib/combat/row-order.ts';
 	import { _ } from '#lib/i18n/index.ts';
-	import { playLayout, PLAY_LAYOUT } from '../play-layout.svelte';
+	import { PLAY_LAYOUT } from '../play-layout.svelte';
 	import { combat } from '../combat-view-model.svelte';
 	import { walkInlineOptions } from '#lib/util/option-walk.ts';
 	import NarrowHead from './NarrowHead.svelte';
@@ -20,8 +33,79 @@
 
 	let { c, s }: { c: Character; s: CharacterSheet } = $props();
 	const arranging = $derived(combat.layout.arranging);
+	const groups = $derived(combat.layout.columnGroups());
 	const tabName = (id: string) =>
 		$_(`combat.narrow.tab.${id}`, { default: $_(`combat.panel.${id}`) });
+	const columnName = (index: number) =>
+		$_('combat.arrange.column', { values: { number: index + 1 } });
+
+	type TabItem = { id: string; [SHADOW_ITEM_MARKER_PROPERTY_NAME]?: boolean };
+	let draft = $state.raw<{ base: typeof groups; items: TabItem[][] }>();
+	const tabItems: TabItem[][] = $derived(
+		arranging && draft?.base === groups
+			? draft.items
+			: groups.map((group) =>
+					group
+						.filter((id) => arranging || combat.layout.tabShown(PLAY_LAYOUT.columns, id))
+						.map((id) => ({ id })),
+				),
+	);
+
+	function previewDrop(index: number, event: CustomEvent<DndEvent<TabItem>>): void {
+		const items = tabItems.slice();
+		items[index] = event.detail.items;
+		draft = { base: groups, items };
+	}
+
+	async function finishDrop(index: number, event: CustomEvent<DndEvent<TabItem>>): Promise<void> {
+		previewDrop(index, event);
+		const base = groups;
+		await tick();
+		// A cross-column drop finalizes both zones in the same turn.
+		if (!arranging || !draft || draft.base !== groups || groups !== base) return;
+		const next = draft.items.map((items) => items.map(({ id }) => id));
+		draft = undefined;
+		combat.layout.setColumnGroups(next, event.detail.info.id);
+	}
+
+	async function placeTab(next: string[][], id: string): Promise<void> {
+		combat.layout.setColumnGroups(next, id);
+		await tick();
+		document.getElementById(`pane-tab-${id}`)?.focus();
+	}
+
+	function openTabMenu(event: Event, column: number, id: string): void {
+		event.preventDefault();
+		const group = groups[column];
+		if (!group) return;
+		const position = group.indexOf(id);
+		const acts: RowMenuAct[] = [];
+		for (const by of [-1, 1] as const) {
+			if (!group[position + by]) continue;
+			acts.push({
+				label: $_(by < 0 ? 'combat.arrange.moveEarlier' : 'combat.arrange.moveLater'),
+				run: () =>
+					void placeTab(
+						groups.map((ids, index) => (index === column ? movedOrder(ids, id, by) : [...ids])),
+						id,
+					),
+			});
+		}
+		for (const [target, names] of groups.entries()) {
+			if (target === column) continue;
+			acts.push({
+				label: $_('combat.arrange.moveToColumn', { values: { number: target + 1 } }),
+				run: () =>
+					void placeTab(
+						groups.map((ids, index) =>
+							index === target ? [...names, id] : ids.filter((tab) => tab !== id),
+						),
+						id,
+					),
+			});
+		}
+		combat.menus.openRowMenu({ title: tabName(id), acts }, event);
+	}
 
 	function walkTabs(
 		event: KeyboardEvent,
@@ -47,48 +131,93 @@
 	<PluginNeeds issues={s.deriveIssues} />
 
 	<div class="panes">
-		{#each playLayout.groups as group (group.join())}
+		{#each groups as group, column (column)}
 			{@const visible = arranging
 				? group
 				: group.filter((id) => combat.layout.tabShown(PLAY_LAYOUT.columns, id))}
 			{@const on = combat.layout.activeColumnTab(group, visible)}
-			{#if on}
-				<section class="pane" data-region aria-labelledby={`pane-tab-${on}`}>
-					<div class="pane-tabs" role="tablist">
-						{#each visible as pid (pid)}
-							<button
-								role="tab"
-								id={`pane-tab-${pid}`}
-								class="pane-tab"
-								class:on={pid === on}
-								aria-selected={pid === on}
-								aria-controls={`pane-body-${group[0] ?? ''}`}
-								tabindex={pid === on ? 0 : -1}
-								onclick={() => combat.layout.pickColumnTab(group, pid)}
-								onkeydown={(e) => walkTabs(e, group, visible, pid)}>{tabName(pid)}</button
+			{#if on || arranging}
+				<section class="pane" data-region aria-label={columnName(column)}>
+					<div
+						class="pane-tabs"
+						role="tablist"
+						aria-label={columnName(column)}
+						use:dragMotion={arranging}
+						use:dragHandleZone={{
+							items: tabItems[column] ?? [],
+							type: 'compact-panel',
+							dragDisabled: !arranging,
+							...NO_LIBRARY_TAB_STOPS,
+							autoAriaDisabled: true,
+							delayTouchStart: touchHoldMs(),
+							dropTargetStyle: {},
+							useCursorForDetection: true,
+							morphDisabled: true,
+						}}
+						onconsider={(event) => previewDrop(column, event)}
+						onfinalize={(event) => {
+							void finishDrop(column, event);
+						}}
+					>
+						{#each tabItems[column] ?? [] as item (item.id)}
+							{@const pid = item.id}
+							<div
+								class="pane-tab-item"
+								role="presentation"
+								data-is-dnd-shadow-item-hint={item[SHADOW_ITEM_MARKER_PROPERTY_NAME]}
 							>
+								{#if item[SHADOW_ITEM_MARKER_PROPERTY_NAME]}
+									<span class="pane-tab" aria-hidden="true">{tabName(pid)}</span>
+								{:else}
+									{#if arranging}
+										<span class="pane-tab-grip" aria-hidden="true" use:dragHandle use:outOfTabOrder>
+											<Icon name="grip-vertical" size={14} />
+										</span>
+									{/if}
+									<button
+										role="tab"
+										id={`pane-tab-${pid}`}
+										class="pane-tab"
+										class:on={pid === on}
+										aria-selected={pid === on}
+										aria-controls={`pane-body-${column}`}
+										tabindex={pid === on ? 0 : -1}
+										onclick={() => combat.layout.pickColumnTab(group, pid)}
+										oncontextmenu={(event) => {
+											if (arranging) openTabMenu(event, column, pid);
+										}}
+										onkeydown={(event) => {
+											if (arranging && isContextMenuKey(event)) openTabMenu(event, column, pid);
+											else walkTabs(event, group, visible, pid);
+										}}>{tabName(pid)}</button
+									>
+								{/if}
+							</div>
 						{/each}
 					</div>
-					<div
-						class="pane-body"
-						role="tabpanel"
-						id={`pane-body-${group[0] ?? ''}`}
-						aria-labelledby={`pane-tab-${on}`}
-					>
-						{#if arranging}<ArrangeTab
-								layout={PLAY_LAYOUT.columns}
-								id={on}
-								name={tabName(on)}
-							/>{/if}
-						<!-- what the wide screen stands above its panels — the passives, the defenses, the abilities
+					{#if on}
+						<div
+							class="pane-body"
+							role="tabpanel"
+							id={`pane-body-${column}`}
+							aria-labelledby={`pane-tab-${on}`}
+						>
+							{#if arranging}<ArrangeTab
+									layout={PLAY_LAYOUT.columns}
+									id={on}
+									name={tabName(on)}
+									onMove={(event) => openTabMenu(event, column, on)}
+								/>{/if}
+							<!-- what the wide screen stands above its panels — the passives, the defenses, the abilities
 					     and their saves — is looked up with the skills, as the mock deals it -->
-						{#if on === 'skills'}<Abilities {s} /><CombatStrip {s} tiles={false} />{/if}
-						<!-- D1: what the character attacks with heads Actions; no column has a tab of its own for it -->
-						{#if on === 'actions'}<div class="pane-attacks">
-								<PanelCard pid="attacks" {c} {s} asTab />
-							</div>{/if}
-						<PanelCard pid={on} {c} {s} asTab compactSpells />
-					</div>
+							{#if on === 'skills'}<Abilities {s} /><CombatStrip {s} tiles={false} />{/if}
+							<!-- D1: what the character attacks with heads Actions; no column has a tab of its own for it -->
+							{#if on === 'actions'}<div class="pane-attacks">
+									<PanelCard pid="attacks" {c} {s} asTab />
+								</div>{/if}
+							<PanelCard pid={on} {c} {s} asTab compactSpells />
+						</div>
+					{/if}
 				</section>
 			{/if}
 		{/each}
@@ -127,10 +256,28 @@
 		display: flex;
 		gap: var(--space-3);
 		padding: 0 var(--space-3);
+		min-block-size: var(--size-touch);
 		border-bottom: var(--border-thin) solid var(--color-border);
 		/* sideways only: a scroller clips both ways, so a tab hanging even a fraction of a pixel below
 		   it (at 125% scaling) grew a vertical scrollbar on every column's head */
 		overflow: auto hidden;
+	}
+	.pane-tab-item {
+		display: flex;
+		align-items: stretch;
+		flex: none;
+	}
+	.pane-tab-grip {
+		display: grid;
+		place-items: center;
+		min-inline-size: var(--size-5);
+		color: var(--color-text-muted);
+		cursor: grab;
+	}
+	@media (pointer: coarse) {
+		.pane-tab-grip {
+			min-inline-size: var(--size-8);
+		}
 	}
 	.pane-tab {
 		padding: var(--space-2-5) 0 var(--space-2);
@@ -140,6 +287,7 @@
 		color: var(--color-text-muted);
 		white-space: nowrap;
 		cursor: pointer;
+		outline-offset: calc(-1 * var(--border-thick));
 	}
 	.pane-tab.on {
 		color: var(--color-text);

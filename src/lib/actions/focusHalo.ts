@@ -9,6 +9,7 @@ const HALO = 'focus-halo';
 const KEY = 'focus-key';
 const SHOWN = 'focusShown';
 const ARROWS = new Set(['ArrowLeft', 'ArrowRight']);
+const ANSWER = 'button:not([disabled]), a[href]';
 
 /**
  * A dialog's answers carry their focus as a soft halo that TRAVELS between them, with the key that
@@ -37,8 +38,10 @@ export const focusHalo: Action<HTMLElement, FocusHaloWords> = (node, words) => {
 		return { halo: found(HALO), key: found(KEY) };
 	};
 
-	const answerOf = (element: Element | null): HTMLButtonElement | null =>
-		element instanceof HTMLButtonElement && element.closest('.dialog-foot') ? element : null;
+	const answerOf = (element: Element | null): HTMLElement | null =>
+		element instanceof HTMLElement && element.matches(ANSWER) && element.closest('.dialog-foot')
+			? element
+			: null;
 
 	const hideAll = (): void => {
 		for (const footer of node.querySelectorAll<HTMLElement>('.dialog-foot'))
@@ -71,13 +74,23 @@ export const focusHalo: Action<HTMLElement, FocusHaloWords> = (node, words) => {
 	};
 
 	const walk = (event: KeyboardEvent): void => {
-		if (!ARROWS.has(event.code)) return;
+		if (
+			!ARROWS.has(event.code) ||
+			event.defaultPrevented ||
+			event.altKey ||
+			event.ctrlKey ||
+			event.metaKey ||
+			event.shiftKey
+		)
+			return;
 		const focused = answerOf(document.activeElement);
 		const footer = focused?.closest<HTMLElement>('.dialog-foot');
 		if (!focused || !footer) return;
-		const answers = [...footer.querySelectorAll<HTMLButtonElement>('button:not([disabled])')].sort(
-			(a, b) => a.getBoundingClientRect().left - b.getBoundingClientRect().left,
-		);
+		const answers = [...footer.querySelectorAll<HTMLElement>(ANSWER)]
+			.filter(
+				(answer) => answer.tabIndex >= 0 && answer.checkVisibility({ visibilityProperty: true }),
+			)
+			.sort((a, b) => a.getBoundingClientRect().left - b.getBoundingClientRect().left);
 		const at = answers.indexOf(focused);
 		const next = answers[at + (event.code === 'ArrowRight' ? 1 : -1)];
 		if (!next) return;
