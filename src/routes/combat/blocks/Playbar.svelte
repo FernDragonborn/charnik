@@ -37,12 +37,13 @@
 
 	// withDice: the narrow layouts keep the dice tray here, beside the log, since their strip has no
 	// room for it (internals/ui.md ▸ A narrow window)
-	// withLogCue: off in the wide rail, where the log stands right under the strip
+	// logInSight: the wide rail, where the log stands right under the strip — so the strip neither
+	// points at the log nor repeats its newest roll, and says only what waits on the player
 	let {
 		withDice = false,
 		phone = false,
-		withLogCue = true,
-	}: { withDice?: boolean; phone?: boolean; withLogCue?: boolean } = $props();
+		logInSight = false,
+	}: { withDice?: boolean; phone?: boolean; logInSight?: boolean } = $props();
 	const { openMenu, openDice } = combat;
 	const log = $derived(combat.journal.log);
 	// the newest thing the player DID: what followed from it, or what was said about it, sits in the log
@@ -177,114 +178,123 @@
 	{/key}
 {/snippet}
 
-<div class="playbar" class:phone class:banded={pending && banded}>
-	<!-- said once as it arrives: a live region announces a CHANGE, so it stands here empty before the
+{#if !logInSight || pending || combat.initiative.shown || putOn || lineNotice}<div
+		class="playbar"
+		class:phone
+		class:banded={pending && banded}
+	>
+		<!-- said once as it arrives: a live region announces a CHANGE, so it stands here empty before the
 	     request does, rather than arriving with its words already in it -->
-	<span class="visually-hidden" role="status"
-		>{#if pending}{$_('table.prompt.title')}: <TableRequestLine
-				request={pending.request}
-				sheetState={(id) => table.asks.stateFor(id)?.label}
-			/>{/if}</span
-	>
-	{#if pending && banded}
-		<!-- the narrow desktop asks in a band over the line, so the last roll and the tray stay in
+		<span class="visually-hidden" role="status"
+			>{#if pending}{$_('table.prompt.title')}: <TableRequestLine
+					request={pending.request}
+					sheetState={(id) => table.asks.stateFor(id)?.label}
+				/>{/if}</span
+		>
+		{#if pending && banded}
+			<!-- the narrow desktop asks in a band over the line, so the last roll and the tray stay in
 		     sight while the request waits (internals/table-link.md ▸ A request waits beside the sheet, N2) -->
-		<div class="request-band">{@render requestFace(pending)}</div>
-	{/if}
-	<div
-		class="last-roll"
-		class:empty={!last && !(pending && !banded) && !lineNotice}
-		class:asking={!!pending && !banded}
-	>
-		{#if pending && phone}
-			{@render phoneRequestFace(pending)}
-		{:else if pending && !banded}
-			{@render requestFace(pending)}
-		{:else if owedSave && combat.conc}
-			<div class="owed-save" role="group" aria-labelledby="playbar-owed-save">
-				<Icon name="target" size={16} />
-				<span class="owed-said" id="playbar-owed-save"
-					><b>{$_('combat.conc.keep', { values: { spell: combat.conc.label } })}</b>
-					· {$_('combat.conc.saveDc', { values: { dc: owedSave.dc } })}</span
+			<div class="request-band">{@render requestFace(pending)}</div>
+		{/if}
+		<div
+			class="last-roll"
+			class:empty={!last && !(pending && !banded) && !lineNotice}
+			class:asking={!!pending && !banded}
+		>
+			{#if pending && phone}
+				{@render phoneRequestFace(pending)}
+			{:else if pending && !banded}
+				{@render requestFace(pending)}
+			{:else if owedSave && combat.conc}
+				<div class="owed-save" role="group" aria-labelledby="playbar-owed-save">
+					<Icon name="target" size={16} />
+					<span class="owed-said" id="playbar-owed-save"
+						><b>{$_('combat.conc.keep', { values: { spell: combat.conc.label } })}</b>
+						· {$_('combat.conc.saveDc', { values: { dc: owedSave.dc } })}</span
+					>
+					<button type="button" class="owed-drop" onclick={combat.endConcentrationByHand}
+						>{$_('combat.conc.drop')}</button
+					>
+					<button type="button" class="owed-roll" onclick={combat.rollConcentrationSave}
+						>{$_('combat.conc.roll', {
+							values: { mod: signed(combat.concentrationSaveMod) },
+						})}</button
+					>
+				</div>
+			{:else if combat.initiative.shown && combat.sheet}
+				{@const initiative = combat.sheet.initiative.value}
+				<!-- P30: combat began here and nothing is rolled yet — the strip's own initiative roll, offered -->
+				<div class="initiative-offer" role="group" aria-labelledby="playbar-initiative">
+					<span class="owed-said" id="playbar-initiative"
+						><b>{$_('combat.initiativeOffer.started')}</b> · {$_('combat.roll.initiative')}</span
+					>
+					<button
+						type="button"
+						class="owed-roll"
+						onclick={(e) =>
+							combat.roll(
+								{ text: 'Initiative', key: 'combat.roll.initiative' },
+								initiative,
+								e,
+								'initiative',
+							)}
+						>{$_('combat.initiativeOffer.roll', { values: { mod: signed(initiative) } })}</button
+					>
+				</div>
+			{:else if putOn}
+				<span class="no-roll put-on" role="status"><b>{putOn.name}</b> · {putOn.words}</span>
+				{#if putOn.delta.length}
+					<button
+						type="button"
+						class="icon-button put-on-undo"
+						aria-label={$_('combat.undo')}
+						onclick={() => {
+							const delta = putOn.delta;
+							combat.outcomes.act((c) => undoAct(c, { delta }));
+						}}><Icon name="undo-2" /></button
+					>
+				{/if}
+			{:else if lineNotice}
+				<span class="no-roll" role="status"
+					>{sayRollName(rollNameOf(lineNotice), $_)}
+					{#each lineNotice.noteParts ?? [] as part, index (index)}
+						· {say(part, $_)}{/each}</span
 				>
-				<button type="button" class="owed-drop" onclick={combat.endConcentrationByHand}
-					>{$_('combat.conc.drop')}</button
-				>
-				<button type="button" class="owed-roll" onclick={combat.rollConcentrationSave}
-					>{$_('combat.conc.roll', {
-						values: { mod: signed(combat.concentrationSaveMod) },
-					})}</button
-				>
-			</div>
-		{:else if combat.initiative.shown && combat.sheet}
-			{@const initiative = combat.sheet.initiative.value}
-			<!-- P30: combat began here and nothing is rolled yet — the strip's own initiative roll, offered -->
-			<div class="initiative-offer" role="group" aria-labelledby="playbar-initiative">
-				<span class="owed-said" id="playbar-initiative"
-					><b>{$_('combat.initiativeOffer.started')}</b> · {$_('combat.roll.initiative')}</span
-				>
+			{:else if logInSight}
+				<!-- the log under the strip already shows the newest roll -->
+			{:else if last}
+				<RollRow
+					model={rollToastModel(lastAction, $_)}
+					onAdvantage={lastAction.length > 1
+						? undefined
+						: () => combat.journal.amendAdvantage(last)}
+					{rerollDamage}
+					layout={phone ? ROLL_LAYOUT.boxes : ROLL_LAYOUT.strip}
+				/>
+			{:else}
+				<span class="no-roll">{$_(playLayout.noRollsKey)}</span>
+			{/if}
+			<!-- a phone gives the roll's name the room: the cue is its glyph, as the tray's is -->
+			{#if !logInSight}<button
+					class="log-cue"
+					onclick={(e) => openMenu('log', e)}
+					aria-label={phone ? $_('combat.log.rollLog') : undefined}
+					use:provenance={$_('combat.log.rollLog')}
+					><DiceIcon size={15} />{#if !phone}
+						{$_('combat.log.logCue')}
+						<Icon name="chevron-right" size={12} />{/if}</button
+				>{/if}
+			{#if withDice}
 				<button
-					type="button"
-					class="owed-roll"
-					onclick={(e) =>
-						combat.roll(
-							{ text: 'Initiative', key: 'combat.roll.initiative' },
-							initiative,
-							e,
-							'initiative',
-						)}>{$_('combat.initiativeOffer.roll', { values: { mod: signed(initiative) } })}</button
-				>
-			</div>
-		{:else if putOn}
-			<span class="no-roll put-on" role="status"><b>{putOn.name}</b> · {putOn.words}</span>
-			{#if putOn.delta.length}
-				<button
-					type="button"
-					class="icon-button put-on-undo"
-					aria-label={$_('combat.undo')}
-					onclick={() => {
-						const delta = putOn.delta;
-						combat.outcomes.act((c) => undoAct(c, { delta }));
-					}}><Icon name="undo-2" /></button
+					class="log-cue"
+					onclick={openDice}
+					aria-label={phone ? $_('combat.controls.diceTray') : undefined}
+					><DiceIcon size={15} />{#if !phone}
+						{$_('combat.controls.diceTray')}{/if}</button
 				>
 			{/if}
-		{:else if lineNotice}
-			<span class="no-roll" role="status"
-				>{sayRollName(rollNameOf(lineNotice), $_)}
-				{#each lineNotice.noteParts ?? [] as part, index (index)}
-					· {say(part, $_)}{/each}</span
-			>
-		{:else if last}
-			<RollRow
-				model={rollToastModel(lastAction, $_)}
-				onAdvantage={lastAction.length > 1 ? undefined : () => combat.journal.amendAdvantage(last)}
-				{rerollDamage}
-				layout={phone ? ROLL_LAYOUT.boxes : ROLL_LAYOUT.strip}
-			/>
-		{:else}
-			<span class="no-roll">{$_(playLayout.noRollsKey)}</span>
-		{/if}
-		<!-- a phone gives the roll's name the room: the cue is its glyph, as the tray's is -->
-		{#if withLogCue}<button
-				class="log-cue"
-				onclick={(e) => openMenu('log', e)}
-				aria-label={phone ? $_('combat.log.rollLog') : undefined}
-				use:provenance={$_('combat.log.rollLog')}
-				><DiceIcon size={15} />{#if !phone}
-					{$_('combat.log.logCue')}
-					<Icon name="chevron-right" size={12} />{/if}</button
-			>{/if}
-		{#if withDice}
-			<button
-				class="log-cue"
-				onclick={openDice}
-				aria-label={phone ? $_('combat.controls.diceTray') : undefined}
-				><DiceIcon size={15} />{#if !phone}
-					{$_('combat.controls.diceTray')}{/if}</button
-			>
-		{/if}
-	</div>
-</div>
+		</div>
+	</div>{/if}
 
 <style>
 	/* the page puts this in a row beside the turn/time bar, so the strip owns no outer spacing and

@@ -401,8 +401,8 @@
 							? $_('combat.actions.unavailable')
 							: broke
 								? $_('combat.actions.cantAfford', { values: { resource: o.resourceName } })
-								: // the row's own prose, which is Markdown like every other content text
-									{ markdown: o.description }}
+								: // the row already says what the option does; the hover is only for why it can't
+									undefined}
 						onclick={() => combat.activateResourceOption(o)}
 					>
 						<span class="row-name">{o.name}</span>

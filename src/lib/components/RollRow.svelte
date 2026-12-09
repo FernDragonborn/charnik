@@ -133,6 +133,21 @@
 		[ADVANTAGE_MODE.neither]: undefined,
 	};
 	const cueTitle = (a: RollToastAttack) => $_(CUE_TITLE[a.advantageMode ?? ADVANTAGE_MODE.neither]);
+	/** The dice group says everything about itself in ONE hint — how the d20 was read, each die, the
+	 *  one thrown away, and what a press does. A hint per nested part opened three in turn under a
+	 *  pointer crossing a few pixels, each covering the last. */
+	const diceGroupTitle = (a: RollToastAttack, amend: boolean): string => {
+		const hitKey = HIT_TITLE[a.advantageMode ?? ADVANTAGE_MODE.neither];
+		return [
+			// a press's cue already says how the d20 was read
+			hitKey && !amend ? $_(hitKey) : '',
+			...(foldedDice(a) ? [a.chips.map((c) => c.detail).join(' + ')] : shownChips(a).map(dieTitle)),
+			a.dropped === undefined ? '' : `${$_('roller.droppedD20')}: ${a.dropped}`,
+			amend ? cueTitle(a) : '',
+		]
+			.filter(Boolean)
+			.join('\n');
+	};
 
 	/**
 	 * One line can hold a bounded number of pills, and a pool is NOT bounded — a Fireball is 8d6, a
@@ -158,9 +173,8 @@
 </script>
 
 {#snippet hitDice(a: RollToastAttack)}
-	{@const hitKey = HIT_TITLE[a.advantageMode ?? ADVANTAGE_MODE.neither]}
 	{@const amend = canAmend(a)}
-	<span class="roll-to-hit" use:pointerHint={hitKey ? $_(hitKey) : undefined}>
+	<span class="roll-to-hit">
 		<!-- the dice of the test, inside BRACKETS whose colour says how the d20 was read. The bracket
 		     replaces both the per-die pill (two rounded boxes side by side read as two unrelated
 		     values) and the cue-on-the-die: one mark around the group says "these were rolled together
@@ -172,14 +186,12 @@
 			type={amend ? 'button' : undefined}
 			class="roll-dice-group adv-{a.advantageMode ?? ADVANTAGE_MODE.neither}"
 			class:tappable={amend}
-			use:pointerHint={amend ? cueTitle(a) : undefined}
+			use:pointerHint={diceGroupTitle(a, amend)}
 			onclick={amend ? () => onAdvantage?.() : undefined}
 		>
 			{#each shownChips(a) as c, i (i)}
 				{#if i}<span class="roll-die-divider"></span>{/if}
-				<span class="roll-face {tone(c)}" class:d20={c.sides === 20} use:pointerHint={dieTitle(c)}
-					>{face(c)}</span
-				>
+				<span class="roll-face {tone(c)}" class:d20={c.sides === 20}>{face(c)}</span>
 			{/each}
 			{#if a.dropped !== undefined}
 				<!-- the die the rule threw away is a FACT about the roll, but not one of its answers: it
@@ -189,16 +201,11 @@
 				     simply always out — a state you cannot reach is a state that does not exist. -->
 				<span class="roll-dropped">
 					<span class="roll-die-divider"></span>
-					<span class="roll-face dropped-die" use:pointerHint={$_('roller.droppedD20')}
-						>{a.dropped}</span
-					>
+					<span class="roll-face dropped-die">{a.dropped}</span>
 				</span>
 			{/if}
 			{#if foldedDice(a)}
-				<span
-					class="roll-face folded-dice"
-					use:pointerHint={a.chips.map((c) => c.detail).join(' + ')}>{foldedDice(a)}</span
-				>
+				<span class="roll-face folded-dice">{foldedDice(a)}</span>
 			{/if}
 			{#if amend}<span class="roll-cue advantage-cue advantage-cue-{cueShape(a)}"></span>{/if}
 		</svelte:element>
