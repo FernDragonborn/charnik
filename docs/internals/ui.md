@@ -1246,6 +1246,10 @@ keys works only inside its widget (2.1.4), a global one takes Ctrl and matches `
 shows a ring — a control that drops the browser's (`all: unset`, a borderless input) gives its box
 one — and no sticky bar covers a focused control at 1280, 768 or 512px, walked both ways.
 
+**Scroll areas stop at their ends**: `overscroll-behavior: none` on every element (`app.css`), so a
+touchpad pulls nothing past an edge. It also stops a nested scroller handing the wheel on to the one
+around it — a suspect in `work/play-layout.md` ▸ LOG-WHEEL.
+
 **Every dialog traps focus** (`trapFocus`) and hands it back to what opened it. It opens on the first
 answer in its footer — what declines, by the house footer — so an Enter pressed by habit says no,
 and takes the focus back if a navigation settling hands it to `<body>`. **A dialog's answers show

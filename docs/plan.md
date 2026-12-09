@@ -285,7 +285,8 @@ position and are given per wave, because most of them were learned the hard way.
   browser build of iroh needs, or to run that build on CI; on an iPhone, whether Safari keeps the
   web build's data past seven days without a visit once it is added to the Home Screen or its
   storage is persisted (DEMO-FULL); the live table driven once on SvelteKit 3, whose two native
-  questions a person answers (KIT3-DRIVES).
+  questions a person answers (KIT3-DRIVES); a touchpad on the installed app, that no scroll area
+  pulls past its ends (`internals/ui.md` ▸ Accessibility).
 
   **Part 2 · a table, minimally.** TABLE-LINK-MVP, the smallest table worth sitting at, to the
   specification in `internals/table-link.md`: a GM hosts and players join with approval outside
