@@ -237,7 +237,7 @@
 							{#if on === 'actions'}<div class="pane-attacks">
 									<PanelCard pid="attacks" {c} {s} asTab />
 								</div>{/if}
-							<PanelCard pid={on} {c} {s} asTab compactSpells />
+							<PanelCard pid={on} {c} {s} asTab column />
 						</div>
 					{/if}
 				</section>

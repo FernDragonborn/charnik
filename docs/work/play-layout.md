@@ -64,8 +64,3 @@ and a panel's rows share one Tab stop with their controls on the arrows.
   **Decided, part 4:** the wide desktop keeps its layout controls at rest — it is a pointer's screen, and
   the keyboard already has Alt+↑/↓ and the row menu. Arranging as a mode stays the phone's and the
   narrow desktop's.
-
-- [~] **ITEMS-NARROW · the Items panel in a narrow column.** A row's controls drop under its name
-  where they do not fit, so nothing leaves the panel, but row by row and unevenly. A design
-  session: rendered variants, picked, built — before 0.9.0.
-  **Left:** the pick among `design-preview/items-narrow-variants.html`, then the build.

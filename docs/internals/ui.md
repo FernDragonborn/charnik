@@ -285,8 +285,11 @@ The play screen chooses among three layouts live (`config/narrow-window.ts`, `pl
   and three fit from 760px. Each scrolls independently and restores its active tab per character.
   A column never scrolls sideways and its tabs never take a second line: where the names do not fit
   (`markTight`), the open tab keeps its name and the others are their icons. Skills go to one column,
-  a row's controls drop under its name, and what a row hangs outside itself fits the column's padding
+  the coins stand on one line, a cell each, and what a row hangs outside itself fits the column's padding
   (`--row-hang`). A table inside a description is the exception, and scrolls in its own box.
+  An item is two lines here: its name over its facts, neither ever cut, and at the side the one press
+  a turn asks for — a switch for what is worn or wielded, Use for what is used up. A press on the name
+  unfolds what the article says of it, its count, and the way out.
 - **Wide desktop.** From 1024px, the character header sits above two reorderable panel columns
   in the main scroll region. At launch Tauri sets the window's minimum content width to one third
   of the monitor it opens on.

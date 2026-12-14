@@ -115,6 +115,17 @@
 {/if}
 
 <style>
+	/* the hint stands whole beside the heading or not at all: what does not fit wraps below the one
+	   line shown, and the clip margin is the toggle's focus ring */
+	.sectlab {
+		flex-wrap: wrap;
+		block-size: var(--size-5);
+		overflow: clip;
+		overflow-clip-margin: var(--space-1);
+	}
+	.sectlab em {
+		white-space: nowrap;
+	}
 	.grid {
 		display: grid;
 		/* six across where there is room, and as many as fit where there is not — a narrow window's

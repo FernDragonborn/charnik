@@ -35,14 +35,15 @@
 		c,
 		s,
 		asTab = false,
-		compactSpells = false,
+		column = false,
 		phone = false,
 	}: {
 		pid: string;
 		c: Character;
 		s: CharacterSheet;
 		asTab?: boolean;
-		compactSpells?: boolean;
+		// one column of the narrow desktop: a panel with a narrower reading of its rows draws that one
+		column?: boolean;
 		phone?: boolean;
 	} = $props();
 	const layoutControls = $derived(!asTab || combat.layout.arranging);
@@ -121,7 +122,7 @@
 			<EyeIcon on={true} />
 			{$_('combat.panel.showHide')}
 		</button>
-	{:else if pid === 'inventory' && !phone}
+	{:else if pid === 'inventory' && !phone && !column}
 		<button class="pill-btn" onclick={(e) => openMenu('coins', e)}>
 			<Icon name="coins" size={13} />
 			{$_('combat.panel.coins')}
@@ -185,13 +186,13 @@
 		{:else if pid === 'effects'}
 			<EffectsPanel {c} {s} />
 		{:else if pid === 'spells'}
-			<SpellsPanel {s} compact={compactSpells} {layoutControls} />
+			<SpellsPanel {s} compact={column} {layoutControls} />
 		{:else if pid === 'inventory'}
-			<InventoryPanel {layoutControls} {phone} />
+			<InventoryPanel {layoutControls} {phone} {column} />
 		{:else if pid === 'features'}
 			<FeaturesPanel {layoutControls} />
 		{:else if pid === 'mine'}
-			<MinePanel {s} {phone} />
+			<MinePanel {s} {phone} {column} />
 		{:else if pid === 'notes'}
 			<NoteLines
 				heading={$_('combat.panel.notes')}

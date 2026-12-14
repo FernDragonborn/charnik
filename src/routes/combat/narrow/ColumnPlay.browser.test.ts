@@ -3,7 +3,7 @@ import '#lib/styles/app.css';
 import { render } from 'vitest-browser-svelte';
 import { tick } from 'svelte';
 import { startI18n } from '#lib/i18n/index.ts';
-import { newCharacter, characterSchema } from '#lib/character/schema.ts';
+import { inventoryRow, newCharacter, characterSchema } from '#lib/character/schema.ts';
 import { makeTempContentRoot } from '../../../test-support/fixtures';
 import { combat } from '../combat-view-model.svelte';
 import { playLayout } from '../play-layout.svelte';
@@ -12,7 +12,12 @@ import PhonePlay from './PhonePlay.svelte';
 
 beforeAll(async () => {
 	await startI18n('en');
-	combat.graph = await makeTempContentRoot({});
+	combat.graph = await makeTempContentRoot({
+		'items_srd.csv': [
+			'id,systems,source,name_en,category,weight_lb,cost',
+			'training_dagger,"5e,5.5e",Test,Training Dagger,weapon,1,2 gp',
+		],
+	});
 });
 
 describe('compact arranging', () => {
@@ -87,5 +92,30 @@ describe('active column tab', () => {
 		} finally {
 			root.dir = direction;
 		}
+	});
+});
+
+describe('an item in a column', () => {
+	it('is worn by its switch, read by its name, and dropped from what the name unfolds', async () => {
+		combat.layout.arranging = false;
+		const c = newCharacter('carried', 'Carried', '5.5e');
+		c.build.inventory = [inventoryRow({ item: 'item:Test:training_dagger', qty: 1 })];
+		combat.character = c;
+		const s = combat.sheet;
+		if (!s) throw new Error('The character must have a sheet');
+		const screen = await render(ColumnPlay, { c, s });
+		await screen.getByRole('tab', { name: 'Items', exact: true }).click();
+		const wield = screen.getByRole('button', { name: /^Training Dagger: / });
+		await wield.click();
+		await expect.element(wield).toHaveAttribute('aria-pressed', 'true');
+		await expect.element(screen.getByText('2 gp')).not.toBeInTheDocument();
+		const name = screen.getByRole('button', { name: /^Training Dagger 1 lb/ });
+		await name.click();
+		await expect.element(screen.getByText('2 gp')).toBeVisible();
+		await screen
+			.getByRole('button', { name: /Training Dagger/ })
+			.last()
+			.click();
+		expect(combat.inventory.rows).toHaveLength(0);
 	});
 });

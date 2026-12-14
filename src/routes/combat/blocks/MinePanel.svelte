@@ -37,10 +37,12 @@
 	let {
 		s,
 		phone = false,
+		column = false,
 		ordering = false,
 	}: {
 		s: CharacterSheet;
 		phone?: boolean;
+		column?: boolean;
 		/** Mine's own Arrange, where the layout has none (the wide desktop's rail). */
 		ordering?: boolean;
 	} = $props();
@@ -177,7 +179,7 @@
 			{:else if run.kind === MINE_KIND.check || run.kind === MINE_KIND.save}
 				<Abilities {s} only={{ kind: run.kind, ids: run.ids }} />
 			{:else if run.kind === MINE_KIND.item}
-				<InventoryPanel layoutControls={false} {phone} only={run.ids} />
+				<InventoryPanel layoutControls={false} {phone} {column} only={run.ids} />
 			{:else}
 				<div class="mine-resources">
 					{#each run.ids as id (id)}
