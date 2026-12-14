@@ -123,3 +123,43 @@ describe('SectionedPicker — one row holds the tab stops', () => {
 		expect(rows.every((el) => first?.contains(el))).toBe(true);
 	});
 });
+
+describe('SectionedPicker — a take names the row it was made on', () => {
+	const id = `spell:${SOURCE}:shield`;
+	const setup = async () => {
+		const taken: { id: string; control: HTMLElement }[] = [];
+		await render(SectionedPicker, {
+			sections: SECTIONS,
+			previewId: id,
+			takenIds: [],
+			onpreview: () => {},
+			ontake: (takenId: string, control: HTMLElement) => taken.push({ id: takenId, control }),
+			detail: null,
+			placeholder: 'search',
+			query: 'h',
+		});
+		const row = document.querySelector(`[data-entry="${id}"]`);
+		return { taken, row, toggle: row?.querySelector<HTMLElement>('.addbtn') };
+	};
+	// a question about the taken row opens beside this control, and the card is gone by then
+	it('from the card', async () => {
+		const { taken, row, toggle } = await setup();
+		row?.querySelector<HTMLElement>('.sbody')?.click();
+		await expect.poll(() => document.querySelector('.picker-card .take')).toBeTruthy();
+		document.querySelector<HTMLElement>('.picker-card .take')?.click();
+		expect(taken).toEqual([{ id, control: toggle }]);
+		await expect.poll(() => document.querySelector('.picker-card')).toBeNull();
+	});
+	it('from the second Enter, which puts the card away as well', async () => {
+		const { taken, toggle } = await setup();
+		const enter = () =>
+			document
+				.querySelector('input')
+				?.dispatchEvent(new KeyboardEvent('keydown', { code: 'Enter', key: 'Enter', bubbles: true }));
+		enter();
+		await expect.poll(() => document.querySelector('.picker-card')).toBeTruthy();
+		enter();
+		expect(taken).toEqual([{ id, control: toggle }]);
+		await expect.poll(() => document.querySelector('.picker-card')).toBeNull();
+	});
+});

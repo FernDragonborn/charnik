@@ -680,8 +680,10 @@ throws the keyboard over the list; search is one tap away.
 **"Walk me through it" is a second way into the same builder**, offered in the resting inspector and in
 the review bar while anything is owed. It walks the inspector through the draft's todos one target at a
 time (`guide.svelte.ts`), so every step is the ordinary picker with its article and its diff, and a
-level-up walks the level's own todos with the sheet still on the left. Over the picker sits one line —
-which step of how many, its words and a bar of progress — that opens to the numbered steps; a step whose todo is gone is ticked and keeps its place, and a todo a pick raises (a species
+level-up walks the level's own todos with the sheet still on the left. The pane's first line is the walk's —
+which step of how many, its words and a bar of progress — and opens to the numbered steps. It stands in
+place of the pane's title, which stays for a screen reader, and over the two long lists, spells and
+items, in place of the sentence under the title too; a step whose todo is gone is ticked and keeps its place, and a todo a pick raises (a species
 that owes a lineage) becomes the next step. A step already passed that was done and is owed again — a
 background whose kit is a second line of starting equipment — moves to next as well, while a step the
 player skipped stays behind (`bringReopenedAhead`). Back, Skip for now and Next move the walk; Next moves
@@ -818,6 +820,11 @@ Anything that clamps a content row's text owes a click that shows the rest.
    compendium already avoids it with `overflow:hidden` + `min-height:0` panes.)
 2. **No magic list heights.** Height comes from the layout: the grid shrinks before it scrolls, the
    sectioned list takes what is left. A `max-height` in px is rule 1 in another disguise.
+   **What stands over a long list is one line each.** The list is what the rest of the pane leaves it,
+   so every row above it is spells a player cannot see: the counters are one line, a switch over the
+   list shares the search's line (`SectionedPicker` `beside`) and wraps only where the two do not fit,
+   and the filters are one line that scrolls sideways. At 1536×790, inside the walk, a new Wizard sees
+   nine spells. Measure it there, since the walk's two lines make that the tightest case.
 3. **Six of the eight pickers have no big-list problem** — background 5, subclass ~4, species 18,
    feat 18, class 24, language 35 rows across both editions. They render as a **grid**, not a list,
    and have no scroll at all. Only spells (658) and items (773) need more.
@@ -835,6 +842,9 @@ Anything that clamps a content row's text owes a click that shows the rest.
    way back. The teaser announces it, because a shortcut nobody is told about is not one.
    Either way a take closes the article and lands back on the list: a card left open over a choice
    already made says nothing new, and on a phone it covers the list and the walk's Next.
+   A take carries the row's own button to whoever hears it, and a question about the row (which weapon,
+   which +N) opens beside that button. The pressed control will not do: the card's Take is gone with
+   its card, and a surface anchored to a removed element opens at the window's corner.
 7. **Two tiers of reading**: hover/focus shows a compact teaser card (meta line + a clamped few
    lines, `pointer-events: none` so it needs no hover-bridge and can never be the thing you try to
    scroll); click opens the full popover. Baldur's Gate 3 is the reference for both.

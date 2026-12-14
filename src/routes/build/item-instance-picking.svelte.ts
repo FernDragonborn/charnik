@@ -128,15 +128,14 @@ export class InstancePicking {
 	/** The content row behind a picker id — an instance row reads as the row it is an instance of. */
 	rowIdOf = (id: string): string => parseInstanceRowId(id)?.ref ?? id;
 
-	/** A press on a row's ✓. An answered instance is carried at once; a row with a question open asks
-	 *  it first; anything else toggles as it always did. */
-	take = (id: string): void => {
+	/** Taking a row. An answered instance is carried at once; a row with a question open asks it
+	 *  first, beside `anchor`; anything else toggles as it always did. */
+	take = (id: string, anchor: HTMLElement): void => {
 		const instance = parseInstanceRowId(id);
 		if (instance) return this.host.addInstance(instance.ref, instance.answers);
 		const scope = this.host.scope();
 		const row = scope?.graph.get(id);
-		const anchor = document.activeElement;
-		if (scope && row?.type === 'item' && anchor instanceof HTMLElement) {
+		if (scope && row?.type === 'item') {
 			const name = localizedName(row, scope.locale);
 			const questions = instanceQuestions(scope, row);
 			if (asksWhichOne(questions)) {

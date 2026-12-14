@@ -7,6 +7,7 @@
 	import { ISSUE_KEY } from '#lib/effects/issues.ts';
 	import { rowDetail } from '../rows';
 	import SectionedPicker from './SectionedPicker.svelte';
+	import { wheelSideways } from '#lib/actions/wheelSideways.ts';
 	const b = build;
 
 	let query = $state('');
@@ -122,14 +123,6 @@
 		{/each}
 	</div>
 	{#if book}
-		<div class="chips" role="group" aria-label={$_('nav.spellbook')}>
-			<button class="pick-chip" class:on={!preparing} aria-pressed={!preparing} onclick={() => showPreparation(false)}>
-				{$_('build.spells.learnForBook')}
-			</button>
-			<button class="pick-chip" class:on={preparing} aria-pressed={preparing} onclick={() => showPreparation(true)}>
-				{$_('build.spells.prepareFromBook')}
-			</button>
-		</div>
 		{#each book.grants as grant, index (index)}
 			{#if grant.school}
 				<span class="subtext">{$_('build.spells.schoolBookGrant', {
@@ -145,7 +138,18 @@
 			})}
 		</p>
 	{/if}
+	{#snippet bookSwitch()}
+		<div class="chips" role="group" aria-label={$_('nav.spellbook')}>
+			<button class="pick-chip" class:on={!preparing} aria-pressed={!preparing} onclick={() => showPreparation(false)}>
+				{$_('build.spells.learnForBook')}
+			</button>
+			<button class="pick-chip" class:on={preparing} aria-pressed={preparing} onclick={() => showPreparation(true)}>
+				{$_('build.spells.prepareFromBook')}
+			</button>
+		</div>
+	{/snippet}
 	<SectionedPicker
+		{...book ? { beside: bookSwitch } : {}}
 		{sections}
 		bind:query
 		{previewId}
@@ -156,7 +160,7 @@
 		placeholder={$_('build.spells.search')}
 	>
 		{#snippet controls()}
-			<div class="chips facets">
+			<div class="chips facets" use:wheelSideways>
 				{#each schoolsPresent as school (school)}
 					<button
 						class="pick-chip"
@@ -197,14 +201,24 @@
 	.profile {
 		display: flex;
 		flex: 1;
-		flex-direction: column;
-		gap: var(--space-1-5);
-		padding: var(--space-2);
+		flex-wrap: wrap;
+		align-items: center;
+		gap: var(--space-1-5) var(--space-2);
+		padding: var(--space-1-5) var(--space-2);
 		border: var(--border-thin) solid var(--color-border-strong);
 		border-radius: var(--radius);
 	}
+	/* one line that scrolls sideways: wrapped, the filters take two or three rows of the list. The
+	   padding is the focus ring's room, which a scrolling box would clip. */
 	.facets {
-		margin-top: var(--space-2);
+		flex: none;
+		flex-wrap: nowrap;
+		overflow-x: auto;
+		scrollbar-width: none;
+		padding: var(--space-0-5);
+		margin: calc(-1 * var(--space-0-5));
+	}
+	.facets > button {
 		flex: none;
 	}
 </style>

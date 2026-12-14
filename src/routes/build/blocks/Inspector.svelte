@@ -111,6 +111,8 @@
 			if (at >= 0 && at !== b.guide.current) b.guide.current = at;
 		});
 	});
+	/** Spells and items: the pane is one list, and its height is what the player picks from. */
+	const longList = $derived(target?.id === 'spells' || target?.id === 'inventory');
 	const step = $derived(b.guide.steps[b.guide.current] ?? null);
 	const stepDone = $derived(step ? isStepDone(step, b.todos) : false);
 	const nextStep = $derived(b.guide.steps[b.guide.current + 1] ?? null);
@@ -191,17 +193,23 @@
 		{/if}
 	{:else}
 		<div class="head">
-			<span class="eyebrow">{$_('build.inspector.label')}</span>
-			<span class="spacer"></span>
+			{#if guiding}
+				<GuideSteps />
+			{:else}
+				<span class="eyebrow">{$_('build.inspector.label')}</span>
+				<span class="spacer"></span>
+			{/if}
 			<button class="icon-button" aria-label={$_('build.inspector.close')} onclick={ins.close}>
 				<Icon name="x" size={13} />
 			</button>
 		</div>
 
-		{#if guiding}<GuideSteps />{/if}
-
-		<h2>{$_(`build.spec.${spec.titleKey}`, { values: spec.values })}</h2>
-		<p class="blurb">{$_(`build.spec.${spec.blurbKey}`, { values: spec.values })}</p>
+		<!-- in a walk the step line already says what this is: the heading stays for a screen reader, and
+		     a long list takes the sentence's height as well -->
+		<h2 class:visually-hidden={guiding}>{$_(`build.spec.${spec.titleKey}`, { values: spec.values })}</h2>
+		{#if !guiding || !longList}
+			<p class="blurb">{$_(`build.spec.${spec.blurbKey}`, { values: spec.values })}</p>
+		{/if}
 
 		<!-- keyed on the target so switching from one choice to another starts the next pane clean: a
 		     card left open over the old option, or a search box still holding the old query, describes
@@ -236,7 +244,7 @@
 					{/if}
 					<!-- Next always moves on: a player who jumped ahead past an open step walks on from there,
 					     and the open step stays on the list to come back to -->
-					<button class="btn primary" onclick={() => b.guideGo(1)}
+					<button class="btn primary next" onclick={() => b.guideGo(1)}
 						>{nextStep
 							? $_('build.guide.next', {
 									values: { step: $_(`build.todo.${nextStep.key}`, { values: nextStep.values }) },
@@ -255,7 +263,7 @@
 	.pane {
 		display: flex;
 		flex-direction: column;
-		gap: var(--space-2-5);
+		gap: var(--space-2);
 		height: 100%;
 		min-height: 0;
 	}
@@ -282,7 +290,7 @@
 	.body {
 		display: flex;
 		flex-direction: column;
-		gap: var(--space-2-5);
+		gap: var(--space-2);
 		flex: 1;
 		min-height: 0;
 	}
@@ -351,10 +359,19 @@
 		gap: var(--space-2);
 		flex: none;
 		border-top: var(--border-thin) solid var(--color-border);
-		padding: var(--space-2-5) 0;
+		padding: var(--space-2) 0;
 	}
 	.foot .btn {
 		flex: none;
+	}
+	/* the next step's words give way, so the way on never leaves a phone's screen */
+	.foot .next {
+		display: block;
+		flex: 0 1 auto;
+		min-width: 0;
+		overflow: hidden;
+		text-overflow: ellipsis;
+		white-space: nowrap;
 	}
 	.guide-start {
 		align-self: flex-start;
