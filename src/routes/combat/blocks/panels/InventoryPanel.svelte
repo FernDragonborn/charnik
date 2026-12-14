@@ -701,13 +701,13 @@
 	   width; shown with the row's hover or the keyboard's focus, and quietly present on touch */
 	.row-remove {
 		position: absolute;
-		inset-inline-end: calc(-1 * (var(--row-bleed) + var(--space-4)));
+		inset-inline-end: calc(-1 * (var(--row-bleed) + var(--row-hang, var(--space-4))));
 		top: 0;
 		bottom: 0;
 		display: flex;
 		align-items: center;
 		justify-content: center;
-		width: var(--space-4);
+		width: var(--row-hang, var(--space-4));
 		padding: 0;
 		background: transparent;
 		border: 0;
@@ -736,6 +736,8 @@
 		position: relative;
 		--row-bleed: 1px;
 		display: flex;
+		/* in a narrow panel the controls go under the name instead of out of the panel */
+		flex-wrap: wrap;
 		align-items: center;
 		gap: var(--space-2);
 		padding: var(--space-1) var(--space-2);
@@ -771,6 +773,7 @@
 	.acts {
 		display: flex;
 		align-items: center;
+		margin-inline-start: auto;
 		gap: var(--space-1);
 	}
 	.stepper button {

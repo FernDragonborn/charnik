@@ -17,6 +17,7 @@
 	import TableRouteDialog from './TableRouteDialog.svelte';
 	import CharacterPicker from './CharacterPicker.svelte';
 	import { sitAsOrder } from './sit-as-order';
+	import { playFromStart } from '#lib/actions/playFromStart.ts';
 
 	const DOOR = { none: 'none', join: 'join', host: 'host' } as const;
 	type Door = (typeof DOOR)[keyof typeof DOOR];
@@ -123,7 +124,7 @@
 	{/if}
 
 	{#if door === DOOR.join && !seated}
-		<div class="table-door-wrap">
+		<div class="table-door-wrap" use:playFromStart>
 			<form
 				class="table-door"
 				aria-label={$_('table.join.title')}
@@ -157,7 +158,7 @@
 			</form>
 		</div>
 	{:else if door === DOOR.host && !seated}
-		<div class="table-door-wrap">
+		<div class="table-door-wrap" use:playFromStart>
 			<form
 				class="table-door"
 				aria-label={$_('table.host.title')}

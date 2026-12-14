@@ -67,3 +67,56 @@ describe('a volley on the last-roll strip', () => {
 		await expect.element(screen.getByText('2 attacks')).not.toBeInTheDocument();
 	});
 });
+
+describe('attacks in the log', () => {
+	const attack = (screen: Awaited<ReturnType<typeof render>>, name: RegExp) =>
+		screen.getByRole('button', { name });
+
+	it('a press on a throw re-reads that throw', async () => {
+		const pressed: number[] = [];
+		const screen = await render(RollRow, {
+			model: volley,
+			layout: ROLL_LAYOUT.log,
+			onAdvantage: (index) => pressed.push(index),
+		});
+		await attack(screen, /Attack 2, to hit 10, damage 6/).click();
+		await attack(screen, /Attack 1, to hit 19, damage 11/).click();
+		expect(pressed).toEqual([1, 0]);
+		await expect.element(screen.getByText('17', { exact: true })).toBeVisible();
+	});
+
+	it('keeps counting past the first band', async () => {
+		const pressed: number[] = [];
+		const seven = { ...volley, attacks: Array.from({ length: 7 }, () => beam(14, 7, 4)) };
+		const screen = await render(RollRow, {
+			model: seven,
+			layout: ROLL_LAYOUT.log,
+			onAdvantage: (index) => pressed.push(index),
+		});
+		await attack(screen, /Attack 7/).click();
+		expect(pressed).toEqual([6]);
+	});
+
+	it('one attack is a line with no total, and its name opens the dice', async () => {
+		let toggled = 0;
+		const single = { ...volley, attacks: [beam(14, 7, 4)], total: 11, byType: [] };
+		const screen = await render(RollRow, {
+			model: single,
+			layout: ROLL_LAYOUT.log,
+			onAdvantage: () => undefined,
+			onDiceToggle: () => toggled++,
+		});
+		await expect.element(screen.getByText('total')).not.toBeInTheDocument();
+		await attack(screen, /^Eldritch Blast$/).click();
+		expect(toggled).toBe(1);
+	});
+
+	it('a natural 1 says miss in place of its damage', async () => {
+		const screen = await render(RollRow, {
+			model: { ...volley, attacks: [beam(1, 7, 4), beam(14, 4, 2)], total: 6 },
+			layout: ROLL_LAYOUT.log,
+			onAdvantage: () => undefined,
+		});
+		await expect.element(attack(screen, /Attack 1, to hit 6, damage miss/)).toBeVisible();
+	});
+});

@@ -175,7 +175,8 @@
 		flex-direction: column;
 	}
 	.sklgrid {
-		column-count: 2;
+		/* two at most, one where a name and its number would not fit half the panel */
+		columns: 2 6rem;
 		column-gap: var(--space-4);
 		column-rule: var(--border-thin) solid var(--color-border);
 	}

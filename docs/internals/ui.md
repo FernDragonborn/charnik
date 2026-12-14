@@ -283,6 +283,10 @@ The play screen chooses among three layouts live (`config/narrow-window.ts`, `pl
 - **Narrow desktop.** A mouse window below 1024px, or a coarse-pointer window above 800px and
   below 1024px, gets tabs dealt into columns (`ColumnPlay.svelte`). Two columns fit below 760px,
   and three fit from 760px. Each scrolls independently and restores its active tab per character.
+  A column never scrolls sideways and its tabs never take a second line: where the names do not fit
+  (`markTight`), the open tab keeps its name and the others are their icons. Skills go to one column,
+  a row's controls drop under its name, and what a row hangs outside itself fits the column's padding
+  (`--row-hang`). A table inside a description is the exception, and scrolls in its own box.
 - **Wide desktop.** From 1024px, the character header sits above two reorderable panel columns
   in the main scroll region. At launch Tauri sets the window's minimum content width to one third
   of the monitor it opens on.
@@ -1106,7 +1110,9 @@ and the choice is kept.
 line that leaves, a block that changes form — eases into its new height, entering from the edge it
 grows from (ease-out, bottom-up for anything that rises from the foot of the screen), so the rows
 around it slide instead of skipping under the pointer. The motion is quick — long enough to read as
-a slide, never long enough to wait on. Reduced, the change is immediate.
+a slide, never long enough to wait on. Reduced, the change is immediate. An entrance that moves a
+height takes `use:playFromStart`: its clock starts with the frame that mounts the block, and a slow
+first frame would otherwise eat the motion before any of it is drawn.
 
 ## Icons are drawn, never typed
 

@@ -49,6 +49,7 @@ reused for genuinely different things) — judge, then either merge or leave.
 - `isOpen` ×3 — src/lib/play/option-activation.ts · src/lib/rules/spellcasting.ts · src/routes/build/blocks/SectionedPicker.svelte
 - `isTaken` ×3 — src/routes/build/blocks/OptionGrid.svelte · src/routes/build/blocks/SectionedPicker.svelte · src/routes/build/blocks/StartingEquipmentPane.svelte
 - `key` ×3 — src/lib/content/issue-text.ts · src/routes/build/blocks/PickerCard.svelte · src/routes/dev/table-question/+page.svelte
+- `measure` ×3 — src/lib/actions/countClipped.ts · src/lib/actions/markTight.ts · src/routes/build/blocks/SectionedPicker.svelte
 - `name` ×3 — src/lib/content/item-tags.ts · src/lib/storage/browser.ts · src/lib/styles/themeFiles.ts
 - `norm` ×3 — src/lib/storage/browser.ts · src/lib/storage/migrate.ts · src/routes/+layout.svelte
 - `now` ×3 — src/lib/content/remote/install.ts · src/lib/effects/plugin-registry.ts · src/lib/effects/plugin-sandbox.ts
@@ -63,6 +64,7 @@ reused for genuinely different things) — judge, then either merge or leave.
 - `settle` ×3 — src/lib/actions/rowGrid.ts · src/lib/components/CharacterConflictDialog.svelte · src/routes/combat/blocks/panels/CoinPad.svelte
 - `sourceOf` ×3 — src/lib/components/RollerLine.svelte · src/lib/content/remote/diff.ts · src/lib/effects/resolver.ts
 - `when` ×3 — src/lib/components/settings/DataConflictDialog.svelte · src/lib/components/settings/PackTranslationBackups.svelte · src/routes/compendium/[...entry]/ArticleHistory.svelte
+- `wordsOf` ×3 — src/lib/dice/roll-toast.ts · src/lib/drafts/orphan-view.ts · src/routes/dev/table-question/+page.svelte
 - `adoptCharacter` ×2 — src/lib/character/repository.ts · src/lib/play/outcome.ts
 - `AMOUNT_MAX` ×2 — src/lib/table-link/wire-schema.ts · src/routes/table/AskComposer.svelte
 - `answerOf` ×2 — src/lib/actions/focusHalo.ts · src/routes/build/blocks/StartingEquipmentPane.svelte
@@ -114,7 +116,6 @@ reused for genuinely different things) — judge, then either merge or leave.
 - `MARGIN` ×2 — src/lib/actions/anchored.ts · src/routes/build/card-placement.ts
 - `MARKER` ×2 — src/lib/combat/actions.ts · src/routes/dev/locked-seed/+page.svelte
 - `MAX_MAIN_JS_BYTES` ×2 — src/lib/effects/plugin-host.ts · src/lib/effects/plugin-sandbox.ts
-- `measure` ×2 — src/lib/actions/countClipped.ts · src/routes/build/blocks/SectionedPicker.svelte
 - `MIDDLE_BUTTON` ×2 — src/routes/+layout.svelte · src/routes/dev/page-reach/+page.svelte
 - `MODES` ×2 — src/lib/components/settings/TableSettings.svelte · src/lib/dice/roller-sources.ts
 - `moved` ×2 — src/lib/components/OrphanDialog.svelte · src/lib/storage/memory.ts
@@ -159,7 +160,6 @@ reused for genuinely different things) — judge, then either merge or leave.
 - `WALK` ×2 — src/lib/character/forms.ts · src/routes/dev/storage-edges/+page.svelte
 - `walkTabs` ×2 — src/routes/combat/narrow/ColumnPlay.svelte · src/routes/combat/narrow/PhonePlay.svelte
 - `word` ×2 — src/lib/content/column-reading.ts · src/lib/util/say.ts
-- `wordsOf` ×2 — src/lib/drafts/orphan-view.ts · src/routes/dev/table-question/+page.svelte
 
 **Identical one-liner body, different names:**
 
@@ -341,7 +341,7 @@ A shared class lives in exactly ONE place. Reuse before making a scoped lookalik
 | `.visually-hidden` | app.css | Screen-reader-only content (labels, live regions). |
 | `.vulnerable` | components.css |  |
 
-## Shared components (66)
+## Shared components (67)
 
 | Component | Props | Purpose |
 | --- | --- | --- |
@@ -350,6 +350,7 @@ A shared class lives in exactly ONE place. Reuse before making a scoped lookalik
 		/** Source spell material component — empty for non-spells. */
 		/** What one found instance of a `+1/+2/+3` row with no base is called — empty for every other
 		 *  row. Only asked while translating` | The shared PROSE of a wiki article: body text (+ optional "at higher levels" and spell material), |
+| **AttackLog** | `model`, `label`, `open`, `ontoggle`, `onAdvantage`, `canAmend`, `critical`, `hint`, `hitDice`, `damagePart` | An action's attacks as the roll log keeps them (`RollRow` in its `log` layout). |
 | **BrowserStorageKeeping** | — | Browser storage is evictable, and asking the browser to keep it is the web's nearest thing to a |
 | **CharacterConflictDialog** | — | "Something outside Charnik changed this character" — asked when a save was refused because |
 | **CharacterTransfer** | — |  |
@@ -403,7 +404,7 @@ A shared class lives in exactly ONE place. Reuse before making a scoped lookalik
 | **RollButton** | `formula`, `label`, `variant`, `title`, `children` | The one shared roll affordance. |
 | **Roller** | `diceTray`, `onroll` | The dice tray — the whole of what a roll looks like while you are building it, and the app's |
 | **RollerLine** | `diceTray`, `index`, `line`, `roll` | ONE line of the dice tray: the role stripe, the pills, the caret, the suggestion menu that |
-| **RollRow** | `model`, `onAdvantage`, `rerollDamage`, `layout` | The rendering of ONE roll — the label, the grid (a line per attack), and the provenance note. |
+| **RollRow** | `model`, `onAdvantage`, `rerollDamage`, `layout`, `diceOpen`, `onDiceToggle` | The rendering of ONE roll — the label, the grid (a line per attack), and the provenance note. |
 | **RollToast** | `models`, `notes`, `closeToast` | The dice-roll toast — CHROME around a `RollRow`, nothing more. |
 | **SchemaDiscardDialog** | `drafts`, `unreadable`, `onDiscard`, `onKeep` |  |
 | **SlotPips** | `full`, `spent`, `title`, `onpick` | A spell-slot pool as pips: the ones left lit, the spent ones dim. |
@@ -639,7 +640,7 @@ A shared class lives in exactly ONE place. Reuse before making a scoped lookalik
 - `function simulateUpdateAvailable` — Dev-only: light the update chip without a published release, to preview its styling/states.
 - `function installUpdate` — Download + install the update the last check found, reporting progress; Rust restarts into the * new version when it …
 
-## Library functions & types (251 modules)
+## Library functions & types (253 modules)
 
 ### `src/lib/actions/anchored.ts`
 
@@ -695,9 +696,18 @@ A shared class lives in exactly ONE place. Reuse before making a scoped lookalik
 
 - `function keepFocusOnPage` — * A control that takes itself off the page — a deleted row's ✕, a mode switch that redraws its * pane, a card a save …
 
+### `src/lib/actions/markTight.ts`
+
+- `const TIGHT` — On a row whose words do not fit its line; the row's own styles say what gives way.
+- `const markTight` — * Marks a one-line row as tight when its children, at their full words, run past it.
+
 ### `src/lib/actions/outOfTabOrder.ts`
 
 - `function outOfTabOrder` — Keep a pointer grip out of the Tab order when the drag library restores its default.
+
+### `src/lib/actions/playFromStart.ts`
+
+- `const playFromStart` — * Play an element's entrance from its first frame, however long that frame took.
 
 ### `src/lib/actions/provenance.ts`
 
@@ -3117,4 +3127,4 @@ A shared class lives in exactly ONE place. Reuse before making a scoped lookalik
 - `const touchHoldLengthMs` — A save holding a length this build does not know reads as standard.
 
 ---
-_68 tokens · 121 global classes · 66 components · 1886 exports across 270 modules · 149 duplicate suspects._
+_68 tokens · 121 global classes · 67 components · 1889 exports across 272 modules · 149 duplicate suspects._

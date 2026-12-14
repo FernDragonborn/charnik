@@ -18,6 +18,11 @@
 	import ArrowLeft from '@lucide/svelte/icons/arrow-left';
 	import ArrowLeftRight from '@lucide/svelte/icons/arrow-left-right';
 	import ArrowUp from '@lucide/svelte/icons/arrow-up';
+	import Award from '@lucide/svelte/icons/award';
+	import Activity from '@lucide/svelte/icons/activity';
+	import Backpack from '@lucide/svelte/icons/backpack';
+	import ListChecks from '@lucide/svelte/icons/list-checks';
+	import NotebookPen from '@lucide/svelte/icons/notebook-pen';
 	import BookOpen from '@lucide/svelte/icons/book-open';
 	import Bot from '@lucide/svelte/icons/bot';
 	import Bug from '@lucide/svelte/icons/bug';
@@ -82,6 +87,11 @@
 		'arrow-left': ArrowLeft,
 		'arrow-left-right': ArrowLeftRight,
 		'arrow-up': ArrowUp,
+		award: Award,
+		activity: Activity,
+		backpack: Backpack,
+		'list-checks': ListChecks,
+		'notebook-pen': NotebookPen,
 		'book-open': BookOpen,
 		bot: Bot,
 		bug: Bug,

@@ -2276,6 +2276,7 @@
 		"rollHint": "roll · Ctrl+Enter",
 		"testRoll": "test roll",
 		"toHit": "to hit",
+		"total": "total",
 		"typeIntoLine": "type into this line",
 		"untypedGroup": "damage with no type — it rolls anyway",
 		"attackNumber": "Attack {number}",

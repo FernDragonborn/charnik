@@ -27,6 +27,7 @@
 	import PanelCard from '../blocks/PanelCard.svelte';
 	import { MediaQuery } from 'svelte/reactivity';
 	import { THREE_COLUMNS_QUERY } from '#lib/config/narrow-window.ts';
+	import { playFromStart } from '#lib/actions/playFromStart.ts';
 
 	let {
 		c,
@@ -126,7 +127,7 @@
 		{#if down}
 			<!-- Z3: at 0 hit points the head IS the wide block, smaller — its tension is the point — and
 			     the way back stands under it at a finger's size: healing, or the revival healing is not -->
-			<div class="down-block"><HpPanel {c} {s} fingered /></div>
+			<div class="down-block" use:playFromStart><HpPanel {c} {s} fingered /></div>
 			{#if c.play.death}
 				<button type="button" class="down-act" onclick={combat.revive}
 					>{$_('combat.death.revived')}</button
