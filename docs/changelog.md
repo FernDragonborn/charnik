@@ -33,8 +33,10 @@ that were still text, and a pass over every screen for what a player could not r
   advantage or disadvantage after the fact; press the name to see the dice.
 
 - **Columns in a small window no longer scroll sideways**: where the tabs' names do not
-  fit, the open one keeps its name and the rest turn into icons, and an item's buttons stay inside
-  the panel.
+  fit, the open one keeps its name and the rest turn into icons, and nothing sticks out of a panel.
+
+- **Items in a small window**: coins on one line, every name whole, one switch at the side to wear or
+  wield a thing. Press an item to read what it does, change its count or drop it.
 
 - **Blocks that slide open are seen opening** the first time too, on a slow device as well.
 

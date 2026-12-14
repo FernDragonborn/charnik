@@ -17,15 +17,20 @@
 	import { why } from '#lib/combat/helpers.ts';
 	import { asksWhichOne, type InstanceAnswers } from '#lib/content/item-instance.ts';
 	import ItemInstanceAsk from '../../../build/blocks/ItemInstanceAsk.svelte';
-	import { rowName } from '../../../build/rows';
+	import { rowDetail, rowName } from '../../../build/rows';
+	import { say, sayText } from '#lib/util/say.ts';
 	import { askAgain, type InstanceAsk } from '../../../build/item-instance-picking.svelte';
-	import { provenance } from '#lib/actions/provenance.ts';
+	import { pointerHint, provenance } from '#lib/actions/provenance.ts';
 	import AddItemPopover from '../AddItemPopover.svelte';
 	import { dndzone } from 'svelte-dnd-action';
 	import { removeKeepingFocus } from '#lib/util/remove-keeping-focus.ts';
 	import { dragMotion, touchHoldMs, NO_LIBRARY_TAB_STOPS } from '#lib/actions/dragMotion.ts';
 	import RowGrip from '../RowGrip.svelte';
 	import { INVENTORY_GROUP, inventoryGroupOf, type InventoryRow } from '../../inventory.svelte';
+	import ArticleProse from '#lib/components/ArticleProse.svelte';
+	import { describedProse, describedRules } from '#lib/content/overrides.svelte.ts';
+	import { app } from '#lib/stores/app.svelte.ts';
+	import { playFromStart } from '#lib/actions/playFromStart.ts';
 	import { movedOrder, pinnedFirst, reorderRowSubset } from '#lib/combat/row-order.ts';
 	import { MINE_KIND } from '#lib/combat/mine.ts';
 	import MinePin from '../MinePin.svelte';
@@ -33,10 +38,14 @@
 	let {
 		layoutControls = true,
 		phone = false,
+		column = false,
 		only,
 	}: {
 		layoutControls?: boolean;
 		phone?: boolean;
+		/** One column of the narrow desktop: coins on one line, a row two lines high with its one everyday
+		 *  press at the side, and everything else under it on a press. */
+		column?: boolean;
 		/** Mine's items, in Mine's order: those rows alone, with no load, purse or groups around them. */
 		only?: readonly string[];
 	} = $props();
@@ -48,6 +57,11 @@
 
 	const rows = $derived(inv.rows);
 	// `why` returns the provenance SENTENCE (the action takes a string), '' when there is no sheet yet
+	const loadKg = $derived(
+		[inv.carriedLb, inv.capacityLb]
+			.map((lb) => $_('units.kilograms', { values: { kg: kilograms(lb) } }))
+			.join(' / '),
+	);
 	const capacityWhy = $derived(combat.sheet ? why(combat.sheet.carryingCapacity, $_) : '');
 
 	/* What the list looks like MID-DRAG. The character's array is the real order, but writing to it on
@@ -71,7 +85,10 @@
 	);
 	let itemOpen = $state<string | null>(null);
 	const detail = $derived(rows.find((row) => row.entry.iid === itemOpen));
-	const buttonId = (id: string) => `phone-inventory-${id}`;
+	// Mine and Items can stand side by side in two columns, each with a row for the same item
+	const buttonId = (id: string) => `${only ? 'mine' : 'panel'}-inventory-${id}`;
+	/** The column's rows read open, by item. */
+	let unfolded = $state<Record<string, boolean>>({});
 	const findItem = (id: string) => document.getElementById(buttonId(id));
 
 	async function focusItem(id: string): Promise<void> {
@@ -96,7 +113,7 @@
 
 	function consume(row: InventoryRow): void {
 		const run = () => inv.use(row.entry.iid);
-		if (phone && row.entry.qty === 1) finishItem(row, run);
+		if ((phone || column) && row.entry.qty === 1) finishItem(row, run);
 		else run();
 	}
 
@@ -126,7 +143,9 @@
 					{
 						label: $_('combat.inventory.remove', { values: { name: row.name } }),
 						run: () =>
-							phone ? finishItem(row, () => inv.remove(row.entry.iid)) : inv.remove(row.entry.iid),
+							phone || column
+								? finishItem(row, () => inv.remove(row.entry.iid))
+								: inv.remove(row.entry.iid),
 					},
 				],
 			},
@@ -149,73 +168,9 @@
 
 {#if !only}
 	<!-- P13: on a phone the load and the purse are one card on top, the coins one line -->
-	<div class="holdings" class:phone-holdings={phone}>
-		<div class="load">
-			<span class="eyebrow">{$_('combat.inventory.load')}</span>
-			<!-- ui.md rule 3 lists carrying capacity among the values that must explain themselves — and the
-	     5e encumbrance tiers live ONLY in this value's notes, so without the popover the two thresholds
-	     that change a 2014 character's speed are computed and unreachable -->
-			<span class="load-figure" use:provenance={capacityWhy}>
-				{$_('combat.inventory.weight', {
-					values: { carried: Math.round(inv.carriedLb), capacity: inv.capacityLb },
-				})}
-				<span class="metric"
-					>({$_('units.kilograms', { values: { kg: kilograms(inv.carriedLb) } })} / {$_(
-						'units.kilograms',
-						{ values: { kg: kilograms(inv.capacityLb) } },
-					)})</span
-				>
-			</span>
-			<span class="spacer"></span>
-			<span class="attune" class:full={inv.attunementFull}>
-				{$_('combat.inventory.attuned', {
-					values: { count: inv.attuned, cap: ATTUNEMENT_CAP },
-				})}
-			</span>
-		</div>
-		<div class="meter" class:good={!inv.overCapacity} class:over={inv.overCapacity}>
-			<span style:width="{inv.load * 100}%"></span>
-		</div>
-		{#if inv.overCapacity}
-			<p class="note">{$_('combat.inventory.overCapacity')}</p>
-		{/if}
-
-		<!-- The purse. Money is play-state, not an inventory row (`rules/currency.ts` says why), so it sits
-     above the items with its own line — and the exchange reference sits with it, because "is 12 sp
-     enough" is a question you have while looking at the coins, not one worth a trip elsewhere. -->
-		<div class="purse">
-			{#each inv.shownCoins as coin (coin.id)}
-				<label class="coin">
-					<span class="coin-name">{$_(`coinName.${coin.id}`)}</span>
-					{#if playLayout.byFinger}
-						<CoinPad
-							coin={coin.id}
-							count={inv.coinOf(coin.id)}
-							onset={(count) => inv.setCoin(coin.id, count)}
-						/>
-					{:else}
-						<input
-							type="number"
-							min="0"
-							value={inv.coinOf(coin.id)}
-							oninput={(e) => inv.setCoin(coin.id, Number(e.currentTarget.value))}
-							aria-label={$_(`coinNameLong.${coin.id}`)}
-						/>
-					{/if}
-				</label>
-			{/each}
-			{#if phone}
-				<!-- which coins stand here: on a wider screen the panel's own header asks it -->
-				<button
-					class="coins-pick"
-					aria-label={$_('combat.panel.coins')}
-					use:provenance={$_('combat.panel.coins')}
-					onclick={(e) => combat.openMenu('coins', e)}
-					><Icon name="chevron-right" size={14} /></button
-				>
-			{/if}
-		</div>
-		{#if !phone}<p class="note rates">{$_('combat.inventory.exchange')}</p>{/if}
+	<div class="holdings" class:phone-holdings={phone} class:column-holdings={column}>
+		{#if column}{@render purse()}{@render load()}{:else}{@render load()}{@render purse()}{/if}
+		{#if !phone && !column}<p class="note rates">{$_('combat.inventory.exchange')}</p>{/if}
 	</div>
 
 	<!-- Adding is a BUILD act done from play, so it is a control here and not only a link away: the
@@ -223,8 +178,84 @@
 {/if}
 {#if !phone && !only}<div class="items-head">
 		<span class="eyebrow">{$_('combat.inventory.items')}</span>
+		{#if column}
+			<!-- which coins stand here and whether they weigh: the wide panel's header asks it in words -->
+			<button
+				class="add-item"
+				aria-label={$_('combat.panel.coins')}
+				use:provenance={$_('combat.panel.coins')}
+				onclick={(e) => combat.openMenu('coins', e)}><Icon name="coins" size={14} /></button
+			>
+		{/if}
 		{@render addButton()}
 	</div>{/if}
+
+{#snippet load()}
+	<div class="load">
+		{#if !column}<span class="eyebrow">{$_('combat.inventory.load')}</span>{/if}
+		<!-- ui.md rule 3 lists carrying capacity among the values that must explain themselves — and the
+	     5e encumbrance tiers live ONLY in this value's notes, so without the popover the two thresholds
+	     that change a 2014 character's speed are computed and unreachable -->
+		<span
+			class="load-figure"
+			use:provenance={column ? [loadKg, capacityWhy].filter(Boolean).join('\n') : capacityWhy}
+		>
+			{$_('combat.inventory.weight', {
+				values: { carried: Math.round(inv.carriedLb), capacity: inv.capacityLb },
+			})}
+			{#if !column}<span class="metric">({loadKg})</span>{/if}
+		</span>
+		<span class="spacer"></span>
+		<span class="attune" class:full={inv.attunementFull}>
+			{$_('combat.inventory.attuned', {
+				values: { count: inv.attuned, cap: ATTUNEMENT_CAP },
+			})}
+		</span>
+	</div>
+	<div class="meter" class:good={!inv.overCapacity} class:over={inv.overCapacity}>
+		<span style:width="{inv.load * 100}%"></span>
+	</div>
+	{#if inv.overCapacity}
+		<p class="note">{$_('combat.inventory.overCapacity')}</p>
+	{/if}
+{/snippet}
+
+{#snippet purse()}
+	<!-- The purse. Money is play-state, not an inventory row (`rules/currency.ts` says why), so it sits
+     above the items with its own line — and the exchange reference sits with it, because "is 12 sp
+     enough" is a question you have while looking at the coins, not one worth a trip elsewhere. -->
+	<div class="purse" use:pointerHint={column ? $_('combat.inventory.exchange') : undefined}>
+		{#each inv.shownCoins as coin (coin.id)}
+			<label class="coin" class:none={!inv.coinOf(coin.id)}>
+				<span class="coin-name">{$_(`coinName.${coin.id}`)}</span>
+				{#if playLayout.byFinger}
+					<CoinPad
+						coin={coin.id}
+						count={inv.coinOf(coin.id)}
+						onset={(count) => inv.setCoin(coin.id, count)}
+					/>
+				{:else}
+					<input
+						type="number"
+						min="0"
+						value={inv.coinOf(coin.id)}
+						oninput={(e) => inv.setCoin(coin.id, Number(e.currentTarget.value))}
+						aria-label={$_(`coinNameLong.${coin.id}`)}
+					/>
+				{/if}
+			</label>
+		{/each}
+		{#if phone}
+			<!-- which coins stand here: on a wider screen the panel's own header asks it -->
+			<button
+				class="coins-pick"
+				aria-label={$_('combat.panel.coins')}
+				use:provenance={$_('combat.panel.coins')}
+				onclick={(e) => combat.openMenu('coins', e)}><Icon name="chevron-right" size={14} /></button
+			>
+		{/if}
+	</div>
+{/snippet}
 
 {#snippet addButton()}
 	<button
@@ -296,6 +327,7 @@
 					class="inv-row"
 					data-ref={row.entry.item}
 					class:phone-item={phone}
+					class:column-item={column}
 					use:contextAct={{ touch: !layoutControls, open: (e) => rowMenu(row, e) }}
 				>
 					{#if layoutControls}
@@ -351,6 +383,8 @@
 								{$_('combat.inventory.unattune')}
 							</button>
 						{/if}
+					{:else if column}
+						{@render columnRow(row)}
 					{:else}
 						<!-- a row the book prints once is asked which one it is when it is added; its own name is
 				     where that is asked again, holding the answers it has, which is the way back from a
@@ -411,6 +445,116 @@
 	</div>
 {/snippet}
 
+<!-- A column's row: the name over its facts, both whole, and at the side the one press a turn asks
+     for. A press on the name unfolds what the item says and the rest of what can be done with it. -->
+{#snippet columnRow(row: InventoryRow)}
+	{@const open = unfolded[row.entry.iid] ?? false}
+	{@const facts = [
+		row.stat,
+		row.weightLb ? $_('combat.inventory.pounds', { values: { lb: row.weightLb } }) : '',
+		row.entry.attuned ? $_('combat.inventory.attunedOn') : '',
+	].filter(Boolean)}
+	<button
+		type="button"
+		class="item-line"
+		id={buttonId(row.entry.iid)}
+		aria-expanded={open}
+		aria-controls={open ? `${buttonId(row.entry.iid)}-more` : undefined}
+		onclick={() => (unfolded[row.entry.iid] = !open)}
+	>
+		<span class="nm"
+			>{row.name}{#if row.entry.qty > 1}&nbsp;<span class="qty-tag">×{row.entry.qty}</span
+				>{/if}</span
+		>
+		{#if facts.length}<span class="item-facts">{facts.join(' · ')}</span>{/if}
+	</button>
+	<MinePin kind={MINE_KIND.item} id={row.entry.iid} name={row.name} />
+	{#if row.unanswered}
+		<button
+			type="button"
+			class="pill-btn"
+			aria-haspopup="dialog"
+			onclick={(e) => reask(row, e.currentTarget)}>{$_('combat.inventory.askWhich')}</button
+		>
+	{:else if row.consumable}
+		<button type="button" class="pill-btn" onclick={() => consume(row)}
+			>{$_('combat.inventory.use')}</button
+		>
+	{:else if row.equippable}
+		{@render wearSwitch(
+			row,
+			row.entry.equipped,
+			$_(row.entry.equipped ? 'combat.inventory.unequipHint' : 'combat.inventory.equipHint'),
+			inv.equip,
+		)}
+	{:else if row.attunable}
+		{@render wearSwitch(
+			row,
+			row.entry.attuned,
+			$_(row.entry.attuned ? 'combat.inventory.unattuneHint' : 'combat.inventory.attuneHint'),
+			inv.attune,
+		)}
+	{/if}
+	{#if open}
+		{@const prose = row.item ? describedProse(row.item.row, app.activeLocale) : ''}
+		<div class="item-more" id={`${buttonId(row.entry.iid)}-more`} use:playFromStart>
+			<div class="item-more-body">
+				{#if row.item}
+					<dl class="item-cells">
+						{#each rowDetail(row.item.row, 'item')?.meta ?? [] as [label, value, explainedBy], i (i)}
+							<div use:provenance={describedRules(explainedBy ?? [], app.activeLocale)}>
+								<dt>{sayText(label, $_)}</dt>
+								<dd>{say(value, $_)}</dd>
+							</div>
+						{/each}
+					</dl>
+				{/if}
+				{#if prose}<ArticleProse bodyMarkdown={prose} />{/if}
+				<div class="item-more-acts">
+					{@render itemControls(row)}
+					{#if asksWhichOne(row.questions) && !row.unanswered}
+						<button
+							type="button"
+							class="pill-btn"
+							aria-haspopup="dialog"
+							onclick={(e) => reask(row, e.currentTarget)}>{$_('combat.inventory.askWhich')}</button
+						>
+					{/if}
+					<button
+						type="button"
+						class="icon-button item-remove"
+						aria-label={$_('combat.inventory.remove', { values: { name: row.name } })}
+						use:provenance={$_('combat.inventory.remove', { values: { name: row.name } })}
+						onclick={() => finishItem(row, () => inv.remove(row.entry.iid))}
+						><Icon name="trash-2" size={14} /></button
+					>
+				</div>
+			</div>
+		</div>
+	{/if}
+{/snippet}
+
+<!-- on the character or off it, lit while it is on -->
+{#snippet wearSwitch(row: InventoryRow, on: boolean, hint: string, toggle: (id: string) => boolean)}
+	<button
+		type="button"
+		class="wear-switch"
+		class:on
+		aria-pressed={on}
+		aria-label={`${row.name}: ${hint}`}
+		use:pointerHint={hint}
+		onclick={() => toggle(row.entry.iid)}
+		><Icon
+			name={!row.equippable
+				? 'check'
+				: row.item?.row.data.category === 'weapon'
+					? 'swords'
+					: 'shield'}
+			size={16}
+		/></button
+	>
+{/snippet}
+
 {#snippet itemControls(row: InventoryRow)}
 	<span class="acts" class:item-controls={phone}>
 		{#if phone}<span class="quantity-label">{$_('combat.inventory.quantity')}</span>{/if}
@@ -429,10 +573,10 @@
 				<Icon name="plus" size={11} />
 			</button>
 		</span>
-		{#if row.consumable}
+		{#if row.consumable && !column}
 			<button class="pill-btn" onclick={() => consume(row)}>{$_('combat.inventory.use')}</button>
 		{/if}
-		{#if row.equippable}
+		{#if row.equippable && !column}
 			<button
 				class="pill-btn"
 				class:accent={row.entry.equipped}
@@ -467,7 +611,7 @@
 				{$_(worn ? 'combat.inventory.formWorn' : 'combat.inventory.formMerged')}
 			</button>
 		{/if}
-		{#if row.attunable}
+		{#if row.attunable && (row.equippable || !column)}
 			<button
 				class="pill-btn"
 				class:accent={row.entry.attuned}
@@ -691,6 +835,43 @@
 		cursor: pointer;
 	}
 
+	/* the coins on one line however narrow the column: the name over the number, a cell each */
+	.column-holdings .purse {
+		display: grid;
+		grid-auto-flow: column;
+		grid-auto-columns: minmax(0, 1fr);
+		gap: 0;
+		margin: 0 0 var(--space-2);
+		border: var(--border-thin) solid var(--color-border);
+		border-radius: var(--radius);
+	}
+	.column-holdings .coin {
+		flex-direction: column;
+		gap: 0;
+		padding: var(--space-1) 0;
+		border: 0;
+		border-radius: 0;
+		background: transparent;
+	}
+	.column-holdings .coin + .coin {
+		border-inline-start: var(--border-thin) solid var(--color-border);
+	}
+	.column-holdings .coin input {
+		appearance: textfield;
+		width: 100%;
+		padding: 0;
+		text-align: center;
+		font-family: var(--font-display);
+		font-weight: 700;
+		font-size: var(--font-size-sm);
+	}
+	.column-holdings .coin input::-webkit-inner-spin-button {
+		appearance: none;
+	}
+	.column-holdings .coin.none input:not(:focus) {
+		color: var(--color-text-muted);
+	}
+
 	.items {
 		display: flex;
 		flex-direction: column;
@@ -817,6 +998,117 @@
 		color: var(--color-text);
 		cursor: pointer;
 		text-align: start;
+	}
+	.inv-row.column-item {
+		--row-bleed: 0px;
+		gap: 0 var(--space-2);
+		padding: var(--space-1) 0;
+		border: 0;
+		border-top: var(--border-thin) solid var(--color-border);
+		border-radius: 0;
+		background: transparent;
+	}
+	.items:has(.column-item) {
+		gap: 0;
+		margin-top: var(--space-1);
+	}
+	.column-item .item-line {
+		flex-direction: column;
+		align-items: flex-start;
+		justify-content: center;
+		gap: 0;
+		padding-inline: 0;
+		min-block-size: var(--size-8);
+	}
+	/* never cut: a long name takes a second line */
+	.column-item .item-line .nm {
+		white-space: normal;
+		overflow-wrap: anywhere;
+	}
+	.item-facts,
+	.item-cells {
+		font-size: var(--font-size-xs);
+		color: var(--color-text-muted);
+	}
+	.item-cells {
+		display: flex;
+		flex-wrap: wrap;
+		gap: var(--space-0-5) var(--space-3);
+		margin: 0;
+	}
+	.item-cells dt,
+	.item-cells dd {
+		display: inline;
+		margin: 0;
+	}
+	.item-cells dt::after {
+		content: ':';
+	}
+	.item-cells dd {
+		color: var(--color-text);
+	}
+	.wear-switch {
+		flex: none;
+		display: grid;
+		place-items: center;
+		width: var(--size-8);
+		height: var(--size-8);
+		padding: 0;
+		border: var(--border-thin) solid var(--color-border-strong);
+		border-radius: var(--radius);
+		background: transparent;
+		color: var(--color-text-muted);
+		cursor: pointer;
+	}
+	.wear-switch:hover {
+		color: var(--color-text);
+	}
+	.wear-switch.on {
+		border-color: var(--color-accent);
+		background: var(--color-accent-soft);
+		color: var(--color-accent-bright);
+	}
+	/* it opens in place, the rows under it sliding (ui.md ▸ A change of height never jumps) */
+	.item-more {
+		flex: 1 1 100%;
+		display: grid;
+		animation: item-opens 160ms ease-out;
+	}
+	@keyframes item-opens {
+		from {
+			grid-template-rows: 0fr;
+			opacity: 0;
+		}
+		to {
+			grid-template-rows: 1fr;
+			opacity: 1;
+		}
+	}
+	.item-more-body {
+		min-height: 0;
+		min-width: 0;
+		overflow: hidden;
+		display: grid;
+		gap: var(--space-1-5);
+		padding-block: var(--space-1) var(--space-2);
+	}
+	.item-more-body :global(.body) {
+		font-size: var(--font-size-sm);
+	}
+	.item-more-body :global(.body > :last-child) {
+		margin-bottom: 0;
+	}
+	.item-more-acts {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: var(--space-1-5);
+	}
+	.item-more-acts .acts {
+		margin: 0;
+	}
+	.item-more-acts .item-remove {
+		margin-inline-start: auto;
 	}
 	.item-line:hover {
 		background: var(--color-surface-2);

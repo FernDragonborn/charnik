@@ -264,7 +264,7 @@ position and are given per wave, because most of them were learned the hard way.
   ones included — the maintainer's call: the playtest's reports close before the release.
   1. **PICK-CONTROL-STUDY**.
   2. **APPIMAGE-UPDATE-INFO** and **CATALOG-SCREENSHOT**, which the AppImage catalog requires.
-  3. **ITEMS-NARROW** and **NOTES-PANEL** — the variants are drawn, the picks are the maintainer's.
+  3. **NOTES-PANEL** — the variants are drawn, the pick is the maintainer's.
 
   **The maintainer's checks** — what no harness reaches, collected so a session does not wait on
   them: COMBAT-RAIL's border dragged with a mouse and the rail's look on an installed build; on a
