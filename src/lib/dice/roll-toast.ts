@@ -69,6 +69,11 @@ export interface RollToastAttack {
 	 *  looked up, so a log line re-read next level still says what was true when it was thrown. */
 	critThreshold?: number;
 	damage: RollToastDamage[];
+	/** What the roll's own record says about it — the player's words, an upcast, a fragment the
+	 *  formula could not read — and, apart from it, what was changed after it landed. The log says the
+	 *  second beside the dice it changed; every other surface reads both as the model's `note`. */
+	said?: string;
+	amended?: string;
 	/** This line's damage sum — shown per line only when several attacks share the toast. */
 	damageTotal: number;
 }
@@ -79,13 +84,16 @@ export interface RollToastAttack {
  *  under a name that only describes layout, and a third presentation would have nowhere to go
  *  (AGENTS.md ▸ Taste (open enums, never booleans)). Compare via the named members, never bare strings. */
 export const ROLL_LAYOUT = {
-	/** The full card: every die, captions, a row per attack. The toast, the log and the dice tray. */
+	/** The full card: every die, captions, a row per attack. The toast and the dice tray. */
 	card: 'card',
 	/** One line of an already-crowded screen: bounded content, no captions. The Playbar. */
 	strip: 'strip',
 	/** The phone's last roll: a strip, except that a volley is a box per attack — its to-hit large,
 	 *  its damage with the parts by type (`work/play-layout.md` ▸ MULTI-ATTACK-RESULT, 46B). */
 	boxes: 'boxes',
+	/** The log's row: attacks as a line or a grid of their answers, the dice behind a press
+	 *  (`AttackLog`); anything that dealt no damage, the card. */
+	log: 'log',
 } as const;
 export type RollLayout = (typeof ROLL_LAYOUT)[keyof typeof ROLL_LAYOUT];
 
@@ -203,6 +211,15 @@ function attackLine(
 	};
 }
 
+/** A record's own words, and what was changed about the roll afterwards. */
+function wordsOf(entry: RollLogEntry, t: Translate): Pick<RollToastAttack, 'said' | 'amended'> {
+	const said = [entry.note, ...(entry.noteParts ?? []).map((part) => say(part, t))]
+		.filter(Boolean)
+		.join(' · ');
+	const amended = describeAmendments(entry, entry.amendments, t).join(' · ');
+	return { ...(said ? { said } : {}), ...(amended ? { amended } : {}) };
+}
+
 /** Damage summed per type across the landed attacks, in first-seen order (the footer's reading
  *  order should follow the lines above it, not an alphabet). */
 function sumByType(attacks: RollToastAttack[]): { type: string; total: number }[] {
@@ -222,21 +239,13 @@ export function rollToastModel(
 	t: Translate,
 ): RollToastModel {
 	const entries = Array.isArray(rolled) ? rolled : [rolled];
-	const attacks = entries.map((e) => attackLine(e, e.damage ?? []));
+	const attacks = entries.map((e) => ({ ...attackLine(e, e.damage ?? []), ...wordsOf(e, t) }));
 	const damaging = attacks.some((a) => a.damage.length > 0);
 	// the roll's own provenance first, then what was changed about it afterwards — one line, because
 	// that is the one line the card has for a record. The player's own words lead: they are theirs,
 	// and the app's provenance is a footnote to them.
-	const noted = entries.find((e) => e.note ?? e.noteParts?.length ?? e.amendments?.length);
-	const note = noted
-		? [
-				noted.note,
-				...(noted.noteParts ?? []).map((part) => say(part, t)),
-				...describeAmendments(noted, noted.amendments, t),
-			]
-				.filter(Boolean)
-				.join(' · ')
-		: undefined;
+	const noted = attacks.find((a) => a.said ?? a.amended);
+	const note = [noted?.said, noted?.amended].filter(Boolean).join(' · ');
 	const first = entries[0];
 	return {
 		label: first?.label ?? '',

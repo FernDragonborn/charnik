@@ -28,6 +28,16 @@ that were still text, and a pass over every screen for what a player could not r
   says the whole action, and on a phone each attack is its own box — the to-hit large, the damage
   with its parts by type.
 
+- **An attack in the roll log is one line**: its name, what it hits and what it deals. A volley is
+  a small table, a column per attack, with the total at its name. Press an attack to give it
+  advantage or disadvantage after the fact; press the name to see the dice.
+
+- **Columns in a small window no longer scroll sideways**: where the tabs' names do not
+  fit, the open one keeps its name and the rest turn into icons, and an item's buttons stay inside
+  the panel.
+
+- **Blocks that slide open are seen opening** the first time too, on a slow device as well.
+
 - **Tables are on the Roster.** Join a table or host one under your characters; pick who sits from
   a list you can type in; the seat you hold and the tables you sat at stand there with Open, Leave
   and Return. Every character card shows its portrait, and a seated one wears a small badge.

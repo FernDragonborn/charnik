@@ -34,6 +34,7 @@
 	import TableRequestLine from '../../table/TableRequestLine.svelte';
 	import TableRequestAnswers from '../../table/TableRequestAnswers.svelte';
 	import { PLAY_LAYOUT, playLayout } from '../play-layout.svelte';
+	import { playFromStart } from '#lib/actions/playFromStart.ts';
 
 	// withDice: the narrow layouts keep the dice tray here, beside the log, since their strip has no
 	// room for it (internals/ui.md ▸ A narrow window)
@@ -194,7 +195,7 @@
 		{#if pending && banded}
 			<!-- the narrow desktop asks in a band over the line, so the last roll and the tray stay in
 		     sight while the request waits (internals/table-link.md ▸ A request waits beside the sheet, N2) -->
-			<div class="request-band">{@render requestFace(pending)}</div>
+			<div class="request-band" use:playFromStart>{@render requestFace(pending)}</div>
 		{/if}
 		<div
 			class="last-roll"
@@ -206,7 +207,7 @@
 			{:else if pending && !banded}
 				{@render requestFace(pending)}
 			{:else if owedSave && combat.conc}
-				<div class="owed-save" role="group" aria-labelledby="playbar-owed-save">
+				<div class="owed-save" use:playFromStart role="group" aria-labelledby="playbar-owed-save">
 					<Icon name="target" size={16} />
 					<span class="owed-said" id="playbar-owed-save"
 						><b>{$_('combat.conc.keep', { values: { spell: combat.conc.label } })}</b>

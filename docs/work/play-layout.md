@@ -65,12 +65,7 @@ and a panel's rows share one Tab stop with their controls on the arrows.
   the keyboard already has Alt+↑/↓ and the row menu. Arranging as a mode stays the phone's and the
   narrow desktop's.
 
-- [ ] **VOLLEY-LOG · a volley reads badly in the log.** Eldritch Blast's beams in the rail's log are
-  the maintainer's "looks terrible": the log's entries are one line now (name beside its boxes),
-  and a run of several throws under one bracket does not take that shape well. Redrawn as rendered
-  variants, picked, then built — before 0.9.0, the maintainer's call.
-  **Left:** variants.
-
-- [ ] **ITEMS-NARROW · the Items panel breaks below about 45% of the screen.** Its rows overflow
-  their blocks. A design session, not a patch: rendered variants, picked, built — before 0.9.0.
-  **Left:** variants.
+- [~] **ITEMS-NARROW · the Items panel in a narrow column.** A row's controls drop under its name
+  where they do not fit, so nothing leaves the panel, but row by row and unevenly. A design
+  session: rendered variants, picked, built — before 0.9.0.
+  **Left:** the pick among `design-preview/items-narrow-variants.html`, then the build.

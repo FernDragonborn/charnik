@@ -4,16 +4,13 @@
 	//
 	// Each entry is the SAME `RollRow` the toast mounts, not a lookalike (UBUG-20): the log used to
 	// print the roller's internal `expr` plus a dimmed "drop d20(N)" line, so the surface you go to
-	// precisely to re-read a roll was the worst rendering of the four. One entry = one row = always
-	// the full-detail, single-attack model, because every row carries its OWN live controls (amend
-	// this d20, reroll this damage) and merging a volley into one card would take them away.
-	//
-	// A volley is still shown as ONE action: its rows share a bracket instead of each sitting under
-	// its own rule. That is the whole use of the group id here — the fact survives a reload, and it
-	// costs no second rendering path, because each throw is still its own ordinary row.
+	// precisely to re-read a roll was the worst rendering of the four. The attacks one action made
+	// share a card, a column each, and every throw keeps its OWN live controls: amend this d20, reroll
+	// this damage. An action and what followed from it share a bracket instead of each sitting under
+	// its own rule.
 	import { combat } from '../combat-view-model.svelte';
 	import { playLayout } from '../play-layout.svelte';
-	import { rollToastModel } from '#lib/dice/roll-toast.ts';
+	import { ROLL_LAYOUT, rollToastModel } from '#lib/dice/roll-toast.ts';
 	import { actionRuns, type RollLogEntry } from '#lib/combat/roll.ts';
 	import { isTurnAct, LOG_KIND } from '#lib/character/log-kind.ts';
 	import { _ } from '#lib/i18n/index.ts';
@@ -42,6 +39,27 @@
 		run.some(isAct) && run.some((line) => !isAct(line)) ? run.filter(isAct) : run;
 	const foldedOf = (run: RollLogEntry[]): RollLogEntry[] =>
 		run.some(isAct) ? run.filter((line) => !isAct(line)) : [];
+
+	/** The lines that make one card: attacks of one name, thrown by one action, are one volley. */
+	const cardsOf = (lines: RollLogEntry[]): RollLogEntry[][] => {
+		const cards: RollLogEntry[][] = [];
+		const attack = (line: RollLogEntry) => !line.kind && !!line.damage?.length;
+		for (const line of lines) {
+			const first = cards.at(-1)?.[0];
+			if (first && attack(first) && attack(line) && first.label === line.label)
+				cards.at(-1)?.push(line);
+			else cards.push([line]);
+		}
+		return cards;
+	};
+
+	/** The card whose dice are in sight, held by its roll: a row's place changes with the next roll. */
+	let opened = $state.raw<RollLogEntry>();
+	const isOpened = (line: RollLogEntry | undefined): boolean =>
+		!!opened && !!line && (line === opened || (line.at !== undefined && line.at === opened.at));
+	/** The throw whose weapon damage can still be rerolled, by its place in the card. */
+	const rerollIn = (card: RollLogEntry[]): number =>
+		combat.savageLabel ? card.findIndex((line) => line === combat.savagePendingEntry) : -1;
 
 	/** How many acts a take-back to this line reverses; 0 when there is none to take back to it. */
 	const actsBackTo = (line: RollLogEntry): number =>
@@ -86,52 +104,57 @@
 {/if}
 <div class="log-scroll">
 	{#each actions as run, i (i)}
+		{@const cards = cardsOf(shownOf(run))}
 		<div
 			class="log-row"
-			class:one-action={run.length > 1}
-			class:volley={run.length > 1 && run.every((l) => !l.kind)}
+			class:one-action={cards.length > 1 || (foldedOf(run).length > 0 && cards.length > 0)}
 		>
-			<!-- how many throws one action made. The bracket alone is too quiet to carry it at this
-			     contrast, and "×3" is what a player says out loud about a volley anyway. A run that is
-			     an action and what followed from it is not three of anything, so it has no count. -->
-			{#if run.length > 1 && run.every((l) => !l.kind)}<span class="action-count eyebrow"
-					>×{run.length}</span
-				>{/if}
-			{#each shownOf(run) as l, j (j)}
+			{#each cards as card, j (j)}
+				{@const reroll = rerollIn(card)}
 				<!-- the log carries the same live controls as the Playbar, on EVERY roll and forever: tap the
 			     d20 to apply advantage after the fact, tap a damage pill marked with the reroll icon to reroll it. N2 Savage
 			     Attacker's offer is one of those pills — the label comes from the granting feature
 			     (combat.savageLabel), never hardcoded — instead of the bar that used to sit under the row,
 			     which could not say WHICH damage it meant once a roll has several parts. -->
 				<RollRow
-					model={rollToastModel(l, $_)}
-					onAdvantage={() => combat.journal.amendAdvantage(l)}
-					rerollDamage={combat.savageLabel && l === combat.savagePendingEntry
+					model={rollToastModel(card, $_)}
+					layout={ROLL_LAYOUT.log}
+					onAdvantage={(attack) => {
+						const thrown = card[attack];
+						if (thrown) combat.journal.amendAdvantage(thrown);
+					}}
+					rerollDamage={reroll >= 0
 						? {
-								attack: 0,
+								attack: reroll,
 								part: 0,
-								label: $_('combat.roll.rerollDamage', { values: { name: combat.savageLabel } }),
+								label: $_('combat.roll.rerollDamage', {
+									values: { name: combat.savageLabel ?? '' },
+								}),
 								run: combat.savageReroll,
 							}
 						: undefined}
+					diceOpen={reroll >= 0 || isOpened(card[0])}
+					onDiceToggle={() => (opened = isOpened(card[0]) ? undefined : card[0])}
 				/>
-				{@const phrases = phrasesOf(l)}
-				{@const back = actsBackTo(l)}
-				{#if phrases.length || back}
-					<div class="delta-line">
-						{#if phrases.length}<p class="delta">{phrases.join(' · ')}</p>{/if}
-						<!-- any act on the log can be taken back, and an older one takes back everything after
+				{#each card as l, k (k)}
+					{@const phrases = phrasesOf(l)}
+					{@const back = actsBackTo(l)}
+					{#if phrases.length || back}
+						<div class="delta-line">
+							{#if phrases.length}<p class="delta">{phrases.join(' · ')}</p>{/if}
+							<!-- any act on the log can be taken back, and an older one takes back everything after
 						     it too, newest first (work/ui.md ▸ LOG-REWIND) -->
-						{#if back}
-							<button
-								class="icon-button take-back"
-								aria-label={$_('combat.log.takeBack', { values: { count: back } })}
-								use:provenance={$_('combat.log.takeBack', { values: { count: back } })}
-								onclick={() => combat.takeBackTo(l)}><Icon name="undo-2" size={12} /></button
-							>
-						{/if}
-					</div>
-				{/if}
+							{#if back}
+								<button
+									class="icon-button take-back"
+									aria-label={$_('combat.log.takeBack', { values: { count: back } })}
+									use:provenance={$_('combat.log.takeBack', { values: { count: back } })}
+									onclick={() => combat.takeBackTo(l)}><Icon name="undo-2" size={12} /></button
+								>
+							{/if}
+						</div>
+					{/if}
+				{/each}
 			{/each}
 			{#if foldedOf(run).length && shownOf(run).length < run.length}
 				<details class="folded">
@@ -216,18 +239,18 @@
 	/* The log is a history read down a column: each card puts its name beside its boxes instead of
 	   over them, and a test's lone box drops the "result" caption a single answer does not need — so a
 	   roll is one line high and the column holds several. Anything else the card carries wraps under. */
-	.log-row :global(.roll-row:not(.strip, .volley-boxes)) {
+	.log-row :global(.roll-row:not(.strip, .volley-boxes, .attack-log-row)) {
 		flex-direction: row;
 		flex-wrap: wrap;
 		align-items: center;
 	}
-	.log-row :global(.roll-row:not(.strip, .volley-boxes) > .roll-label) {
+	.log-row :global(.roll-row:not(.strip, .volley-boxes, .attack-log-row) > .roll-label) {
 		flex: 1 1 6rem;
 		padding: var(--space-1-5) var(--space-2);
 		/* The label clips for ellipsis, so it must pass the wheel to the log. */
 		overscroll-behavior-y: auto;
 	}
-	.log-row :global(.roll-row:not(.strip, .volley-boxes) > .roll-lanes) {
+	.log-row :global(.roll-row:not(.strip, .volley-boxes, .attack-log-row) > .roll-lanes) {
 		gap: var(--space-1);
 		padding: var(--space-1) var(--space-1) var(--space-1) 0;
 	}
@@ -240,31 +263,12 @@
 	.log-row:first-child {
 		border-top: 0;
 	}
-	/* one action, several throws (a volley's beams, Extra Attack's strikes). The bracket is what says
-	   they happened together — without it a reloaded volley reads as N unrelated rolls, which is the
-	   one fact the two-level model exists to state. */
+	/* one action and what it led to, or the attacks of two weapons: the bracket is what says they
+	   happened together, where a reloaded log would read as N unrelated rolls. */
 	.log-row.one-action {
-		position: relative;
 		border-inline-start: var(--border-thick) solid var(--color-border-strong);
-		/* wide enough for the ×N badge that sits in this gutter — it is an overlay, so the padding is
-		   the only thing keeping it off the first row's label */
-		padding-inline-start: var(--space-5);
+		padding-inline-start: var(--space-1);
 		margin-inline-start: var(--space-1);
-	}
-	/* One action says its NAME once. Every throw is still its own row — that is what keeps its own
-	   live controls — but printing "Eldritch Blast" above each of them says nothing the bracket and
-	   the ×N have not already said, and it pushed the numbers a player is comparing further apart.
-	   Decided here rather than with a prop on the row: which throw is a repeat is a fact about the
-	   RUN, and the run is the chrome's (`RollRow` ▸ the component's own note). */
-	.log-row.volley :global(.roll-row ~ .roll-row .roll-label) {
-		display: none;
-	}
-	.action-count {
-		position: absolute;
-		inset-inline-start: var(--space-1);
-		top: var(--space-2);
-		font-size: var(--font-size-micro);
-		color: var(--color-text-muted);
 	}
 	.delta {
 		margin: 0;

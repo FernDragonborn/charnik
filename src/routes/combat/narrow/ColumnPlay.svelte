@@ -15,7 +15,9 @@
 	import { isContextMenuKey } from '#lib/actions/contextAct.ts';
 	import { dragMotion, touchHoldMs, NO_LIBRARY_TAB_STOPS } from '#lib/actions/dragMotion.ts';
 	import { outOfTabOrder } from '#lib/actions/outOfTabOrder.ts';
-	import Icon from '#lib/components/Icon.svelte';
+	import Icon, { type IconName } from '#lib/components/Icon.svelte';
+	import { markTight } from '#lib/actions/markTight.ts';
+	import { pointerHint } from '#lib/actions/provenance.ts';
 	import type { RowMenuAct } from '#lib/combat/row-menu.ts';
 	import { movedOrder } from '#lib/combat/row-order.ts';
 	import { _ } from '#lib/i18n/index.ts';
@@ -36,6 +38,17 @@
 	const groups = $derived(combat.layout.columnGroups());
 	const tabName = (id: string) =>
 		$_(`combat.narrow.tab.${id}`, { default: $_(`combat.panel.${id}`) });
+	/** What a tab is drawn as where its column has no room for every name. */
+	const TAB_ICON: Record<string, IconName> = {
+		mine: 'star',
+		actions: 'swords',
+		spells: 'sparkles',
+		inventory: 'backpack',
+		skills: 'list-checks',
+		effects: 'activity',
+		features: 'award',
+		notes: 'notebook-pen',
+	};
 	const columnName = (index: number) =>
 		$_('combat.arrange.column', { values: { number: index + 1 } });
 
@@ -124,6 +137,12 @@
 	}
 </script>
 
+{#snippet tabFace(id: string)}
+	<span class="tab-icon"><Icon name={TAB_ICON[id] ?? 'circle'} size={18} /></span><span
+		class="tab-name">{tabName(id)}</span
+	>
+{/snippet}
+
 <div class="column-play">
 	<NarrowHead {c} {s} />
 	<PlayStrip {c} />
@@ -140,8 +159,10 @@
 				<section class="pane" data-region aria-label={columnName(column)}>
 					<div
 						class="pane-tabs"
+						class:arranging
 						role="tablist"
 						aria-label={columnName(column)}
+						use:markTight
 						use:dragMotion={arranging}
 						use:dragHandleZone={{
 							items: tabItems[column] ?? [],
@@ -167,7 +188,7 @@
 								data-is-dnd-shadow-item-hint={item[SHADOW_ITEM_MARKER_PROPERTY_NAME]}
 							>
 								{#if item[SHADOW_ITEM_MARKER_PROPERTY_NAME]}
-									<span class="pane-tab" aria-hidden="true">{tabName(pid)}</span>
+									<span class="pane-tab" aria-hidden="true">{@render tabFace(pid)}</span>
 								{:else}
 									{#if arranging}
 										<span class="pane-tab-grip" aria-hidden="true" use:dragHandle use:outOfTabOrder>
@@ -179,6 +200,7 @@
 										id={`pane-tab-${pid}`}
 										class="pane-tab"
 										class:on={pid === on}
+										use:pointerHint={pid === on && !arranging ? undefined : tabName(pid)}
 										aria-selected={pid === on}
 										aria-controls={`pane-body-${column}`}
 										tabindex={pid === on ? 0 : -1}
@@ -189,7 +211,7 @@
 										onkeydown={(event) => {
 											if (arranging && isContextMenuKey(event)) openTabMenu(event, column, pid);
 											else walkTabs(event, group, visible, pid);
-										}}>{tabName(pid)}</button
+										}}>{@render tabFace(pid)}</button
 									>
 								{/if}
 							</div>
@@ -258,11 +280,11 @@
 		padding: 0 var(--space-3);
 		min-block-size: var(--size-touch);
 		border-bottom: var(--border-thin) solid var(--color-border);
-		/* sideways only: a scroller clips both ways, so a tab hanging even a fraction of a pixel below
-		   it (at 125% scaling) grew a vertical scrollbar on every column's head */
-		overflow: auto hidden;
+		/* clipped, never scrolled: where the names do not fit, `data-tight` below makes room for them */
+		overflow: hidden;
 	}
 	.pane-tab-item {
+		position: relative;
 		display: flex;
 		align-items: stretch;
 		flex: none;
@@ -289,6 +311,42 @@
 		cursor: pointer;
 		outline-offset: calc(-1 * var(--border-thick));
 	}
+	/* one line whatever the width: the open tab keeps its name, the others are their icons, with the
+	   name in the hint and for a screen reader */
+	.tab-icon {
+		display: none;
+	}
+	.pane-tabs:global([data-tight]) {
+		gap: 0;
+		padding-inline: var(--space-1);
+	}
+	:global([data-tight]) .pane-tab {
+		min-inline-size: var(--size-8);
+		padding-inline: var(--space-2);
+	}
+	:global([data-tight]) .pane-tab:not(.on) .tab-icon,
+	.arranging:global([data-tight]) .tab-icon {
+		display: grid;
+		place-items: center;
+	}
+	/* with a grip beside every tab there is no room for a name at all, and the line under the tabs
+	   names the open one */
+	:global([data-tight]) .pane-tab:not(.on) .tab-name,
+	.arranging:global([data-tight]) .tab-name {
+		position: absolute;
+		inline-size: 1px;
+		block-size: 1px;
+		overflow: hidden;
+		clip-path: inset(50%);
+	}
+	:global([data-tight]) .pane-tab-item:has(.on) {
+		flex: 0 1 auto;
+		min-inline-size: 0;
+	}
+	:global([data-tight]) .pane-tab.on {
+		overflow: hidden;
+		text-overflow: ellipsis;
+	}
 	.pane-tab.on {
 		color: var(--color-text);
 		font-weight: 600;
@@ -301,8 +359,10 @@
 		position: relative;
 		flex: 1;
 		min-height: 0;
-		overflow: auto;
+		overflow: hidden auto;
 		padding: 0 var(--space-3) var(--space-2-5);
+		/* what a row hangs outside itself stays inside this padding, which is less than a card's */
+		--row-hang: var(--space-2-5);
 	}
 	.pane-attacks {
 		margin-bottom: var(--space-3);

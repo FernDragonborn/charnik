@@ -67,8 +67,5 @@
   repel — stands on its own and is the real reason.
 
 - [ ] **NOTES-PANEL · the Notes panel is redone as a whole.** The maintainer's call, later than the
-  rest of this wave. **Left:** variants.
-
-- [~] **ANIMATION-START · animations start halfway.** The death-save controls fade in from their
-  first frame when the character reaches 0 HP. **Left:** reproduce the remaining report of an
-  animation skipping its start on its first run and identify the affected control.
+  rest of this wave. **Left:** the pick among `design-preview/notes-panel-variants.html`, then the
+  build.

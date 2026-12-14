@@ -26,6 +26,7 @@
 		type FlatPart,
 		type RolledDie,
 	} from '#lib/rules/dice.ts';
+	import AttackLog from './AttackLog.svelte';
 	import DamageIcon from './DamageIcon.svelte';
 	import { signed } from '#lib/util/format.ts';
 	import { CRIT_THRESHOLD_MAX } from '#lib/rules/core.ts';
@@ -33,20 +34,23 @@
 	import { pointerHint } from '#lib/actions/provenance.ts';
 	import { damageTypeLabel } from '#lib/combat/attacks.ts';
 	import { AUTO_OUTCOME, rollNameOf, sayRollName } from '#lib/combat/roll.ts';
+	import { playFromStart } from '#lib/actions/playFromStart.ts';
 
 	let {
 		model,
 		onAdvantage,
 		rerollDamage,
 		layout = ROLL_LAYOUT.card,
+		diceOpen = false,
+		onDiceToggle,
 	}: {
 		model: RollToastModel;
 		/** Present → the d20 pill becomes a control that applies advantage AFTER the fact (UX-3): tap
 		 *  it and a second d20 joins the first. Absent → every pill is inert, which is how the toast
-		 *  mounts it (a toast expires mid-decision, so it announces and the Playbar/log control). No
-		 *  attack index: a volley rolls the same set N times, which is what the two-level model decided
-		 *  a volley IS, so a per-instance advantage is not a thing there is to choose. */
-		onAdvantage?: (() => void) | undefined;
+		 *  mounts it (a toast expires mid-decision, so it announces and the Playbar/log control).
+		 *  It names the attack it was made on: what a volley is ROLLED with is one choice, what one of
+		 *  its throws turned out to have is that throw's. */
+		onAdvantage?: ((attack: number) => void) | undefined;
 		/** The ONE damage pill that can be rerolled right now, and what taking it does. Names the pill
 		 *  by position because that is the RAW unit — "reroll the weapon's damage dice" is one damage
 		 *  part is one pill — rather than a bar under a row that can't say which row it means. */
@@ -55,12 +59,19 @@
 		 *  ROLL_LAYOUT — the strip is not a smaller card, it answers a different question, so the two
 		 *  differ in what they show and not only in how it is arranged. */
 		layout?: RollLayout;
+		/** The `log` layout's dice: in sight or not, and the press that changes it. */
+		diceOpen?: boolean;
+		onDiceToggle?: (() => void) | undefined;
 	} = $props();
 
 	/** The one place the layout is compared; everything below reads these two. A volley in boxes is
 	 *  the boxes; anything else in boxes is the strip it would be on any other one-line screen. */
 	const volleyBoxes = $derived(
 		layout === ROLL_LAYOUT.boxes && model.attacks.length > 1 && model.damaging,
+	);
+	/** An attack in the log is its answers, the dice behind a press; a check or a lone pool is a card. */
+	const attackLog = $derived(
+		layout === ROLL_LAYOUT.log && model.damaging && (model.tested || model.attacks.length > 1),
 	);
 	const strip = $derived(
 		layout === ROLL_LAYOUT.strip || (layout === ROLL_LAYOUT.boxes && !volleyBoxes),
@@ -172,7 +183,7 @@
 	const foldedDice = (a: RollToastAttack): string => (strip ? foldDice(a.chips) : '');
 </script>
 
-{#snippet hitDice(a: RollToastAttack)}
+{#snippet hitDice(a: RollToastAttack, attack: number)}
 	{@const amend = canAmend(a)}
 	<span class="roll-to-hit">
 		<!-- the dice of the test, inside BRACKETS whose colour says how the d20 was read. The bracket
@@ -187,7 +198,7 @@
 			class="roll-dice-group adv-{a.advantageMode ?? ADVANTAGE_MODE.neither}"
 			class:tappable={amend}
 			use:pointerHint={diceGroupTitle(a, amend)}
-			onclick={amend ? () => onAdvantage?.() : undefined}
+			onclick={amend ? () => onAdvantage?.(attack) : undefined}
 		>
 			{#each shownChips(a) as c, i (i)}
 				{#if i}<span class="roll-die-divider"></span>{/if}
@@ -261,16 +272,17 @@
 	class="roll-row"
 	class:strip
 	class:volley-boxes={volleyBoxes}
+	class:attack-log-row={attackLog}
 	use:pointerHint={strip && model.note ? model.note : undefined}
 >
 	<!-- the key when the roll has one, so a roll made under one language still reads in the language
 	     the log is being READ in; `label` is the English fallback every custom roll has -->
-	<span class="roll-label">{rollLabel}</span>
+	{#if !attackLog}<span class="roll-label">{rollLabel}</span>{/if}
 	{#if volleyBoxes}
 		<!-- each attack its own box: with two and three damage types an attack's sentence runs out of
 		     room, while a box holds the total large and its parts beside it -->
 		<span class="volley-count">{$_('roller.attacks', { values: { count: attacks.length } })}</span>
-		<div class="volley-grid">
+		<div class="volley-grid" use:playFromStart>
 			{#each attacks as a, i (i)}
 				<div class="volley-box" class:nat-20={critical(a)}>
 					<span class="roll-caption eyebrow"
@@ -294,7 +306,20 @@
 			{/each}
 		</div>
 	{/if}
-	{#if volleyBoxes}
+	{#if attackLog}
+		<AttackLog
+			{model}
+			label={rollLabel}
+			open={diceOpen}
+			ontoggle={onDiceToggle}
+			{onAdvantage}
+			{canAmend}
+			{critical}
+			hint={(a) => diceGroupTitle(a, canAmend(a))}
+			{hitDice}
+			{damagePart}
+		/>
+	{:else if volleyBoxes}
 		<!-- the boxes above are the whole answer -->
 	{:else if strip && multi}
 		<!-- a volley cannot flow inline: three attacks each with their own dice and damage types is a
@@ -319,7 +344,7 @@
 			class:damage-only={model.damaging && !model.tested}
 		>
 			{#each attacks as a, i (i)}
-				{#if model.tested}{@render hitDice(a)}{/if}
+				{#if model.tested}{@render hitDice(a, i)}{/if}
 				{#if twoPart}
 					<span class="roll-to-hit-total" class:nat-20={critical(a)} class:nat-1={a.natural === 1}
 						>{a.subtotal}</span
@@ -362,7 +387,7 @@
 									class:nat-20={critical(a)}
 									class:nat-1={a.natural === 1}>{shown(a.subtotal)}</span
 								>
-								<span class="roll-formula">{@render hitDice(a)}</span>
+								<span class="roll-formula">{@render hitDice(a, i)}</span>
 							</span>
 						</div>
 					{/if}
@@ -413,7 +438,7 @@
 	     which is one tap away and renders it in full. On a one-line strip it is permanent space for a
 	     few seconds of value, and for an amendment it is redundant besides: the cue in the d20 and the
 	     struck-through die already say the roll was changed. Kept as the strip's tooltip. -->
-	{#if model.note && !strip}<span class="roll-note" class:said={model.kind}
+	{#if model.note && !strip && !attackLog}<span class="roll-note" class:said={model.kind}
 			>{#if !model.kind}<Icon name="arrow-up" size={11} />{/if}
 			{model.note}</span
 		>{/if}

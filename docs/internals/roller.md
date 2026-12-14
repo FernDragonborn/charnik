@@ -132,8 +132,12 @@ request — arithmetic over effects — and becomes the named mode at one seam, 
 **The action survives the roll.** Entries of one action share a `group` GUID — a GUID because the
 lines are written independently and each may be rewritten by an amendment, so nothing may depend on
 their order or count. A lone roll carries none: one line already says it, and the log is capped.
-`actionRuns` reads the log back as the actions it recorded; the log draws a run as one bracketed
-`×N` block, one row per throw, so every throw keeps the live controls that belong to it.
+`actionRuns` reads the log back as the actions it recorded. In the log (`ROLL_LAYOUT.log`,
+`AttackLog`) one attack is a line — name, to hit, damage — and several of one name are a grid, a
+column per throw with to hit over damage, five to a band, the total with its types at the name. The
+two numbers weigh the same: the app does not know what landed, so neither is the other's footnote. A
+press anywhere on a throw re-reads THAT throw's d20; a press on the name opens every throw's dice and
+what was changed about them, which a weapon-damage reroll on offer opens by itself.
 
 **Every multi-roll action goes through `recordRolls`, and that is where the identity comes from.** A
 roll's `at` is what an amendment matches on, in memory and in `log.jsonl` alike, so rolls made in one
@@ -145,7 +149,8 @@ and belongs to a genuinely lone roll.
 
 **Two levels, not a tree.** Action → instances → parts. The pull toward arbitrary depth is refused:
 nobody has asked for a third level. A volley rolls the same set N times — that is what a volley IS —
-so a per-instance target and a per-instance advantage do not exist.
+so there is no per-instance target, and advantage is chosen for the whole action; after the roll each
+throw's d20 can be re-read on its own.
 
 ## The dice tray
 
@@ -204,7 +209,7 @@ so a per-instance target and a per-instance advantage do not exist.
 a two-mode panel were both weighed and are not built.
 
 **Deliberately unbuilt, with the reason:** Elven Accuracy — merely a third element in `d20s`, not a
-modelling question; a per-instance target; and a per-instance advantage. A volley rolls the same set
+modelling question; a per-instance target; and choosing advantage per instance before the roll. A volley rolls the same set
 N times, which is what the two-level model decided a volley IS.
 
 **Rejected, so it is not re-proposed:** a `|` pipe separating the two halves of one field; tabs
