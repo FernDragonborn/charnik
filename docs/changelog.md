@@ -176,6 +176,10 @@ that were still text, and a pass over every screen for what a player could not r
   the boosts chip stands only where a background carries boosts.
 - **A roster draft says how long ago it was left**, its discard names it, and a character just
   created never comes back as a draft.
+- **Choosing spells shows three to five times more of the list**: the counters, the filters and the
+  walk's own line stand on one line each, at every width.
+- **The question a magic item asks opens beside its row**, however the item was taken; taken from its
+  article, it used to open in the window's corner. Taking a row from the keyboard closes its article.
 - **The demo character is complete at its level.**
 
 ### The compendium, translate and Settings

@@ -15,6 +15,7 @@
 	import type { DetailModel } from '#lib/content/detail.ts';
 	import { filterByName, pickerMeta, rowName, rowText } from '../rows';
 	import { PickerReading } from '../picker-reading.svelte';
+	import { entryElement } from '../card-placement';
 	import PickerSearch from './PickerSearch.svelte';
 	import PickerCard from './PickerCard.svelte';
 	import PickerPeek from './PickerPeek.svelte';
@@ -28,6 +29,7 @@
 		ontake,
 		detail,
 		placeholder,
+		beside,
 		controls,
 		initiallyOpen = [],
 		playStack,
@@ -38,9 +40,13 @@
 		previewId: string | null;
 		takenIds: string[];
 		onpreview: (id: string) => void;
-		ontake: (id: string) => void;
+		/** `control` is the row's own button: where a question about the taken row opens, whichever way
+		 *  it was taken — the card's Take is gone with its card by then. */
+		ontake: (id: string, control: HTMLElement) => void;
 		detail: DetailModel | null;
 		placeholder: string;
+		/** A switch over what the list holds, on the search's own line where the two fit. */
+		beside?: Snippet;
 		/** Caps and filter chips — what narrows the pool genuinely, supplied by the pane that knows
 		 *  which narrowing its content type has. */
 		controls?: Snippet;
@@ -96,6 +102,13 @@
 	const previewRow = $derived(
 		sections.flatMap((s) => s.rows).find((r) => r.effectiveId === previewId),
 	);
+
+	/** Take a row. A row can stand in two sections, so a press says which of them it was made on. */
+	function take(id: string, pressed?: HTMLElement) {
+		if (!list) return;
+		const row = pressed?.closest('[data-entry]') ?? entryElement(list, id);
+		ontake(id, row.querySelector<HTMLElement>('button') ?? list);
+	}
 
 	function toggleSection(key: string) {
 		openKeys = openKeys.includes(key) ? openKeys.filter((k) => k !== key) : [...openKeys, key];
@@ -163,23 +176,26 @@
 			ids: walkable.map((r) => r.effectiveId),
 			previewId,
 			onpreview,
-			ontake,
-			...(playStack ? { onenter: ontake } : {}),
+			ontake: take,
+			...(playStack ? { onenter: take } : {}),
 			onopen: () => (peeking = null), // the teaser steps aside for the real thing
 		}),
 		pickerId,
 	);
 </script>
 
-<PickerSearch
-	bind:query
-	bind:element={picker.search}
-	{placeholder}
-	count={shown.reduce((n, s) => n + s.rows.length, 0)}
-	onkeydown={picker.fromSearch}
-	listId={picker.listId}
-	activeId={picker.activeId}
-/>
+<div class="search-line">
+	{#if beside}{@render beside()}{/if}
+	<PickerSearch
+		bind:query
+		bind:element={picker.search}
+		{placeholder}
+		count={shown.reduce((n, s) => n + s.rows.length, 0)}
+		onkeydown={picker.fromSearch}
+		listId={picker.listId}
+		activeId={picker.activeId}
+	/>
+</div>
 
 {#if controls}{@render controls()}{/if}
 
@@ -261,7 +277,7 @@
 								aria-label={$_(on ? 'combat.inventory.more' : 'build.picker.takeRow', {
 									values: { name },
 								})}
-								onclick={() => ontake(id)}
+								onclick={(event) => take(id, event.currentTarget)}
 							>
 								<b>{name}</b>
 								<span class="smeta">{pickerMeta(row, $_)}</span>
@@ -289,7 +305,7 @@
 								aria-label={$_(on ? 'build.picker.removeRow' : 'build.picker.takeRow', {
 									values: { name },
 								})}
-								onclick={() => ontake(id)}
+								onclick={(event) => take(id, event.currentTarget)}
 							>
 								<Icon name="check" size={12} />
 							</button>
@@ -300,8 +316,8 @@
 								class="sbody"
 								tabindex={id === tabRowId ? 0 : -1}
 								onclick={(event) => event.detail < 2 && picker.read(id)}
-								ondblclick={() => {
-									ontake(id);
+								ondblclick={(event) => {
+									take(id, event.currentTarget);
 									picker.close();
 								}}
 								onmouseenter={() => (peeking = id)}
@@ -336,7 +352,7 @@
 		ontake={() => {
 			// a take lands back on the list, as the double-click does: on a phone the card covers the
 			// list and the walk's Next, and a card left open over a choice already made says nothing new
-			ontake(previewId);
+			take(previewId);
 			picker.close();
 		}}
 		onclose={picker.close}
@@ -353,12 +369,23 @@
 {/if}
 
 <style>
+	.search-line {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: var(--space-2);
+		flex: none;
+	}
+	/* the search takes what the switch leaves, and a line of its own where that is too little to type in */
+	.search-line > :global(.lsearch) {
+		flex: 1 1 12rem;
+	}
+
 	/* the jump rail: opens a section and scrolls to it, and lights itself as you scroll past. Same
 	   navigation as the headers, at a density that survives everything being open. */
 	.jump {
 		display: flex;
 		gap: var(--space-1);
-		margin-top: var(--space-2);
 		flex: none;
 		overflow-x: auto;
 		padding-bottom: var(--space-0-5);
@@ -411,7 +438,6 @@
 		padding: var(--space-2) var(--space-0-5);
 		border: var(--border-thin) solid var(--color-border);
 		border-radius: var(--radius-md);
-		margin-top: var(--space-2);
 	}
 	.nomatch {
 		margin: var(--space-1) var(--space-2);

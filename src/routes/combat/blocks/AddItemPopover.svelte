@@ -91,10 +91,10 @@
 		);
 	};
 	const quantityOf = (id: string) => stacksFor(id).reduce((count, row) => count + row.entry.qty, 0);
-	const addOne = (id: string) => {
+	const addOne = (id: string, control: HTMLElement) => {
 		const row = stacksFor(id)[0];
 		if (row) inv.bump(row.entry.iid, 1);
-		else picking.take(id);
+		else picking.take(id, control);
 	};
 	const removeOne = (id: string) => {
 		const row = stacksFor(id).at(-1);

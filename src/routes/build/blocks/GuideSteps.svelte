@@ -56,7 +56,8 @@
 
 <style>
 	.guide-steps {
-		margin-block-end: var(--space-3);
+		flex: 1;
+		min-width: 0;
 	}
 	.guide-list {
 		list-style: none;

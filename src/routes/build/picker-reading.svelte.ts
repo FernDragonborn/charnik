@@ -73,6 +73,13 @@ export class PickerReading {
 	};
 	close = () => (this.reading = false);
 
+	/** Take the option being read, which puts its card away: left open it covers the list, and the
+	 *  question some rows ask beside themselves. */
+	private takeRead(id: string): void {
+		this.host().ontake?.(id);
+		this.close();
+	}
+
 	/**
 	 * ↑/↓/Enter from the search box. Enter does to the highlighted option whatever a click on it
 	 * would — which is reading it, unless the picker says otherwise.
@@ -91,7 +98,7 @@ export class PickerReading {
 			jumpKeys: false,
 			onenter: (id) => {
 				if (host.onenter) host.onenter(id);
-				else if (this.reading && id === host.previewId) host.ontake?.(id);
+				else if (this.reading && id === host.previewId) this.takeRead(id);
 				else this.read(id);
 			},
 		});
@@ -116,7 +123,7 @@ export class PickerReading {
 		const enter = event.code === 'Enter' || event.code === 'NumpadEnter';
 		if (enter && host.ontake && this.reading && focused && focused === host.previewId) {
 			event.preventDefault();
-			host.ontake(focused);
+			this.takeRead(focused);
 			return;
 		}
 		if (!walkOptions(event, host)) return;
