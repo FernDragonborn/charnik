@@ -85,6 +85,16 @@ describe('character store · demo seed-once lifecycle', () => {
 		expect(await s.exists(DEMO_SEEDED_MARKER)).toBe(true);
 	});
 
+	it('the roster and the active character loading at once seed the demo once, without a conflict', async () => {
+		const s = getUserStorage();
+		await s.remove(DEMO_SEEDED_MARKER).catch(() => {});
+		for (const e of [...characters.roster]) await removeCharacter(e.id);
+		// the first page asks for both together; a second save of a fresh demo was refused as a conflict
+		await Promise.all([loadRoster(), ensureActiveCharacter()]);
+		expect(characters.roster.map((e) => e.id)).toContain(DEMO_ID);
+		expect(characters.active?.id).toBe(DEMO_ID);
+	});
+
 	it('a played demo in a folder that lost its marker is kept, not overwritten', async () => {
 		const s = getUserStorage();
 		const demo = await recreateDemoCharacter();

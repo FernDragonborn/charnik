@@ -271,7 +271,7 @@ position and are given per wave, because most of them were learned the hard way.
   real phone or tablet, a tap inside a draggable row pressing once and the slot and resource
   steppers under a thumb, and the 32px floor the pills, selects and search field take under a
   finger (PHONE-ROUTES); a
-  survey of players on how TABLE-LINK-LOG hides one roll of an action; a test release for APPIMAGE-UPDATE-INFO, and the catalog's test of 0.9.0 for CATALOG-SCREENSHOT;
+  survey of players on how TABLE-LINK-LOG hides one roll of an action; 0.9.0's own release run for APPIMAGE-UPDATE-INFO (there is no test release short of a real one), and the catalog's test of 0.9.0 for CATALOG-SCREENSHOT;
   PICK-CONTROL-STUDY's session with players; a GM's table requests on a real table, where each
   join asks a native question a person answers; the app read with a screen reader, and its hover
   timing felt by hand; whether to install LLVM on the Windows machine, which TABLE-LINK-WEB's
