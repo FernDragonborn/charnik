@@ -115,6 +115,8 @@ that were still text, and a pass over every screen for what a player could not r
 - **F5 and Ctrl+R re-read your files and say so**; Shift with either reloads the page, saving first,
   and the page that loads says it was reloaded.
 - **Charnik has its own mark**, on the browser tab and the desktop app.
+- **The Linux AppImage updates through AppImageUpdate** and similar tools too, beside the app's own
+  updater.
 
 ### Rules that were missing
 
@@ -234,8 +236,10 @@ that were still text, and a pass over every screen for what a player could not r
   discard.
 - **Every write to the data folder is flushed before it replaces the file**, and pending saves land
   before the window closes, a folder moves, or Create.
-- **A failed save is said**, never dropped.
+- **A failed save is said**, never dropped, and the diagnostics log says what failed and why.
 - **A new portrait outlives a failed save.**
+- **The first run writes the demo character once**, where the Roster and the play screen could each
+  write it and the second write be refused as a conflict.
 - **A pack file another program holds open no longer stops loading**, a renamed shipped file is not
   seeded twice, and a pack's CSVs in subfolders load.
 - **A failed pack swap keeps its undo copy.**

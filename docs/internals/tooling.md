@@ -365,6 +365,30 @@ Windows binaries, so vite does not run there — but the app does not need it to
   under test is whether the data folder can be written.
 - From Git Bash, `wsl.exe -- bash /mnt/c/…` has its path rewritten to `C:/Program Files/Git/mnt/…`
   and fails as "no such file" with exit 0. Set `MSYS_NO_PATHCONV=1` and pass one quoted `bash -c`.
+  The WSL user's login shell may not be bash, and `wsl.exe` hands the command line to it first, so
+  a `$` inside that string can be expanded or refused before bash sees it: put anything with a
+  variable in a script file and run `bash <file>`.
+
+**The AppImage, built and started locally**, is how the release's Linux leg is checked without a
+release, since every run of `release.yml` publishes one. Nothing here needs root:
+
+- `pnpm build` on Windows, then in WSL the Linux `tauri` binary from an npm install in a folder of
+  its own (`npm i @tauri-apps/cli@<the lockfile's version>`), run in the repo with
+  `CARGO_TARGET_DIR` on the Linux filesystem, `LDAI_UPDATE_INFORMATION` set as `release.yml` sets
+  it, and `tauri build --bundles appimage --config '{"build":{"beforeBuildCommand":""}}'`. The
+  release overlay stays off: it asks for the updater's signing key. The `.zsync` lands in
+  `src-tauri/`, where git ignores it.
+- Run against the Windows `node_modules`, the Linux CLI leaves a folder named after the pnpm store
+  path (`D:\.pnpm-store\v11`, mangled) in the repo root. Delete it too.
+- An X server with no desktop, as the AppImage catalog's test has: `apt-get download xvfb
+  x11-xkb-utils xkb-data libxfont2 libfontenc1 libxkbfile1 x11-apps` and `dpkg -x` each into one
+  folder. Xvfb runs `xkbcomp` from its compiled-in `/usr/bin` and fails without it, so start it
+  inside `unshare -rm`, with an overlay that adds the extracted `xkbcomp` to `/usr/bin`, and
+  `-xkbdir` at the extracted keymaps. `xwd -root` captures it.
+- Start the AppImage with `env -i HOME=<a fresh folder> DISPLAY=:99` and
+  `APPIMAGE_EXTRACT_AND_RUN=1`, wait, capture, and read the log under
+  `<home>/.local/share/io.github.ferndragonborn.charnik/logs/`. A `user-dirs.dirs` in the fresh
+  home's `.config` decides whether it has a Documents folder; run both.
 
 **`/dev/storage-edges` needs shell fixtures**, because a webview can neither make a junction nor hold
 a file open from another process. In the data folder, before starting the app:

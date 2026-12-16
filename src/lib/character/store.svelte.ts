@@ -75,6 +75,13 @@ async function seedDemoIfFirstRun(s: Storage): Promise<void> {
 	await markDemoSeeded(s);
 }
 
+/** The first page loads the roster and the active character together, and each seeds: two checks
+ *  that both find no demo, then two saves of it, the second refused as a conflict. A seed already
+ *  running is joined; one that finished is not remembered, so a new data folder still gets its own. */
+let seedingDemo: Promise<void> | undefined;
+const seedDemoJoiningRunning = (s: Storage): Promise<void> =>
+	(seedingDemo ??= seedDemoIfFirstRun(s).finally(() => (seedingDemo = undefined)));
+
 /** Rotate the recompute key so every view keyed on `characters.guid` re-renders after a change (a
  *  fresh GUID, not an incrementing counter — see charnik-guid-not-counter). */
 const bumpGuid = () => (characters.guid = crypto.randomUUID());
@@ -88,7 +95,7 @@ const writeBackOnce = (): Promise<void> =>
 export async function loadRoster(): Promise<void> {
 	await writeBackOnce();
 	const s = getUserStorage();
-	await seedDemoIfFirstRun(s);
+	await seedDemoJoiningRunning(s);
 	characters.roster = await listCharacters(s);
 	bumpGuid();
 }
@@ -138,7 +145,7 @@ function upsertRosterEntry(character: Character): void {
 export async function ensureActiveCharacter(): Promise<Character | null> {
 	if (characters.active) return characters.active;
 	const s = getUserStorage();
-	await seedDemoIfFirstRun(s);
+	await seedDemoJoiningRunning(s);
 	// prefer the demo (present on first run / after a Restore); else the first non-broken saved
 	// character (a user who deleted the demo but kept their own still lands on one); else nothing.
 	const demo = await adoptBySlug(DEMO_ID);

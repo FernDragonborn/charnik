@@ -169,9 +169,7 @@ fn write_file_durable(
     app: tauri::AppHandle,
     request: tauri::ipc::Request<'_>,
 ) -> Result<(), String> {
-    let tauri::ipc::InvokeBody::Raw(bytes) = request.body() else {
-        return Err("expected the file's bytes as the body".into());
-    };
+    let bytes = body_bytes(request.body())?;
     let hex = request
         .headers()
         .get("path")
@@ -193,7 +191,59 @@ fn write_file_durable(
     if !trusted {
         return Err("path is outside the data folder".into());
     }
-    durable::write_durable(&path, bytes).map_err(|e| e.to_string())
+    durable::write_durable(&path, &bytes).map_err(|e| e.to_string())
+}
+
+/// The file's bytes from an invoke body, in either of the shapes tauri delivers them. Over the
+/// custom-protocol IPC a `Uint8Array` arrives raw; once that IPC has failed in a page, tauri sends
+/// everything through `postMessage` for the rest of the page's life, and there the same `Uint8Array`
+/// arrives as a JSON array of numbers. The Linux AppImage takes the second path, so accepting only
+/// the first refused every save there.
+fn body_bytes(body: &tauri::ipc::InvokeBody) -> Result<std::borrow::Cow<'_, [u8]>, String> {
+    match body {
+        tauri::ipc::InvokeBody::Raw(bytes) => Ok(std::borrow::Cow::Borrowed(bytes)),
+        tauri::ipc::InvokeBody::Json(json) => <Vec<u8> as serde::Deserialize>::deserialize(json)
+            .map(std::borrow::Cow::Owned)
+            .map_err(|_| "expected the file's bytes as the body".into()),
+    }
+}
+
+/// The log plugin's own line plus the record's key-values. The page logs its context — a failed
+/// write's `op`, `path` and `error` — as key-values, and the plugin's default format drops them, so
+/// the file said a write failed and never which or why.
+fn format_log_line(
+    out: tauri_plugin_log::fern::FormatCallback,
+    message: &std::fmt::Arguments,
+    record: &log::Record,
+) {
+    struct AppendPairs(String);
+    impl<'kvs> log::kv::VisitSource<'kvs> for AppendPairs {
+        fn visit_pair(
+            &mut self,
+            key: log::kv::Key<'kvs>,
+            value: log::kv::Value<'kvs>,
+        ) -> Result<(), log::kv::Error> {
+            use std::fmt::Write;
+            write!(self.0, " {key}={value}").map_err(|_| log::kv::Error::msg("format"))
+        }
+    }
+    let mut pairs = AppendPairs(String::new());
+    // best-effort: a pair that cannot be formatted leaves the line without its context, not unwritten
+    let _ = record.key_values().visit(&mut pairs);
+    let now = tauri_plugin_log::TimezoneStrategy::UseUtc.get_now();
+    out.finish(format_args!(
+        "[{}-{:02}-{:02}][{:02}:{:02}:{:02}][{}][{}] {}{}",
+        now.year(),
+        u8::from(now.month()),
+        now.day(),
+        now.hour(),
+        now.minute(),
+        now.second(),
+        record.target(),
+        record.level(),
+        message,
+        pairs.0
+    ));
 }
 
 fn decode_hex_utf8(hex: &str) -> Result<String, String> {
@@ -439,6 +489,7 @@ pub fn run() {
                         target.starts_with("webview")
                             || target.starts_with(env!("CARGO_CRATE_NAME"))
                     })
+                    .format(format_log_line)
                     .target(tauri_plugin_log::Target::new(
                         tauri_plugin_log::TargetKind::Stdout,
                     ))
@@ -456,4 +507,22 @@ pub fn run() {
         })
         .run(tauri::generate_context!())
         .expect("error while running tauri application");
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use tauri::ipc::InvokeBody;
+
+    #[test]
+    fn a_file_body_is_read_from_either_ipc_path() {
+        let raw = InvokeBody::Raw(vec![104, 105]);
+        assert_eq!(body_bytes(&raw).unwrap().as_ref(), b"hi");
+        let posted = InvokeBody::Json(serde_json::json!([104, 105]));
+        assert_eq!(body_bytes(&posted).unwrap().as_ref(), b"hi");
+        let empty = InvokeBody::Json(serde_json::json!([]));
+        assert!(body_bytes(&empty).unwrap().is_empty());
+        let not_bytes = InvokeBody::Json(serde_json::json!({ "path": "x" }));
+        assert!(body_bytes(&not_bytes).is_err());
+    }
 }

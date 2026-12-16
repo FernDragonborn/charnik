@@ -38,11 +38,17 @@
   `gh-releases-zsync|FernDragonborn|charnik|latest|charnik_*_amd64.AppImage.zsync`. It is embedded
   at build time, before the updater signs the file, because editing the AppImage afterwards breaks
   the `.sig`. Tauri bundles through linuxdeploy's AppImage plugin, which reads
-  `LDAI_UPDATE_INFORMATION` and writes the `.zsync`; `release.yml` sets it on the build step and
-  uploads the `.zsync` after it, since `tauri-action` uploads only the files it knows.
-  **Left:** a test release, which is a pushed tag and so the maintainer's to start: read the string
-  back with `--appimage-updateinformation` and see the `.zsync` among the release's assets. If the
-  variable does not reach the plugin through `tauri-action`, the string comes back empty.
+  `LDAI_UPDATE_INFORMATION` and writes the `.zsync` into the directory tauri runs it in, which is
+  `src-tauri/` and not `bundle/appimage/`; `release.yml` sets the variable on the build step and
+  uploads the `.zsync` from there after it, since `tauri-action` uploads only the files it knows.
+  A local build in WSL (`../internals/tooling.md` ▸ The AppImage, built and started locally) reads
+  the string back from `--appimage-updateinformation`, and its `.zsync` names the AppImage's own
+  length and SHA-1.
+  **Left:** the release run, which only CI makes: that the variable reaches the plugin through
+  `tauri-action` (the string reads back empty if it does not) and the `.zsync` stands among the
+  release's assets. `release.yml` runs only by hand and every run publishes a full release with
+  `latest.json`, which every installed app is then offered — so there is no test release short of
+  a real one, and this closes on 0.9.0's own run, checked before it is announced.
   The same report says the AppImage links the system's glibc 2.35. That is the 22.04 runner's
   deliberate floor (`release.yml`), and the catalog lists it without asking for a change.
 - [ ] **CATALOG-SCREENSHOT · the AppImage catalog's screenshot shows the main window — 0.9.0.**
@@ -52,8 +58,11 @@
   test starts the app and captures without clicking, so a modal first run is always what it shows.
   Both layers are gone: the first run starts in the proposed folder with no dialog, and a line on
   top of the Roster (`DataFolderNotice.svelte`) says where the files are, leads to Settings ▸ Data,
-  and goes for good on Got it (R2, `design-preview/archive/first-run-variants.html`). It closes
-  when the catalog's test of a 0.9.0 build shows the main window.
+  and goes for good on Got it (R2, `design-preview/archive/first-run-variants.html`). The AppImage
+  started the catalog's way — a fresh home, an X server with no desktop, no input — shows the
+  Roster with that line and the demo character, with and without a Documents folder
+  (`../internals/tooling.md` ▸ The AppImage, built and started locally).
+  **Left:** the catalog's own test of the 0.9.0 build.
 - [ ] **DISTRIBUTION-EXPANSION · ship through the platform package managers**, beyond GitHub
   Releases, so users install and update the native way. Target set:
   - **AUR** (Arch) — a `charnik-bin` PKGBUILD pulling the Release AppImage; `git push` to
