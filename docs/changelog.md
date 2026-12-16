@@ -117,6 +117,8 @@ that were still text, and a pass over every screen for what a player could not r
 - **Charnik has its own mark**, on the browser tab and the desktop app.
 - **The Linux AppImage updates through AppImageUpdate** and similar tools too, beside the app's own
   updater.
+- **A build between releases names the release it leads to** (`0.9.0-pre`), in Settings and in a
+  bug report, rather than the release before it.
 
 ### Rules that were missing
 

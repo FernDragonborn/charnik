@@ -244,8 +244,14 @@ position and are given per wave, because most of them were learned the hard way.
   control before it can mean anything.
 - **What a release runs before it is cut** is the routine, not a wave: `work/release.md` ▸
   AUDIT-DRIFT, the full `pnpm lint:typed`, the version in three files (`package.json`,
-  `src-tauri/tauri.conf.json`, `src-tauri/Cargo.toml`) and the changelog's top heading. Open work a
-  release ships without is named in that release's changelog, where a player would look for it.
+  `src-tauri/tauri.conf.json`, `src-tauri/Cargo.toml`, with `Cargo.lock` following) and the
+  changelog's top heading. Open work a release ships without is named in that release's changelog,
+  where a player would look for it.
+  **Between releases the version is the next one's pre-release** (`0.9.0-pre` after 0.8.3), so a
+  build from `main` and its bug reports do not claim to be the release before it, and semver still
+  ranks it below the release it leads to, which the updater then offers. Cutting a release sets the
+  plain version; the commit after it sets the next `-pre`. `release.yml` publishes whatever version
+  it finds as a full release, so it is never run on a `-pre`.
 - **0.9.0 · a table can play levels 1–4 together.** The maintainer's goal: every SRD class and
   subclass works through level 4 in both editions, and players can sit at one table across their
   own apps. **The UI comes first** — the maintainer's call: the table is built on screens that have
