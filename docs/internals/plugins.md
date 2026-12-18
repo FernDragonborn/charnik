@@ -339,7 +339,9 @@ the keys documented here were rejected, and a rejected key takes the whole resul
   verdict is the same on a fast desktop and a busy laptop: an arithmetic handler costs 0–2, a tight
   infinite loop spends its 100 in about 5 ms. Behind the counts sit wall-clock backstops (50 ms a
   call, 100 ms a computation) for what a step cannot see — a native builtin such as
-  `JSON.stringify` of a megabyte runs tens of ms inside one step. Stay well under; a handler is
+  `JSON.stringify` of a megabyte runs tens of ms inside one step. A backstop is read only at a
+  check, and the engine checks about once per ten thousand branches, so a short loop over heavy
+  builtins runs for seconds unstopped (`audit-dec-18.md` ▸ PL1, open). Stay well under; a handler is
   arithmetic, not a simulation. The engine's check counter runs on across calls, so the same call
   can land one step either side of where it landed last time: a handler near 100 steps passes in
   one session and fails in the next. Keep a margin — that boundary is the only place the count

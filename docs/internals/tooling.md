@@ -399,6 +399,18 @@ a file open from another process. In the data folder, before starting the app:
   `character.json` and `locked.bin` held open by another process for the run
   (`[IO.File]::Open(path, 'Open', 'ReadWrite', 'None')` in PowerShell).
 
+**`/dev/data-dir-kind` asks what page script makes of the data folder**, by `?part=`, each check
+stating the safe answer: `file` (a file offered as the data folder, then opened — the file only
+writes a marker), `pick` (what a folder pick hands the page; answer the picker with a folder holding
+`secret.txt`, by hand — a shell's keystrokes do not reach the dialog's path box reliably), `question`
+(on a `--features table-link` build, whether the page can destroy the question window), `linux` (the
+IPC forced onto `postMessage` by failing one custom-protocol request, then `file`, then a
+navigation set from script — which opens the address in the system browser when the guard holds),
+and `alive` (only that a timer still fires after startup, for a fixture that once hung it). It needs
+the data folder granted at startup, so a run under its own `"identifier"` gets a pointer of its own
+first: `config.json` holding `{"dataDir": …}` in that identifier's app-config folder. It puts the
+pointer back on the folder it started in.
+
 **`/dev/locked-seed` needs one held file:** `content/.probe-seed/held.csv` and `free.csv` in the
 data folder, `held.csv` held open by another process for the run, the same way. It runs the seed
 under a version no build ships, so the real `content/.seed-version` moves only if a held file was

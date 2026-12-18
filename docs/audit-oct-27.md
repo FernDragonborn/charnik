@@ -783,14 +783,15 @@ script; `util/links.ts` ▸ `parseUrl` replaces `URL.parse` there and in the pac
 
 ## Not checked
 
-- [ ] **Real desktop only.** D2, the Excel lock in D10, fsync and the pointer in D13, S8 at startup, a
-  junction in the data folder during a move.
-- [ ] **S6 and S15** on Linux WebKitGTK and macOS; only WebView2 was driven, and there is no macOS build.
-- [ ] **Table link** (`table_link.rs`, `lib/table-link`) — not in a release build. Its own design review
-  is `research/table-link-*.md`.
-- [ ] **Modules not reached:** `form-shift.ts`, `spell-cast-rolls.ts`, `inventory.ts`, `options.ts` beyond
-  heal/temp_hp, `RollerLine` logic, the DraftsPane / OrphanDialog / PackUpdatesSettings flows,
-  `translation-backups.ts`, `migrations.ts`, `import-translations`, homebrew in IndexedDB, weapon
-  mastery counters.
-- [ ] **Long sessions.** Plugin memory growth over thousands of derives (code reading only).
-- [ ] **Keyboard paths** were not driven in Playwright.
+- [ ] **Real desktop only: D2**, which needs a person at the folder picker on a first run. Driven on
+  the Windows desktop app and passing: the Excel lock in D10 (`/dev/locked-seed`, a file held
+  share-none by another process), S8 at startup (`/dev/data-dir-kind?part=alive` over two
+  long-named themes), and a junction in the data folder during a move (`/dev/storage-edges`).
+  fsync and the pointer in D13 hold by `/dev/durable-write`; a power cut is not simulated.
+- [x] **S6 and S15 on Linux** — driven under WSL (`audit-dec-18.md` ▸ Ruled out); macOS moves to
+  `audit-dec-18.md` ▸ On macOS.
+- [x] **Table link** — read by its own audit and again by `audit-dec-18.md` ▸ T.
+- [x] **Modules not reached** — read and reproduced by `audit-dec-18.md` ▸ M.
+- [x] **Long sessions** — 30 000 derives with a plugin: time flat, memory 93 → 105 MB
+  (`audit-dec-18.md` ▸ Ruled out).
+- [x] **Keyboard paths** — Tab driven through six screens (`audit-dec-18.md` ▸ Ruled out).
