@@ -8,7 +8,7 @@ BEFORE writing a CSS class or a TS helper, so existing ones get reused instead o
 Regenerate with `pnpm surface`. Covers `src/lib` only (routes/tests excluded),
 EXCEPT the duplicate-suspects section, which scans all of `src`.
 
-## Duplicate suspects (149)
+## Duplicate suspects (150)
 
 Review list, NOT a gate: same names / identical bodies / identical literal arrays in
 2+ files. Before adding to it, check whether the shared home already exists; before
@@ -17,10 +17,10 @@ reused for genuinely different things) — judge, then either merge or leave.
 
 **Same name, several files:**
 
-- `say` ×14 — src/lib/combat/effects-view.ts · src/lib/util/say.ts · src/routes/build/blocks/ChangeList.svelte · src/routes/dev/characters-write/+page.svelte · src/routes/dev/durable-write/+page.svelte · src/routes/dev/locked-seed/+page.svelte · src/routes/dev/packs-live/+page.svelte · src/routes/dev/packs-write/+page.svelte · src/routes/dev/page-reach/+page.svelte · src/routes/dev/plugin-consent/+page.svelte · src/routes/dev/self-update/+page.svelte · src/routes/dev/storage-edges/+page.svelte · src/routes/dev/table-link/+page.svelte · src/routes/dev/table-live/+page.svelte
-- `probe` ×11 — src/routes/dev/characters-write/+page.svelte · src/routes/dev/durable-write/+page.svelte · src/routes/dev/locked-seed/+page.svelte · src/routes/dev/packs-live/+page.svelte · src/routes/dev/packs-write/+page.svelte · src/routes/dev/page-reach/+page.svelte · src/routes/dev/plugin-consent/+page.svelte · src/routes/dev/self-update/+page.svelte · src/routes/dev/storage-edges/+page.svelte · src/routes/dev/table-link/+page.svelte · src/routes/dev/table-live/+page.svelte
-- `REPORT` ×11 — src/routes/dev/characters-write/+page.svelte · src/routes/dev/durable-write/+page.svelte · src/routes/dev/locked-seed/+page.svelte · src/routes/dev/packs-live/+page.svelte · src/routes/dev/packs-write/+page.svelte · src/routes/dev/page-reach/+page.svelte · src/routes/dev/plugin-consent/+page.svelte · src/routes/dev/self-update/+page.svelte · src/routes/dev/storage-edges/+page.svelte · src/routes/dev/table-link/+page.svelte · src/routes/dev/table-live/+page.svelte
-- `check` ×10 — src/routes/dev/characters-write/+page.svelte · src/routes/dev/durable-write/+page.svelte · src/routes/dev/locked-seed/+page.svelte · src/routes/dev/packs-write/+page.svelte · src/routes/dev/page-reach/+page.svelte · src/routes/dev/plugin-consent/+page.svelte · src/routes/dev/self-update/+page.svelte · src/routes/dev/storage-edges/+page.svelte · src/routes/dev/table-link/+page.svelte · src/routes/dev/table-live/+page.svelte
+- `say` ×15 — src/lib/combat/effects-view.ts · src/lib/util/say.ts · src/routes/build/blocks/ChangeList.svelte · src/routes/dev/characters-write/+page.svelte · src/routes/dev/data-dir-kind/+page.svelte · src/routes/dev/durable-write/+page.svelte · src/routes/dev/locked-seed/+page.svelte · src/routes/dev/packs-live/+page.svelte · src/routes/dev/packs-write/+page.svelte · src/routes/dev/page-reach/+page.svelte · src/routes/dev/plugin-consent/+page.svelte · src/routes/dev/self-update/+page.svelte · src/routes/dev/storage-edges/+page.svelte · src/routes/dev/table-link/+page.svelte · src/routes/dev/table-live/+page.svelte
+- `probe` ×12 — src/routes/dev/characters-write/+page.svelte · src/routes/dev/data-dir-kind/+page.svelte · src/routes/dev/durable-write/+page.svelte · src/routes/dev/locked-seed/+page.svelte · src/routes/dev/packs-live/+page.svelte · src/routes/dev/packs-write/+page.svelte · src/routes/dev/page-reach/+page.svelte · src/routes/dev/plugin-consent/+page.svelte · src/routes/dev/self-update/+page.svelte · src/routes/dev/storage-edges/+page.svelte · src/routes/dev/table-link/+page.svelte · src/routes/dev/table-live/+page.svelte
+- `REPORT` ×12 — src/routes/dev/characters-write/+page.svelte · src/routes/dev/data-dir-kind/+page.svelte · src/routes/dev/durable-write/+page.svelte · src/routes/dev/locked-seed/+page.svelte · src/routes/dev/packs-live/+page.svelte · src/routes/dev/packs-write/+page.svelte · src/routes/dev/page-reach/+page.svelte · src/routes/dev/plugin-consent/+page.svelte · src/routes/dev/self-update/+page.svelte · src/routes/dev/storage-edges/+page.svelte · src/routes/dev/table-link/+page.svelte · src/routes/dev/table-live/+page.svelte
+- `check` ×11 — src/routes/dev/characters-write/+page.svelte · src/routes/dev/data-dir-kind/+page.svelte · src/routes/dev/durable-write/+page.svelte · src/routes/dev/locked-seed/+page.svelte · src/routes/dev/packs-write/+page.svelte · src/routes/dev/page-reach/+page.svelte · src/routes/dev/plugin-consent/+page.svelte · src/routes/dev/self-update/+page.svelte · src/routes/dev/storage-edges/+page.svelte · src/routes/dev/table-link/+page.svelte · src/routes/dev/table-live/+page.svelte
 - `open` ×9 — src/lib/actions/provenance.ts · src/lib/components/OwnWords.svelte · src/lib/effects/dependency-graph.ts · src/lib/storage/tab-sync.ts · src/routes/+page.svelte · src/routes/build/blocks/SheetAbilities.svelte · src/routes/build/blocks/SheetOrigin.svelte · src/routes/build/blocks/SheetSpells.svelte · src/routes/combat/blocks/panels/CoinPad.svelte
 - `pick` ×7 — src/routes/combat/blocks/EffectDurationMenu.svelte · src/routes/combat/blocks/HpPanel/HitLine.svelte · src/routes/combat/blocks/panels/SpellSlotCells.svelte · src/routes/compendium/[...entry]/+page.svelte · src/routes/settings/+page.svelte · src/routes/table/AskComposer.svelte · src/routes/table/CharacterPicker.svelte
 - `label` ×6 — src/lib/components/settings/ThemesSettings.svelte · src/lib/content/grouping.ts · src/lib/content/homebrew.ts · src/routes/build/blocks/GuideSteps.svelte · src/routes/build/blocks/RarityRange.svelte · src/routes/build/rows.ts
@@ -43,12 +43,14 @@ reused for genuinely different things) — judge, then either merge or leave.
 - `show` ×4 — src/lib/actions/focusHalo.ts · src/lib/actions/provenance.ts · src/routes/dev/storage/+page.svelte · src/routes/table/CharacterPicker.svelte
 - `take` ×4 — src/lib/stores/flash.ts · src/lib/stores/theme-on-screen.svelte.ts · src/routes/build/blocks/SectionedPicker.svelte · src/routes/build/feat-slots.svelte.ts
 - `cleanup` ×3 — src/routes/dev/characters-write/+page.svelte · src/routes/dev/packs-write/+page.svelte · src/routes/dev/storage-edges/+page.svelte
+- `DIR` ×3 — src/routes/dev/characters-write/+page.svelte · src/routes/dev/data-dir-kind/+page.svelte · src/routes/dev/durable-write/+page.svelte
 - `fieldLabel` ×3 — src/lib/components/EditContentForm.svelte · src/lib/components/OrphanDialog.svelte · src/lib/content/detail.ts
 - `has` ×3 — src/lib/components/ClassPicker.svelte · src/lib/content/translate.ts · src/routes/dev/plugin-consent/+page.svelte
 - `inEdition` ×3 — src/lib/content/search.ts · src/routes/compendium/[...entry]/+page.svelte · src/routes/translate/+page.svelte
 - `isOpen` ×3 — src/lib/play/option-activation.ts · src/lib/rules/spellcasting.ts · src/routes/build/blocks/SectionedPicker.svelte
 - `isTaken` ×3 — src/routes/build/blocks/OptionGrid.svelte · src/routes/build/blocks/SectionedPicker.svelte · src/routes/build/blocks/StartingEquipmentPane.svelte
 - `key` ×3 — src/lib/content/issue-text.ts · src/routes/build/blocks/PickerCard.svelte · src/routes/dev/table-question/+page.svelte
+- `MARKER` ×3 — src/lib/combat/actions.ts · src/routes/dev/data-dir-kind/+page.svelte · src/routes/dev/locked-seed/+page.svelte
 - `measure` ×3 — src/lib/actions/countClipped.ts · src/lib/actions/markTight.ts · src/routes/build/blocks/SectionedPicker.svelte
 - `name` ×3 — src/lib/content/item-tags.ts · src/lib/storage/browser.ts · src/lib/styles/themeFiles.ts
 - `norm` ×3 — src/lib/storage/browser.ts · src/lib/storage/migrate.ts · src/routes/+layout.svelte
@@ -91,7 +93,6 @@ reused for genuinely different things) — judge, then either merge or leave.
 - `DEATH_SAVE_TRACK` ×2 — src/lib/play/hit-points.ts · src/lib/table-link/wire-schema.ts
 - `deleteDraft` ×2 — src/lib/character/draft-repository.ts · src/lib/drafts/store.ts
 - `DEPTH` ×2 — src/lib/play/delta.ts · src/routes/build/draft-history.svelte.ts
-- `DIR` ×2 — src/routes/dev/characters-write/+page.svelte · src/routes/dev/durable-write/+page.svelte
 - `dismiss` ×2 — src/lib/components/MobileWarning.svelte · src/routes/DataFolderNotice.svelte
 - `DRAFTS_DIR` ×2 — src/lib/character/draft-repository.ts · src/lib/drafts/store.ts
 - `editionRank` ×2 — src/lib/content/edition-pairs.ts · src/lib/content/grouping.ts
@@ -114,7 +115,6 @@ reused for genuinely different things) — judge, then either merge or leave.
 - `load` ×2 — src/lib/stores/app.svelte.ts · src/routes/+layout.ts
 - `localizedName` ×2 — src/lib/content/detail.ts · src/lib/content/names.ts
 - `MARGIN` ×2 — src/lib/actions/anchored.ts · src/routes/build/card-placement.ts
-- `MARKER` ×2 — src/lib/combat/actions.ts · src/routes/dev/locked-seed/+page.svelte
 - `MAX_MAIN_JS_BYTES` ×2 — src/lib/effects/plugin-host.ts · src/lib/effects/plugin-sandbox.ts
 - `MIDDLE_BUTTON` ×2 — src/routes/+layout.svelte · src/routes/dev/page-reach/+page.svelte
 - `MODES` ×2 — src/lib/components/settings/TableSettings.svelte · src/lib/dice/roller-sources.ts
@@ -126,6 +126,7 @@ reused for genuinely different things) — judge, then either merge or leave.
 - `optionsOf` ×2 — src/lib/content/homebrew.ts · src/lib/content/options.ts
 - `ORDER` ×2 — src/lib/play/delta.ts · src/routes/combat/blocks/panels/FeaturesPanel.svelte
 - `PACK` ×2 — src/routes/dev/packs-write/+page.svelte · src/routes/dev/storage-edges/+page.svelte
+- `pause` ×2 — src/routes/dev/data-dir-kind/+page.svelte · src/routes/dev/storage-edges/+page.svelte
 - `picks` ×2 — src/routes/build/form-picks.svelte.ts · src/routes/build/option-picks.svelte.ts
 - `PIP_CAP` ×2 — src/routes/combat/blocks/ResourceChip.svelte · src/routes/combat/blocks/panels/EffectsPanel.svelte
 - `read` ×2 — src/lib/play/delta.ts · src/routes/build/blocks/ChangeList.svelte
@@ -3127,4 +3128,4 @@ A shared class lives in exactly ONE place. Reuse before making a scoped lookalik
 - `const touchHoldLengthMs` — A save holding a length this build does not know reads as standard.
 
 ---
-_68 tokens · 121 global classes · 67 components · 1889 exports across 272 modules · 149 duplicate suspects._
+_68 tokens · 121 global classes · 67 components · 1889 exports across 272 modules · 150 duplicate suspects._

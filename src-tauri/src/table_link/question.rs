@@ -4,8 +4,9 @@
 //! Rust opens it, words it from the catalog compiled into the binary, and believes an answer only
 //! from it: the command that answers checks the label of the webview that called it, which Tauri
 //! sets and the caller cannot, and only this window's capability allows that command at all. The
-//! app's page has no permission to close, hide, move or open a window, so it cannot press, cover
-//! or forge this one; and the window loads one static page that renders the words as text.
+//! app's page has no permission to hide, move or open a window, so it cannot press, cover or forge
+//! this one — it can destroy it, through `core:window:allow-destroy`, which only answers no; and
+//! the window loads one static page that renders the words as text.
 
 use std::sync::Mutex;
 

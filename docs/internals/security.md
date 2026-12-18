@@ -152,10 +152,12 @@ step.
      > interpreter steps, per derive 400 (PLUGINS §5) — a count of QuickJS interrupt checks, kept
      > by the host, so a plugin cannot report its own cost and a busy machine cannot fail an honest
      > one. A step does not bound time, so wall-clock backstops sit behind the counts: 50 ms a call,
-     > 100 ms a derive. **Accepted residual risk:** a consented plugin can stall every derive by up
-     > to about 150 ms, plus whatever one native builtin runs uninterrupted inside the 8 MB memory
-     > limit (tens of ms). A handler that is slow but keeps succeeding never trips the fail-closed
-     > counter, so the remedy is the user disabling it in Settings. Tightening the backstops
+     > 100 ms a derive. **Open (`audit-dec-18.md` ▸ PL1):** the backstops are read only at an
+     > interrupt check, and QuickJS checks about once per ten thousand branches, so a handler
+     > whose loop stays under that count while each pass calls a heavy native builtin is never
+     > interrupted: a consented plugin stalls a derive, and its boot, for seconds, and a handler
+     > that keeps succeeding never trips the fail-closed counter. The remedy today is the user
+     > disabling it in Settings. Tightening the backstops
      > shortens the stall and narrows the margin an honest handler has on a loaded machine — that
      > trade, not containment, is what those two numbers decide: no budget lets code out of the
      > sandbox.
@@ -283,7 +285,10 @@ step.
 10. **No secrets, no telemetry.** FOSS; nothing phones home.
 11. **Atomic writes** (flushed temp→rename, `durable.rs`) + rotating backups (corruption robustness).
     The page's file writes go through `write_file_durable`, which refuses a path that is not inside
-    a folder granted this session or the default data folder, or that carries `..`.
+    a folder granted this session or the default data folder, or that carries `..`. It compares
+    the path as written, without resolving links and without the app-directory denies the fs scope
+    carries, and a granted folder can be the parent a move was picked in (`audit-dec-18.md` ▸ N2,
+    N3, open).
 12. **Dependency hygiene.** Minimal deps; pin versions; periodic `npm audit` + `cargo
     audit` (Rust crates from Tauri).
 

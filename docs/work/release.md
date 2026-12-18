@@ -395,6 +395,11 @@
   readable by any other site under the same `github.io` host of that owner. A host of its own (a
   custom domain on the Pages site, or a dedicated `<name>.github.io` repository) gives it an origin
   nobody else writes to. A deployment change, no code.
+- [ ] **AUDIT-DEC-18 · the open findings of `../audit-dec-18.md` — before 0.9.0.** N1–N3 first (in
+  every release build), then M1 (drafts lost), then the hangs and crashes a pack or a consented
+  plugin can cause (P1, P4, P5, M2, M5, PL1), then T1–T4 before the table link ships, then the lows.
+  Each closes in that file with the probe or test that holds it; `/dev/data-dir-kind` is the probe
+  for N1, N3 and T5. **Left:** every box there, N3's live drive, and the macOS list.
 - **AUDIT-DRIFT · re-run both audits before every release.** `pnpm audit` reports DEP-6; `cargo audit` reports DEP-3 and the platform-specific warnings below. The standing rules:
   - **`cargo audit` is the other half**, run from `src-tauri/`: the Rust crates are not in
     `pnpm audit`, and the tool is a separate install (`cargo install cargo-audit`). Its warnings

@@ -46,8 +46,10 @@ No socket exists until a person says so in **the question window** (`table_link/
 window Rust opens over the app, words, and believes an answer only from. The answer command checks
 the label of the webview that calls it — which Tauri sets and a caller cannot — and only that
 window's capability (`capabilities/table-link/table-question.json`) allows it at all. The app's
-page holds no permission to open, close, hide or move a window (`core:default` grants those read
-only), so it cannot press the question, cover it, or open one of its own. The window shows one
+page holds no permission to open, hide or move a window (`core:default` grants those read only),
+so it cannot press the question, cover it, or open one of its own. It does hold
+`core:window:allow-destroy`, which takes a window's label, so it can destroy the question window,
+and that reads as a no (`audit-dec-18.md` ▸ T5, open). The window shows one
 static page, `static/table-question.html`, which renders the words as text, starts with the focus
 on the refusal so an Enter pressed by habit says no, and navigates nowhere. That focus is shown
 from the start, since it says where Enter goes and the filled yes would otherwise claim it: a soft
