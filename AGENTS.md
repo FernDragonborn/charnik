@@ -80,16 +80,14 @@ transcribed from a real CC-BY SRD source, and the row count of what ships is ass
 trusted. Schema tests validate shape, not truth, so a hallucinated damage die passes every gate you
 have and poisons the app. Need a dataset? Fetch it.
 
-**Naming a repository that is not this one or `charnik-content-srd`.** This repo is public and git
-history is permanent, so a name written here is published irreversibly — a later commit removing it
-does not unpublish it. Refer to any other sibling by its role alone. The full rule, and why the
-convention makes a list unnecessary, is under "The content lives in another repo".
+**Naming a repository that is not this one or `charnik-content-srd`.** Refer to any other sibling by
+its role alone — the rule is under "The content lives in another repo".
 
 **Reading a number out of prose.** Nothing in `src/` mines `text`/`text_<locale>` for a value. A die,
 a damage type, a category — it comes from a declared column or it does not exist, and a missing column
 shows as missing rather than as the first number the paragraph happened to contain. There is no
-exception any more: the SRD *is* prose, so whatever turns it into columns has to mine it, and that
-work now happens in a producer sibling whose output a human reads as a CSV diff. Nothing in this
+exception: the SRD *is* prose, so whatever turns it into columns has to mine it, and that work
+happens in a producer sibling whose output a human reads as a CSV diff. Nothing in this
 repository does it. `prose-is-not-data.test.ts` guards the usual shape; `docs/internals/content.md`
 has the rule.
 
@@ -148,10 +146,8 @@ Every one of them is a sibling directory named `charnik-<role>`: `charnik-conten
 pack (`charnik-content-srd` is the one the app requires and the only one a release carries), and any
 other `charnik-<role>` is tooling that PRODUCES or maintains content rather than shipping inside the
 app. So **scan the parent directory for `charnik-*` before assuming this repo is the whole project** —
-a sibling you did not expect is the normal case, not a surprise. This file deliberately does NOT
-enumerate them: a maintainer keeps repositories that are local, offline, or simply none of the app's
-business, and a list here would go stale the moment one is added and would claim to be complete when
-it cannot be. What a sibling is allowed to do is settled by the rule below, not by being listed.
+a sibling you did not expect is the normal case. This file does not enumerate them; what a sibling
+may do is settled by the rule below.
 
 **What may cross into `charnik-content-srd` is only SRD-derived content.** `ATTRIBUTION.md` and the
 CC-BY licence in that repo assert the provenance of every row in it, and both are public, so a row
@@ -159,15 +155,11 @@ from anywhere else does not merely sit oddly — it makes two shipped files untr
 may output whatever its owner needs; the channel into the shipped pack stays SRD-only, and anything
 else is a user's own homebrew folder, which the app already loads as a content root.
 
-**Name only two repositories anywhere in this one: `charnik` and `charnik-content-srd`.** Those are
-the app and the pack it ships, and they are the only two a reader of this repository has any business
-knowing about. Every other sibling is referred to by its ROLE and never by its name, its contents, its
-origin, or what it reads — "a producer sibling", "another `charnik-*` repository", and no more than
-that. This is not a style preference: **this repository is public, and git history is permanent**, so
-a name written here is published the moment it is pushed and stays published even after a later commit
-removes it. A maintainer's other repositories may be private, unreleased, or simply not the public's
-business, and naming one here discloses its existence on their behalf, irreversibly, without being
-asked. When you cannot describe something without naming it, describe less.
+**Name only two repositories anywhere in this one: `charnik` and `charnik-content-srd`.** Every other
+sibling is referred to by its ROLE and never by its name, its contents, its origin, or what it reads —
+"a producer sibling", "another `charnik-*` repository", and no more than that. **This repository is
+public and git history is permanent**: a name written here stays published even after a later commit
+removes it. When you cannot describe something without naming it, describe less.
 
 The rule covers **everything that lands on disk here** — docs, code, comments, commit messages, test
 fixtures, config, TODOs, branch names — and it holds for the content repo too. Work notes about a
