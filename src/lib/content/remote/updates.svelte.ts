@@ -11,7 +11,7 @@
 import { detectPlatform, Platform, getUserStorage } from '#lib/storage/provider.ts';
 import { logger } from '#lib/diag/logger.ts';
 import { readCharacterFiles } from '#lib/character/repository.ts';
-import { draftEffectiveId, draftsTargeting } from '#lib/drafts/store.ts';
+import { draftRowIds, draftsTargeting } from '#lib/drafts/store.ts';
 import { content } from '../store.svelte';
 import {
 	listTranslationBackups,
@@ -268,11 +268,11 @@ async function whoBreaks(
 	if (removedRows.length === 0) return { affected: [], affectedDrafts: [] };
 	const storage = getUserStorage();
 	const drafts = await draftsTargeting(storage, removedRows);
+	const removed = new Set(removedRows);
 	return {
 		affected: charactersReferencing(await readCharacterFiles(storage), removedRows),
 		affectedDrafts: drafts
-			.map((d) => draftEffectiveId(d.target))
-			.filter((eid): eid is string => eid !== null)
+			.flatMap((d) => draftRowIds(d.target).filter((eid) => removed.has(eid)))
 			.sort(),
 	};
 }

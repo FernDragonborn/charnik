@@ -15,6 +15,7 @@
 		repointDraft,
 		deleteDraft,
 		readDraft,
+		rowTargetFields,
 		type DraftEnvelope,
 		type DraftTarget,
 	} from '#lib/drafts/store.ts';
@@ -120,14 +121,8 @@
 		const t = current?.target;
 		if (!t || t.kind === 'add') return null;
 		if (t.kind === 'translate')
-			return {
-				kind: 'translate',
-				type: t.type,
-				source: row.source,
-				id: String(row.data.id),
-				locale: t.locale,
-			};
-		return { kind: 'editor', type: t.type, source: row.source, id: String(row.data.id) };
+			return { kind: 'translate', ...rowTargetFields(row), locale: t.locale };
+		return { kind: 'editor', ...rowTargetFields(row) };
 	}
 
 	/** The chosen entry's value in each of the draft's fields — what tying it there would edit. */

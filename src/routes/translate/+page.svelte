@@ -29,7 +29,14 @@
 	import LanguagePicker from '#lib/components/LanguagePicker.svelte';
 	import Loading from '#lib/components/Loading.svelte';
 	import type { WikiEditDraft } from '#lib/components/wikiEdit.ts';
-	import { writeDraft, readDraft, deleteDraft, type DraftTarget } from '#lib/drafts/store.ts';
+	import {
+		writeDraft,
+		readDraft,
+		deleteDraft,
+		findDraftRow,
+		rowTargetFields,
+		type DraftTarget,
+	} from '#lib/drafts/store.ts';
 	import { app, inActiveEdition } from '#lib/stores/app.svelte.ts';
 	import { errText } from '#lib/util/format.ts';
 	import { _ } from '#lib/i18n/index.ts';
@@ -97,7 +104,16 @@
 		if (!type || !source || !id || !content.graph) return;
 		if (hasProse(type as ContentType)) selectedType = type as ContentType;
 		if (locale) targetLocale = locale;
-		selected = content.graph.get(`${type}:${source}:${id}`) ?? selected;
+		const graph = content.graph;
+		const scope = p.get('scope');
+		const target: DraftTarget = {
+			kind: 'editor',
+			type: type as ContentType,
+			source,
+			id,
+			...(scope !== null ? { scope } : {}),
+		};
+		selected = findDraftRow(target, (eid) => graph.get(eid)) ?? selected;
 	}
 
 	const inEdition = (r: LoadedRow) => inActiveEdition(r.systems);
@@ -147,9 +163,7 @@
 
 	const translateTarget = (r: LoadedRow, loc: string): DraftTarget => ({
 		kind: 'translate',
-		type: r.type,
-		source: r.source,
-		id: r.id,
+		...rowTargetFields(r),
 		locale: loc,
 	});
 

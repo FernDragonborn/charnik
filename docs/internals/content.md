@@ -51,7 +51,7 @@ use the full key.
 never globally: `rage` is both a condition holding the mechanics and a catalog entry that applies it,
 exactly the way `shield` is both a spell and an item. So the kind scopes it there
 (`condition:SRD 5.2.1:rage`), which also keeps every saved reference resolving verbatim — a kind is
-spelled the way the type it replaced was. `loader.ts ▸ identityScope` is the one place that decides,
+spelled the way the type it replaced was. `identity.ts ▸ identityScope` is the one place that decides,
 and it reads the merged types off `TYPE_ALIASES` so the two cannot drift.
 
 **A content → content link is a BARE id, on purpose, and that is the extension point.** `class_id`,
@@ -551,14 +551,17 @@ original after the fork was made; the original's article offers the player's own
 
 **An unsaved form is a draft file**, restored when the form reopens for any reason. One
 self-contained JSON per draft under `drafts/`, discovered by scanning — no index, by the rule above.
-The file carries its own target (`type`, `source`, `id`, a locale for a translation, or a GUID for a
-row that does not exist yet), so the filename is only a safe unique name. A draft is ephemeral, so on
+The file carries its own target (`type`, the row's identity `scope`, `source`, `id`, a locale for a
+translation, or a GUID for a row that does not exist yet), so the filename is only a safe unique
+name. The scope is what tells a condition from the catalog entry sharing its slug; a draft written
+without one is looked for under every scope its type can have, so it is never an orphan for want of
+it. Every such key is spelled by `effectiveIdOf`. A draft is ephemeral, so on
 a schema-version mismatch it is DISCARDED rather than migrated — and the user is told, because
 losing work silently is the surprise. A draft whose target resolves to no row is an ORPHAN, and the
 dialog for it offers reassign, keep-as-new and delete — keep-as-new only for an edit of a whole row,
 since a translation has no row of its own to stand as. **Reassign re-points and resumes; it writes
 nothing** until the user saves, and where the chosen target already has a draft the user picks which
-survives after opening either. Every draft, orphans included, is reachable from the Drafts pane. A
+survives after opening either; reassigning a draft onto its own row changes nothing. Every draft, orphans included, is reachable from the Drafts pane. A
 draft whose `sourceHash` no longer matches its row is kept and flagged. The web demo cannot save, so
 it does not cache.
 

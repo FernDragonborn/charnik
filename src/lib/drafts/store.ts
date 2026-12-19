@@ -14,16 +14,39 @@
  */
 import type { Storage } from '#lib/storage/types.ts';
 import type { ContentType } from '#lib/content/schemas.ts';
+import { scopeOf, type LoadedRow } from '#lib/content/loader.ts';
+import { effectiveIdOf, identityScopesOf } from '#lib/content/identity.ts';
 import { CONTENT_SCHEMA_VERSION } from '#lib/schema/version.ts';
 
 const DRAFTS_DIR = 'drafts';
 
 /** What a draft is editing. translate/editor point at an existing row; add is a brand-new entry (no id
- *  yet) identified by a stable per-session GUID (`crypto.randomUUID`). */
+ *  yet) identified by a stable per-session GUID (`crypto.randomUUID`).
+ *
+ *  `scope` is the row's identity scope (`identityScope`): the type, except for the merged state type,
+ *  where a condition and a catalog entry share a slug and the kind tells them apart. A draft written
+ *  before it was kept has none, and its row is looked for under every scope its type can have. */
 export type DraftTarget =
-	| { kind: 'translate'; type: ContentType; source: string; id: string; locale: string }
-	| { kind: 'editor'; type: ContentType; source: string; id: string }
+	| {
+			kind: 'translate';
+			type: ContentType;
+			scope?: string;
+			source: string;
+			id: string;
+			locale: string;
+	  }
+	| { kind: 'editor'; type: ContentType; scope?: string; source: string; id: string }
 	| { kind: 'add'; type: ContentType; addGuid: string };
+
+/** The fields of a translate/editor target that name `row` — the one way a target is built from one. */
+export const rowTargetFields = (
+	row: LoadedRow,
+): { type: ContentType; scope: string; source: string; id: string } => ({
+	type: row.type,
+	scope: scopeOf(row),
+	source: row.source,
+	id: row.id,
+});
 
 /** A self-contained draft file: its own identity + the edited model + provenance. Generic over the
  *  edited-data shape `D` (WikiEditDraft for translate, a row for add/editor) so callers stay typed. */
@@ -42,9 +65,9 @@ export interface DraftEnvelope<D extends object = Record<string, unknown>> {
 function keyString(target: DraftTarget): string {
 	switch (target.kind) {
 		case 'translate':
-			return `translate:${target.type}:${target.source}:${target.id}:${target.locale}`;
+			return `translate:${target.scope ?? target.type}:${target.source}:${target.id}:${target.locale}`;
 		case 'editor':
-			return `editor:${target.type}:${target.source}:${target.id}`;
+			return `editor:${target.scope ?? target.type}:${target.source}:${target.id}`;
 		case 'add':
 			return `add:${target.addGuid}`;
 	}
@@ -101,22 +124,36 @@ export async function deleteDraft(storage: Storage, target: DraftTarget): Promis
 	if (await storage.exists(path)) await storage.remove(path);
 }
 
-/** The content row a draft points at (`type:source:id`), or null for an `add` draft (no row yet).
- *  Basis of orphan detection: a translate/editor target whose effectiveId resolves to no row is an
- *  orphan. */
-export function draftEffectiveId(target: DraftTarget): string | null {
-	return target.kind === 'add' ? null : `${target.type}:${target.source}:${target.id}`;
+/** The effective ids the row a draft points at may have — one when the target kept its scope, one per
+ *  scope of its type when it did not — or none for an `add` draft (no row yet). Basis of orphan
+ *  detection: a target none of whose ids resolves is an orphan. */
+export function draftRowIds(target: DraftTarget): string[] {
+	if (target.kind === 'add') return [];
+	const scopes = target.scope !== undefined ? [target.scope] : identityScopesOf(target.type);
+	return scopes.map((scope) => effectiveIdOf(scope, target.source, target.id));
 }
 
-/** Drafts whose target row matches `predicate`. An `add` draft has no target row yet, so it never
+/** The row a draft points at, looked up through `get` (the graph's), or undefined when none resolves. */
+export function findDraftRow(
+	target: DraftTarget,
+	get: (effectiveId: string) => LoadedRow | undefined,
+): LoadedRow | undefined {
+	for (const effectiveId of draftRowIds(target)) {
+		const row = get(effectiveId);
+		if (row) return row;
+	}
+	return undefined;
+}
+
+/** Drafts whose target row ids satisfy `predicate`. An `add` draft has no target row yet, so it never
  *  matches — the two callers below both mean "a draft pointing at an existing entry". */
 async function draftsWhoseRow(
 	storage: Storage,
-	predicate: (effectiveId: string) => boolean,
+	predicate: (effectiveIds: string[]) => boolean,
 ): Promise<DraftEnvelope[]> {
 	return (await listDrafts(storage)).filter((d) => {
-		const eid = draftEffectiveId(d.target);
-		return eid !== null && predicate(eid);
+		const ids = draftRowIds(d.target);
+		return ids.length > 0 && predicate(ids);
 	});
 }
 
@@ -127,7 +164,7 @@ export function findOrphanDrafts(
 	storage: Storage,
 	rowExists: (effectiveId: string) => boolean,
 ): Promise<DraftEnvelope[]> {
-	return draftsWhoseRow(storage, (eid) => !rowExists(eid));
+	return draftsWhoseRow(storage, (ids) => !ids.some(rowExists));
 }
 
 /**
@@ -143,7 +180,7 @@ export function findOrphanDrafts(
 export function draftsTargeting(storage: Storage, rowKeys: string[]): Promise<DraftEnvelope[]> {
 	if (rowKeys.length === 0) return Promise.resolve([]);
 	const doomed = new Set(rowKeys);
-	return draftsWhoseRow(storage, (eid) => doomed.has(eid));
+	return draftsWhoseRow(storage, (ids) => ids.some((eid) => doomed.has(eid)));
 }
 
 /** Outcome of a re-point: the move happened, or the destination already holds a draft (the caller must
@@ -159,6 +196,8 @@ export async function repointDraft(
 	to: DraftTarget,
 	overwrite = false,
 ): Promise<RepointResult> {
+	// onto itself is no move: writing then deleting the one file would delete the draft
+	if (keyString(from) === keyString(to)) return 'moved';
 	const env = await readDraft(storage, from);
 	if (!env) return 'missing';
 	if (!overwrite && (await readDraft(storage, to))) return 'conflict';

@@ -35,6 +35,7 @@
 		readDraft,
 		deleteDraft,
 		listDrafts,
+		rowTargetFields,
 		type DraftTarget,
 	} from '#lib/drafts/store.ts';
 	import { _ } from '#lib/i18n/index.ts';
@@ -107,7 +108,7 @@
 	let addGuid = $state(resumeGuid ?? crypto.randomUUID());
 	const draftCacheTarget = $derived<DraftTarget>(
 		editRow
-			? { kind: 'editor', type, source: editRow.source, id: editRow.id }
+			? { kind: 'editor', ...rowTargetFields(editRow), type }
 			: { kind: 'add', type, addGuid },
 	);
 	const uid = $props.id();

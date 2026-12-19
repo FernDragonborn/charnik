@@ -13,7 +13,8 @@ import { cellChanges, recordRowChanges, ROW_CHANGE_BY, type RowChange } from './
 import { asText } from '../util/format';
 import Papa from 'papaparse';
 import type { Storage } from '#lib/storage/types.ts';
-import { identityScope, type LoadedRow } from './loader';
+import type { LoadedRow } from './loader';
+import { effectiveIdOf, identityScope } from './identity';
 import { parseContentDirectives, type MetaKey } from './meta';
 import { stampWithHash } from './hash';
 import { slugify } from '#lib/util/slug.ts';
@@ -431,7 +432,7 @@ export async function upsertHomebrewRow(
 	else existing.push(finalRow);
 
 	await writeStampedHomebrew(storage, targetFile, { columns, rows: existing }, directives);
-	const key = `${identityScope(type, finalRow.kind)}:${finalRow.source ?? ''}:${id}`;
+	const key = effectiveIdOf(identityScope(type, finalRow.kind), finalRow.source ?? '', id);
 	const at = new Date().toISOString();
 	const change: RowChange | null = was
 		? { at, by: ROW_CHANGE_BY.edit, cells: cellChanges(was, existing[idx] ?? finalRow) }

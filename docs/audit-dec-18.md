@@ -114,11 +114,13 @@ A box is ticked by the rule in `internals/work-artifacts.md` and no other way.
 
 ## M · Modules no audit had reached
 
-- [ ] **M1 · A draft of a condition reads as orphaned, and either answer of the orphan dialog
+- [x] **M1 · A draft of a condition reads as orphaned, and either answer of the orphan dialog
   deletes it** — high (unsaved work lost) · CONFIRMED on the shipped 2024 content.
-  `drafts/store.ts` ▸ `draftEffectiveId` builds `type:source:id` without `identityScope`; the same
-  key is built in `compendium/[...entry]`, `translate/+page.svelte` and `content/remote/diff.ts`.
-  Fix: one helper over `identityScope` for every such key; a repoint onto itself is no move.
+  `drafts/store.ts` ▸ `draftEffectiveId` built `type:source:id` without `identityScope`; the same
+  key was built in `compendium/[...entry]`, `translate/+page.svelte` and `content/remote/diff.ts`.
+  Fixed: `effectiveIdOf` spells every such key; a draft keeps its row's scope, one saved without it
+  resolves under every scope of its type, and a repoint onto itself is no move. Held by
+  `drafts-content.test.ts` (the shipped 2024 content) and `store.test.ts`.
 - [ ] **M2 · A file's `#content-schema:` sets the length of a loop** — medium · needs a pack ·
   CONFIRMED (−2 000 000: 8.8 s; −20 000 000: out of memory). `content/migrations.ts` ▸
   `declaredSchema`. Fix: a safe integer from 1 to the current version, else the schema issue.
