@@ -554,8 +554,10 @@ held to what a build of the code says. `src-tauri/table-link-web` is that build:
   records and the session read `web-time`'s, which is `std`'s on the desktop. A wait the pace sets
   is laid on the timers' clock as the time left, never converted between clocks. Tasks and timers
   are `n0-future`'s, iroh's own: tokio's on the desktop, a local spawn and the browser's timers in
-  a page. A page has no thread to block, so the knocking key is derived where the join runs; on the
-  page or in a worker is a measurement in a browser to settle.
+  a page. **The knocking key is derived in a worker.** In V8 one try — a key from fresh random
+  bytes, its public half, blake3 over the door — costs about 38 µs against 21 µs natively, so at 16
+  bits a key takes 2.5 s on average and over 10 s for about one join in fifty; on the page's own
+  thread that is a screen that does not answer for as long.
 - **The question is the page's own prompt.** Script that reaches the page — prose past DOMPurify and
   the CSP both — can press a prompt the page draws, where on the desktop it cannot reach the question
   window. The web build's CSP has a `script-src`, so that takes two layers failing.

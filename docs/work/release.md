@@ -355,8 +355,8 @@
     sockets; the spec is `../internals/table-link.md` ▸ A seat in a browser. Those sockets stand
     behind a cfg, the clocks read `web-time`, and `src-tauri/table-link-web` builds the three
     modules for wasm32 in CI, their tasks and timers on `n0-future`. **Left:** the wasm-bindgen
-    exports a page calls, and a run in a browser — the knocking key's time, a join through n0's
-    relay.
+    exports a page calls, the knocking key in a worker (measured in V8: 2.5 s on average), and a run
+    in a browser — a join through n0's relay.
 - **DEMO-FULL · the web demo saves, installs and fetches packs.** The maintainer's call
   (`../plan.md` ▸ The web demo carries everything a browser allows). The web build seeds the
   shipped packs into IndexedDB as the desktop seeds them onto disk (`content/provider.ts`), and
