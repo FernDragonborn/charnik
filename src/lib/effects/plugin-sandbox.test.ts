@@ -12,6 +12,7 @@ import {
 	registerPluginEvaluator,
 	clearPluginEvaluator,
 	clearPluginMemo,
+	OVER_BUDGET,
 	type PluginCtx,
 	type PluginEvaluator,
 	type PluginTokenRef,
@@ -263,6 +264,62 @@ describe('budgets (PLG-SEC 9) — hostile code is contained, then the context re
 		expect(out.ok).toBe(false);
 		expect(out.steps).toBe(101); // the regexp engine checks in too, so the count stops it
 	});
+	/* audit-dec-18 PL1: a native builtin runs between two interrupt checks, so a loop of them ran for
+	   seconds at zero steps. It now charges the characters it reads and returns. */
+	it('a loop of heavy builtins is a limit trip in milliseconds, at a frozen clock', async () => {
+		const ev = await evaluatorFor(
+			'ns1',
+			`globalThis.handlers = { heavy: { passive() {
+				let n = 0; for (let i = 0; i < 400; i++) n += 'x'.repeat(1e6).length; return { notes: [String(n)] };
+			} } };`,
+		);
+		vi.spyOn(performance, 'now').mockReturnValue(0);
+		const started = Date.now();
+		const out = callOn(ev, 'plugin:ns1:heavy');
+		expect(out.ok).toBe(false);
+		if (!out.ok) expect(out.reason).toBe(OVER_BUDGET);
+		expect(out.steps).toBeGreaterThan(100);
+		expect(Date.now() - started).toBeLessThan(1000);
+	});
+
+	it('a handler that catches the over-budget throw has still tripped the limit', async () => {
+		const ev = await evaluatorFor(
+			'ns1',
+			`globalThis.handlers = { stubborn: { passive() {
+				for (let i = 0; i < 400; i++) { try { 'x'.repeat(1e6); } catch (e) {} } return {};
+			} } };`,
+		);
+		vi.spyOn(performance, 'now').mockReturnValue(0);
+		const out = callOn(ev, 'plugin:ns1:stubborn');
+		expect(out.ok).toBe(false);
+		if (!out.ok) expect(out.reason).toBe(OVER_BUDGET);
+	});
+
+	it('main.js that does heavy work at load fails to load, saying why', async () => {
+		const ev = await evaluatorFor(
+			'ns1',
+			`for (let i = 0; i < 400; i++) 'x'.repeat(1e6);
+			globalThis.handlers = { h: { passive() { return {}; } } };`,
+		);
+		expect(ev.has('ns1', 'h')).toBe(false);
+		expect(ev.loadError?.('ns1')).toMatch(/over budget/);
+	});
+
+	/* audit-dec-18 PL2: the reboot after a trip was charged to nothing */
+	it('the reboot after a limit trip is charged to the call that pays for it', async () => {
+		const ev = await evaluatorFor(
+			'ns1',
+			`let warm = 0; for (let i = 0; i < 200000; i++) warm += i;
+			globalThis.handlers = { spin: { passive(t) { if (t.args === 'go') { for (;;) {} } return {}; } } };`,
+		);
+		vi.spyOn(performance, 'now').mockReturnValue(0);
+		const warmFirst = callOn(ev, 'plugin:ns1:spin');
+		expect(callOn(ev, 'plugin:ns1:spin:go').ok).toBe(false);
+		const afterTrip = callOn(ev, 'plugin:ns1:spin');
+		expect(afterTrip.ok).toBe(true);
+		expect(afterTrip.steps).toBeGreaterThan(warmFirst.steps);
+	});
+
 	it('a memory bomb hits the memory limit', async () => {
 		const ev = await evaluatorFor(
 			'ns1',
@@ -272,7 +329,7 @@ describe('budgets (PLG-SEC 9) — hostile code is contained, then the context re
 		);
 		const out = callOn(ev, 'plugin:ns1:bomb');
 		expect(out.ok).toBe(false);
-		// filling the sandbox's memory takes about 3 s alone, so a loaded full run passes the default 5 s
+		// the builtin charge stops it before the memory limit does; the timeout is for a loaded full run
 	}, 20_000);
 	it('an oversized result string is rejected before parse (PLG-SEC 1c)', async () => {
 		const ev = await evaluatorFor(

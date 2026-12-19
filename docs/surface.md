@@ -2504,6 +2504,7 @@ A shared class lives in exactly ONE place. Reuse before making a scoped lookalik
 - `const VERB`
 - `const HALF_ROUNDED_UP`
 - `function pactRecovery`
+- `const cappedStrikes` — The strikes or instances one action fires, held to that cap — an `attack:` verb's count and an * upcast's `count` ali…
 - `const optionSpend` — What an option takes from its pool this time (`x` priced at the amount picked), and what it says * it does — a `note:…
 - `const verbsOf` — The verbs of an action, in order: `a;b;c` is one activation running each.
 - `function idAndCount` — `<id>[:<n>]` — an id and a count that defaults to one.
@@ -3135,4 +3136,4 @@ A shared class lives in exactly ONE place. Reuse before making a scoped lookalik
 - `const touchHoldLengthMs` — A save holding a length this build does not know reads as standard.
 
 ---
-_68 tokens · 121 global classes · 67 components · 1893 exports across 273 modules · 150 duplicate suspects._
+_68 tokens · 121 global classes · 67 components · 1894 exports across 273 modules · 150 duplicate suspects._

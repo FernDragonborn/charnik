@@ -63,6 +63,10 @@ export function pactRecovery(character: Character, sheet: ReturnType<PlayContext
  *  typo (`attack:dagger:200`) turning one press into two hundred log lines. */
 const MAX_ATTACKS_PER_ACTION = 12;
 
+/** The strikes or instances one action fires, held to that cap — an `attack:` verb's count and an
+ *  upcast's `count` alike, so `count:100000000` is a volley of twelve, not a hang. */
+export const cappedStrikes = (count: number): number => Math.min(count, MAX_ATTACKS_PER_ACTION);
+
 /** What an option takes from its pool this time (`x` priced at the amount picked), and what it says
  *  it does — a `note:` action IS that, in the row's own words. */
 export const optionSpend = (option: ResourceOption, amount = 1): OptionSpend => ({
@@ -257,7 +261,7 @@ const VERBS: Record<string, Verb> = {
 	attack: (character, run, arg) => {
 		if (!arg) return quietly(character);
 		const { id, count } = idAndCount(arg);
-		const strikes = Math.min(count, MAX_ATTACKS_PER_ACTION);
+		const strikes = cappedStrikes(count);
 		return {
 			...quietly(character),
 			asks: [

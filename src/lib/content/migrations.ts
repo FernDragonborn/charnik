@@ -209,6 +209,10 @@ export function migrateRows(
 	from: number,
 ): MigrationResult {
 	if (from === CONTENT_SCHEMA_VERSION) return { rows };
+	// the declared version sets the length of the loop below: anything but a whole version from 1 up
+	// is refused before it runs, or `-20000000` builds steps until memory runs out
+	if (!Number.isSafeInteger(from) || from < 1)
+		return { rows, error: `#content-schema ${String(from)} is not a schema version` };
 	// One version counter covers every content TYPE, so a bump that reshapes items says nothing about
 	// spells: a type with no step at a version simply did not change then, and its rows advance
 	// untouched. (Contrast the CHARACTER chain — one shape, so there a missing step is a real gap.)

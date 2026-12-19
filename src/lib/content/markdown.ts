@@ -22,7 +22,8 @@ const RENDERER_CLASSES: readonly string[] = ['prose-break', 'prose-table-scroll'
  */
 const PROSE_POLICY = {
 	FORBID_TAGS: ['style', 'form', 'input', 'button', 'textarea', 'select', 'option'],
-	FORBID_ATTR: ['style', 'srcset', 'background'],
+	// `id` and `name` too: an element carrying one shadows the `window.<name>` the app's own script reads
+	FORBID_ATTR: ['style', 'srcset', 'background', 'id', 'name'],
 	ALLOW_DATA_ATTR: false,
 };
 
@@ -60,15 +61,58 @@ if (DOMPurify.isSupported)
 
 const sanitize = (html: string): string => DOMPurify.sanitize(html, PROSE_POLICY);
 
+/** How deep prose may nest — blockquote markers, list markers, or indentation in steps of four — before
+ *  it is shown as plain text. `marked` recurses once per level, so a cell nested thousands deep
+ *  overflows the stack and takes the page with it; no SRD prose comes near this. */
+const MAX_PROSE_NESTING = 16;
+/** A run of one emphasis character longer than this is literal text: `marked` scans such a run for
+ *  delimiters in time that grows faster than its length. */
+const MAX_EMPHASIS_RUN = 32;
+
+/** A line's container prefix — the `>`, list markers and spaces before its text. */
+const CONTAINER_PREFIX = /^(?:[ \t]*(?:>|[-*+](?=[ \t])|\d{1,9}[.)](?=[ \t])))+/;
+
+function nestsTooDeep(md: string): boolean {
+	for (const line of md.split('\n')) {
+		const indent = /^[ \t]*/.exec(line)?.[0].length ?? 0;
+		if (indent > MAX_PROSE_NESTING * 4) return true;
+		const prefix = CONTAINER_PREFIX.exec(line)?.[0] ?? '';
+		if (prefix.replace(/[ \t]|\d/g, '').length > MAX_PROSE_NESTING) return true;
+	}
+	return false;
+}
+
+/** Emphasis runs past the limit become entities, which `marked` passes through as the characters. */
+const longEmphasisRun = new RegExp(`([*_~])\\1{${MAX_EMPHASIS_RUN},}`, 'g');
+const literalRun = (run: string): string =>
+	[...run].map((char) => `&#${char.charCodeAt(0)};`).join('');
+
+/** Prose `marked` cannot be trusted with, shown as what it is: its text, escaped, line for line. */
+const asPlainText = (md: string): string =>
+	md.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').split('\n').join('<br>');
+
+/** Run `marked` on prose it can be trusted with, else show it as plain text. A throw is caught too:
+ *  one row's prose must not take the article down with it. */
+function parseBounded(md: string, parse: (md: string) => string): string {
+	if (nestsTooDeep(md)) return asPlainText(md);
+	try {
+		return parse(md.replace(longEmphasisRun, literalRun));
+	} catch {
+		return asPlainText(md);
+	}
+}
+
 // Some content mixes Markdown with raw HTML tables. marked won't process Markdown that sits
 // inside/right after an HTML block, so: force blank lines around <table> (so the following text
 // parses as Markdown), then mop up emphasis left literal inside table cells.
 export function renderContentMarkdown(md: string): string {
-	const spaced = md.replace(/\n*(<table>)/g, '\n\n$1').replace(/(<\/table>)\n*/g, '$1\n\n');
+	// the lookbehind starts a run of newlines only at its first one: without it every newline of a long
+	// run started a scan to the run's end, quadratic in its length
+	const spaced = md.replace(/(?<!\n)\n*(<table>)/g, '\n\n$1').replace(/(<\/table>)\n*/g, '$1\n\n');
 	// breaks: a single newline → <br>. CSV cells (condition/item/feat text) use `•` + hard newlines
 	// for line-per-bullet layout that isn't Markdown list syntax; without this they'd collapse to one
 	// line. Paragraphs stay blank-line separated, so prose is unaffected.
-	let html = marked.parse(spaced, { async: false, breaks: true });
+	let html = parseBounded(spaced, (text) => marked.parse(text, { async: false, breaks: true }));
 	html = html
 		.replace(/\*\*([^*<>\n]+)\*\*/g, '<strong>$1</strong>')
 		.replace(/\*([^*<>\n]+)\*/g, '<em>$1</em>')
@@ -95,7 +139,7 @@ export function renderContentMarkdown(md: string): string {
  * block grammar, so no stray `<p>` lands inside a one-line callout.
  */
 export function renderContentMarkdownInline(md: string): string {
-	const html = marked.parseInline(md, { async: false });
+	const html = parseBounded(md, (text) => marked.parseInline(text, { async: false }));
 	return sanitize(
 		html
 			.replace(/\*\*([^*<>\n]+)\*\*/g, '<strong>$1</strong>')

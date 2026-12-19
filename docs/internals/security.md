@@ -156,16 +156,17 @@ step.
      > **The budgets are counted, and that buys determinism with stall time.** Per call 100
      > interpreter steps, per derive 400 (PLUGINS §5) — a count of QuickJS interrupt checks, kept
      > by the host, so a plugin cannot report its own cost and a busy machine cannot fail an honest
-     > one. A step does not bound time, so wall-clock backstops sit behind the counts: 50 ms a call,
-     > 100 ms a derive. **Open (`audit-dec-18.md` ▸ PL1):** the backstops are read only at an
-     > interrupt check, and QuickJS checks about once per ten thousand branches, so a handler
-     > whose loop stays under that count while each pass calls a heavy native builtin is never
-     > interrupted: a consented plugin stalls a derive, and its boot, for seconds, and a handler
-     > that keeps succeeding never trips the fail-closed counter. The remedy today is the user
-     > disabling it in Settings. Tightening the backstops
-     > shortens the stall and narrows the margin an honest handler has on a loaded machine — that
-     > trade, not containment, is what those two numbers decide: no budget lets code out of the
-     > sandbox.
+     > one. QuickJS checks about once per ten thousand branches, and a native builtin runs between
+     > two checks, so every builtin whose work grows with its input charges steps for the characters
+     > or elements it reads and returns (16 Ki per step), through a host function that throws once
+     > the budget is spent. Wall-clock backstops sit behind the counts — 50 ms a call, 100 ms a
+     > derive — and a call or boot that ENDS past its budget or backstop is a limit trip whatever
+     > it returned, so a handler that catches the throw has still tripped. The rebuild after a trip
+     > is charged to the call that pays for it, and three trips disable the handler. What stays
+     > uncounted is one builtin's single run, bounded by the 8 MB memory limit at tens of ms:
+     > stopping native code mid-run needs a thread the host can kill, and derive is synchronous.
+     > Tightening the backstops narrows the margin an honest handler has on a loaded machine — that
+     > trade, not containment, is what those numbers decide: no budget lets code out of the sandbox.
    Every layer keeps the `{value, trace, notes}` contract so contributions stay explainable.
 5. **Webview hardening.** Strict Tauri **CSP** — `default-src 'self'` (webview may only load
    its own bundled resources) plus `script-src 'self' 'wasm-unsafe-eval'`,

@@ -61,17 +61,19 @@ A box is ticked by the rule in `internals/work-artifacts.md` and no other way.
 
 ## P · Page side
 
-- [ ] **P1 · A quantifier in the prose pre-pass is quadratic in a run of newlines** — medium ·
+- [x] **P1 · A quantifier in the prose pre-pass is quadratic in a run of newlines** — medium ·
   needs a pack · CONFIRMED (40 000 newlines: 3.4 s). `content/markdown.ts` ▸
   `renderContentMarkdown`. Prose renders on mount, so the screen showing it hangs on each open.
-- [ ] **P4 · Deeply nested prose crashes the renderer** — medium · needs a pack · CONFIRMED in
+  Fixed: the run is matched from its first newline only. Held by `markdown.browser.test.ts`.
+- [x] **P4 · Deeply nested prose crashes the renderer** — medium · needs a pack · CONFIRMED in
   chromium (a 2 000-level list closes the page; 50 000 `>` throws a stack overflow out of the
-  article). Fix: bound nesting depth before `marked`, and catch a render that throws.
-- [ ] **P5 · A long run of one emphasis character is slow inline** — low · CONFIRMED (50 000 `*`:
-  2.9 s). Same fix as P4: bound what a cell feeds the renderer.
-- [ ] **P6 · Prose keeps `id` and `name`** — low · CONFIRMED (both survive the policy). The platform
+  article). Fixed: prose nested past 16 levels shows as its text, and a render that throws does
+  too. Held by `markdown.browser.test.ts` in chromium.
+- [x] **P5 · A long run of one emphasis character is slow inline** — low · CONFIRMED (50 000 `*`:
+  2.9 s). Fixed: a run past 32 is passed to `marked` as entities. Held by `markdown.browser.test.ts`.
+- [x] **P6 · Prose keeps `id` and `name`** — low · CONFIRMED (both survive the policy). The platform
   check no longer reads a clobbered global (charnik-40's fix), but any other `window.<name>` read
-  can be shadowed by an element. Fix: forbid both attributes, or DOMPurify's `SANITIZE_NAMED_PROPS`.
+  can be shadowed by an element. Fixed: both are forbidden. Held by `markdown.browser.test.ts`.
 - [ ] **P2 · The issue link carries the log tail and the character's id unredacted** — low · needs
   the user to press Send · CONFIRMED (traced). `diag/issue-link.ts`, `diag/bundle.ts`.
 - [ ] **P3 · Smaller** — low. An import keeps the file's `uid`; `ArticleProse.svelte` skips
@@ -98,12 +100,16 @@ A box is ticked by the rule in `internals/work-artifacts.md` and no other way.
 
 ## PL · Plugin sandbox and the seed
 
-- [ ] **PL1 · A consented plugin stalls a derive and its boot for seconds, and is never disabled**
+- [x] **PL1 · A consented plugin stalls a derive and its boot for seconds, and is never disabled**
   — medium · needs a consented plugin · CONFIRMED (a 400-pass handler: 10 s, `steps: 0`, no issue;
-  boot 6 s with no load error). `effects/plugin-sandbox.ts`. Fix: a call or boot that ends past its
-  backstop is a limit trip whatever it returned; the real bound is a terminable worker.
-- [ ] **PL2 · The reboot after a limit trip is charged to nothing** — low-medium · CONFIRMED (six
-  derives at 6–9 s each). Same file.
+  boot 6 s with no load error). `effects/plugin-sandbox.ts`. Fixed: every builtin whose work grows
+  with its input charges steps for what it reads and returns, and a call or boot that ends over its
+  budget or past its backstop is a limit trip whatever it returned. One builtin's single run stays
+  unstoppable mid-way, bounded by the memory limit: a killable thread needs an asynchronous derive.
+  Held by `plugin-sandbox.test.ts`.
+- [x] **PL2 · The reboot after a limit trip is charged to nothing** — low-medium · CONFIRMED (six
+  derives at 6–9 s each). Same file. Fixed: the reboot's steps are the paying call's, and a reboot
+  over budget is a limit trip. Held by `plugin-sandbox.test.ts`.
 - [ ] **PL3 · Plugin state carries across calls and characters** — low · CONFIRMED (one
   character's HP read in the next one's result). Accept and say so in `plugins.md`, or a fresh
   context per scope.
@@ -121,17 +127,19 @@ A box is ticked by the rule in `internals/work-artifacts.md` and no other way.
   Fixed: `effectiveIdOf` spells every such key; a draft keeps its row's scope, one saved without it
   resolves under every scope of its type, and a repoint onto itself is no move. Held by
   `drafts-content.test.ts` (the shipped 2024 content) and `store.test.ts`.
-- [ ] **M2 · A file's `#content-schema:` sets the length of a loop** — medium · needs a pack ·
+- [x] **M2 · A file's `#content-schema:` sets the length of a loop** — medium · needs a pack ·
   CONFIRMED (−2 000 000: 8.8 s; −20 000 000: out of memory). `content/migrations.ts` ▸
-  `declaredSchema`. Fix: a safe integer from 1 to the current version, else the schema issue.
+  `declaredSchema`. Fixed: `migrateRows` refuses anything but a whole version from 1 up before its
+  loop, as the schema issue. Held by `migrations.test.ts`.
 - [ ] **M3 · `apply_effect:<id>` picks a state by bare id across sources, and applying it again
   stacks** — medium (wrong numbers kept in the save) · CONFIRMED. `play/options.ts`.
 - [ ] **M4 · A number past the safe range is stored and every later save is refused** — low-medium
   · CONFIRMED (`temp_hp` of 21 digits; a coin count of `1e400`). `play/options.ts`,
   `play/inventory.ts`, `character/form-shift.ts`. Fix: clamp at the write.
-- [ ] **M5 · An upcast attack count is not capped** — medium · needs a pack · CONFIRMED
+- [x] **M5 · An upcast attack count is not capped** — medium · needs a pack · CONFIRMED
   (`count:100000000` passes `evalUpcast`). `effects/upcast.ts`, `volleyOf`. Fix: the
-  `MAX_ATTACKS_PER_ACTION` the `attack:` verb already uses.
+  `MAX_ATTACKS_PER_ACTION` the `attack:` verb already uses. Fixed: `cappedStrikes` holds both, in
+  the volley and in its preview. Held by `combat.test.ts`.
 - [ ] **M6 · Two homebrew saves at once lose one row** — low (real with two demo tabs) · CONFIRMED.
   `content/homebrew.ts` ▸ `upsertHomebrewRow`. Fix: a per-file queue.
 

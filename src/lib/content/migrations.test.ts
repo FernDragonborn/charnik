@@ -25,6 +25,18 @@ describe('migrateRows', () => {
 
 	/* The reason this is wired up before any migration exists: a pack built by a newer app used to
 	   load in silence and render whatever its columns happened to mean here. */
+	/* audit-dec-18 M2: the declared version sets the length of the step loop — -20000000 ran out of
+	   memory — so anything but a whole version from 1 up is refused before the loop */
+	it('refuses a version that is no version, at once', () => {
+		for (const from of [-20_000_000, 0, 1.5]) {
+			const started = performance.now();
+			const out = migrateRows('spell', rows(), from);
+			expect(out.error).toMatch(/not a schema version/);
+			expect(out.rows).toEqual(rows());
+			expect(performance.now() - started).toBeLessThan(50);
+		}
+	});
+
 	it('reports a file from a NEWER build instead of loading it silently', () => {
 		const result = migrateRows('spell', rows(), CONTENT_SCHEMA_VERSION + 1);
 		expect(result.error).toMatch(/newer than supported/);

@@ -11,6 +11,7 @@ import { sayText, type SaidText } from '#lib/util/say.ts';
 import { formatDamageParts, metres, sayRounds } from '#lib/combat/helpers.ts';
 import type { evalUpcast } from '#lib/effects/upcast.ts';
 import type { RollName } from '#lib/combat/roll.ts';
+import { cappedStrikes } from '#lib/play/options.ts';
 
 /** What a non-attack cast produces. A named member because it selects the roll's NAME, and a bare
  *  string would let a typo pick a key that does not exist. */
@@ -49,7 +50,8 @@ export const upcastPreview = (results: ReturnType<typeof evalUpcast>): string =>
 		if (res.kind === 'damage' || res.kind === 'heal') {
 			if (Object.keys(res.pool).length === 0 && res.flat === 0) continue;
 			bits.push(`+${formatDamageParts([{ pool: res.pool, mod: res.flat, type: res.type ?? '' }])}`);
-		} else if (res.kind === 'count') bits.push(t('combat.upcast.count', { n: res.flat }));
+		} else if (res.kind === 'count')
+			bits.push(t('combat.upcast.count', { n: cappedStrikes(res.flat) }));
 		else if (res.kind === 'area')
 			bits.push(t('combat.upcast.area', { feet: res.flat, metres: metres(res.flat) }));
 		else if (res.kind === 'hp_max' && res.flat)
