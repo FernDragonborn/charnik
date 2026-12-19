@@ -401,15 +401,27 @@ a file open from another process. In the data folder, before starting the app:
 
 **`/dev/data-dir-kind` asks what page script makes of the data folder**, by `?part=`, each check
 stating the safe answer: `file` (a file offered as the data folder, then opened — the file only
-writes a marker), `pick` (what a folder pick hands the page; answer the picker with a folder holding
-`secret.txt`, by hand — a shell's keystrokes do not reach the dialog's path box reliably), `question`
+writes a marker), `pick` (what a folder pick hands the page, answered with a folder holding
+`secret.txt`), `move` (a real move out of a scratch data folder — it refuses the default one, which
+the move deletes — then a reload and a character saved, which must land in the new folder),
+`question`
 (on a `--features table-link` build, whether the page can destroy the question window), `linux` (the
 IPC forced onto `postMessage` by failing one custom-protocol request, then `file`, then a
 navigation set from script — which opens the address in the system browser when the guard holds),
-and `alive` (only that a timer still fires after startup, for a fixture that once hung it). It needs
+and `alive` (only that a timer still fires after startup, for a fixture that once hung it). The
+native folder picker is answered by `tools/answer-folder-picker.ps1 -Folder <path>`, run while the
+dialog is up: it finds the dialog by class and title and sends its folder box `WM_SETTEXT` and its
+Select Folder button `BM_CLICK`. Keystrokes do not reach the box reliably, and the box is a raw Win32
+Edit that UI Automation can find but not set, while a UI Automation walk of the desktop stalls on any
+unresponsive window. It needs
 the data folder granted at startup, so a run under its own `"identifier"` gets a pointer of its own
 first: `config.json` holding `{"dataDir": …}` in that identifier's app-config folder. It puts the
 pointer back on the folder it started in.
+
+**`/dev/durable-write?link` asks for a write through a link** out of the data folder: plant a
+junction first, `mklink /J <data>\.probe-durable-link <a folder outside>`, and remove it after with
+`rmdir`. Without `?link` the probe does not ask, since the same path with no junction is an ordinary
+folder inside the data folder and would be written.
 
 **`/dev/locked-seed` needs one held file:** `content/.probe-seed/held.csv` and `free.csv` in the
 data folder, `held.csv` held open by another process for the run, the same way. It runs the seed

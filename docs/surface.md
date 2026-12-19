@@ -2828,9 +2828,8 @@ A shared class lives in exactly ONE place. Reuse before making a scoped lookalik
 - `function setDataDirOverride` — Persist a user-chosen data dir to the pointer.
 - `function defaultDataDir` — The proposed default data dir shown in the first-run picker: `<Documents>/charnik`, or under * the home folder on a s…
 - `function applySavedDataDir` — Re-grant the saved data folder (outside the static scope) on startup and return it, or null on * first run.
-- `function pickDataDir` — Open the OS folder picker (in Rust) — the pick is grant-scoped there and its path returned, or * null if cancelled.
 - `function currentDataDir` — The active data dir (the saved choice or the default) — for display in settings.
-- `function pickTargetDataDir` — Open the folder picker and propose `<picked parent>/charnik` as the move target.
+- `function pickTargetDataDir` — Open the OS folder picker (in Rust) and answer the move target, `<picked>/charnik`, which Rust has * made and granted…
 - `function openDataDir` — Open the active data folder in the OS file manager (shows content/ + characters/).
 - `function onWindowCloseRequested` — Ask before the main window closes: `holdClose` runs first, and only a `true` keeps it open.
 - `function openExternalUrl`
@@ -3128,4 +3127,4 @@ A shared class lives in exactly ONE place. Reuse before making a scoped lookalik
 - `const touchHoldLengthMs` — A save holding a length this build does not know reads as standard.
 
 ---
-_68 tokens · 121 global classes · 67 components · 1889 exports across 272 modules · 150 duplicate suspects._
+_68 tokens · 121 global classes · 67 components · 1888 exports across 272 modules · 150 duplicate suspects._

@@ -39,9 +39,6 @@ import {
 	type DirFile,
 } from './migrate';
 
-/** The user's data root is a VISIBLE, self-named folder (not a hidden per-app dir) — see
- *  docs/plan.md "Data directory & config". */
-const DATA_DIR_NAME = 'charnik';
 /** The user's saved data-dir choice, or null if none / unreadable. The pointer file
  *  (`<appConfig>/config.json`) is now owned by Rust — the renderer never reads or writes it, so a
  *  page can't forge a data-dir to be silently granted at the next launch (audit S2). */
@@ -74,24 +71,16 @@ export async function applySavedDataDir(): Promise<string | null> {
 	return (await invoke<string | null>('apply_saved_data_dir')) ?? null;
 }
 
-/** Open the OS folder picker (in Rust) — the pick is grant-scoped there and its path returned, or
- *  null if cancelled. Granting flows from the real dialog result, never from a renderer-supplied path. */
-export async function pickDataDir(): Promise<string | null> {
-	return (await invoke<string | null>('pick_data_dir')) ?? null;
-}
-
 /** The active data dir (the saved choice or the default) — for display in settings. */
 export async function currentDataDir(): Promise<string> {
 	return resolveDataDir();
 }
 
-/** Open the folder picker and propose `<picked parent>/charnik` as the move target. `pickDataDir`
- *  grants the picked parent RECURSIVELY in Rust, so the `charnik` child is already in scope for the
- *  copy that follows (and `set_data_dir` accepts it as a child of a picked dir). Null if cancelled. */
+/** Open the OS folder picker (in Rust) and answer the move target, `<picked>/charnik`, which Rust has
+ *  made and granted — the picked folder itself stays out of reach — or null if cancelled. Granting
+ *  flows from the real dialog result, never from a renderer-supplied path. */
 export async function pickTargetDataDir(): Promise<string | null> {
-	const parent = await pickDataDir();
-	if (!parent) return null;
-	return join(parent, DATA_DIR_NAME);
+	return (await invoke<string | null>('pick_data_dir')) ?? null;
 }
 
 /** Open the active data folder in the OS file manager (shows content/ + characters/). Rust resolves
