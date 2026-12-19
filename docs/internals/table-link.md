@@ -552,10 +552,10 @@ held to what a build of the code says. `src-tauri/table-link-web` is that build:
   a page calls stand in `table-link-web` where they do.
 - **Clocks and tasks.** `std`'s `Instant::now` and `SystemTime::now` panic in a browser, so the
   records and the session read `web-time`'s, which is `std`'s on the desktop. A wait the pace sets
-  is laid on tokio's clock as the time left, never converted between clocks. `tokio::spawn`,
-  `spawn_blocking` and `tokio::time` compile; in a page they become a local spawn and the browser's
-  timers, and the knocking key's derivation runs on the page or in a worker, whichever its
-  measured time allows.
+  is laid on the timers' clock as the time left, never converted between clocks. Tasks and timers
+  are `n0-future`'s, iroh's own: tokio's on the desktop, a local spawn and the browser's timers in
+  a page. A page has no thread to block, so the knocking key is derived where the join runs; on the
+  page or in a worker is a measurement in a browser to settle.
 - **The question is the page's own prompt.** Script that reaches the page — prose past DOMPurify and
   the CSP both — can press a prompt the page draws, where on the desktop it cannot reach the question
   window. The web build's CSP has a `script-src`, so that takes two layers failing.
