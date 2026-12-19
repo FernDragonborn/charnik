@@ -13,7 +13,8 @@ use std::net::SocketAddr;
 use std::pin::Pin;
 use std::sync::atomic::{AtomicBool, AtomicI64, AtomicU64, Ordering};
 use std::sync::{Arc, Mutex, MutexGuard};
-use std::time::{Duration, Instant};
+use std::time::Duration;
+use web_time::Instant;
 
 use iroh::endpoint::{presets, BeforeConnectOutcome, Connection, EndpointHooks, RecvStream};
 use iroh::{Endpoint, EndpointAddr, EndpointId, RelayMode, RelayUrl, SecretKey, TransportAddr};
@@ -334,6 +335,8 @@ enum EndpointRole {
 
 /// An endpoint for one table, under a key made for it and kept nowhere. No address lookup is
 /// configured: nothing about the endpoint is published, and the invitation is how it is found.
+// a browser binds no socket, so the addresses and the builder's rebinding go unused there
+#[cfg_attr(target_family = "wasm", allow(unused_mut, unused_variables))]
 async fn bind(
     key: SecretKey,
     relay: RelayMode,
@@ -351,11 +354,15 @@ async fn bind(
         .hooks(DialPolicy { only: only_dial });
     // the addresses named are the ones bound: iroh's own default sockets would add IPv6 to a table
     // kept to IPv4
-    if !bind_addrs.is_empty() {
-        builder = builder.clear_ip_transports();
-    }
-    for addr in bind_addrs {
-        builder = builder.bind_addr(*addr).map_err(|_| Unavailable::Network)?;
+    // a browser endpoint binds no socket: its every path is the relay's
+    #[cfg(not(target_family = "wasm"))]
+    {
+        if !bind_addrs.is_empty() {
+            builder = builder.clear_ip_transports();
+        }
+        for addr in bind_addrs {
+            builder = builder.bind_addr(*addr).map_err(|_| Unavailable::Network)?;
+        }
     }
     builder.bind().await.map_err(|e| {
         log::warn!("table link: the endpoint did not bind: {e}");
@@ -1091,11 +1098,11 @@ impl GmTable {
     }
 
     pub fn bind_addrs(&self) -> Vec<SocketAddr> {
-        if self.shared.relay.is_some() {
-            vec![]
-        } else {
-            self.endpoint.bound_sockets()
+        #[cfg(not(target_family = "wasm"))]
+        if self.shared.relay.is_none() {
+            return self.endpoint.bound_sockets();
         }
+        vec![]
     }
 
     fn seat_of(&self, participant: &str) -> Option<mpsc::Sender<GmFrame>> {
@@ -1524,7 +1531,11 @@ async fn sit(
     let mut clock_again =
         tokio::time::interval_at(tokio::time::Instant::now() + CLOCK_EVERY, CLOCK_EVERY);
     loop {
-        let next_turn = tokio::time::Instant::from_std(pace.next_at(Instant::now()));
+        // what is left of the wait, laid on tokio's own clock: the pace reads `web_time`, which in a
+        // browser is not `std`'s Instant that `from_std` takes
+        let now = Instant::now();
+        let next_turn =
+            tokio::time::Instant::now() + pace.next_at(now).saturating_duration_since(now);
         let due = next_out.is_some_and(|next| next < locked(&shared.log).next_seq(&me));
         tokio::select! {
             frame = frames.recv() => match frame {

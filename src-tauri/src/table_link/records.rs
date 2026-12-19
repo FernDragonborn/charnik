@@ -8,7 +8,8 @@
 
 use std::collections::{BTreeMap, HashMap};
 use std::str::FromStr;
-use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
+use std::time::Duration;
+use web_time::{Instant, SystemTime, UNIX_EPOCH};
 
 use data_encoding::BASE64URL_NOPAD;
 use iroh::{EndpointId, SecretKey, Signature};

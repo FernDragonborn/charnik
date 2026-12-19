@@ -1,0 +1,19 @@
+# The table link's seat built for a browser (`docs/internals/table-link.md` ▸ A seat in a browser):
+# the same modules as the desktop app, named by path, without Tauri. Checked by CI for
+# `wasm32-unknown-unknown`; the wasm-bindgen exports a page calls are to stand here.
+[package]
+name = "table-link-web"
+version = "0.0.0"
+edition = "2021"
+publish = false
+
+[dependencies]
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0"
+iroh = { version = "1.4", default-features = false, features = ["tls-ring"] }
+tokio = { version = "1", features = ["sync", "time", "macros", "rt"] }
+data-encoding = "2"
+getrandom = { version = "0.4", features = ["wasm_js"] }
+blake3 = "1.8"
+web-time = "1.1"
+log = "0.4"
