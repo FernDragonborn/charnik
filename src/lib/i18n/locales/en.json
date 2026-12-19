@@ -2628,6 +2628,12 @@
 				"body": "The plugin \"{namespace}\" is asking to run its code on this computer.\n\nCode fingerprint: {fingerprint}\n\nAllow it only if you just chose to enable this plugin in Settings.",
 				"allow": "Allow",
 				"deny": "Do not allow"
+			},
+			"nativeResume": {
+				"title": "Charnik — let plugins run again?",
+				"body": "Every plugin you allowed will run its code on this computer again.\n\nAllow it only if you just chose to turn plugins back on in Settings.",
+				"allow": "Let them run",
+				"deny": "Keep them off"
 			}
 		},
 		"sources": {

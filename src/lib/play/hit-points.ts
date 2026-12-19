@@ -9,6 +9,7 @@
  * An action that moves hit points, or what their maximum depends on, ends in `settled` (`./settle`),
  * so the rules that FOLLOW such a change hold wherever it came from.
  */
+import { storedCount } from './stored-count';
 import { LOG_KIND } from '#lib/character/log-kind.ts';
 import { naturalOf, rollPool, type Rolled } from '#lib/rules/dice.ts';
 import { effectiveHpMax } from '#lib/rules/core.ts';
@@ -333,7 +334,7 @@ export function heal(
 export function setTempHp(character: Character, intent: { amount: number }): PlayOutcome {
 	// the save schema holds an integer: a 2.5 or an Infinity would make every later save refuse
 	if (!Number.isFinite(intent.amount)) return { ...quietly(character), refused: true };
-	const hp = { ...character.play.hp, temp: Math.max(0, Math.round(intent.amount)) };
+	const hp = { ...character.play.hp, temp: storedCount(intent.amount) };
 	return quietly({ ...character, play: { ...character.play, hp } });
 }
 

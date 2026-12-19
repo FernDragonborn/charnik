@@ -55,8 +55,9 @@ const LOCALES_DIR: &str = "../src/lib/i18n/locales";
 /// Where the words of the NATIVE dialogs sit in a catalog: every string under these keys is
 /// compiled into the binary. A native dialog asks a security question, so the page may name the
 /// language it is asked in and never the sentence.
-const NATIVE_ROOTS: [&[&str]; 2] = [
+const NATIVE_ROOTS: [&[&str]; 3] = [
     &["settings", "plugins", "nativeConsent"],
+    &["settings", "plugins", "nativeResume"],
     &["table", "native"],
 ];
 const FALLBACK_LOCALE: &str = "en";

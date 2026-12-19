@@ -14,6 +14,7 @@ import { asText } from '../util/format';
 import Papa from 'papaparse';
 import type { Storage } from '#lib/storage/types.ts';
 import type { LoadedRow } from './loader';
+import { withFileLock } from '#lib/storage/file-lock.ts';
 import { effectiveIdOf, identityScope } from './identity';
 import { parseContentDirectives, type MetaKey } from './meta';
 import { stampWithHash } from './hash';
@@ -398,14 +399,22 @@ export function rowToDraft(row: LoadedRow): Record<string, string> {
  * row in its own file edits in place. Columns beyond the schema
  * (localized prose, etc.) present in the file or the draft are preserved, never dropped.
  */
-export async function upsertHomebrewRow(
+export function upsertHomebrewRow(
 	storage: Storage,
 	type: ContentType,
 	draft: Record<string, string>,
-	{ file: targetFile, mode, forkedFrom }: UpsertTarget = {
-		file: homebrewFile(type),
-		mode: UPSERT_MODE.edit,
-	},
+	target: UpsertTarget = { file: homebrewFile(type), mode: UPSERT_MODE.edit },
+): Promise<SaveResult> {
+	// read, change, write back whole: two saves into one file at once each read the same rows, and
+	// the later write erased the earlier save's row (audit-dec-18 M6)
+	return withFileLock(target.file, () => upsertHomebrewRowNow(storage, type, draft, target));
+}
+
+async function upsertHomebrewRowNow(
+	storage: Storage,
+	type: ContentType,
+	draft: Record<string, string>,
+	{ file: targetFile, mode, forkedFrom }: UpsertTarget,
 ): Promise<SaveResult> {
 	if (!isHomebrewTarget(targetFile)) return notHomebrewTarget(targetFile);
 	const asked = (draft.id ?? '').trim() || slugify(draft.name_en ?? '');

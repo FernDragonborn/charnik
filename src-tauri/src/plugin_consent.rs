@@ -20,6 +20,8 @@ use crate::native_strings::native_string;
 
 /// Where the consent dialog's words sit in a catalog (`build.rs` ▸ `NATIVE_ROOTS`).
 const CONSENT_KEY: &str = "settings.plugins.nativeConsent";
+/// The question that lifts the "disable all plugins" switch.
+const RESUME_KEY: &str = "settings.plugins.nativeResume";
 
 struct ConsentStrings {
     title: &'static str,
@@ -29,7 +31,11 @@ struct ConsentStrings {
 }
 
 fn consent_strings(locale: &str) -> ConsentStrings {
-    let said = |field: &str| native_string(locale, &format!("{CONSENT_KEY}.{field}"));
+    dialog_strings(locale, CONSENT_KEY)
+}
+
+fn dialog_strings(locale: &str, key: &str) -> ConsentStrings {
+    let said = |field: &str| native_string(locale, &format!("{key}.{field}"));
     ConsentStrings {
         title: said("title"),
         body: said("body"),
@@ -127,11 +133,27 @@ pub async fn grant_plugin_consent(
     if !is_namespace(&namespace) || !is_hash(&hash) {
         return Err("not a plugin namespace and code hash".into());
     }
-    let strings = consent_strings(&locale);
+    if !ask_consent(&app, &namespace, &hash, &locale) {
+        return Ok(read(&app));
+    }
+    update(&app, |prefs| {
+        prefs.consent.insert(namespace.clone(), hash);
+        prefs.enabled.insert(namespace, true);
+    })
+}
+
+/// The consent question, in a native dialog the page cannot press.
+fn ask_consent(app: &tauri::AppHandle, namespace: &str, hash: &str, locale: &str) -> bool {
+    let strings = consent_strings(locale);
+    let fingerprint = hash.get(..FINGERPRINT_CHARS).unwrap_or(hash);
     let body = strings
         .body
-        .replace("{namespace}", &namespace)
-        .replace("{fingerprint}", &hash[..FINGERPRINT_CHARS]);
+        .replace("{namespace}", namespace)
+        .replace("{fingerprint}", fingerprint);
+    ask(app, &strings, body)
+}
+
+fn ask(app: &tauri::AppHandle, strings: &ConsentStrings, body: String) -> bool {
     let mut dialog = app
         .dialog()
         .message(body)
@@ -144,13 +166,7 @@ pub async fn grant_plugin_consent(
     if let Some(window) = app.get_webview_window("main") {
         dialog = dialog.parent(&window);
     }
-    if !dialog.blocking_show() {
-        return Ok(read(&app));
-    }
-    update(&app, |prefs| {
-        prefs.consent.insert(namespace.clone(), hash);
-        prefs.enabled.insert(namespace, true);
-    })
+    dialog.blocking_show()
 }
 
 /// Take consent and enablement away from these namespaces. Never asks: less permission is always
@@ -168,14 +184,24 @@ pub fn forget_plugins(
     })
 }
 
-/// Switch one plugin on or off. On is honoured only where a consent already stands — the switch
-/// chooses among what the user allowed, and cannot stand in for allowing it.
+/// Switch one plugin on or off. Off never asks. On is honoured only where a consent already stands,
+/// and asks the consent question again natively: page script must not turn back on what the user
+/// switched off.
 #[tauri::command]
-pub fn set_plugin_enabled(
+pub async fn set_plugin_enabled(
     app: tauri::AppHandle,
     namespace: String,
     enabled: bool,
+    locale: String,
 ) -> Result<PluginPrefs, String> {
+    if enabled {
+        let Some(hash) = read(&app).consent.get(&namespace).cloned() else {
+            return Ok(read(&app));
+        };
+        if !ask_consent(&app, &namespace, &hash, &locale) {
+            return Ok(read(&app));
+        }
+    }
     update(&app, |prefs| {
         if !enabled || prefs.consent.contains_key(&namespace) {
             prefs.enabled.insert(namespace, enabled);
@@ -183,9 +209,19 @@ pub fn set_plugin_enabled(
     })
 }
 
-/// The global "disable all plugins" switch.
+/// The global "disable all plugins" switch. Arming it never asks; lifting it asks natively.
 #[tauri::command]
-pub fn set_plugin_kill_switch(app: tauri::AppHandle, on: bool) -> Result<PluginPrefs, String> {
+pub async fn set_plugin_kill_switch(
+    app: tauri::AppHandle,
+    on: bool,
+    locale: String,
+) -> Result<PluginPrefs, String> {
+    if !on {
+        let strings = dialog_strings(&locale, RESUME_KEY);
+        if !ask(&app, &strings, strings.body.to_string()) {
+            return Ok(read(&app));
+        }
+    }
     update(&app, |prefs| prefs.kill_switch = on)
 }
 
@@ -222,5 +258,16 @@ mod tests {
         }
         // a locale nobody bundled is asked in English, never in the page's words
         assert_eq!(consent_strings("xx").title, consent_strings("en").title);
+    }
+
+    /* audit-dec-18 N4: lifting the kill switch asked nothing */
+    #[test]
+    fn every_bundled_locale_asks_before_plugins_run_again() {
+        for locale in crate::native_strings::NATIVE_LOCALES {
+            let strings = dialog_strings(locale, RESUME_KEY);
+            for words in [strings.title, strings.body, strings.allow, strings.deny] {
+                assert!(!words.is_empty(), "{locale}");
+            }
+        }
     }
 }

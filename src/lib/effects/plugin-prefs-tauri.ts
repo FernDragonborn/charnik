@@ -13,7 +13,7 @@ export const tauriPluginPrefs: PluginPrefsStore = {
 	grant: (namespace, hash, locale) =>
 		invoke<PluginPrefs>('grant_plugin_consent', { namespace, hash, locale }),
 	forget: (namespaces) => invoke<PluginPrefs>('forget_plugins', { namespaces }),
-	setEnabled: (namespace, enabled) =>
-		invoke<PluginPrefs>('set_plugin_enabled', { namespace, enabled }),
-	setKillSwitch: (on) => invoke<PluginPrefs>('set_plugin_kill_switch', { on }),
+	setEnabled: (namespace, enabled, locale) =>
+		invoke<PluginPrefs>('set_plugin_enabled', { namespace, enabled, locale }),
+	setKillSwitch: (on, locale) => invoke<PluginPrefs>('set_plugin_kill_switch', { on, locale }),
 };

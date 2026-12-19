@@ -86,6 +86,22 @@ describe('editor-mode upsert (fork-to-homebrew / edit-in-place)', () => {
 		expect(d.source ?? '').toBe(''); // the row's SRD source is NOT carried (upsert forces Homebrew)
 	});
 
+	/* audit-dec-18 M6: two saves into one file at once each read the same rows, and one was lost */
+	it('two saves into one file at once both land', async () => {
+		const s = new MemoryStorage();
+		await Promise.all(
+			['dazed', 'dizzy'].map((id) =>
+				upsertHomebrewRow(
+					s,
+					'effect',
+					{ id, name_en: id, systems: '5e', text_en: id },
+					{ file, mode: UPSERT_MODE.edit },
+				),
+			),
+		);
+		expect((await readRows(s, file)).map((row) => row.id).sort()).toEqual(['dazed', 'dizzy']);
+	});
+
 	it('edits in place — a second upsert REPLACES the same-id row (no duplicate)', async () => {
 		const s = new MemoryStorage();
 		await upsertHomebrewRow(

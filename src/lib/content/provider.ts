@@ -202,14 +202,20 @@ function noteOrphanedTranslations(run: CarryRun): void {
 	orphanedTranslations.backupDir = run.backupDir;
 }
 
-/** The CONTENT_SEED_VERSION last written to disk, or null if never seeded / unreadable. */
-async function readSeedVersion(store: Storage): Promise<number | null> {
+/** What the seed's version marker says when it holds no version: never written (a first run), or
+ *  written and now unreadable — which is NOT a first run, since a first run seeds every bundled pack
+ *  again, the ones the user deleted included. */
+const SEED_MARKER = { absent: 'absent', unreadable: 'unreadable' } as const;
+type SeedMarker = (typeof SEED_MARKER)[keyof typeof SEED_MARKER];
+
+/** The CONTENT_SEED_VERSION last written to disk, or why there is none. */
+async function readSeedVersion(store: Storage): Promise<number | SeedMarker> {
 	try {
-		if (!(await store.exists(SEED_VERSION_FILE))) return null;
+		if (!(await store.exists(SEED_VERSION_FILE))) return SEED_MARKER.absent;
 		const n = Number((await store.read(SEED_VERSION_FILE)).trim());
-		return Number.isFinite(n) ? n : null;
+		return Number.isFinite(n) ? n : SEED_MARKER.unreadable;
 	} catch {
-		return null;
+		return SEED_MARKER.unreadable;
 	}
 }
 
@@ -226,10 +232,10 @@ export async function seedShippedContent(
 	to: Storage,
 	roots: string[],
 	shippedVersion: number,
-): Promise<{ preserved: string[]; failed: string[] }> {
+): Promise<{ preserved: string[]; failed: string[]; replaced: string[] }> {
 	const onDisk = await readSeedVersion(to);
-	if (onDisk === shippedVersion) return { preserved: [], failed: [] };
-	const firstRun = onDisk === null;
+	if (onDisk === shippedVersion) return { preserved: [], failed: [], replaced: [] };
+	const firstRun = onDisk === SEED_MARKER.absent;
 	logger.info('content: seeding shipped packs', {
 		roots: roots.length,
 		from: onDisk,
@@ -238,6 +244,9 @@ export async function seedShippedContent(
 	});
 
 	const preserved: string[] = [];
+	/** Plugin files a user edited in place, replaced all the same (`disk.ts` ▸ the plugins/ rule):
+	 *  said, since nothing else would. */
+	const replaced: string[] = [];
 	/** Files another program held open (Excel locks the CSV it shows): left as they are, and the
 	 *  seed runs again at the next launch, rather than one lock failing the whole load. */
 	const failed: string[] = [];
@@ -259,10 +268,13 @@ export async function seedShippedContent(
 				? shipped
 				: (renamed.get(contentIdOf(bytes)) ?? shipped);
 
-			if ((await to.exists(path)) && (await isProtectedFromOverwrite(to, path))) {
+			const exists = await to.exists(path);
+			if (exists && (await isProtectedFromOverwrite(to, path))) {
 				preserved.push(path); // user hand-edited this shipped file → keep their version
 				continue;
 			}
+			if (exists && path.includes('/plugins/') && !(await sameBytes(to, path, bytes)))
+				replaced.push(path);
 			// writeBytes creates parent dirs + preserves exact bytes (BOM/CRLF intact). A file holding
 			// translations is merged rather than replaced: an app update is the one writer here with no
 			// preview and no undo, so it is the last place a translation may be lost to.
@@ -278,7 +290,17 @@ export async function seedShippedContent(
 	noteOrphanedTranslations(run);
 	if (failed.length === 0) await to.write(SEED_VERSION_FILE, String(shippedVersion));
 	logger.info('content: seed complete', { preserved, failed });
-	return { preserved, failed };
+	if (replaced.length)
+		logger.warn('content: plugin files edited in place were replaced by the shipped ones', {
+			replaced,
+		});
+	return { preserved, failed, replaced };
+}
+
+/** Does the file at `path` hold exactly these bytes? An unreadable one does not. */
+async function sameBytes(store: Storage, path: string, bytes: Uint8Array): Promise<boolean> {
+	const held = await store.readBytes(path).catch(() => null);
+	return held !== null && held.length === bytes.length && held.every((b, i) => b === bytes[i]);
 }
 
 /** A CSV's own `#content-id`, or '' when it carries none. */

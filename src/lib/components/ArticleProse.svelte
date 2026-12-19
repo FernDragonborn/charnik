@@ -37,8 +37,8 @@
 	// These two are prose out of the same CSV cells as the body and carry the same Markdown, so they
 	// go through the same seam. Interpolating them raw printed `**Ghouls**` and `_Magic Missile_`
 	// verbatim on every spell that used emphasis outside the body.
-	const higherHtml = $derived(browser ? renderContentMarkdownInline(higherLevel) : higherLevel);
-	const materialHtml = $derived(browser ? renderContentMarkdownInline(material) : material);
+	const higherHtml = $derived(browser ? renderContentMarkdownInline(higherLevel) : '');
+	const materialHtml = $derived(browser ? renderContentMarkdownInline(material) : '');
 </script>
 
 {#if editable && draft}

@@ -26,8 +26,8 @@ const token = (raw: string): PluginTokenRef => {
 	return { namespace, handlerName, args: rest.join(':'), raw };
 };
 
-const callOn = (ev: PluginEvaluator, raw: string, c = ctx()) =>
-	ev.call(token(raw), JSON.stringify(c.build), JSON.stringify(c.play));
+const callOn = (ev: PluginEvaluator, raw: string, c = ctx(), scope = 'character-1') =>
+	ev.call(token(raw), JSON.stringify(c.build), JSON.stringify(c.play), scope);
 
 const disposers: { dispose(): void }[] = [];
 async function evaluatorFor(namespace: string, code: string) {
@@ -371,6 +371,23 @@ describe('the JSON boundary (§5) — invalid shapes are contained', () => {
 });
 
 describe('determinism + isolation', () => {
+	/* audit-dec-18 PL3: one character's state was read in the next one's result */
+	it('state a handler keeps does not cross from one character to another', async () => {
+		const ev = await evaluatorFor(
+			'ns1',
+			`let seen = 0; globalThis.handlers = { count: { passive() { seen += 1; return { notes: [String(seen)] }; } } };`,
+		);
+		const noteOf = (scope: string): string => {
+			const out = callOn(ev, 'plugin:ns1:count', ctx(), scope);
+			if (!out.ok) throw new Error(out.reason);
+			return String((JSON.parse(out.resultJson) as { notes: string[] }).notes[0]);
+		};
+		expect(noteOf('lira')).toBe('1');
+		expect(noteOf('lira')).toBe('2');
+		expect(noteOf('borin')).toBe('1');
+		expect(noteOf('lira')).toBe('1');
+	});
+
 	it('same (token, ctx) → identical result across calls', async () => {
 		const ev = await evaluatorFor(
 			'ns1',

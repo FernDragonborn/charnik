@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { newCharacter, classRow } from '#lib/character/schema.ts';
-import { buildDiagnostics, summarizeCharacter, formatBundle } from './bundle';
+import { buildDiagnostics, summarizeCharacter, formatBundle, redactText } from './bundle';
 import { LogLevel, type LogEntry } from './logger';
 
 /** A character carrying obvious PII markers, to prove none of them reach the bundle. */
@@ -18,10 +18,22 @@ function characterWithPii() {
 	return c;
 }
 
+/* audit-dec-18 P2: the issue link carried the log tail and the character's id unredacted */
+describe('the log tail in a report', () => {
+	it('names no account and no character in a path', () => {
+		expect(redactText('write failed path=C:\\Users\\fern\\Documents\\charnik\\x')).toBe(
+			'write failed path=C:\\Users\\<user>\\Documents\\charnik\\x',
+		);
+		expect(redactText('/home/fern/charnik/characters/karroth-the-red/character.json')).toBe(
+			'/home/<user>/charnik/characters/<character>/character.json',
+		);
+	});
+});
+
 describe('summarizeCharacter', () => {
-	it('keeps build identity (id/system/classes/level/counts)', () => {
+	it('keeps build identity (system/classes/level/counts), and not the id, a slug of the name', () => {
 		const s = summarizeCharacter(characterWithPii());
-		expect(s.id).toBe('slug-1');
+		expect(JSON.stringify(s)).not.toContain('slug-1');
 		expect(s.system).toBe('5e');
 		expect(s.totalLevel).toBe(5);
 		expect(s.classes).toEqual([

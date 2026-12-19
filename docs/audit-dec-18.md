@@ -52,12 +52,17 @@ A box is ticked by the rule in `internals/work-artifacts.md` and no other way.
   `pickTargetDataDir`, `lib.rs` ▸ `pick_data_dir`, `set_data_dir`. Fixed: Rust makes
   `<picked>/charnik` and grants and records only it. Held by `/dev/data-dir-kind?part=pick` and
   `?part=move` on the Windows app, the picker answered by `tools/answer-folder-picker.ps1`.
-- [ ] **N4 · Re-enabling a switched-off plugin, or disarming the kill switch, asks nothing** — low ·
-  CONFIRMED (traced). `plugin_consent.rs`. Fix: ask natively, or record that it is the page's.
-- [ ] **N5 · Smaller** — low. The page can hand any http(s) address to the OS browser
+- [x] **N4 · Re-enabling a switched-off plugin, or disarming the kill switch, asks nothing** — low ·
+  CONFIRMED (traced). `plugin_consent.rs`. Fixed: switching a plugin back on asks its consent again
+  natively, and lifting the kill switch asks its own question. Held by `plugin_consent.rs` tests (every
+  locale words it) and `/dev/plugin-consent`.
+- [x] **N5 · Smaller** — low. The page can hand any http(s) address to the OS browser
   (CONFIRMED on Windows: a navigation set from script opened the system browser); log lines are
   written unescaped and rotated files kept without a cap; the navigation guard reads
-  `tauri.localhost` as the app's own on any scheme and port (LIKELY).
+  `tauri.localhost` as the app's own on any scheme and port (LIKELY). Fixed: a log record's line
+  breaks are escaped, five rotated files are kept, and the guard takes as its own only
+  `tauri://localhost`, `http(s)://tauri.localhost` on its own port and `about:blank` (`lib.rs` test).
+  An outside address goes to the OS browser on purpose: it is what a link in prose does.
 
 ## P · Page side
 
@@ -74,11 +79,15 @@ A box is ticked by the rule in `internals/work-artifacts.md` and no other way.
 - [x] **P6 · Prose keeps `id` and `name`** — low · CONFIRMED (both survive the policy). The platform
   check no longer reads a clobbered global (charnik-40's fix), but any other `window.<name>` read
   can be shadowed by an element. Fixed: both are forbidden. Held by `markdown.browser.test.ts`.
-- [ ] **P2 · The issue link carries the log tail and the character's id unredacted** — low · needs
-  the user to press Send · CONFIRMED (traced). `diag/issue-link.ts`, `diag/bundle.ts`.
-- [ ] **P3 · Smaller** — low. An import keeps the file's `uid`; `ArticleProse.svelte` skips
+- [x] **P2 · The issue link carries the log tail and the character's id unredacted** — low · needs
+  the user to press Send · CONFIRMED (traced). `diag/issue-link.ts`, `diag/bundle.ts`. Fixed: the
+  summary carries no id (a slug of the name), and every path in the log tail loses its account and
+  character folder names. Held by `bundle.test.ts`.
+- [x] **P3 · Smaller** — low. An import keeps the file's `uid`; `ArticleProse.svelte` skips
   sanitising off the browser (unreachable today); `isUpdateMode` and a pack folder named
-  `__proto__` pass prototype names.
+  `__proto__` pass prototype names. Fixed: an import gets a new uid; prose off the browser renders
+  nothing; a name an object already has is no pack folder, and an update mode is one of its values.
+  Held by `character-transfer.test.ts` and `packs.test.ts`.
 
 ## T · Table link (feature-gated; on in 0.9.0)
 
@@ -121,13 +130,17 @@ A box is ticked by the rule in `internals/work-artifacts.md` and no other way.
 - [x] **PL2 · The reboot after a limit trip is charged to nothing** — low-medium · CONFIRMED (six
   derives at 6–9 s each). Same file. Fixed: the reboot's steps are the paying call's, and a reboot
   over budget is a limit trip. Held by `plugin-sandbox.test.ts`.
-- [ ] **PL3 · Plugin state carries across calls and characters** — low · CONFIRMED (one
-  character's HP read in the next one's result). Accept and say so in `plugins.md`, or a fresh
-  context per scope.
-- [ ] **PL4 · An unreadable `content/.seed-version` counts as a first run** — low · CONFIRMED (a
-  deleted bundled pack came back). `content/provider.ts` ▸ `readSeedVersion`.
-- [ ] **PL5 · The seed replaces an edited plugin file inside a bundled pack without saying so** —
-  low, no shipped pack has plugins · CONFIRMED. `content/disk.ts` ▸ `isProtectedText`.
+- [x] **PL3 · Plugin state carries across calls and characters** — low · CONFIRMED (one
+  character's HP read in the next one's result). Fixed: a handler is stateless by contract
+  (`plugins.md` ▸ Determinism), and a context that ran for one character is dropped before another's
+  call. Held by `plugin-sandbox.test.ts`.
+- [x] **PL4 · An unreadable `content/.seed-version` counts as a first run** — low · CONFIRMED (a
+  deleted bundled pack came back). `content/provider.ts` ▸ `readSeedVersion`. Fixed: an absent
+  marker is a first run, an unreadable one is not. Held by `provider.test.ts`.
+- [x] **PL5 · The seed replaces an edited plugin file inside a bundled pack without saying so** —
+  low, no shipped pack has plugins · CONFIRMED. `content/disk.ts` ▸ `isProtectedText`. Fixed: the
+  replacing stays (`disk.ts` ▸ the plugins/ rule); the seed now names each such file it replaced.
+  Held by `provider.test.ts`.
 
 ## M · Modules no audit had reached
 
@@ -142,17 +155,21 @@ A box is ticked by the rule in `internals/work-artifacts.md` and no other way.
   CONFIRMED (−2 000 000: 8.8 s; −20 000 000: out of memory). `content/migrations.ts` ▸
   `declaredSchema`. Fixed: `migrateRows` refuses anything but a whole version from 1 up before its
   loop, as the schema issue. Held by `migrations.test.ts`.
-- [ ] **M3 · `apply_effect:<id>` picks a state by bare id across sources, and applying it again
-  stacks** — medium (wrong numbers kept in the save) · CONFIRMED. `play/options.ts`.
-- [ ] **M4 · A number past the safe range is stored and every later save is refused** — low-medium
+- [x] **M3 · `apply_effect:<id>` picks a state by bare id across sources, and applying it again
+  stacks** — medium (wrong numbers kept in the save) · CONFIRMED. `play/options.ts`. Fixed: the bare
+  id resolves with the edition and the homebrew fork on top (`content.md` ▸ a content link is a bare
+  id), and re-applying refreshes the state whichever source put it on. Held by `options.test.ts`.
+- [x] **M4 · A number past the safe range is stored and every later save is refused** — low-medium
   · CONFIRMED (`temp_hp` of 21 digits; a coin count of `1e400`). `play/options.ts`,
-  `play/inventory.ts`, `character/form-shift.ts`. Fix: clamp at the write.
+  `play/inventory.ts`, `play/form-shift.ts`. Fixed: `storedCount` holds every temp HP and coin
+  write to the save's range. Held by `stored-count.test.ts`.
 - [x] **M5 · An upcast attack count is not capped** — medium · needs a pack · CONFIRMED
   (`count:100000000` passes `evalUpcast`). `effects/upcast.ts`, `volleyOf`. Fix: the
   `MAX_ATTACKS_PER_ACTION` the `attack:` verb already uses. Fixed: `cappedStrikes` holds both, in
   the volley and in its preview. Held by `combat.test.ts`.
-- [ ] **M6 · Two homebrew saves at once lose one row** — low (real with two demo tabs) · CONFIRMED.
-  `content/homebrew.ts` ▸ `upsertHomebrewRow`. Fix: a per-file queue.
+- [x] **M6 · Two homebrew saves at once lose one row** — low (real with two demo tabs) · CONFIRMED.
+  `content/homebrew.ts` ▸ `upsertHomebrewRow`. Fixed: one upsert of a file at a time, across tabs
+  through a Web Lock (`storage/file-lock.ts`). Held by `homebrew.test.ts`.
 
 ## DEP · Dependencies
 

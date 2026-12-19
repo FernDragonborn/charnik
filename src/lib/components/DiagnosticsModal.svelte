@@ -90,8 +90,7 @@
 				<dt>{$_('feedback.diag.character')}</dt>
 				<dd>
 					{#if bundle.character}
-						{bundle.character.classes.map((c) => `${c.class} ${c.level}`).join(' / ') ||
-							bundle.character.id}
+						{bundle.character.classes.map((c) => `${c.class} ${c.level}`).join(' / ')}
 						· lvl {bundle.character.totalLevel} · {bundle.character.system}
 					{:else}
 						{$_('feedback.diag.noCharacter')}

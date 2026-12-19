@@ -282,9 +282,11 @@ export interface PluginPrefsStore {
 	grant(namespace: string, hash: string, locale: string): Promise<PluginPrefs>;
 	/** Take consent and enablement away. Never asks: less permission needs nobody's leave. */
 	forget(namespaces: string[]): Promise<PluginPrefs>;
-	/** Switch one on or off. On holds only where a consent already stands. */
-	setEnabled(namespace: string, enabled: boolean): Promise<PluginPrefs>;
-	setKillSwitch(on: boolean): Promise<PluginPrefs>;
+	/** Switch one on or off. On holds only where a consent already stands, and asks that consent
+	 *  again in a native dialog worded in `locale`; off never asks. */
+	setEnabled(namespace: string, enabled: boolean, locale: string): Promise<PluginPrefs>;
+	/** Arm or lift the "disable all plugins" switch. Lifting it asks in a native dialog. */
+	setKillSwitch(on: boolean, locale: string): Promise<PluginPrefs>;
 }
 
 /** Is this discovered plugin runnable under the given prefs? (consented to EXACTLY these bytes,

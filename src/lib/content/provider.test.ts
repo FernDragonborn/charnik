@@ -136,6 +136,35 @@ describe('seedShippedContent (an uninstalled pack stays uninstalled)', () => {
 		expect(await to.exists('content/srd-2014/classes_srd.csv')).toBe(false); // stays gone
 	});
 
+	/* audit-dec-18 PL4: an unreadable marker read as a first run, and a deleted bundled pack came back */
+	it('an unreadable seed marker is not a first run: a deleted pack stays gone', async () => {
+		const to = new MemoryStorage();
+		await to.write('content/srd-2024/classes_srd.csv', await stamped('id\nOLD'));
+		await to.write('content/.seed-version', 'garbled');
+
+		await seedShippedContent(await bundled(), to, BOTH, 2);
+
+		expect(await to.read('content/srd-2024/classes_srd.csv')).toContain('wizard');
+		expect(await to.exists('content/srd-2014/classes_srd.csv')).toBe(false);
+	});
+
+	/* audit-dec-18 PL5: a plugin file edited in place is replaced (`disk.ts` ▸ the plugins/ rule),
+	   and the seed now says which */
+	it('names the plugin files edited in place that it replaced', async () => {
+		const from = await bundled();
+		await from.write('content/srd-2024/plugins/house-rules/main.js', 'globalThis.h = {};');
+		const to = new MemoryStorage();
+		await seedShippedContent(from, to, BOTH, 1);
+		await to.write('content/srd-2024/plugins/house-rules/main.js', 'globalThis.h = { mine: 1 };');
+
+		const { replaced } = await seedShippedContent(from, to, BOTH, 2);
+
+		expect(replaced).toEqual(['content/srd-2024/plugins/house-rules/main.js']);
+		expect(await to.read('content/srd-2024/plugins/house-rules/main.js')).toBe(
+			'globalThis.h = {};',
+		);
+	});
+
 	/* A pack may carry plugins in `plugins/<ns>/` (PLUGINS §2), and the seed listed ONE level while
 	   the pack differ walked the folder in full — so a bundled pack's code was dropped on the way to
 	   disk, and the half that compares packs then saw files the half that writes them never wrote. */

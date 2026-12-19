@@ -221,24 +221,24 @@ export async function revokePackPlugins(pack: string): Promise<void> {
 	await rebuildEvaluator();
 }
 
-export async function disablePlugin(namespace: string): Promise<void> {
-	await record((store) => store.setEnabled(namespace, false));
+export async function disablePlugin(namespace: string, locale: string): Promise<void> {
+	await record((store) => store.setEnabled(namespace, false, locale));
 	await rebuildEvaluator();
 }
 
-/** Re-enable a plugin whose consent is still valid (no dialog needed). Returns false when consent
- *  is missing/stale — the caller must show the consent dialog instead. */
-export async function enableConsented(p: DiscoveredPlugin): Promise<boolean> {
+/** Re-enable a plugin whose consent is still valid: Rust asks that consent again natively. Returns
+ *  false when consent is missing/stale — the caller must show the review dialog instead. */
+export async function enableConsented(p: DiscoveredPlugin, locale: string): Promise<boolean> {
 	if (!p.ok || p.hash === undefined || plugins.prefs.consent[p.namespace] !== p.hash) return false;
-	await record((store) => store.setEnabled(p.namespace, true));
+	await record((store) => store.setEnabled(p.namespace, true, locale));
 	await rebuildEvaluator();
 	return true;
 }
 
 /** The global "disable all plugins" kill switch (§6.4) — always works, survives restarts. */
-export async function setKillSwitch(on: boolean): Promise<void> {
+export async function setKillSwitch(on: boolean, locale: string): Promise<void> {
 	logger.warn('plugins: kill switch', { on });
-	await record((store) => store.setKillSwitch(on));
+	await record((store) => store.setKillSwitch(on, locale));
 	await rebuildEvaluator();
 }
 

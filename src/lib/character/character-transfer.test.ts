@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { MemoryStorage } from '../storage/memory';
 import { exportCharacters, importCharacters, readImport } from './character-transfer';
-import { listCharacters, saveCharacter, SAVE_MODE } from './repository';
+import { listCharacters, loadCharacter, saveCharacter, SAVE_MODE } from './repository';
 import { buildCharacter } from '../../test-support/fixtures';
 
 describe('characters as a file the player keeps', () => {
@@ -17,6 +17,11 @@ describe('characters as a file the player keeps', () => {
 		const roster = await listCharacters(storage);
 		expect(roster.map((r) => r.name)).toEqual(['Hero', 'Hero']);
 		expect(new Set(roster.map((r) => r.id)).size).toBe(2);
+		// audit-dec-18 P3: an import kept the file's uid, the same character to anything keyed by it
+		const uids = await Promise.all(
+			roster.map(async (r) => (await loadCharacter(storage, r.id)).character?.uid),
+		);
+		expect(new Set(uids).size).toBe(2);
 	});
 
 	it('reads one bare save, and refuses what is not one with the reason', async () => {

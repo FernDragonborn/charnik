@@ -13,6 +13,8 @@ import { MAX_SLOT_LEVEL, PACT_SLOT_KEY } from '#lib/rules/spellcasting.ts';
 import { isResolvedFormula, ROLL_TO_CONFIRM_SPEND } from '#lib/effects/action-token.ts';
 import type { ActionSlot } from '#lib/combat/roll.ts';
 import { addableStateRows, isConditionRow, isHarmful } from '#lib/content/states.ts';
+import { HOMEBREW_ROOT } from '#lib/content/homebrew.ts';
+import { ROW_KIND } from '#lib/content/schemas.ts';
 import { localizedName } from '#lib/content/detail.ts';
 import type { Character } from '#lib/character/schema.ts';
 import type { ResourceOption } from '#lib/character/derive.ts';
@@ -27,6 +29,7 @@ import {
 } from './resources';
 import { rest } from './rests';
 import { settled } from './settle';
+import { storedCount } from './stored-count';
 
 /** A resource-option's `action_type` → the turn slot it consumes (`free` = none). */
 export const ACTION_TYPE_SLOT: Record<ResourceOption['actionType'], ActionSlot | null> = {
@@ -125,13 +128,22 @@ export const HEAL_ANSWERED = 'x';
 
 type Verb = (character: Character, run: ActionRun, arg: string, ctx: PlayContext) => PlayOutcome;
 
+/** The bare id a state an effect came from goes by, or null for a custom effect or a condition. */
+const catalogStateId = (source: string | undefined): string | null =>
+	source === undefined || source.startsWith(`${ROW_KIND.condition}:`)
+		? null
+		: (source.split(':').pop() ?? null);
+
 /** `apply_effect:<id>` — a NAMED catalog state (Rage), read off its row: tokens live by ref, valence,
- *  and its own clock. A named state does not stack — re-entering refreshes it. A missing id is
- *  SAID, never a silent nothing. */
+ *  and its own clock. The id is bare, matched with the character's edition and never the source
+ *  (`content.md` ▸ a content link is a bare id); where two sources carry it the user's homebrew fork
+ *  is the one, as it is on top everywhere else. A named state does not stack, whichever source put
+ *  it on — re-entering refreshes it. A missing id is SAID, never a silent nothing. */
 const applyCatalogEffect: Verb = (character, run, arg, ctx) => {
-	const row = addableStateRows(ctx.graph, character.system).find(
-		(state) => !isConditionRow(state) && state.effectiveId.split(':').pop() === arg,
+	const named = addableStateRows(ctx.graph, character.system).filter(
+		(state) => !isConditionRow(state) && state.id === arg,
 	);
+	const row = named.find((state) => state.root === HOMEBREW_ROOT) ?? named[0];
 	if (!row)
 		return {
 			...quietly(character),
@@ -142,7 +154,7 @@ const applyCatalogEffect: Verb = (character, run, arg, ctx) => {
 				},
 			],
 		};
-	const ended = endEffects(character, (effect) => effect.source === row.effectiveId, ctx);
+	const ended = endEffects(character, (effect) => catalogStateId(effect.source) === arg, ctx);
 	return chain(ended, (next) =>
 		next.play.death
 			? quietly(next)
@@ -219,7 +231,7 @@ const VERBS: Record<string, Verb> = {
 			{
 				character: {
 					...character,
-					play: { ...character.play, hp: { ...hp, temp: rolled.total } },
+					play: { ...character.play, hp: { ...hp, temp: storedCount(rolled.total) } },
 				},
 				log: [],
 				notices: [],

@@ -105,12 +105,12 @@ describe('the consent record is the store’s, and the page only holds a copy', 
 		const store = recordAnswering(true);
 		usePluginPrefsStore(store);
 		// the kill switch keeps the sandbox out of this test: consented, enabled, and not run
-		await setKillSwitch(true);
+		await setKillSwitch(true, 'en');
 		expect(await consentAndEnable(plugin, 'uk')).toBe(true);
 		expect(plugins.prefs.consent).toEqual({ p1: 'a'.repeat(64) });
 		expect(pluginStatus(plugin, plugins.prefs)).toBe('enabled');
 
-		await disablePlugin('p1');
+		await disablePlugin('p1', 'en');
 		expect(pluginStatus(plugin, plugins.prefs)).toBe('disabled');
 		await forgetPlugin('p1');
 		expect(pluginStatus(plugin, plugins.prefs)).toBe('needs_consent');
@@ -122,7 +122,7 @@ describe('the consent record is the store’s, and the page only holds a copy', 
 		usePluginPrefsStore(store);
 		plugins.prefs = { consent: { p1: 'a'.repeat(64) }, enabled: { p1: true }, killSwitch: true };
 		// the next thing the store answers is what stands, not what the page claimed
-		await setKillSwitch(true);
+		await setKillSwitch(true, 'en');
 		expect(plugins.prefs.consent).toEqual({});
 	});
 });

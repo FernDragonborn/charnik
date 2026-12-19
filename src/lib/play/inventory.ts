@@ -7,6 +7,7 @@
  * and attuned moves the sheet: an item's `hp_max` leaving has to pull hit points down wherever the
  * item was taken off. The list semantics are `#lib/character/inventory.ts`, shared with the builder.
  */
+import { storedCount } from './stored-count';
 import {
 	ATTUNEMENT_CAP,
 	addItem,
@@ -184,6 +185,6 @@ export function setCoin(
 	character: Character,
 	{ coin, count }: { coin: string; count: number },
 ): PlayOutcome {
-	const currency = { ...character.play.currency, [coin]: Math.max(0, Math.floor(count)) };
+	const currency = { ...character.play.currency, [coin]: storedCount(Math.floor(count)) };
 	return quietly({ ...character, play: { ...character.play, currency } });
 }
