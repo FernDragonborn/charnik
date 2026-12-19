@@ -350,9 +350,12 @@
   - **A browser build of iroh compiles `ring`'s C**, with `tls-ring` as the app uses it, so the
     machine that builds it needs clang with the wasm backend. The CI runners have one; a
     maintainer's Windows machine without LLVM does not, and `cargo check` stops at `ring`'s build
-    script. **Left:** with clang present, build `wire.rs` and `records.rs` unchanged for
-    `wasm32-unknown-unknown` (`RUSTFLAGS='--cfg getrandom_backend="wasm_js"'`), then the player
-    half, and write the spec from what fails.
+    script. With clang 18 (Ubuntu's `clang-18`), `wire.rs` and `records.rs` build for
+    `wasm32-unknown-unknown` unchanged, and the player half of `session.rs` fails only on bound
+    sockets; the spec is `../internals/table-link.md` ▸ A seat in a browser. **Left:** the three
+    socket uses behind `cfg(not(target_family = "wasm"))`, the clocks on `web-time`, the
+    wasm-bindgen wrapper crate, and a run in a browser — the timers, the knocking key's time, a
+    join through n0's relay.
 - **DEMO-FULL · the web demo saves, installs and fetches packs.** The maintainer's call
   (`../plan.md` ▸ The web demo carries everything a browser allows). The web build seeds the
   shipped packs into IndexedDB as the desktop seeds them onto disk (`content/provider.ts`), and
