@@ -265,7 +265,7 @@ All three keys optional; an empty object is a valid "nothing applies" answer.
   `override` layer are host-reserved in `api: 1`); `op` ∈ `add | set | mult`; `amount` must
   be finite, `|amount| ≤ 1000`; `label` ≤ 48 chars. The host prefixes every label with your
   `namespace` in the provenance trace — a plugin cannot masquerade as core math. An `op: "set"` folds
-  exactly like a content `set_override`: at YOUR declared layer (D12 — a set is no longer forced to
+  exactly like a content `set_override`: at YOUR declared layer (a set is not forced to
   `override`), most-potent-wins among the sets of that one layer, and a set in a later layer of
   `LAYER_SEQUENCE` then replaces whatever an earlier layer settled on. `add` folds at your declared
   layer too; `mult` multiplies the finished value, after every layer and before the caps, as a
@@ -312,8 +312,8 @@ object by these keys.
 
 The host asks `isPluginContributionTarget` (`character/derive-targets.ts`), which answers off the
 same `NUMERIC_TARGETS` the derive folds by, minus the group aliases above. There is no second list:
-the plugin host used to carry its own regex copy of this paragraph, and the copy drifted — eight of
-the keys documented here were rejected, and a rejected key takes the whole result down with it.
+a copy drifts from the one the derive folds by, and a key it wrongly rejects takes the whole result
+down with it.
 
 ## 5. Execution model: what your code runs inside
 

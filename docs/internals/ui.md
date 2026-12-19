@@ -1138,8 +1138,7 @@ Three icons stay hand-drawn because no set has them: `DamageIcon` (the thirteen 
 `svg.lucide`: a drawn glyph needs the same `flex: none` and the same hair below the baseline, and one
 that misses it sits ON the baseline and floats above the label beside it.
 
-**An icon-only control names itself** — its glyph used to be its accessible name, and an SVG has
-none, so pass `label` (which becomes `aria-label` plus `role="img"`). Beside a text label, leave
+**An icon-only control names itself** — an SVG has no accessible name of its own, so pass `label` (which becomes `aria-label` plus `role="img"`). Beside a text label, leave
 `label` unset or a screen reader reads it twice.
 
 **The app's own mark is one SVG**, `src/lib/assets/favicon.svg`: a crimson miniature on a gold base

@@ -84,13 +84,13 @@ a fake (`tooling.md`).
   cannot do that job — it answers `304` before it looks at any pack.
 - **The disk is settled before a throw escapes**, or the registry entry dies while the folders are
   half-swapped.
-- **A failed registry write reaches the user.** It used to be the one report nobody saw.
+- **A failed registry write reaches the user.**
 - **`recoverInterruptedApply`** finishes or reverses an apply that died mid-swap, on startup, and
   only for a pack the registry names or the app ships: a `notes.prev` folder the user made is theirs.
   A live pack with only its undo copy is already settled: no absent staging tree is removed or
   reported as a failed write.
-- **A lone `<pack>.prev` is unreachable** from either writer, so startup must not resurrect it. It
-  once did, which meant an uninstall quietly undid itself at the next launch.
+- **A lone `<pack>.prev` is unreachable** from either writer, so startup must not resurrect it:
+  resurrecting it would make an uninstall quietly undo itself at the next launch.
 - **Folder names are compared case-insensitively.** NTFS and APFS fold case, so `SRD-2024` installs
   over `srd-2024` unless the comparison does too.
 - **Every pack WRITE raises the in-flight flag** — apply, rename, rollback, uninstall — through
@@ -98,7 +98,7 @@ a fake (`tooling.md`).
   is in progress will read a lie, so `forgetUninstalledPacks` guards itself and the watcher does not
   reload mid-swap.
 - **`listFilesRecursive` throws on unreadable-but-present** rather than silently dropping a file,
-  which used to lose carry-over files during the swap.
+  since a file dropped there is a carry-over file lost in the swap.
 - **A rename moves the browse config's per-file toggles** with the pack, and its copies under
   `content-backups/`, which are listed by the folder they would be put back into.
 

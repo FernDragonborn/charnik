@@ -6,9 +6,8 @@
 > redeployed to that same URL**, so a change to this file includes that deploy.
 >
 > **Its source is [`effects.html`](effects.html), beside this file**, so the deploy is a publish of a
-> file you can diff rather than an archaeology exercise. It did not used to be: the page lived only
-> at that URL, so keeping it in step meant fetching the live HTML and hand-patching it, and it drifted
-> a whole effect kind behind before anyone noticed. Edit both in the same commit.
+> file you can diff. Edit both in the same commit: a change to one alone leaves the published page a
+> step behind this one.
 
 Charnik reads your rules out of CSV files you own. Most columns are plain facts: a name, a weight, a
 damage die. One column is different — **`effects`** — and it is the one that makes a number on the
