@@ -548,8 +548,13 @@ held to what a build of the code says. `src-tauri/table-link-web` is that build:
   (`--cfg getrandom_backend="wasm_js"`). Their three uses of bound sockets — `clear_ip_transports`
   and `bind_addr` when a table keeps saved addresses, `bound_sockets` behind `bind_addrs()` — stand
   behind `cfg(not(target_family = "wasm"))`: a browser endpoint binds no address. `mod.rs` and
-  `question.rs`, the Tauri commands and the question window, do not come; the wasm-bindgen exports
-  a page calls stand in `table-link-web` where they do.
+  `question.rs`, the Tauri commands and the question window, do not come. In their place
+  `table-link-web` exports the player's seat through wasm-bindgen — `join`, then `publish`,
+  `respond`, `record`, `redial`, `leave` — every value as the JSON the desktop's commands use, so
+  the page reads it with the same schemas. An invitation without a relay is refused as `bad_relay`
+  before anything dials.
+- **The seat runs in a worker.** The whole seat — the key search, the endpoint, its tasks — lives in
+  a dedicated worker the page talks to by message, so the page's thread never waits on it.
 - **Clocks and tasks.** `std`'s `Instant::now` and `SystemTime::now` panic in a browser, so the
   records and the session read `web-time`'s, which is `std`'s on the desktop. A wait the pace sets
   is laid on the timers' clock as the time left, never converted between clocks. Tasks and timers
@@ -558,7 +563,9 @@ held to what a build of the code says. `src-tauri/table-link-web` is that build:
   bytes, its public half, blake3 over the door — costs about 38 µs against 21 µs natively, so at 16
   bits a key takes 2.5 s on average and over 10 s for about one join in fifty; on the page's own
   thread that is a screen that does not answer for as long.
-- **The question is the page's own prompt.** Script that reaches the page — prose past DOMPurify and
+- **The question is the page's own prompt**, drawn in `design-preview/web-join-prompt-variants.html`:
+  the table's code is what tells a swapped invitation apart, so it is said with the relay-only route
+  and the one-session seat. Script that reaches the page — prose past DOMPurify and
   the CSP both — can press a prompt the page draws, where on the desktop it cannot reach the question
   window. The web build's CSP has a `script-src`, so that takes two layers failing.
 - **The key is the origin's**, in IndexedDB, readable by script in the page and evictable. A web

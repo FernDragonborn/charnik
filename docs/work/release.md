@@ -354,9 +354,12 @@
     `wasm32-unknown-unknown` unchanged, and the player half of `session.rs` fails only on bound
     sockets; the spec is `../internals/table-link.md` ▸ A seat in a browser. Those sockets stand
     behind a cfg, the clocks read `web-time`, and `src-tauri/table-link-web` builds the three
-    modules for wasm32 in CI, their tasks and timers on `n0-future`. **Left:** the wasm-bindgen
-    exports a page calls, the knocking key in a worker (measured in V8: 2.5 s on average), and a run
-    in a browser — a join through n0's relay.
+    modules for wasm32 in CI, their tasks and timers on `n0-future`, and the player's seat is
+    exported through wasm-bindgen (loaded and refusing bad invitations in chromium). **Left:** the
+    maintainer's pick among `design-preview/web-join-prompt-variants.html`; then the worker that
+    holds the seat (the key search alone is 2.5 s on average in V8), the web `TableLink` behind it,
+    the web build producing the wasm; and a join in a browser through n0's relay, with a person at
+    the GM's two native questions.
 - **DEMO-FULL · the web demo saves, installs and fetches packs.** The maintainer's call
   (`../plan.md` ▸ The web demo carries everything a browser allows). The web build seeds the
   shipped packs into IndexedDB as the desktop seeds them onto disk (`content/provider.ts`), and

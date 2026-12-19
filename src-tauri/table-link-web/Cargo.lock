@@ -2687,11 +2687,15 @@ dependencies = [
  "data-encoding",
  "getrandom 0.4.3",
  "iroh",
+ "js-sys",
  "log",
  "n0-future",
+ "send_wrapper",
  "serde",
  "serde_json",
  "tokio",
+ "wasm-bindgen",
+ "wasm-bindgen-futures",
  "web-time",
 ]
 
