@@ -70,7 +70,12 @@ export async function writeImport(
 	for (const save of saves) {
 		const { photo: _notInTheFile, ...build } = save.build;
 		const id = await uniqueCharacterId(storage, save.id);
-		await saveCharacter(storage, { ...save, id, build }, SAVE_MODE.overwrite);
+		// a new uid too: the file's own would make the import the same character as the one it came from
+		await saveCharacter(
+			storage,
+			{ ...save, id, uid: crypto.randomUUID(), build },
+			SAVE_MODE.overwrite,
+		);
 		imported.push(build.name);
 	}
 	return imported;

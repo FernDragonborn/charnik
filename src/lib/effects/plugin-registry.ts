@@ -76,8 +76,14 @@ export type PluginCallOutcome = (
 export interface PluginEvaluator {
 	/** Is this namespace:handlerName present AND enabled? (Missing → the token degrades without a call.) */
 	has(namespace: string, handlerName: string): boolean;
-	/** Run the handler synchronously. buildJson/playJson are the pre-serialized ctx halves. */
-	call(token: PluginTokenRef, buildJson: string, playJson: string): PluginCallOutcome;
+	/** Run the handler synchronously. buildJson/playJson are the pre-serialized ctx halves; `scope`
+	 *  is the character, and no state a handler keeps crosses from one character to another. */
+	call(
+		token: PluginTokenRef,
+		buildJson: string,
+		playJson: string,
+		scope: string,
+	): PluginCallOutcome;
 	/** The REAL load error for a plugin that failed to evaluate (`main.js failed to load: SyntaxError
 	 *  …`), so a broken plugin reports WHY instead of a generic "handler not registered". */
 	loadError?(namespace: string): string | undefined;
@@ -304,6 +310,7 @@ export function expandPluginEffects(
 				full: JSON.stringify([token, buildJson, playJson]),
 				buildJson,
 				playJson,
+				scope,
 			};
 			// fail-closed counter is per (namespace, handler, character) — a fail on THIS handler, for
 			// THIS character only
@@ -332,6 +339,7 @@ interface TokenKeys {
 	full: string;
 	buildJson: string;
 	playJson: string;
+	scope: string;
 }
 
 /** Resolve ONE plugin token to its validated result — a memo hit or a fresh sandbox call — or a
@@ -367,7 +375,7 @@ function resolvePluginToken(
 		budget.over = true;
 		return { ok: false, reason: 'plugin budget for this computation exhausted' };
 	}
-	const outcome = evaluator.call(ref, keys.buildJson, keys.playJson);
+	const outcome = evaluator.call(ref, keys.buildJson, keys.playJson, keys.scope);
 	budget.steps += outcome.steps;
 	if (!outcome.ok) {
 		noteFailure(fkey, outcome.reason);

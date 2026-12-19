@@ -10,9 +10,9 @@ import type { Character } from '#lib/character/schema.ts';
 import type { LogEntry } from './logger';
 import { LogLevel } from './logger';
 
-/** A redacted, shareable summary of the active character — build shape only, zero free-text. */
+/** A redacted, shareable summary of the active character — build shape only, zero free-text. Its
+ *  id is left out too: an id is a slug of the name the player gave. */
 export interface CharacterSummary {
-	id: string;
 	system: string;
 	classes: { class: string; level: number; subclass?: string }[];
 	totalLevel: number;
@@ -41,7 +41,6 @@ export function summarizeCharacter(character: Character): CharacterSummary {
 		...(c.subclass ? { subclass: c.subclass } : {}),
 	}));
 	return {
-		id: character.id,
 		system: character.system,
 		classes,
 		totalLevel: classes.reduce((sum, c) => sum + c.level, 0),
@@ -79,10 +78,34 @@ export function buildDiagnostics(input: DiagnosticsInput): DiagnosticsBundle {
 		log: input.logTail.map((e) => ({
 			level: e.level,
 			time: new Date(e.ts).toISOString(),
-			msg: e.msg,
-			...(e.ctx ? { ctx: e.ctx } : {}),
+			msg: redactText(e.msg),
+			...(e.ctx ? { ctx: redactContext(e.ctx) } : {}),
 		})),
 	};
+}
+
+/** The parts of a logged path that name a person: the account a home folder is named after, and a
+ *  character's folder, which is a slug of the character's name. */
+const PERSONAL_PATH_PARTS: readonly [RegExp, string][] = [
+	[/([\\/](?:Users|home)[\\/])[^\\/\s"']+/gi, '$1<user>'],
+	[/(characters[\\/])[^\\/\s"']+/gi, '$1<character>'],
+];
+
+/** A log line with the personal parts of every path in it replaced. */
+export function redactText(text: string): string {
+	return PERSONAL_PATH_PARTS.reduce((out, [part, with_]) => out.replace(part, with_), text);
+}
+
+function redactContext(ctx: Record<string, unknown>): Record<string, unknown> {
+	const redact = (value: unknown): unknown =>
+		typeof value === 'string'
+			? redactText(value)
+			: Array.isArray(value)
+				? value.map(redact)
+				: value !== null && typeof value === 'object'
+					? Object.fromEntries(Object.entries(value).map(([k, v]) => [k, redact(v)]))
+					: value;
+	return Object.fromEntries(Object.entries(ctx).map(([key, value]) => [key, redact(value)]));
 }
 
 /** Pretty JSON for the clipboard — fenced so it pastes cleanly into a GitHub issue body. */

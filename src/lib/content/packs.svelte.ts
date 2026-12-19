@@ -190,6 +190,9 @@ const hasControlChar = (name: string): boolean => [...name].some((c) => c.charCo
 export function isUsablePackFolderName(name: string): boolean {
 	if (name === '' || ILLEGAL_CHAR.test(name) || TRAILING_DOT_OR_SPACE.test(name)) return false;
 	if (hasControlChar(name) || DEVICE_NAME.test(name.split('.')[0] ?? '')) return false;
+	// a pack's name keys the plain objects the config is read into: `__proto__` would set their
+	// prototype instead of naming a pack
+	if (name in Object.prototype) return false;
 	return !isReservedPackName(name);
 }
 
@@ -269,7 +272,9 @@ function usableFolderKeys<T>(raw: Partial<Record<string, T>> | undefined): Recor
 	return Object.fromEntries(Object.entries(raw).filter(([pack]) => isUsablePackFolderName(pack)));
 }
 
-const isUpdateMode = (v: unknown): v is UpdateMode => typeof v === 'string' && v in UPDATE_MODE;
+const UPDATE_MODES: readonly string[] = Object.values(UPDATE_MODE);
+const isUpdateMode = (v: unknown): v is UpdateMode =>
+	typeof v === 'string' && UPDATE_MODES.includes(v);
 const isRecord = <T>(v: unknown): v is Record<string, T> =>
 	typeof v === 'object' && v !== null && !Array.isArray(v);
 

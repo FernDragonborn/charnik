@@ -48,8 +48,8 @@
 
 	async function toggle(p: DiscoveredPlugin) {
 		const status = pluginStatus(p, plugins.prefs);
-		if (status === 'enabled') await disablePlugin(p.namespace);
-		else if (status === 'disabled') await enableConsented(p);
+		if (status === 'enabled') await disablePlugin(p.namespace, app.activeLocale);
+		else if (status === 'disabled') await enableConsented(p, app.activeLocale);
 		else if (status === 'needs_consent' || status === 'code_changed') consentFor = p;
 	}
 
@@ -84,7 +84,7 @@
 			<button
 				class="pill-btn"
 				class:accent={plugins.prefs.killSwitch}
-				onclick={() => setKillSwitch(!plugins.prefs.killSwitch)}
+				onclick={() => setKillSwitch(!plugins.prefs.killSwitch, app.activeLocale)}
 			>
 				{plugins.prefs.killSwitch
 					? $_('settings.plugins.killSwitchOn')

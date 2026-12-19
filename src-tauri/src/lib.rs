@@ -271,6 +271,9 @@ fn format_log_line(
     // best-effort: a pair that cannot be formatted leaves the line without its context, not unwritten
     let _ = record.key_values().visit(&mut pairs);
     let now = tauri_plugin_log::TimezoneStrategy::UseUtc.get_now();
+    // one record is one line: a message or a value carrying a line break would write lines of its
+    // own, and a forged line reads like any other
+    let one_line = |text: String| text.replace('\n', "\\n").replace('\r', "\\r");
     out.finish(format_args!(
         "[{}-{:02}-{:02}][{:02}:{:02}:{:02}][{}][{}] {}{}",
         now.year(),
@@ -281,8 +284,8 @@ fn format_log_line(
         now.second(),
         record.target(),
         record.level(),
-        message,
-        pairs.0
+        one_line(message.to_string()),
+        one_line(pairs.0)
     ));
 }
 
@@ -352,6 +355,18 @@ fn open_app_dir(app: tauri::AppHandle, which: String) -> Result<(), String> {
         .map_err(|e| e.to_string())
 }
 
+/// Is this one of the app's own pages, as a release serves them: `tauri://localhost` (Linux, macOS),
+/// `http(s)://tauri.localhost` on its scheme's own port (Windows), or a blank page. Another port, or
+/// another host under the `tauri` scheme, is not the app.
+fn is_app_url(url: &tauri::Url) -> bool {
+    match url.scheme() {
+        "tauri" => url.host_str() == Some("localhost"),
+        "http" | "https" => url.host_str() == Some("tauri.localhost") && url.port().is_none(),
+        "about" => url.path() == "blank",
+        _ => false,
+    }
+}
+
 /// Build the window `tauri.conf.json` describes (it says `create: false`, so this is the only place it
 /// is made) with one rule a config file cannot state: no page gets a second window. WebView2 answers
 /// an unhandled new-window request — a middle click, a `target="_blank"` link — by opening one on the
@@ -375,9 +390,7 @@ fn open_main_window(app: &tauri::AppHandle) -> Result<(), Box<dyn std::error::Er
         // the page's click handler is the first guard against an outside link replacing the app;
         // this is the one that does not depend on the page's script running at all (S15)
         .on_navigation(move |url| {
-            let own = matches!(url.scheme(), "tauri" | "about")
-                || url.host_str() == Some("tauri.localhost")
-                || dev_origin.as_ref() == Some(&url.origin());
+            let own = is_app_url(url) || dev_origin.as_ref() == Some(&url.origin());
             if !own && matches!(url.scheme(), "http" | "https") {
                 if let Err(e) = navigator.opener().open_url(url.as_str(), None::<&str>) {
                     log::warn!("could not open {url} in the browser: {e}");
@@ -548,7 +561,7 @@ pub fn run() {
                         tauri_plugin_log::TargetKind::LogDir { file_name: None },
                     ))
                     .max_file_size(5_000_000 /* 5 MB per file before rotating */)
-                    .rotation_strategy(tauri_plugin_log::RotationStrategy::KeepAll)
+                    .rotation_strategy(tauri_plugin_log::RotationStrategy::KeepSome(5))
                     .build(),
             )?;
             Ok(())
@@ -561,6 +574,20 @@ pub fn run() {
 mod tests {
     use super::*;
     use tauri::ipc::InvokeBody;
+
+    /* audit-dec-18 N5: `tauri.localhost` was the app's own on any scheme and port */
+    #[test]
+    fn only_the_app_s_own_pages_are_its_own() {
+        let own = |text: &str| is_app_url(&tauri::Url::parse(text).expect("a url"));
+        assert!(own("tauri://localhost/roster"));
+        assert!(own("http://tauri.localhost/roster"));
+        assert!(own("https://tauri.localhost/"));
+        assert!(own("about:blank"));
+        assert!(!own("http://tauri.localhost:8080/"));
+        assert!(!own("tauri://elsewhere/"));
+        assert!(!own("ftp://tauri.localhost/"));
+        assert!(!own("https://example.com/"));
+    }
 
     #[test]
     fn a_file_body_is_read_from_either_ipc_path() {

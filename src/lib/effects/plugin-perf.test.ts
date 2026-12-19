@@ -101,7 +101,9 @@ describe('real QuickJS step cost', () => {
 		const b = JSON.stringify(ctx().build);
 		const p = JSON.stringify(ctx().play);
 		// the first call is the cold one, and the one the memo keeps — it must be as cheap as the rest
-		const costs = Array.from({ length: 20 }, () => ev.call(ref('plugin:ns1:h'), b, p));
+		const costs = Array.from({ length: 20 }, () =>
+			ev.call(ref('plugin:ns1:h'), b, p, 'character-1'),
+		);
 		expect(costs.every((c) => c.ok)).toBe(true);
 		expect(Math.max(...costs.map((c) => c.steps))).toBeLessThanOrEqual(2);
 	});

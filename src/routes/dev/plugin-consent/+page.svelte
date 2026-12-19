@@ -56,16 +56,15 @@
 		const before = await prefs.read();
 		check('the record reads', typeof before.killSwitch === 'boolean');
 
-		const flipped = await prefs.setKillSwitch(!before.killSwitch);
-		check('the kill switch is written', flipped.killSwitch === !before.killSwitch);
-		check(
-			'…and is what a fresh read answers',
-			(await prefs.read()).killSwitch === flipped.killSwitch,
-		);
-		await prefs.setKillSwitch(before.killSwitch);
-		check('…and is put back', (await prefs.read()).killSwitch === before.killSwitch);
+		const armed = await prefs.setKillSwitch(true, app.activeLocale);
+		check('the kill switch is armed without a question', armed.killSwitch);
+		check('…and is what a fresh read answers', (await prefs.read()).killSwitch);
+		// lifting it is a native question (audit-dec-18 N4): answer it by hand, either way
+		say('   lifting it asks natively — answer the dialog');
+		const lifted = await prefs.setKillSwitch(false, app.activeLocale);
+		say(`   answered: the switch is ${lifted.killSwitch ? 'still armed' : 'lifted'}`);
 
-		const enabled = await prefs.setEnabled(NAMESPACE, true);
+		const enabled = await prefs.setEnabled(NAMESPACE, true, app.activeLocale);
 		check('a plugin nobody consented to cannot be switched on', !has(enabled));
 
 		const forged = await prefs

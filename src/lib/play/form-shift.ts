@@ -5,6 +5,7 @@
  * (`effects/facts.ts` ▸ `FormRules`) — so nothing here knows what a druid is. What ENDS a form
  * without being asked is `./settle`.
  */
+import { storedCount } from './stored-count';
 import { LOG_KIND } from '#lib/character/log-kind.ts';
 import type { Character } from '#lib/character/schema.ts';
 import { formStatTokens } from '#lib/character/forms.ts';
@@ -66,7 +67,10 @@ export function assumeForm(
 				hp: {
 					...own.hp,
 					current: ownHp ? Number(row.data.hp) : own.hp.current,
-					temp: rules.tempHp === undefined ? own.hp.temp : Math.max(own.hp.temp, rules.tempHp),
+					temp:
+						rules.tempHp === undefined
+							? own.hp.temp
+							: storedCount(Math.max(own.hp.temp, rules.tempHp)),
 				},
 				effects: [...own.effects, carrier],
 			},

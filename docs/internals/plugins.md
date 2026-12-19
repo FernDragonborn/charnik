@@ -332,7 +332,9 @@ the keys documented here were rejected, and a rejected key takes the whole resul
   and `FinalizationRegistry` are removed (entropy, timing side-channels, and GC-observation all
   break reproducibility — and memoization assumes determinism). Same
   `(token, ctx)` MUST produce the same result — results are **memoized**: your handler may be
-  called once and its answer reused for hours. Never rely on call counts or hidden state.
+  called once and its answer reused for hours. A handler is stateless: never rely on call counts or
+  on state kept between calls. The host holds it to that across characters — a context that ran for
+  one character is dropped before another's call, so nothing a handler keeps crosses between them.
 - **Budgets.** Per call: 100 interpreter steps and 8 MB memory; per sheet computation: 400 steps
   across ALL plugin tokens — beyond it, remaining tokens degrade to notes for that computation. A
   step is one QuickJS interrupt check (loop iterations and regexp backtracking both count), so the
@@ -380,8 +382,9 @@ the keys documented here were rejected, and a rejected key takes the whole resul
    by Rust commands (`src-tauri/src/plugin_consent.rs`), in a directory the capability denies
    (`security.md` §2). The page holds a copy of the record and every change answers the record as
    it then stands (`PluginPrefsStore`). What the page may do without a dialog only ever shrinks
-   it or chooses among what was allowed: forget a plugin, switch one off, switch one back on
-   where its consent still stands, flip the kill switch. Each file is **length-prefixed** (8-byte big-endian byte count) so the two files are
+   it: forget a plugin, switch one off, arm the kill switch. Switching a plugin back on asks its
+   consent question again natively, and lifting the kill switch asks one of its own
+   (`nativeResume`), since page script must not turn back on what the user turned off. Each file is **length-prefixed** (8-byte big-endian byte count) so the two files are
    domain-separated. A bare `main.js ‖ plugin.json` concatenation is ambiguous: bytes moved across
    the file boundary (shrink `main.js` by N, grow `plugin.json` by N) yield the SAME digest while
    both files differ — a length prefix makes the boundary part of what's signed, closing that seam.

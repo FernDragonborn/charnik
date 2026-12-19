@@ -160,6 +160,8 @@ interface LoadedPlugin {
 	loadError: string | null;
 	/** The steps the last boot spent — a reboot is charged to the call that pays for it. */
 	bootSteps: number;
+	/** The character the live context has run for; null before its first call. */
+	scope: string | null;
 }
 
 /** Did the evaluation just run spend past its step budget, or end past its backstop? */
@@ -410,6 +412,7 @@ export async function createSandboxEvaluator(
 			budget: { used: 0, limit: 0, backstopAt: 0 },
 			loadError: null,
 			bootSteps: 0,
+			scope: null,
 		};
 		p.loadError = bootPlugin(mod, p); // boot failure leaves passiveHandlers empty → has() = false
 		plugins.set(spec.namespace, p);
@@ -422,10 +425,16 @@ export async function createSandboxEvaluator(
 		loadError(namespace) {
 			return plugins.get(namespace)?.loadError ?? undefined;
 		},
-		call(token: PluginTokenRef, buildJson: string, playJson: string): PluginCallOutcome {
+		call(token, buildJson, playJson, scope): PluginCallOutcome {
 			const p = plugins.get(token.namespace);
 			if (!p || !p.passiveHandlers.has(token.handlerName))
 				return { ok: false, reason: 'handler not registered', steps: 0 };
+			// a handler is stateless by contract, and the host holds it to that across characters: a
+			// context that ran for one is dropped before another's call, so nothing it kept leaks
+			if (p.scope !== scope) {
+				if (p.scope !== null) disposePlugin(p);
+				p.scope = scope;
+			}
 			return callPlugin(p, token, buildJson, playJson);
 		},
 		dispose() {

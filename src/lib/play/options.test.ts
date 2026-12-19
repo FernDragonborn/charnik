@@ -503,6 +503,27 @@ describe.each(['5e', '5.5e'] as const)('option actions · %s', (system) => {
 		expect(missing.notices[0]?.text).toMatchObject({ key: 'combat.notice.effectMissing' });
 	});
 
+	/* audit-dec-18 M3: the refresh matched only the row it picked, so the same state from another
+	   source stacked on top of it */
+	it('a named state refreshes whichever source put it on', () => {
+		const c = build('barbarian', 3, (x) => {
+			x.play.effects = [
+				{
+					iid: 'from-another-pack',
+					label: 'Rage',
+					effects: [],
+					positive: true,
+					source: 'effect:Another Pack:rage',
+				},
+			];
+		});
+		const run = { name: 'Probe', action: 'apply_effect:rage', effectRounds: 7 };
+		const after = runAction(c, run, ctx()).character;
+		const rages = after.play.effects.filter((effect) => effect.source?.endsWith(':rage'));
+		expect(rages).toHaveLength(1);
+		expect(rages[0]?.iid).not.toBe('from-another-pack');
+	});
+
 	it('a formula that did not resolve is not rolled, and says so where it was pressed', () => {
 		const c = build('fighter', 3);
 		for (const verb of ['heal', 'roll']) {

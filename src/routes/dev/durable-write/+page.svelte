@@ -86,15 +86,20 @@
 			saved.resolved ? String(saved.value) : saved.reason,
 		);
 
-		const on = await invokeRaw('set_plugin_kill_switch', { on: true });
-		const off = await invokeRaw('set_plugin_kill_switch', { on: false });
+		// both writes ask nothing: arming the switch, and switching a plugin off
+		const on = await invokeRaw('set_plugin_kill_switch', { on: true, locale: 'en' });
+		const off = await invokeRaw('set_plugin_enabled', {
+			namespace: 'probe-durable',
+			enabled: false,
+			locale: 'en',
+		});
 		const prefs = await invokeRaw('plugin_prefs');
 		check(
-			'plugins.json is rewritten both ways',
+			'plugins.json is rewritten each time',
 			on.resolved &&
 				off.resolved &&
 				prefs.resolved &&
-				JSON.stringify(prefs.value).includes('false'),
+				JSON.stringify(prefs.value).includes('"probe-durable":false'),
 			JSON.stringify(prefs),
 		);
 	}
