@@ -44,11 +44,16 @@ import {
 const CALL_STEP_BUDGET = 100;
 /** Step budget for evaluating `main.js` itself (once per boot). */
 const LOAD_STEP_BUDGET = 500;
-/** Wall-clock backstops behind the step budgets. Steps do not bound time: a native builtin
- *  (`JSON.stringify` of a megabyte, `'x'.repeat(4e6)`) runs tens of ms between two checks. Far above
- *  any honest handler, so only a pathological plugin ever meets them. */
+/** Wall-clock backstops behind the step budgets, for the work neither the interrupt nor the builtin
+ *  charge below sees. A call or boot that ENDS past one is a limit trip whatever it returned: the
+ *  check runs only at an interrupt, so an overrun is caught when the work is done, not stopped mid-way
+ *  — stopping a native builtin mid-way needs a thread the host can kill, and derive is synchronous. */
 const CALL_BACKSTOP_MS = 50;
 const LOAD_BACKSTOP_MS = 250;
+/** Characters or elements a builtin may read or return per step it is charged. A step is about ten
+ *  thousand branches of plugin code; a builtin walks sixteen thousand characters in far less, so the
+ *  charge is generous to honest work, and the host's own parse of a ctx below that size costs none. */
+const BUILTIN_UNITS_PER_STEP = 16 * 1024;
 /** Sandbox memory limit, bytes. */
 const MEMORY_LIMIT = 8 * 1024 * 1024;
 /** Sandbox stack limit, bytes. */
@@ -62,6 +67,57 @@ const MAX_MAIN_JS_BYTES = 256 * 1024;
  *  its intrinsic must stay on for the host's own `evalCode` boundary. */
 const SETUP_SCRIPT = `
 "use strict";
+// Steps for the work a native builtin does between two interrupt checks: QuickJS checks about once
+// per ten thousand branches, so a loop of 'x'.repeat(4e6) ran for seconds at zero steps. Every
+// builtin whose work grows with its input is wrapped to charge the characters or elements it reads
+// before it runs and what it returns after, through the host's spend(), which throws once the
+// budget is gone. What the wrappers need is captured here, before any plugin code can replace it.
+const spend = globalThis.__charnikSpend;
+delete globalThis.__charnikSpend;
+const apply = Reflect.apply;
+const defineProperty = Object.defineProperty;
+const PER_STEP = ${BUILTIN_UNITS_PER_STEP};
+let pending = 0;
+const sizeOf = (v) => (v !== null && v !== undefined && typeof v.length === "number" ? v.length : 0);
+const charge = (units) => {
+	pending += units;
+	if (pending < PER_STEP) return;
+	const steps = Math.floor(pending / PER_STEP);
+	pending -= steps * PER_STEP;
+	spend(steps);
+};
+const guard = (owner, names) => {
+	for (let i = 0; i < names.length; i++) {
+		const name = names[i];
+		const native = owner[name];
+		if (typeof native !== "function") continue;
+		const guarded = {
+			[name](...args) {
+				let units = sizeOf(this);
+				for (let j = 0; j < args.length; j++) units += sizeOf(args[j]);
+				charge(units);
+				const out = apply(native, this, args);
+				charge(sizeOf(out));
+				return out;
+			},
+		}[name];
+		defineProperty(owner, name, { value: guarded, writable: false, configurable: false });
+	}
+};
+guard(String.prototype, ["repeat", "padStart", "padEnd", "split", "replace", "replaceAll", "concat",
+	"normalize", "toLowerCase", "toUpperCase", "toLocaleLowerCase", "toLocaleUpperCase", "trim",
+	"trimStart", "trimEnd", "indexOf", "lastIndexOf", "includes", "match", "matchAll", "search",
+	"localeCompare", "toWellFormed", "isWellFormed"]);
+guard(Array.prototype, ["join", "toString", "toLocaleString", "sort", "toSorted", "reverse",
+	"toReversed", "fill", "splice", "toSpliced", "concat", "flat", "indexOf", "lastIndexOf",
+	"includes", "copyWithin", "with"]);
+guard(Object.getPrototypeOf(Uint8Array.prototype), ["fill", "set", "sort", "toSorted",
+	"join", "indexOf", "lastIndexOf", "includes", "reverse", "toReversed", "copyWithin", "with"]);
+guard(RegExp.prototype, ["exec", "test"]);
+guard(JSON, ["parse", "stringify"]);
+guard(Object, ["keys", "values", "entries", "assign", "fromEntries", "getOwnPropertyNames"]);
+guard(Array, ["from", "of"]);
+guard(String, ["fromCharCode", "fromCodePoint", "raw"]);
 Math.random = () => { throw new Error("Math.random is removed (determinism is mandatory)"); };
 Object.freeze(Math);
 // the call wrapper reports what the handler READ through JSON.stringify, and that report decides
@@ -102,7 +158,13 @@ interface LoadedPlugin {
 	/** The REAL main.js load error (`SyntaxError: …`), surfaced to the author instead of a generic
 	 *  "handler not registered". `null` once the plugin loaded cleanly. */
 	loadError: string | null;
+	/** The steps the last boot spent — a reboot is charged to the call that pays for it. */
+	bootSteps: number;
 }
+
+/** Did the evaluation just run spend past its step budget, or end past its backstop? */
+const overran = (budget: StepBudget): boolean =>
+	budget.used > budget.limit || now() > budget.backstopAt;
 
 /** Read a thrown sandbox value as a short author-facing message (`SyntaxError: …`). Never throws. */
 function errText(context: QuickJSContext, handle: QuickJSHandle): string {
@@ -168,7 +230,18 @@ function bootPlugin(mod: QuickJSWASMModule, p: LoadedPlugin): string | null {
 	});
 	p.runtime = runtime;
 	p.context = context;
+	p.bootSteps = 0;
 	armBudget(p.budget, LOAD_STEP_BUDGET, LOAD_BACKSTOP_MS);
+
+	// the one host function a sandbox holds: the setup script captures it and deletes the global
+	const spend = context.newFunction('spend', (stepsHandle) => {
+		const steps = context.getNumber(stepsHandle);
+		p.budget.used += Number.isFinite(steps) && steps > 0 ? steps : 0;
+		if (p.budget.used > p.budget.limit) return { error: context.newError(OVER_BUDGET) };
+		return undefined;
+	});
+	context.setProp(context.global, '__charnikSpend', spend);
+	spend.dispose();
 
 	const setup = context.evalCode(SETUP_SCRIPT, 'charnik-setup.js');
 	if (setup.error) {
@@ -179,6 +252,12 @@ function bootPlugin(mod: QuickJSWASMModule, p: LoadedPlugin): string | null {
 	setup.value.dispose();
 
 	const main = context.evalCode(p.code, 'main.js');
+	p.bootSteps += p.budget.used;
+	if (!main.error && overran(p.budget)) {
+		main.value.dispose();
+		disposePlugin(p);
+		return `main.js failed to load: ${OVER_BUDGET}`;
+	}
 	if (main.error) {
 		// keep the REAL error (SyntaxError / ReferenceError + message) — this is the author's fix hint
 		const msg = errText(context, main.error);
@@ -200,6 +279,7 @@ function bootPlugin(mod: QuickJSWASMModule, p: LoadedPlugin): string | null {
 		disposePlugin(p);
 		return 'handler discovery failed';
 	}
+	p.bootSteps += p.budget.used;
 	const raw = context.getString(names.value);
 	names.value.dispose();
 	try {
@@ -231,12 +311,16 @@ function callPlugin(
 	buildJson: string,
 	playJson: string,
 ): PluginCallOutcome {
-	// context recycled after a limit trip (PLG-SEC 8): rebuild lazily
+	// context recycled after a limit trip (PLG-SEC 8): rebuild lazily, and charge the rebuild to this
+	// call — a reboot paid for by nothing let a plugin that tripped cost seconds on every derive
+	let rebootSteps = 0;
 	if (!p.context) {
 		const err = (p.loadError = bootPlugin(getModuleSync(), p));
-		// the reboot's own steps are not charged to the call: the load budget bounds them, and the
-		// registry's wall backstop bounds the derive
-		if (err || !p.context) return { ok: false, reason: err ?? 'sandbox unavailable', steps: 0 };
+		rebootSteps = p.bootSteps;
+		if (err || !p.context) {
+			const reason = err?.endsWith(OVER_BUDGET) ? OVER_BUDGET : (err ?? 'sandbox unavailable');
+			return { ok: false, reason, steps: rebootSteps };
+		}
 	}
 	const context = p.context;
 
@@ -265,7 +349,14 @@ function callPlugin(
 
 	armBudget(p.budget, CALL_STEP_BUDGET, CALL_BACKSTOP_MS);
 	const res = context.evalCode(code, 'charnik-call.js');
-	const steps = p.budget.used;
+	const steps = rebootSteps + p.budget.used;
+	// a handler that caught the over-budget throw, or ran past the backstop between two checks, still
+	// tripped the limit: what it returned is not believed
+	if (!res.error && overran(p.budget)) {
+		res.value.dispose();
+		disposePlugin(p);
+		return { ok: false, reason: OVER_BUDGET, steps };
+	}
 	if (res.error) {
 		// an interrupt / OOM / stack trip lands here (the in-sandbox try can't catch those). The
 		// context is dropped rather than rebuilt in place: re-evaluating `main.js` is unbounded
@@ -318,6 +409,7 @@ export async function createSandboxEvaluator(
 			context: null,
 			budget: { used: 0, limit: 0, backstopAt: 0 },
 			loadError: null,
+			bootSteps: 0,
 		};
 		p.loadError = bootPlugin(mod, p); // boot failure leaves passiveHandlers empty → has() = false
 		plugins.set(spec.namespace, p);

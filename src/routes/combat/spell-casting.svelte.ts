@@ -24,6 +24,7 @@ import {
 	spellcastingBlock,
 } from '#lib/play/cast.ts';
 import { PLAY_REQUEST, type PlayContext, type PlayOutcome } from '#lib/play/outcome.ts';
+import { cappedStrikes } from '#lib/play/options.ts';
 import {
 	effectsCaption,
 	canTogglePreparedFor,
@@ -363,7 +364,7 @@ export class SpellCasting {
 	 *  the player to roll the rest by hand, because the per-instance roller did not exist yet. */
 	volleyOf(r: SpellRow, slotLevel: number): number {
 		for (const res of this.evalUpcastAt(r, slotLevel))
-			if (!('error' in res) && res.kind === 'count' && res.flat > 1) return res.flat;
+			if (!('error' in res) && res.kind === 'count' && res.flat > 1) return cappedStrikes(res.flat);
 		return 1;
 	}
 

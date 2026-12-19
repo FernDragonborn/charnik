@@ -378,6 +378,8 @@ async function casterGraphOf(): Promise<ContentGraph> {
 			`flat_heal,5.5e,${S},Flat Heal,1,evocation,action,Touch,Instantaneous,V S,false,auto,,70,heal:per_slot(10),`,
 			// a COUNT spell (Scorching Ray-style): its ray count scales as an absolute total (items 1/8)
 			`scorch,5.5e,${S},Scorch,2,evocation,action,120 ft,Instantaneous,V S,false,attack,,2d6 fire,count:slot+1,`,
+			// a count a pack typo makes a hundred million (audit-dec-18 M5)
+			`flood,5.5e,${S},Flood,2,evocation,action,120 ft,Instantaneous,V S,false,attack,,2d6 fire,count:100000000,`,
 			// a COUNT cantrip (Eldritch Blast): scales BEAMS not die size → must not die-multiply (item 9)
 			`blast,5.5e,${S},Blast,0,evocation,action,120 ft,Instantaneous,V S,false,attack,,1d10 force,"count:step(level, 1->1, 5->2, 11->3, 17->4)",`,
 			// a DIE-scaling cantrip (Fire Bolt): its die DOES multiply at 5/11/17 (unchanged, item 9)
@@ -640,6 +642,12 @@ describe('CombatVM · structured upcast folds into the cast roll (UPCAST slice 1
 		expect(lines.at(-1)).toBe(
 			`roller.note.upcastPreview|${combat.castableSlots(r).at(-1)}|+${(combat.castableSlots(r).at(-1) ?? 0) - 1}d8`,
 		);
+	});
+
+	it('a count past what one action fires is held to the attack cap (audit-dec-18 M5)', () => {
+		const r = spellRow(graph, `spell:${S}:flood`, 'on')!;
+		expect(combat.castPreview(r, 3)).toContain('12');
+		expect(combat.castPreview(r, 3)).not.toContain('100000000');
 	});
 
 	it('castPreview: a count spell shows its scaled total (Scorching Ray-style, item 8)', () => {

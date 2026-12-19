@@ -127,3 +127,46 @@ describe('renderContentMarkdownInline', () => {
 		);
 	});
 });
+
+/* audit-dec-18 P1, P4, P5, P6 — prose a pack ships that hung or crashed the screen showing it */
+describe('prose the renderer cannot be trusted with', () => {
+	const fast = (render: () => string): string => {
+		const started = performance.now();
+		const html = render();
+		expect(performance.now() - started).toBeLessThan(500);
+		return html;
+	};
+
+	it('a long run of newlines before a table renders at once', () => {
+		const html = fast(() =>
+			renderContentMarkdown(`a${'\n'.repeat(40_000)}<table><tr><td>x</td></tr></table>`),
+		);
+		expect(html).toContain('<table>');
+	});
+
+	it('prose nested thousands deep is shown as its text, not a crash', () => {
+		const quotes = fast(() => renderContentMarkdown(`${'>'.repeat(50_000)} deep`));
+		expect(quotes).toContain('deep');
+		expect(quotes).not.toContain('<blockquote>');
+		const list = fast(() => renderContentMarkdown(`${'- '.repeat(2_000)}deep`));
+		expect(list).toContain('deep');
+		const indented = Array.from({ length: 2_000 }, (_, i) => `${'  '.repeat(i)}- item`).join('\n');
+		expect(fast(() => renderContentMarkdown(indented))).toContain('item');
+	});
+
+	it('ordinary nesting still renders as Markdown', () => {
+		expect(renderContentMarkdown('> quoted\n\n- one\n  - two')).toContain('<blockquote>');
+	});
+
+	it('a long run of one emphasis character is literal text, quickly', () => {
+		const run = '*'.repeat(50_000);
+		expect(fast(() => renderContentMarkdown(run))).toContain('***');
+		expect(fast(() => renderContentMarkdownInline(run))).toContain('***');
+	});
+
+	it('drops id and name, which would shadow a window global the app reads', () => {
+		const html = renderContentMarkdown('<a id="isTauri" name="x" href="#a">link</a>');
+		expect(html).not.toContain('id=');
+		expect(html).not.toContain('name=');
+	});
+});
