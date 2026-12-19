@@ -335,7 +335,9 @@ read the report. `/dev/packs-write` is the worked example.
   `tools/read-window.ps1 -TitlePart "open a table"` prints what it rendered. That script finds the
   window by an ASCII part of its title — Windows PowerShell 5 reads a `.ps1` without a BOM as ANSI,
   so a title with `—` in it is never found — and walks UI Automation inside that one window only.
-  UI Automation reads a webview's text but cannot press its buttons (no InvokePattern).
+  UI Automation reads a webview's text but cannot press its buttons (no InvokePattern). A native
+  dialog's buttons are Win32 windows, pressed with `-Press "<its name>"`: `/dev/plugin-consent` lifts
+  the kill switch, and `-TitlePart "let plugins run again" -Press "Keep them off"` answers it.
 - Stopping `pnpm tauri dev` kills the cargo wrapper but **leaves `app.exe` alive**. Kill it
   explicitly, or windows accumulate and several probe instances fight over the same scratch folder
   and produce nonsense.

@@ -343,9 +343,8 @@ the keys documented here were rejected, and a rejected key takes the whole resul
   call, 100 ms a computation) for what a step cannot see. A native builtin runs between two
   checks, so every builtin whose work grows with its input — `repeat`, `join`, `JSON.stringify`,
   `split`, `sort` and the rest — charges a step per 16 Ki characters or elements it reads and
-  returns, and throws once the budget is spent. A call that ends over its budget or past its
-  backstop is a limit trip whatever it returned, catching that throw included; so is a `main.js`
-  that does at load. Stay well under; a handler is arithmetic, not a simulation. The engine's check counter runs on across calls, so the same call
+  returns, and throws once the budget is spent. A call that ends over its budget is a limit trip
+  whatever it returned, catching that throw included; so is a `main.js` that does at load. Stay well under; a handler is arithmetic, not a simulation. The engine's check counter runs on across calls, so the same call
   can land one step either side of where it landed last time: a handler near 100 steps passes in
   one session and fails in the next. Keep a margin — that boundary is the only place the count
   is not exact.
