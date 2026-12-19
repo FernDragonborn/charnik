@@ -8,7 +8,7 @@ BEFORE writing a CSS class or a TS helper, so existing ones get reused instead o
 Regenerate with `pnpm surface`. Covers `src/lib` only (routes/tests excluded),
 EXCEPT the duplicate-suspects section, which scans all of `src`.
 
-## Duplicate suspects (150)
+## Duplicate suspects (152)
 
 Review list, NOT a gate: same names / identical bodies / identical literal arrays in
 2+ files. Before adding to it, check whether the shared home already exists; before
@@ -17,7 +17,7 @@ reused for genuinely different things) — judge, then either merge or leave.
 
 **Same name, several files:**
 
-- `say` ×15 — src/lib/combat/effects-view.ts · src/lib/util/say.ts · src/routes/build/blocks/ChangeList.svelte · src/routes/dev/characters-write/+page.svelte · src/routes/dev/data-dir-kind/+page.svelte · src/routes/dev/durable-write/+page.svelte · src/routes/dev/locked-seed/+page.svelte · src/routes/dev/packs-live/+page.svelte · src/routes/dev/packs-write/+page.svelte · src/routes/dev/page-reach/+page.svelte · src/routes/dev/plugin-consent/+page.svelte · src/routes/dev/self-update/+page.svelte · src/routes/dev/storage-edges/+page.svelte · src/routes/dev/table-link/+page.svelte · src/routes/dev/table-live/+page.svelte
+- `say` ×16 — src/lib/combat/effects-view.ts · src/lib/util/say.ts · src/routes/build/blocks/ChangeList.svelte · src/routes/dev/characters-write/+page.svelte · src/routes/dev/data-dir-kind/+page.svelte · src/routes/dev/durable-write/+page.svelte · src/routes/dev/locked-seed/+page.svelte · src/routes/dev/packs-live/+page.svelte · src/routes/dev/packs-write/+page.svelte · src/routes/dev/page-reach/+page.svelte · src/routes/dev/plugin-consent/+page.svelte · src/routes/dev/self-update/+page.svelte · src/routes/dev/storage-edges/+page.svelte · src/routes/dev/table-link/+page.svelte · src/routes/dev/table-live/+page.svelte · src/routes/dev/web-seat/+page.svelte
 - `probe` ×12 — src/routes/dev/characters-write/+page.svelte · src/routes/dev/data-dir-kind/+page.svelte · src/routes/dev/durable-write/+page.svelte · src/routes/dev/locked-seed/+page.svelte · src/routes/dev/packs-live/+page.svelte · src/routes/dev/packs-write/+page.svelte · src/routes/dev/page-reach/+page.svelte · src/routes/dev/plugin-consent/+page.svelte · src/routes/dev/self-update/+page.svelte · src/routes/dev/storage-edges/+page.svelte · src/routes/dev/table-link/+page.svelte · src/routes/dev/table-live/+page.svelte
 - `REPORT` ×12 — src/routes/dev/characters-write/+page.svelte · src/routes/dev/data-dir-kind/+page.svelte · src/routes/dev/durable-write/+page.svelte · src/routes/dev/locked-seed/+page.svelte · src/routes/dev/packs-live/+page.svelte · src/routes/dev/packs-write/+page.svelte · src/routes/dev/page-reach/+page.svelte · src/routes/dev/plugin-consent/+page.svelte · src/routes/dev/self-update/+page.svelte · src/routes/dev/storage-edges/+page.svelte · src/routes/dev/table-link/+page.svelte · src/routes/dev/table-live/+page.svelte
 - `check` ×11 — src/routes/dev/characters-write/+page.svelte · src/routes/dev/data-dir-kind/+page.svelte · src/routes/dev/durable-write/+page.svelte · src/routes/dev/locked-seed/+page.svelte · src/routes/dev/packs-write/+page.svelte · src/routes/dev/page-reach/+page.svelte · src/routes/dev/plugin-consent/+page.svelte · src/routes/dev/self-update/+page.svelte · src/routes/dev/storage-edges/+page.svelte · src/routes/dev/table-link/+page.svelte · src/routes/dev/table-live/+page.svelte
@@ -42,6 +42,7 @@ reused for genuinely different things) — judge, then either merge or leave.
 - `says` ×4 — src/lib/character/derive-gather.ts · src/lib/combat/attack-properties.ts · src/routes/combat/blocks/panels/SpellsPanel.svelte · src/routes/combat/sheet-rolls.svelte.ts
 - `show` ×4 — src/lib/actions/focusHalo.ts · src/lib/actions/provenance.ts · src/routes/dev/storage/+page.svelte · src/routes/table/CharacterPicker.svelte
 - `take` ×4 — src/lib/stores/flash.ts · src/lib/stores/theme-on-screen.svelte.ts · src/routes/build/blocks/SectionedPicker.svelte · src/routes/build/feat-slots.svelte.ts
+- `ask` ×3 — src/lib/components/settings/BrowserStorageKeeping.svelte · src/lib/table-link/web.ts · src/routes/dev/plugin-consent/+page.svelte
 - `cleanup` ×3 — src/routes/dev/characters-write/+page.svelte · src/routes/dev/packs-write/+page.svelte · src/routes/dev/storage-edges/+page.svelte
 - `DIR` ×3 — src/routes/dev/characters-write/+page.svelte · src/routes/dev/data-dir-kind/+page.svelte · src/routes/dev/durable-write/+page.svelte
 - `fieldLabel` ×3 — src/lib/components/EditContentForm.svelte · src/lib/components/OrphanDialog.svelte · src/lib/content/detail.ts
@@ -69,10 +70,10 @@ reused for genuinely different things) — judge, then either merge or leave.
 - `wordsOf` ×3 — src/lib/dice/roll-toast.ts · src/lib/drafts/orphan-view.ts · src/routes/dev/table-question/+page.svelte
 - `adoptCharacter` ×2 — src/lib/character/repository.ts · src/lib/play/outcome.ts
 - `AMOUNT_MAX` ×2 — src/lib/table-link/wire-schema.ts · src/routes/table/AskComposer.svelte
+- `answer` ×2 — src/lib/table-link/web-seat.worker.ts · src/service-worker/index.ts
 - `answerOf` ×2 — src/lib/actions/focusHalo.ts · src/routes/build/blocks/StartingEquipmentPane.svelte
 - `answerReask` ×2 — src/routes/build/blocks/SheetInventory.svelte · src/routes/combat/blocks/panels/InventoryPanel.svelte
 - `articleKey` ×2 — src/lib/content/edition-pairs.ts · src/lib/content/sources.svelte.ts
-- `ask` ×2 — src/lib/components/settings/BrowserStorageKeeping.svelte · src/routes/dev/plugin-consent/+page.svelte
 - `at` ×2 — src/lib/character/spellbook.ts · src/service-worker/index.ts
 - `because` ×2 — src/lib/actions/dragMotion.ts · src/lib/content/remote/pack-update-state.svelte.ts
 - `blankDraft` ×2 — src/lib/content/homebrew-fields.ts · src/routes/build/draft.ts
@@ -129,6 +130,7 @@ reused for genuinely different things) — judge, then either merge or leave.
 - `pause` ×2 — src/routes/dev/data-dir-kind/+page.svelte · src/routes/dev/storage-edges/+page.svelte
 - `picks` ×2 — src/routes/build/form-picks.svelte.ts · src/routes/build/option-picks.svelte.ts
 - `PIP_CAP` ×2 — src/routes/combat/blocks/ResourceChip.svelte · src/routes/combat/blocks/panels/EffectsPanel.svelte
+- `playerSeat` ×2 — src/lib/table-link/tauri.ts · src/lib/table-link/web.ts
 - `read` ×2 — src/lib/play/delta.ts · src/routes/build/blocks/ChangeList.svelte
 - `reask` ×2 — src/routes/build/blocks/SheetInventory.svelte · src/routes/combat/blocks/panels/InventoryPanel.svelte
 - `record` ×2 — src/lib/diag/logger.ts · src/lib/effects/plugin-store.svelte.ts
@@ -641,7 +643,7 @@ A shared class lives in exactly ONE place. Reuse before making a scoped lookalik
 - `function simulateUpdateAvailable` — Dev-only: light the update chip without a published release, to preview its styling/states.
 - `function installUpdate` — Download + install the update the last check found, reporting progress; Rust restarts into the * new version when it …
 
-## Library functions & types (257 modules)
+## Library functions & types (260 modules)
 
 ### `src/lib/actions/anchored.ts`
 
@@ -2967,11 +2969,16 @@ A shared class lives in exactly ONE place. Reuse before making a scoped lookalik
 
 ### `src/lib/table-link/provider.ts`
 
-- `const getTableLink`
+- `const getTableLink` — `web.ts` is the web demo's player seat, built and driven (`/dev/web-seat`); it is chosen here once the page draws its…
+
+### `src/lib/table-link/table-events.ts`
+
+- `type TableLinkWireEvent` — An event as the transport sends it: one of a seat's, addressed to its table.
+- `function heldToShape` — A payload as the event it is, or null when it is not one.
+- `const playerEvent` — An event as a player's seat hears it, or null when it is a GM's.
 
 ### `src/lib/table-link/tauri.ts`
 
-- `type TableLinkWireEvent` — An event as Rust sends it: one of a seat's, addressed to its table.
 - `const listenToTableLink` — Every table event Rust pushes, whichever table it is for, once it has been held to its shape.
 - `const tauriTableLink`
 
@@ -3030,6 +3037,16 @@ A shared class lives in exactly ONE place. Reuse before making a scoped lookalik
 ### `src/lib/table-link/view.ts`
 
 - `function tableViewOf`
+
+### `src/lib/table-link/web-seat-protocol.ts`
+
+- `type SeatAsk` — An ask the page sends the worker.
+- `type SeatTold` — What the worker sends back: the reply to an ask, or a table event nobody asked for.
+
+### `src/lib/table-link/web.ts`
+
+- `function createWebTableLink` — A `TableLink` whose seats run in the workers `spawn` makes, the wasm fetched from `seatDir`.
+- `const webTableLink`
 
 ### `src/lib/table-link/wire-schema.ts`
 
@@ -3151,4 +3168,4 @@ A shared class lives in exactly ONE place. Reuse before making a scoped lookalik
 - `const touchHoldLengthMs` — A save holding a length this build does not know reads as standard.
 
 ---
-_68 tokens · 121 global classes · 67 components · 1900 exports across 276 modules · 150 duplicate suspects._
+_68 tokens · 121 global classes · 67 components · 1906 exports across 279 modules · 152 duplicate suspects._

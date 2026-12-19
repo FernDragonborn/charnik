@@ -356,10 +356,11 @@
     behind a cfg, the clocks read `web-time`, and `src-tauri/table-link-web` builds the three
     modules for wasm32 in CI, their tasks and timers on `n0-future`, and the player's seat is
     exported through wasm-bindgen (loaded and refusing bad invitations in chromium). **Left:** the
-    maintainer's pick among `design-preview/web-join-prompt-variants.html`; then the worker that
-    holds the seat (the key search alone is 2.5 s on average in V8), the web `TableLink` behind it,
-    the web build producing the wasm; and a join in a browser through n0's relay, with a person at
-    the GM's two native questions.
+    maintainer's pick among `design-preview/web-join-prompt-variants.html`, then the prompt built
+    and `web.ts` chosen on the web (`provider.ts`); the web build producing the wasm; and a join in
+    a browser through n0's relay (`/dev/web-seat?invite=…`), with a person at the GM's two native
+    questions. The worker that holds the seat and the web `TableLink` are built, and the chain —
+    page, worker, wasm — answers in chromium.
 - **DEMO-FULL · the web demo saves, installs and fetches packs.** The maintainer's call
   (`../plan.md` ▸ The web demo carries everything a browser allows). The web build seeds the
   shipped packs into IndexedDB as the desktop seeds them onto disk (`content/provider.ts`), and
