@@ -10,8 +10,6 @@
 	import { getUserStorage } from '#lib/storage/provider.ts';
 	import { resetContentGraph } from '#lib/content/provider.ts';
 	import {
-		fieldsFor,
-		blankDraft,
 		saveHomebrewRow,
 		upsertHomebrewRow,
 		rowToDraft,
@@ -23,6 +21,7 @@
 		UPSERT_MODE,
 		type TargetFile,
 	} from '#lib/content/homebrew.ts';
+	import { blankDraft, fieldsFor } from '#lib/content/homebrew-fields.ts';
 	import { slugify } from '#lib/util/slug.ts';
 	import type { LoadedRow } from '#lib/content/loader.ts';
 	import { content } from '#lib/content/store.svelte.ts';
