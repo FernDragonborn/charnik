@@ -23,6 +23,7 @@ table-link = [
     "dep:data-encoding",
     "dep:getrandom",
     "dep:blake3",
+    "dep:web-time",
     "dep:keyring-core",
     "dep:windows-native-keyring-store",
     "dep:dbus-secret-service-keyring-store",
@@ -66,6 +67,8 @@ getrandom = { version = "0.4", optional = true }
 # What a stranger's key must show against the open door before it takes a greeting place
 # (`table_link/wire.rs` ▸ `knocks`). The hash iroh already builds on.
 blake3 = { version = "1.8", optional = true }
+# The records' clocks: `std::time` on the desktop, the browser's own in a page, where `std`'s panics.
+web-time = { version = "1.1", optional = true }
 # A remembered table's key lives in the OS's own credential store, never a file
 # (`table_link/remember.rs`).
 keyring-core = { version = "1.0.1", optional = true }

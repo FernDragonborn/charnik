@@ -536,24 +536,26 @@ question at all.
 ## A seat in a browser — specified, not built
 
 The web demo has no table yet (TABLE-LINK-WEB, `../work/release.md`). This is what its seat is to be,
-held to what a build of the code says.
+held to what a build of the code says. `src-tauri/table-link-web` is that build: the desktop's
+`wire.rs`, `records.rs` and `session.rs` named by path, without Tauri, checked by CI for
+`wasm32-unknown-unknown`.
 
 - **Relay only.** A browser has no UDP, so iroh there reaches a peer only through its relay, over a
   WebSocket, end-to-end encrypted. An invitation whose relay setting is *none* is refused before
   anything dials, and the join screen says that a browser at the table needs the internet for as
   long as it sits there.
-- **The same Rust.** `wire.rs` and `records.rs` build for `wasm32-unknown-unknown` unchanged, with
-  `getrandom`'s `wasm_js` backend chosen by `--cfg getrandom_backend="wasm_js"`. So does the
-  player half of `session.rs`, but for its three uses of bound sockets — `clear_ip_transports`
-  and `bind_addr` when a table keeps saved addresses, `bound_sockets` behind `bind_addrs()` — which
-  a browser endpoint has none of: they stand behind `cfg(not(target_family = "wasm"))`, and a
-  browser seat binds no address. `mod.rs` and `question.rs`, the Tauri commands and the question
-  window, do not come; a wrapper crate built with wasm-bindgen stands where they do.
-- **Clocks and tasks.** `Instant::now` and `SystemTime::now` compile for the browser and panic when
-  called there, so `records.rs` and `session.rs` read `web-time`'s. `tokio::spawn`,
-  `spawn_blocking` and `tokio::time` compile too; in a page they are a local spawn and the
-  browser's timers, and the knocking key's derivation runs on the page or in a worker, whichever
-  its measured time allows.
+- **The same Rust.** The three modules build for the browser with `getrandom`'s `wasm_js` backend
+  (`--cfg getrandom_backend="wasm_js"`). Their three uses of bound sockets — `clear_ip_transports`
+  and `bind_addr` when a table keeps saved addresses, `bound_sockets` behind `bind_addrs()` — stand
+  behind `cfg(not(target_family = "wasm"))`: a browser endpoint binds no address. `mod.rs` and
+  `question.rs`, the Tauri commands and the question window, do not come; the wasm-bindgen exports
+  a page calls stand in `table-link-web` where they do.
+- **Clocks and tasks.** `std`'s `Instant::now` and `SystemTime::now` panic in a browser, so the
+  records and the session read `web-time`'s, which is `std`'s on the desktop. A wait the pace sets
+  is laid on tokio's clock as the time left, never converted between clocks. `tokio::spawn`,
+  `spawn_blocking` and `tokio::time` compile; in a page they become a local spawn and the browser's
+  timers, and the knocking key's derivation runs on the page or in a worker, whichever its
+  measured time allows.
 - **The question is the page's own prompt.** Script that reaches the page — prose past DOMPurify and
   the CSP both — can press a prompt the page draws, where on the desktop it cannot reach the question
   window. The web build's CSP has a `script-src`, so that takes two layers failing.
