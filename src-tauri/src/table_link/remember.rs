@@ -21,7 +21,8 @@ use iroh::{EndpointId, SecretKey};
 use serde::{Deserialize, Serialize};
 
 use super::records::{self, Held, LOG_MAX};
-use super::session::{Again, Keep, Keeper, RelaySetting};
+use super::session::{Again, Keep, Keeper, RelaySetting, MAX_SEATS};
+use super::wire;
 
 #[cfg(target_os = "macos")]
 use apple_native_keyring_store::keychain::Store as NativeStore;
@@ -46,6 +47,9 @@ const TABLE_FILE_MAX: u64 = 64 * 1024;
 pub struct LetIn {
     pub key: String,
     pub name: String,
+    /// The GM's signature on this let-in. A let-in without a valid one is not seated again.
+    #[serde(default)]
+    pub seal: String,
 }
 
 /// What a seat was, so it can be taken again.
@@ -270,12 +274,21 @@ impl Shelf {
         }
         let seat = self.read_seat(id)?;
         let key = self.vault.get(id)?;
+        // the file says whom; only the GM's seal on each, made with the key in the OS store, says the
+        // GM let them in — a let-in written into the file by anything else is asked about again
+        let gm = key.public();
         let allowed = match &seat {
             KeptSeat::Gm { allowed, .. } => allowed
                 .iter()
+                .filter(|let_in| {
+                    !let_in.name.is_empty()
+                        && wire::plain_text(&let_in.name) == let_in.name
+                        && records::let_in_holds(&gm, id, &let_in.key, &let_in.name, &let_in.seal)
+                })
                 .filter_map(|let_in| {
                     Some((EndpointId::from_str(&let_in.key).ok()?, let_in.name.clone()))
                 })
+                .take(MAX_SEATS)
                 .collect(),
             KeptSeat::Player { .. } => vec![],
         };
@@ -338,10 +351,10 @@ impl Shelf {
     fn keep(&self, id: &str, keep: Keep) {
         match keep {
             Keep::Record(held) => self.append_record(id, held),
-            Keep::LetIn { key, name } => self.change_allowed(id, |allowed| {
+            Keep::LetIn { key, name, seal } => self.change_allowed(id, |allowed| {
                 let key = key.to_string();
                 allowed.retain(|let_in| let_in.key != key);
-                allowed.push(LetIn { key, name });
+                allowed.push(LetIn { key, name, seal });
             }),
             Keep::SentAway { key } => self.change_allowed(id, |allowed| {
                 let key = key.to_string();
@@ -488,6 +501,7 @@ mod tests {
         keep(Keep::LetIn {
             key: player,
             name: "Lira".into(),
+            seal: records::seal_let_in(&key, id, &player.to_string(), "Lira"),
         });
         let record = signed_roll(&key, &key.public().to_string(), 1);
         keep(Keep::Record(Held {
@@ -526,6 +540,49 @@ mod tests {
             skew: 0,
         }));
         assert!(!shelf.records_path(id).exists());
+        let _ = fs::remove_dir_all(folder);
+    }
+
+    /* audit-dec-18 T1: the remembered-table file alone decided who sat again */
+    #[test]
+    fn a_let_in_the_gm_did_not_sign_is_not_seated_again() {
+        let (shelf, folder) = shelf();
+        let key = SecretKey::generate();
+        let id = "00fe";
+        let signed = SecretKey::generate().public().to_string();
+        let planted = SecretKey::generate().public().to_string();
+        let seat = KeptSeat::Gm {
+            name: "Thursday".into(),
+            relay: RelaySetting::N0,
+            allowed: vec![
+                LetIn {
+                    key: signed.clone(),
+                    name: "Lira".into(),
+                    seal: records::seal_let_in(&key, id, &signed, "Lira"),
+                },
+                // written into the file by something without the key: no seal, a borrowed seal
+                LetIn {
+                    key: planted.clone(),
+                    name: "Mallory".into(),
+                    seal: String::new(),
+                },
+                LetIn {
+                    key: planted.clone(),
+                    name: "Mallory".into(),
+                    seal: records::seal_let_in(&key, id, &signed, "Lira"),
+                },
+            ],
+            bind_addrs: vec![],
+        };
+        assert!(shelf.put(id, &seat, &key));
+        let (_, again) = shelf.take(id).expect("the table comes back");
+        let names: Vec<_> = again
+            .allowed
+            .iter()
+            .map(|(_, name)| name.as_str())
+            .collect();
+        assert_eq!(names, vec!["Lira"]);
+        shelf.forget(id);
         let _ = fs::remove_dir_all(folder);
     }
 

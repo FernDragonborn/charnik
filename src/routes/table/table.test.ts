@@ -94,6 +94,7 @@ function tableOfOne(held: TableRole = TABLE_ROLE.none) {
 	const gmSeat: GmSeat = {
 		table: 'table-1',
 		invite: 'charnik-table:first',
+		tableCode: '123-456',
 		leave: () => Promise.resolve(void heard.left++),
 		subscribe: (listener) => {
 			toGm = listener;

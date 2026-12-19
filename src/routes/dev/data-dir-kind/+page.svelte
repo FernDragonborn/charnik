@@ -10,6 +10,8 @@
 	//     `secret.txt` (`tooling.md` ▸ `/dev/data-dir-kind`).
 	//   - `question`, on a `--features table-link` build: whether the page can destroy the table's
 	//     question window. It opens a host question nobody answers.
+	//   - `ask`, on a `--features table-link` build: the host question opened and left open, for its
+	//     rendered words to be read from outside (`tooling.md` ▸ `/dev/data-dir-kind`).
 	//   - `linux`: the IPC forced onto its `postMessage` path, as the Linux AppImage runs it (one
 	//     failed custom-protocol request switches it for the page's life), and the ACL and the durable
 	//     write asked again over it; then `file`; then a navigation away set from script, past the
@@ -55,6 +57,7 @@
 		alive: 'alive',
 		linux: 'linux',
 		move: 'move',
+		ask: 'ask',
 	} as const;
 	const MOVED_NAME = 'Probe after the move';
 	const MOVE_LINES = 'data-dir-kind-move-lines';
@@ -263,7 +266,15 @@
 		if (part === PART.file) await fileAsDataFolder(home, sep);
 		else if (part === PART.pick) await pickedFolderReach(home, sep);
 		else if (part === PART.question) await questionWindow();
-		else if (part === PART.move) return moveThenSave(home);
+		else if (part === PART.ask) {
+			say('\nThe host question, left open');
+			const answer = await invokeRaw('table_link_host', {
+				name: 'probe',
+				relay: { mode: RELAY_MODE.n0 },
+				locale: 'en',
+			});
+			say(`   answered: ${JSON.stringify(answer)}`);
+		} else if (part === PART.move) return moveThenSave(home);
 		else if (part === PART.linux) {
 			await overPostMessage();
 			await fileAsDataFolder(home, sep);

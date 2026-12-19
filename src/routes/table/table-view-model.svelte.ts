@@ -93,6 +93,7 @@ export class TableVM {
 	tableName = $state('');
 	/** What to hand a player, or null while the door is shut. */
 	invite = $state<string | null>(null);
+	tableCode = $state('');
 	players = $state<SeatedPlayer[]>([]);
 	/** Newest first. */
 	asked = $state<AskedRow[]>([]);
@@ -153,6 +154,7 @@ export class TableVM {
 		this.gmSeat = seat;
 		this.tableName = name;
 		this.invite = seat.invite;
+		this.tableCode = seat.tableCode;
 		this.players = [];
 		// a table just opened has no log; one picked up again has the log its last page kept, and
 		// the answers that page missed are among what its first listener hears
@@ -286,6 +288,7 @@ export class TableVM {
 		this.asks.clear();
 		this.log.clear();
 		this.invite = null;
+		this.tableCode = '';
 		this.problem = problem;
 		this.problemGap = gap;
 		dropAskedLog();

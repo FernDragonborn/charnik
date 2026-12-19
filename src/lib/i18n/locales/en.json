@@ -2949,7 +2949,9 @@
 			"join": {
 				"ask": "Join the table as \"{player}\"?",
 				"fact": "{table}",
-				"body": "Charnik will connect to the GM's app and show it your character's sheet. {route}",
+				"codeLabel": "The table's code",
+				"code": "{code}",
+				"body": "Join only if that is the code the GM reads to you. Charnik will connect to the GM's app and show it your character's sheet. {route}",
 				"title": "Charnik — join a table?",
 				"allow": "Join",
 				"deny": "Cancel"
@@ -3065,6 +3067,7 @@
 			"closeAsk": "Close the table",
 			"closeBody": "Every player is disconnected. Playing again needs a new table and a new invitation.",
 			"empty": "Nobody is seated yet. Send the invitation: when a player joins, Charnik asks you to let them in and shows their code.",
+			"tableCode": "Your table's code — a player compares it when joining",
 			"players": "At the table"
 		},
 		"seat": {

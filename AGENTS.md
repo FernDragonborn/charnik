@@ -300,6 +300,12 @@ rejected it moves to `design-preview/archive/`. When a design choice is open, of
   all of them want the answer, not the work. Give the answer and the exact change you would make, then
   stop. Act on an instruction, not on a question.
 - **Find the root cause before writing a fix.** Do not ship a plausible patch and hope.
+- **An approach that keeps failing is missing knowledge — go and get it.** When the same way of
+  doing something has failed a few times (about three, judged by the case, not counted), stop
+  trying variations of it. First read what this project already wrote about it — `docs/README.md`
+  points at the file, and `internals/tooling.md` holds the traps the repo's own tools have hit —
+  then, if that does not answer it, search the web for how the platform or the ecosystem does it,
+  and switch to that.
 - **A play-tracker surfaces and suggests; it never auto-applies.** Highlight the option, pre-fill a
   smart default, and let the player click. Most rules are "you *may*", and the app does not hold
   enough game state to decide correctly anyway.

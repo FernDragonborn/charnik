@@ -132,9 +132,15 @@ const playerSeat = (table: TableId, code: string, early: EarlyEvents): PlayerSea
 	subscribe: subscribing(table, early, playerEvent),
 });
 
-const gmSeat = (table: TableId, invite: string | null, early: EarlyEvents): GmSeat => ({
+const gmSeat = (
+	table: TableId,
+	invite: string | null,
+	early: EarlyEvents,
+	tableCode: string,
+): GmSeat => ({
 	table,
 	invite,
+	tableCode,
 	leave: () => invoke('table_link_leave', { table }),
 	request: async (participant, request): Promise<Asked> => {
 		const requestId = crypto.randomUUID();
@@ -158,6 +164,7 @@ type RustSeating =
 			table: TableId;
 			invite: string | null;
 			code: string | null;
+			tableCode?: string;
 			withoutIpv6?: boolean;
 	  }
 	| { status: typeof SEATING.unavailable; reason: UnavailableReason };
@@ -165,7 +172,7 @@ type RustSeating =
 async function seat<S>(
 	command: string,
 	args: Record<string, unknown>,
-	seatAt: (table: TableId, token: string, early: EarlyEvents) => S,
+	seatAt: (table: TableId, token: string, early: EarlyEvents, tableCode: string) => S,
 ): Promise<Seating<S> & { withoutIpv6?: true }> {
 	const early = await hearEarly();
 	// a refusal is a build without the feature, and reads as no table
@@ -176,7 +183,12 @@ async function seat<S>(
 	}
 	return {
 		status: SEATING.seated,
-		seat: seatAt(seating.table, seating.invite ?? seating.code ?? '', early),
+		seat: seatAt(
+			seating.table,
+			seating.invite ?? seating.code ?? '',
+			early,
+			seating.tableCode ?? '',
+		),
 		...(seating.withoutIpv6 ? { withoutIpv6: true } : {}),
 	};
 }
@@ -188,6 +200,7 @@ type RustHeld =
 			table: TableId;
 			name: string;
 			invite: string | null;
+			tableCode: string;
 			told: unknown[];
 	  }
 	| { role: typeof TABLE_ROLE.player; table: TableId; code: string; told: unknown[] };
@@ -204,7 +217,11 @@ async function resume(): Promise<HeldSeat> {
 	// it began as another app's bytes, so it is held to its shape like any event
 	early.heard.unshift(...held.told.flatMap((payload) => heldToShape(payload) ?? []));
 	return held.role === TABLE_ROLE.gm
-		? { role: held.role, seat: gmSeat(held.table, held.invite, early), name: held.name }
+		? {
+				role: held.role,
+				seat: gmSeat(held.table, held.invite, early, held.tableCode),
+				name: held.name,
+			}
 		: { role: held.role, seat: playerSeat(held.table, held.code, early) };
 }
 

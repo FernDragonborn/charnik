@@ -46,11 +46,12 @@ const { tauriTableLink } = await import('./tauri');
 const NO_TABLE = { status: SEATING.unavailable, reason: UNAVAILABLE.noTable };
 const HOSTING = { name: 'Friday game', relay: { mode: RELAY_MODE.n0 }, locale: 'en' };
 const JOINING = { invite: 'an invite', name: 'Lira', locale: 'en' };
-const seatedAs = (seat: { invite?: string; code?: string }) => ({
+const seatedAs = (seat: { invite?: string; code?: string; tableCode?: string }) => ({
 	status: SEATING.seated,
 	table: 'table-1',
 	invite: seat.invite ?? null,
 	code: seat.code ?? null,
+	...(seat.tableCode !== undefined ? { tableCode: seat.tableCode } : {}),
 });
 
 const graph = await loadPacks('srd-2024');
@@ -98,12 +99,14 @@ describe('the desktop table link', () => {
 	});
 
 	it('gives a GM a seat that asks, and hears only its own table', async () => {
-		invoke.mockResolvedValueOnce(seatedAs({ invite: 'charnik-table:abc' }));
+		invoke.mockResolvedValueOnce(seatedAs({ invite: 'charnik-table:abc', tableCode: '123-456' }));
 		const seating = await tauriTableLink.host(HOSTING);
 		if (seating.status !== SEATING.seated) throw new Error('not seated');
 		const { seat } = seating;
 		expect(seat.table).toBe('table-1');
 		expect(seat.invite).toBe('charnik-table:abc');
+		// the digits a player's join question shows for this table's invitation (audit-dec-18 T4)
+		expect(seat.tableCode).toBe('123-456');
 
 		const request = { kind: TABLE_REQUEST.roll, roll: REQUESTED_ROLL.skill, id: 'stealth', dc: 15 };
 		invoke.mockResolvedValueOnce(DELIVERY.delivered);

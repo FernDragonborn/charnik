@@ -224,9 +224,11 @@ fn write_file_durable(
         resolver.app_data_dir(),
         resolver.app_local_data_dir(),
     ];
-    if denied.into_iter().flatten().any(|dir| {
-        std::fs::canonicalize(&dir).is_ok_and(|dir| real.starts_with(dir))
-    }) {
+    if denied
+        .into_iter()
+        .flatten()
+        .any(|dir| std::fs::canonicalize(&dir).is_ok_and(|dir| real.starts_with(dir)))
+    {
         return Err("path is inside the app's own folders".into());
     }
     durable::write_durable(&real, &bytes).map_err(|e| e.to_string())

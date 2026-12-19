@@ -48,9 +48,11 @@ the label of the webview that calls it — which Tauri sets and a caller cannot 
 window's capability (`capabilities/table-link/table-question.json`) allows it at all. The app's
 page holds no permission to open, hide or move a window (`core:default` grants those read only),
 so it cannot press the question, cover it, or open one of its own. It does hold
-`core:window:allow-destroy`, which takes a window's label, so it can destroy the question window,
-and that reads as a no (`audit-dec-18.md` ▸ T5, open). The window shows one
-static page, `static/table-question.html`, which renders the words as text, starts with the focus
+`core:window:allow-destroy`, which takes a window's label and which the page needs to close its own
+window after a flush, so it can destroy the question window — and that reads as a no, which is the
+answer a page that never asked would get anyway. The window shows one
+static page, `static/table-question.html`, opened from the app's root and held there: its navigation
+guard lets only that page, served where the main window's pages are, load, which renders the words as text, starts with the focus
 on the refusal so an Enter pressed by habit says no, and navigates nowhere. That focus is shown
 from the start, since it says where Enter goes and the filled yes would otherwise claim it: a soft
 halo that travels to the other answer on an arrow or Tab — a halo that moves reads as "you are
@@ -141,6 +143,10 @@ before opening says so.
 An invitation names the relay OR the GM's addresses, never both: a home network's addresses are
 not something to paste into a chat when a relay already finds the table. A player's endpoint uses
 the invitation's relay and no other, and the join question names its host before anything dials.
+**The join question also shows the table's code** — six digits of the GM's key, the same the GM's
+Table screen shows. An invitation's name is whatever its maker typed, so a player compares the
+digits with the ones the GM reads out, the way a GM compares a player's code before letting them
+in; a swapped invitation shows digits the GM does not have.
 
 ## The invitation and the door
 
@@ -309,7 +315,10 @@ switch for who this app's own rolls go to, kept in the app's settings per seat.
 - **A key the GM let in is not asked about twice.** A player whose connection drops dials again
   and is seated without a question, door open or shut, **under the name it was let in by** — a
   hello cannot rename it, and the GM's screen shows that name rather than the one the player's
-  sheet claims. A newer connection of a key replaces its older one and closes it.
+  sheet claims. A newer connection of a key replaces its older one and closes it, and a key holds
+  at most two connections at once, so a known key cannot keep many open without saying hello.
+- **A key the GM said no to is not asked about twice** at the same door: it knocks again and is
+  refused at once. A door opened again forgets the refusals, since its invitation is a new one.
 - **Dismissing a seat closes its connection**, a moment after the goodbye is queued, so a peer that
   stopped reading cannot keep a seat its goodbye never reached.
 - **A dropped seat is dialled for as long as it is held.** Often at first, since most drops are
@@ -427,7 +436,10 @@ trusted with what the table says, not with how fast this app writes.
   store is retried on the next operation. Other targets have no store.
 - **The rest is a file only Rust writes**, in `tables/` under the app's local data folder, which
   the page's file access is denied (`capabilities/default.json`): one `<table>.json` per table —
-  a GM's table name, relay setting, bound socket addresses and the keys let in under their names;
+  a GM's table name, relay setting, bound socket addresses and the keys let in under their names,
+  each with the GM's signature on the let-in (`records::seal_let_in`, signed with the table's key
+  from the OS store) — the file alone seats nobody: a let-in without a valid signature, a name the
+  name filter would change, or one past the twelve seats is asked about again;
   a player's invitation
   and the name they sat under — and one `<table>.records.jsonl` of the records the app holds,
   each with the name it was shown under, rewritten to its newest 500 once it reaches 2 000 lines.

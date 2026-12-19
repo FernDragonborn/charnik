@@ -330,7 +330,12 @@ read the report. `/dev/packs-write` is the worked example.
   `additionalBrowserArgs` in a `--config` overlay (it passes its own arguments, so
   `WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS` is ignored). WebView2 then refuses every later webview
   whose arguments differ (`0x8007139F`), the question window among them, and a question that cannot
-  open is a no. Drive a flow that asks a native question by hand, or through a `/dev/` probe.
+  open is a no. Drive a flow that asks a native question through a `/dev/` probe:
+  `/dev/data-dir-kind?part=ask` opens the host question and leaves it open, and
+  `tools/read-window.ps1 -TitlePart "open a table"` prints what it rendered. That script finds the
+  window by an ASCII part of its title — Windows PowerShell 5 reads a `.ps1` without a BOM as ANSI,
+  so a title with `—` in it is never found — and walks UI Automation inside that one window only.
+  UI Automation reads a webview's text but cannot press its buttons (no InvokePattern).
 - Stopping `pnpm tauri dev` kills the cargo wrapper but **leaves `app.exe` alive**. Kill it
   explicitly, or windows accumulate and several probe instances fight over the same scratch folder
   and produce nonsense.
@@ -405,7 +410,8 @@ writes a marker), `pick` (what a folder pick hands the page, answered with a fol
 `secret.txt`), `move` (a real move out of a scratch data folder — it refuses the default one, which
 the move deletes — then a reload and a character saved, which must land in the new folder),
 `question`
-(on a `--features table-link` build, whether the page can destroy the question window), `linux` (the
+(on a `--features table-link` build, whether the page can destroy the question window), `ask`
+(the host question opened and left open, to be read from outside), `linux` (the
 IPC forced onto `postMessage` by failing one custom-protocol request, then `file`, then a
 navigation set from script — which opens the address in the system browser when the guard holds),
 and `alive` (only that a timer still fires after startup, for a fixture that once hung it). The
