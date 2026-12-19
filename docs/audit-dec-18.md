@@ -131,10 +131,10 @@ A box is ticked by the rule in `internals/work-artifacts.md` and no other way.
 
 ## DEP · Dependencies
 
-- [ ] **`vite 8.3.4`**, critical advisory on a network-exposed dev server (`< 8.3.7`) — the dev server
-  binds localhost; bump.
-- [ ] **`semver 7.8.5`** ReDoS and a second `minimatch` advisory — dev tooling only; the second joins
-  DEP-6.
+- [x] **`vite 8.3.4`**, critical advisory on a network-exposed dev server (`< 8.3.7`) — the dev server
+  binds localhost; `^8.4.4` (`pnpm audit`).
+- [x] **`semver 7.8.5`** ReDoS — a stale lockfile, every parent admits 7.8.6: `pnpm update semver`.
+  The second `minimatch` advisory (GHSA-c859-jr93-m5j4) is dev tooling only and joins DEP-6.
 
 ## Ruled out
 

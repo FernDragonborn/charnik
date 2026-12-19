@@ -250,11 +250,11 @@
   a store of its own (a note outgrows the log's 2 KiB record and 500 records), who may edit (the GM,
   everyone, or per note), and readers per note as a roll has its audience — a clue meant for one
   player. The GM may hide any edit, as in the log.
-- [ ] **TABLE-LINK-MACOS-STORE · a remembered table on a Mac.** The maintainer checks it on a
-  Mac, not soon. `apple-native-keyring-store` is in the macOS build and nothing has compiled or run it:
-  `cargo test --features table-link -- --ignored the_os_store_keeps_a_key_and_lets_it_go` on a
-  Mac with an unlocked login Keychain, then a table remembered across quitting the app and
-  Return, with the Keychain's own question answered once.
+- [ ] **TABLE-LINK-MACOS-STORE · a remembered table on a Mac.** CI's macOS `table-link` job runs
+  `the_os_store_keeps_a_key_and_lets_it_go` against a throwaway unlocked keychain, so the store
+  `apple-native-keyring-store` gives a key back and forgets it. **Left:** on a Mac, by the
+  maintainer and not soon — a table remembered across quitting the app and Return, with the login
+  Keychain's own question answered once.
 - **TABLE-LINK-HUB · the table's hub is somebody other than the GM, and can move.** Asked for a
   GM on a poor connection. Today it would move nothing that matters: every frame on the wire has
   the GM at one end — a sheet goes to the GM, an ask comes from the GM — so the GM's link is in
@@ -386,8 +386,8 @@
   compendium entry, the builder, translate and every Settings tab, a deep link opened cold, and the
   offline shell, with no request outside the base and no 404. **Left:** the live table
   (`table-link.md` ▸ Driving a live table) on 3.x, before the next release.
-- **DEP-6 · `minimatch 10.2.6` glob amplification** (GHSA-g3hv-75wg-m249, moderate) — build/lint
-  tooling only. The patch is 11.0.1; ESLint and TypeScript ESLint still require 10.x, including their
+- **DEP-6 · `minimatch 10.2.6`, two advisories** (GHSA-g3hv-75wg-m249 glob amplification, patched
+  in 11.0.1; GHSA-c859-jr93-m5j4, patched in 11.0.8; both moderate) — build/lint tooling only. ESLint and TypeScript ESLint still require 10.x, including their
   available updates. The patterns are repository-owned and no minimatch ships in the app. Move with
   the upstream toolchain rather than forcing a major across its dependency ranges.
 - **WEB-DEMO-ORIGIN · the web demo shares its origin with the owner's other Pages sites.** It is
