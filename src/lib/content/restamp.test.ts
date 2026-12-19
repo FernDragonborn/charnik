@@ -131,7 +131,7 @@ describe('restampFiles', () => {
 	});
 });
 
-describe('restampFiles for the user (audit-oct-27 D1)', () => {
+describe('restampFiles for the user', () => {
 	const adoptedOf = async (s: MemoryStorage, f: string) =>
 		parseContentDirectives(await s.read(f)).directives.get('adopted');
 

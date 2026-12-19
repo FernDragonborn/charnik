@@ -32,8 +32,8 @@
 	// the queue: every request waiting, oldest first, each with every answer (P12, P35)
 	const asked = $derived(table.asks.requests);
 
-	/** An act and what followed from it: the act stays in view, what it led to folds away
-	 *  (audit-oct-27 U7) — the delta under the act already says what moved. */
+	/** An act and what followed from it: the act stays in view, what it led to folds away —
+	 *  the delta under the act already says what moved. */
 	const isAct = (line: RollLogEntry): boolean => isTurnAct(line.kind ?? LOG_KIND.roll);
 	const shownOf = (run: RollLogEntry[]): RollLogEntry[] =>
 		run.some(isAct) && run.some((line) => !isAct(line)) ? run.filter(isAct) : run;

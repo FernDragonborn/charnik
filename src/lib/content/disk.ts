@@ -81,7 +81,7 @@ export async function isProtectedFromOverwrite(store: Storage, path: string): Pr
 export async function isProtectedText(path: string, text: string): Promise<boolean> {
 	if (path.includes('/plugins/')) return false;
 	// Adoption is its own fact: a re-stamp makes an adopted edit hash clean again, and that must not
-	// make it replaceable (audit-oct-27 D1).
+	// make it replaceable.
 	if (parseContentDirectives(text).directives.has('adopted')) return true;
 	return (await fileHashState(text)) !== HASH_STATE.match;
 }

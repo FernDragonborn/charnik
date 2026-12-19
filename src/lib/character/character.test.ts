@@ -842,7 +842,7 @@ describe('one writer per open character (CHARACTER-WRITER)', () => {
 	});
 });
 
-describe('moving the data folder waits for the character queues (audit-oct-27 D13)', () => {
+describe('moving the data folder waits for the character queues', () => {
 	it('a save already queued has landed when the wait resolves', async () => {
 		const s = new MemoryStorage();
 		const c = sample();

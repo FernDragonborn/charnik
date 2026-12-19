@@ -139,7 +139,7 @@ describe('the tokens dialect (§4.3) — returned L1 tokens ride the content mac
 		const out = expandPluginEffects([carrier('plugin:ns1:fn1')], ctx(), []);
 		expect(out?.syntheticEffects[0]?.tokens).toEqual(['flat_bonus:ac+1']);
 	});
-	/* audit-oct-27 S14: ability scores fold before any plugin runs, so these vanished in silence */
+	/* ability scores fold before any plugin runs, so these vanished in silence */
 	it('a returned token that writes an ability score is said, and the rest still apply', () => {
 		registerPluginEvaluator(
 			fakeEvaluator({ 'ns1:fn1': () => ({ tokens: ['flat_bonus:str+2', 'flat_bonus:ac+1'] }) }),
@@ -298,7 +298,7 @@ describe('fail-closed (§5) — 3 consecutive failures disable the plugin for th
 		expect(issues.at(-1)?.detail).toMatch(/disabled after repeated failures/);
 	});
 
-	/* audit-oct-27 S14: successes between limit trips wiped the streak, so each trip's reboot was
+	/* successes between limit trips wiped the streak, so each trip's reboot was
 	 * paid for ever */
 	it('three limit trips disable the handler even with successes between them', () => {
 		let n = 0;

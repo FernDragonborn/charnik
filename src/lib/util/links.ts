@@ -23,7 +23,7 @@ const OPENABLE = new Set(['https:', 'http:']);
  * break every internal link in the app.
  */
 /** `URL.parse` without `URL.parse`: WebKitGTK before 2.46 lacks it, and a listener that throws on
- *  its first line lets the click through to navigate the app window (audit-oct-27 S15). */
+ *  its first line lets the click through to navigate the app window. */
 export function parseUrl(href: string): URL | null {
 	try {
 		return new URL(href);

@@ -84,7 +84,7 @@ describe('seedShippedContent (an uninstalled pack stays uninstalled)', () => {
 		return from;
 	}
 
-	it('a shipped file the user renamed is refreshed where it is, not seeded beside itself (audit-oct-27 D13)', async () => {
+	it('a shipped file the user renamed is refreshed where it is, not seeded beside itself', async () => {
 		const withId = (body: string) =>
 			stampWithHash(
 				new Map<MetaKey, string>([
@@ -255,7 +255,7 @@ describe('seedShippedContent (versioned re-seed on update)', () => {
 		expect(await to.read(P)).not.toContain('fireball_v2');
 	});
 
-	/* audit-oct-27 D1: "Yes, record my changes" re-stamps the file, and a clean hash alone would make
+	/* "Yes, record my changes" re-stamps the file, and a clean hash alone would make
 	 * the house rule replaceable again. */
 	it('UPDATE keeps a hand-edit the user adopted in the app, through a later translation too', async () => {
 		const HEAD = 'id,name_en,name_uk';
@@ -295,7 +295,7 @@ describe('seedShippedContent (versioned re-seed on update)', () => {
 		expect(await to.read(P)).toContain('fireball_v2');
 	});
 
-	/* audit-oct-27 D10: a CSV open in Excel during an app update threw out of the seed and the whole
+	/* a CSV open in Excel during an app update threw out of the seed and the whole
 	 * content load failed until Excel closed. */
 	it('UPDATE goes past a file another program holds, and seeds again next launch', async () => {
 		const from = new MemoryStorage();

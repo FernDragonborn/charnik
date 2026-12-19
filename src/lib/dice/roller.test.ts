@@ -133,7 +133,7 @@ describe('a compound token typed without spaces', () => {
 		expect(canRoll([line])).toBe(false);
 	});
 
-	it('a die with no faces is a fragment to fix, never a 1 (audit-oct-27 R14)', () => {
+	it('a die with no faces is a fragment to fix, never a 1', () => {
 		const line = type(ROLLER_ROLE.damage, '1d0');
 		expect(line.pills).toEqual([{ kind: PILL_KIND.raw, text: '1d0' }]);
 		expect(canRoll([line])).toBe(false);

@@ -1,7 +1,7 @@
 /**
  * A debounced write that belongs to a key — the row and language a draft was typed in. Scheduling
  * under another key does not drop the waiting write with its timer: it runs it at once, so moving
- * on from what was being typed never loses it (audit-oct-27 U8).
+ * on from what was being typed never loses it.
  */
 export class KeyedDebounce {
 	#pending: { key: string; timer: ReturnType<typeof setTimeout>; write: () => void } | null = null;

@@ -95,8 +95,7 @@
 		);
 	}
 
-	/** The theme asking to be deleted: a theme is a file the user wrote, so it goes only on a yes
-	 *  (audit-oct-27 U7). */
+	/** The theme asking to be deleted: a theme is a file the user wrote, so it goes only on a yes. */
 	let deleting = $state<{ id: string; name: string } | null>(null);
 
 	/** The shipped palettes the user deleted. A deleted one stays deleted across launches (seeding

@@ -66,7 +66,7 @@ export const disownItem = listAction<{ item: string }>((list, { item }) =>
 	removeItemsOf(list, item),
 );
 /** One row leaves — said, so its line in the log carries what Undo puts back with its quantity,
- *  attunement and answers (audit-oct-27 U7). */
+ *  attunement and answers. */
 export function dropItem(
 	character: Character,
 	{ row }: { row: string },

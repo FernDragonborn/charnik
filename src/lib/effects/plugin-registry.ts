@@ -220,7 +220,7 @@ const failCounts = new Map<string, number>();
  *  contains it. */
 const failKey = (namespace: string, handlerName: string, scope: string): string =>
 	`${namespace}\0${handlerName}\0${scope}`;
-/** Limit trips, counted apart and never wiped by a success (audit-oct-27 S14): each one drops the
+/** Limit trips, counted apart and never wiped by a success: each one drops the
  *  sandbox context and pays its reboot on the next call, so a handler that trips every other call
  *  would otherwise cost that forever while its streak of failures never reached three. */
 const limitTrips = new Map<string, number>();

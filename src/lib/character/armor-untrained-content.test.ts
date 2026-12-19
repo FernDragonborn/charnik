@@ -26,7 +26,7 @@ describe.each(EDITIONS)('$system · casters in armour', ({ pack, source, system,
 });
 
 describe.each(EDITIONS)('$system · a class entered later', ({ pack, source, system, plate }) => {
-	it('a Wizard who takes a Fighter level is still untrained in plate (audit-oct-27 R14)', async () => {
+	it('a Wizard who takes a Fighter level is still untrained in plate', async () => {
 		const graph = await loadPacks(pack);
 		const c = newCharacter('mc_probe', 'Probe', system);
 		c.build.classes = [

@@ -207,7 +207,7 @@
 
 	// auto-save the draft to disk (debounced) whenever it diverges from the loaded baseline. The
 	// write waiting belongs to the row and language it was typed in: moving to another one writes it
-	// at once rather than dropping it with the timer (audit-oct-27 U8).
+	// at once rather than dropping it with the timer.
 	const drafts = new KeyedDebounce(600);
 	$effect(() => {
 		const current = JSON.stringify(draft);
