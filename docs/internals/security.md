@@ -133,7 +133,7 @@ step.
    > page script.
 3. **All IO via the `Storage` interface.** One audited seam; no scattered raw fs; nothing
    above it imports Tauri. The node/in-memory test impl exercises the same validation.
-   > **Precisely** (checked 2026-08-12): the Tauri and memory impls call the shared
+   > **Precisely**: the Tauri and memory impls call the shared
    > `sandboxRelative`; `NodeStorage` validates differently — it resolves the path and then requires
    > the result to be inside its root — so containment holds in all three, but the node one accepts
    > inputs the seam rejects (`a/../b` resolves back inside). "The same validation" means the same
@@ -211,21 +211,19 @@ step.
    > http(s) one to the OS browser. Without it WebView2 answers a middle click or a
    > `target="_blank"` by opening the remote page in a window of its own. A per-renderer handler would be a rule with a
    > hole in it; the policy itself is a pure function (`#lib/util/links.ts`) with tests. Desktop
-   > only — on the web the browser owns this. **Stated here from the start and only implemented
-   > 2026-08-12**, which is why it is spelled out rather than assumed.
+   > only — on the web the browser owns this.
 6. **Image upload hardening.** Allowlist types (png/jpg/webp); size cap; **re-encode**
    (strip EXIF / prevent polyglots); store only inside the character folder (in scope).
 7. **Bundle / content-pack import = data only.** Parsed, **validated (zod) against the
    schema**, surfaced via collision/health UI before use; never executed, never silent
    overwrite.
-   > **The gap validation cannot close is IDENTITY** (found and closed 2026-08-12; PLAN · REL-4
-   > "the third pass"). A pack declares its own `#content-source`, that tag IS the namespace half of
+   > **The gap validation cannot close is IDENTITY.** A pack declares its own `#content-source`, that tag IS the namespace half of
    > `source:id`, and it is the only provenance the UI shows — so a pack stamping `SRD 5.2.1`
    > renders as "5.5e (2024)", shares the official pack's source toggle, and collides ids with it.
-   > Schema validation says the row is well-formed, not that the publisher is who it says. **Closed
-   > 2026-08-12** the way that implies, not with more zod: installing a pack whose tag another pack
+   > Schema validation says the row is well-formed, not that the publisher is who it says. It is
+   > closed the way that implies, not with more zod: installing a pack whose tag another pack
    > already publishes under stops and asks for an explicit second click, and the PACK (a folder on
-   > disk — a fact, unlike the tag) is now named in the article's attribution line and heads its
+   > disk — a fact, unlike the tag) is named in the article's attribution line and heads its
    > group in the source filter, with its own switch.
 
    > **BUILT (REL-4 slices 2–3): fetching content packs from a URL.** It goes through **Rust**

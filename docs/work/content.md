@@ -93,8 +93,7 @@
     article line and the list's meta — a few dozen lines and one content commit with a seed bump.
   - **An Armor Class's own note has no column.** "13 (natural armor)", "12 (15 with mage armor)":
     `ac` is a number. The 116 appendix rows of the 2014 pack keep that one line at the top of their
-    text, which is all that is left of the stat block they used to repeat there; the 201 chapter
-    rows, and the 2024 pack, do not carry the note at all.
+    text; the 201 chapter rows, and the 2024 pack, do not carry the note at all.
   - **A 5e Dragonborn has no Draconic Ancestry to choose.** The SRD 5.1 row carries the ten-dragon
     table in its text (damage type, breath shape, save), and the 2024 pack ships the same choice as
     ten `species_options` rows with `ancestry`. The 2014 pack has none, so a 5e Dragonborn built in
@@ -106,7 +105,7 @@
   tokens on the caster (`../internals/rules-core.md` ▸ Spellcasting), and the row of a spell that
   rolls nothing is captioned from those tokens, resolved against the sheet
   (`combat/effects-view.ts` ▸ `effectsCaption`) — so a spell says what it does because its data
-  does, and the hardcoded name list that used to say it is gone. 25 spells of the 2024 pack and 24
+  does. 25 spells of the 2024 pack and 24
   of the 2014 one carry tokens — Haste doubling Speed (`double`) and Heroism's Temporary Hit Points each
   turn (`on_event:turn_start:temp_hp`) among them — each typed from the sentence of its own text that states it.
   What is left, grouped by what each waits on:

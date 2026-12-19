@@ -1,9 +1,8 @@
 # Charnik — Multi-system compatibility (foot-gun ledger)
 
-Working note for future-me. We ship **5e + 5.5e** and deliberately do NOT build a 3.5 /
-Pathfinder engine (YAGNI — `CLAUDE.md`: *"3.5 out of scope; keep the cheap `systems`
-column + thin seam"*). This doc exists so we don't **bake a 5e-only assumption into a
-shared chokepoint** that a future system would also flow through. Read it before touching
+Charnik ships **5e + 5.5e** and deliberately builds no 3.5 or Pathfinder engine: the cheap
+`systems` column and a thin seam are what it keeps. This file is there so that no **5e-only
+assumption is baked into a shared chokepoint** another system would also flow through. Read it before touching
 the rules core, the fold pipeline, the effect grammar, or the character/content schemas.
 
 > Rule of engagement: **do NOT pre-build any abstraction here.** The whole port is mostly
@@ -96,7 +95,7 @@ Inline edition branch in `carryingCapacity`. Fine for two close editions; turns 
 
 ### 3b. A shared FALLBACK is a silent system mix — the worst kind `rules/spellcasting.ts`
 
-**Maintainer's rule (2026-08-09), non-negotiable: systems must never silently mix, no matter what.**
+**The maintainers' rule, non-negotiable: systems never silently mix, no matter what.**
 A `system ===` branch is at least *visible*. The dangerous shape is a fallback that reads like a
 neutral default but is actually one edition's rule:
 
@@ -155,61 +154,31 @@ ever ships, attribution must be **per-source**.
 
 ---
 
-## Do-now checklist (all cheap; the only work this doc authorizes)
+## Where it stands
 
-1. **This doc exists** and is wired into `CLAUDE.md` — stops future-me smearing 5e-isms. ✅
-2. **Grep-audit done** (2026-07-30) — concrete findings below. **Its 🔴 and 🟠 are FIXED
-   (2026-08-14)**; what remains is the 🟡 note about data-driven combat actions, which is
-   explicitly "leave now". ✅
-3. **Discipline:** build access via `derive` (§2); reserve the 4th token segment for
-   bonus-type (§4); no hardcoded single license string (§5).
+- **Every `system ===` branch lives in `rules/` and `build/`** (`rules/core.ts`, `lib/build/rules.ts`,
+  `build/build-view-model.svelte.ts`, `build/draft.ts`), and `fold`/`layer` has one owner,
+  `pipeline.ts`. `diag/bundle.ts`'s `activeSystem` is a diagnostic string, not a branch.
+- **The UI reads a value, never a layer name** (§1). A save tile asks `AbilityBlock.saveProficient`
+  and a skill `Computed & { prof: SkillProficiency }`; nothing outside the engine pattern-matches the
+  trace's layers, which a family-B system would not have.
+- **`SYSTEMS` has one owner.** `SYSTEM_LABELS` (id → "5e (2014)") and `DEFAULT_SYSTEM` sit beside it
+  in `rules/pipeline.ts`, and every picker iterates `SYSTEMS` — the settings edition filter, the
+  build page's ruleset switch, the metadata dialog's edition checkboxes, the `activeEditions`
+  default — so a third system is one row in that map. `sourceLabel()` in `content/detail.ts` names
+  a **source tag** (`SRD 5.1` → "5e (2014)"), not a system id, and stays separate.
+- **Left as it is until family B starts:** `lib/combat/actions.ts` decides the action list and
+  "Utilize" vs "Use an Object" with `system === '5.5e'`, outside `rules/`. Combat actions become data
+  per system then.
+- **Discipline:** build access via `derive` (§2); the 4th token segment is reserved for bonus-type
+  (§4); no hardcoded single license string (§5).
 
----
+### No boundary lint
 
-## Audit findings (2026-07-30 grep sweep) — the concrete to-fix list
-
-Verdict: the rules core is clean — every `system ===` branch lives in `rules/` + `build/`
-where it belongs (`rules/core.ts`, `lib/build/rules.ts`, `build/build-view-model.svelte.ts`,
-`build/draft.ts`). `fold`/`layer` is the sole owner in `pipeline.ts`. `diag/bundle.ts`'s
-`activeSystem` is a diagnostic string, not a branch. Only these leak:
-
-### ✅ 🔴 Real chokepoint leak (§1) — FIXED 2026-08-14
-
-`routes/combat/blocks/Abilities.svelte` decided "save is proficient" by **sniffing the
-5e-specific `'proficiency'` layer** in the trace — reaching into the stacking algebra §1
-names as the one shared vessel nothing outside the engine may pattern-match on. A family-B
-system has no such layer, so the tile would have silently gone blank. `AbilityBlock` now
-carries `saveProficient: boolean` and the UI reads a **value**, not a layer name; the
-answer was already in hand where the save is built, so it cost nothing. (The skills block
-already did it this way — `Computed & { prof: SkillProficiency }` — so this is now uniform.)
-This was the only finding that actually touched cross-system compatibility.
-
-### ✅ 🟠 Single-owner violation: `SYSTEMS` duplicated as literal lists — FIXED 2026-08-14
-
-`SYSTEM_LABELS` (id → "5e (2014)") and `DEFAULT_SYSTEM` now live beside the `SYSTEMS`
-owner in `rules/pipeline.ts`, and every picker **iterates `SYSTEMS`**: the settings edition
-filter, the build page's ruleset switch, the metadata dialog's edition checkboxes, and the
-`activeEditions` default. A third system is one row in that map instead of four literal
-lists to hunt.
-`sourceLabel()` in `content/detail.ts` stays separate on purpose — it names a **source tag**
-(`SRD 5.1` → "5e (2014)"), which is not a system id.
-
-### 🟡 Minor
-
-- `lib/combat/actions.ts:24` `const is2024 = system === '5.5e'` (used 3×: action list +
-  "Utilize" vs "Use an Object"). Pure fn but lives outside `rules/`, and the `is2024`
-  boolean is a family-A pattern (the action set is itself family-specific). **Later:** make
-  combat actions data-driven per-system when B starts. Note only — leave now.
-- ✅ Magic default-system literals — FIXED 2026-08-14: `DEFAULT_SYSTEM` (beside `SYSTEMS`)
-  replaced the `?? '5.5e'` in `combat/combat-view-model.svelte.ts` and the `system: '5.5e'` in
-  `build/draft.ts`.
-
-### Boundary-eslint rule — decided AGAINST
-
-Auto-banning `system ===` outside `rules/`+`build/` can't be clean: UI pickers legitimately
-must know the members, so the rule either false-positives on pickers or needs a whitelist —
-more hassle than value. The 🟠 fix (iterate `SYSTEMS`) is the real safeguard: afterward
-almost no `'5.5e'` literal survives in `components/`, and a plain `git grep` is the lint.
+A lint banning `system ===` outside `rules/` and `build/` cannot be clean: a UI picker legitimately
+knows the members, so the rule either false-positives on pickers or needs a whitelist. Iterating
+`SYSTEMS` is the safeguard — almost no `'5.5e'` literal lives in `components/`, and a plain `git grep`
+is the lint.
 
 **Do NOT build now:** `RulesEngine` interface, bonus-type stacking, per-system build union,
 degrees-of-success, 3-action economy, 3.5/PF schemas. All YAGNI until family B/C actually

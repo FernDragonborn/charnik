@@ -245,10 +245,7 @@ stay semi-manual.
 ## Builder and character
 - [~] **Level-up flow** — the sheet's "▲ Level up" control NAVIGATES to the builder in level-up
   mode (`?levelup=<slug>`), which hydrates the draft from the saved character; the sheet only decides
-  whether to offer the control. The in-place "+1 and a toast telling you to open the builder" path it
-  replaced is deleted, along with the popup nothing opened any more. **The prerequisite this item
-  used to name — "needs the builder to hydrate from an existing character" — is BUILT.** What is
-  actually left: the guided choices at the new level (ASI/feat, new spells, subclass at its level)
+  whether to offer the control. What is left: the guided choices at the new level (ASI/feat, new spells, subclass at its level)
   are picked in the builder like any other build choice rather than being walked through, and adding
   a class while levelling goes through the builder too.
 

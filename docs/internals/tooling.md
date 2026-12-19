@@ -474,10 +474,9 @@ step is the `charnik-content-watch` plugin in `vite.config.ts`: it watches the c
 `charnik-content-srd` shows up in the running app without a restart.
 
 **`vite.config.ts` IMPORTS the vendoring module, so nothing in it may touch the filesystem at import
-time.** It used to carry the wipe-and-recreate block it had when it was only a CLI script, which then
-ran on every dev-server boot — after `predev` had already vendored — and the app started with an empty
-graph: inventory rows printing their `type:source:id` instead of a name, no spells, no features. The
-node suites cannot see that, for the reason below.
+time.** Anything there runs on every dev-server boot, after `predev` has vendored, so a wipe of the
+vendored folder starts the app with an empty graph: inventory rows printing their `type:source:id`
+instead of a name, no spells, no features. The node suites cannot see that, for the reason below.
 
 **When that watcher is not running, the staleness is silent and asymmetric** — node tests read the
 content repo directly and go GREEN while the browser shows the old numbers, so the app looks like it
