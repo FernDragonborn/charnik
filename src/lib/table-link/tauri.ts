@@ -11,7 +11,6 @@
  */
 import { invoke } from '@tauri-apps/api/core';
 import { listen } from '@tauri-apps/api/event';
-import type { z } from 'zod';
 import { logger } from '#lib/diag/logger.ts';
 import {
 	DELIVERY,
@@ -24,7 +23,6 @@ import {
 	type GmEvent,
 	type GmSeat,
 	type HeldSeat,
-	type PlayerEvent,
 	type PlayerSeat,
 	type RememberedTable,
 	type Returned,
@@ -35,21 +33,10 @@ import {
 	type Unsubscribe,
 } from './types';
 import { tableViewOf } from './view';
-import { tableEventSchema, tableViewSchema } from './wire-schema';
+import { tableViewSchema } from './wire-schema';
+import { heldToShape, playerEvent, type TableLinkWireEvent } from './table-events';
 
 const TABLE_EVENT_CHANNEL = 'table-link-event';
-
-/** An event as Rust sends it: one of a seat's, addressed to its table. */
-export type TableLinkWireEvent = z.infer<typeof tableEventSchema>;
-
-/** A payload as the event it is, or null when it is not one. */
-function heldToShape(payload: unknown): TableLinkWireEvent | null {
-	const parsed = tableEventSchema.safeParse(payload);
-	if (parsed.success) return parsed.data;
-	// the payload is a peer's and is not logged; that one was refused is worth knowing
-	logger.warn('table link: an event that is not one was dropped');
-	return null;
-}
 
 /** Every table event Rust pushes, whichever table it is for, once it has been held to its shape. */
 export const listenToTableLink = (
@@ -60,13 +47,7 @@ export const listenToTableLink = (
 		if (held) listener(held);
 	});
 
-/** An event as the seat it is for hears it, or null when it is the other seat's. */
-const playerEvent = (event: TableLinkWireEvent): PlayerEvent | null =>
-	event.kind === TABLE_EVENT.request ||
-	event.kind === TABLE_EVENT.connection ||
-	event.kind === TABLE_EVENT.record
-		? event
-		: null;
+/** An event as a GM's seat hears it, or null when it is a player's. */
 const gmEvent = (event: TableLinkWireEvent): GmEvent | null =>
 	event.kind === TABLE_EVENT.request || event.kind === TABLE_EVENT.connection ? null : event;
 

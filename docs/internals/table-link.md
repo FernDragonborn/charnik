@@ -554,7 +554,11 @@ held to what a build of the code says. `src-tauri/table-link-web` is that build:
   the page reads it with the same schemas. An invitation without a relay is refused as `bad_relay`
   before anything dials.
 - **The seat runs in a worker.** The whole seat — the key search, the endpoint, its tasks — lives in
-  a dedicated worker the page talks to by message, so the page's thread never waits on it.
+  a dedicated worker the page talks to by message, so the page's thread never waits on it
+  (`table-link/web-seat.worker.ts`). `table-link/web.ts` is the web `TableLink` over it: a player's
+  seat that joins, publishes, answers and records; no table opened, nothing held across a reload,
+  nothing remembered. The wasm is fetched from the built site's `table-seat/`, outside the bundle,
+  and `/dev/web-seat` drives the chain in a browser.
 - **Clocks and tasks.** `std`'s `Instant::now` and `SystemTime::now` panic in a browser, so the
   records and the session read `web-time`'s, which is `std`'s on the desktop. A wait the pace sets
   is laid on the timers' clock as the time left, never converted between clocks. Tasks and timers

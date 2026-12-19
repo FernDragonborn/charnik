@@ -43,6 +43,8 @@ tools/srd-src/
 
 # generated: content vendored into static/ for the build (source of truth = the charnik-content-srd repo)
 static/content/
+# generated: the web table seat's wasm-bindgen output (src-tauri/table-link-web), built where clang is
+static/table-seat/
 
 # local: where THIS machine keeps the content repo, when it isn't the sibling default
 charnik.dev.json
