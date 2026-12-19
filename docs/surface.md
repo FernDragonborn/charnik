@@ -592,7 +592,7 @@ A shared class lives in exactly ONE place. Reuse before making a scoped lookalik
 - `function consentAndEnable` — * The user accepted the review dialog for THIS plugin at THIS code hash → ask for the consent * itself, which is Rust…
 - `function revokePackPlugins` — * Drop consent + enablement for every plugin a content pack shipped.
 - `function disablePlugin`
-- `function enableConsented` — Re-enable a plugin whose consent is still valid (no dialog needed).
+- `function enableConsented` — Re-enable a plugin whose consent is still valid: Rust asks that consent again natively.
 - `function setKillSwitch` — The global "disable all plugins" kill switch (§6.4) — always works, survives restarts.
 - `type PluginStatus` — The one status label the Settings list renders per plugin.
 - `function pluginStatus`
@@ -641,7 +641,7 @@ A shared class lives in exactly ONE place. Reuse before making a scoped lookalik
 - `function simulateUpdateAvailable` — Dev-only: light the update chip without a published release, to preview its styling/states.
 - `function installUpdate` — Download + install the update the last check found, reporting progress; Rust restarts into the * new version when it …
 
-## Library functions & types (254 modules)
+## Library functions & types (256 modules)
 
 ### `src/lib/actions/anchored.ts`
 
@@ -2009,6 +2009,7 @@ A shared class lives in exactly ONE place. Reuse before making a scoped lookalik
 - `function summarizeCharacter` — Reduce a character to build-shape identity only.
 - `interface DiagnosticsBundle` — The machine-readable bundle object.
 - `function buildDiagnostics`
+- `function redactText` — A log line with the personal parts of every path in it replaced.
 - `function formatBundle` — Pretty JSON for the clipboard — fenced so it pastes cleanly into a GitHub issue body.
 
 ### `src/lib/diag/issue-link.ts`
@@ -2570,6 +2571,10 @@ A shared class lives in exactly ONE place. Reuse before making a scoped lookalik
 - `function settlePlay`
 - `function settled` — An action's result with the rules that follow it applied.
 
+### `src/lib/play/stored-count.ts`
+
+- `const storedCount` — A count as the save may hold it: a whole number from 0 to the largest the save's schema accepts.
+
 ### `src/lib/play/turn.ts`
 
 - `function turnSlotMax` — * How many pips each slot has this turn: one, plus what standing effects add (Haste → +1 action, a * `flat_bonus:<slo…
@@ -2781,6 +2786,10 @@ A shared class lives in exactly ONE place. Reuse before making a scoped lookalik
 ### `src/lib/storage/fetch.ts`
 
 - `class FetchStorage`
+
+### `src/lib/storage/file-lock.ts`
+
+- `function withFileLock`
 
 ### `src/lib/storage/json-config.ts`
 
@@ -3136,4 +3145,4 @@ A shared class lives in exactly ONE place. Reuse before making a scoped lookalik
 - `const touchHoldLengthMs` — A save holding a length this build does not know reads as standard.
 
 ---
-_68 tokens · 121 global classes · 67 components · 1894 exports across 273 modules · 150 duplicate suspects._
+_68 tokens · 121 global classes · 67 components · 1897 exports across 275 modules · 150 duplicate suspects._

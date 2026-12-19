@@ -44,10 +44,9 @@ import {
 const CALL_STEP_BUDGET = 100;
 /** Step budget for evaluating `main.js` itself (once per boot). */
 const LOAD_STEP_BUDGET = 500;
-/** Wall-clock backstops behind the step budgets, for the work neither the interrupt nor the builtin
- *  charge below sees. A call or boot that ENDS past one is a limit trip whatever it returned: the
- *  check runs only at an interrupt, so an overrun is caught when the work is done, not stopped mid-way
- *  — stopping a native builtin mid-way needs a thread the host can kill, and derive is synchronous. */
+/** Wall-clock backstops behind the step budgets, read at an interrupt check, for the work neither
+ *  the interrupt nor the builtin charge below sees. Far above any honest handler. Stopping a native
+ *  builtin mid-way needs a thread the host can kill, and derive is synchronous. */
 const CALL_BACKSTOP_MS = 50;
 const LOAD_BACKSTOP_MS = 250;
 /** Characters or elements a builtin may read or return per step it is charged. A step is about ten
@@ -164,9 +163,9 @@ interface LoadedPlugin {
 	scope: string | null;
 }
 
-/** Did the evaluation just run spend past its step budget, or end past its backstop? */
-const overran = (budget: StepBudget): boolean =>
-	budget.used > budget.limit || now() > budget.backstopAt;
+/** Did the evaluation just run spend past its step budget? Counted, never timed: a busy machine
+ *  must not fail an honest handler, and the builtin charge puts native work in the count. */
+const overran = (budget: StepBudget): boolean => budget.used > budget.limit;
 
 /** Read a thrown sandbox value as a short author-facing message (`SyntaxError: …`). Never throws. */
 function errText(context: QuickJSContext, handle: QuickJSHandle): string {
@@ -352,8 +351,8 @@ function callPlugin(
 	armBudget(p.budget, CALL_STEP_BUDGET, CALL_BACKSTOP_MS);
 	const res = context.evalCode(code, 'charnik-call.js');
 	const steps = rebootSteps + p.budget.used;
-	// a handler that caught the over-budget throw, or ran past the backstop between two checks, still
-	// tripped the limit: what it returned is not believed
+	// a handler that caught the over-budget throw still tripped the limit: what it returned is not
+	// believed
 	if (!res.error && overran(p.budget)) {
 		res.value.dispose();
 		disposePlugin(p);

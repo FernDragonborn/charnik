@@ -124,7 +124,7 @@ A box is ticked by the rule in `internals/work-artifacts.md` and no other way.
   — medium · needs a consented plugin · CONFIRMED (a 400-pass handler: 10 s, `steps: 0`, no issue;
   boot 6 s with no load error). `effects/plugin-sandbox.ts`. Fixed: every builtin whose work grows
   with its input charges steps for what it reads and returns, and a call or boot that ends over its
-  budget or past its backstop is a limit trip whatever it returned. One builtin's single run stays
+  step budget is a limit trip whatever it returned. One builtin's single run stays
   unstoppable mid-way, bounded by the memory limit: a killable thread needs an asynchronous derive.
   Held by `plugin-sandbox.test.ts`.
 - [x] **PL2 · The reboot after a limit trip is charged to nothing** — low-medium · CONFIRMED (six

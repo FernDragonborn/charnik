@@ -21,6 +21,7 @@
 	import Award from '@lucide/svelte/icons/award';
 	import Activity from '@lucide/svelte/icons/activity';
 	import Backpack from '@lucide/svelte/icons/backpack';
+	import List from '@lucide/svelte/icons/list';
 	import ListChecks from '@lucide/svelte/icons/list-checks';
 	import NotebookPen from '@lucide/svelte/icons/notebook-pen';
 	import BookOpen from '@lucide/svelte/icons/book-open';
@@ -90,6 +91,7 @@
 		award: Award,
 		activity: Activity,
 		backpack: Backpack,
+		list: List,
 		'list-checks': ListChecks,
 		'notebook-pen': NotebookPen,
 		'book-open': BookOpen,

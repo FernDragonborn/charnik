@@ -160,8 +160,8 @@ step.
      > two checks, so every builtin whose work grows with its input charges steps for the characters
      > or elements it reads and returns (16 Ki per step), through a host function that throws once
      > the budget is spent. Wall-clock backstops sit behind the counts — 50 ms a call, 100 ms a
-     > derive — and a call or boot that ENDS past its budget or backstop is a limit trip whatever
-     > it returned, so a handler that catches the throw has still tripped. The rebuild after a trip
+     > derive — and a call or boot that ENDS over its step budget is a limit trip whatever it
+     > returned, so a handler that catches the throw has still tripped. The rebuild after a trip
      > is charged to the call that pays for it, and three trips disable the handler. What stays
      > uncounted is one builtin's single run, bounded by the 8 MB memory limit at tens of ms:
      > stopping native code mid-run needs a thread the host can kill, and derive is synchronous.

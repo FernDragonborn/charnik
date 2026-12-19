@@ -18,6 +18,7 @@
 	import { PLAY_LAYOUT } from '../play-layout.svelte';
 	import { walkInlineOptions } from '#lib/util/option-walk.ts';
 	import ArrangeTab from './ArrangeTab.svelte';
+	import Icon from '#lib/components/Icon.svelte';
 	import { ui } from '#lib/stores/ui.svelte.ts';
 	import { pullToReveal } from '#lib/actions/pullToReveal.ts';
 
@@ -49,12 +50,12 @@
 	const SKILLS = 'skills';
 	const BIO = 'bio';
 	const TABS = [
-		{ id: MINE, panels: ['mine'] },
-		{ id: 'actions', panels: ['actions'] },
-		{ id: SPELLS, panels: ['spells'] },
-		{ id: SKILLS, panels: ['skills'] },
-		{ id: 'items', panels: ['inventory'] },
-		{ id: BIO, panels: ['features'] },
+		{ id: MINE, panels: ['mine'], icon: 'star' },
+		{ id: 'actions', panels: ['actions'], icon: 'swords' },
+		{ id: SPELLS, panels: ['spells'], icon: 'sparkles' },
+		{ id: SKILLS, panels: ['skills'], icon: 'list' },
+		{ id: 'items', panels: ['inventory'], icon: 'backpack' },
+		{ id: BIO, panels: ['features'], icon: 'user-round' },
 	] as const;
 	type TabId = (typeof TABS)[number]['id'];
 
@@ -137,7 +138,8 @@
 					aria-controls="phone-body"
 					tabindex={tab.id === on?.id ? 0 : -1}
 					onclick={() => (picked = tab.id)}
-					onkeydown={(event) => walkTabs(event, tab.id)}>{tabName(tab.id)}</button
+					onkeydown={(event) => walkTabs(event, tab.id)}
+					><Icon name={tab.icon} size={19} />{tabName(tab.id)}</button
 				>
 			{/each}
 		</div>{/if}
@@ -192,7 +194,12 @@
 	/* the bar is the character's tabs, each a finger's width at least (P8). The free space is shared
 	   out over the words' own widths rather than in equal cells, so a long word such as "Предмети"
 	   keeps a gap to its neighbour at 320 */
+	/* the mock's tab: its glyph over its name */
 	.phone-tab {
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		gap: var(--space-0-5);
 		flex: 1 1 auto;
 		min-width: var(--size-touch);
 		min-height: var(--size-touch);
