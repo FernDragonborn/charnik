@@ -86,3 +86,16 @@ jobs:
       - name: Test (table-link)
         working-directory: src-tauri
         run: cargo test --features table-link
+
+      # The store test is ignored off Windows because it needs an unlocked store; a runner's login
+      # keychain is locked, so the test gets a throwaway keychain of its own as the default.
+      - name: Test the macOS Keychain store (table-link)
+        if: runner.os == 'macOS'
+        working-directory: src-tauri
+        run: |
+          security create-keychain -p ci charnik-ci.keychain
+          security set-keychain-settings charnik-ci.keychain
+          security unlock-keychain -p ci charnik-ci.keychain
+          security list-keychains -d user -s charnik-ci.keychain
+          security default-keychain -d user -s charnik-ci.keychain
+          cargo test --features table-link -- --ignored the_os_store_keeps_a_key_and_lets_it_go
