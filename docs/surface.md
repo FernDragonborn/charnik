@@ -23,7 +23,7 @@ reused for genuinely different things) — judge, then either merge or leave.
 - `check` ×11 — src/routes/dev/characters-write/+page.svelte · src/routes/dev/data-dir-kind/+page.svelte · src/routes/dev/durable-write/+page.svelte · src/routes/dev/locked-seed/+page.svelte · src/routes/dev/packs-write/+page.svelte · src/routes/dev/page-reach/+page.svelte · src/routes/dev/plugin-consent/+page.svelte · src/routes/dev/self-update/+page.svelte · src/routes/dev/storage-edges/+page.svelte · src/routes/dev/table-link/+page.svelte · src/routes/dev/table-live/+page.svelte
 - `open` ×9 — src/lib/actions/provenance.ts · src/lib/components/OwnWords.svelte · src/lib/effects/dependency-graph.ts · src/lib/storage/tab-sync.ts · src/routes/+page.svelte · src/routes/build/blocks/SheetAbilities.svelte · src/routes/build/blocks/SheetOrigin.svelte · src/routes/build/blocks/SheetSpells.svelte · src/routes/combat/blocks/panels/CoinPad.svelte
 - `pick` ×7 — src/routes/combat/blocks/EffectDurationMenu.svelte · src/routes/combat/blocks/HpPanel/HitLine.svelte · src/routes/combat/blocks/panels/SpellSlotCells.svelte · src/routes/compendium/[...entry]/+page.svelte · src/routes/settings/+page.svelte · src/routes/table/AskComposer.svelte · src/routes/table/CharacterPicker.svelte
-- `label` ×6 — src/lib/components/settings/ThemesSettings.svelte · src/lib/content/grouping.ts · src/lib/content/homebrew.ts · src/routes/build/blocks/GuideSteps.svelte · src/routes/build/blocks/RarityRange.svelte · src/routes/build/rows.ts
+- `label` ×6 — src/lib/components/settings/ThemesSettings.svelte · src/lib/content/grouping.ts · src/lib/content/homebrew-fields.ts · src/routes/build/blocks/GuideSteps.svelte · src/routes/build/blocks/RarityRange.svelte · src/routes/build/rows.ts
 - `onKeydown` ×6 — src/lib/actions/contextAct.ts · src/lib/actions/dismissOnEscape.ts · src/lib/actions/rowGrid.ts · src/lib/actions/submitOnEnter.ts · src/lib/actions/trapFocus.ts · src/lib/components/RollerLine.svelte
 - `place` ×6 — src/lib/actions/provenance.ts · src/routes/build/blocks/PickerCard.svelte · src/routes/build/blocks/PickerPeek.svelte · src/routes/build/blocks/RarityRange.svelte · src/routes/combat/CombatMenus.svelte · src/routes/dev/storage-edges/+page.svelte
 - `toggle` ×6 — src/lib/components/ClassPicker.svelte · src/lib/components/settings/PluginsSettings.svelte · src/routes/build/blocks/LevelUpPane.svelte · src/routes/combat/narrow/NarrowHead.svelte · src/routes/compendium/[...entry]/+page.svelte · src/routes/table/RosterTables.svelte
@@ -75,7 +75,7 @@ reused for genuinely different things) — judge, then either merge or leave.
 - `ask` ×2 — src/lib/components/settings/BrowserStorageKeeping.svelte · src/routes/dev/plugin-consent/+page.svelte
 - `at` ×2 — src/lib/character/spellbook.ts · src/service-worker/index.ts
 - `because` ×2 — src/lib/actions/dragMotion.ts · src/lib/content/remote/pack-update-state.svelte.ts
-- `blankDraft` ×2 — src/lib/content/homebrew.ts · src/routes/build/draft.ts
+- `blankDraft` ×2 — src/lib/content/homebrew-fields.ts · src/routes/build/draft.ts
 - `carrier` ×2 — src/lib/effects/plugin.bench.ts · src/test-support/plugin-fixtures.ts
 - `CASES` ×2 — src/routes/dev/roller/+page.svelte · src/routes/dev/rolltoast/+page.svelte
 - `CELLS` ×2 — src/lib/actions/rowGrid.ts · src/routes/combat/blocks/RowGrip.svelte
@@ -123,7 +123,7 @@ reused for genuinely different things) — judge, then either merge or leave.
 - `NOTE_KEY` ×2 — src/lib/combat/roll.ts · src/lib/rules/pipeline.ts
 - `onkeydown` ×2 — src/routes/combat/blocks/RailSplitter.svelte · src/routes/table/CharacterPicker.svelte
 - `onTouchStart` ×2 — src/lib/actions/contextAct.ts · src/lib/actions/dragMotion.ts
-- `optionsOf` ×2 — src/lib/content/homebrew.ts · src/lib/content/options.ts
+- `optionsOf` ×2 — src/lib/content/homebrew-fields.ts · src/lib/content/options.ts
 - `ORDER` ×2 — src/lib/play/delta.ts · src/routes/combat/blocks/panels/FeaturesPanel.svelte
 - `PACK` ×2 — src/routes/dev/packs-write/+page.svelte · src/routes/dev/storage-edges/+page.svelte
 - `pause` ×2 — src/routes/dev/data-dir-kind/+page.svelte · src/routes/dev/storage-edges/+page.svelte
@@ -641,7 +641,7 @@ A shared class lives in exactly ONE place. Reuse before making a scoped lookalik
 - `function simulateUpdateAvailable` — Dev-only: light the update chip without a published release, to preview its styling/states.
 - `function installUpdate` — Download + install the update the last check found, reporting progress; Rust restarts into the * new version when it …
 
-## Library functions & types (256 modules)
+## Library functions & types (257 modules)
 
 ### `src/lib/actions/anchored.ts`
 
@@ -1526,13 +1526,19 @@ A shared class lives in exactly ONE place. Reuse before making a scoped lookalik
 - `function stampWithHash` — * Assemble a content file and stamp its `#content-hash` in one step — the only supported way to * write one, because …
 - `function gitBlobSha` — `sha1("blob <byteLength>\0" + bytes)` — git's own object id, so it can be compared with the SHA * in a tree listing d…
 
+### `src/lib/content/homebrew-fields.ts`
+
+- `interface FieldDesc`
+- `function fieldIssue` — One validation failure, said the way the FORM says it (UX-1): the field's own label plus what * that field will accep…
+- `function columnsFor` — Canonical column order for a type = its schema's declared field order.
+- `function columnsWithExtras` — * Column order for a rewrite.
+- `function fieldsFor` — Every editable field for a type, in schema order, with the input kind the form should render.
+- `function blankDraft` — A blank draft for a type (all cells empty; systems defaults to nothing until the user picks).
+
 ### `src/lib/content/homebrew.ts`
 
 - `const HOMEBREW_ROOT` — The content root user homebrew is written to (a source merged into the graph like any other).
 - `const HOMEBREW_SOURCE` — The source tag every homebrew row carries.
-- `interface FieldDesc`
-- `function fieldsFor` — Every editable field for a type, in schema order, with the input kind the form should render.
-- `function blankDraft` — A blank draft for a type (all cells empty; systems defaults to nothing until the user picks).
 - `function homebrewFile` — Which file a type's homebrew rows live in (e.g.
 - `function newHomebrewFile` — A new homebrew file for a type + a user-chosen name part — always in the safe homebrew root.
 - `function isShippedFile` — True when `file` ships with the app (lives under a seeded content root), so an update can * overwrite it → unsafe to …
@@ -3145,4 +3151,4 @@ A shared class lives in exactly ONE place. Reuse before making a scoped lookalik
 - `const touchHoldLengthMs` — A save holding a length this build does not know reads as standard.
 
 ---
-_68 tokens · 121 global classes · 67 components · 1897 exports across 275 modules · 150 duplicate suspects._
+_68 tokens · 121 global classes · 67 components · 1900 exports across 276 modules · 150 duplicate suspects._

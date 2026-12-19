@@ -77,13 +77,21 @@ const apply = Reflect.apply;
 const defineProperty = Object.defineProperty;
 const PER_STEP = ${BUILTIN_UNITS_PER_STEP};
 let pending = 0;
+// once the host has refused a charge, every guarded builtin refuses BEFORE it runs: a handler that
+// catches the throw must not get the work done anyway, one throw later each time
+let exhausted = false;
 const sizeOf = (v) => (v !== null && v !== undefined && typeof v.length === "number" ? v.length : 0);
 const charge = (units) => {
 	pending += units;
 	if (pending < PER_STEP) return;
 	const steps = Math.floor(pending / PER_STEP);
 	pending -= steps * PER_STEP;
-	spend(steps);
+	try {
+		spend(steps);
+	} catch (e) {
+		exhausted = true;
+		throw e;
+	}
 };
 const guard = (owner, names) => {
 	for (let i = 0; i < names.length; i++) {
@@ -92,6 +100,7 @@ const guard = (owner, names) => {
 		if (typeof native !== "function") continue;
 		const guarded = {
 			[name](...args) {
+				if (exhausted) throw new RangeError("over budget");
 				let units = sizeOf(this);
 				for (let j = 0; j < args.length; j++) units += sizeOf(args[j]);
 				charge(units);
