@@ -24,6 +24,7 @@ table-link = [
     "dep:getrandom",
     "dep:blake3",
     "dep:web-time",
+    "dep:n0-future",
     "dep:keyring-core",
     "dep:windows-native-keyring-store",
     "dep:dbus-secret-service-keyring-store",
@@ -69,6 +70,8 @@ getrandom = { version = "0.4", optional = true }
 blake3 = { version = "1.8", optional = true }
 # The records' clocks: `std::time` on the desktop, the browser's own in a page, where `std`'s panics.
 web-time = { version = "1.1", optional = true }
+# Tasks and timers that are tokio's on the desktop and the browser's in a page; iroh's own.
+n0-future = { version = "0.3", optional = true }
 # A remembered table's key lives in the OS's own credential store, never a file
 # (`table_link/remember.rs`).
 keyring-core = { version = "1.0.1", optional = true }

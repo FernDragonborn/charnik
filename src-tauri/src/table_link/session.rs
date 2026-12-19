@@ -18,10 +18,10 @@ use web_time::Instant;
 
 use iroh::endpoint::{presets, BeforeConnectOutcome, Connection, EndpointHooks, RecvStream};
 use iroh::{Endpoint, EndpointAddr, EndpointId, RelayMode, RelayUrl, SecretKey, TransportAddr};
+use n0_future::time::{sleep, timeout};
 use serde::{Deserialize, Serialize};
 use serde_json::{Map, Value};
 use tokio::sync::{mpsc, Notify, Semaphore};
-use tokio::time::{sleep, timeout};
 
 use super::records::{self, Audience, Body, Bucket, Held, Kept, Log, Record, Signed, SEND_PACE};
 use super::wire::{
@@ -378,7 +378,7 @@ fn locked<T>(mutex: &Mutex<T>) -> MutexGuard<'_, T> {
 }
 
 /// Ends its task when it is dropped.
-struct TaskGuard(tokio::task::JoinHandle<()>);
+struct TaskGuard(n0_future::task::JoinHandle<()>);
 
 impl Drop for TaskGuard {
     fn drop(&mut self) {
@@ -396,7 +396,7 @@ where
     T: for<'de> Deserialize<'de> + Send + 'static,
 {
     let (found, frames) = mpsc::channel(1);
-    let reading = tokio::spawn(async move {
+    let reading = n0_future::task::spawn(async move {
         loop {
             let frame = wire::read_frame::<T>(&mut stream, cap).await;
             let last = frame.is_err();
@@ -1022,7 +1022,7 @@ pub async fn host(
             }
         }
     }
-    let accepting = tokio::spawn({
+    let accepting = n0_future::task::spawn({
         let (endpoint, shared) = (endpoint.clone(), shared.clone());
         async move {
             let handshakes = Arc::new(Semaphore::new(MAX_HANDSHAKES));
@@ -1033,7 +1033,7 @@ pub async fn host(
                     continue;
                 };
                 let (shared, greeting) = (shared.clone(), greeting.clone());
-                tokio::spawn(async move {
+                n0_future::task::spawn(async move {
                     let Ok(Ok(conn)) = timeout(HELLO_WAIT, incoming).await else {
                         return;
                     };
@@ -1201,7 +1201,7 @@ impl GmTable {
             return;
         };
         // the goodbye is given a moment to be read; a peer that is not reading is cut off anyway
-        tokio::spawn(async move {
+        n0_future::task::spawn(async move {
             sleep(GOODBYE_WAIT * 2).await;
             conn.close(0u32.into(), b"");
         });
@@ -1317,7 +1317,7 @@ impl PlayerShared {
         }
         if more && !self.disk_later.swap(true, Ordering::AcqRel) {
             let shared = self.clone();
-            tokio::spawn(async move {
+            n0_future::task::spawn(async move {
                 sleep(DISK_WINDOW).await;
                 shared.disk_later.store(false, Ordering::Release);
                 shared.write_waiting();
@@ -1529,13 +1529,13 @@ async fn sit(
     let mut next_out: Option<u64> = None;
     let mut pace = Bucket::new(SEND_PACE);
     let mut clock_again =
-        tokio::time::interval_at(tokio::time::Instant::now() + CLOCK_EVERY, CLOCK_EVERY);
+        n0_future::time::interval_at(n0_future::time::Instant::now() + CLOCK_EVERY, CLOCK_EVERY);
     loop {
-        // what is left of the wait, laid on tokio's own clock: the pace reads `web_time`, which in a
-        // browser is not `std`'s Instant that `from_std` takes
+        // what is left of the wait, laid on the timers' own clock: the pace reads `web_time`, and the
+        // two are one clock only on the desktop
         let now = Instant::now();
         let next_turn =
-            tokio::time::Instant::now() + pace.next_at(now).saturating_duration_since(now);
+            n0_future::time::Instant::now() + pace.next_at(now).saturating_duration_since(now);
         let due = next_out.is_some_and(|next| next < locked(&shared.log).next_seq(&me));
         tokio::select! {
             frame = frames.recv() => match frame {
@@ -1582,7 +1582,7 @@ async fn sit(
                     return dropped;
                 }
             },
-            () = tokio::time::sleep_until(next_turn), if due => {
+            () = n0_future::time::sleep_until(next_turn), if due => {
                 while let Some(next) = next_out.filter(|next| *next < locked(&shared.log).next_seq(&me)) {
                     if !pace.take(Instant::now()) {
                         break;
@@ -1697,9 +1697,14 @@ pub async fn join(
         Some(again) => again.key.clone(),
         None => {
             let (secret, door) = (invite.secret.clone(), gm.id);
-            tokio::task::spawn_blocking(move || knocking_key(&secret, &door))
+            // a page has no thread to block, so there the work runs where it is
+            #[cfg(not(target_family = "wasm"))]
+            let key = tokio::task::spawn_blocking(move || knocking_key(&secret, &door))
                 .await
-                .map_err(|_| Unavailable::Network)?
+                .map_err(|_| Unavailable::Network)?;
+            #[cfg(target_family = "wasm")]
+            let key = knocking_key(&secret, &door);
+            key
         }
     };
     let endpoint = bind(key.clone(), mode, EndpointRole::Player(gm.id), &[]).await?;
@@ -1734,7 +1739,7 @@ pub async fn join(
         secret: invite.secret.clone(),
         name,
     };
-    let sitting = tokio::spawn(keep_seat(endpoint.clone(), gm, hello, shared.clone()));
+    let sitting = n0_future::task::spawn(keep_seat(endpoint.clone(), gm, hello, shared.clone()));
     Ok(PlayerSeat {
         id: table,
         code: wire::join_code(endpoint.id().as_bytes()),
