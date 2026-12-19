@@ -241,6 +241,17 @@ particular type-checks *nothing*, because vite transpiles with esbuild.
   asks for it, and although iroh is compiled only with the `table-link` feature, a crate states
   one `rust-version`: an older toolchain is refused before it reads the feature list. The release
   and CI workflows build on `stable`, which is past it.
+- **The table link builds for the browser only with clang's wasm backend** (`ring`'s C, through
+  iroh's `tls-ring`). Windows has no such clang; WSL does once Ubuntu's `clang-18` and `lld-18` are
+  in — installed, or their packages unpacked with `dpkg-deb -x` and found through
+  `LD_LIBRARY_PATH`. Point the `cc` crate at it with `CC_wasm32_unknown_unknown` and
+  `AR_wasm32_unknown_unknown`, add `--cfg getrandom_backend="wasm_js"` to `RUSTFLAGS`, and build
+  the modules through a scratch crate that names them with `#[path]`, since the app crate brings
+  Tauri. Two traps on the way: WSL inherits Windows' `RUSTC_WRAPPER`, so an `sccache.exe` there is
+  run and fails — clear it; and `apt-get download` in a WSL without IPv6 stalls on the archive's
+  IPv6 addresses — `-o Acquire::ForceIPv4=true`, and a package checked against the hash
+  `apt-get --print-uris` gives, since a dropped connection leaves a file that still unpacks
+  its header.
 - **The `table-link` feature is a second dependency tree.** 142 more crates than a plain build
   (513 against 371 in `cargo tree`), so the first `pnpm tauri dev --features table-link` or
   `cargo test --features table-link` on a machine compiles all of them before it starts.
