@@ -109,14 +109,34 @@ fn proposed_data_dir(app: tauri::AppHandle) -> Result<String, String> {
     Ok(default_data_dir(&app)?.to_string_lossy().into_owned())
 }
 
-/// Open the native folder picker; on a pick, grant + record it and return its path (None on cancel).
-/// The dialog runs in Rust so the returned path is a genuine user choice, not renderer-supplied.
+/// The folder a data folder lives in is always one of Charnik's own name inside what was picked.
+const DATA_DIR_NAME: &str = "charnik";
+
+/// Make `dir` a folder, or find it already one. A file, or anything else that is not a directory,
+/// standing at that path is refused: it would be handed to the OS opener as the data folder (N1).
+fn ensure_data_folder(dir: &std::path::Path) -> Result<(), String> {
+    std::fs::create_dir_all(dir).map_err(|e| e.to_string())?;
+    if std::fs::metadata(dir).map_err(|e| e.to_string())?.is_dir() {
+        Ok(())
+    } else {
+        Err("the data folder is not a folder".into())
+    }
+}
+
+/// Open the native folder picker and make `<picked>/charnik`, the move's target; grant + record only
+/// that and return its path (None on cancel). The picked folder itself is never granted: it may be
+/// the home folder, and a recursive grant on it would hand page script everything in it (N3). The
+/// dialog runs in Rust so the returned path is a genuine user choice, not renderer-supplied.
 #[tauri::command]
 fn pick_data_dir(app: tauri::AppHandle) -> Result<Option<String>, String> {
     let Some(picked) = app.dialog().file().blocking_pick_folder() else {
         return Ok(None);
     };
-    let dir = picked.into_path().map_err(|e| e.to_string())?;
+    let dir = picked
+        .into_path()
+        .map_err(|e| e.to_string())?
+        .join(DATA_DIR_NAME);
+    ensure_data_folder(&dir)?;
     grant_and_record(&app, dir.clone())?;
     Ok(Some(dir.to_string_lossy().into_owned()))
 }
@@ -150,6 +170,7 @@ fn set_data_dir(app: tauri::AppHandle, path: String) -> Result<(), String> {
     if !trusted {
         return Err("data dir was not chosen via the folder picker".into());
     }
+    ensure_data_folder(&dir)?;
     grant_and_record(&app, dir)?;
     let ptr = pointer_path(&app)?;
     if let Some(parent) = ptr.parent() {
@@ -179,19 +200,36 @@ fn write_file_durable(
     if !path.is_absolute() || path.components().any(|c| matches!(c, Component::ParentDir)) {
         return Err("path must be absolute and must not contain `..`".into());
     }
-    let inside = |root: &PathBuf| path.starts_with(root) && path != *root;
-    let trusted = app
+    // compared where the write really lands, links resolved, as the fs plugin does for its own (N2)
+    let real = durable::resolve_for_write(&path).map_err(|e| e.to_string())?;
+    let inside = |root: &PathBuf| {
+        std::fs::canonicalize(root).is_ok_and(|root| real.starts_with(&root) && real != root)
+    };
+    let granted: Vec<PathBuf> = app
         .state::<GrantedDirs>()
         .0
         .lock()
         .map_err(|e| e.to_string())?
         .iter()
-        .any(inside)
-        || default_data_dir(&app).is_ok_and(|d| inside(&d));
+        .cloned()
+        .collect();
+    let trusted = granted.iter().any(inside) || default_data_dir(&app).is_ok_and(|d| inside(&d));
     if !trusted {
         return Err("path is outside the data folder".into());
     }
-    durable::write_durable(&path, &bytes).map_err(|e| e.to_string())
+    // the denies `capabilities/default.json` holds for the fs plugin hold for this route too
+    let resolver = app.path();
+    let denied = [
+        resolver.app_config_dir(),
+        resolver.app_data_dir(),
+        resolver.app_local_data_dir(),
+    ];
+    if denied.into_iter().flatten().any(|dir| {
+        std::fs::canonicalize(&dir).is_ok_and(|dir| real.starts_with(dir))
+    }) {
+        return Err("path is inside the app's own folders".into());
+    }
+    durable::write_durable(&real, &bytes).map_err(|e| e.to_string())
 }
 
 /// The file's bytes from an invoke body, in either of the shapes tauri delivers them. Over the
@@ -278,7 +316,11 @@ fn is_grantable(dir: &std::path::Path) -> bool {
 #[tauri::command]
 fn apply_saved_data_dir(app: tauri::AppHandle) -> Result<Option<String>, String> {
     match read_saved(&app) {
-        Some(saved) if is_grantable(&PathBuf::from(&saved)) => {
+        // a folder that is missing (an unplugged drive) stays the choice; only a non-folder is refused
+        Some(saved)
+            if is_grantable(&PathBuf::from(&saved))
+                && std::fs::metadata(&saved).map_or(true, |m| m.is_dir()) =>
+        {
             grant_and_record(&app, PathBuf::from(&saved))?;
             Ok(Some(saved))
         }
@@ -299,6 +341,10 @@ fn open_app_dir(app: tauri::AppHandle, which: String) -> Result<(), String> {
         "logs" => app.path().app_log_dir().map_err(|e| e.to_string())?,
         _ => return Err("unknown app folder".into()),
     };
+    // the OS opener RUNS a file it is handed; only a folder is shown (N1)
+    if !dir.is_dir() {
+        return Err("the app folder is not a folder".into());
+    }
     app.opener()
         .open_path(dir.to_string_lossy(), None::<&str>)
         .map_err(|e| e.to_string())

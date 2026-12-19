@@ -1,5 +1,5 @@
 <script lang="ts">
-	// DEV-ONLY LIVE PROBE (audit-oct-27 D13) — durable writes on the real filesystem.
+	// DEV-ONLY LIVE PROBE (audit-oct-27 D13, audit-dec-18 N2) — durable writes on the real filesystem.
 	//
 	// Every write of the data folder goes through Rust's `write_file_durable`, which flushes a temp
 	// sibling before renaming it in; the folder pointer and `plugins.json` go the same way. A fake
@@ -8,6 +8,7 @@
 	// discovery and the roster both ignore, and removes it at the end. The close-flush marker it
 	// leaves is read after the window is closed from outside (`tooling.md`).
 	import { onMount } from 'svelte';
+	import { page } from '$app/state';
 	import { currentDataDir, utf8Hex } from '#lib/storage/tauri.ts';
 	import { detectPlatform, getUserStorage, Platform } from '#lib/storage/provider.ts';
 	import { onBeforeReload } from '#lib/content/reload.ts';
@@ -16,6 +17,7 @@
 	const DIR = '.probe-durable';
 	const REPORT = 'durable-write-probe.txt';
 	const CLOSE_MARKER = 'durable-close-marker.txt';
+	const LINK = '.probe-durable-link';
 
 	let lines = $state<string[]>([]);
 	let failures = $state(0);
@@ -56,6 +58,19 @@
 		check('a path outside the data folder is refused', outside.startsWith('refused'), outside);
 		const climbing = await rawWrite(`${await currentDataDir()}/../escape.txt`, new Uint8Array([1]));
 		check('a path that climbs out with .. is refused', climbing.startsWith('refused'), climbing);
+		// a junction planted from outside and named by `?link` (`tooling.md` ▸ `/dev/durable-write`);
+		// the fs plugin refuses even to look at it, since it resolves to outside the scope
+		if (page.url.searchParams.has('link')) {
+			const linked = await rawWrite(
+				`${await currentDataDir()}/${LINK}/planted.txt`,
+				new Uint8Array([1]),
+			);
+			check(
+				'a write through a link out of the folder is refused',
+				linked.startsWith('refused'),
+				linked,
+			);
+		} else say(`--   no ?link: the write through ${LINK} is not asked`);
 
 		const dir = await currentDataDir();
 		const pointer = await invokeRaw('set_data_dir', { path: dir });

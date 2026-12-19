@@ -37,8 +37,12 @@ step.
    > static: it is widened at runtime to whatever data folder the user chose, and the rule for who may
    > widen it lives in Rust, not in the capability file.
    >
-   > - `pick_data_dir` opens the OS folder dialog and records the picked path in `GrantedDirs` — a
-   >   session set the renderer cannot write to. The page holds no permission of the dialog plugin:
+   > - `pick_data_dir` opens the OS folder dialog, makes `<picked>/charnik` — the move's target — and
+   >   records only that in `GrantedDirs`, a session set the renderer cannot write to. The picked
+   >   folder itself is never granted: it may be the home folder, and a recursive grant on it would
+   >   hand page script everything beside the data. A file standing where the data folder goes is
+   >   refused here, in `set_data_dir` and at startup, since the folder is what `open_app_dir`
+   >   hands the OS opener, and the opener runs a file. The page holds no permission of the dialog plugin:
    >   its `open` and `save` put whatever the user picks straight into the fs scope, past this set, so
    >   a granted one would let page script word a picker ("choose your portrait") that hands it a
    >   folder. Rust draws every dialog the app shows. Only a human click, or the saved pointer re-granted
@@ -81,7 +85,8 @@ step.
    > script's reach — the pointer, a remembered table (`table-link.md` ▸ Remembering a table) —
    > goes in those directories, written by a Rust command; a table's key goes further, into the
    > OS's credential store. `open_app_dir` is the same rule for the file manager: the page
-   > says `data` or `logs`, Rust resolves the folder, and the opener's `open_path` is not granted.
+   > says `data` or `logs`, Rust resolves the folder, opens it only if it is a folder, and the
+   > opener's `open_path` is not granted.
    >
    > **Verified on Windows and on Linux** (under WSL): the data folder reads and writes, a
    > dot-prefixed file included; a portrait loads; both folders open; a second launch hands over;
@@ -285,10 +290,10 @@ step.
 10. **No secrets, no telemetry.** FOSS; nothing phones home.
 11. **Atomic writes** (flushed temp→rename, `durable.rs`) + rotating backups (corruption robustness).
     The page's file writes go through `write_file_durable`, which refuses a path that is not inside
-    a folder granted this session or the default data folder, or that carries `..`. It compares
-    the path as written, without resolving links and without the app-directory denies the fs scope
-    carries, and a granted folder can be the parent a move was picked in (`audit-dec-18.md` ▸ N2,
-    N3, open).
+    a folder granted this session or the default data folder, or that carries `..`. Like the fs
+    plugin it compares where the write really lands — the deepest existing folder with its links
+    and junctions resolved (`durable.rs` ▸ `resolve_for_write`) — holds the same app-directory
+    denies, and refuses a link standing at the temporary sibling's name.
 12. **Dependency hygiene.** Minimal deps; pin versions; periodic `npm audit` + `cargo
     audit` (Rust crates from Tauri).
 

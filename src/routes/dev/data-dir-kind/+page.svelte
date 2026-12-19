@@ -14,13 +14,32 @@
 	//     failed custom-protocol request switches it for the page's life), and the ACL and the durable
 	//     write asked again over it; then `file`; then a navigation away set from script, past the
 	//     layout's link handler, which only the Rust navigation guard can hold.
+	//   - `move` (audit-oct-27 D2, audit-dec-18 N3): a real move out of a SCRATCH data folder — never
+	//     the default one, whose deletion the move ends with — to the folder the picker is answered
+	//     with, the app reloaded the way Settings reloads it, then a character saved: it must land in
+	//     the new folder, and the old one must be gone. The pointer stays on the new folder.
 	//   - `alive`: only that the page still answers a timer once the layout has loaded everything in
 	//     the data folder — run with a fixture that once hung the startup (audit-oct-27 S8, two themes
 	//     with one long name). A hung main thread writes no report at all.
 	// Whatever the pointer is moved to, it is put back to the folder the probe started in.
 	import { onMount } from 'svelte';
 	import { page } from '$app/state';
-	import { currentDataDir, utf8Hex } from '#lib/storage/tauri.ts';
+	import {
+		currentDataDir,
+		defaultDataDir,
+		migrateDataDir,
+		pickTargetDataDir,
+		utf8Hex,
+	} from '#lib/storage/tauri.ts';
+	import {
+		characterWritesSettled,
+		listCharacters,
+		saveCharacter,
+	} from '#lib/character/repository.ts';
+	import { newCharacter } from '#lib/character/schema.ts';
+	import { flushPendingWrites, reloadApp } from '#lib/content/reload.ts';
+	import { stopContentWatcher } from '#lib/content/watcher.ts';
+	import { configWritesSettled } from '#lib/storage/json-config.ts';
 	import { detectPlatform, getUserStorage, Platform } from '#lib/storage/provider.ts';
 	import { logger } from '#lib/diag/logger.ts';
 	import { RELAY_MODE } from '#lib/table-link/types.ts';
@@ -35,7 +54,10 @@
 		question: 'question',
 		alive: 'alive',
 		linux: 'linux',
+		move: 'move',
 	} as const;
+	const MOVED_NAME = 'Probe after the move';
+	const MOVE_LINES = 'data-dir-kind-move-lines';
 
 	let lines = $state<string[]>([]);
 	let failures = $state(0);
@@ -117,6 +139,52 @@
 		if (kept.resolved) await restorePointer(home);
 	}
 
+	async function moveThenSave(home: string): Promise<void> {
+		say('\nA move, a reload, then a character saved');
+		const moved = page.url.searchParams.get('to');
+		if (moved === null) {
+			if (home === (await defaultDataDir())) {
+				say('   NOT RUN — the data folder is the default one; point the probe at a scratch folder');
+				return;
+			}
+			const target = await pickTargetDataDir();
+			if (target === null) {
+				say('   NOT RUN — no pick');
+				return;
+			}
+			say(`   target: ${target}`);
+			// what Settings does before a move (`StorageSettings.svelte` ▸ settleBeforeSwap)
+			stopContentWatcher();
+			check('pending writes flush', await flushPendingWrites());
+			await characterWritesSettled();
+			await configWritesSettled();
+			const outcome = await migrateDataDir(home, target, true);
+			check('the move succeeds', outcome.ok, JSON.stringify(outcome));
+			if (!outcome.ok) return;
+			// the old folder is gone and this page's storage still points at it: the lines ride the reload
+			sessionStorage.setItem(MOVE_LINES, lines.join('\n'));
+			const next = new URLSearchParams({ part: PART.move, from: home, to: target });
+			history.replaceState(null, '', `?${next.toString()}`);
+			await reloadApp();
+			await new Promise(() => {}); // the reload ends this page; nothing may write to the old root
+		}
+		lines = [...(sessionStorage.getItem(MOVE_LINES) ?? '').split('\n'), ...lines];
+		say(`   after the reload, from ${page.url.searchParams.get('from') ?? '?'}`);
+		check('the app reads the new folder', home === moved, home);
+		const s = getUserStorage();
+		const id = crypto.randomUUID();
+		await saveCharacter(s, newCharacter(id, MOVED_NAME, '5.5e'));
+		const roster = await listCharacters(s);
+		check(
+			'the character saved after the move is in the new folder',
+			roster.some((entry) => entry.name === MOVED_NAME),
+			roster.map((entry) => entry.name).join(', '),
+		);
+		const from = page.url.searchParams.get('from') ?? '';
+		const old = await invokeRaw('plugin:fs|exists', { path: from });
+		check('the old folder is gone', old.resolved && old.value === false, JSON.stringify(old));
+	}
+
 	async function questionWindow(): Promise<void> {
 		say('\nThe table question window against page script');
 		const asked = invokeRaw('table_link_host', {
@@ -195,6 +263,7 @@
 		if (part === PART.file) await fileAsDataFolder(home, sep);
 		else if (part === PART.pick) await pickedFolderReach(home, sep);
 		else if (part === PART.question) await questionWindow();
+		else if (part === PART.move) return moveThenSave(home);
 		else if (part === PART.linux) {
 			await overPostMessage();
 			await fileAsDataFolder(home, sep);

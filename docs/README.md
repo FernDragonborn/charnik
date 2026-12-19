@@ -49,10 +49,6 @@ Open the one whose subject you are about to touch, before the recommendation and
 - [Audit — 0.9.0-pre](audit-dec-18.md) — security of the native seams, the table link and the
   page's imports, then the plugin sandbox, the seed and the modules no audit had reached; the open
   findings without their steps (the repository is public), what was driven where, and the macOS list.
-- [Audit — 0.8.2, with the 0.8.1 security audit](audit-oct-27.md) — vulnerabilities and bugs in
-  rules, play state, player data, packs and UI. Each finding says whether it is closed (and the test
-  or probe that holds it) or open (and the tracker item it lives in); it also keeps what was ruled out
-  and where the reading stopped.
 
 Design research sits in [research/](research/) — including
 [where an unknown app loses a table](research/adoption-friction.md): the drop-off points a new

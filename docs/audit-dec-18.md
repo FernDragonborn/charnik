@@ -4,7 +4,7 @@ A full security audit (blind pass + base pass) of what changed since the 0.8.2 a
 and of the table link since its own audit (`009b54b4`): the native seams, the table link, and
 untrusted input on the page side. A second round then read what no audit had reached — the plugin
 sandbox, the content seed, and the play, draft, migration and homebrew modules — and drove every
-"not checked" item of this audit and of `audit-oct-27.md` that a machine here can reach.
+"not checked" item of this audit and of the 0.8.2 audit that a machine here can reach.
 
 The threat model is `internals/security.md`: content, packs, imported files, pack hosts and every
 peer are untrusted; the page is the thing being contained — script in it must not reach past the
@@ -31,23 +31,27 @@ A box is ticked by the rule in `internals/work-artifacts.md` and no other way.
 
 ## N · Native seams
 
-- [ ] **N1 · A path offered as the data folder is not checked for being a folder, and opening the
+- [x] **N1 · A path offered as the data folder is not checked for being a folder, and opening the
   data folder hands it to the OS opener** — high · needs page script · CONFIRMED on the Windows
   desktop app (`/dev/data-dir-kind?part=file`: two FAILs, the file ran). On Linux (WebKitGTK under
   WSL) the file is accepted too; whether opening runs it is the desktop's file handler's call, and
   the bare test system has none. `lib.rs` ▸ `set_data_dir`,
-  `open_app_dir`. Fix: the data folder is a directory Rust created or found; `open_app_dir` opens
-  only such a directory.
-- [ ] **N2 · `write_file_durable` compares paths as written** — medium · needs a link planted in the
+  `open_app_dir`. Fixed: the data folder is a directory Rust created or found (`ensure_data_folder`,
+  in `pick_data_dir` and `set_data_dir`; a pointer naming a non-folder reads as absent), and
+  `open_app_dir` opens only a directory. Held by `/dev/data-dir-kind?part=file` on the Windows app:
+  the file is refused.
+- [x] **N2 · `write_file_durable` compares paths as written** — medium · needs a link planted in the
   data folder · CONFIRMED (a real junction, the command's check copied verbatim). The fs plugin
   resolves links and applies its denies; this second write route does neither, and the seed and a
-  pack install write through it too. `lib.rs` ▸ `write_file_durable`, `durable.rs`. Fix: resolve the
-  parent and the granted roots before comparing; refuse a link at the temporary name; the same
-  app-directory denies.
-- [ ] **N3 · A data-folder move grants the folder the user picked, not the `charnik` folder made in
-  it** — high · needs page script after one move · CONFIRMED (traced; the live drive is owed, see
-  Not checked). `storage/tauri.ts` ▸ `pickTargetDataDir`, `lib.rs` ▸ `pick_data_dir`, `set_data_dir`.
-  Fix: Rust makes `<picked>/charnik` and grants and records only it.
+  pack install write through it too. `lib.rs` ▸ `write_file_durable`, `durable.rs`. Fixed: the
+  write is compared where it lands (`resolve_for_write`) against resolved roots, under the same
+  app-directory denies, and a link at the temporary name is refused. Held by `durable.rs` tests (a
+  junction resolves out of the folder) and `/dev/durable-write?link` on the Windows app.
+- [x] **N3 · A data-folder move grants the folder the user picked, not the `charnik` folder made in
+  it** — high · needs page script after one move · CONFIRMED (traced). `storage/tauri.ts` ▸
+  `pickTargetDataDir`, `lib.rs` ▸ `pick_data_dir`, `set_data_dir`. Fixed: Rust makes
+  `<picked>/charnik` and grants and records only it. Held by `/dev/data-dir-kind?part=pick` and
+  `?part=move` on the Windows app, the picker answered by `tools/answer-folder-picker.ps1`.
 - [ ] **N4 · Re-enabling a switched-off plugin, or disarming the kill switch, asks nothing** — low ·
   CONFIRMED (traced). `plugin_consent.rs`. Fix: ask natively, or record that it is the page's.
 - [ ] **N5 · Smaller** — low. The page can hand any http(s) address to the OS browser
@@ -172,8 +176,10 @@ A box is ticked by the rule in `internals/work-artifacts.md` and no other way.
 
 ## Not checked
 
-- [ ] **N3 live** — needs a person at the folder picker: run `/dev/data-dir-kind?part=pick` and pick
-  a folder holding `secret.txt` (`tooling.md` ▸ `/dev/data-dir-kind`).
+- [x] **N3 live** — `?part=pick` and `?part=move` on the Windows app, the picker answered by
+  `tools/answer-folder-picker.ps1`: nothing beside the data folder is readable or writable, and a
+  real move lands a character saved after it in the new folder (the 0.8.2 audit's D2 on today's
+  path, where the first run asks nothing and a pick happens only in a move).
 - [ ] **T1, T4 and half-open connections on two machines**, and iroh/quinn's own connection limits.
 - [ ] **macOS** — there is no macOS build; see the list below.
 
