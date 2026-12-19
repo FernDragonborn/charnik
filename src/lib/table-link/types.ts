@@ -256,6 +256,9 @@ export interface GmSeat extends Seat<GmEvent> {
 	/** What to hand a player. It names the table and knocks; the GM still lets each one in. Null
 	 *  at a seat picked up again while its door was shut. */
 	readonly invite: string | null;
+	/** The digits of this table's key. A player's join question shows the digits of the invitation
+	 *  it follows, so the GM reading these out is how a swapped invitation is caught. */
+	readonly tableCode: string;
 	request(participant: ParticipantId, request: TableRequest): Promise<Asked>;
 	/** Take a participant's seat away, and their way back in, once the GM says yes in the native
 	 *  question window, worded in `locale`. True when the seat was taken. */

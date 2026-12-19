@@ -51,12 +51,15 @@ fn reconnect_pause(failed: usize) -> Duration {
 /// the other app do.
 const FRAME_PACE: Duration = Duration::from_millis(10);
 
-const MAX_SEATS: usize = 12;
+pub(crate) const MAX_SEATS: usize = 12;
 /// How many strangers may wait for the GM's answer at once; the rest are told the table is full.
 const MAX_WAITING: usize = 4;
 /// How many connections may be between arriving and saying hello at once. Whoever dials past
 /// that is refused before the handshake, so a flood of dials costs the table nothing it keeps.
 const MAX_GREETING: usize = 16;
+/// Connections one key the GM let in may hold at once: its seat, and the one replacing it. A known
+/// key skips the door, so without this it could hold any number open without ever saying hello.
+const KNOWN_KEY_CONNECTIONS: usize = 2;
 /** How many connections may be mid-handshake at once, before anyone's key is known. A key the GM
  *  let in skips the greeting pool after it, so strangers holding that pool keep nobody out who
  *  was let in before. */
@@ -220,8 +223,12 @@ pub type Emit = Arc<dyn Fn(TableEvent) + Send + Sync>;
 pub enum Keep {
     /// A record this app now holds, with the name it is shown under and its author's skew.
     Record(Held),
-    /// A key the GM let in, under the name it gave.
-    LetIn { key: EndpointId, name: String },
+    /// A key the GM let in, under the name it gave, with the GM's seal on it (`records::seal_let_in`).
+    LetIn {
+        key: EndpointId,
+        name: String,
+        seal: String,
+    },
     /// A key the GM sent away.
     SentAway { key: EndpointId },
 }
@@ -418,6 +425,11 @@ struct GmShared {
     door: Mutex<Option<String>>,
     /// The keys the GM let in. One of them is seated again without being asked about.
     allowed: Mutex<HashSet<EndpointId>>,
+    /// How many connections each known key holds open (`KNOWN_KEY_CONNECTIONS`).
+    connections: Mutex<HashMap<EndpointId, usize>>,
+    /// The keys the GM said no to at this door: one knocks again without being asked about, and is
+    /// refused. A door opened again forgets them, since its invitation is a new one the GM handed out.
+    declined: Mutex<HashSet<EndpointId>>,
     seats: Mutex<HashMap<EndpointId, SeatHandle>>,
     generations: AtomicU64,
     waiting: Semaphore,
@@ -598,6 +610,9 @@ impl GmShared {
         if name.is_empty() || !self.knocks(secret) {
             return Err(Refusal::Invite);
         }
+        if locked(&self.declined).contains(&player) {
+            return Err(Refusal::Declined);
+        }
         if locked(&self.allowed).len() >= MAX_SEATS {
             return Err(Refusal::Full);
         }
@@ -613,6 +628,7 @@ impl GmShared {
             code: wire::join_code(player.as_bytes()),
         };
         if !(self.approve)(asked).await {
+            locked(&self.declined).insert(player);
             return Err(Refusal::Declined);
         }
         locked(&self.allowed).insert(player);
@@ -620,8 +636,42 @@ impl GmShared {
         (self.keep)(Keep::LetIn {
             key: player,
             name: name.to_string(),
+            seal: records::seal_let_in(&self.key, &self.table, &player.to_string(), name),
         });
         Ok(name.to_string())
+    }
+}
+
+/// One connection a known key holds open, counted while it lives.
+struct KnownConnection {
+    shared: Arc<GmShared>,
+    key: EndpointId,
+}
+
+impl KnownConnection {
+    fn take(shared: &Arc<GmShared>, key: EndpointId) -> Option<Self> {
+        let mut held = locked(&shared.connections);
+        let count = held.entry(key).or_insert(0);
+        if *count >= KNOWN_KEY_CONNECTIONS {
+            return None;
+        }
+        *count += 1;
+        Some(Self {
+            shared: shared.clone(),
+            key,
+        })
+    }
+}
+
+impl Drop for KnownConnection {
+    fn drop(&mut self) {
+        let mut held = locked(&self.shared.connections);
+        if let Some(count) = held.get_mut(&self.key) {
+            *count -= 1;
+            if *count == 0 {
+                held.remove(&self.key);
+            }
+        }
     }
 }
 
@@ -744,8 +794,13 @@ async fn seat_player(
         tokio::select! {
             frame = frames.recv() => match frame {
                 Some(Ok(PlayerFrame::View { set, unset })) => {
+                    let before = view.clone();
                     if !wire::merge_view(&mut view, set, &unset) {
                         break None;
+                    }
+                    // a frame that changed nothing tells the page nothing
+                    if view == before {
+                        continue;
                     }
                     (shared.emit)(TableEvent::View {
                         table: shared.table.clone(),
@@ -921,6 +976,8 @@ pub async fn host(
         // out before the app went down should not still knock
         door: Mutex::new(again.is_none().then(|| secret.clone())),
         allowed: Mutex::default(),
+        declined: Mutex::default(),
+        connections: Mutex::default(),
         seats: Mutex::default(),
         generations: AtomicU64::new(0),
         waiting: Semaphore::new(MAX_WAITING),
@@ -978,6 +1035,15 @@ pub async fn host(
                     let knocked = locked(&shared.door).as_deref().is_some_and(|secret| {
                         wire::knocks(secret, shared.gm.as_bytes(), conn.remote_id().as_bytes())
                     });
+                    let _held = if known {
+                        let Some(held) = KnownConnection::take(&shared, conn.remote_id()) else {
+                            conn.close(0u32.into(), b"");
+                            return;
+                        };
+                        Some(held)
+                    } else {
+                        None
+                    };
                     let permit = if known {
                         None
                     } else if !knocked {
@@ -1013,6 +1079,12 @@ pub async fn host(
 }
 
 impl GmTable {
+    /// The digits that name this table's key — what the GM reads to a player, who compares them with
+    /// the digits their own join question shows for the invitation it follows.
+    pub fn code(&self) -> String {
+        wire::join_code(self.shared.gm.as_bytes())
+    }
+
     /// The key this table is opened under: kept, it opens the same table again.
     pub fn key(&self) -> &SecretKey {
         &self.shared.key
@@ -1133,6 +1205,7 @@ impl GmTable {
     pub fn set_door(&self, open: bool) -> Option<String> {
         let secret = if open { wire::new_secret().ok() } else { None };
         *locked(&self.shared.door) = secret.clone();
+        locked(&self.shared.declined).clear();
         secret.map(|secret| self.shared.invite(secret))
     }
 
@@ -1473,7 +1546,7 @@ async fn sit(
                 Some(Ok(GmFrame::Have { have })) if have.len() <= records::AUTHORS_MAX => {
                     // only this app's own: every author hands over what it wrote, and no other copy
                     let held = have.get(&me).copied().unwrap_or(0);
-                    next_out = Some(next_out.unwrap_or(0).max(held + 1));
+                    next_out = Some(next_out.unwrap_or(0).max(held.saturating_add(1)));
                 }
                 Some(Ok(GmFrame::Closed { reason })) => return SeatEnd::Gone(reason.into()),
                 Some(Err(FrameError::Closed)) | None => return dropped,
@@ -2035,7 +2108,26 @@ mod tests {
             Some(CloseReason::Declined)
         );
         assert_eq!(locked(&asked).len(), 1);
+        let declined_key = declined.key().clone();
         declined.leave().await;
+
+        // the same key knocking again is refused without asking the GM a second time (audit T2)
+        let (emit, mut events) = listening();
+        let again = Again {
+            key: declined_key,
+            allowed: Vec::new(),
+            records: Vec::new(),
+            bind_addrs: Vec::new(),
+        };
+        let knocking_again = join(fresh_id(), &invite, "Lira", emit, forgetting(), Some(again))
+            .await
+            .expect("an endpoint");
+        assert_eq!(
+            closed_for(next(&mut events).await),
+            Some(CloseReason::Declined)
+        );
+        assert_eq!(locked(&asked).len(), 1);
+        knocking_again.leave().await;
 
         // a wrong secret never reaches the GM's eyes
         let forged = Invite {
@@ -2618,7 +2710,7 @@ mod tests {
         let allowed: Vec<(EndpointId, String)> = locked(&gm_kept)
             .iter()
             .filter_map(|keep| match keep {
-                Keep::LetIn { key, name } => Some((*key, name.clone())),
+                Keep::LetIn { key, name, .. } => Some((*key, name.clone())),
                 _ => None,
             })
             .collect();

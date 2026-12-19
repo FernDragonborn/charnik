@@ -100,7 +100,16 @@ fn open(app: &tauri::AppHandle) -> tauri::Result<tauri::WebviewWindow> {
         .as_ref()
         .map(|asked| asked.words.title.clone())
         .unwrap_or_default();
-    let mut builder = WebviewWindowBuilder::new(app, LABEL, WebviewUrl::App(PAGE.into()))
+    // where the app's own pages are served, read off the main window: the question page is served
+    // beside it, and a page of the same name anywhere else is not it. Compared as scheme, host and
+    // port, since `tauri://localhost` on Linux and macOS has an opaque origin, never equal to another
+    let own = app
+        .get_webview_window(super::MAIN_WINDOW)
+        .and_then(|main| main.url().ok())
+        .map(|url| served_from(&url));
+    // from the root: Tauri joins an app path onto the dev URL, which may carry a path of its own
+    let page = format!("/{PAGE}");
+    let mut builder = WebviewWindowBuilder::new(app, LABEL, WebviewUrl::App(page.into()))
         .title(title)
         .inner_size(WIDTH, HEIGHT)
         .resizable(false)
@@ -110,7 +119,10 @@ fn open(app: &tauri::AppHandle) -> tauri::Result<tauri::WebviewWindow> {
         .focused(true)
         .center()
         // the one page it shows, and no other: no link, no form, no script takes it elsewhere
-        .on_navigation(|url| url.path().trim_start_matches('/') == PAGE)
+        .on_navigation(move |url| {
+            own.as_ref().is_some_and(|own| served_from(url) == *own)
+                && url.path().trim_start_matches('/') == PAGE
+        })
         .on_new_window(|_, _| tauri::webview::NewWindowResponse::Deny);
     if let Some(main) = app.get_webview_window(super::MAIN_WINDOW) {
         builder = builder.parent(&main)?;
@@ -161,9 +173,41 @@ pub fn table_question_answer(webview: tauri::Webview, allow: bool) {
     }
 }
 
+/// Where a page is served from: its scheme, host and port.
+fn served_from(url: &tauri::Url) -> (String, Option<String>, Option<u16>) {
+    (
+        url.scheme().to_string(),
+        url.host_str().map(str::to_string),
+        url.port_or_known_default(),
+    )
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /* audit-dec-18 T5: the guard compared only the path */
+    #[test]
+    fn the_question_page_is_the_app_s_own_only_where_the_app_is_served() {
+        let at = |text: &str| served_from(&tauri::Url::parse(text).expect("a url"));
+        // `tauri://localhost` has an opaque origin; two of them must still be one place
+        assert_eq!(
+            at("tauri://localhost/"),
+            at("tauri://localhost/table-question.html")
+        );
+        assert_eq!(
+            at("http://tauri.localhost/"),
+            at("http://tauri.localhost/table-question.html")
+        );
+        assert_ne!(
+            at("http://tauri.localhost/"),
+            at("https://example.com/table-question.html")
+        );
+        assert_ne!(
+            at("http://localhost:5173/"),
+            at("http://localhost:5174/table-question.html")
+        );
+    }
 
     fn words() -> Words {
         Words {

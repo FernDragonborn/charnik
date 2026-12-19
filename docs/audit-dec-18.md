@@ -82,21 +82,32 @@ A box is ticked by the rule in `internals/work-artifacts.md` and no other way.
 
 ## T · Table link (feature-gated; on in 0.9.0)
 
-- [ ] **T1 · The remembered-table file alone decides who sits again** — medium · needs a write to
+- [x] **T1 · The remembered-table file alone decides who sits again** — medium · needs a write to
   the app's own directory (local access, or N2/N3) · CONFIRMED (traced; held by the existing
   `a_table_opened_again_under_its_key_seats_whom_it_let_in_and_holds_its_log`). `remember.rs`,
-  `session.rs` ▸ `host`. Fix: bind the list to the table's key; filter and bound names read back.
-- [ ] **T2 · A declined key may knock again at will** — medium-low · needs the invitation ·
-  CONFIRMED (three declines, three questions). `session.rs` ▸ `admit`.
-- [ ] **T3 · A GM's `Have` near `u64::MAX` panics a debug seat** — low · CONFIRMED.
-  `session.rs` (`held + 1`). Fix: saturate; a seat task's end always reaches the page.
-- [ ] **T4 · Under page script the join question names no GM, and a view is shaped only by size** —
-  medium-low · LIKELY (confirm: a swapped invitation on two machines). `mod.rs`.
-- [ ] **T5 · Smaller** — low. Views re-emitted per frame; a known key may hold many half-open
+  `session.rs` ▸ `host`. Fixed: each let-in carries the GM's signature with the table's key; one
+  without a valid one, with a name `plain_text` would change, or past twelve is asked about again.
+  Held by `remember.rs` ▸ `a_let_in_the_gm_did_not_sign_is_not_seated_again`.
+- [x] **T2 · A declined key may knock again at will** — medium-low · needs the invitation ·
+  CONFIRMED (three declines, three questions). `session.rs` ▸ `admit`. Fixed: a declined key is
+  refused at once until the door opens again. Held by the session's decline test (one question).
+- [x] **T3 · A GM's `Have` near `u64::MAX` panics a debug seat** — low · CONFIRMED.
+  `session.rs` (`held + 1`). Fixed: saturated, so nothing panics there.
+- [x] **T4 · Under page script the join question names no GM, and a view is shaped only by size** —
+  medium-low · LIKELY (confirm: a swapped invitation on two machines). `mod.rs`. Fixed: the join
+  question shows the table's code, the digits of the GM's key, and the GM's Table screen shows the
+  same, so a swapped invitation shows digits the GM does not have. A view's shape is held on the
+  receiving page (`wire-schema.ts`, every event to `tableViewSchema`), not in Rust. Held by
+  `table-link.test.ts` and the native-question catalog test; the window drive is `?part=ask`.
+- [x] **T5 · Smaller** — low. Views re-emitted per frame; a known key may hold many half-open
   connections; `plain_text` keeps fullwidth and curly quotes, tag characters and fillers (the next
   route after charnik-49); the page can destroy the question window, which answers no (CONFIRMED on
   the desktop app, `/dev/data-dir-kind?part=question`); the question window's navigation guard
-  compares only the path.
+  compares only the path. Fixed: a view frame that changes nothing is not passed on; a known key
+  holds at most two connections; `plain_text` drops those quotes, fillers and tag characters and
+  keeps an apostrophe; the guard compares scheme, host and port too, and the page opens from the
+  root (`question.rs` test, and read on the Windows app through `tools/read-window.ps1`). Destroying
+  the question window stays possible and stays a no: the page needs `allow-destroy` for its own.
 
 ## PL · Plugin sandbox and the seed
 

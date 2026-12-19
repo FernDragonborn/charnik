@@ -174,6 +174,42 @@ fn signed_bytes(text: &str) -> Vec<u8> {
     [DOMAIN, text.as_bytes()].concat()
 }
 
+/// A let-in is signed under its own domain, so neither signature can stand for the other.
+const LET_IN_DOMAIN: &[u8] = b"charnik/table/let-in/1\0";
+
+fn let_in_bytes(table: &str, player: &str, name: &str) -> Vec<u8> {
+    [
+        LET_IN_DOMAIN,
+        table.as_bytes(),
+        b"\0",
+        player.as_bytes(),
+        b"\0",
+        name.as_bytes(),
+    ]
+    .concat()
+}
+
+/// The GM's signature on letting `player` in at `table` under `name`. The remembered table keeps it
+/// beside the let-in, so the file alone cannot seat anybody: the key that signs is in the OS store.
+pub fn seal_let_in(gm: &SecretKey, table: &str, player: &str, name: &str) -> String {
+    BASE64URL_NOPAD.encode(&gm.sign(&let_in_bytes(table, player, name)).to_bytes())
+}
+
+/// Did this table's GM key sign this let-in?
+pub fn let_in_holds(gm: &EndpointId, table: &str, player: &str, name: &str, seal: &str) -> bool {
+    let Ok(bytes) = BASE64URL_NOPAD.decode(seal.as_bytes()) else {
+        return false;
+    };
+    let Ok(raw) = <[u8; Signature::LENGTH]>::try_from(bytes) else {
+        return false;
+    };
+    gm.verify(
+        &let_in_bytes(table, player, name),
+        &Signature::from_bytes(&raw),
+    )
+    .is_ok()
+}
+
 /// Sign a record as its author.
 pub fn sign(key: &SecretKey, record: &Record) -> Option<Signed> {
     let text = serde_json::to_string(record).ok()?;
@@ -717,17 +753,34 @@ mod tests {
             to: Audience::Gm,
             reveals: Some(1),
         };
-        let (body, at) = log.as_written(&me, asked).expect("a roll kept to the GM can be shown");
+        let (body, at) = log
+            .as_written(&me, asked)
+            .expect("a roll kept to the GM can be shown");
         let Body::Roll { lines, to, reveals } = &body else {
             panic!("a reveal is a roll");
         };
         // the lines and time are the kept roll's, whatever the page sent
-        assert_eq!((lines.len(), *to, *reveals, at), (1, Audience::Table, Some(1), 1_001));
-        assert!(log.reveal(&me, 2).is_none(), "a roll the table saw has nothing to show");
+        assert_eq!(
+            (lines.len(), *to, *reveals, at),
+            (1, Audience::Table, Some(1), 1_001)
+        );
+        assert!(
+            log.reveal(&me, 2).is_none(),
+            "a roll the table saw has nothing to show"
+        );
         assert!(log.reveal("someone else", 1).is_none());
-        assert!(log.reveal(&me, 9).is_none(), "a roll not held cannot be shown");
+        assert!(
+            log.reveal(&me, 9).is_none(),
+            "a roll not held cannot be shown"
+        );
 
-        let shown = Record { table: "t".into(), author: me.clone(), seq: 3, at, body };
+        let shown = Record {
+            table: "t".into(),
+            author: me.clone(),
+            seq: 3,
+            at,
+            body,
+        };
         let signed = sign(&author, &shown).expect("signs");
         assert!(verify(&signed, "t").is_some());
         log.keep(shown, signed, 0);
@@ -748,7 +801,10 @@ mod tests {
         assert!(reveal(2, 2, Audience::Table).is_none(), "not itself");
         assert!(reveal(2, 3, Audience::Table).is_none(), "not a later one");
         assert!(reveal(2, 0, Audience::Table).is_none());
-        assert!(reveal(2, 1, Audience::Gm).is_none(), "a reveal kept to the GM shows nobody");
+        assert!(
+            reveal(2, 1, Audience::Gm).is_none(),
+            "a reveal kept to the GM shows nobody"
+        );
     }
 
     #[test]

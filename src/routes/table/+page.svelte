@@ -94,6 +94,10 @@
 			{:else}
 				<p class="muted">{$_('table.gm.doorShut')}</p>
 			{/if}
+			{#if table.tableCode}
+				<p class="eyebrow">{$_('table.gm.tableCode')}</p>
+				<p class="table-code">{table.tableCode}</p>
+			{/if}
 		</div>
 
 		<h2 class="table-section">{$_('table.gm.players')}</h2>

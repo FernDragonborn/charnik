@@ -53,12 +53,30 @@ pub fn plain_text(text: &str) -> String {
                 | '\u{2028}'..='\u{202E}'
                 | '\u{2060}'..='\u{206F}'
                 | '\u{FEFF}'
+                // fillers that print as nothing, and the tag characters that print as nothing too
+                | '\u{115F}'
+                | '\u{1160}'
+                | '\u{2800}'
+                | '\u{3164}'
+                | '\u{FFA0}'
+                | '\u{E0000}'..='\u{E007F}'
+                // every quote a name could close the question's own quotes with; an apostrophe
+                // stays, since names carry one (Мар'яна, O’Brien) and the question quotes no name
+                // with it
                 | '"'
                 | '«'
                 | '»'
                 | '“'
                 | '”'
                 | '„'
+                | '‟'
+                | '‹'
+                | '›'
+                | '＂'
+                | '「'
+                | '」'
+                | '『'
+                | '』'
         )
     };
     text.chars()
@@ -628,6 +646,13 @@ mod tests {
     fn a_name_is_printed_without_what_could_reword_a_dialog() {
         assert_eq!(plain_text("  Lira\n\u{202E}evil\u{0007} "), "Liraevil");
         assert_eq!(plain_text(&"a".repeat(100)).chars().count(), NAME_MAX_CHARS);
+        // audit-dec-18 T5: fullwidth and corner quotes, fillers and tag characters go too; an
+        // apostrophe in a name stays
+        assert_eq!(
+            plain_text("Bo＂「x」\u{3164}\u{FFA0}\u{2800}\u{E0041}"),
+            "Box"
+        );
+        assert_eq!(plain_text("Мар'яна O’Brien"), "Мар'яна O’Brien");
         // a quote that closes the question's own, a line separator, and the invisible marks
         assert_eq!(
             plain_text("Bo\". Their code is\u{2028}1\u{200B}2\u{FEFF}3«»"),

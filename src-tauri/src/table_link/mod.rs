@@ -189,6 +189,7 @@ pub enum Resumed {
         table: String,
         name: String,
         invite: Option<String>,
+        table_code: String,
         told: Vec<TableEvent>,
     },
     Player {
@@ -212,6 +213,9 @@ pub enum Seating {
         invite: Option<String>,
         /// A player's seat: the digits to read to the GM.
         code: Option<String>,
+        /// A GM's seat: the digits that name the table, read to a player to compare.
+        #[serde(skip_serializing_if = "Option::is_none")]
+        table_code: Option<String>,
         /// A table opened again on IPv4 alone, its saved IPv6 port no longer binding.
         #[serde(skip_serializing_if = "std::ops::Not::not")]
         without_ipv6: bool,
@@ -417,6 +421,7 @@ pub async fn table_link_host(
                 };
                 shelf.put(&id, &kept, table.key());
             }
+            let table_code = Some(table.code());
             *seat = Some(Held {
                 seat: Seat::Gm {
                     table,
@@ -429,6 +434,7 @@ pub async fn table_link_host(
                 table: id,
                 invite,
                 code: None,
+                table_code,
                 without_ipv6: false,
             }
         }
@@ -461,6 +467,11 @@ pub async fn table_link_join(
         Some(host) => route_sentence(&locale, "joinRoute.relay", Some(&host)),
         None => route_sentence(&locale, "joinRoute.direct", None),
     };
+    // the invitation's name is whatever its maker typed; the digits of its GM key are what the GM
+    // can read out, so a swapped invitation shows digits the GM does not have (audit-dec-18 T4)
+    let Ok(gm) = invite.id.parse::<iroh::EndpointId>() else {
+        return unavailable(Unavailable::BadInvite);
+    };
     let question = Question {
         dialog: "join",
         locale,
@@ -468,6 +479,7 @@ pub async fn table_link_join(
             ("table", invite.name.clone()),
             ("player", name.clone()),
             ("route", route),
+            ("code", wire::join_code(gm.as_bytes())),
         ],
     };
     if !question.ask(app.clone()).await {
@@ -505,6 +517,7 @@ pub async fn table_link_join(
                 table,
                 invite: None,
                 code: Some(code),
+                table_code: None,
                 without_ipv6: false,
             }
         }
@@ -616,6 +629,7 @@ pub async fn table_link_return(app: tauri::AppHandle, table: String, locale: Str
                 Ok((gm, invite)) => {
                     let id = gm.id.clone();
                     let without_ipv6 = gm.without_ipv6;
+                    let table_code = Some(gm.code());
                     shelf.update_bind_addrs(&id, gm.bind_addrs());
                     *seat = Some(Held {
                         seat: Seat::Gm {
@@ -629,6 +643,7 @@ pub async fn table_link_return(app: tauri::AppHandle, table: String, locale: Str
                         table: id,
                         invite,
                         code: None,
+                        table_code,
                         without_ipv6,
                     }
                 }
@@ -651,6 +666,7 @@ pub async fn table_link_return(app: tauri::AppHandle, table: String, locale: Str
                         table: id,
                         invite: None,
                         code: Some(code),
+                        table_code: None,
                         without_ipv6: false,
                     }
                 }
@@ -676,6 +692,7 @@ pub async fn table_link_resume(app: tauri::AppHandle) -> Option<Resumed> {
             table: table.id.clone(),
             name: name.clone(),
             invite: invite.clone(),
+            table_code: table.code(),
             told,
         },
         Seat::Player(seat) => Resumed::Player {
