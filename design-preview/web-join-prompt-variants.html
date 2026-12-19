@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8" />
+<title>Web join prompt — variants</title>
+<style>
+	:root {
+		--bg: #0f1116; --surface: #171a21; --surface-2: #1d212a; --border: #272c37; --border-strong: #333a47;
+		--text: #e6e8ec; --muted: #878f9d; --body-text: #c7cbd2; --accent: #4fb7a5;
+		--display: 'Space Grotesk', system-ui, 'Segoe UI', sans-serif;
+		--body: 'Inter', system-ui, 'Segoe UI', sans-serif;
+		--mono: 'JetBrains Mono', ui-monospace, Consolas, monospace;
+	}
+	* { box-sizing: border-box; }
+	body { margin: 0; padding: 32px; background: #0a0c10; color: var(--text); font: 14px/1.5 var(--body); }
+	h2.variant { font: 600 22px var(--display); margin: 0 0 4px; }
+	p.why { color: var(--muted); margin: 0 0 20px; max-width: 980px; }
+	section.v { margin-bottom: 48px; }
+	.row { display: flex; gap: 28px; align-items: flex-start; flex-wrap: wrap; }
+	.cap { color: var(--muted); font-size: 12px; margin: 0 0 6px; max-width: 480px; }
+
+	/* the page behind the prompt, dimmed: this dialog is the page's own, not a window of the OS */
+	.page { width: 520px; padding: 18px; background: #0b0d12; border: 1px solid #222631; border-radius: 10px; position: relative; }
+	.page::before { content: 'charnik — веб-демо'; display: block; color: #4a505c; font-size: 11px; margin-bottom: 10px; }
+	.dlg { background: var(--surface); border: 1px solid var(--border-strong); border-radius: 8px; padding: 22px 24px 20px; }
+	.ask { margin: 0; color: var(--muted); font-size: 13px; }
+	.fact { margin: 2px 0 12px; font: 600 24px/1.2 var(--display); overflow-wrap: anywhere; }
+	.dlg p { margin: 0 0 8px; color: var(--body-text); }
+	.dlg p.note { color: var(--muted); font-size: 13px; }
+	footer { display: flex; justify-content: space-between; gap: 8px; margin-top: 16px; align-items: center; }
+	button { padding: 8px 18px; border-radius: 4px; border: 1px solid var(--border-strong); background: transparent; color: var(--text); font: 600 13px var(--body); }
+	button.yes { background: var(--text); color: var(--bg); border-color: var(--text); }
+	button.focus { outline: 2px solid var(--accent); outline-offset: 2px; }
+	.code { font: 600 28px/1 var(--mono); letter-spacing: .14em; }
+	label.keep { display: flex; gap: 8px; align-items: flex-start; color: var(--body-text); font-size: 13px; margin: 10px 0 0; }
+	label.keep input { margin-top: 3px; }
+
+	/* W1 · the desktop's join question, as it reads, with the web's two facts added */
+	.w1 .codeline { display: flex; align-items: baseline; gap: 12px; margin: 0 0 12px; }
+	.w1 .codeline span { color: var(--muted); font-size: 13px; }
+
+	/* W2 · the code first: on the web it is the only thing that tells a swapped invitation apart */
+	.w2 .codebox { margin: 4px 0 14px; padding: 14px 16px; border: 1px solid var(--border-strong); border-radius: 6px; background: var(--surface-2); }
+	.w2 .codebox small { display: block; color: var(--muted); font-size: 12px; margin-bottom: 6px; }
+	.w2 .codebox .code { font-size: 36px; }
+	.w2 .table { color: var(--body-text); font: 600 16px var(--display); margin: 0 0 10px; }
+
+	/* W3 · short, with what the web seat costs folded under one line */
+	.w3 .facts { display: grid; grid-template-columns: auto 1fr; gap: 6px 14px; margin: 0 0 12px; align-items: baseline; }
+	.w3 .facts dt { color: var(--muted); font-size: 13px; }
+	.w3 .facts dd { margin: 0; }
+	.w3 details { border-top: 1px solid var(--border); padding-top: 10px; margin-top: 4px; }
+	.w3 summary { color: var(--muted); font-size: 13px; cursor: pointer; }
+	.w3 details p { margin: 8px 0 0; font-size: 13px; }
+</style>
+</head>
+<body>
+
+<section class="v">
+	<h2 class="variant">Веб · «Приєднатися до столу?» — питання малює сторінка</h2>
+	<p class="why">На десктопі це вікно ОС, яке сторінка не може натиснути. У браузері його малює сама сторінка, тож код столу —
+		єдине, що відрізняє справжнє запрошення від підміненого: ведучий зачитує свій, гравець звіряє. Ще два факти, яких
+		на десктопі немає: браузер сидить за столом лише через релей (потрібен інтернет), і місце живе одну сесію, якщо
+		гравець не вирішить його запам'ятати. Фокус — на «Скасувати», як у нативному питанні.</p>
+	<div class="row">
+		<div>
+			<p class="cap">W1 · десктопне питання як є, плюс два веб-факти абзацом</p>
+			<div class="page"><div class="dlg w1">
+				<p class="ask">Приєднатися до столу як «Ліра»?</p>
+				<p class="fact">Thursday game</p>
+				<div class="codeline"><span>Код столу</span><b class="code">482-913</b></div>
+				<p>Приєднуйтеся, лише якщо майстер зачитає вам саме цей код. Charnik під'єднається до застосунку майстра й покаже йому лист вашого персонажа.</p>
+				<p class="note">У браузері стіл працює лише через публічні релеї n0, тож поки ви за столом, потрібен інтернет. Місце живе до закриття вкладки.</p>
+				<label class="keep"><input type="checkbox" /> Запам'ятати це місце в браузері (його ключ зберігатиметься тут, його може прочитати скрипт на цій сторінці)</label>
+				<footer><button class="focus">Скасувати</button><button class="yes">Приєднатися</button></footer>
+			</div></div>
+		</div>
+		<div>
+			<p class="cap">W2 · код — найбільший, у рамці: звірити його і є дія; стіл і решта — нижче</p>
+			<div class="page"><div class="dlg w2">
+				<p class="ask">Приєднатися як «Ліра» — спершу звірте код</p>
+				<div class="codebox"><small>Код столу — має збігатися з тим, що зачитує майстер</small><span class="code">482-913</span></div>
+				<p class="table">Thursday game</p>
+				<p>Charnik під'єднається до застосунку майстра й покаже йому лист вашого персонажа.</p>
+				<p class="note">Лише через релеї n0 — потрібен інтернет. Місце живе до закриття вкладки.</p>
+				<label class="keep"><input type="checkbox" /> Запам'ятати це місце в браузері</label>
+				<footer><button class="focus">Скасувати</button><button class="yes">Код збігається — приєднатися</button></footer>
+			</div></div>
+		</div>
+		<div>
+			<p class="cap">W3 · стисло: три рядки фактів, ціна веб-місця згорнута під одним рядком</p>
+			<div class="page"><div class="dlg w3">
+				<p class="ask">Приєднатися до столу?</p>
+				<p class="fact">Thursday game</p>
+				<dl class="facts">
+					<dt>Як</dt><dd>Ліра</dd>
+					<dt>Код столу</dt><dd><b class="code" style="font-size:22px">482-913</b></dd>
+					<dt>Через</dt><dd>публічні релеї n0</dd>
+				</dl>
+				<p>Приєднуйтеся, лише якщо майстер зачитає вам саме цей код.</p>
+				<details open><summary>Що це означає в браузері</summary>
+					<p>Поки ви за столом, потрібен інтернет. Місце живе до закриття вкладки, якщо його не запам'ятати.</p>
+					<label class="keep"><input type="checkbox" /> Запам'ятати це місце в браузері</label>
+				</details>
+				<footer><button class="focus">Скасувати</button><button class="yes">Приєднатися</button></footer>
+			</div></div>
+		</div>
+	</div>
+</section>
+
+</body>
+</html>
