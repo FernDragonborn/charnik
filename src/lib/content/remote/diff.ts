@@ -188,7 +188,7 @@ export function rowsRemovedBy(graph: ContentGraph, diff: PackDiff): string[] {
 	if (doomed.size === 0) return [];
 	return graph.rows
 		.filter((row) => doomed.has(`${row.root}/${row.file}`))
-		.map((row) => `${row.type}:${row.source}:${row.id}`)
+		.map((row) => row.effectiveId)
 		.sort();
 }
 
@@ -217,7 +217,7 @@ export function rowsDroppedFromFile(
 	);
 	return before
 		.filter((row) => !stillThere.has(row.id))
-		.map((row) => `${row.type}:${row.source}:${row.id}`)
+		.map((row) => row.effectiveId)
 		.sort();
 }
 
@@ -265,7 +265,7 @@ function rowKeysIn(graph: ContentGraph, localFilePath: string, ids: string[]): s
 	const wanted = new Set(ids);
 	return graph.rows
 		.filter((row) => `${row.root}/${row.file}` === localFilePath && wanted.has(row.id))
-		.map((row) => `${row.type}:${row.source}:${row.id}`);
+		.map((row) => row.effectiveId);
 }
 
 /**

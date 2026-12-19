@@ -6,6 +6,7 @@
 import { asText } from '../util/format';
 import type { ContentType, RowData } from './schemas';
 import type { LoadedRow, LoadedRowOf } from './loader';
+import { effectiveIdOf, identityScope } from './identity';
 
 /**
  * Build a `LoadedRow` of type `T` from partial data, for tests. This is the test-data boundary — the
@@ -27,7 +28,7 @@ export function makeRow<T extends ContentType>(
 		type,
 		source,
 		id,
-		effectiveId: `${type}:${source}:${id}`,
+		effectiveId: effectiveIdOf(identityScope(type, asText(data.kind)), source, id),
 		systems: [],
 		sourceLang,
 		data: data as RowData<T>,

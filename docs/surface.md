@@ -641,7 +641,7 @@ A shared class lives in exactly ONE place. Reuse before making a scoped lookalik
 - `function simulateUpdateAvailable` — Dev-only: light the update chip without a published release, to preview its styling/states.
 - `function installUpdate` — Download + install the update the last check found, reporting progress; Rust restarts into the * new version when it …
 
-## Library functions & types (253 modules)
+## Library functions & types (254 modules)
 
 ### `src/lib/actions/anchored.ts`
 
@@ -1547,6 +1547,12 @@ A shared class lives in exactly ONE place. Reuse before making a scoped lookalik
 - `function removeHomebrewRow` — Delete a homebrew row (by id) from its CSV — the only content the app may remove (never a shipped * file).
 - `function saveHomebrewRow` — * Validate a draft and append it to its homebrew CSV (rewriting the file atomically).
 
+### `src/lib/content/identity.ts`
+
+- `const identityScope` — * What scopes a row's slug inside its source — the first segment of `type:source:id`.
+- `const effectiveIdOf` — A row's effective identity, `scope:source:id` — the ONE place the key is spelled, so a key built * for a draft, a lin…
+- `const identityScopesOf` — Every identity scope a row of `type` can have: the type itself, and for the merged state type each * kind that scopes…
+
 ### `src/lib/content/issue-text.ts`
 
 - `interface IssueText` — The said half of a content issue: which sentence, and the particulars under it.
@@ -1627,7 +1633,7 @@ A shared class lives in exactly ONE place. Reuse before making a scoped lookalik
 - `function isProseLocaleColumn` — Type guard for the re-attach: narrows a raw header to the prose-locale key type, so writing it onto * the typed `RowD…
 - `function isLocStatusColumn`
 - `interface ContentSource` — One content root paired with the storage it lives in.
-- `const identityScope` — * What scopes a row's slug inside its source — the first segment of `type:source:id`.
+- `const scopeOf` — …and the same scope read back off a built row, so the two indices cannot drift apart.
 - `function loadContent` — Load + merge content.
 
 ### `src/lib/content/loc-status.ts`
@@ -2097,11 +2103,13 @@ A shared class lives in exactly ONE place. Reuse before making a scoped lookalik
 ### `src/lib/drafts/store.ts`
 
 - `type DraftTarget` — What a draft is editing.
+- `const rowTargetFields` — The fields of a translate/editor target that name `row` — the one way a target is built from one.
 - `interface DraftEnvelope` — A self-contained draft file: its own identity + the edited model + provenance.
 - `function writeDraft` — Write (or overwrite) the draft for `target`.
 - `function readDraft` — Read the draft for `target`, or null if none / unreadable / a different schema version (ephemeral * WIP → a mismatch …
 - `function deleteDraft` — Delete the draft for `target` (called on a successful save).
-- `function draftEffectiveId` — The content row a draft points at (`type:source:id`), or null for an `add` draft (no row yet).
+- `function draftRowIds` — The effective ids the row a draft points at may have — one when the target kept its scope, one per * scope of its typ…
+- `function findDraftRow` — The row a draft points at, looked up through `get` (the graph's), or undefined when none resolves.
 - `function findOrphanDrafts` — Drafts whose target row no longer exists (deleted / renamed / source disabled) — the orphan set the * reassign dialog…
 - `function draftsTargeting` — * Drafts pointed at any of these rows — the same question `findOrphanDrafts` asks, aimed at rows * that are about to …
 - `type RepointResult` — Outcome of a re-point: the move happened, or the destination already holds a draft (the caller must * let the user ch…
@@ -3127,4 +3135,4 @@ A shared class lives in exactly ONE place. Reuse before making a scoped lookalik
 - `const touchHoldLengthMs` — A save holding a length this build does not know reads as standard.
 
 ---
-_68 tokens · 121 global classes · 67 components · 1888 exports across 272 modules · 150 duplicate suspects._
+_68 tokens · 121 global classes · 67 components · 1893 exports across 273 modules · 150 duplicate suspects._

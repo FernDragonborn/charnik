@@ -455,6 +455,7 @@ describe('rows that would vanish from inside a changed file', () => {
 			type: 'spell',
 			source: 'Test',
 			id,
+			effectiveId: `spell:Test:${id}`,
 			root: 'content/p',
 			file: 'spells.csv',
 		}) as LoadedRow;
@@ -749,7 +750,14 @@ describe('the pre-download staging cache', () => {
 
 describe('the impact preview — what a removal would break', () => {
 	const row = (file: string, id: string): LoadedRow =>
-		({ root: 'content/p', file, type: 'class', source: 'SRD 5.2.1', id }) as LoadedRow;
+		({
+			root: 'content/p',
+			file,
+			type: 'class',
+			source: 'SRD 5.2.1',
+			id,
+			effectiveId: `class:SRD 5.2.1:${id}`,
+		}) as LoadedRow;
 	const graph = {
 		rows: [row('gone.csv', 'barbarian'), row('stays.csv', 'bard')],
 	} as ContentGraph;
@@ -857,7 +865,7 @@ describe('an update over a file that holds translations', () => {
 		const s = await translatedPack();
 		const upstream = await shippedFile(`${HEAD}\nfire_ball,Fireball,,Boom,`); // re-ided upstream
 		const loaded = (id: string): LoadedRow =>
-			({ ...row, id, type: 'spell', source: 'Test' }) as LoadedRow;
+			({ ...row, id, type: 'spell', source: 'Test', effectiveId: `spell:Test:${id}` }) as LoadedRow;
 
 		const res = await applyPackUpdate({
 			storage: s,
@@ -880,7 +888,7 @@ describe('an update over a file that holds translations', () => {
 			changes: [{ path: 'p/spells.csv', kind: FILE_CHANGE.removed }],
 		};
 		const loaded = (id: string): LoadedRow =>
-			({ ...row, id, type: 'spell', source: 'Test' }) as LoadedRow;
+			({ ...row, id, type: 'spell', source: 'Test', effectiveId: `spell:Test:${id}` }) as LoadedRow;
 		const graph = { rows: [loaded('fireball'), loaded('shield')] } as ContentGraph;
 
 		expect(await translatedRowsRemovedBy(s, graph, diff)).toEqual(['spell:Test:fireball']);

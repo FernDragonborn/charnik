@@ -5,7 +5,7 @@ import {
 	readDraft,
 	deleteDraft,
 	listDrafts,
-	draftEffectiveId,
+	draftRowIds,
 	draftsTargeting,
 	findOrphanDrafts,
 	repointDraft,
@@ -95,12 +95,53 @@ describe('draft store', () => {
 		expect(await listDrafts(new MemoryStorage())).toEqual([]);
 	});
 
-	it('effectiveId points a translate/editor draft at its row; an add draft has none', () => {
-		expect(draftEffectiveId(translateTarget)).toBe('spell:SRD 5.2.1:fireball');
+	it('points a translate/editor draft at its row; an add draft has none', () => {
+		expect(draftRowIds(translateTarget)).toEqual(['spell:SRD 5.2.1:fireball']);
 		expect(
-			draftEffectiveId({ kind: 'editor', type: 'monster', source: 'SRD 5.1', id: 'goblin' }),
-		).toBe('monster:SRD 5.1:goblin');
-		expect(draftEffectiveId({ kind: 'add', type: 'spell', addGuid: 'g' })).toBeNull();
+			draftRowIds({ kind: 'editor', type: 'monster', source: 'SRD 5.1', id: 'goblin' }),
+		).toEqual(['monster:SRD 5.1:goblin']);
+		expect(draftRowIds({ kind: 'add', type: 'spell', addGuid: 'g' })).toEqual([]);
+	});
+
+	/* audit-dec-18 M1: a condition's row is `condition:…`, scoped by its kind, and a draft that keyed
+	 * it as `effect:…` read as an orphan — and either answer of the orphan dialog deleted it */
+	it("a condition's draft points at the condition, and one saved without its scope still finds it", async () => {
+		const scoped: DraftTarget = {
+			kind: 'editor',
+			type: 'effect',
+			scope: 'condition',
+			source: 'SRD 5.2.1',
+			id: 'poisoned',
+		};
+		expect(draftRowIds(scoped)).toEqual(['condition:SRD 5.2.1:poisoned']);
+		const legacy: DraftTarget = {
+			kind: 'editor',
+			type: 'effect',
+			source: 'SRD 5.2.1',
+			id: 'poisoned',
+		};
+		expect(draftRowIds(legacy)).toContain('condition:SRD 5.2.1:poisoned');
+
+		const s = new MemoryStorage();
+		await writeDraft(s, scoped, { name_en: 'Poisoned' });
+		await writeDraft(s, legacy, { name_en: 'Poisoned (older)' });
+		const rows = new Set(['condition:SRD 5.2.1:poisoned']);
+		expect(await findOrphanDrafts(s, (eid) => rows.has(eid))).toEqual([]);
+	});
+
+	it('a condition and a catalog entry sharing a slug keep a draft each', async () => {
+		const s = new MemoryStorage();
+		const base = { kind: 'editor', type: 'effect', source: 'SRD 5.2.1', id: 'rage' } as const;
+		await writeDraft(s, { ...base, scope: 'condition' }, { v: 'condition' });
+		await writeDraft(s, { ...base, scope: 'effect' }, { v: 'entry' });
+		expect((await listDrafts(s)).length).toBe(2);
+	});
+
+	it('re-pointing a draft onto its own row keeps it', async () => {
+		const s = new MemoryStorage();
+		await writeDraft(s, translateTarget, { name: 'mine', text: '' });
+		expect(await repointDraft(s, translateTarget, { ...translateTarget })).toBe('moved');
+		expect((await readDraft(s, translateTarget))?.data).toEqual({ name: 'mine', text: '' });
 	});
 
 	it('finds only drafts whose row is gone (add drafts are never orphans)', async () => {

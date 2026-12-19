@@ -9,12 +9,7 @@
 	import { onMount } from 'svelte';
 	import Icon, { type IconName } from './Icon.svelte';
 	import { getUserStorage } from '#lib/storage/provider.ts';
-	import {
-		listDrafts,
-		deleteDraft,
-		draftEffectiveId,
-		type DraftEnvelope,
-	} from '#lib/drafts/store.ts';
+	import { listDrafts, deleteDraft, findDraftRow, type DraftEnvelope } from '#lib/drafts/store.ts';
 	import { rowName, type ContentGraph } from '#lib/content/loader.ts';
 
 	let {
@@ -80,8 +75,7 @@
 				age: ago(env.savedAt),
 			};
 		}
-		const eid = draftEffectiveId(t);
-		const row = eid ? graph.get(eid) : undefined;
+		const row = findDraftRow(t, (eid) => graph.get(eid));
 		const title = row ? rowName(row) : t.id;
 		return {
 			env,

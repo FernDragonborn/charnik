@@ -36,6 +36,7 @@ import {
 } from './meta';
 import { fileHashState } from './hash';
 import { declaredSchema, migrateRows } from './migrations';
+import { effectiveIdOf, identityScope } from './identity';
 import { CONTENT_SCHEMA_VERSION } from '../schema/version';
 import { issueText } from './issue-text';
 import type { SaidValue } from '../util/say';
@@ -273,26 +274,9 @@ function resolveFileType(
 	return null;
 }
 
-/**
- * What scopes a row's slug inside its source — the first segment of `type:source:id`.
- *
- * It is the TYPE for every type but one. The merged state type (CONDEFF) carries two KINDS whose
- * slugs were unique per kind and never globally: `rage` is both a condition (the mechanics) and a
- * catalog entry that applies it, exactly the way `shield` is both a spell and an item. So the kind
- * scopes it — which is also what keeps every saved reference resolving verbatim, since a kind is
- * spelled the way the type it replaced was.
- */
-export const identityScope = (type: ContentType, kind: string | undefined): string =>
-	(MERGED_TYPES.has(type) && kind?.trim()) || type;
-
-/** The types another type was merged INTO — the only ones whose rows scope their slug by `kind`.
- *  Read off the alias table so it cannot drift from it, and narrow on purpose: `kind` is an ordinary
- *  column elsewhere (a species option's subrace/lineage), and scoping identity by it there would
- *  rename every such row's reference. */
-const MERGED_TYPES = new Set<ContentType>(Object.values(TYPE_ALIASES).map((a) => a.type));
-
 /** …and the same scope read back off a built row, so the two indices cannot drift apart. */
-const scopeOf = (row: LoadedRow): string => row.effectiveId.slice(0, row.effectiveId.indexOf(':'));
+export const scopeOf = (row: LoadedRow): string =>
+	row.effectiveId.slice(0, row.effectiveId.indexOf(':'));
 
 /** Parse+validate ONE raw CSV row against its type, re-attach the localized prose/status columns the
  *  strict schema stripped, and assemble the LoadedRow (precedence: row column → file header →
@@ -343,7 +327,7 @@ function buildLoadedRow(
 		type: header.type,
 		source,
 		id,
-		effectiveId: `${identityScope(header.type, rawRow.kind)}:${source}:${id}`,
+		effectiveId: effectiveIdOf(identityScope(header.type, rawRow.kind), source, id),
 		systems,
 		...(header.license ? { license: header.license } : {}),
 		sourceLang: header.sourceLang,

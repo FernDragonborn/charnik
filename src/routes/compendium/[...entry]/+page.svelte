@@ -55,6 +55,7 @@
 	import { removeHomebrewRow, rowToDraft, HOMEBREW_SOURCE } from '#lib/content/homebrew.ts';
 	import {
 		findOrphanDrafts,
+		findDraftRow,
 		findStaleDrafts,
 		findUnreadableDrafts,
 		discardDrafts,
@@ -171,6 +172,7 @@
 				source: t.source,
 				id: t.id,
 				locale: t.locale,
+				...(t.scope !== undefined ? { scope: t.scope } : {}),
 			});
 
 			void goto(resolve(`translate?${qs.toString()}`));
@@ -181,7 +183,8 @@
 			adding = true;
 			editRow = null;
 		} else if (t.kind === 'editor') {
-			const row = graph?.get(`${t.type}:${t.source}:${t.id}`);
+			const g = graph;
+			const row = g ? findDraftRow(t, (eid) => g.get(eid)) : undefined;
 			if (row) openEditor(row);
 		}
 	}
