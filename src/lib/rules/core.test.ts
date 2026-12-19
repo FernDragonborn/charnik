@@ -127,7 +127,7 @@ describe('system-agnostic formulas', () => {
 		).toBe(7);
 	});
 
-	it('each level adds at least 1 HP, however low CON is (audit-oct-27 R14)', () => {
+	it('each level adds at least 1 HP, however low CON is', () => {
 		// d6 with CON 1 (−5): level 1 is 6−5 = 1, each later level 4−5 = −1 → 1
 		const hp = maxHpForClass({
 			hitDie: 'd6',

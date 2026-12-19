@@ -72,7 +72,7 @@ describe('a file that cannot be read', () => {
 	});
 });
 
-describe('a pack with subfolders (audit-oct-27 D13)', () => {
+describe('a pack with subfolders', () => {
 	it('loads the CSVs a remote pack installs in a subfolder, and never its plugin code', async () => {
 		const s = new MemoryStorage();
 		await s.write('pack/effects_top.csv', [HEAD, row('a')].join('\n'));

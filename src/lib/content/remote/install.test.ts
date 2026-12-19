@@ -405,7 +405,7 @@ describe('apply is a folder swap', () => {
 		expect(await s.exists('content/p.new')).toBe(false);
 	});
 
-	it('a swap that fails keeps the undo copy it already had (audit-oct-27 D13)', async () => {
+	it('a swap that fails keeps the undo copy it already had', async () => {
 		const s = new MemoryStorage();
 		await s.writeBytes('content/p/a.csv', enc('id\nold'));
 		await s.writeBytes('content/p.prev/a.csv', enc('id\nolder'));
@@ -943,7 +943,7 @@ describe('an update over a file that holds translations', () => {
 	});
 });
 
-/** audit-oct-27 D8: undoing an update once dropped every translation, edit and note made after it,
+/** undoing an update once dropped every translation, edit and note made after it,
  *  in one click. Each of the three ways out is said in the dialog and held here. */
 describe('undoing an update: what becomes of the changes made since', () => {
 	const HEAD = 'id,name_en,name_uk';

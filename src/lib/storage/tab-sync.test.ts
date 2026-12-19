@@ -1,4 +1,4 @@
-/** A config write in one demo tab makes the others read the file again (audit-oct-27 D13). */
+/** A config write in one demo tab makes the others read the file again. */
 import { describe, expect, it, vi } from 'vitest';
 import { announceConfigWrite, onConfigWrittenElsewhere } from './tab-sync';
 

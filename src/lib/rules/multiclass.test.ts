@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { meetsMulticlassPrereq, multiclassPrereq } from './multiclass';
 
-describe('multiclass prerequisites (audit-oct-27 R14)', () => {
+describe('multiclass prerequisites', () => {
 	const scores = { str: 14, dex: 12, con: 10, int: 10, wis: 13, cha: 8 };
 	const of = (a: keyof typeof scores) => scores[a];
 	it('reads `|` as or and `,` as and', () => {

@@ -43,7 +43,7 @@ describe.each(['5e', '5.5e'] as const)('resource and rest actions · %s', (syste
 		...(draws.length ? { rng: rngSequence(...draws) } : {}),
 	});
 
-	it('a pool whose stored count outran its max regains from the clamped count (audit-oct-27 R14)', () => {
+	it('a pool whose stored count outran its max regains from the clamped count', () => {
 		// a feature removed or a max that dropped leaves more spent than the pool now holds
 		const { c, pool } = monk((x) => (x.play.resourcesSpent = { ki: 9, focus: 9 }));
 		const back = regainResource(c, { id: pool.id, count: 1 }, ctx()).character;

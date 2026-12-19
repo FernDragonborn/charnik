@@ -306,7 +306,7 @@ describe('CombatVM · concentration ends on 0 HP / damage reminder (CONCENTRATIO
 		expect(combat.hp.owedConcentrationSaves).toEqual([]);
 	});
 
-	/* audit-oct-27 U7: a rest had no way back. Its log line now carries what it moved, and the
+	/* a rest had no way back. Its log line now carries what it moved, and the
 	 * Undo its toast offers applies that in reverse. */
 	it('a long rest leaves what it moved on its log line, and taking it back restores the sheet', () => {
 		character.play.hp = { current: 7, max: 30, temp: 0 };

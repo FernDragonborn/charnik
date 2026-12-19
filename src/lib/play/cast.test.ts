@@ -72,7 +72,7 @@ describe.each(['5e', '5.5e'] as const)('cast actions · %s', (system) => {
 		const refused = castSpell(none, { spell: spell('bless') }, ctx);
 		expect(refused.refused).toBe(true);
 		expect(refused.character).toBe(none);
-		// said in the reader's language: a catalog key, not an English sentence (audit-oct-27 U8)
+		// said in the reader's language: a catalog key, not an English sentence
 		expect(refused.notices[0]?.text).toMatchObject({
 			key: expect.stringMatching(/^combat\.slotRefusal\./),
 		});

@@ -14,7 +14,7 @@ describe('KeyedDebounce', () => {
 		expect(written).toEqual(['ab']);
 	});
 
-	/* audit-oct-27 U8: switching row inside the wait lost the previous row's draft */
+	/* switching row inside the wait lost the previous row's draft */
 	it('moving to another key writes the waiting one at once instead of dropping it', () => {
 		vi.useFakeTimers();
 		const written: string[] = [];

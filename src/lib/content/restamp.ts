@@ -76,7 +76,7 @@ export const RESTAMP_FOR = {
 	/** The maintainer's terminal (`pnpm restamp`): the file is the pack's own and stays replaceable. */
 	pack: 'pack',
 	/** The user, from inside the app: a file that drifted or was never stamped is theirs, and the
-	 *  stamp records that before the hash goes clean (audit-oct-27 D1). */
+	 *  stamp records that before the hash goes clean. */
 	user: 'user',
 } as const;
 export type RestampFor = (typeof RESTAMP_FOR)[keyof typeof RESTAMP_FOR];

@@ -61,7 +61,7 @@ export class DraftSession {
 		JSON.stringify([$state.snapshot(host.draft), [...host.classPicks]]);
 
 	/** The write in flight, so `discard` can wait for it: a write that started before Create and
-	 *  landed after the delete put the finished build back as a draft (audit-oct-27 D13). */
+	 *  landed after the delete put the finished build back as a draft. */
 	private landing: Promise<void> = Promise.resolve();
 
 	/** Write the draft, or remove it once there is nothing left worth keeping. Safe to call at any

@@ -122,7 +122,7 @@ export interface PlayOutcome {
 	 *  there — what a later "that was one blow" adds up against the maximum. Absent for a hit that
 	 *  left hit points standing. */
 	pastZero?: number;
-	/** The player may take this act back at once (audit-oct-27 U7): a rest, a new day, a row
+	/** The player may take this act back at once: a rest, a new day, a row
 	 *  dropped. The host offers Undo, which applies the act's delta in reverse. */
 	undoable?: true;
 	/** The action did not happen — the pool was empty, the option is not offered — and the character

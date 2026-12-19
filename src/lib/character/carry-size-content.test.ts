@@ -1,5 +1,5 @@
 /** Size decides carrying capacity, and the 2024 Goliath counts as one size larger for it
- *  (SRD 5.2.1 ▸ Carrying Capacity, Powerful Build) — audit-oct-27 R14. */
+ *  (SRD 5.2.1 ▸ Carrying Capacity, Powerful Build). */
 import { describe, expect, it } from 'vitest';
 import { loadPacks } from '../../test-support/real-content';
 import { classRow, newCharacter } from './schema';

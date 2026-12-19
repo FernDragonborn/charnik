@@ -354,7 +354,7 @@ describe('two repos publishing the same folder name', () => {
 		expect(sourceConfig.disabledFiles).toEqual(['content/athas/classes_srd.csv']);
 	});
 
-	it('a step after the folder moved that throws still leaves the entry on the new name (audit-oct-27 D13)', async () => {
+	it('a step after the folder moved that throws still leaves the entry on the new name', async () => {
 		await discoverPacks(REPO, { fetcher: fetcher(ALL) });
 		await installPack('dark-sun', { fetcher: fetcher(ALL) });
 		const storage = getUserStorage();

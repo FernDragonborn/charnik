@@ -1003,7 +1003,7 @@ describe('deriveSheet aggregator', () => {
 		expect(s.senses.blindsight).toBeUndefined();
 	});
 
-	/* audit-oct-27 U8: `??=` on a plain object found the prototype's `constructor` and kept it */
+	/* `??=` on a plain object found the prototype's `constructor` and kept it */
 	it('a homebrew sense named like an object method is a sense like any other', () => {
 		const c = wizard();
 		c.play.effects = [

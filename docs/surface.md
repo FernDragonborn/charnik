@@ -394,7 +394,7 @@ A shared class lives in exactly ONE place. Reuse before making a scoped lookalik
 | **OrphanDialog** | `orphans`, `startAt`, `graph`, `onDone` | A draft whose entry is gone — deleted, renamed, or its source switched off. |
 | **OwnWords** | `rowId`, `original`, `inMenu`, `rewriting` | "Say it the way your table says it." Any article's description can be replaced with the |
 | **PackTranslationBackups** | `pack`, `backups`, `onRestored` | The way back out of `content-backups/`, under the pack whose files a run copied aside before it |
-| **PackUndoDialog** | `pack`, `onChoose`, `onCancel` | "Undo this update" asks what becomes of what the player changed in the pack since the update |
+| **PackUndoDialog** | `pack`, `onChoose`, `onCancel` | "Undo this update" asks what becomes of what the player changed in the pack since the update: |
 | **PackUpdatesSettings** | — | Settings ▸ Updates — content packs (docs/plan.md · REL-4). |
 | **Pin** | `on`, `title`, `onclick` | Pin toggle: a filled star is pinned to the quick bar, an outline one is not. |
 | **PluginConsentDialog** | `plugin`, `codeChanged`, `neededFor`, `onAccept`, `onCancel` | Plugin consent: asked before a plugin is FIRST enabled, and again whenever its code hash changed |
@@ -1806,7 +1806,7 @@ A shared class lives in exactly ONE place. Reuse before making a scoped lookalik
 
 ### `src/lib/content/remote/rollback.ts`
 
-- `const ROLLBACK_MODE` — What happens to what the user changed in the pack since the update they are undoing * (audit-oct-27 D8).
+- `const ROLLBACK_MODE` — What happens to what the user changed in the pack since the update they are undoing.
 - `type RollbackMode`
 - `interface RolledBack` — What a rollback did.
 - `function rollbackPack` — Roll one applied update back to the copy the swap kept.
@@ -2483,7 +2483,7 @@ A shared class lives in exactly ONE place. Reuse before making a scoped lookalik
 - `const ownItem` — Start carrying an item, and stop carrying it altogether — the two a picker asks for, which * speak of the ITEM.
 - `const ownItemInstance` — Start carrying one particular instance — see `addItemInstance`.
 - `const disownItem`
-- `function dropItem` — One row leaves — said, so its line in the log carries what Undo puts back with its quantity, * attunement and answers…
+- `function dropItem` — One row leaves — said, so its line in the log carries what Undo puts back with its quantity, * attunement and answers.
 - `const changeQuantity` — Change how many of a stack are carried.
 - `const reorderInventory` — * Reorder what is carried.
 - `const setItemAnswers` — Which one a carried row is, answered again (`answerItem`).

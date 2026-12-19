@@ -16,12 +16,12 @@
 	//     failed custom-protocol request switches it for the page's life), and the ACL and the durable
 	//     write asked again over it; then `file`; then a navigation away set from script, past the
 	//     layout's link handler, which only the Rust navigation guard can hold.
-	//   - `move` (audit-oct-27 D2, audit-dec-18 N3): a real move out of a SCRATCH data folder — never
+	//   - `move` (audit-dec-18 N3): a real move out of a SCRATCH data folder — never
 	//     the default one, whose deletion the move ends with — to the folder the picker is answered
 	//     with, the app reloaded the way Settings reloads it, then a character saved: it must land in
 	//     the new folder, and the old one must be gone. The pointer stays on the new folder.
 	//   - `alive`: only that the page still answers a timer once the layout has loaded everything in
-	//     the data folder — run with a fixture that once hung the startup (audit-oct-27 S8, two themes
+	//     the data folder — run with a fixture that once hung the startup (two themes
 	//     with one long name). A hung main thread writes no report at all.
 	// Whatever the pointer is moved to, it is put back to the folder the probe started in.
 	import { onMount } from 'svelte';

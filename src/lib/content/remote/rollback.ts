@@ -1,5 +1,5 @@
 /*
- * Undoing an applied update (audit-oct-27 D8): the previous version the swap kept beside the pack
+ * Undoing an applied update: the previous version the swap kept beside the pack
  * comes back, and the user says what becomes of what they changed since (`ROLLBACK_MODE`).
  */
 import type { Storage } from '#lib/storage/types.ts';
@@ -23,8 +23,8 @@ import {
 	type StagedFile,
 } from './install';
 
-/** What happens to what the user changed in the pack since the update they are undoing
- *  (audit-oct-27 D8). The dialog says each of the three. */
+/** What happens to what the user changed in the pack since the update they are undoing.
+ *  The dialog says each of the three. */
 export const ROLLBACK_MODE = {
 	/** The pack as it stands now is copied into `content-backups/`, where the backups list can put
 	 *  it back; then the previous version returns as it was. */

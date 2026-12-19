@@ -1,5 +1,5 @@
 /*
- * The delta a play act leaves on its log line, and the Undo that takes it back (audit-oct-27 U7):
+ * The delta a play act leaves on its log line, and the Undo that takes it back:
  * a rest, a new day and a dropped row each come back exactly, and an Undo after the state moved on
  * refuses rather than putting back a state that never was.
  */

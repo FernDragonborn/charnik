@@ -1,5 +1,5 @@
 /*
- * Taking play acts back (audit-oct-27 U7): each act's delta applied in reverse. Not settled again —
+ * Taking play acts back: each act's delta applied in reverse. Not settled again —
  * the state it returns to was a settled one — and refused, with a word, when anything an act
  * changed has moved since.
  */
