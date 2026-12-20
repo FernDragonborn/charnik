@@ -275,13 +275,14 @@
 			{:else}
 				<span class="no-roll">{$_(playLayout.noRollsKey)}</span>
 			{/if}
-			<!-- a phone gives the roll's name the room: the cue is its glyph, as the tray's is -->
+			<!-- a phone gives the roll's name the room: the cue is its glyph, a log's and not the tray's
+			     dice, so the two presses beside each other are told apart -->
 			{#if !logInSight}<button
 					class="log-cue"
 					onclick={(e) => openMenu('log', e)}
 					aria-label={phone ? $_('combat.log.rollLog') : undefined}
 					use:provenance={$_('combat.log.rollLog')}
-					><DiceIcon size={15} />{#if !phone}
+					><Icon name="scroll-text" size={15} />{#if !phone}
 						{$_('combat.log.logCue')}
 						<Icon name="chevron-right" size={12} />{/if}</button
 				>{/if}
