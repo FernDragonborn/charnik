@@ -321,7 +321,7 @@
 			always misses and a natural 20 always hits. Everything between is the DM's word — and a low roll
 			like 3 almost surely missed, so a total that adds it is a number the player reads out wrong.
 			Each variant is drawn for two beams, and for four (level 17) with a natural 20, a 16, a 3 and a
-			natural 1. The attacks in B2 and B3 are buttons: press them.
+			natural 1. The attacks in B2 are buttons: press them.
 		</p>
 
 		<h2>B1 · no total: each attack's damage, the player adds what landed</h2>
@@ -339,14 +339,6 @@
 			pressed, the total is the all-hit number.
 		</p>
 		<div class="row" id="b2"></div>
-
-		<h2>B3 · the total of what is known to hit, a press adds a hit</h2>
-		<p class="say">
-			The total counts only what the app knows landed — a natural 20 — and the rest stand dim; a press
-			on one the DM calls a hit adds it. The number is never more than what landed; the cost is a press
-			per ordinary hit. With no natural 20 the total reads a dash until the first press.
-		</p>
-		<div class="row" id="b3"></div>
 
 		<script>
 			const two = [
@@ -416,7 +408,7 @@
 					 <div class="attacks">${beams.map((b) => `<span class="attack">${attackText(b)}</span>`).join('')}</div>`,
 			);
 
-			// B2 and B3: each attack a button; `counted` is what the total adds
+			// B2: each attack a button; `counted` is what the total adds
 			const pressable = (id, startsCounted) => {
 				const host = document.getElementById(id);
 				const draw = (beams) => {
@@ -454,7 +446,6 @@
 				return figure;
 			};
 			pressable('b2', (b) => b.nat !== 1);
-			pressable('b3', (b) => Boolean(b.crit));
 		</script>
 	</body>
 </html>
