@@ -8,6 +8,9 @@ export interface AnchoredOptions {
 	/** Floating parts that belong to this surface though they live elsewhere in the body — a
 	 *  picker's detail card. A press on one is not a press outside. */
 	companions?: string;
+	/** Drawn where its own style puts it — a phone's drawer — so it is not moved beside the control;
+	 *  a press outside still closes it. */
+	docked?: boolean;
 }
 
 /** Air between the control and the surface, and between the surface and the screen's edge. */
@@ -33,6 +36,7 @@ export const anchored: Action<HTMLElement, AnchoredOptions> = (node, initial) =>
 	/** Where the surface sits relative to its control, as the last fit left it. */
 	let offset = { left: 0, top: 0 };
 	const moveTo = (control: DOMRect): void => {
+		if (options.docked) return;
 		node.style.top = `${control.top + offset.top}px`;
 		node.style.left = `${control.left + offset.left}px`;
 	};
@@ -40,6 +44,7 @@ export const anchored: Action<HTMLElement, AnchoredOptions> = (node, initial) =>
 	/** Choose the side: below the control, or above it and pulled in from the left edge where below
 	 *  would leave the screen. */
 	function reflow(): void {
+		if (options.docked) return;
 		const control = options.anchor.getBoundingClientRect();
 		let left = control.right - node.offsetWidth;
 		let top = control.bottom + GAP;

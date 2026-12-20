@@ -46,6 +46,7 @@ reused for genuinely different things) — judge, then either merge or leave.
 - `ask` ×3 — src/lib/components/settings/BrowserStorageKeeping.svelte · src/lib/table-link/web.ts · src/routes/dev/plugin-consent/+page.svelte
 - `change` ×3 — src/lib/play/changes.ts · src/lib/play/delta.ts · src/routes/combat/blocks/CharacterCards.svelte
 - `cleanup` ×3 — src/routes/dev/characters-write/+page.svelte · src/routes/dev/packs-write/+page.svelte · src/routes/dev/storage-edges/+page.svelte
+- `closeMenu` ×3 — src/routes/+page.svelte · src/routes/combat/CombatMenus.svelte · src/routes/combat/blocks/HpPanel/HitLine.svelte
 - `DIR` ×3 — src/routes/dev/characters-write/+page.svelte · src/routes/dev/data-dir-kind/+page.svelte · src/routes/dev/durable-write/+page.svelte
 - `fieldLabel` ×3 — src/lib/components/EditContentForm.svelte · src/lib/components/OrphanDialog.svelte · src/lib/content/detail.ts
 - `inEdition` ×3 — src/lib/content/search.ts · src/routes/compendium/[...entry]/+page.svelte · src/routes/translate/+page.svelte
@@ -84,7 +85,6 @@ reused for genuinely different things) — judge, then either merge or leave.
 - `CASES` ×2 — src/routes/dev/roller/+page.svelte · src/routes/dev/rolltoast/+page.svelte
 - `CELLS` ×2 — src/lib/actions/rowGrid.ts · src/routes/combat/blocks/RowGrip.svelte
 - `choose` ×2 — src/lib/components/LanguagePicker.svelte · src/lib/components/settings/TableSettings.svelte
-- `closeMenu` ×2 — src/routes/+page.svelte · src/routes/combat/blocks/HpPanel/HitLine.svelte
 - `closeOnOutside` ×2 — src/lib/actions/anchored.ts · src/routes/combat/CombatMenus.svelte
 - `COMMANDS` ×2 — src/lib/components/CommandPalette.svelte · src/routes/dev/table-link/+page.svelte
 - `CONFIG_PATH` ×2 — src/lib/content/packs.svelte.ts · src/lib/content/sources.svelte.ts
@@ -219,7 +219,7 @@ Style **only** through these — never hardcode a color/size. Names are semantic
 
 **the light a moving surface catches: a spark, a shaft, a bright edge** — `--color-overlay`, `--color-accent`, `--color-accent-bright`, `--color-accent-deep`, `--color-accent-soft`, `--color-resource`, `--color-good`, `--color-good-line`, `--color-resource-line`, `--color-warning-text`, `--color-danger-soft`, `--color-death`, `--color-glint`
 
-## Global CSS classes (121)
+## Global CSS classes (122)
 
 A shared class lives in exactly ONE place. Reuse before making a scoped lookalike.
 
@@ -298,6 +298,7 @@ A shared class lives in exactly ONE place. Reuse before making a scoped lookalik
 | `.name-button` | components.css | --- a row's NAME that is also the control asking about it (which +N, which kind): it reads as the name it is, and say… |
 | `.on` | components.css | the SELECTED chip. |
 | `.panel-head` | components.css | panel header: click the whole title area (chev + name) to collapse |
+| `.phone-drawer` | components.css | A phone's menu or popover: a drawer along the bottom edge, over the tab bar and, with the viewport resized by the key… |
 | `.pill-btn` | components.css | display-font pill button — the shared toolbar/disclosure control (combat toolbar, compendium group-by + disclosure su… |
 | `.pip-action` | components.css |  |
 | `.pip-bonus` | components.css |  |
@@ -646,12 +647,16 @@ A shared class lives in exactly ONE place. Reuse before making a scoped lookalik
 - `function simulateUpdateAvailable` — Dev-only: light the update chip without a published release, to preview its styling/states.
 - `function installUpdate` — Download + install the update the last check found, reporting progress; Rust restarts into the * new version when it …
 
-## Library functions & types (261 modules)
+## Library functions & types (263 modules)
 
 ### `src/lib/actions/anchored.ts`
 
 - `interface AnchoredOptions`
 - `const anchored` — * Keep a `position: fixed` surface with the control that opened it: just below, right edges * aligned, and closed by …
+
+### `src/lib/actions/back-closes.ts`
+
+- `function backCloses` — * Give an opening drawer its history step; the returned function is its closing.
 
 ### `src/lib/actions/contextAct.ts`
 
@@ -710,6 +715,10 @@ A shared class lives in exactly ONE place. Reuse before making a scoped lookalik
 ### `src/lib/actions/outOfTabOrder.ts`
 
 - `function outOfTabOrder` — Keep a pointer grip out of the Tab order when the drag library restores its default.
+
+### `src/lib/actions/phoneDrawer.ts`
+
+- `const phoneDrawer` — * A surface that opens as a drawer along the phone's bottom edge (PHONE-DRAWER): drawn down by a * finger from its to…
 
 ### `src/lib/actions/playFromStart.ts`
 
@@ -3180,4 +3189,4 @@ A shared class lives in exactly ONE place. Reuse before making a scoped lookalik
 - `const touchHoldLengthMs` — A save holding a length this build does not know reads as standard.
 
 ---
-_68 tokens · 121 global classes · 67 components · 1912 exports across 280 modules · 155 duplicate suspects._
+_68 tokens · 122 global classes · 67 components · 1914 exports across 282 modules · 155 duplicate suspects._

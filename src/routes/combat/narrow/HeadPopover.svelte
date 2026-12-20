@@ -6,6 +6,8 @@
 	import { anchored } from '#lib/actions/anchored.ts';
 	import { floatInBody } from '#lib/actions/floatInBody.ts';
 	import { dismissOnEscape } from '#lib/actions/dismissOnEscape.ts';
+	import { phoneDrawer } from '#lib/actions/phoneDrawer.ts';
+	import { playLayout, PLAY_LAYOUT } from '../play-layout.svelte';
 
 	let {
 		anchor,
@@ -15,6 +17,8 @@
 	}: { anchor: HTMLElement; label: string; onclose: () => void; children: Snippet } = $props();
 
 	let box = $state<HTMLDivElement>();
+	/** On the phone it opens as a drawer along the bottom edge (PHONE-DRAWER). */
+	const drawer = playLayout.current === PLAY_LAYOUT.phone;
 	// the focus goes to the surface itself, not its first control: a value there would open its own
 	// explanation over the very thing that was just asked to be read; Tab walks on from it. A surface
 	// that asks for typing — the hit points' amount — gives it to its field, which explains nothing
@@ -38,12 +42,13 @@
 
 <div
 	bind:this={box}
-	class="head-popover"
+	class:head-popover={!drawer}
 	role="dialog"
 	aria-label={label}
 	tabindex="-1"
 	use:floatInBody
-	use:anchored={{ anchor, onclose }}
+	use:anchored={{ anchor, onclose, docked: drawer }}
+	use:phoneDrawer={drawer ? onclose : null}
 	use:dismissOnEscape={closeToAnchor}
 >
 	{@render children()}

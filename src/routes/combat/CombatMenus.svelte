@@ -31,6 +31,7 @@
 	import { poolCastLevel } from '#lib/play/cast.ts';
 	import { app } from '#lib/stores/app.svelte.ts';
 	import { playLayout, PLAY_LAYOUT } from './play-layout.svelte';
+	import { phoneDrawer } from '#lib/actions/phoneDrawer.ts';
 
 	const overlay = $derived(combat.overlay);
 	const rowMenu = $derived(combat.menus.rowMenu);
@@ -67,6 +68,11 @@
 	}
 
 	let popEl = $state<HTMLDivElement>();
+	/** On the phone a menu opens as a drawer along the bottom edge (PHONE-DRAWER), placed by its style. */
+	const drawer = $derived(playLayout.current === PLAY_LAYOUT.phone);
+	const closeMenu = (): void => {
+		combat.overlay = null;
+	};
 	let pos = $state<{
 		top: number;
 		left: number | null;
@@ -101,7 +107,7 @@
 	 * of the top cannot pin the menu anywhere: it just stops it being taller than the room it has.
 	 */
 	function place(clamp: boolean): void {
-		if (!overlay || !popEl) return;
+		if (!overlay || !popEl || drawer) return;
 		const margin = 8;
 		const viewportWidth = document.documentElement.clientWidth;
 		const r = overlay.anchor?.getBoundingClientRect();
@@ -177,8 +183,8 @@
 	});
 
 	/*
-	 * A combat menu is a POPUP that takes the focus and lets it go (internals/ui.md ▸ Accessibility, the
-	 * maintainer's call over a modal): it opens with the focus inside, and closes once the focus
+	 * A combat menu is a POPUP that takes the focus and lets it go, not a modal (internals/ui.md ▸
+	 * Accessibility): it opens with the focus inside, and closes once the focus
 	 * LANDS outside it — Tab out of its last control. A press on nothing focusable is closeOnOutside's
 	 * to judge, so only a real element taking the focus counts here.
 	 */
@@ -287,9 +293,9 @@
 	     contextmenu to wherever the focus went: here, where its menu would stand over ours -->
 	<div
 		bind:this={popEl}
-		class="popup"
-		class:wide={overlay.kind === 'log'}
-		class:dice-tray={overlay.kind === 'dice'}
+		class:popup={!drawer}
+		class:wide={!drawer && overlay.kind === 'log'}
+		class:dice-tray={!drawer && overlay.kind === 'dice'}
 		role="dialog"
 		tabindex="-1"
 		aria-label={overlay.kind === 'log'
@@ -297,9 +303,12 @@
 			: overlay.kind === 'row'
 				? rowMenu?.title
 				: undefined}
-		style="top:{pos.top}px; max-height:min(72vh, {pos.maxHeight}px); {pos.left != null
-			? `left:${pos.left}px`
-			: `right:${pos.right}px`}"
+		style={drawer
+			? undefined
+			: `top:${pos.top}px; max-height:min(72vh, ${pos.maxHeight}px); ${
+					pos.left != null ? `left:${pos.left}px` : `right:${pos.right}px`
+				}`}
+		use:phoneDrawer={drawer ? closeMenu : null}
 		use:dismissOnEscape={escapeMenu}
 		oncontextmenu={(event) => event.preventDefault()}
 	>

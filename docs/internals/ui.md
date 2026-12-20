@@ -275,7 +275,13 @@ The play screen chooses among three layouts live (`config/narrow-window.ts`, `pl
   The tab bar under the thumb shows Mine, Actions, Spells, Skills, Items and Bio as available, each
   its icon alone with its name as its label. A finger drawn sideways across the tab steps to its
   neighbour (`swipeSideways`), against the reading direction for the next, unless the stroke starts
-  on what takes it itself — a row that scrolls sideways, a field. The screen is edge to edge: the head and the bars span
+  on what takes it itself — a row that scrolls sideways, a field. What opens — a row's menu, the
+  tray, the log, the hit points' pad, the rests — is a drawer along the bottom edge (`phoneDrawer`):
+  a finger draws it down to close it, and the system Back closes the open drawer before it leaves
+  the page, by a step each drawer keeps in the history through SvelteKit's shallow routing
+  (`back-closes.ts`), taken back out when the drawer closes in the page. It stands above the
+  keyboard: the page is resized for it (`interactive-widget` in `app.html`), and where a browser
+  only shrinks what is seen, the drawer is lifted by the keyboard's height. The screen is edge to edge: the head and the bars span
   the width and only the tab's content keeps a gutter. The head (`NarrowHead` `phone`) is three tight
   lines — the name with the class beside it, the rests and Arrange; the hit points with their bar,
   then AC, Initiative and Speed as captionless chips; the condition pills — and once the tab scrolls

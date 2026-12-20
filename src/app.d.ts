@@ -13,6 +13,8 @@ declare global {
 			compendiumTrailDepth?: number;
 			/** The article a followed link came from, named on the way back to it. */
 			compendiumParentTitle?: string;
+			/** How many drawers are open over the page, each a step Back closes (`back-closes.ts`). */
+			drawers?: number;
 		}
 		// interface Platform {}
 	}

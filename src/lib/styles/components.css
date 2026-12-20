@@ -1347,3 +1347,34 @@ svg.hand-drawn {
 .dropdown-option.on {
 	color: var(--color-accent-bright);
 }
+
+/* A phone's menu or popover: a drawer along the bottom edge, over the tab bar and, with the viewport
+   resized by the keyboard, above it (PHONE-DRAWER, `phoneDrawer`). Its grip says it is drawn down. */
+.phone-drawer {
+	position: fixed;
+	inset: auto 0 var(--keyboard-inset, 0);
+	z-index: 61;
+	max-height: 85dvh;
+	overflow: auto;
+	overscroll-behavior: contain;
+	padding: 0 var(--space-3) calc(var(--space-3) + env(safe-area-inset-bottom));
+	background: var(--color-surface);
+	border-top: var(--border-thin) solid var(--color-border-strong);
+	border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+	box-shadow: var(--shadow-2);
+	transform: translateY(var(--drawer-pull, 0));
+	transition: transform 150ms ease;
+}
+.phone-drawer::before {
+	content: '';
+	display: block;
+	width: var(--size-8);
+	height: var(--space-1);
+	margin: var(--space-2) auto;
+	border-radius: var(--radius-full);
+	background: var(--color-border-strong);
+}
+.phone-drawer.pulling,
+:root[data-motion='reduced'] .phone-drawer {
+	transition: none;
+}
