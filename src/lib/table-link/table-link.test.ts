@@ -41,6 +41,7 @@ vi.mock('@tauri-apps/api/event', () => ({
 
 const { getTableLink } = await import('./provider');
 const { noopTableLink } = await import('./noop');
+const { webTableLink } = await import('./web');
 const { tauriTableLink } = await import('./tauri');
 
 const NO_TABLE = { status: SEATING.unavailable, reason: UNAVAILABLE.noTable };
@@ -66,13 +67,13 @@ beforeEach(() => {
 afterEach(() => vi.unstubAllGlobals());
 
 describe('a build with no table', () => {
-	it('is what everything but the desktop app gets', () => {
+	it('is what a page with no browser gets; a browser sits through the web seat', () => {
 		expect(getTableLink()).toBe(noopTableLink);
 		vi.stubGlobal('window', {});
-		expect(getTableLink()).toBe(noopTableLink);
+		expect(getTableLink()).toBe(webTableLink);
 		// an element clobbering the name is not Tauri: only its object carries `invoke`
 		vi.stubGlobal('window', { __TAURI_INTERNALS__: { id: '__TAURI_INTERNALS__' } });
-		expect(getTableLink()).toBe(noopTableLink);
+		expect(getTableLink()).toBe(webTableLink);
 		vi.stubGlobal('window', { __TAURI_INTERNALS__: { invoke: () => {} } });
 		expect(getTableLink()).toBe(tauriTableLink);
 	});

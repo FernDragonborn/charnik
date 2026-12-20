@@ -44,6 +44,7 @@ import {
 import { tableViewOf } from '#lib/table-link/view.ts';
 import type { TableView } from '#lib/table-link/wire-schema.ts';
 import { combat } from '../combat/combat-view-model.svelte';
+import { PageJoinQuestion } from './page-join-question.svelte';
 import { PlayerRequests } from './player-requests.svelte';
 import { TableLog } from './table-log.svelte';
 import {
@@ -120,6 +121,11 @@ export class TableVM {
 	private playerSeat: PlayerSeat | null = null;
 	private stopListening: Unsubscribe | null = null;
 
+	/** This build can open a table, not only sit at one. */
+	get hosts(): boolean {
+		return this.link().hosts;
+	}
+
 	checkAvailable = async (): Promise<boolean> => {
 		if (this.available === null) {
 			const has = await this.link().available();
@@ -130,11 +136,8 @@ export class TableVM {
 	};
 
 	/** Open a table as its GM. The person is asked natively before anything goes online. */
-	host = async (name: string): Promise<void> => {
-		if (this.busy || this.role !== TABLE_ROLE.none) return;
-		this.busy = true;
-		this.problem = null;
-		try {
+	host = (name: string): Promise<void> =>
+		this.seatBy(async () => {
 			const seating = await this.link().host({
 				name,
 				relay: app.tableRelay,
@@ -145,10 +148,7 @@ export class TableVM {
 				return;
 			}
 			await this.sitAsGm(seating.seat, name.trim());
-		} finally {
-			this.busy = false;
-		}
-	};
+		});
 
 	private async sitAsGm(seat: GmSeat, name: string): Promise<void> {
 		this.gmSeat = seat;
@@ -197,32 +197,32 @@ export class TableVM {
 		}
 	};
 
+	/** The join question the page itself is asking (the web seat), and how it is answered; null when
+	 *  none is open. The desktop asks natively and never sets it. */
+	readonly joinQuestion = new PageJoinQuestion();
+
 	/** Sit at a table as the open character. */
-	join = async (invite: string): Promise<void> => {
-		if (this.busy || this.role !== TABLE_ROLE.none) return;
-		this.busy = true;
-		this.problem = null;
-		try {
+	join = (invite: string): Promise<void> =>
+		this.seatBy(async () => {
 			if (!combat.character) await combat.load();
 			const character = combat.character;
 			if (!character) {
 				this.problem = NO_CHARACTER;
 				return;
 			}
+			const name = character.build.name;
 			const seating = await this.link().join({
 				invite,
-				name: character.build.name,
+				name,
 				locale: app.activeLocale,
+				confirm: (question) => this.joinQuestion.ask(question, name),
 			});
 			if (seating.status !== SEATING.seated) {
 				this.problem = seating.reason;
 				return;
 			}
 			await this.sitAsPlayer(seating.seat);
-		} finally {
-			this.busy = false;
-		}
-	};
+		});
 
 	// --- tables this app sat at --------------------------------------------------------------------
 
@@ -241,11 +241,8 @@ export class TableVM {
 	};
 
 	/** Sit at a remembered table again. The person is asked natively before anything goes online. */
-	returnTo = async (remembered: RememberedTable): Promise<void> => {
-		if (this.busy || this.role !== TABLE_ROLE.none) return;
-		this.busy = true;
-		this.problem = null;
-		try {
+	returnTo = (remembered: RememberedTable): Promise<void> =>
+		this.seatBy(async () => {
 			const returned = await this.link().returnTo(remembered, app.activeLocale);
 			if (returned.status !== SEATING.seated) {
 				this.problem = returned.reason;
@@ -259,15 +256,25 @@ export class TableVM {
 				if (!combat.character) await combat.load();
 				await this.sitAsPlayer(held.seat);
 			}
-		} finally {
-			this.busy = false;
-		}
-	};
+		});
 
 	forget = async (remembered: RememberedTable): Promise<void> => {
 		await this.link().forget(remembered.table);
 		await this.loadRemembered();
 	};
+
+	/** One way to a seat at a time, and only from none; however it ends, the app is free again. */
+	private async seatBy(run: () => Promise<void>): Promise<void> {
+		if (this.busy || this.role !== TABLE_ROLE.none) return;
+		this.busy = true;
+		this.problem = null;
+		try {
+			await run();
+		} finally {
+			this.joinQuestion.ended();
+			this.busy = false;
+		}
+	}
 
 	/** Give the seat up. A GM's leaving closes the table for everyone at it. */
 	leave = (): Promise<void> => this.endSeat(null);

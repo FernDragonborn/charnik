@@ -227,6 +227,7 @@ async function returnTo(remembered: RememberedTable, locale: string): Promise<Re
 }
 
 export const tauriTableLink: TableLink = {
+	hosts: true,
 	// leaving a table that is not there does nothing in a build with the feature, and is refused
 	// in a build without it
 	available: () =>

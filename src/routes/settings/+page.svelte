@@ -44,7 +44,7 @@
 	let tab = $state<Tab>('general');
 	$effect(() => {
 		// a link to a tab this build does not have lands on the first one
-		if (urlTab && (urlTab !== 'table' || table.available)) tab = urlTab;
+		if (urlTab && (urlTab !== 'table' || (table.available && table.hosts))) tab = urlTab;
 	});
 
 	onMount(loadContentStore);
@@ -79,7 +79,7 @@
 		{ id: 'collisions', badge: () => collisionCount },
 		{ id: 'plugins' },
 		// only where the build has a table to open
-		...(table.available ? [{ id: 'table' as const }] : []),
+		...(table.available && table.hosts ? [{ id: 'table' as const }] : []),
 		{ id: 'about' },
 	]);
 </script>
@@ -128,7 +128,7 @@
 			<SourceManager />
 		{:else if tab === 'collisions'}
 			<CollisionManager />
-		{:else if tab === 'table' && table.available}
+		{:else if tab === 'table' && table.available && table.hosts}
 			<TableSettings />
 		{:else if tab === 'about'}
 			<section class="sec-head">

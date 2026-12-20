@@ -313,15 +313,31 @@ export interface JoinOptions {
 	/** The name the GM is asked about. */
 	name: string;
 	locale: string;
+	/** Where the page asks the join question itself (the web seat): answers whether to go ahead.
+	 *  The desktop asks natively and never calls it. */
+	confirm?: (question: JoinQuestion) => Promise<boolean>;
+}
+
+/** What the page's own join question says, read off the invitation by the seat itself. */
+export interface JoinQuestion {
+	/** The table's name, as the invitation's maker typed it. */
+	table: string;
+	/** The digits of the GM's key — the GM reads theirs out, and a swapped invitation has others. */
+	code: string;
+	/** The relay the seat reaches the table through. */
+	relay: string;
 }
 
 export interface TableLink {
 	/** Does this build have a table at all? Asked without opening anything or asking anybody, so
 	 *  the app can leave the table out of its navigation where there is none to sit at. */
 	available(): Promise<boolean>;
+	/** Can this build open a table, or only sit at one? A web seat is a player's. */
+	readonly hosts: boolean;
 	/** Opening a table is confirmed outside this interface, in a dialog the webview cannot press. */
 	host(options: HostOptions): Promise<Seating<GmSeat>>;
-	/** So is joining one — and so is the GM's letting this seat in. */
+	/** So is joining one on the desktop, and so is the GM's letting this seat in; the web seat asks
+	 *  through `JoinOptions.confirm`. */
 	join(options: JoinOptions): Promise<Seating<PlayerSeat>>;
 	/** Pick up the seat the app still holds. It asks nobody and opens nothing: the person said yes
 	 *  when the seat was taken. Its first listener hears the table as it stands — who is at it and

@@ -248,7 +248,7 @@ particular type-checks *nothing*, because vite transpiles with esbuild.
   `AR_wasm32_unknown_unknown`, add `--cfg getrandom_backend="wasm_js"` to `RUSTFLAGS`, and run
   `cargo check --target wasm32-unknown-unknown` in `src-tauri/table-link-web`, which names the
   modules by path since the app crate brings Tauri; CI does the same on Linux. For the page, build it with
-  `--release` and run `wasm-bindgen --target web --out-name table_seat` (the CLI at the version
+  `--release` and run `wasm-bindgen --target web --no-typescript --out-name table_seat` (the CLI at the version
   `Cargo.lock` holds for `wasm-bindgen`) over the `.wasm`; `table_seat.js` and
   `table_seat_bg.wasm` go in `static/table-seat/`, which is ignored, and `/dev/web-seat` then loads
   them. Two traps on the way: WSL inherits Windows' `RUSTC_WRAPPER`, so an `sccache.exe` there is

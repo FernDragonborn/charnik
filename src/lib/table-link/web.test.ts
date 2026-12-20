@@ -34,7 +34,13 @@ class FakeSeatWorker {
 	}
 }
 
-const JOIN = { invite: 'an invitation', name: 'Lira', locale: 'en' };
+const QUESTION = { table: 'Thursday', code: '482-913', relay: 'euw1-1.relay.n0.iroh.network' };
+const JOIN = {
+	invite: 'an invitation',
+	name: 'Lira',
+	locale: 'en',
+	confirm: () => Promise.resolve(true),
+};
 
 function linkOver(answer: (ask: SeatAsk) => SeatTold) {
 	const workers: FakeSeatWorker[] = [];
@@ -47,9 +53,11 @@ function linkOver(answer: (ask: SeatAsk) => SeatTold) {
 }
 
 const seated = (ask: SeatAsk): SeatTold =>
-	ask.op === 'join'
-		? { id: ask.id, ok: true, value: '123-456' }
-		: { id: ask.id, ok: true, value: JSON.stringify(DELIVERY.delivered) };
+	ask.op === 'describe'
+		? { id: ask.id, ok: true, value: JSON.stringify(QUESTION) }
+		: ask.op === 'join'
+			? { id: ask.id, ok: true, value: '123-456' }
+			: { id: ask.id, ok: true, value: JSON.stringify(DELIVERY.delivered) };
 
 describe('the web seat', () => {
 	it('joins, reads its code, and hears the events said before anybody listened', async () => {
@@ -112,8 +120,32 @@ describe('the web seat', () => {
 		});
 	});
 
+	it('asks the page about what the seat read off the invitation, and dials nothing on a no', async () => {
+		const { link, workers } = linkOver(seated);
+		const asked: unknown[] = [];
+		const seating = await link.join({
+			...JOIN,
+			confirm: (question) => {
+				asked.push(question);
+				return Promise.resolve(false);
+			},
+		});
+		expect(asked).toEqual([QUESTION]);
+		expect(seating).toEqual({ status: SEATING.unavailable, reason: UNAVAILABLE.cancelled });
+		expect(workers[0]!.asked.map((a) => a.op)).toEqual(['describe']);
+		expect(workers[0]!.terminated).toBe(true);
+		// with nobody to ask, nothing is joined either
+		const unasked = linkOver(seated);
+		const { confirm: _unused, ...withoutConfirm } = JOIN;
+		expect(await unasked.link.join(withoutConfirm)).toEqual({
+			status: SEATING.unavailable,
+			reason: UNAVAILABLE.cancelled,
+		});
+	});
+
 	it('opens no table, holds no seat across a reload, and remembers nothing', async () => {
 		const { link } = linkOver(seated);
+		expect(link.hosts).toBe(false);
 		expect(await link.host({ name: 'T', relay: { mode: RELAY_MODE.n0 }, locale: 'en' })).toEqual({
 			status: SEATING.unavailable,
 			reason: UNAVAILABLE.noTable,

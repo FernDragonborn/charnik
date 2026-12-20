@@ -117,6 +117,7 @@ function tableOfOne(held: TableRole = TABLE_ROLE.none) {
 	};
 	const link: TableLink = {
 		available: () => Promise.resolve(true),
+		hosts: true,
 		host: () => Promise.resolve({ status: SEATING.seated, seat: gmSeat }),
 		join: () => Promise.resolve({ status: SEATING.seated, seat: playerSeat }),
 		resume: (): Promise<HeldSeat> => {
@@ -655,6 +656,7 @@ describe('a seat that was not given', () => {
 	it('says why', async () => {
 		const refusing: TableLink = {
 			available: () => Promise.resolve(false),
+			hosts: true,
 			host: () =>
 				Promise.resolve({ status: SEATING.unavailable, reason: UNAVAILABLE.relayUnreachable }),
 			join: () => Promise.resolve({ status: SEATING.unavailable, reason: UNAVAILABLE.badInvite }),
@@ -671,11 +673,45 @@ describe('a seat that was not given', () => {
 	});
 });
 
+describe('a join the page asks about itself', () => {
+	it('shows the question, dials nothing on a no, and says it is dialing after a yes', async () => {
+		const QUESTION = { table: 'Thursday', code: '482-913', relay: 'relay.example' };
+		let dialing: boolean | null = null;
+		const link: TableLink = {
+			available: () => Promise.resolve(true),
+			hosts: false,
+			host: () => Promise.resolve({ status: SEATING.unavailable, reason: UNAVAILABLE.noTable }),
+			join: async ({ confirm }) => {
+				if (!(await (confirm?.(QUESTION) ?? Promise.resolve(false))))
+					return { status: SEATING.unavailable, reason: UNAVAILABLE.cancelled };
+				dialing = table.joinQuestion.joining;
+				return { status: SEATING.unavailable, reason: UNAVAILABLE.network };
+			},
+			resume: NO_SEAT_HELD,
+			...REMEMBERS_NOTHING,
+		};
+		const table = new TableVM(() => link);
+		const refused = table.join('an invitation');
+		await vi.waitFor(() => expect(table.joinQuestion.open?.question).toEqual(QUESTION));
+		table.joinQuestion.answer(false);
+		await refused;
+		expect(table.problem).toBe(UNAVAILABLE.cancelled);
+		const tried = table.join('an invitation');
+		await vi.waitFor(() => expect(table.joinQuestion.open).not.toBeNull());
+		table.joinQuestion.answer(true);
+		await tried;
+		expect(dialing).toBe(true);
+		expect(table.joinQuestion.joining).toBe(false);
+		expect(table.problem).toBe(UNAVAILABLE.network);
+	});
+});
+
 describe('whether the build has a table', () => {
 	it('is asked once, and the first answer stands', async () => {
 		let asked = 0;
 		const link: TableLink = {
 			available: () => Promise.resolve(++asked === 1),
+			hosts: true,
 			host: () => Promise.resolve({ status: SEATING.unavailable, reason: UNAVAILABLE.noTable }),
 			join: () => Promise.resolve({ status: SEATING.unavailable, reason: UNAVAILABLE.noTable }),
 			resume: NO_SEAT_HELD,

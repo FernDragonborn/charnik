@@ -280,8 +280,7 @@ position and are given per wave, because most of them were learned the hard way.
   survey of players on how TABLE-LINK-LOG hides one roll of an action; 0.9.0's own release run for APPIMAGE-UPDATE-INFO (there is no test release short of a real one), and the catalog's test of 0.9.0 for CATALOG-SCREENSHOT;
   PICK-CONTROL-STUDY's session with players; a GM's table requests on a real table, where each
   join asks a native question a person answers; the app read with a screen reader, and its hover
-  timing felt by hand; whether to install LLVM on the Windows machine, which TABLE-LINK-WEB's
-  browser build of iroh needs, or to run that build on CI; on an iPhone, whether Safari keeps the
+  timing felt by hand; on an iPhone, whether Safari keeps the
   web build's data past seven days without a visit once it is added to the Home Screen or its
   storage is persisted (DEMO-FULL); the live table driven once on SvelteKit 3, whose two native
   questions a person answers (KIT3-DRIVES); a touchpad on the installed app, that no scroll area

@@ -10,6 +10,7 @@ const unavailable = () =>
 
 export const noopTableLink: TableLink = {
 	available: () => Promise.resolve(false),
+	hosts: false,
 	host: unavailable,
 	join: unavailable,
 	resume: () => Promise.resolve({ role: TABLE_ROLE.none }),
