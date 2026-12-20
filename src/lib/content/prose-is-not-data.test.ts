@@ -36,21 +36,28 @@ function sourceFiles(): string[] {
 		.map((p) => resolve(srcRoot, p));
 }
 
+/** Reading every source file is disk-bound: under a full parallel run it outlasts the default 5 s. */
+const WHOLE_TREE_SCAN_MS = 30_000;
+
 describe('prose is not a data source', () => {
 	it('there are source files to scan at all', () => {
 		expect(sourceFiles().length).toBeGreaterThan(0);
 	});
 
-	it('no runtime code extracts a value from a prose column', () => {
-		const offenders: string[] = [];
-		for (const file of sourceFiles()) {
-			readFileSync(file, 'utf8')
-				.split('\n')
-				.forEach((line, i) => {
-					if (PROSE_READ.test(line) && EXTRACTION.test(line))
-						offenders.push(`${file.slice(srcRoot.length + 1)}:${i + 1} — ${line.trim()}`);
-				});
-		}
-		expect(offenders).toEqual([]);
-	});
+	it(
+		'no runtime code extracts a value from a prose column',
+		() => {
+			const offenders: string[] = [];
+			for (const file of sourceFiles()) {
+				readFileSync(file, 'utf8')
+					.split('\n')
+					.forEach((line, i) => {
+						if (PROSE_READ.test(line) && EXTRACTION.test(line))
+							offenders.push(`${file.slice(srcRoot.length + 1)}:${i + 1} — ${line.trim()}`);
+					});
+			}
+			expect(offenders).toEqual([]);
+		},
+		WHOLE_TREE_SCAN_MS,
+	);
 });
