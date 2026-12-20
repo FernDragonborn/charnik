@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { focusBack } from '#lib/stores/input-modality.svelte.ts';
+	import { focusBack, inputModality } from '#lib/stores/input-modality.svelte.ts';
 	// "Which one?" for an item the book prints once: the weapon a template is, the +N a `+1/+2/+3`
 	// row is, the kind a ring or a belt is. Asked as the item is ADDED, beside the ✓ that took it, so
 	// the inventory gets the one instance rather than the heading with its questions left on the row,
@@ -9,6 +9,7 @@
 	import { onMount, untrack } from 'svelte';
 	import { _ } from '#lib/i18n/index.ts';
 	import { anchored } from '#lib/actions/anchored.ts';
+	import { floatInBody } from '#lib/actions/floatInBody.ts';
 	import { dismissOnEscape } from '#lib/actions/dismissOnEscape.ts';
 	import { submitOnEnter } from '#lib/actions/submitOnEnter.ts';
 	import type { InstanceAnswers } from '#lib/content/item-instance.ts';
@@ -63,7 +64,10 @@
 	};
 
 	onMount(() => {
-		surface?.querySelector<HTMLElement>('select, button')?.focus();
+		// a finger is given the surface, not its first control: a list ringed as if a key had reached
+		// it, or opened unasked, is in the way of the choice
+		if (inputModality.byFinger) surface?.focus();
+		else surface?.querySelector<HTMLElement>('select, button')?.focus();
 		return () => focusBack(ask.anchor);
 	});
 </script>
@@ -73,6 +77,8 @@
 	class="instance-ask"
 	role="dialog"
 	aria-labelledby="instance-ask-title"
+	tabindex="-1"
+	use:floatInBody
 	use:anchored={{ anchor: ask.anchor, onclose: oncancel }}
 	use:dismissOnEscape={oncancel}
 	use:submitOnEnter={ready ? add : undefined}
@@ -81,7 +87,7 @@
 	{#if ask.questions.bases.length}
 		<label class="field">
 			<span class="eyebrow">{$_('build.inventory.whichBase')}</span>
-			<select bind:value={base}>
+			<select class="text-field" bind:value={base}>
 				<option value="" disabled>{$_('combat.inventory.baseItemNone')}</option>
 				{#each ask.questions.bases as option (option.ref)}
 					<option value={option.ref}>{baseLine(option)}</option>
@@ -122,7 +128,7 @@
 	{#if ask.questions.choices.length}
 		<label class="field">
 			<span class="eyebrow">{$_('build.inventory.whichKind')}</span>
-			<select bind:value={choice}>
+			<select class="text-field" bind:value={choice}>
 				<option value="" disabled>{$_('combat.inventory.choiceNone')}</option>
 				{#each ask.questions.choices as option (option.id)}
 					<option value={option.id}

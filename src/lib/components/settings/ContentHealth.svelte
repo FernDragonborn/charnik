@@ -172,7 +172,7 @@
 								<label class="assign-label" for="assign-{file}">
 									{$_('settings.health.assignTypeLabel')}
 								</label>
-								<select id="assign-{file}" bind:value={typeChoice[file]}>
+								<select id="assign-{file}" class="text-field" bind:value={typeChoice[file]}>
 									<option value="">—</option>
 									{#each CONTENT_TYPE_NAMES as name (name)}
 										<option value={name}>
