@@ -251,6 +251,15 @@ stay semi-manual.
 
 ## Spellcasting
 
+- [ ] **RAGE-CAST-OFFER · casting while a state forbids it asks whether to end the state — to discuss.**
+  A player's request: casting a spell while raging says why it is refused, and nothing more; ask
+  as well whether to end Rage so the spell can be cast. Open before it is built: what ending Rage
+  costs in each edition (an action, a bonus action, or not at the player's will at all) — read
+  from the SRD, not from memory — and whether the offer is RAW or a table's choice; the same offer
+  for any other state that blocks casting (the form block, the armor block); and the play rule
+  that a tracker suggests and never applies, so the answer is the player's press.
+  **Left:** the discussion.
+
 - [~] **Resource subsystem · Mystic Arcanum is a pool, not a slot.** Pools, their pips, the spend
   path, both rests, a slot a feature gives (`gain_slot`), a slot as what an option costs
   (`spend_slot`) and a cost the player names (`x`) are built (`../internals/actions.md` §2,
