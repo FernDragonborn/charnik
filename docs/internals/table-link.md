@@ -530,6 +530,22 @@ the kept one's place — the player saying, with a roll of its own, that it was 
 roll and never the kept one — that the door makes a new invitation, and that the table closes; it
 puts the relay setting back and deletes nothing it did not write.
 
+**A browser player at a desktop GM's table** goes through n0's relay, since a browser has no other
+way in:
+
+1. The seat's wasm in `static/table-seat/` (`tooling.md` ▸ the browser seat), and `pnpm dev`.
+2. The desktop app on that dev server with the feature: `pnpm tauri dev --features table-link
+   --config <file>`, the file holding `{"build":{"devUrl":"http://localhost:<port>/",
+   "beforeDevCommand":""}}`.
+3. In the app, open a table with the public relay; a person says yes to "open a table?" and copies
+   the invitation.
+4. In a browser on `http://localhost:<port>/` — a person's, or chromium driven from a script that
+   stays alive, since the seat lasts as long as its tab — join from the roster's Join a table or
+   from `/dev/web-seat?invite=<invitation>&name=<name>`. The page's own prompt shows the table's
+   code, which must match the app's.
+5. A person says yes to "let … in?" in the app; the browser shows Seated, and the GM's close
+   reaches it as The GM closed the table.
+
 `/dev/table-link?expect=on|off` is the smaller probe beside it: it asks the running webview
 whether the commands are there and whether each one refuses what it should, and raises no
 question at all.
