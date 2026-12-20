@@ -302,10 +302,13 @@
 		{/each}
 		<!-- P27: what the line cannot show is counted at its end, and the count opens all of it -->
 		<span class="chips-end" {...{ [CLIP_END]: '' }}>
-			{#if clippedEffects > 0}
+			<!-- its room is kept while nothing is out of sight: a chip that came and went with the count
+			     changed the row's length under the finger, and every pill jumped (PHONE-PILLS) -->
+			{#if c.play.effects.length > 0}
 				<button
 					type="button"
 					class="chip more"
+					class:spent={clippedEffects === 0}
 					aria-expanded={open?.what === OPEN.effects}
 					aria-label={$_('combat.narrow.moreEffects', { values: { count: clippedEffects } })}
 					onclick={(e) => toggle(OPEN.effects, e)}
@@ -553,6 +556,9 @@
 	.chip.add {
 		border-style: dashed;
 		cursor: pointer;
+	}
+	.chip.more.spent {
+		visibility: hidden;
 	}
 	.chips-end {
 		display: inline-flex;

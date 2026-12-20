@@ -79,5 +79,3 @@ and fall apart on a device, where the browser's own bars, the keyboard and a thu
   The standard actions, the tray and every menu open as a bottom drawer; a swipe down closes it; the
   system Back closes the open drawer or tray first and leaves the page only when none is open, since
   a press beside it lands on another control.
-- [ ] **PHONE-PILLS · the condition pills hold still while they scroll.** Scrolling them sideways
-  brings the last pill in at once and every pill jumps along the row.
