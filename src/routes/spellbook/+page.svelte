@@ -437,10 +437,17 @@
 		font-size: var(--font-size-sm);
 		color: var(--color-text);
 	}
+	/* one column as tall as its list: the page scrolls, so neither the frame nor the list may be a
+	   scroll area of its own — with nothing to scroll, it would still keep a finger's drag that starts
+	   on a row from reaching the page (every scroll area stops at its ends, `app.css`) */
 	@media (max-width: 700px) {
 		.two-column {
 			grid-template-columns: 1fr;
 			height: auto;
+			overflow: clip;
+		}
+		.two-column :global(.rows) {
+			overflow: visible;
 		}
 	}
 </style>
