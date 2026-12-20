@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { offerWebUpdates } from '#lib/web/web-update.ts';
 	import { historyStepOf } from '#lib/actions/history-keys.ts';
 	import { cycleRegion } from '#lib/util/region-cycle.ts';
 	import '#lib/styles/app.css';
@@ -290,6 +291,9 @@
 			void loadContentStore();
 			void syncThemes(); // web: IndexedDB storage is always ready
 			void loadDroppedLocales(getUserStorage());
+			// the offline shell's next deploy, offered once it is in (`web-update.ts`); `ready` waits
+			// for a worker the hook registered, and in dev, where none is, it simply never answers
+			if ('serviceWorker' in navigator) void navigator.serviceWorker.ready.then(offerWebUpdates);
 			// unasked, a browser may evict the IndexedDB the characters live in to free space; a refusal
 			// changes nothing the page can do, so it is logged rather than said
 			navigator.storage
