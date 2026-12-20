@@ -4,8 +4,8 @@
 > talks about, so it has to be an order of magnitude better and easier before a table considers it.
 > Read with that lens, `table-features-elsewhere.md` is less "what others do" than "where a player
 > drops us in the first ten minutes, and what would make them stay". Virtual tabletops are out of
-> scope; integration with one is asked only as "is it possible". Written October 2026; every
-> recommendation here is for the maintainer to take or leave.
+> scope; integration with one is asked only as "is it possible". Every recommendation here is a
+> proposal, not a decision.
 
 ## The bar
 
@@ -109,7 +109,7 @@ character.
 
 ## Recommendations, cheapest leverage first
 
-Taken by the maintainer on 2026-10-22: signing goes through SignPath, an OV certificate the
+Decided: signing goes through SignPath, an OV certificate the
 fallback, Azure Artifact Signing ruled out by its eligibility (`work/release.md` ▸
 WINDOWS-SIGNING, with its reputation risk); the phone path waits until the engine supports the SRD
 through level 20 (`plan.md`).

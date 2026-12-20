@@ -47,7 +47,7 @@ and a panel's rows share one Tab stop with their controls on the arrows.
      arranged once and played for months, so those 96 stand permanently for an act performed rarely,
      while the 129 are wanted every turn. The phone mock answers it with Arrange (`../internals/ui.md` ▸ A narrow window); layout controls
      revealed on row hover are rejected (dead on touch, twitchy across twenty rows). Whether the wide
-     desktop takes the same answer is this session's call, made on a rendered variant.
+     desktop takes the same answer is decided on a rendered variant.
 
   **Decided: C** (`design-preview/archive/combat-rail-variants.html`). The rail
   holds the character's head — name, hit points, exhaustion, combat and concentration, rests, time

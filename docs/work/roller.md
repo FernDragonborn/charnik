@@ -5,5 +5,5 @@
 > [`plan.md`](../plan.md) ▸ Implementation order.
 
 **Won't-do, recorded so it is not re-opened:** advantage and disadvantage stay ONE cycling button in
-the tray. The playtest asked for a switch; the button reads well as it
-is, and the state is already said in three places.
+the tray. A switch is not needed: the button reads well as it is, and the state is already said in
+three places.

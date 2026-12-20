@@ -1,7 +1,7 @@
 # Table link — design review
 
-Companion to [the threat model and attack catalog](table-link-threats.md), written 2026-10-05
-without reading it first and then compared against it. That document asks what the table-link layer
+Companion to [the threat model and attack catalog](table-link-threats.md), written without reading
+it and then compared against it. That document asks what the table-link layer
 can do to a user; this one asks what the existing code does once a network input exists, and how
 the module can be built wrong. It covers twelve security findings (S), eleven architectural ones
 (F), what the earlier catalog misses, and the decisions a spec has to take first.

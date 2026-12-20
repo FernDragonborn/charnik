@@ -12,7 +12,7 @@
   released; the functionality described on the download page; a **"Code signing policy"** on the home
   and release pages naming the team's roles (authors, reviewers, approvers) and crediting "Free code
   signing provided by SignPath.io, certificate by SignPath Foundation"; a privacy statement (README ▸
-  Privacy now carries one); **MFA for every team member** on SignPath and GitHub; binaries built from
+  Privacy carries one); **MFA for every team member** on SignPath and GitHub; binaries built from
   source in CI, **each release approved by hand**; product name and version fixed in the metadata;
   data sent elsewhere described, and — on the strictest reading — an installation option to disable
   it, which the pack check has (Settings ▸ Content updates) and the app's own launch update check
@@ -30,7 +30,7 @@
   **Fallback** if SignPath declines: an OV certificate ($150–300 a year; since 2024 no faster
   reputation from EV, by Microsoft's own page). Azure Artifact Signing (about $10 a month) is ruled out: it takes an
   individual only in the US or Canada and an organisation only in a listed dozen countries (the US,
-  Canada, the EU, the UK and a few more), and the maintainer meets neither condition (2026-10-22).
+  Canada, the EU, the UK and a few more), and the maintainer meets neither condition.
 - [ ] **APPIMAGE-UPDATE-INFO · the AppImage carries no update information — 0.9.0.** The AppImage
   catalog (appimage.github.io) lists Charnik and its test asks for embedded update information and a
   `.zsync` beside the AppImage, so AppImageUpdate and similar tools can update it. Tauri's own
