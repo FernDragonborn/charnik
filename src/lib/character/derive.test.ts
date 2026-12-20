@@ -9,7 +9,7 @@ import {
 	inventoryRow,
 } from './schema';
 import { deriveSheet } from './derive';
-import { TABLE_CHOSEN_ABILITY, toolCheck } from './derive-stats';
+import { OVER_CAPACITY_SPEED_FT, TABLE_CHOSEN_ABILITY, toolCheck } from './derive-stats';
 import { makeTempContentRoot, buildCharacter } from '../../test-support/fixtures';
 import { loadPacks } from '../../test-support/real-content';
 import { ISSUE_KEY } from '../effects/token-parser';
@@ -157,6 +157,28 @@ describe('deriveSheet aggregator', () => {
 		const filtered = deriveSheet(parsed, graph, (row) => row.id !== 'arcane_ward');
 		expect(filtered.resources.some((r) => r.id === 'arcane_ward')).toBe(false);
 	});
+
+	it.each(['5e', '5.5e'] as const)(
+		'LOAD-SPEED (%s): past the carrying capacity the speed is at most 5 ft, said in its trace',
+		(system) => {
+			const c = newCharacter('porter', 'Porter', system);
+			c.build.abilities = { str: 10, dex: 10, con: 10, int: 10, wis: 10, cha: 10 }; // carries 150 lb
+			c.ui.coinWeight = true;
+			c.play.currency = { gp: 7000 }; // 140 lb: under
+			const under = deriveSheet(characterSchema.parse(c), graph);
+			expect(under.carriedLb).toBe(140);
+			expect(under.speed.value).toBe(30);
+			c.play.currency = { gp: 8000 }; // 160 lb: over
+			const over = deriveSheet(characterSchema.parse(c), graph);
+			expect(over.speed.value).toBe(OVER_CAPACITY_SPEED_FT);
+			expect(over.speed.trace.some((t) => t.op === 'cap' && t.source === 'Over capacity')).toBe(
+				true,
+			);
+			// coins that are not weighed are not carried
+			c.ui.coinWeight = false;
+			expect(deriveSheet(characterSchema.parse(c), graph).speed.value).toBe(30);
+		},
+	);
 
 	it('B9: wearing armor you lack proficiency with blocks spellcasting + flags an issue', () => {
 		const c = wizard(); // wizard declares armor_profs=light

@@ -935,6 +935,9 @@ A shared class lives in exactly ONE place. Reuse before making a scoped lookalik
 - `function deriveSkills` — Skills: the BUILD's chosen level (expertise requires the chosen proficiency) combines with the * effect-granted level…
 - `interface WornIids` — Which inventory rows are worn as armour and held as a shield — absent when none is.
 - `function deriveAc`
+- `interface CarriedLoad` — What the character carries against what they can carry, in pounds.
+- `const OVER_CAPACITY_SPEED_FT` — The most a character moves while dragging more than they can carry — the same in both SRDs.
+- `interface SpeedInputs` — What the walking speed is worked out from, besides the shared stat inputs.
 - `function deriveSpeed` — Speed from species base; A3: armor whose `str_min` exceeds the wearer's STR drops it 10 ft (RAW, * both editions), tr…
 - `function derivePassives` — Passive score of every skill (10 + mod ± adv/dis, `passive.<skill>` effects folded).
 - `function deriveSenses` — Every sense some effect grants, folded to its range.
@@ -3215,4 +3218,4 @@ A shared class lives in exactly ONE place. Reuse before making a scoped lookalik
 - `function offerWebUpdates` — Offer the waiting version now and whenever one finishes installing; ask for one on every return.
 
 ---
-_68 tokens · 122 global classes · 66 components · 1926 exports across 286 modules · 158 duplicate suspects._
+_68 tokens · 122 global classes · 66 components · 1929 exports across 286 modules · 158 duplicate suspects._
