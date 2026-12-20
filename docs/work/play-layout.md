@@ -74,9 +74,15 @@ and a panel's rows share one Tab stop with their controls on the arrows.
   number, its to-hit and its damage run together. The strip says the name, and one small line under it
   with every attack as `to-hit → damage`. The app does not know the target's AC: a natural 1 is the
   one miss it calls and a natural 20 the one hit, and a total that adds a roll of 3 is a number the
-  player reads out wrong. Two ways to treat the total are drawn in
-  `design-preview/volley-strip-variants.html`:
+  player reads out wrong; the strip turns over too often to hold a press per attack. The ways drawn
+  in `design-preview/volley-strip-variants.html`:
   - **B1** — no total; the player adds the hits the DM names.
   - **B2** — the total of all but a natural 1; a press on an attack strikes a miss out.
+  - **W1–W5** — five drawn apart from the app's look: the d20s as they fell, the total by the
+    target's AC as a ladder, the rolls as pins on an AC axis, the damage as the to-hit's exponent, a
+    fanned hand of cards.
+  - **N1** — B1 sorted from the highest to-hit, the running total under each attack.
+  - **N2** — a range for the total, from the natural 20s to all but a natural 1.
+  - **N3** — a column per attack, the damage large and its to-hit small under it; no total.
   **Left:** the pick between them; then the strip draws it and the mock moves to
   `design-preview/archive/`.
