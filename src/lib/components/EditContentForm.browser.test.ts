@@ -57,9 +57,9 @@ describe('EditContentForm', () => {
 		vi.useRealTimers();
 		// a timer that fired starts a storage write it does not await; give it the time to land
 		await realDelay(300);
+		// this row's draft only: the test above leaves its own behind on purpose — a closed form's
+		// autosave still lands — and under load it lands while this one runs
 		const drafts = await listDrafts(getUserStorage());
-		expect(drafts.filter((d) => d.target.kind === 'add' && d.target.type === 'language')).toEqual(
-			[],
-		);
+		expect(drafts.filter((d) => d.data.name_en === 'Debounce Tongue')).toEqual([]);
 	});
 });
