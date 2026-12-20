@@ -1,0 +1,427 @@
+<!doctype html>
+<html lang="en">
+	<head>
+		<meta charset="utf-8" />
+		<title>VOLLEY-STRIP · the phone's last roll for several attacks</title>
+		<style>
+			:root {
+				--bg: #0f1116;
+				--surface: #171a21;
+				--surface-2: #1f232c;
+				--border: #272c37;
+				--border-strong: #333a47;
+				--text: #e6e8ec;
+				--muted: #878f9d;
+				--accent: #cf2b40;
+				--accent-bright: #ef6b78;
+				--gold: #caa24a;
+				--good: #3bb8a6;
+				--display: 'Space Grotesk', system-ui, sans-serif;
+				--body: 'Inter', system-ui, sans-serif;
+			}
+			:root.light {
+				--bg: #eef0ee;
+				--surface: #ffffff;
+				--surface-2: #f4f6f2;
+				--border: #d9ddd6;
+				--border-strong: #c3c9bd;
+				--text: #1b2024;
+				--muted: #5a6570;
+				--accent: #b3243a;
+				--accent-bright: #b3243a;
+				--gold: #805516;
+				--good: #16705f;
+			}
+			body {
+				margin: 0;
+				padding: 2rem;
+				background: var(--bg);
+				color: var(--text);
+				font: 15px/1.5 var(--body);
+			}
+			h1 {
+				margin: 0 0 0.4rem;
+			}
+			h2 {
+				margin: 2.4rem 0 0.2rem;
+			}
+			p.say {
+				max-width: 90ch;
+				color: var(--muted);
+				margin: 0.2rem 0 1rem;
+			}
+			#theme {
+				position: fixed;
+				top: 1rem;
+				right: 1rem;
+				padding: 0.5rem 0.9rem;
+				font: inherit;
+			}
+			.row {
+				display: flex;
+				flex-wrap: wrap;
+				gap: 1.5rem;
+				align-items: flex-end;
+			}
+			figure {
+				margin: 0;
+			}
+			figcaption {
+				color: var(--muted);
+				font-size: 13px;
+				margin-bottom: 0.3rem;
+			}
+			/* the foot of a 360px phone: the list's last rows, the strip, the tab bar */
+			.phone {
+				width: 360px;
+				background: var(--bg);
+				border: 1px solid var(--border-strong);
+				border-radius: 14px;
+				overflow: hidden;
+			}
+			.list {
+				padding: 0 12px;
+			}
+			.spell {
+				display: flex;
+				justify-content: space-between;
+				padding: 7px 6px;
+				border-top: 1px solid var(--border);
+				font: 600 14px var(--display);
+				opacity: 0.55;
+			}
+			.spell small {
+				font: 12px var(--body);
+				color: var(--muted);
+			}
+			.strip-wrap {
+				padding: 8px 12px;
+			}
+			.strip {
+				display: flex;
+				align-items: stretch;
+				background: var(--surface);
+				border: 1px solid var(--border);
+				border-radius: 11px;
+				overflow: hidden;
+			}
+			.strip-body {
+				flex: 1;
+				min-width: 0;
+				padding: 8px 12px;
+				display: flex;
+				flex-direction: column;
+				justify-content: center;
+				gap: 4px;
+			}
+			.cue {
+				width: 36px;
+				display: grid;
+				place-items: center;
+				border-left: 1px solid var(--border);
+				color: var(--muted);
+				font-size: 15px;
+			}
+			.tabs {
+				display: flex;
+				justify-content: space-around;
+				padding: 11px 0 13px;
+				border-top: 1px solid var(--border);
+				background: var(--surface);
+				color: var(--muted);
+				font-size: 18px;
+			}
+			.tabs .on {
+				color: var(--text);
+			}
+			.name {
+				font: 700 15px var(--display);
+				white-space: nowrap;
+				overflow: hidden;
+				text-overflow: ellipsis;
+			}
+			.muted {
+				color: var(--muted);
+			}
+			.small {
+				font-size: 12px;
+			}
+			.num {
+				font: 700 17px var(--display);
+			}
+			.big {
+				font: 700 22px var(--display);
+				line-height: 1;
+			}
+			.miss {
+				color: var(--muted);
+				text-decoration: line-through;
+			}
+			.crit {
+				color: var(--gold);
+			}
+			.force {
+				color: var(--muted);
+				font-size: 13px;
+			}
+			.line {
+				display: flex;
+				align-items: baseline;
+				gap: 8px;
+				min-width: 0;
+			}
+			.push {
+				margin-left: auto;
+			}
+			.pill {
+				display: inline-flex;
+				align-items: baseline;
+				gap: 3px;
+				padding: 1px 6px;
+				border: 1px solid var(--border-strong);
+				border-radius: 999px;
+				white-space: nowrap;
+				font-size: 13px;
+			}
+			.pill b {
+				font: 700 14px var(--display);
+			}
+			.pills {
+				display: flex;
+				gap: 5px;
+				overflow-x: auto;
+			}
+			.count {
+				padding: 1px 8px;
+				border: 1px solid var(--border-strong);
+				border-radius: 999px;
+				font-size: 12px;
+				color: var(--muted);
+				white-space: nowrap;
+			}
+			/* the old and the current boxes, for reference */
+			.boxes {
+				display: grid;
+				grid-template-columns: repeat(auto-fit, minmax(7rem, 1fr));
+				gap: 6px;
+			}
+			.box {
+				padding: 6px 9px;
+				border: 1px solid var(--border);
+				border-radius: 11px;
+				background: var(--bg);
+			}
+			.box.tall .eyebrow {
+				font-size: 11px;
+				letter-spacing: 0.08em;
+				color: var(--muted);
+				text-transform: uppercase;
+			}
+			.box.tall .hit {
+				font: 700 26px var(--display);
+				line-height: 1.1;
+			}
+			.box.tall .formula {
+				font-size: 12px;
+				color: var(--muted);
+				border-bottom: 1px solid var(--border);
+				padding-bottom: 4px;
+			}
+			.box.tall .dmg {
+				font: 700 20px var(--display);
+				padding-top: 3px;
+			}
+			.box.flat {
+				display: flex;
+				align-items: baseline;
+				gap: 6px;
+			}
+			/* C: a small table, a column per attack */
+			table {
+				border-collapse: collapse;
+				font-size: 13px;
+			}
+			th {
+				font-weight: 400;
+				color: var(--muted);
+				text-align: left;
+				padding: 0 10px 0 0;
+				font-size: 11px;
+				text-transform: uppercase;
+				letter-spacing: 0.06em;
+			}
+			td {
+				padding: 0 10px;
+				text-align: right;
+				font: 700 15px var(--display);
+				border-left: 1px solid var(--border);
+			}
+			/* D: one summary line; the beams in the log once it is pressed */
+			.log {
+				margin: 0 12px 8px;
+				padding: 8px 12px;
+				background: var(--surface);
+				border: 1px solid var(--border);
+				border-radius: 11px;
+				font-size: 13px;
+			}
+			.log .beam {
+				display: grid;
+				grid-template-columns: 1.5rem 1fr auto;
+				gap: 8px;
+				padding: 3px 0;
+				border-top: 1px solid var(--border);
+			}
+			.log .beam:first-of-type {
+				border-top: 0;
+			}
+		</style>
+	</head>
+	<body>
+		<button id="theme" onclick="document.documentElement.classList.toggle('light')">Light / dark</button>
+		<h1>VOLLEY-STRIP · the phone's last roll for several attacks</h1>
+		<p class="say">
+			Eldritch Blast at level 5 is two beams, at 11 three — each its own to-hit and its own damage. The
+			strip above the tab bar says the last roll. Every variant is drawn for two beams that both hit,
+			and for three where one misses and one is a natural 20. The log (the scroll beside the strip)
+			keeps every die either way.
+		</p>
+
+		<h2>For reference: the boxes before, and the one-line boxes now</h2>
+		<div class="row" id="reference"></div>
+
+		<h2>A · one line, a pill per attack</h2>
+		<p class="say">
+			The name, then each attack as "to-hit → damage" — no total, there is no room for one beside three
+			attacks at 360px. The name gives way first, so with three it is cut short; the strip is always
+			one line high.
+		</p>
+		<div class="row" id="a"></div>
+
+		<h2>B · the total first, the attacks said under it</h2>
+		<p class="say">
+			What the player reads out first is the damage: the total large beside the name, and one small
+			line under it with every attack, a miss struck through. Two lines, always.
+		</p>
+		<div class="row" id="b"></div>
+
+		<h2>C · the desktop log's entry, as it is</h2>
+		<p class="say">
+			The same entry the desktop's log already draws for a volley: the name with ×2, TOTAL and the sum on
+			the right; under them a TO HIT row and a DAMAGE row, a column per attack, so the two numbers of one
+			beam stand one over the other. The phone and the desktop then say a volley the same way.
+		</p>
+		<div class="row" id="c"></div>
+
+		<h2>D · one summary line, the attacks in the log</h2>
+		<p class="say">
+			The strip says only how many hit and the total; a press opens the log at this roll, where each
+			attack is a row with its dice. Shown closed, and open over the strip.
+		</p>
+		<div class="row" id="d"></div>
+
+		<script>
+			const two = [
+				{ hit: 13, dmg: 7 },
+				{ hit: 9, dmg: 5 },
+			];
+			const three = [
+				{ hit: 20, dmg: 13, crit: true },
+				{ hit: 6, nat: 1, miss: true },
+				{ hit: 16, dmg: 6 },
+			];
+			const total = (beams) => beams.reduce((n, b) => n + (b.dmg ?? 0), 0);
+			const landed = (beams) => beams.filter((b) => !b.miss).length;
+			const hitText = (b) => `<b class="${b.crit ? 'crit' : b.miss ? 'miss' : ''}">${b.hit}</b>`;
+			const dmgText = (b) => (b.miss ? '<span class="muted">miss</span>' : `<b>${b.dmg}</b>`);
+
+			const phone = (strip, above = '') => `
+				<div class="phone">
+					<div class="list">
+						<div class="spell">Fire Bolt <small>cantrip · 2d10 fire</small></div>
+						<div class="spell">Hex <small>1st · 1d6 necrotic</small></div>
+					</div>
+					${above}
+					<div class="strip-wrap"><div class="strip"><div class="strip-body">${strip}</div>
+						<div class="cue">☰</div><div class="cue">⚄</div></div></div>
+					<div class="tabs"><span>☆</span><span>⚔</span><span class="on">✦</span><span>≡</span><span>▣</span><span>◯</span></div>
+				</div>`;
+			const fig = (caption, html) => `<figure><figcaption>${caption}</figcaption>${html}</figure>`;
+			const both = (id, draw) => {
+				document.getElementById(id).innerHTML =
+					fig('two beams', phone(draw(two))) + fig('three · a 20 and a miss', phone(draw(three)));
+			};
+
+			const head = (beams) =>
+				`<div class="line"><span class="name">Eldritch Blast</span><span class="count push">${beams.length} attacks</span></div>`;
+			document.getElementById('reference').innerHTML =
+				fig(
+					'before · a tall box each',
+					phone(
+						head(two) +
+							`<div class="boxes">${two
+								.map(
+									(b, i) =>
+										`<div class="box tall"><div class="eyebrow">Attack ${i + 1}</div><div class="hit">${b.hit}</div><div class="formula">to hit · d20 ${b.hit - 5} + 5</div><div class="dmg">${b.dmg} <span class="force">⊙</span></div></div>`,
+								)
+								.join('')}</div>`,
+					),
+				) +
+				fig(
+					'now · one-line boxes',
+					phone(
+						head(two) +
+							`<div class="boxes">${two
+								.map(
+									(b, i) =>
+										`<div class="box flat"><span class="muted small">${i + 1}</span><span class="num">${b.hit}</span><span class="push muted">→</span><span class="num">${b.dmg}</span><span class="force">⊙</span></div>`,
+								)
+								.join('')}</div>`,
+					),
+				);
+
+			both(
+				'a',
+				(beams) =>
+					`<div class="line"><span class="name" style="flex:0 1 auto;min-width:3.5rem">Eldritch Blast</span><div class="pills" style="flex:none">${beams
+						.map((b) => `<span class="pill">${hitText(b)}${b.miss ? '' : `<span class="muted">→</span>${dmgText(b)}`}</span>`)
+						.join('')}</div></div>`,
+			);
+
+			both(
+				'b',
+				(beams) =>
+					`<div class="line"><span class="name">Eldritch Blast</span><span class="push big">${total(beams)}</span><span class="force">⊙ force</span></div>
+					 <div class="small muted">${beams
+							.map((b) =>
+								b.miss
+									? `<span class="miss">${b.hit} miss</span>`
+									: `<span class="${b.crit ? 'crit' : ''}">${b.hit}</span> hit <b style="color:var(--text)">${b.dmg}</b>`,
+							)
+							.join(' · ')}</div>`,
+			);
+
+			both(
+				'c',
+				(beams) =>
+					`<div class="line"><span class="name">Eldritch Blast</span><span class="muted small">×${beams.length}</span><span class="push muted small" style="letter-spacing:.08em">TOTAL</span><span class="big">${total(beams)}</span><span class="force">⊙</span></div>
+					 <table><tr><th>to hit</th>${beams.map((b) => `<td>${hitText(b)}</td>`).join('')}</tr>
+					 <tr><th>damage</th>${beams.map((b) => `<td>${dmgText(b)}</td>`).join('')}</tr></table>`,
+			);
+
+			const summary = (beams) =>
+				`<div class="line"><span class="name">Eldritch Blast</span><span class="muted small">${landed(beams)} of ${beams.length} hit</span><span class="push big">${total(beams)}</span><span class="force">⊙</span></div>`;
+			const log = (beams) =>
+				`<div class="log"><div class="muted small" style="margin-bottom:4px">Eldritch Blast · ${beams.length} attacks</div>${beams
+					.map(
+						(b, i) =>
+							`<div class="beam"><span class="muted">${i + 1}</span><span>to hit ${hitText(b)} <span class="muted small">d20 ${b.nat ?? b.hit - 5} + 5</span></span><span>${b.miss ? '<span class="muted">miss</span>' : `<b>${b.dmg}</b> <span class="muted small">1d10${b.crit ? ' ×2' : ''}</span>`}</span></div>`,
+					)
+					.join('')}</div>`;
+			document.getElementById('d').innerHTML =
+				fig('two beams · closed', phone(summary(two))) +
+				fig('three · closed', phone(summary(three))) +
+				fig('three · the log opened from it', phone(summary(three), log(three)));
+		</script>
+	</body>
+</html>
