@@ -75,11 +75,12 @@ and fall apart on a device, where the browser's own bars, the keyboard and a thu
   the head card, the rest row, the last-roll strip and the tab bar leave about half the screen to
   the tab's own content once the browser's bars take theirs. Edge to edge at the phone's width.
 - [ ] **PHONE-HEAD · the head card is noticeably smaller.** On the phone it takes about a quarter of
-  the screen before anything is played: the class line, the name, hit points as a large figure with
-  a bar, AC, Initiative and Speed on their own row, then the condition pills, then the rest row
-  under the card. It is smaller at rest — about half its height, the figures on fewer, tighter lines
-  — and tightens further while the tab's content scrolls. The bottom tab bar is weighed beside it:
-  its labels under the icons cost a row of height, and whether it shrinks too is open.
+  the screen before anything is played. **Decided** (`design-preview/phone-head-variants.html`): three
+  tight lines at rest — the name with the class short beside it, a rest button and the settings; hit
+  points with their bar, then AC, Initiative and Speed on the same line; the condition pills — and
+  one line while the tab scrolls: the name, hit points, AC and how many conditions are on. The rest
+  row under the card goes behind the rest button. The bottom tab bar carries icons alone.
+  **Left:** the build.
 - [ ] **PHONE-ROWS · rows fill their width.** The pinned resources on Mine are pills of ragged widths
   instead of rows; on Spells a row's name, level and damage wrap onto two uneven lines and the slot
   row (`1ST 0/0 Restore`) does not line up with the spells under it.
