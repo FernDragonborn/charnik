@@ -8,20 +8,31 @@
 	import { floatInBody } from '#lib/actions/floatInBody.ts';
 	import { dismissOnEscape } from '#lib/actions/dismissOnEscape.ts';
 	import { backCloses } from '#lib/actions/back-closes.ts';
+	import { phoneDrawer } from '#lib/actions/phoneDrawer.ts';
 	import { playLayout, PLAY_LAYOUT } from '../play-layout.svelte';
 
 	let {
 		anchor,
 		label,
 		onclose,
+		drawer = false,
 		children,
-	}: { anchor: HTMLElement; label: string; onclose: () => void; children: Snippet } = $props();
+	}: {
+		anchor: HTMLElement;
+		label: string;
+		onclose: () => void;
+		/** On the phone, rises from the bottom edge instead: a pad of keys is pressed by the thumb,
+		 *  which is down there, wherever on the screen the count it changes stands. */
+		drawer?: boolean;
+		children: Snippet;
+	} = $props();
 
 	let box = $state<HTMLDivElement>();
 	/** On the phone it drops from the head across the screen's width, where the finger that opened
 	 *  it already is — a drawer from the bottom edge sent the thumb back down for a choice made up
 	 *  top — and the system Back closes it first. */
-	const sheet = playLayout.current === PLAY_LAYOUT.phone;
+	const phone = playLayout.current === PLAY_LAYOUT.phone;
+	const sheet = $derived(phone && !drawer);
 	$effect(() => {
 		if (!sheet) return;
 		// under what it was opened from: the head, or the surface the head opened (the rests' clock)
@@ -59,14 +70,16 @@
 	aria-label={label}
 	tabindex="-1"
 	use:floatInBody
-	use:anchored={{ anchor, onclose, docked: sheet }}
+	use:anchored={{ anchor, onclose, docked: phone }}
+	use:phoneDrawer={phone && drawer ? onclose : null}
 	use:dismissOnEscape={closeToAnchor}
 >
 	{@render children()}
 </div>
 
 <style>
-	.head-popover {
+	/* a drawer wears the house drawer's shape (`components.css`) instead */
+	.head-popover:not(:global(.phone-drawer)) {
 		position: fixed;
 		z-index: 61;
 		max-width: min(24rem, calc(100vw - 2 * var(--space-2)));
