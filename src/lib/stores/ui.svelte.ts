@@ -26,8 +26,8 @@ export const ui = $state<UiState>({
 	 *  down from the top draws the bar back, as a chat app's hidden archive (`internals/ui.md` ▸
 	 *  A narrow window). */
 	topbarTucked: false,
-	/** How far the bar has been pulled into view, in px, while the finger is still down. */
+	/** The bar's shown height in px: the finger's, the scroll's, or the settle's after a pull. */
 	topbarPull: 0,
-	/** The bar was pulled far enough to stay until the sheet scrolls again. */
+	/** The bar was let go past half its height: it stays until the sheet scrolls it away. */
 	topbarPulled: false,
 });

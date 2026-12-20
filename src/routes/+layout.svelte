@@ -439,6 +439,12 @@
 		if (updater.status === 'installing') return $_('update.installing');
 		return $_('update.tooltip', { values: { version: updater.version } });
 	});
+	// the phone's tucked top bar (PhonePlay) waits above the screen's edge at its own height, and is
+	// drawn down from there; Tab into it opens it whole, so the keyboard reaches what the finger does
+	let topbar = $state<HTMLElement>();
+	let topbarHeight = $state(0);
+	let topbarFocused = $state(false);
+	const barTucked = $derived(ui.topbarTucked && !topbarFocused);
 </script>
 
 <svelte:head>
@@ -453,12 +459,13 @@
 
 <header
 	class="topbar"
-	class:tucked={ui.topbarTucked && !ui.topbarPulled}
-	class:revealed={ui.topbarTucked && ui.topbarPulled}
-	class:following={ui.topbarTucked && !ui.topbarPulled && ui.topbarPull > 0}
-	style:max-height={ui.topbarTucked && !ui.topbarPulled && ui.topbarPull
-		? `${ui.topbarPull}px`
-		: undefined}
+	style:margin-block-start={barTucked ? `${ui.topbarPull - topbarHeight}px` : undefined}
+	bind:this={topbar}
+	bind:offsetHeight={topbarHeight}
+	onfocusin={() => (topbarFocused = true)}
+	onfocusout={(event) =>
+		(topbarFocused =
+			event.relatedTarget instanceof Node && !!topbar?.contains(event.relatedTarget))}
 	data-region
 >
 	<a class="wordmark" href={resolve('')}>Char<span>nik</span></a>
@@ -825,30 +832,6 @@
 	main:has(> :global(.phone-play)) {
 		padding: 0;
 	}
-	/* tucked away while its height follows the finger; Tab into it still opens it, so the keyboard
-	   reaches what the finger pulls down */
-	.topbar.tucked:not(:focus-within) {
-		max-height: 0;
-		padding-block: 0;
-		border-bottom-width: 0;
-		overflow: hidden;
-	}
-	/* a bar that tucks away slides in and out (PHONE-TOPBAR): open, it has a ceiling of its own, since
-	   a height with none cannot be animated to; while the finger draws it, it follows the finger */
-	.topbar.tucked,
-	.topbar.revealed {
-		transition:
-			max-height 180ms ease,
-			padding-block 180ms ease;
-	}
-	.topbar.revealed {
-		max-height: calc(2 * var(--size-touch));
-		overflow: hidden;
-	}
-	.topbar.following,
-	:global(:root[data-motion='reduced']) .topbar {
-		transition: none;
-	}
 	/* full-bleed routes (translate): use the whole width, keep only a small edge gutter */
 	main.full-bleed {
 		padding-inline: var(--space-5);
@@ -923,6 +906,7 @@
 		padding-inline: var(--space-2-5);
 	}
 	:global(body) {
+		height: 100vh;
 		height: 100dvh;
 		display: flex;
 		flex-direction: column;
