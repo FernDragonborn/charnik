@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { focusBack } from '#lib/stores/input-modality.svelte.ts';
 	// What a number or the name in the narrow top block opens (`internals/ui.md` ▸ A narrow window,
 	// D5, D10, D11): a surface beside it, floated into the body so no column clips it, closed by a press
 	// anywhere else or by Escape — which hands the focus back to what opened it.
@@ -23,8 +24,9 @@
 	const sheet = playLayout.current === PLAY_LAYOUT.phone;
 	$effect(() => {
 		if (!sheet) return;
-		const head = anchor.closest('.narrow-head');
-		if (box && head) box.style.top = `${head.getBoundingClientRect().bottom}px`;
+		// under what it was opened from: the head, or the surface the head opened (the rests' clock)
+		const opener = anchor.closest('.head-popover') ?? anchor.closest('.narrow-head');
+		if (box && opener) box.style.top = `${opener.getBoundingClientRect().bottom}px`;
 		// untracked: the step it takes changes the page's state, which would run this again
 		return untrack(() => backCloses(onclose));
 	});
@@ -45,7 +47,7 @@
 	const closeToAnchor = () => {
 		const back = anchor;
 		onclose();
-		back.focus();
+		focusBack(back);
 	};
 </script>
 
