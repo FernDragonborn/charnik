@@ -111,3 +111,32 @@ select optgroup {
 		transition-duration: 0.001ms !important;
 	}
 }
+
+/*
+ * Toasts in the theme on screen. svelte-sonner paints its own two palettes — black or white, with
+ * its own greens and reds — and picks one by `theme`, which knows only light and dark; a user's theme
+ * would get neither. Its toasts read these variables, so they are pointed at the tokens. `:root`
+ * outranks the library's `[data-sonner-toaster][data-sonner-theme='…']`.
+ */
+:root [data-sonner-toaster][data-sonner-theme] {
+	--normal-bg: var(--color-surface);
+	--normal-bg-hover: var(--color-surface-2);
+	--normal-border: var(--color-border-strong);
+	--normal-border-hover: var(--color-text-muted);
+	--normal-text: var(--color-text);
+	--success-bg: var(--color-good-soft);
+	--success-border: var(--color-good-line);
+	--success-text: var(--color-good);
+	--info-bg: var(--color-surface);
+	--info-border: var(--color-border-strong);
+	--info-text: var(--color-text);
+	--warning-bg: var(--color-resource-soft);
+	--warning-border: var(--color-resource-line);
+	--warning-text: var(--color-warning);
+	--error-bg: var(--color-danger-soft);
+	--error-border: var(--color-danger);
+	--error-text: var(--color-danger);
+	/* the close button's own two greys */
+	--gray4: var(--color-border-strong);
+	--gray12: var(--color-text);
+}
