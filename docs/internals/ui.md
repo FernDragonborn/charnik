@@ -374,7 +374,8 @@ above it. Pulling the sheet down from its top draws the bar out, following the f
 `PULL_COMMIT_PX` it stays until the tab scrolls again (`pullToReveal`), the way a chat app hides its
 archive. Tab into the bar opens it too. It slides in and out rather than snapping, following the
 finger while drawn. The strip's steps of time wait behind the clock (P36), the
-effects stay one line with the way in pinned at its end, and the last roll is one line — except a
+effects stay one line with the way in pinned at its end — the count of what is out of sight beside
+it keeps its room while it is zero, so the row's length never changes under the finger — and the last roll is one line — except a
 volley, which is a box per attack (`ROLL_LAYOUT.boxes`): the to-hit large, then the damage with its
 parts by type, since several types per attack run a sentence out of room. Every layout's last roll
 is the whole action, every line that shares its `group`, never only the last beam. Beside it the
