@@ -547,7 +547,7 @@ window decides how many stand side by side, and each is a card whose title is it
 			const tabs = make('tabs');
 			const scroll = make('scroll');
 			for (const entry of group.split(',')) {
-				const id = entry.replace('*', '');
+				const id = entry.replaceAll('*', '');
 				const tab = Object.assign(document.createElement('span'), { className: 'tab', textContent: tabName(id) });
 				if (entry.endsWith('*')) {
 					tab.classList.add('on');
