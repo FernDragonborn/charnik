@@ -270,9 +270,13 @@
 		min-height: var(--size-8);
 		padding-inline: var(--space-1);
 	}
+	/* a half is as wide in every row, and its caption and number stand together at its end: the
+	   line's last figure meets the row's edge as every other roll's result does */
 	.throw-half {
 		display: grid;
-		grid-template-columns: auto 2.75rem;
+		grid-template-columns: minmax(0, 1fr) auto;
+		justify-items: end;
+		min-width: 7.5rem;
 		align-items: center;
 		gap: var(--space-1-5);
 	}
