@@ -466,8 +466,10 @@
 		justify-content: space-between;
 		gap: var(--space-1);
 	}
+	/* at the line's end, and still at the end when a long "Arranging…" wraps it under the words */
 	.narrow-arrange-toggle {
 		flex: none;
+		margin-inline-start: auto;
 		min-block-size: calc(var(--space-5) + var(--space-2));
 	}
 	.narrow-title.arranging {
