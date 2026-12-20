@@ -11,6 +11,14 @@ export interface PullToRevealOptions {
 	onRelease: (committed: boolean) => void;
 }
 
+/** Whether the press lands in a list inside the node that is scrolled off its top: drawing down
+ *  there scrolls that list back, as a drawer whose picker scrolls itself has. */
+const inScrolledList = (target: EventTarget | null, node: HTMLElement): boolean => {
+	for (let at = target instanceof Element ? target : null; at && at !== node; at = at.parentElement)
+		if (at.scrollTop > 0) return true;
+	return false;
+};
+
 /** A finger drawing the node down from the top reveals what hides above it, as a chat app's archive. */
 export const pullToReveal: Action<HTMLElement, PullToRevealOptions> = (node, initial) => {
 	let options = initial;
@@ -19,7 +27,10 @@ export const pullToReveal: Action<HTMLElement, PullToRevealOptions> = (node, ini
 	const onStart = (event: TouchEvent) => {
 		const touch = event.touches.length === 1 ? event.touches.item(0) : null;
 		const scroller = options.scroller();
-		startY = touch && (!scroller || scroller.scrollTop <= 0) ? touch.clientY : undefined;
+		startY =
+			touch && (!scroller || scroller.scrollTop <= 0) && !inScrolledList(event.target, node)
+				? touch.clientY
+				: undefined;
 		distance = 0;
 	};
 	const onMove = (event: TouchEvent) => {
