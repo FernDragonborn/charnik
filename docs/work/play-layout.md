@@ -71,18 +71,9 @@ and a panel's rows share one Tab stop with their controls on the arrows.
   level 5 and three at 11, each its own to-hit and damage, and the strip above the tab bar says the
   whole action (`ROLL_LAYOUT.boxes`). A tall box per attack took about a quarter of a 360px screen; a
   box per attack on one line (`1 · 13 → 7`) is what ships now, and reads badly — the attack's
-  number, its to-hit and its damage run together. Four ways are drawn in
-  `design-preview/volley-strip-variants.html`, each for two beams that hit and for three with a
-  natural 20 and a miss:
-  - **A** — one line, a pill per attack (`13 → 7`), no total: beside three attacks at 360px there is
-    no room for one, and the name is cut short.
-  - **B** — the total large beside the name, the attacks one small line under it, a miss struck
-    through.
-  - **C** — the entry the desktop's log already draws (`AttackLog`): the name with ×2, TOTAL and the
-    sum on the right, a TO HIT row and a DAMAGE row with a column per attack, so a beam's two numbers
-    stand one over the other, and the phone says a volley the way the desktop does.
-  - **D** — one line, "2 of 3 hit" and the total; the attacks with their dice in the log a press
-    opens.
-  C is the recommendation: as low as B, each hit over its own damage, and the same reading as the
-  desktop. **Left:** the pick between the rendered variants; then the strip draws it, the rejected
-  variants leave the mock and the mock moves to `design-preview/archive/`.
+  number, its to-hit and its damage run together. The strip takes the shape drawn in
+  `design-preview/volley-strip-variants.html`: the total large beside the name, and one small line
+  under it with every attack as `to-hit → damage`. The app does not know the target's AC, so it calls
+  no attack a hit and the DM says which landed; a natural 1 is the one miss it can call — struck
+  through, its damage out of the total — and a natural 20 is gold. **Left:** the strip draws it, then
+  the mock moves to `design-preview/archive/`.
