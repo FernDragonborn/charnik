@@ -13,9 +13,6 @@
 				--text: #e6e8ec;
 				--muted: #878f9d;
 				--gold: #caa24a;
-				--force: #9aa6ff;
-				--necrotic: #8fd18a;
-				--fire: #ff8a4c;
 				--display: 'Space Grotesk', system-ui, sans-serif;
 				--body: 'Inter', system-ui, sans-serif;
 			}
@@ -28,9 +25,6 @@
 				--text: #1b2024;
 				--muted: #5a6570;
 				--gold: #805516;
-				--force: #3d4bc4;
-				--necrotic: #2f7a2a;
-				--fire: #b3501a;
 			}
 			body {
 				margin: 0;
@@ -154,15 +148,6 @@
 				color: var(--muted);
 				white-space: nowrap;
 			}
-			.glyph-force {
-				color: var(--force);
-			}
-			.glyph-necrotic {
-				color: var(--necrotic);
-			}
-			.glyph-fire {
-				color: var(--fire);
-			}
 			.crit {
 				color: var(--gold);
 			}
@@ -192,9 +177,12 @@
 				gap: 2px;
 				white-space: nowrap;
 			}
-			.part i {
-				font-style: normal;
-				font-size: 11px;
+			/* the app's DamageIcon: line art in currentColor, never colour-coded */
+			svg.glyph {
+				flex: none;
+				display: block;
+				opacity: 0.8;
+				align-self: center;
 			}
 			/* W1 · the d20 as it fell, the damage under it */
 			.die {
@@ -222,21 +210,6 @@
 			.die .part {
 				font: 700 13px var(--display);
 			}
-			/* N3 · a column per attack, the damage large, the to-hit small under it */
-			.column {
-				flex: none;
-				display: grid;
-				justify-items: start;
-				line-height: 1.15;
-			}
-			.column .part {
-				font: 700 18px var(--display);
-			}
-			.column small {
-				font-size: 11px;
-				color: var(--muted);
-				white-space: nowrap;
-			}
 		</style>
 	</head>
 	<body>
@@ -249,8 +222,8 @@
 			turns over with every roll, so nothing in it waits for a press.
 		</p>
 		<p class="say">
-			<b>Damage types.</b> When every attack deals one type, it stands once on the name's line and the
-			numbers go bare. When they differ — a beam under Hex is force and necrotic — each part carries its
+			<b>Damage types</b> are the app's own glyphs, line art in the text's colour. When every attack
+			deals one type, its glyph stands once on the name's line and the numbers go bare. When they differ — a beam under Hex is force and necrotic — each part carries its
 			glyph, the parts one over the other: the DM applies a resistance per type, so the parts are never
 			summed into one number.
 		</p>
@@ -260,7 +233,7 @@
 			never grows a second row of attacks over the tab bar.
 		</p>
 		<p class="say">
-			Each variant is drawn for four cases: two beams; four beams with a natural 20, a 16, a 3 and a
+			W1 is drawn for four cases: two beams; four beams with a natural 20, a 16, a 3 and a
 			natural 1; the same four under Hex; and Scorching Ray from a 9th-level slot, ten rays.
 		</p>
 
@@ -271,15 +244,20 @@
 		</p>
 		<div class="row" id="w1"></div>
 
-		<h2>N3 · the damage on top, the to-hit under it</h2>
-		<p class="say">
-			A column per attack: the damage large, and its to-hit small under it — what the player says aloud
-			stands highest, the to-hit is the note the DM asks for.
-		</p>
-		<div class="row" id="n3"></div>
-
 		<script>
-			const GLYPH = { force: '⊙', necrotic: '☠', fire: '♨' };
+			// the path data of src/lib/components/damage-glyphs.ts, drawn as DamageIcon draws it
+			const PATHS = {
+				force: ['M2 12a10 10 0 1 0 20 0a10 10 0 1 0-20 0', 'M11 12a1 1 0 1 0 2 0a1 1 0 1 0-2 0'],
+				necrotic: [
+					'm12.5 17-.5-1-.5 1h1z',
+					'M15 22a1 1 0 0 0 1-1v-1a2 2 0 0 0 1.56-3.25 8 8 0 1 0-11.12 0A2 2 0 0 0 8 20v1a1 1 0 0 0 1 1z',
+					'M14 12a1 1 0 1 0 2 0a1 1 0 1 0-2 0',
+					'M8 12a1 1 0 1 0 2 0a1 1 0 1 0-2 0',
+				],
+				fire: ['M12 3q1 4 4 6.5t3 5.5a1 1 0 0 1-14 0 5 5 0 0 1 1-3 1 1 0 0 0 5 0c0-2-1.5-3-1.5-5q0-2 2.5-4'],
+			};
+			const glyph = (type, size) =>
+				`<svg class="glyph" viewBox="0 0 24 24" width="${size}" height="${size}" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${PATHS[type].map((d) => `<path d="${d}"/>`).join('')}</svg>`;
 			const beam = (hit, parts, extra = {}) => ({ hit, parts, ...extra });
 			const force = (n) => [{ amount: n, type: 'force' }];
 			const hexed = (n, h) => [
@@ -319,14 +297,11 @@
 			const typesOf = (beams) => [...new Set(beams.flatMap((b) => b.parts.map((p) => p.type)))];
 			const parts = (b, oneType) =>
 				b.parts
-					.map((p) => `<span class="part">${p.amount}${oneType ? '' : `<i class="glyph-${p.type}">${GLYPH[p.type]}</i>`}</span>`)
+					.map((p) => `<span class="part">${p.amount}${oneType ? '' : glyph(p.type, 12)}</span>`)
 					.join('');
 			const nameLine = ({ name, beams }) => {
 				const types = typesOf(beams);
-				const said =
-					types.length === 1
-						? `<span class="glyph-${types[0]}">${GLYPH[types[0]]}</span> ${types[0]}`
-						: types.map((t) => `<span class="glyph-${t}">${GLYPH[t]}</span>`).join(' ');
+				const said = types.map((t) => glyph(t, 15)).join('');
 				return `<div class="line"><span class="name">${name}</span><span class="count">×${beams.length}</span><span class="types">${said}</span></div>`;
 			};
 
@@ -358,12 +333,6 @@
 				b.nat === 1
 					? `<div class="die dead"><div class="face">1</div></div>`
 					: `<div class="die ${b.crit ? 'gold' : ''}"><div class="face">${b.hit}</div>${parts(b, oneType)}</div>`,
-			);
-
-			drawAll('n3', (b, oneType) =>
-				b.nat === 1
-					? `<div class="column"><span class="part miss">—</span><small>nat 1</small></div>`
-					: `<div class="column">${parts(b, oneType)}<small class="${b.crit ? 'crit' : ''}">to hit ${b.hit}</small></div>`,
 			);
 		</script>
 	</body>
