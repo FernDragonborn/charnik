@@ -13,6 +13,7 @@
 				--text: #e6e8ec;
 				--muted: #878f9d;
 				--gold: #caa24a;
+				--danger: #e0635a;
 				--display: 'Space Grotesk', system-ui, sans-serif;
 				--body: 'Inter', system-ui, sans-serif;
 			}
@@ -25,6 +26,7 @@
 				--text: #1b2024;
 				--muted: #5a6570;
 				--gold: #805516;
+				--danger: #a32b22;
 			}
 			body {
 				margin: 0;
@@ -204,8 +206,13 @@
 				background: var(--gold);
 				color: var(--bg);
 			}
-			.die.dead .face {
-				opacity: 0.35;
+			.die.fumble .face {
+				background: var(--danger);
+				color: var(--bg);
+			}
+			.die .says-miss {
+				font: 600 12px var(--body);
+				color: var(--danger);
 			}
 			.die .part {
 				font: 700 13px var(--display);
@@ -240,7 +247,7 @@
 		<h2>W1 · the dice as they fell</h2>
 		<p class="say">
 			Each attack is its d20 with the to-hit on its face and the damage under it. A natural 20 is a gold
-			die, a natural 1 a faded one with nothing under it.
+			die, a natural 1 a red one with "miss" under it — the colours the app's roll already gives them.
 		</p>
 		<div class="row" id="w1"></div>
 
@@ -331,7 +338,7 @@
 
 			drawAll('w1', (b, oneType) =>
 				b.nat === 1
-					? `<div class="die dead"><div class="face">1</div></div>`
+					? `<div class="die fumble"><div class="face">${b.hit}</div><span class="says-miss">miss</span></div>`
 					: `<div class="die ${b.crit ? 'gold' : ''}"><div class="face">${b.hit}</div>${parts(b, oneType)}</div>`,
 			);
 		</script>
