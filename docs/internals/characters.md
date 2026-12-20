@@ -343,8 +343,8 @@ there, so a Bless cast before the fight keeps the rounds it had.
 editions: at 0 hit points the character falls unconscious until they regain one. `takeDamage` stores
 it at the drop from above 0 to 0 as a bare `apply_condition:unconscious` effect whose `cause` is
 `EFFECT_CAUSE.zeroHp`, and `settle.ts` takes off that one alone once a hit point is back, so a Sleep
-spell's Unconscious outlives the heal. It is not derived from the hit points, which was the
-maintainer's call: Unconscious comes from elsewhere too, and a player or a homebrew rule may take it
+spell's Unconscious outlives the heal. It is not derived from the hit points:
+Unconscious comes from elsewhere too, and a player or a homebrew rule may take it
 off — which holds until the next drop, since nothing puts it back while the hit points stay at 0. A
 blow that kills outright puts none on. `cause` is an open enum: the next rule that puts a state on
 names itself the same way.

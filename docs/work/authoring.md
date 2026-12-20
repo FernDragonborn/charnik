@@ -11,7 +11,7 @@
   character. This one is the other moment — the GM hands you something mid-session and you want it in
   your inventory now, named, weighed, and swinging. The two differ in where the act starts, what it is
   scoped to, and how much form a player will tolerate mid-fight.
-  **Decided** (the maintainer's call): the item is a homebrew ROW written from a short form, so it
+  **Decided:** the item is a homebrew ROW written from a short form, so it
   enters the graph through the existing write path rather than living on one character. A GM — or
   any player — can share an item with the whole table: it travels as a temporary file over the table
   link, every seat sees it while the table lasts, and a player who keeps it saves it as their own

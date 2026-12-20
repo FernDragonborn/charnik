@@ -176,7 +176,7 @@ items. Each may carry **effects** (bounded vocab).
   it — you don't reinterpret a 5e character as 5.5e. The active-system switch only sets
   the **compendium/creation** context. **Converting a character between systems is OUT
   of scope** (mechanics differ too much); a character stays in its system.
-- **The web demo carries everything a browser allows** — the maintainer's call: it saves, it
+- **The web demo carries everything a browser allows**: it saves, it
   installs as a PWA, it fetches packs and it sits at a table, rather than staying a read-only
   preview. Where a browser cannot do what the desktop does, the demo says so instead of hiding the
   feature. The work is DEMO-FULL and TABLE-LINK-WEB (`work/release.md`).
@@ -252,9 +252,9 @@ position and are given per wave, because most of them were learned the hard way.
   ranks it below the release it leads to, which the updater then offers. Cutting a release sets the
   plain version; the commit after it sets the next `-pre`. `release.yml` publishes whatever version
   it finds as a full release, so it is never run on a `-pre`.
-- **0.9.0 · a table can play levels 1–4 together.** The maintainer's goal: every SRD class and
+- **0.9.0 · a table can play levels 1–4 together.** Every SRD class and
   subclass works through level 4 in both editions, and players can sit at one table across their
-  own apps. **The UI comes first** — the maintainer's call: the table is built on screens that have
+  own apps. **The UI comes first**: the table is built on screens that have
   stopped moving. Two parts, in this order.
 
   **Part 1 · the whole UI, a release gate.** Every open item in `work/ui.md` and
@@ -267,7 +267,7 @@ position and are given per wave, because most of them were learned the hard way.
   **Left:** is a maintainer's check is done for the queue, and the check waits in the list below it.
   The order is dependency order: a later entry builds on what an earlier one settles.
   Every entry of this queue gates 0.9.0, whichever tracker files it — `roller.md` and `release.md`
-  ones included — the maintainer's call: the playtest's reports close before the release.
+  ones included: the playtest's reports close before the release.
   1. **PICK-CONTROL-STUDY**.
   2. **APPIMAGE-UPDATE-INFO** and **CATALOG-SCREENSHOT**, which the AppImage catalog requires.
   3. **NOTES-PANEL** — the variants are drawn, the pick is the maintainer's.
@@ -292,19 +292,19 @@ position and are given per wave, because most of them were learned the hard way.
   asks for an ability check, a save or a skill and sees the roll land; damage a GM sends arrives
   raw with its type and the player's app applies its defenses. No chat, no maps, no initiative
   order. Then TABLE-LINK-FIELD: two real networks, and the feature on in a release.
-  **TABLE-LINK-FIELD blocks 0.9.0** — the maintainer's call: a release whose headline is the table
+  **TABLE-LINK-FIELD blocks 0.9.0**: a release whose headline is the table
   is not cut on one machine's word. Its drive needs a second device and a second person, so it is
   scheduled with them, not squeezed between other work.
-  **The 0.9.0 table is desktop players.** The maintainer's call: the mobile build comes only once
+  **The 0.9.0 table is desktop players.** The mobile build comes only once
   the base engine supports the SRD through level 20 (the 5–10 and 11–20 waves below), which is
   TABLE-LINK-PHONE. The web demo at a table does not wait for it: after TABLE-LINK-MVP, the
   order is TABLE-LINK-LOG with TABLE-LINK-REMEMBER, then TABLE-LINK-WEB, then DEMO-FULL.
 
   **Deliberately not in a wave:** RULES-TEXT, which is transcription from the SRD.
 
-- **0.10.0 · the GM's screen redesigned whole** (TABLE-LINK-GM-SCREEN) — the maintainer's call.
+- **0.10.0 · the GM's screen redesigned whole** (TABLE-LINK-GM-SCREEN).
 - **Levels 5–10, after 0.9.0 — a wave of its own.** It opens with ITEM-AT-THE-TABLE, picked and
-  described and moved out of 0.9.0 by the maintainer's call: the GM hands an item over the same table
+  described and moved out of 0.9.0: the GM hands an item over the same table
   link the wave's spells travel on. The mechanisms the middle levels lean on, read
   feature by feature: a spell cast on SOMEONE ELSE (E4 — Bless on three allies; with the table link
   the effect can travel to the ally's app, so it is designed with TABLE-LINK, not after it) ·
@@ -325,7 +325,7 @@ position and are given per wave, because most of them were learned the hard way.
   EXCEPT-DAMAGE (Superior Defense and Empty Body are its second and third cases), Relentless Rage's
   rising DC at 0 hit points, Hunter's Mark as a spell a feature strengthens (Foe Slayer, Superior
   Hunter's Prey), the 2024 epic boons' remainder.
-  **Then the phone path for players** — the maintainer's order: after the engine is whole, not before
+  **Then the phone path for players**: after the engine is whole, not before
   (`research/adoption-friction.md` ▸ Where we lose ▸ 5).
   **The waves cross-link, which is why they are named here and not merged:** a feature's `spells`
   (0.8.2) carries CIRCLE-OF-THE-LAND, SPECIES-SPELLS, the free casts of the middle levels and Words of

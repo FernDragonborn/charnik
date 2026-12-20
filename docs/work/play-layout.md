@@ -49,7 +49,7 @@ and a panel's rows share one Tab stop with their controls on the arrows.
      revealed on row hover are rejected (dead on touch, twitchy across twenty rows). Whether the wide
      desktop takes the same answer is this session's call, made on a rendered variant.
 
-  **Decided: C** (`design-preview/archive/combat-rail-variants.html`, the maintainer's call). The rail
+  **Decided: C** (`design-preview/archive/combat-rail-variants.html`). The rail
   holds the character's head — name, hit points, exhaustion, combat and concentration, rests, time
   passing — above the roll log; the body is the panels alone and scrolls on its own. Changed from
   the render: the exhaustion block is narrower — its title over the pips, the number and the two steppers

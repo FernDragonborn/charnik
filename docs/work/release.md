@@ -3,8 +3,8 @@
 > Tracker. Packaging, distribution channels, dependencies and their advisories. The ORDER is
 > [`plan.md`](../plan.md) ▸ Implementation order.
 
-- [ ] **WINDOWS-SIGNING · the installer is not Authenticode-signed, so SmartScreen warns — SignPath
-  is the maintainer's choice.** Release builds carry the updater's minisign signature only; Windows
+- [ ] **WINDOWS-SIGNING · the installer is not Authenticode-signed, so SmartScreen warns — through
+  SignPath.** Release builds carry the updater's minisign signature only; Windows
   shows "Windows protected your PC" and, unsigned, resets reputation with every release. For an app
   nobody knows that screen is a drop-off point (`../research/adoption-friction.md` ▸ Where we lose ▸ 1).
   **SignPath Foundation's conditions** (<https://signpath.org/terms.html>, read 2026-10-22): an
@@ -81,7 +81,7 @@
   **Order: WinGet → AUR → Choco → Flathub** — reach per hour of work, with
   Flathub last because its cost is not the manifest but the sandbox: arbitrary dataDirs need portals
   or a broad `--filesystem`, which is exactly what reviewers push back on.
-  **Not before the 1.0.0 pre-release** — the maintainer's call: no channel is opened, and no manifest
+  **Not before the 1.0.0 pre-release**: no channel is opened, and no manifest
   written ahead, while the version is below 1.0.0.
   **Then it is its own session, and it is blocked on ACCOUNTS, not on code.** Every manifest can be
   written and validated ahead of time; what cannot be done for the maintainer is registering on AUR
@@ -149,8 +149,8 @@
     verification is therefore already in the binary. Sign the bytes, never the `xxh64:` digest —
     xxHash is not collision-resistant.
 ## Security and dependencies
-- [ ] **TABLE-LINK-MVP · the smallest table worth sitting at — 0.9.0.** The maintainer's goal for
-  0.9.0 is people playing levels 1–4 together, each on their own app. The specification is
+- [ ] **TABLE-LINK-MVP · the smallest table worth sitting at — 0.9.0.** The goal for 0.9.0 is people
+  playing levels 1–4 together, each on their own app. The specification is
   `../internals/table-link.md`. Built: the transport (iroh, a star, a key per table, relays by the
   GM's setting), the invitation and the door, the three native questions, the wire with its
   ceilings, the bounded schemas the page holds a peer to, and the `TableLink` seam over them.
@@ -255,9 +255,9 @@
   `apple-native-keyring-store` gives a key back and forgets it. **Left:** on a Mac, by the
   maintainer and not soon — a table remembered across quitting the app and Return, with the login
   Keychain's own question answered once.
-- **TABLE-LINK-GM-SCREEN · the GM's screen, redesigned whole, in 0.10.0.** The maintainer's call:
-  the screen a GM runs the table from is redone from scratch rather than patched, and it ships in
-  0.10.0, not 0.9.0. Until then the GM's screen takes fixes only, no new layout.
+- **TABLE-LINK-GM-SCREEN · the GM's screen, redesigned whole, in 0.10.0.** The screen a GM runs the
+  table from is redone from scratch rather than patched, and it ships in
+  0.10.0, not 0.9.0.
 - **TABLE-LINK-HUB · the table's hub is somebody other than the GM, and can move.** Asked for a
   GM on a poor connection. Today it would move nothing that matters: every frame on the wire has
   the GM at one end — a sheet goes to the GM, an ask comes from the GM — so the GM's link is in
@@ -292,7 +292,7 @@
   review ▸ 7 and 11: iroh on Android and iOS, the iOS local-network prompt, backgrounding, key
   storage. What only a device can: `keyring` inside a Tauri mobile build, a restore onto a second
   phone, App Review's answer to an endpoint that accepts connections.
-  **Android ships through Google Play and F-Droid** — the maintainer's call. A bare APK is not a
+  **Android ships through Google Play and F-Droid**. A bare APK is not a
   channel: Google's developer verification covers apps installed outside Play too (enforced in
   Brazil, Indonesia, Singapore and Thailand since 2026-09-30, everywhere from 2027), and an
   unverified app then installs only through the "advanced flow" — developer mode, a restart, a
@@ -303,8 +303,8 @@
   is desktop-only. A Windows tablet already runs the desktop build. **iOS and iPadOS need a Mac to
   build on**, which the maintainer does not have — until one exists the iPad's way in is the web
   demo (TABLE-LINK-WEB).
-- **TABLE-LINK-WEB · the web demo sits at a table.** The maintainer's call (design review ▸
-  decision 10). Research first, autonomously, then a spec in `../internals/table-link.md`. What is
+- **TABLE-LINK-WEB · the web demo sits at a table.** Design review ▸ decision 10. Research first,
+  autonomously, then a spec in `../internals/table-link.md`. What is
   already read:
   - **iroh in a browser is relay-only** (<https://docs.iroh.computer/deployment/wasm-browser-support>):
     no UDP from the sandbox, so no direct path and no hole punching; the relay carries everything,
@@ -316,7 +316,7 @@
     gossip. So the question is whether `table_link/wire.rs` and the player half of `session.rs`
     compile to wasm without Tauri and tokio's `rt` — and `mod.rs` and `question.rs`, which hold
     the Tauri commands and the question window, are the part that cannot come.
-  - **On the web the questions are the page's own prompt** — the maintainer's call. What that
+  - **On the web the questions are the page's own prompt**. What that
     gives up is said once, in the spec: script that reaches the page — prose that escapes
     sanitising and the CSP both — can press a prompt the page draws, where on the desktop it cannot
     reach the question window (`../internals/table-link.md` ▸ Going online is a question the page
@@ -367,8 +367,8 @@
     questions, and hears the table close. **Left:** two machines on two networks; a hidden tab on a
     device; and the Pages workflow building the seat (`../internals/tooling.md`
     ▸ the browser seat holds the steps), in the change that turns `table-link` on in a release.
-- **DEMO-FULL · the web demo saves, installs and fetches packs.** The maintainer's call
-  (`../plan.md` ▸ The web demo carries everything a browser allows). The web build seeds the
+- **DEMO-FULL · the web demo saves, installs and fetches packs.** Settled in `../plan.md` ▸ The web
+  demo carries everything a browser allows. The web build seeds the
   shipped packs into IndexedDB as the desktop seeds them onto disk (`content/provider.ts`), and
   saves everywhere the desktop does: homebrew, an edited or translated shipped row, drafts. It
   checks, installs and updates packs from GitHub through `fetch` (`content/remote/pack-fetcher.ts`;
