@@ -30,7 +30,9 @@ that were still text, and a pass over every screen for what a player could not r
 
 - **A phone is a finger's screen.** A tap no longer leaves a button lit as if a mouse hovered it, and
   the "Skip to content" link no longer drops in under a finger. The "Mobile is in deep alpha" warning
-  is gone.
+  is gone. A mouse or a keyboard joined to a tablet or a phone is used as one: a mouse lights what it
+  hovers, and a keyboard types the tray's modifier instead of opening the number pad. In the dice
+  tray, hold a pill to take it — let go to turn it back into text, or carry it to the other line.
 
 - **An attack in the roll log is one line**: its name, what it hits and what it deals. A volley is
   a small table, a column per attack, with the total at its name. Press an attack to give it

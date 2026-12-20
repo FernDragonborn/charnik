@@ -221,7 +221,9 @@ instead of two lines (both halves must be visible at once); a separate "situatio
 - **Clicking a pill's NUMBER does not place a caret inside it.** Pills are elements beside an
   `<input>`, not runs inside a contenteditable, so there is no caret to place. What a mouse gets
   instead: click selects the pill (focus IS the selection, and Del removes it), double-click unfolds it
-  back to the exact text it was made from, and `−`/`+` appear on hover for the quantity. The
+  back to the exact text it was made from, and `−`/`+` appear on hover for the quantity. A finger
+  holds a pill to take it (`takeByHold`): let go on it unfolds it, carried onto the other line moves
+  it there — a mouse's double-click and drag, since a phone has neither. The
   contenteditable rewrite is the only way to close this and it buys one interaction.
 - **The mouse wheel over a pill.** Svelte registers `onwheel` passively, so the handler cannot
   `preventDefault` and the tray would scroll under the cursor while the number changed. The `−`/`+`

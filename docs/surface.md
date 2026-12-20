@@ -8,7 +8,7 @@ BEFORE writing a CSS class or a TS helper, so existing ones get reused instead o
 Regenerate with `pnpm surface`. Covers `src/lib` only (routes/tests excluded),
 EXCEPT the duplicate-suspects section, which scans all of `src`.
 
-## Duplicate suspects (157)
+## Duplicate suspects (158)
 
 Review list, NOT a gate: same names / identical bodies / identical literal arrays in
 2+ files. Before adding to it, check whether the shared home already exists; before
@@ -62,6 +62,7 @@ reused for genuinely different things) — judge, then either merge or leave.
 - `of` ×3 — src/lib/character/derive-setup.ts · src/lib/content/spellAccess.ts · src/routes/build/inspector-specs.ts
 - `onClick` ×3 — src/lib/actions/provenance.ts · src/lib/components/RollButton.svelte · src/routes/+layout.svelte
 - `onDown` ×3 — src/lib/actions/detailsMenu.ts · src/lib/components/LanguagePicker.svelte · src/routes/table/CharacterPicker.svelte
+- `onTouchStart` ×3 — src/lib/actions/contextAct.ts · src/lib/actions/dragMotion.ts · src/lib/actions/takeByHold.ts
 - `rank` ×3 — src/routes/combat/blocks/panels/SpellSlotCells.svelte · src/routes/roster-order.ts · src/routes/table/sit-as-order.ts
 - `rather` ×3 — src/lib/dice/roll-lines.ts · src/lib/play/outcome.ts · src/lib/rules/proficiency.ts
 - `refusal` ×3 — src/lib/play/cast.ts · src/lib/play/option-activation.ts · src/lib/play/turn.ts
@@ -104,6 +105,7 @@ reused for genuinely different things) — judge, then either merge or leave.
 - `entryOf` ×2 — src/lib/components/EntryList.svelte · src/routes/combat/roll-journal.svelte.ts
 - `errorOf` ×2 — src/routes/dev/locked-seed/+page.svelte · src/routes/dev/storage-edges/+page.svelte
 - `errText` ×2 — src/lib/effects/plugin-sandbox.ts · src/lib/util/format.ts
+- `finish` ×2 — src/lib/actions/contextAct.ts · src/lib/actions/takeByHold.ts
 - `fit` ×2 — src/lib/actions/growToFit.ts · src/lib/build/derive.ts
 - `fold` ×2 — src/lib/character/spellcasting.ts · src/lib/rules/pipeline.ts
 - `follow` ×2 — src/lib/actions/anchored.ts · src/routes/combat/CombatMenus.svelte
@@ -127,7 +129,6 @@ reused for genuinely different things) — judge, then either merge or leave.
 - `onEnd` ×2 — src/lib/actions/pullToReveal.ts · src/lib/actions/swipeSideways.ts
 - `onkeydown` ×2 — src/routes/combat/blocks/RailSplitter.svelte · src/routes/table/CharacterPicker.svelte
 - `onStart` ×2 — src/lib/actions/pullToReveal.ts · src/lib/actions/swipeSideways.ts
-- `onTouchStart` ×2 — src/lib/actions/contextAct.ts · src/lib/actions/dragMotion.ts
 - `optionsOf` ×2 — src/lib/content/homebrew-fields.ts · src/lib/content/options.ts
 - `ORDER` ×2 — src/lib/play/delta.ts · src/routes/combat/blocks/panels/FeaturesPanel.svelte
 - `PACK` ×2 — src/routes/dev/packs-write/+page.svelte · src/routes/dev/storage-edges/+page.svelte
@@ -656,7 +657,7 @@ A shared class lives in exactly ONE place. Reuse before making a scoped lookalik
 - `function simulateUpdateAvailable` — Dev-only: light the update chip without a published release, to preview its styling/states.
 - `function installUpdate` — Download + install the update the last check found, reporting progress; Rust restarts into the * new version when it …
 
-## Library functions & types (265 modules)
+## Library functions & types (266 modules)
 
 ### `src/lib/actions/anchored.ts`
 
@@ -769,6 +770,13 @@ A shared class lives in exactly ONE place. Reuse before making a scoped lookalik
 - `type SwipeStep` — A swipe's step: to the next item in reading order, or the one before it.
 - `function swipeStep` — What a finger's stroke asks for: a step, or nothing when it was short or mostly a scroll.
 - `const swipeSideways` — A finger drawn sideways across the node steps to the next or the previous of what it shows.
+
+### `src/lib/actions/takeByHold.ts`
+
+- `type HoldRelease` — What a finger did with a taken element: let it go where it was taken, or carried it elsewhere.
+- `type HoldHandlers`
+- `const TAKEN_ATTRIBUTE` — Set while a finger holds the element, so its look can say it is taken.
+- `const takeByHold` — * A finger's drag, for an element a mouse drags natively (`draggable`): a finger has no HTML drag on * every phone, a…
 
 ### `src/lib/actions/takeFocus.ts`
 
@@ -3206,4 +3214,4 @@ A shared class lives in exactly ONE place. Reuse before making a scoped lookalik
 - `function offerWebUpdates` — Offer the waiting version now and whenever one finishes installing; ask for one on every return.
 
 ---
-_68 tokens · 122 global classes · 66 components · 1921 exports across 285 modules · 157 duplicate suspects._
+_68 tokens · 122 global classes · 66 components · 1925 exports across 286 modules · 158 duplicate suspects._
