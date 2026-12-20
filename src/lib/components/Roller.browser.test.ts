@@ -7,6 +7,7 @@ import { rollerCandidates, type NamedRollSource } from '#lib/dice/roller-vocabul
 import { PILL_KIND, ROLLER_ROLE } from '#lib/dice/roller.ts';
 import { startI18n, locale, waitLocale } from '#lib/i18n/index.ts';
 import { watchInputModality } from '#lib/stores/input-modality.svelte.ts';
+import { touchHoldMs } from '#lib/actions/dragMotion.ts';
 
 /*
  * The tray's KEYBOARD, in a real browser — the half of the design that unit tests can't reach,
@@ -207,5 +208,69 @@ describe('the dice tray (browser)', () => {
 		} finally {
 			stop();
 		}
+	});
+
+	describe("a finger's hold on a pill", () => {
+		/** Put a finger on the centre of `target`; `liftOn` holds it, carries it over `over` and lets go. */
+		const fingerOn = (target: Element) => {
+			const box = target.getBoundingClientRect();
+			const touchAt = (point: { clientX: number; clientY: number }) =>
+				new Touch({ identifier: 1, target, ...point });
+			const centre = (of: Element) => {
+				const r = of.getBoundingClientRect();
+				return { clientX: r.left + r.width / 2, clientY: r.top + r.height / 2 };
+			};
+			const down = touchAt({
+				clientX: box.left + box.width / 2,
+				clientY: box.top + box.height / 2,
+			});
+			target.dispatchEvent(
+				new TouchEvent('touchstart', { bubbles: true, touches: [down], changedTouches: [down] }),
+			);
+			return {
+				async liftOn(over: Element) {
+					await new Promise((resolve) => setTimeout(resolve, touchHoldMs() + 50));
+					const there = touchAt(centre(over));
+					target.dispatchEvent(
+						new TouchEvent('touchmove', {
+							bubbles: true,
+							cancelable: true,
+							touches: [there],
+							changedTouches: [there],
+						}),
+					);
+					target.dispatchEvent(
+						new TouchEvent('touchend', {
+							bubbles: true,
+							cancelable: true,
+							touches: [],
+							changedTouches: [there],
+						}),
+					);
+				},
+			};
+		};
+
+		it('let go where it was taken, unfolds it back into text', async () => {
+			const { diceTray, caret } = await mount();
+			await typeInto(caret(), '2d6 ');
+			const pill = document.querySelector('.roller-pill');
+			if (!pill) throw new Error('no pill');
+			await fingerOn(pill).liftOn(pill);
+			expect(diceTray.lines[0]?.pills).toHaveLength(0);
+			expect(diceTray.draft).toBe('2d6');
+		});
+
+		it('carried onto the other line, moves there', async () => {
+			const { diceTray, screen, caret } = await mount();
+			await typeInto(caret(), '2d6 ');
+			await userEvent.click(screen.getByRole('button', { name: '+ damage line' }).element());
+			const pill = document.querySelector('.roller-pill');
+			const otherLine = document.querySelectorAll('.roller-field')[1];
+			if (!pill || !otherLine) throw new Error('fixture');
+			await fingerOn(pill).liftOn(otherLine);
+			expect(diceTray.lines[0]?.pills).toHaveLength(0);
+			expect(diceTray.lines[1]?.pills[0]).toMatchObject({ sides: 6 });
+		});
 	});
 });

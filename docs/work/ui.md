@@ -41,30 +41,6 @@
   (a standing control may be the wrong one), and the next step is drawing alternatives to it, not
   picking among the three.
 
-- [ ] **INPUT-MODES · a finger, a mouse and a keyboard never get in each other's way.** Touch and
-  pointer are two modes of one app, and a tablet or a phone may have a keyboard or a mouse joined to
-  it. The common shape (React Aria, `what-input`) is two layers kept apart: what the DEVICE can do —
-  static media queries — decides the layout and the size of a press; what the player is USING now —
-  the last press's `pointerType`, or a key — decides everything passing: hover feedback, putting the
-  focus back, taking it on open, the number pad over the keyboard. Charnik has the first layer and not
-  the second. `pointer` and `hover` speak of the primary input only, and some devices misreport them
-  (Samsung's touch-only phones have claimed `hover: hover`), so a static query cannot be the second.
-  What stands on the wrong layer now:
-  - **No one "using now".** The number pad and the picker's search box read `FINGER_QUERY`, so a
-    phone with a keyboard joined still gets the pad, and a touchscreen laptop never does.
-    `keepFocusOnPage` and `contextAct` each track the last press for themselves.
-  - **One fact, several spellings.** `FINGER_QUERY` in code and `pointer: coarse` written out in ten
-    stylesheets; `@custom-media` through the PostCSS step already in the build would give the
-    stylesheets the code's one name.
-  - **Paths a finger may not have.** A dice-tray pill unfolds on a double click (or Enter) and moves
-    by HTML drag and drop — neither driven under touch yet.
-  - **A mouse on a tablet** gets no hover feedback, since `hover: hover` speaks of the touch screen.
-    Usable — the touch fallbacks stand — but a layer that knows a mouse is moving could give it hover.
-  **Left:** one input-modality module (the last press's type, a key) writing an attribute on `<html>`,
-  and `keepFocusOnPage`, `contextAct`, the number pad and the picker's focus reading it; the
-  stylesheets' `pointer: coarse` under one `@custom-media` name; the pill's two paths driven in
-  Playwright under touch; then whether hover follows the modality rather than `hover: hover`.
-
 - [ ] **ONBOARD · First-run onboarding — 1.0.0.** Schedule its design session once the 0.9.0 UI settles.
   Introduce the roll tray's Shift-click shortcut, `Ctrl+K` and the editable CSV files on disk.
   Surface eligible damage pills when they can be clicked.

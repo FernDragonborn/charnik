@@ -193,6 +193,14 @@ button.turn-pip {
 	font-size: var(--font-size-xs);
 	white-space: nowrap;
 }
+/* taken by a finger's hold (`takeByHold`): lifted off the line, following the finger */
+.roller-pill[data-taken] {
+	position: relative;
+	z-index: 1;
+	border-color: var(--color-text-muted);
+	box-shadow: var(--shadow-2);
+	touch-action: none;
+}
 /* focus is the selection: the pill you clicked is the pill Del removes */
 .roller-pill:focus {
 	outline: none;

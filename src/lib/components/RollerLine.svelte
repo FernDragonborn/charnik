@@ -11,6 +11,10 @@
 	//    so the pills appear to grow downward.
 	import { pointerHint, provenance, openHintFromKeyboard } from '#lib/actions/provenance.ts';
 	import { isContextMenuKey } from '#lib/actions/contextAct.ts';
+	import { takeByHold, type HoldRelease } from '#lib/actions/takeByHold.ts';
+	/** Which line a field is, for a finger that carries a pill onto it (the markup spells it). */
+	const LINE_ATTRIBUTE = 'data-roller-line';
+	import { inputModality } from '#lib/stores/input-modality.svelte.ts';
 	import { _ } from '#lib/i18n/index.ts';
 	import { tick } from 'svelte';
 	import DamageIcon from './DamageIcon.svelte';
@@ -280,6 +284,18 @@
 		input?.focus();
 	}
 
+	const NO_PILL_TAKEN = -1;
+	/** The pill a finger holds: its explanation steps aside rather than ride over it. */
+	let takenPill = $state(NO_PILL_TAKEN);
+
+	/** A finger's hold on a pill: let go on it unfolds it, as a double-click does; carried onto the
+	 *  other line it moves there, as a mouse's drag does. */
+	function onPillHeld({ stayed, under }: HoldRelease, at: number): void {
+		if (stayed) return diceTray.unfold(index, at);
+		const line = under?.closest<HTMLElement>(`[${LINE_ATTRIBUTE}]`)?.getAttribute(LINE_ATTRIBUTE);
+		if (line) diceTray.movePill(index, at, Number(line));
+	}
+
 	function onDrop(event: DragEvent): void {
 		event.preventDefault();
 		const moved = event.dataTransfer?.getData('text/roller-pill');
@@ -305,14 +321,21 @@
 			class="roller-pill"
 			class:type-pill={pill.kind === PILL_KIND.damageType}
 			class:inherited={pill.kind === PILL_KIND.damageType && pill.inherited}
-			draggable="true"
+			draggable={!inputModality.byFinger}
+			use:takeByHold={{
+				onTake: () => (takenPill = at),
+				onLetGo: () => (takenPill = NO_PILL_TAKEN),
+				onRelease: (release) => onPillHeld(release, at),
+			}}
 			role="button"
 			tabindex="-1"
-			use:pointerHint={pill.kind === PILL_KIND.damageType
-				? pill.inherited
-					? $_('roller.inheritedType', { values: { type: pill.type ?? '' } })
-					: (pill.type ?? '')
-				: pill.text}
+			use:pointerHint={takenPill === at
+				? null
+				: pill.kind === PILL_KIND.damageType
+					? pill.inherited
+						? $_('roller.inheritedType', { values: { type: pill.type ?? '' } })
+						: (pill.type ?? '')
+					: pill.text}
 			ondragstart={(e) => e.dataTransfer?.setData('text/roller-pill', `${index}:${at}`)}
 			onclick={(e) => {
 				e.currentTarget.focus();
@@ -433,6 +456,7 @@
 				class="roller-field"
 				class:focused
 				class:menu-open={menuOpen}
+				data-roller-line={index}
 				ondragover={(e) => e.preventDefault()}
 				ondrop={onDrop}
 			>
