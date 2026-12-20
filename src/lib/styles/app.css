@@ -140,3 +140,11 @@ select optgroup {
 	--gray4: var(--color-border-strong);
 	--gray12: var(--color-text);
 }
+/* A roll's card stands at the top of the screen, where a menu dropped from the head or the rail also
+ * opens: while a surface the player is pressing in is open, the notices go under it (menus 51,
+ * drawers and the head's surfaces 61), still over the page (30 at most). A modal dialog keeps them
+ * over it — an error said there is about the dialog. */
+:root:has(.popup, .phone-drawer, .head-popover, .add-item-popover, .instance-ask)
+	[data-sonner-toaster][data-sonner-theme] {
+	z-index: 45;
+}
