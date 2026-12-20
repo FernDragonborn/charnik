@@ -35,16 +35,6 @@
 	label.keep { display: flex; gap: 8px; align-items: flex-start; color: var(--body-text); font-size: 13px; margin: 10px 0 0; }
 	label.keep input { margin-top: 3px; }
 
-	/* W1 · the desktop's join question, as it reads, with the web's two facts added */
-	.w1 .codeline { display: flex; align-items: baseline; gap: 12px; margin: 0 0 12px; }
-	.w1 .codeline span { color: var(--muted); font-size: 13px; }
-
-	/* W2 · the code first: on the web it is the only thing that tells a swapped invitation apart */
-	.w2 .codebox { margin: 4px 0 14px; padding: 14px 16px; border: 1px solid var(--border-strong); border-radius: 6px; background: var(--surface-2); }
-	.w2 .codebox small { display: block; color: var(--muted); font-size: 12px; margin-bottom: 6px; }
-	.w2 .codebox .code { font-size: 36px; }
-	.w2 .table { color: var(--body-text); font: 600 16px var(--display); margin: 0 0 10px; }
-
 	/* W3 · short, with what the web seat costs folded under one line */
 	.w3 .facts { display: grid; grid-template-columns: auto 1fr; gap: 6px 14px; margin: 0 0 12px; align-items: baseline; }
 	.w3 .facts dt { color: var(--muted); font-size: 13px; }
@@ -64,31 +54,7 @@
 		гравець не вирішить його запам'ятати. Фокус — на «Скасувати», як у нативному питанні.</p>
 	<div class="row">
 		<div>
-			<p class="cap">W1 · десктопне питання як є, плюс два веб-факти абзацом</p>
-			<div class="page"><div class="dlg w1">
-				<p class="ask">Приєднатися до столу як «Ліра»?</p>
-				<p class="fact">Thursday game</p>
-				<div class="codeline"><span>Код столу</span><b class="code">482-913</b></div>
-				<p>Приєднуйтеся, лише якщо майстер зачитає вам саме цей код. Charnik під'єднається до застосунку майстра й покаже йому лист вашого персонажа.</p>
-				<p class="note">У браузері стіл працює лише через публічні релеї n0, тож поки ви за столом, потрібен інтернет. Місце живе до закриття вкладки.</p>
-				<label class="keep"><input type="checkbox" /> Запам'ятати це місце в браузері (його ключ зберігатиметься тут, його може прочитати скрипт на цій сторінці)</label>
-				<footer><button class="focus">Скасувати</button><button class="yes">Приєднатися</button></footer>
-			</div></div>
-		</div>
-		<div>
-			<p class="cap">W2 · код — найбільший, у рамці: звірити його і є дія; стіл і решта — нижче</p>
-			<div class="page"><div class="dlg w2">
-				<p class="ask">Приєднатися як «Ліра» — спершу звірте код</p>
-				<div class="codebox"><small>Код столу — має збігатися з тим, що зачитує майстер</small><span class="code">482-913</span></div>
-				<p class="table">Thursday game</p>
-				<p>Charnik під'єднається до застосунку майстра й покаже йому лист вашого персонажа.</p>
-				<p class="note">Лише через релеї n0 — потрібен інтернет. Місце живе до закриття вкладки.</p>
-				<label class="keep"><input type="checkbox" /> Запам'ятати це місце в браузері</label>
-				<footer><button class="focus">Скасувати</button><button class="yes">Код збігається — приєднатися</button></footer>
-			</div></div>
-		</div>
-		<div>
-			<p class="cap">W3 · стисло: три рядки фактів, ціна веб-місця згорнута під одним рядком</p>
+			<p class="cap">W3 · обрано: стисло, три рядки фактів, ціна веб-місця згорнута під одним рядком</p>
 			<div class="page"><div class="dlg w3">
 				<p class="ask">Приєднатися до столу?</p>
 				<p class="fact">Thursday game</p>

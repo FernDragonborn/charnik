@@ -51,6 +51,7 @@ reused for genuinely different things) — judge, then either merge or leave.
 - `isOpen` ×3 — src/lib/play/option-activation.ts · src/lib/rules/spellcasting.ts · src/routes/build/blocks/SectionedPicker.svelte
 - `isTaken` ×3 — src/routes/build/blocks/OptionGrid.svelte · src/routes/build/blocks/SectionedPicker.svelte · src/routes/build/blocks/StartingEquipmentPane.svelte
 - `key` ×3 — src/lib/content/issue-text.ts · src/routes/build/blocks/PickerCard.svelte · src/routes/dev/table-question/+page.svelte
+- `load` ×3 — src/lib/stores/app.svelte.ts · src/lib/table-link/web-seat.worker.ts · src/routes/+layout.ts
 - `MARKER` ×3 — src/lib/combat/actions.ts · src/routes/dev/data-dir-kind/+page.svelte · src/routes/dev/locked-seed/+page.svelte
 - `measure` ×3 — src/lib/actions/countClipped.ts · src/lib/actions/markTight.ts · src/routes/build/blocks/SectionedPicker.svelte
 - `name` ×3 — src/lib/content/item-tags.ts · src/lib/storage/browser.ts · src/lib/styles/themeFiles.ts
@@ -113,7 +114,6 @@ reused for genuinely different things) — judge, then either merge or leave.
 - `KINDS` ×2 — src/routes/dev/table-question/+page.svelte · src/routes/table/AskComposer.svelte
 - `line` ×2 — src/lib/styles/theme-mapping.ts · src/routes/dev/roller/+page.svelte
 - `listDrafts` ×2 — src/lib/character/draft-repository.ts · src/lib/drafts/store.ts
-- `load` ×2 — src/lib/stores/app.svelte.ts · src/routes/+layout.ts
 - `localizedName` ×2 — src/lib/content/detail.ts · src/lib/content/names.ts
 - `MARGIN` ×2 — src/lib/actions/anchored.ts · src/routes/build/card-placement.ts
 - `MAX_MAIN_JS_BYTES` ×2 — src/lib/effects/plugin-host.ts · src/lib/effects/plugin-sandbox.ts
@@ -2969,7 +2969,7 @@ A shared class lives in exactly ONE place. Reuse before making a scoped lookalik
 
 ### `src/lib/table-link/provider.ts`
 
-- `const getTableLink` — `web.ts` is the web demo's player seat, built and driven (`/dev/web-seat`); it is chosen here once the page draws its…
+- `const getTableLink`
 
 ### `src/lib/table-link/table-events.ts`
 
@@ -3032,6 +3032,7 @@ A shared class lives in exactly ONE place. Reuse before making a scoped lookalik
 - `type Returned` — What returning came to: the seat taken again, or why not.
 - `interface HostOptions`
 - `interface JoinOptions`
+- `interface JoinQuestion` — What the page's own join question says, read off the invitation by the seat itself.
 - `interface TableLink`
 
 ### `src/lib/table-link/view.ts`
@@ -3168,4 +3169,4 @@ A shared class lives in exactly ONE place. Reuse before making a scoped lookalik
 - `const touchHoldLengthMs` — A save holding a length this build does not know reads as standard.
 
 ---
-_68 tokens · 121 global classes · 67 components · 1906 exports across 279 modules · 152 duplicate suspects._
+_68 tokens · 121 global classes · 67 components · 1907 exports across 279 modules · 152 duplicate suspects._

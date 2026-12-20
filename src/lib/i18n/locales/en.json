@@ -3060,6 +3060,17 @@
 			"searchCharacters": "Type a name",
 			"noMatch": "No character by that name"
 		},
+		"webJoin": {
+			"ask": "Join the table?",
+			"as": "As",
+			"code": "Table code",
+			"through": "Through",
+			"body": "Join only if the GM reads you this very code.",
+			"more": "What this means in a browser",
+			"moreBody": "While you sit at the table you need the internet. The seat lasts until this tab closes.",
+			"join": "Join",
+			"joining": "Joining the table…"
+		},
 		"gm": {
 			"eyebrow": "You are the GM",
 			"invite": "Invitation",

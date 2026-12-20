@@ -18,9 +18,10 @@ credential store, so an app that went down — a restart, a power cut — return
 under the same key instead of coming back a stranger (Remembering a table). Leaving is what ends
 it: a GM's leaving closes it for everyone, and either seat's leaving forgets it on that computer.
 
-**It is desktop to desktop.** The web demo has no table (`table-link/noop.ts`), and a desktop
-build has one only with the `table-link` Cargo feature, which is OFF in a release
-(`overview.md` ▸ TableLink is the seam a table stands on).
+**It is desktop to desktop, and a browser as a player.** A desktop build has a table only with the
+`table-link` Cargo feature, which is OFF in a release (`overview.md` ▸ TableLink is the seam a
+table stands on); a web build has a seat only where the site serves the seat's wasm (A seat in a
+browser).
 
 ## Who is trusted
 
@@ -533,12 +534,14 @@ puts the relay setting back and deletes nothing it did not write.
 whether the commands are there and whether each one refuses what it should, and raises no
 question at all.
 
-## A seat in a browser — specified, not built
+## A seat in a browser
 
-The web demo has no table yet (TABLE-LINK-WEB, `../work/release.md`). This is what its seat is to be,
-held to what a build of the code says. `src-tauri/table-link-web` is that build: the desktop's
+The web demo sits at a table as a player. `src-tauri/table-link-web` is its seat: the desktop's
 `wire.rs`, `records.rs` and `session.rs` named by path, without Tauri, checked by CI for
-`wasm32-unknown-unknown`.
+`wasm32-unknown-unknown`, and built into the site's `table-seat/` (`tooling.md` ▸ the browser
+seat). A build without that folder has no table, and `available()` says so. The Pages workflow
+builds the seat in the change that turns the feature on in a release, so the public demo never
+offers a seat at a table no released app can open.
 
 - **Relay only.** A browser has no UDP, so iroh there reaches a peer only through its relay, over a
   WebSocket, end-to-end encrypted. An invitation whose relay setting is *none* is refused before
@@ -549,14 +552,15 @@ held to what a build of the code says. `src-tauri/table-link-web` is that build:
   and `bind_addr` when a table keeps saved addresses, `bound_sockets` behind `bind_addrs()` — stand
   behind `cfg(not(target_family = "wasm"))`: a browser endpoint binds no address. `mod.rs` and
   `question.rs`, the Tauri commands and the question window, do not come. In their place
-  `table-link-web` exports the player's seat through wasm-bindgen — `join`, then `publish`,
-  `respond`, `record`, `redial`, `leave` — every value as the JSON the desktop's commands use, so
+  `table-link-web` exports the player's seat through wasm-bindgen — `describe`, `join`, then
+  `publish`, `respond`, `record`, `redial`, `leave` — every value as the JSON the desktop's commands use, so
   the page reads it with the same schemas. An invitation without a relay is refused as `bad_relay`
   before anything dials.
 - **The seat runs in a worker.** The whole seat — the key search, the endpoint, its tasks — lives in
   a dedicated worker the page talks to by message, so the page's thread never waits on it
   (`table-link/web-seat.worker.ts`). `table-link/web.ts` is the web `TableLink` over it: a player's
-  seat that joins, publishes, answers and records; no table opened, nothing held across a reload,
+  seat that joins, publishes, answers and records; no table opened (`hosts` is false, so neither
+  the roster's way to open one nor Settings ▸ Table is shown), nothing held across a reload,
   nothing remembered. The wasm is fetched from the built site's `table-seat/`, outside the bundle,
   and `/dev/web-seat` drives the chain in a browser.
 - **Clocks and tasks.** `std`'s `Instant::now` and `SystemTime::now` panic in a browser, so the
@@ -567,9 +571,12 @@ held to what a build of the code says. `src-tauri/table-link-web` is that build:
   bytes, its public half, blake3 over the door — costs about 38 µs against 21 µs natively, so at 16
   bits a key takes 2.5 s on average and over 10 s for about one join in fifty; on the page's own
   thread that is a screen that does not answer for as long.
-- **The question is the page's own prompt**, drawn in `design-preview/web-join-prompt-variants.html`:
-  the table's code is what tells a swapped invitation apart, so it is said with the relay-only route
-  and the one-session seat. Script that reaches the page — prose past DOMPurify and
+- **The question is the page's own prompt** (`routes/table/TableJoinDialog.svelte`, drawn in
+  `design-preview/archive/web-join-prompt-variants.html`). The seat reads the invitation itself
+  (`describe`): the table's name, the table's code, and the relay's host, so the page shows what
+  the seat will dial and nothing it parsed on its own. The table's code is what tells a swapped
+  invitation apart, so it is said beside the name, with the relay-only route and the one-session
+  seat under it. The keyboard starts on Cancel; nothing dials before the yes. Script that reaches the page — prose past DOMPurify and
   the CSP both — can press a prompt the page draws, where on the desktop it cannot reach the question
   window. The web build's CSP has a `script-src`, so that takes two layers failing.
 - **The key is the origin's**, in IndexedDB, readable by script in the page and evictable. A web

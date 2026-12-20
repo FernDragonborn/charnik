@@ -80,6 +80,7 @@
 		await table.host(tableName);
 		if (table.role !== TABLE_ROLE.none) door = DOOR.none;
 	}
+	import TableJoinDialog from './TableJoinDialog.svelte';
 </script>
 
 <section class="roster-tables" aria-labelledby="roster-tables-title">
@@ -94,12 +95,14 @@
 				onclick={() => toggle(DOOR.join)}
 				><Icon name="log-in" size={14} />{$_('table.join.title')}</button
 			>
-			<button
-				type="button"
-				class="btn"
-				aria-expanded={door === DOOR.host}
-				onclick={() => toggle(DOOR.host)}>{$_('table.host.title')}</button
-			>
+			{#if table.hosts}
+				<button
+					type="button"
+					class="btn"
+					aria-expanded={door === DOOR.host}
+					onclick={() => toggle(DOOR.host)}>{$_('table.host.title')}</button
+				>
+			{/if}
 		{/if}
 	</div>
 
@@ -115,7 +118,9 @@
 			{/if}
 		</p>
 	{/if}
-	{#if table.busy}
+	{#if table.joinQuestion.joining}
+		<p class="table-busy" role="status">{$_('table.webJoin.joining')}</p>
+	{:else if table.busy && !table.joinQuestion.open}
 		<p class="table-busy" role="status">{$_('table.busy')}</p>
 	{/if}
 
@@ -268,6 +273,14 @@
 			void host();
 		}}
 		onCancel={() => (askRoute = false)}
+	/>
+{/if}
+
+{#if table.joinQuestion.open}
+	<TableJoinDialog
+		question={table.joinQuestion.open.question}
+		name={table.joinQuestion.open.name}
+		onAnswer={table.joinQuestion.answer}
 	/>
 {/if}
 

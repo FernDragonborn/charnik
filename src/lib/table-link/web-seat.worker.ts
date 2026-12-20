@@ -9,6 +9,7 @@ import type { SeatAsk, SeatTold } from './web-seat-protocol';
 /** The seat's exports, as `src-tauri/table-link-web` gives them through wasm-bindgen. */
 interface SeatModule {
 	default(): Promise<unknown>;
+	describe(invite: string): string;
 	join(table: string, invite: string, name: string, onEvent: (json: string) => void): Promise<Seat>;
 }
 interface Seat {
@@ -22,11 +23,21 @@ interface Seat {
 
 const tell = (told: SeatTold): void => postMessage(told);
 let seat: Seat | null = null;
+let loaded: SeatModule | null = null;
+
+async function load(url: string): Promise<SeatModule> {
+	if (!loaded) {
+		const glue = (await import(/* @vite-ignore */ url)) as SeatModule;
+		await glue.default();
+		loaded = glue;
+	}
+	return loaded;
+}
 
 async function answer(ask: SeatAsk): Promise<string> {
+	if (ask.op === 'describe') return (await load(ask.glue)).describe(ask.invite);
 	if (ask.op === 'join') {
-		const glue = (await import(/* @vite-ignore */ ask.glue)) as SeatModule;
-		await glue.default();
+		const glue = await load(ask.glue);
 		seat = await glue.join(ask.table, ask.invite, ask.name, (event) => tell({ event }));
 		return seat.code();
 	}

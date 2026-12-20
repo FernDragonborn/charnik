@@ -22,6 +22,42 @@ fn refused(reason: Unavailable) -> JsValue {
     JsValue::from_str(&json(&reason))
 }
 
+/// What the page's join question says about an invitation, read the way the desktop reads it: the
+/// table's name, the digits of the GM's key to compare with the GM's own, and the relay's host. An
+/// invitation that cannot be followed, or has no relay, is refused as `join` would refuse it.
+#[derive(Serialize)]
+struct Described {
+    table: String,
+    code: String,
+    relay: String,
+}
+
+#[wasm_bindgen]
+pub fn describe(invite: String) -> Result<String, JsValue> {
+    let invite = Invite::from_text(&invite)
+        .filter(session::is_followable)
+        .ok_or_else(|| refused(Unavailable::BadInvite))?;
+    let relay = invite
+        .relay
+        .as_deref()
+        .and_then(|url| url::Url::parse(url).ok())
+        // a fully qualified host's root dot is not part of the name a person reads
+        .and_then(|url| {
+            url.host_str()
+                .map(|host| host.trim_end_matches('.').to_string())
+        })
+        .ok_or_else(|| refused(Unavailable::BadRelay))?;
+    let gm: iroh::EndpointId = invite
+        .id
+        .parse()
+        .map_err(|_| refused(Unavailable::BadInvite))?;
+    Ok(json(&Described {
+        table: table_link::wire::plain_text(&invite.name),
+        code: table_link::wire::join_code(gm.as_bytes()),
+        relay,
+    }))
+}
+
 /// A player's seat at one table, held by the worker for as long as it sits.
 #[wasm_bindgen]
 pub struct Seat {
@@ -60,7 +96,10 @@ pub async fn join(
 impl Seat {
     /// The digits the player reads to the GM.
     pub fn code(&self) -> String {
-        self.seat.as_ref().map(|seat| seat.code.clone()).unwrap_or_default()
+        self.seat
+            .as_ref()
+            .map(|seat| seat.code.clone())
+            .unwrap_or_default()
     }
 
     /// Show the table this character as it stands now.
@@ -74,7 +113,10 @@ impl Seat {
 
     /// Answer a request the GM made.
     pub fn respond(&self, request_id: String, answer: String) -> String {
-        let delivery = match (self.seat.as_ref(), serde_json::from_str::<TableAnswer>(&answer)) {
+        let delivery = match (
+            self.seat.as_ref(),
+            serde_json::from_str::<TableAnswer>(&answer),
+        ) {
             (Some(seat), Ok(answer)) => seat.respond(request_id, answer),
             _ => session::Delivery::NotDelivered,
         };

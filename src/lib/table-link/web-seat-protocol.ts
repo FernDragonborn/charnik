@@ -5,6 +5,7 @@
 
 /** An ask the page sends the worker. */
 export type SeatAsk =
+	| { op: 'describe'; id: number; glue: string; invite: string }
 	| { op: 'join'; id: number; glue: string; table: string; invite: string; name: string }
 	| { op: 'publish'; id: number; view: string }
 	| { op: 'respond'; id: number; requestId: string; answer: string }

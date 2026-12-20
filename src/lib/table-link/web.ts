@@ -14,6 +14,7 @@ import {
 	TABLE_ROLE,
 	UNAVAILABLE,
 	type Delivery,
+	type JoinQuestion,
 	type PlayerEvent,
 	type PlayerSeat,
 	type Seating,
@@ -135,6 +136,7 @@ export function createWebTableLink(spawn: () => Worker, seatDir: string): TableL
 		.href;
 	return {
 		// the wasm ships only in a build that made it (`tooling.md` ▸ the browser seat)
+		hosts: false,
 		available: () =>
 			fetch(`${seatDir}/table_seat_bg.wasm`, { method: 'HEAD' }).then(
 				(response) => response.ok,
@@ -142,11 +144,19 @@ export function createWebTableLink(spawn: () => Worker, seatDir: string): TableL
 			),
 		// a table is opened on the desktop; a browser only joins one
 		host: () => Promise.resolve({ status: SEATING.unavailable, reason: UNAVAILABLE.noTable }),
-		join: async ({ invite, name }): Promise<Seating<PlayerSeat>> => {
+		join: async ({ invite, name, confirm }): Promise<Seating<PlayerSeat>> => {
 			const worker = spawn();
 			const seat = seatWorker(worker);
 			const table = crypto.randomUUID();
 			try {
+				// the page asks before anything dials, about what the seat itself read off the invitation
+				const question = JSON.parse(
+					await seat.ask({ op: 'describe', glue, invite }),
+				) as JoinQuestion;
+				if (!(await (confirm?.(question) ?? Promise.resolve(false)))) {
+					worker.terminate();
+					return { status: SEATING.unavailable, reason: UNAVAILABLE.cancelled };
+				}
 				const code = await seat.ask({ op: 'join', glue, table, invite, name });
 				return { status: SEATING.seated, seat: playerSeat(table, code, seat, worker) };
 			} catch (thrown) {
