@@ -43,6 +43,7 @@
 	import CornerDownRight from '@lucide/svelte/icons/corner-down-right';
 	import Download from '@lucide/svelte/icons/download';
 	import Flag from '@lucide/svelte/icons/flag';
+	import ScrollText from '@lucide/svelte/icons/scroll-text';
 	import FlameKindling from '@lucide/svelte/icons/flame-kindling';
 	import Folder from '@lucide/svelte/icons/folder';
 	import GripVertical from '@lucide/svelte/icons/grip-vertical';
@@ -113,6 +114,7 @@
 		'corner-down-right': CornerDownRight,
 		download: Download,
 		flag: Flag,
+		'scroll-text': ScrollText,
 		/* a short rest is an hour by the fire, a long one is making camp — the two used to share the
 		   moon, which said "rest" for both and told them apart not at all */
 		'flame-kindling': FlameKindling,

@@ -73,8 +73,6 @@ and fall apart on a device, where the browser's own bars, the keyboard and a thu
 - [ ] **PHONE-ROWS · rows fill their width.** The pinned resources on Mine are pills of ragged widths
   instead of rows; on Spells a row's name, level and damage wrap onto two uneven lines and the slot
   row (`1ST 0/0 Restore`) does not line up with the spells under it.
-- [ ] **PHONE-LOG · the last-roll strip reads as a roll, and its two buttons differ.** The strip is
-  cramped (`[2] ◆ 1`), and the dice tray's button and the log's carry the same icon.
 - [ ] **PHONE-TRAY-KEYBOARD · the dice tray stays above the keyboard.** Its field opens the keyboard,
   which covers the Roll button even on a low keyboard; most keyboards are taller.
 - [ ] **PHONE-SWIPE · a swipe sideways changes the tab.**
