@@ -30,7 +30,8 @@ function onBack(): void {
 export function backCloses(close: () => void): () => void {
 	const entry = (): void => close();
 	open.push(entry);
-	pushState('', { ...page.state, drawers: open.length });
+	// the shallow step is taken at once; what the promise waits on is the page's re-render, nothing to handle
+	void pushState('', { ...page.state, drawers: open.length });
 	if (!listening) {
 		window.addEventListener('popstate', onBack);
 		listening = true;
