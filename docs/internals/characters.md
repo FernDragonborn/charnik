@@ -197,8 +197,11 @@ these says it may be used.
 
 **`play` is what is true right now** — current and temporary HP, hit dice spent, spell slots spent,
 resource uses spent, active effects and conditions, what they are concentrating on, the coins in
-their purse, and the notes the player writes while playing (`play.notes` — the session's record,
-where `build.notes` is the story the character was made with). Money is play-state and not an inventory row: a stack of arrows answers "how many do I
+their purse, and what the player writes while playing: `play.notes`, the session's record, one line
+per note and a line starting with `#` a session's heading; and `play.cards`, the people, places and
+things to do the character meets, each a GUID, a `kind` (an open enum: `person`, `place`, `todo`, and
+any other a file names), a name, a few words and, for a thing to do, whether it is done.
+`build.notes` is the story the character was made with. Money is play-state and not an inventory row: a stack of arrows answers "how many do I
 carry", a purse answers "what can I afford", and the only thing the two share is weight — which a
 character counts only if their table does (`ui.coinWeight`, off by default). A new character's purse
 starts with the coins of the starting kits it took (`ui.md` ▸ Starting equipment is a pane of cards).

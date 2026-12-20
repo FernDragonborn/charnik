@@ -277,6 +277,21 @@ function withUniqueRowIds<Row extends { rowId: string }>(rows: Row[]): Row[] {
 const DEATH_CAUSES = ['massive_damage', 'death_saves', 'exhaustion'] as const;
 export type DeathCause = (typeof DEATH_CAUSES)[number];
 
+/** What a note card is about. An OPEN enum: the kinds the app offers are these, and a card of a kind
+ *  a later version or a player's own file names stays whole, shown under its own name. */
+export const NOTE_CARD_KIND = { person: 'person', place: 'place', todo: 'todo' } as const;
+
+const noteCard = z.object({
+	/** A GUID: a card is moved and shared whole, so it is never told apart by a counter. */
+	id: z.string().min(1),
+	kind: z.string().min(1),
+	name: z.string(),
+	text: z.string().default(''),
+	/** A thing to do that is done stays, struck through, until the player removes it. */
+	done: z.boolean().default(false),
+});
+export type NoteCard = z.infer<typeof noteCard>;
+
 const playSchema = z.object({
 	speciesCantrip: z.object({ row: ref, spell: ref }).optional(),
 	restOptions: z.record(z.string(), z.string()).optional(),
@@ -289,6 +304,9 @@ const playSchema = z.object({
 	/** What the player writes while playing, one line per bullet. Play-state rather than build: it
 	 *  is the session's record, where `build.notes` is who the character was made to be. */
 	notes: z.string().default(''),
+	/** What the player keeps about the world the character meets — a person, a place, a thing left
+	 *  to do — each a name with a few words, beside the session-by-session `notes`. */
+	cards: z.array(noteCard).default([]),
 	/** Hit dice spent since the last long rest (keyed by die, e.g. "d10"). */
 	hitDiceSpent: z.record(z.string(), z.number().int().min(0)).default({}),
 	/** Spell slots spent, keyed by slot level "1".."9" (+ "pact" for warlock). */
