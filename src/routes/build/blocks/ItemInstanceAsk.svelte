@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { focusBack } from '#lib/stores/input-modality.svelte.ts';
 	// "Which one?" for an item the book prints once: the weapon a template is, the +N a `+1/+2/+3`
 	// row is, the kind a ring or a belt is. Asked as the item is ADDED, beside the ✓ that took it, so
 	// the inventory gets the one instance rather than the heading with its questions left on the row,
@@ -63,7 +64,7 @@
 
 	onMount(() => {
 		surface?.querySelector<HTMLElement>('select, button')?.focus();
-		return () => ask.anchor.focus();
+		return () => focusBack(ask.anchor);
 	});
 </script>
 

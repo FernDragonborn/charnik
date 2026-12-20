@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { focusBack } from '#lib/stores/input-modality.svelte.ts';
 	import { spendDismissingPress } from '#lib/actions/spendDismissingPress.ts';
 	// The hit-point block. Two faces of one height: on its feet (`HpStanding`) and at 0 hit points or
 	// dead (`HpDown`). Around them, what belongs to the block and not to a face: the pencil that
@@ -113,7 +114,7 @@
 	}
 	function stopChoosing() {
 		choosing = false;
-		opener?.focus();
+		focusBack(opener);
 	}
 	/** A press outside the block and its list closes the list. */
 	function pressedElsewhere(event: PointerEvent) {

@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { focusBack } from '#lib/stores/input-modality.svelte.ts';
 	// Ctrl/Cmd+K command + global content search. Pages navigate via the router; content is
 	// fuzzy-searched (name + article text) over the reactive content store and opens the entry
 	// in the compendium (deep-link route). Search core lives in #lib/content/search.
@@ -267,7 +268,7 @@
 			void loadContentStore();
 			if (ui.commandPaletteScope === PALETTE_SCOPE.character) void ensureActiveCharacter();
 		} else if (!isOpen && wasOpen) {
-			restoreEl?.focus();
+			focusBack(restoreEl);
 		}
 		wasOpen = isOpen;
 	});

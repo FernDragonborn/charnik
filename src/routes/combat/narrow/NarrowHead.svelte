@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { focusBack } from '#lib/stores/input-modality.svelte.ts';
 	import { rescueFocus } from '#lib/actions/rescueFocus.ts';
 	import { toolbarKeys } from '#lib/actions/toolbarKeys.ts';
 	import { CLIP_COUNTED, CLIP_END, countClipped } from '#lib/actions/countClipped.ts';
@@ -407,7 +408,7 @@
 				ondone={() => {
 					const back = open?.anchor;
 					close();
-					back?.focus();
+					focusBack(back);
 				}}
 			/>
 			{#if exhaustionMax > 0}{@render exhaustionStepper()}{/if}

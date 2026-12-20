@@ -77,3 +77,15 @@ export function watchInputModality(root: Document = document): () => void {
 		root.removeEventListener('keydown', onKey, phase);
 	};
 }
+
+/**
+ * Give the focus back to what opened a surface. The browser rings a focus a script puts down when
+ * the last thing pressed was a key — and a phone's own keyboard typing a search counts — so after a
+ * finger it is put down without the ring, which is the keyboard's.
+ */
+export function focusBack(
+	element: HTMLElement | null | undefined,
+	options: FocusOptions = {},
+): void {
+	element?.focus({ ...options, focusVisible: !inputModality.byFinger });
+}

@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { focusBack } from '#lib/stores/input-modality.svelte.ts';
 	// The right pane. A shared shell — eyebrow, title, one sentence of what this choice IS, then a
 	// body — around a body component chosen per target, because a feat slot and a notes field are not
 	// the same question and forcing them into one layout makes both worse. Every target is rendered
@@ -87,7 +88,7 @@
 		const active = document.activeElement;
 		if (isOpen) {
 			if (active instanceof HTMLElement && !pane?.contains(active)) openerEl = active;
-		} else if (wasOpen) openerEl?.focus();
+		} else if (wasOpen) focusBack(openerEl);
 		wasOpen = isOpen;
 	});
 

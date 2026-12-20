@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { focusBack } from '#lib/stores/input-modality.svelte.ts';
 	// One coin under a finger (P15, `internals/ui.md` ▸ A narrow window): its count as a press that
 	// opens the number pad, which spends or gains an amount rather than retyping the total. Change is
 	// not made across coins: which coins a table pays with is the player's call, not the purse's.
@@ -23,7 +24,7 @@
 		const back = anchor;
 		onset(next);
 		anchor = null;
-		back?.focus();
+		focusBack(back);
 	}
 </script>
 

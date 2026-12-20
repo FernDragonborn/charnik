@@ -1,5 +1,6 @@
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import { provenance, CONTROL_HINT_DWELL_MS, HINT_WARM_MS } from './provenance';
+import { watchInputModality } from '#lib/stores/input-modality.svelte.ts';
 
 /** A value on the page, as any sheet renders one: a plain element, not a control. */
 function mountValue(): HTMLElement {
@@ -24,6 +25,29 @@ describe('provenance (ui.md ▸ UX pattern contract, rule 3)', () => {
 	afterEach(() => {
 		cleanup?.();
 		cleanup = undefined;
+	});
+
+	it("stands above the value after a finger's press, under it after a mouse's", () => {
+		const node = mountValue();
+		node.style.cssText = 'position: fixed; top: 300px; left: 100px';
+		cleanup = provenance(node, 'Armor +11')?.destroy;
+		const stop = watchInputModality();
+		/** Where the hint was put, as its style says — its box is still settling as it opens. */
+		const tipTopFrom = (pointerType: string) => {
+			document.dispatchEvent(new PointerEvent('pointerdown', { pointerType }));
+			enter(node);
+			const top = parseFloat(
+				popover()
+					?.getAttribute('style')
+					?.match(/top: ([\d.]+)px/)?.[1] ?? 'NaN',
+			);
+			leave(node);
+			return top;
+		};
+		const at = node.getBoundingClientRect();
+		expect(tipTopFrom('touch')).toBeLessThan(at.top);
+		expect(tipTopFrom('mouse')).toBeGreaterThan(at.bottom);
+		stop();
 	});
 
 	it('makes the value focusable and describes it, so a keyboard reaches the breakdown', () => {

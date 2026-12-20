@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { focusBack } from '#lib/stores/input-modality.svelte.ts';
 	import { spendDismissingPress } from '#lib/actions/spendDismissingPress.ts';
 	import { ROLL_SWING } from '#lib/combat/row-menu.ts';
 	import { detectPlatform, Platform } from '#lib/storage/platform.ts';
@@ -45,6 +46,10 @@
 	/** The add-state menu's own filter. The catalog is user-extendable content AND now holds the
 	 *  conditions too, so the box beside it is the only way the list stays navigable at size. */
 	let stateQuery = $state('');
+	// a menu opens on an empty search: what was typed last time is not what is looked for now
+	$effect(() => {
+		if (overlay?.kind !== 'addstate') stateQuery = '';
+	});
 	const matchingStates = $derived.by(() => {
 		const q = foldForSearch(stateQuery.trim());
 		return q
@@ -226,7 +231,7 @@
 			if (!holdsFocus) return;
 			requestAnimationFrame(() => {
 				const lost = document.activeElement === document.body || !document.activeElement;
-				if (lost && trigger?.isConnected) trigger.focus({ preventScroll: true });
+				if (lost && trigger?.isConnected) focusBack(trigger, { preventScroll: true });
 			});
 		};
 	});
@@ -235,7 +240,7 @@
 	function closeToTrigger(): void {
 		const trigger = combat.overlay?.returnFocus ?? combat.overlay?.anchor;
 		combat.overlay = null;
-		trigger?.focus();
+		focusBack(trigger);
 	}
 	function escapeMenu(): void {
 		if (!popEl?.querySelector('.own-words textarea')) closeToTrigger();

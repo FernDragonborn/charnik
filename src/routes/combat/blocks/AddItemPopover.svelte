@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { focusBack } from '#lib/stores/input-modality.svelte.ts';
 	// Adding an item from PLAY. The item itself is build data, so this writes through to
 	// `build.inventory` exactly as the builder's equipment pane does — what differs is only when you
 	// reach for it: you looted something mid-session and the builder is a screen away.
@@ -47,7 +48,7 @@
 	// the keyboard starts in the search field, and goes back to the control when this closes
 	onMount(() => {
 		surface?.querySelector('input')?.focus();
-		return () => anchor.focus();
+		return () => focusBack(anchor);
 	});
 
 	const inv = $derived(combat.inventory);
