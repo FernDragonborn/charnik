@@ -340,7 +340,8 @@ position and are given per wave, because most of them were learned the hard way.
   Shadows' own two are still text. So do Mystic Arcanum, SCOPED-BONUS's class and school scopes and E4.
 - **Deliberately in no wave:** RTL-READING, which waits until the screens stop changing;
   DISTRIBUTION-EXPANSION (the 1.0.0 pre-release, its own session, blocked on
-  accounts, not on code), ANY-HOST-PACKAGE-DISTRIBUTION (post-1.0), COMPANION (four design answers
+  accounts, not on code), WEB-DEMO-ORIGIN (asked of the maintainer before the 1.0.0 release),
+  ANY-HOST-PACKAGE-DISTRIBUTION (post-1.0), COMPANION (four design answers
   await sign-off), TABLE-LINK-MACOS-STORE (the maintainer's check on a Mac, not soon) and ONBOARD
   (the 1.0.0 release, not 0.9.0).
 
