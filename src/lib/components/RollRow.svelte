@@ -35,6 +35,7 @@
 	import { damageTypeLabel } from '#lib/combat/attacks.ts';
 	import { AUTO_OUTCOME, rollNameOf, sayRollName } from '#lib/combat/roll.ts';
 	import { playFromStart } from '#lib/actions/playFromStart.ts';
+	import { wheelSideways } from '#lib/actions/wheelSideways.ts';
 
 	let {
 		model,
@@ -104,6 +105,9 @@
 			.filter(Boolean)
 			.join(' ');
 	const multi = $derived(attacks.length > 1 && model.damaging);
+	const oneDamageType = $derived(
+		new Set(attacks.flatMap((a) => a.damage.map((d) => d.type))).size === 1,
+	);
 	/** Both halves are present → the to-hit columns and the captions that name them. */
 	const twoPart = $derived(model.damaging && model.tested);
 	// a die that came up max reads as gold, a 1 as spent — the d20 says it loudest (it decides things)
@@ -281,31 +285,35 @@
 	     the log is being READ in; `label` is the English fallback every custom roll has -->
 	{#if !attackLog}<span class="roll-label">{rollLabel}</span>{/if}
 	{#if volleyBoxes}
-		<!-- each attack its own box: with two and three damage types an attack's sentence runs out of
-		     room, while a box holds the total large and its parts beside it -->
+		<!-- each attack its d20 as it fell, the damage under it. No total: the app does not know the
+		     target's AC, so a sum would count a 3 that surely missed — the DM says which landed. -->
 		<span class="volley-count">{$_('roller.attacks', { values: { count: attacks.length } })}</span>
-		<div class="volley-grid" use:playFromStart>
+		<span class="volley-types">
+			{#each model.byType as t (t.type)}<span
+					use:pointerHint={damageTypeLabel(t.type, $_) || undefined}
+				>
+					<DamageIcon type={t.type} />
+				</span>{/each}
+		</span>
+		<div class="volley-dice" use:playFromStart use:wheelSideways>
 			{#each attacks as a, i (i)}
-				<div class="volley-box" class:nat-20={critical(a)}>
-					<span class="volley-index" aria-hidden="true">{i + 1}</span>
+				<div class="volley-die" class:nat-20={critical(a)} class:nat-1={a.natural === 1}>
 					<span class="visually-hidden">
 						{$_('roller.attackNumber', { values: { number: i + 1 } })}
 					</span>
-					<b class="volley-hit">{a.subtotal}</b>
+					<b class="volley-face">{a.subtotal}</b>
 					<span class="visually-hidden">{volleyFormula(a)}</span>
-					<span class="volley-damage">
-						<b>{a.damageTotal}</b>
-						<!-- one type is said by its glyph alone; several by each part with its own -->
-						{#each a.damage as d, j (j)}{#if j > 0}<span>+</span>{/if}<span
-								class="roll-type-sum"
-								use:pointerHint={damageTypeLabel(d.type, $_) || undefined}
-							>
-								{#if a.damage.length > 1}<span>{d.total}</span>{/if}<DamageIcon
-									type={d.type}
-									size={13}
-								/>
-							</span>{/each}
-					</span>
+					{#if a.natural === 1}
+						<span class="volley-miss">{$_('roller.miss')}</span>
+					{:else}
+						<!-- one type for the whole volley is said once, on the name's line; several put a
+						     glyph on each part, never summed: the DM applies a resistance per type -->
+						{#each a.damage as d, j (j)}
+							<span class="volley-part" use:pointerHint={damageTypeLabel(d.type, $_) || undefined}>
+								{d.total}{#if !oneDamageType}<DamageIcon type={d.type} size={12} />{/if}
+							</span>
+						{/each}
+					{/if}
 				</div>
 			{/each}
 		</div>
@@ -463,7 +471,7 @@
 	.roll-row.volley-boxes {
 		flex: 1;
 		display: grid;
-		grid-template-columns: minmax(0, 1fr) auto;
+		grid-template-columns: minmax(0, 1fr) auto auto;
 		align-items: center;
 		gap: var(--space-2);
 		padding: var(--space-2) var(--space-3);
@@ -490,55 +498,81 @@
 		font-size: var(--font-size-xs);
 		color: var(--color-text-muted);
 	}
-	.volley-grid {
-		grid-column: 1 / -1;
-		display: grid;
-		grid-template-columns: repeat(auto-fit, minmax(7rem, 1fr));
-		gap: var(--space-2);
-		overflow: clip;
-		animation: volley-opens 160ms ease-out;
-	}
-	/* a box is one line — which attack, its to-hit, its damage — so a volley of three stays a strip's
-	   height and not a third of the phone; the dice behind each number are in the log */
-	.volley-box {
+	.volley-types {
 		display: flex;
-		align-items: baseline;
-		gap: var(--space-2);
-		padding: var(--space-1) var(--space-2);
-		border: var(--border-thin) solid var(--color-border);
-		border-radius: var(--radius-md);
-		background: var(--color-bg);
-	}
-	.volley-index {
-		align-self: center;
-		font-size: var(--font-size-xs);
-		color: var(--color-text-muted);
-	}
-	.volley-hit {
-		font: 700 var(--font-size-h5) var(--font-display);
-		line-height: 1;
-	}
-	/* the damage after the to-hit, told apart by the arrow a hit takes to it */
-	.volley-damage::before {
-		content: '→';
-		color: var(--color-text-muted);
-	}
-	.volley-box.nat-20 .volley-hit {
-		color: var(--color-resource);
-	}
-	.volley-damage {
-		display: flex;
-		flex-wrap: wrap;
-		align-items: center;
 		gap: var(--space-1);
-		margin-inline-start: auto;
-		font-size: var(--font-size-xs);
 		color: var(--color-text-muted);
 	}
-	.volley-damage > b {
-		font: 700 var(--font-size-h5) var(--font-display);
-		color: var(--color-text);
-		margin-inline-end: var(--space-0-5);
+	/* the dice keep one line: past what fits they scroll sideways, and the cut edge fades while there
+	   is more to see — a scroll-driven mask, so it leaves at the end and never shows on a line that
+	   fits. Where scroll timelines are not supported the 0s animation fills to its end: no fade. */
+	.volley-dice {
+		grid-column: 1 / -1;
+		display: flex;
+		align-items: flex-start;
+		gap: var(--space-2-5);
+		overflow-x: auto;
+		scrollbar-width: none;
+		animation:
+			volley-opens 160ms ease-out,
+			volley-cut-edge linear both;
+		animation-timeline: auto, scroll(self inline);
+	}
+	/* a mask's colour is an alpha ramp, not a colour anyone sees (components.css says why it takes no
+	   token) */
+	@keyframes volley-cut-edge {
+		from {
+			mask-image: linear-gradient(to right, black 82%, transparent);
+		}
+		to {
+			mask-image: none;
+		}
+	}
+	:global([dir='rtl']) .volley-dice {
+		animation-name: volley-opens, volley-cut-edge-rtl;
+	}
+	@keyframes volley-cut-edge-rtl {
+		from {
+			mask-image: linear-gradient(to left, black 82%, transparent);
+		}
+		to {
+			mask-image: none;
+		}
+	}
+	.volley-die {
+		flex: none;
+		display: grid;
+		justify-items: center;
+		gap: var(--space-0-5);
+		font: 700 var(--font-size-sm) var(--font-display);
+	}
+	/* the d20 as it fell: a hexagon with the to-hit on its face. A natural 20 and a natural 1 take the
+	   colours every roll gives them, here as the face itself */
+	.volley-face {
+		width: var(--size-8-5);
+		height: var(--size-8-5);
+		display: grid;
+		place-items: center;
+		clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%);
+		background: var(--color-border-strong);
+		font-size: var(--font-size-body);
+	}
+	.volley-die.nat-20 .volley-face {
+		background: var(--color-resource);
+		color: var(--color-bg);
+	}
+	.volley-die.nat-1 .volley-face {
+		background: var(--color-danger);
+		color: var(--color-bg);
+	}
+	.volley-part {
+		display: flex;
+		align-items: center;
+		gap: var(--space-0-5);
+	}
+	.volley-miss {
+		font: 600 var(--font-size-xs) var(--font-body);
+		color: var(--color-danger);
 	}
 	.roll-row.strip {
 		flex-direction: row;

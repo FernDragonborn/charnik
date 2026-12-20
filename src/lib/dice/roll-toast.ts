@@ -88,8 +88,8 @@ export const ROLL_LAYOUT = {
 	card: 'card',
 	/** One line of an already-crowded screen: bounded content, no captions. The Playbar. */
 	strip: 'strip',
-	/** The phone's last roll: a strip, except that a volley is a box per attack — its to-hit large,
-	 *  its damage with the parts by type (`work/play-layout.md` ▸ MULTI-ATTACK-RESULT, 46B). */
+	/** The phone's last roll: a strip, except that a volley is a d20 per attack with its damage
+	 *  under it and no total (`internals/ui.md` ▸ the phone's strip). */
 	boxes: 'boxes',
 	/** The log's row: attacks as a line or a grid of their answers, the dice behind a press
 	 *  (`AttackLog`); anything that dealt no damage, the card. */
