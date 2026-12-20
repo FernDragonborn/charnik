@@ -75,7 +75,6 @@ and fall apart on a device, where the browser's own bars, the keyboard and a thu
   row (`1ST 0/0 Restore`) does not line up with the spells under it.
 - [ ] **PHONE-TRAY-KEYBOARD · the dice tray stays above the keyboard.** Its field opens the keyboard,
   which covers the Roll button even on a low keyboard; most keyboards are taller.
-- [ ] **PHONE-SWIPE · a swipe sideways changes the tab.**
 - [ ] **PHONE-DRAWER · what opens is a drawer, a drawer closes by a swipe down, and Back closes it.**
   The standard actions, the tray and every menu open as a bottom drawer; a swipe down closes it; the
   system Back closes the open drawer or tray first and leaves the page only when none is open, since

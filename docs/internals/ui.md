@@ -273,7 +273,9 @@ The play screen chooses among three layouts live (`config/narrow-window.ts`, `pl
 
 - **Phone.** A coarse primary pointer at up to 800px gets one tab at a time (`PhonePlay.svelte`).
   The tab bar under the thumb shows Mine, Actions, Spells, Skills, Items and Bio as available, each
-  its icon alone with its name as its label. The screen is edge to edge: the head and the bars span
+  its icon alone with its name as its label. A finger drawn sideways across the tab steps to its
+  neighbour (`swipeSideways`), against the reading direction for the next, unless the stroke starts
+  on what takes it itself — a row that scrolls sideways, a field. The screen is edge to edge: the head and the bars span
   the width and only the tab's content keeps a gutter. The head (`NarrowHead` `phone`) is three tight
   lines — the name with the class beside it, the rests and Arrange; the hit points with their bar,
   then AC, Initiative and Speed as captionless chips; the condition pills — and once the tab scrolls
