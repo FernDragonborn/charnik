@@ -844,7 +844,7 @@
 	   identity and controls keep the first row, the nav takes a scrollable second one — and the two
 	   labelled controls collapse to their icon. Both carry an aria-label, because the bug chip is the
 	   ONLY way into the diagnostics bundle: it may shrink, never disappear. The threshold is
-	   NARROW_WINDOW_QUERY's, spelled out because a media condition cannot read a variable. */
+	   NARROW_WINDOW_QUERY's, as --narrow-window. */
 	@media (--narrow-window) {
 		/* ONE row, as the narrow desktop mock draws it: the navigation slides sideways if it must, and
 		   every control but the search waits behind ⋯ */
