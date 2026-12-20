@@ -278,7 +278,12 @@ The play screen chooses among three layouts live (`config/narrow-window.ts`, `pl
   on what takes it itself — a row that scrolls sideways, a field. What opens from below — a row's
   menu, the tray, the log — is a drawer along the bottom edge (`phoneDrawer`): a finger draws it down
   to close it. What the head opens — the hit points' pad, the rests, AC, the effects — drops from the
-  head across the screen's width, where the finger already is. The system Back closes either before it
+  head across the screen's width, where the finger already is. **A surface opens where the player
+  looks for it: next to what opened it, from the edge that control stands at.** A step opened from
+  inside a surface (the rests' clock, an item's "which one?") stands under or beside the control in it
+  that asked, never at the top of the screen or the far edge. Keys to press (a number pad) and a whole
+  picker to browse (Add an item) are the exception: they rise from the bottom edge, where the thumb
+  is. The system Back closes either before it
   leaves the page, by a step each drawer keeps in the history through SvelteKit's shallow routing
   (`back-closes.ts`), taken back out when the drawer closes in the page. A drawer opens on an empty search: what was typed last time is not what is looked for now. It stands above the
   keyboard: the page is resized for it (`interactive-widget` in `app.html`), and where a browser
@@ -303,7 +308,7 @@ The play screen chooses among three layouts live (`config/narrow-window.ts`, `pl
   The hit line becomes a press that opens it (`HitPadButton`, `HpPad`): the amount with what it becomes
   after the character's defenses, every damage type as its glyph with its defense mark, and Damage,
   Heal and Temp HP, each press saying which the one amount is. A coin is a press that spends or gains
-  an amount (`CoinPad`) — never across coins, since which coins pay is the player's call. The tray's
+  an amount (`CoinPad`) — never across coins, since which coins pay is the player's call. On the phone its pad rises from the bottom edge as a drawer (`HeadPopover drawer`): keys are pressed by the thumb, which is down there. The tray's
   ±mod opens the pad with a ± key and the tray's lines to choose from, and adds the amount to the lit
   one. Every
   control on the phone's tabs passes the finger probe (`tools/visual/narrow.mjs` walks each tab).

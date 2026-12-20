@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { focusBack } from '#lib/stores/input-modality.svelte.ts';
+	import { focusBack, inputModality } from '#lib/stores/input-modality.svelte.ts';
 	// Adding an item from PLAY. The item itself is build data, so this writes through to
 	// `build.inventory` exactly as the builder's equipment pane does — what differs is only when you
 	// reach for it: you looted something mid-session and the builder is a screen away.
@@ -8,18 +8,18 @@
 	// card beside it. A second, smaller item search here would be a different contract for the same
 	// act, and the row you are looking for would sort differently in the two.
 	//
-	// The desktop keeps the picker beside the inventory. The phone opens the same picker in a sheet.
+	// The desktop keeps the picker beside the inventory. The phone opens the same picker in a drawer.
 	// The picker's shared pieces — the round ✓ that takes a row, its scrollbars — are styled in the
 	// builder's stylesheet, under the builder's scope. Mounting the picker outside the builder means
-	// bringing both: the sheet, and the scope on the surface the picker sits in.
+	// bringing both: the stylesheet, and the scope on the surface the picker sits in.
 	import '#lib/styles/build.css';
 	import { onMount } from 'svelte';
 	import { _ } from '#lib/i18n/index.ts';
 	import Icon from '#lib/components/Icon.svelte';
-	import DialogShell from '#lib/components/DialogShell.svelte';
 	import { parseInstanceRowId } from '#lib/content/item-instance.ts';
 	import { anchored } from '#lib/actions/anchored.ts';
 	import { dismissOnEscape } from '#lib/actions/dismissOnEscape.ts';
+	import { phoneDrawer } from '#lib/actions/phoneDrawer.ts';
 	import SectionedPicker from '../../build/blocks/SectionedPicker.svelte';
 	import RarityRange from '../../build/blocks/RarityRange.svelte';
 	import { WHOLE_BAND, itemSectionsWithin } from '../../build/rarity';
@@ -37,7 +37,7 @@
 
 	/** The picker's own floating parts, which live in the body: a press on the card's Take is a
 	 *  press inside this surface. */
-	const PICKER_PARTS = '.picker-card, .picker-peek';
+	const PICKER_PARTS = '.picker-card, .picker-peek, .instance-ask';
 
 	let surface = $state<HTMLDivElement>();
 	let query = $state('');
@@ -45,9 +45,11 @@
 	let from = $state(WHOLE_BAND.from);
 	let to = $state(WHOLE_BAND.to);
 
-	// the keyboard starts in the search field, and goes back to the control when this closes
+	// a keyboard starts in the search field, and goes back to the control when this closes; a finger
+	// starts on the list — the phone's own keyboard, raised unasked, would cover it
 	onMount(() => {
-		surface?.querySelector('input')?.focus();
+		if (inputModality.byFinger) surface?.closest<HTMLElement>('[role=dialog]')?.focus();
+		else surface?.querySelector('input')?.focus();
 		return () => focusBack(anchor);
 	});
 
@@ -106,33 +108,23 @@
 	const playStack = { quantityOf, removeOne };
 </script>
 
-{#if phone}
-	<DialogShell
-		titleId="add-item-title"
-		title={$_('combat.inventory.addItem')}
-		width="100%"
-		bottom
-		onDismiss={onclose}
-	>
-		{@render picker()}
-	</DialogShell>
-{:else}
-	<div
-		class="add-item-popover build-page"
-		role="dialog"
-		aria-labelledby="add-item-title"
-		use:anchored={{ anchor, onclose, companions: PICKER_PARTS }}
-		use:dismissOnEscape={onclose}
-	>
-		<header class="head">
-			<h2 id="add-item-title">{$_('combat.inventory.addItem')}</h2>
-			<button class="close" onclick={onclose} aria-label={$_('app.close')}>
-				<Icon name="x" size={15} />
-			</button>
-		</header>
-		{@render picker()}
-	</div>
-{/if}
+<div
+	class="add-item-popover build-page"
+	role="dialog"
+	aria-labelledby="add-item-title"
+	tabindex="-1"
+	use:anchored={{ anchor, onclose, companions: PICKER_PARTS, docked: phone }}
+	use:phoneDrawer={phone ? onclose : null}
+	use:dismissOnEscape={onclose}
+>
+	<header class="head">
+		<h2 id="add-item-title">{$_('combat.inventory.addItem')}</h2>
+		<button class="close" onclick={onclose} aria-label={$_('app.close')}>
+			<Icon name="x" size={15} />
+		</button>
+	</header>
+	{@render picker()}
+</div>
 
 {#snippet picker()}
 	<div class="picker build-page" class:phone-picker={phone} bind:this={surface}>
@@ -153,14 +145,16 @@
 			{/snippet}
 		</SectionedPicker>
 	</div>
-	<!-- inside the surface, so a press on it is not a press outside that closes the popover -->
+	<!-- floated into the body, past the drawer's transform; a press on it is a companion's, not one
+	     outside that closes the popover -->
 	{#if picking.asking}
 		<ItemInstanceAsk ask={picking.asking} onanswer={picking.answer} oncancel={picking.cancel} />
 	{/if}
 {/snippet}
 
 <style>
-	.add-item-popover {
+	/* the phone's drawer wears the house drawer's shape (`components.css`) instead */
+	.add-item-popover:not(:global(.phone-drawer)) {
 		position: fixed;
 		z-index: 61;
 		display: flex;
@@ -216,5 +210,9 @@
 	}
 	.phone-picker {
 		block-size: 70dvh;
+		padding-inline: 0;
+	}
+	.add-item-popover:global(.phone-drawer) > .head {
+		padding-inline: 0;
 	}
 </style>
