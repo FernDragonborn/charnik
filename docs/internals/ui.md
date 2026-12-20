@@ -784,7 +784,9 @@ pick replaces another option; taking its current option again clears it. The art
 `Clear` once taken, and the pane footer offers the same way out. This includes the first class:
 clearing its choice keeps an empty class row. In Strict level-up a settled choice stays `Taken`,
 focusable and `aria-disabled`, with the existing Strict explanation on hover or focus. Free removes
-that lock, as it does for the other builder controls.
+that lock, as it does for the other builder controls. Strict narrows what a list offers, never what the draft
+holds: a spell taken in Free that Strict would not offer stays listed, in its own open section at
+the top ("Picked outside the rules"), one press from being let go.
 
 **The whole draft has undo** — Ctrl+Z / Ctrl+Shift+Z / Ctrl+Y plus a pair of header buttons, because a
 shortcut is not a way in for someone who never learns it. A step is a snapshot of `DraftState`

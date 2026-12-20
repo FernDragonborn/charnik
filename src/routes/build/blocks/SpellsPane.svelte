@@ -9,6 +9,8 @@
 	import SectionedPicker from './SectionedPicker.svelte';
 	import { wheelSideways } from '#lib/actions/wheelSideways.ts';
 	const b = build;
+	/** The section of picks Strict would not offer; kept open, since it is there to be seen. */
+	const OUTSIDE_RULES_KEY = 'outside-rules';
 
 	let query = $state('');
 	let previewId = $state<string | null>(null);
@@ -35,14 +37,20 @@
 			),
 		].sort(),
 	);
+	const outsideRules = $derived({
+		key: OUTSIDE_RULES_KEY,
+		label: $_('build.spells.groupOutsideRules'),
+		rows: b.spellPicks.active?.outsideRules ?? [],
+	});
 	const sections = $derived(
-		(b.spellPicks.active?.groups ?? [])
-			.map((group) => ({
+		[
+			outsideRules,
+			...(b.spellPicks.active?.groups ?? []).map((group) => ({
 				key: String(group.level),
 				label: levelLabel(group.level),
 				rows: group.spells.filter(passesFacets),
-			}))
-			.filter((section) => section.rows.length),
+			})),
+		].filter((section) => section.rows.length),
 	);
 
 	function passesFacets(row: LoadedRow): boolean {
@@ -150,6 +158,7 @@
 	{/snippet}
 	<SectionedPicker
 		{...book ? { beside: bookSwitch } : {}}
+		initiallyOpen={[OUTSIDE_RULES_KEY]}
 		{sections}
 		bind:query
 		{previewId}
