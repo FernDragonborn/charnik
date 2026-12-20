@@ -71,18 +71,15 @@ and a panel's rows share one Tab stop with their controls on the arrows.
   level 5 and three at 11, each its own to-hit and damage, and the strip above the tab bar says the
   whole action (`ROLL_LAYOUT.boxes`). A tall box per attack took about a quarter of a 360px screen; a
   box per attack on one line (`1 · 13 → 7`) is what ships now, and reads badly — the attack's
-  number, its to-hit and its damage run together. The strip says the name, and one small line under it
-  with every attack as `to-hit → damage`. The app does not know the target's AC: a natural 1 is the
-  one miss it calls and a natural 20 the one hit, and a total that adds a roll of 3 is a number the
-  player reads out wrong; the strip turns over too often to hold a press per attack. The ways drawn
-  in `design-preview/volley-strip-variants.html`:
-  - **B1** — no total; the player adds the hits the DM names.
-  - **B2** — the total of all but a natural 1; a press on an attack strikes a miss out.
-  - **W1–W5** — five drawn apart from the app's look: the d20s as they fell, the total by the
-    target's AC as a ladder, the rolls as pins on an AC axis, the damage as the to-hit's exponent, a
-    fanned hand of cards.
-  - **N1** — B1 sorted from the highest to-hit, the running total under each attack.
-  - **N2** — a range for the total, from the natural 20s to all but a natural 1.
-  - **N3** — a column per attack, the damage large and its to-hit small under it; no total.
+  number, its to-hit and its damage run together. The app does not know the target's AC, so the strip
+  calls no hit and adds no total — a natural 1 is the one miss it knows, a natural 20 the one hit — and
+  it turns over with every roll, so nothing in it waits for a press. One damage type for every attack
+  stands once on the name's line; differing types (a beam under Hex) put a glyph on each part, the
+  parts one over the other and never summed, since the DM applies a resistance per type. The attacks
+  keep one line, which scrolls sideways past about five and fades at its cut edge, the name's line
+  saying how many. Two shapes are drawn in `design-preview/volley-strip-variants.html` for two beams,
+  four with a natural 20 and a natural 1, the four under Hex, and ten Scorching Rays:
+  - **W1** — each attack its d20 with the to-hit on its face and the damage under it.
+  - **N3** — a column per attack, the damage large and its to-hit small under it.
   **Left:** the pick between them; then the strip draws it and the mock moves to
   `design-preview/archive/`.

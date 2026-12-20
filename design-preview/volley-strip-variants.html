@@ -12,10 +12,10 @@
 				--border-strong: #333a47;
 				--text: #e6e8ec;
 				--muted: #878f9d;
-				--accent: #cf2b40;
-				--accent-bright: #ef6b78;
 				--gold: #caa24a;
-				--good: #3bb8a6;
+				--force: #9aa6ff;
+				--necrotic: #8fd18a;
+				--fire: #ff8a4c;
 				--display: 'Space Grotesk', system-ui, sans-serif;
 				--body: 'Inter', system-ui, sans-serif;
 			}
@@ -27,10 +27,10 @@
 				--border-strong: #c3c9bd;
 				--text: #1b2024;
 				--muted: #5a6570;
-				--accent: #b3243a;
-				--accent-bright: #b3243a;
 				--gold: #805516;
-				--good: #16705f;
+				--force: #3d4bc4;
+				--necrotic: #2f7a2a;
+				--fire: #b3501a;
 			}
 			body {
 				margin: 0;
@@ -44,9 +44,6 @@
 			}
 			h2 {
 				margin: 2.4rem 0 0.2rem;
-			}
-			h3 {
-				margin: 1.6rem 0 0.2rem;
 			}
 			p.say {
 				max-width: 90ch;
@@ -115,7 +112,7 @@
 				display: flex;
 				flex-direction: column;
 				justify-content: center;
-				gap: 4px;
+				gap: 6px;
 			}
 			.cue {
 				width: 36px;
@@ -137,58 +134,71 @@
 			.tabs .on {
 				color: var(--text);
 			}
+			.line {
+				display: flex;
+				align-items: baseline;
+				gap: 8px;
+				min-width: 0;
+			}
 			.name {
 				font: 700 15px var(--display);
 				white-space: nowrap;
 				overflow: hidden;
 				text-overflow: ellipsis;
 			}
-			.muted {
-				color: var(--muted);
-			}
-			.small {
-				font-size: 12px;
-			}
-			.num {
-				font: 700 17px var(--display);
-			}
-			.big {
-				font: 700 22px var(--display);
-				line-height: 1;
-			}
-			.attacks {
+			.types {
+				margin-left: auto;
 				display: flex;
-				flex-wrap: wrap;
-				gap: 4px;
+				gap: 8px;
 				font-size: 13px;
 				color: var(--muted);
+				white-space: nowrap;
 			}
-			.attacks b {
-				color: var(--text);
+			.glyph-force {
+				color: var(--force);
 			}
-			.attack {
-				padding: 1px 7px;
-				border: 1px solid transparent;
-				border-radius: 999px;
-				font: inherit;
-				color: inherit;
-				background: none;
+			.glyph-necrotic {
+				color: var(--necrotic);
 			}
-			.attack.press {
-				border-color: var(--border-strong);
-				cursor: pointer;
+			.glyph-fire {
+				color: var(--fire);
 			}
-			.attack.press.out {
-				opacity: 0.45;
-				border-style: dashed;
+			.crit {
+				color: var(--gold);
 			}
-			/* the wild ones */
-			.tray {
+			.miss {
+				color: var(--muted);
+				text-decoration: line-through;
+			}
+			/* the attacks: one line that scrolls sideways once it is full, a fade at the cut edge */
+			.attacks {
 				display: flex;
 				gap: 10px;
-				align-items: flex-end;
+				align-items: flex-start;
+				overflow-x: auto;
+				scrollbar-width: none;
 			}
+			.attacks.overflows {
+				mask-image: linear-gradient(to right, #000 82%, transparent);
+			}
+			.count {
+				font-size: 12px;
+				color: var(--muted);
+			}
+			/* a part of an attack's damage: its number, and its glyph when the types differ */
+			.part {
+				display: flex;
+				align-items: baseline;
+				gap: 2px;
+				white-space: nowrap;
+			}
+			.part i {
+				font-style: normal;
+				font-size: 11px;
+			}
+			/* W1 · the d20 as it fell, the damage under it */
 			.die {
+				flex: none;
 				display: grid;
 				justify-items: center;
 				gap: 2px;
@@ -209,269 +219,23 @@
 			.die.dead .face {
 				opacity: 0.35;
 			}
-			.die .tag {
+			.die .part {
 				font: 700 13px var(--display);
 			}
-			.ladder {
-				display: flex;
-				border: 1px solid var(--border-strong);
-				border-radius: 8px;
-				overflow: hidden;
-				font-size: 12px;
-			}
-			.ladder > div {
-				flex: 1;
-				padding: 2px 6px;
-				border-left: 1px solid var(--border-strong);
-				display: flex;
-				justify-content: space-between;
-				align-items: baseline;
-				gap: 4px;
-			}
-			.ladder > div:first-child {
-				border-left: 0;
-			}
-			.ladder b {
-				font: 700 16px var(--display);
-				color: var(--text);
-			}
-			.axis {
-				position: relative;
-				height: 38px;
-				margin: 0 6px;
-			}
-			.axis .rule {
-				position: absolute;
-				left: 0;
-				right: 0;
-				bottom: 12px;
-				border-top: 1px solid var(--border-strong);
-			}
-			.axis .mark {
-				position: absolute;
-				bottom: 12px;
-				transform: translateX(-50%);
-				display: grid;
-				justify-items: center;
-				font-size: 11px;
-				color: var(--muted);
-			}
-			.axis .mark b {
-				font: 700 14px var(--display);
-				color: var(--text);
-			}
-			.axis .mark .pin {
-				width: 2px;
-				height: 7px;
-				background: var(--text);
-			}
-			.axis .tick {
-				position: absolute;
-				bottom: 0;
-				transform: translateX(-50%);
-				font-size: 10px;
-				color: var(--muted);
-			}
-			.sup {
-				font: 700 24px var(--display);
-				letter-spacing: 0.02em;
-				display: flex;
-				gap: 14px;
-				align-items: baseline;
-			}
-			.sup sup {
-				font-size: 13px;
-				color: var(--accent-bright);
-				margin-left: 1px;
-			}
-			.fan {
-				position: relative;
-				height: 54px;
-			}
-			.card {
-				position: absolute;
-				bottom: 0;
-				width: 46px;
-				height: 50px;
-				border: 1px solid var(--border-strong);
-				border-radius: 6px;
-				background: var(--surface-2);
-				transform-origin: 50% 120%;
-				display: grid;
-				place-items: center;
-				font: 700 17px var(--display);
-			}
-			.card small {
-				position: absolute;
-				top: 2px;
-				left: 4px;
-				font: 600 10px var(--body);
-				color: var(--muted);
-			}
-			.card.gold small {
-				color: var(--gold);
-			}
-			.card.dead {
-				background: repeating-linear-gradient(45deg, var(--surface), var(--surface) 4px, var(--border) 4px, var(--border) 8px);
-				color: transparent;
-			}
-			.stairs {
-				display: flex;
-				gap: 2px;
-				align-items: flex-end;
-				font-size: 12px;
-			}
-			.stairs > div {
-				display: grid;
-				gap: 1px;
-				padding: 0 6px;
-				border-left: 1px solid var(--border);
-			}
-			.stairs > div:first-child {
-				border-left: 0;
-				padding-left: 0;
-			}
-			.stairs .run {
-				font: 700 15px var(--display);
-				color: var(--text);
-			}
-			.cols {
-				display: flex;
-				gap: 12px;
-			}
-			.cols > div {
+			/* N3 · a column per attack, the damage large, the to-hit small under it */
+			.column {
+				flex: none;
 				display: grid;
 				justify-items: start;
 				line-height: 1.15;
 			}
-			.cols b {
+			.column .part {
 				font: 700 18px var(--display);
 			}
-			.cols small {
+			.column small {
 				font-size: 11px;
-				color: var(--muted);
-			}
-			.miss {
-				color: var(--muted);
-				text-decoration: line-through;
-			}
-			.crit {
-				color: var(--gold);
-			}
-			.force {
-				color: var(--muted);
-				font-size: 13px;
-			}
-			.line {
-				display: flex;
-				align-items: baseline;
-				gap: 8px;
-				min-width: 0;
-			}
-			.push {
-				margin-left: auto;
-			}
-			.pill {
-				display: inline-flex;
-				align-items: baseline;
-				gap: 3px;
-				padding: 1px 6px;
-				border: 1px solid var(--border-strong);
-				border-radius: 999px;
-				white-space: nowrap;
-				font-size: 13px;
-			}
-			.pill b {
-				font: 700 14px var(--display);
-			}
-			.pills {
-				display: flex;
-				gap: 5px;
-				overflow-x: auto;
-			}
-			.count {
-				padding: 1px 8px;
-				border: 1px solid var(--border-strong);
-				border-radius: 999px;
-				font-size: 12px;
 				color: var(--muted);
 				white-space: nowrap;
-			}
-			/* the old and the current boxes, for reference */
-			.boxes {
-				display: grid;
-				grid-template-columns: repeat(auto-fit, minmax(7rem, 1fr));
-				gap: 6px;
-			}
-			.box {
-				padding: 6px 9px;
-				border: 1px solid var(--border);
-				border-radius: 11px;
-				background: var(--bg);
-			}
-			.box.tall .eyebrow {
-				font-size: 11px;
-				letter-spacing: 0.08em;
-				color: var(--muted);
-				text-transform: uppercase;
-			}
-			.box.tall .hit {
-				font: 700 26px var(--display);
-				line-height: 1.1;
-			}
-			.box.tall .formula {
-				font-size: 12px;
-				color: var(--muted);
-				border-bottom: 1px solid var(--border);
-				padding-bottom: 4px;
-			}
-			.box.tall .dmg {
-				font: 700 20px var(--display);
-				padding-top: 3px;
-			}
-			.box.flat {
-				display: flex;
-				align-items: baseline;
-				gap: 6px;
-			}
-			/* C: a small table, a column per attack */
-			table {
-				border-collapse: collapse;
-				font-size: 13px;
-			}
-			th {
-				font-weight: 400;
-				color: var(--muted);
-				text-align: left;
-				padding: 0 10px 0 0;
-				font-size: 11px;
-				text-transform: uppercase;
-				letter-spacing: 0.06em;
-			}
-			td {
-				padding: 0 10px;
-				text-align: right;
-				font: 700 15px var(--display);
-				border-left: 1px solid var(--border);
-			}
-			/* D: one summary line; the beams in the log once it is pressed */
-			.log {
-				margin: 0 12px 8px;
-				padding: 8px 12px;
-				background: var(--surface);
-				border: 1px solid var(--border);
-				border-radius: 11px;
-				font-size: 13px;
-			}
-			.log .beam {
-				display: grid;
-				grid-template-columns: 1.5rem 1fr auto;
-				gap: 8px;
-				padding: 3px 0;
-				border-top: 1px solid var(--border);
-			}
-			.log .beam:first-of-type {
-				border-top: 0;
 			}
 		</style>
 	</head>
@@ -479,289 +243,127 @@
 		<button id="theme" onclick="document.documentElement.classList.toggle('light')">Light / dark</button>
 		<h1>VOLLEY-STRIP · the phone's last roll for several attacks</h1>
 		<p class="say">
-			Eldritch Blast at level 5 is two beams, at 11 three, at 17 four — each its own to-hit and its own
-			damage. The strip above the tab bar says the last roll: the name, and one small line under it
-			with every attack as "to-hit → damage". The log (the scroll beside the strip) keeps every die
-			either way.
+			Several attacks in one action — Eldritch Blast's beams, Scorching Ray's rays — each with its own
+			to-hit and damage. The app does not know the target's AC, so it calls no hit and adds no total: a
+			natural 1 is the one miss it knows, a natural 20 the one hit, and the DM says the rest. The strip
+			turns over with every roll, so nothing in it waits for a press.
 		</p>
-
-		<h2>For reference: the boxes before, and the one-line boxes now</h2>
-		<div class="row" id="reference"></div>
-
 		<p class="say">
-			The app does not know the target's AC, so it cannot call a hit. It knows two things: a natural 1
-			always misses and a natural 20 always hits. Everything between is the DM's word — and a low roll
-			like 3 almost surely missed, so a total that adds it is a number the player reads out wrong.
-			Each variant is drawn for two beams, and for four (level 17) with a natural 20, a 16, a 3 and a
-			natural 1. The attacks in B2 are buttons: press them.
+			<b>Damage types.</b> When every attack deals one type, it stands once on the name's line and the
+			numbers go bare. When they differ — a beam under Hex is force and necrotic — each part carries its
+			glyph, the parts one over the other: the DM applies a resistance per type, so the parts are never
+			summed into one number.
 		</p>
-
-		<h2>B1 · no total: each attack's damage, the player adds what landed</h2>
 		<p class="say">
-			The strip never states a number it cannot know. Each attack is "to-hit → damage", the damage
-			bold; a natural 1 is struck through. Nothing to press, nothing to undo — the player sums the
-			hits the DM names.
+			<b>Many attacks.</b> The attacks stay on one line; past what fits at 360px (about five) the line
+			scrolls sideways and fades at its cut edge, and the name's line says how many there are. The strip
+			never grows a second row of attacks over the tab bar.
 		</p>
-		<div class="row" id="b1"></div>
-
-		<h2>B2 · the total of all, a press strikes a miss out</h2>
 		<p class="say">
-			The total counts every attack but a natural 1; the player presses the ones the DM calls a miss
-			and the total drops. One press per miss, and misses are the rarer case — but until they are
-			pressed, the total is the all-hit number.
+			Each variant is drawn for four cases: two beams; four beams with a natural 20, a 16, a 3 and a
+			natural 1; the same four under Hex; and Scorching Ray from a 9th-level slot, ten rays.
 		</p>
-		<div class="row" id="b2"></div>
 
-		<h2>Wild · five that need not match anything here</h2>
+		<h2>W1 · the dice as they fell</h2>
 		<p class="say">
-			Drawn to see what a volley could be, not what fits the app's current look.
+			Each attack is its d20 with the to-hit on its face and the damage under it. A natural 20 is a gold
+			die, a natural 1 a faded one with nothing under it.
 		</p>
-
-		<h3>W1 · the dice tray</h3>
-		<p class="say">Each attack is its d20 lying where it fell, the damage written under it. A natural 20 is a gold die, a natural 1 a faded one with nothing under it.</p>
 		<div class="row" id="w1"></div>
 
-		<h3>W2 · the total by the target's AC</h3>
+		<h2>N3 · the damage on top, the to-hit under it</h2>
 		<p class="say">
-			The app does not know the AC, so it says the total for each AC it could be: the attacks sorted,
-			each step of the ladder the sum of everything that would land. The DM says "16 hits" and the
-			player reads the step. A natural 20 counts in every step, a natural 1 in none.
+			A column per attack: the damage large, and its to-hit small under it — what the player says aloud
+			stands highest, the to-hit is the note the DM asks for.
 		</p>
-		<div class="row" id="w2"></div>
-
-		<h3>W3 · the rolls on an AC line</h3>
-		<p class="say">An axis of AC from 8 to 22; each attack a pin where its to-hit lands, its damage above. A roll below the axis sits at its left edge, a natural 20 at its right. The player sees at a glance which rolls stand above any AC the DM names.</p>
-		<div class="row" id="w3"></div>
-
-		<h3>W4 · to-hit with the damage as its power</h3>
-		<p class="say">One line of large type: each to-hit with its damage set as an exponent, <b>20¹³ 16⁶ 3⁸</b>. Two numbers per attack and no glyph between them.</p>
-		<div class="row" id="w4"></div>
-
-		<h3>W5 · a fanned hand of cards</h3>
-		<p class="say">Each attack a card, fanned from the highest to-hit, its to-hit in the corner and its damage in the middle. A natural 1 is a card face down.</p>
-		<div class="row" id="w5"></div>
-
-		<h2>Near · three closer to the app</h2>
-
-		<h3>N1 · the attacks sorted, a running total under each</h3>
-		<p class="say">The line of B1, sorted from the highest to-hit, and under each attack the sum if it and every one above it landed. The ladder of W2 in the strip's own type: the DM names the lowest roll that hit and the number under it is the total.</p>
-		<div class="row" id="n1"></div>
-
-		<h3>N2 · a range, not a total</h3>
-		<p class="say">The big number is what surely landed (the natural 20s) to everything but a natural 1: <b>13–27</b>. It never claims one value it does not know, and the attacks stay on the line under it.</p>
-		<div class="row" id="n2"></div>
-
-		<h3>N3 · the damage on top, the to-hit under it</h3>
-		<p class="say">A column per attack, the damage large and its to-hit small under it — what the player says aloud stands highest, and the to-hit is the note the DM asks for. No total.</p>
 		<div class="row" id="n3"></div>
 
 		<script>
-			const two = [
-				{ hit: 13, dmg: 7 },
-				{ hit: 9, dmg: 5 },
+			const GLYPH = { force: '⊙', necrotic: '☠', fire: '♨' };
+			const beam = (hit, parts, extra = {}) => ({ hit, parts, ...extra });
+			const force = (n) => [{ amount: n, type: 'force' }];
+			const hexed = (n, h) => [
+				{ amount: n, type: 'force' },
+				{ amount: h, type: 'necrotic' },
 			];
-			const four = [
-				{ hit: 20, dmg: 13, crit: true },
-				{ hit: 16, dmg: 6 },
-				{ hit: 3, dmg: 8 },
-				{ hit: 6, nat: 1, dmg: 4 },
+			const cases = [
+				{
+					caption: 'two beams',
+					name: 'Eldritch Blast',
+					beams: [beam(13, force(7)), beam(9, force(5))],
+				},
+				{
+					caption: 'four · a natural 20, a 16, a 3 and a natural 1',
+					name: 'Eldritch Blast',
+					beams: [beam(25, force(13), { crit: true }), beam(16, force(6)), beam(3, force(8)), beam(6, force(4), { nat: 1 })],
+				},
+				{
+					caption: 'the same four under Hex',
+					name: 'Eldritch Blast',
+					beams: [
+						beam(25, hexed(13, 7), { crit: true }),
+						beam(16, hexed(6, 2)),
+						beam(3, hexed(8, 5)),
+						beam(6, hexed(4, 3), { nat: 1 }),
+					],
+				},
+				{
+					caption: 'Scorching Ray, 9th level · ten rays',
+					name: 'Scorching Ray',
+					beams: [14, 21, 9, 17, 12, 25, 6, 19, 15, 11].map((hit, i) =>
+						beam(hit, [{ amount: [7, 9, 4, 6, 8, 5, 10, 3, 7, 6][i], type: 'fire' }], hit === 25 ? { crit: true } : {}),
+					),
+				},
 			];
 
-			const phone = (strip, above = '') => `
+			const typesOf = (beams) => [...new Set(beams.flatMap((b) => b.parts.map((p) => p.type)))];
+			const parts = (b, oneType) =>
+				b.parts
+					.map((p) => `<span class="part">${p.amount}${oneType ? '' : `<i class="glyph-${p.type}">${GLYPH[p.type]}</i>`}</span>`)
+					.join('');
+			const nameLine = ({ name, beams }) => {
+				const types = typesOf(beams);
+				const said =
+					types.length === 1
+						? `<span class="glyph-${types[0]}">${GLYPH[types[0]]}</span> ${types[0]}`
+						: types.map((t) => `<span class="glyph-${t}">${GLYPH[t]}</span>`).join(' ');
+				return `<div class="line"><span class="name">${name}</span><span class="count">×${beams.length}</span><span class="types">${said}</span></div>`;
+			};
+
+			const phone = (strip) => `
 				<div class="phone">
 					<div class="list">
 						<div class="spell">Fire Bolt <small>cantrip · 2d10 fire</small></div>
 						<div class="spell">Hex <small>1st · 1d6 necrotic</small></div>
 					</div>
-					${above}
 					<div class="strip-wrap"><div class="strip"><div class="strip-body">${strip}</div>
 						<div class="cue">☰</div><div class="cue">⚄</div></div></div>
 					<div class="tabs"><span>☆</span><span>⚔</span><span class="on">✦</span><span>≡</span><span>▣</span><span>◯</span></div>
 				</div>`;
-			const fig = (caption, html) => `<figure><figcaption>${caption}</figcaption>${html}</figure>`;
-			const both = (id, draw) => {
-				document.getElementById(id).innerHTML =
-					fig('two beams', phone(draw(two))) + fig('four · a 20, a 16, a 3 and a natural 1', phone(draw(four)));
-			};
-
-			const head = (beams) =>
-				`<div class="line"><span class="name">Eldritch Blast</span><span class="count push">${beams.length} attacks</span></div>`;
-			document.getElementById('reference').innerHTML =
-				fig(
-					'before · a tall box each',
-					phone(
-						head(two) +
-							`<div class="boxes">${two
-								.map(
-									(b, i) =>
-										`<div class="box tall"><div class="eyebrow">Attack ${i + 1}</div><div class="hit">${b.hit}</div><div class="formula">to hit · d20 ${b.hit - 5} + 5</div><div class="dmg">${b.dmg} <span class="force">⊙</span></div></div>`,
-								)
-								.join('')}</div>`,
-					),
-				) +
-				fig(
-					'now · one-line boxes',
-					phone(
-						head(two) +
-							`<div class="boxes">${two
-								.map(
-									(b, i) =>
-										`<div class="box flat"><span class="muted small">${i + 1}</span><span class="num">${b.hit}</span><span class="push muted">→</span><span class="num">${b.dmg}</span><span class="force">⊙</span></div>`,
-								)
-								.join('')}</div>`,
-					),
-				);
-
-			const attackText = (b) =>
-				b.nat === 1
-					? `<span class="miss">nat 1</span>`
-					: `<span class="${b.crit ? 'crit' : ''}">${b.hit}</span> → <b>${b.dmg}</b>`;
-			both(
-				'b1',
-				(beams) =>
-					`<div class="line"><span class="name">Eldritch Blast</span><span class="force push">⊙ force</span></div>
-					 <div class="attacks">${beams.map((b) => `<span class="attack">${attackText(b)}</span>`).join('')}</div>`,
-			);
-
-			// B2: each attack a button; `counted` is what the total adds
-			const pressable = (id, startsCounted) => {
+			const drawAll = (id, attack) => {
 				const host = document.getElementById(id);
-				const draw = (beams) => {
-					const counted = beams.map(startsCounted);
-					const render = () => {
-						const sum = beams.reduce((n, b, i) => n + (counted[i] ? b.dmg : 0), 0);
-						const shown = counted.some(Boolean) ? sum : '—';
-						return `<div class="line"><span class="name">Eldritch Blast</span><span class="push big">${shown}</span><span class="force">⊙ force</span></div>
-							<div class="attacks">${beams
-								.map((b, i) =>
-									b.nat === 1 || b.crit
-										? `<span class="attack">${attackText(b)}</span>`
-										: `<button class="attack press ${counted[i] ? '' : 'out'}" data-i="${i}">${attackText(b)}</button>`,
-								)
-								.join('')}</div>`;
-					};
-					const figure = document.createElement('div');
-					const body = () => figure.querySelector('.strip-body');
-					figure.addEventListener('click', (e) => {
-						const button = e.target.closest('button.press');
-						if (!button) return;
-						const i = Number(button.dataset.i);
-						counted[i] = !counted[i];
-						body().innerHTML = render();
-					});
-					figure.innerHTML = phone(render());
-					return figure;
-				};
-				host.append(fig2('two beams', draw(two)), fig2('four · a 20, a 16, a 3 and a natural 1', draw(four)));
+				host.innerHTML = cases
+					.map((c) => {
+						const oneType = typesOf(c.beams).length === 1;
+						const strip = nameLine(c) + `<div class="attacks">${c.beams.map((b) => attack(b, oneType)).join('')}</div>`;
+						return `<figure><figcaption>${c.caption}</figcaption>${phone(strip)}</figure>`;
+					})
+					.join('');
+				for (const line of host.querySelectorAll('.attacks')) {
+					line.classList.toggle('overflows', line.scrollWidth > line.clientWidth);
+				}
 			};
-			const fig2 = (caption, node) => {
-				const figure = document.createElement('figure');
-				figure.innerHTML = `<figcaption>${caption}</figcaption>`;
-				figure.append(node);
-				return figure;
-			};
-			pressable('b2', (b) => b.nat !== 1);
 
-			// the wild and near ones
-			const rank = (b) => (b.crit ? 99 : b.nat === 1 ? -99 : b.hit);
-			const sortedDown = (beams) => [...beams].sort((a, b) => rank(b) - rank(a));
-			const landsAlways = (b) => b.crit;
-			const canLand = (b) => b.nat !== 1;
-			const nameLine = (right = '') =>
-				`<div class="line"><span class="name">Eldritch Blast</span>${right}<span class="force ${right ? '' : 'push'}">⊙ force</span></div>`;
-
-			both('w1', (beams) =>
-				nameLine() +
-				`<div class="tray">${beams
-					.map((b) => `<div class="die ${b.crit ? 'gold' : ''} ${b.nat === 1 ? 'dead' : ''}"><div class="face">${b.nat === 1 ? 1 : b.hit}</div><div class="tag">${b.nat === 1 ? '&nbsp;' : b.dmg}</div></div>`)
-					.join('')}</div>`,
+			drawAll('w1', (b, oneType) =>
+				b.nat === 1
+					? `<div class="die dead"><div class="face">1</div></div>`
+					: `<div class="die ${b.crit ? 'gold' : ''}"><div class="face">${b.hit}</div>${parts(b, oneType)}</div>`,
 			);
 
-			const steps = (beams) => {
-				// each step: the ACs a roll of `hit` beats, and the sum of everything at or above it
-				const can = sortedDown(beams).filter(canLand);
-				const out = [];
-				let sum = 0;
-				can.forEach((b, i) => {
-					sum += b.dmg;
-					const next = can[i + 1];
-					if (next && !next.crit && next.hit === b.hit) return;
-					out.push({ from: next && !next.crit ? next.hit + 1 : null, to: b.crit ? null : b.hit, sum });
-				});
-				// above the highest ordinary roll nothing lands but a natural 20
-				if (can.length && !can[0].crit) out.unshift({ from: can[0].hit + 1, to: null, sum: 0 });
-				return out;
-			};
-			both('w2', (beams) =>
-				nameLine() +
-				`<div class="ladder">${steps(beams)
-					.reverse()
-					.map((st) => `<div><span>AC ${st.to === null ? `${st.from}+` : st.from === null ? `≤${st.to}` : `${st.from}–${st.to}`}</span><b>${st.sum}</b></div>`)
-					.join('')}</div>`,
-			);
-
-			const axisAt = (hit) => `${((Math.min(Math.max(hit, 8), 22) - 8) / 14) * 100}%`;
-			both('w3', (beams) =>
-				nameLine() +
-				`<div class="axis"><div class="rule"></div>${[10, 15, 20].map((t) => `<span class="tick" style="left:${axisAt(t)}">${t}</span>`).join('')}${beams
-					.filter(canLand)
-					.map((b) => `<span class="mark" style="left:${b.crit ? '100%' : axisAt(b.hit)}"><b class="${b.crit ? 'crit' : ''}">${b.dmg}</b><span class="pin"></span></span>`)
-					.join('')}</div>`,
-			);
-
-			both('w4', (beams) =>
-				nameLine() +
-				`<div class="sup">${beams
-					.map((b) => (b.nat === 1 ? `<span class="miss small">nat 1</span>` : `<span class="${b.crit ? 'crit' : ''}">${b.hit}<sup>${b.dmg}</sup></span>`))
-					.join('')}</div>`,
-			);
-
-			both('w5', (beams) => {
-				const hand = sortedDown(beams);
-				const mid = (hand.length - 1) / 2;
-				return (
-					nameLine() +
-					`<div class="fan">${hand
-						.map(
-							(b, i) =>
-								`<div class="card ${b.crit ? 'gold' : ''} ${b.nat === 1 ? 'dead' : ''}" style="left:${i * 34}px;transform:rotate(${(i - mid) * 7}deg)"><small>${b.nat === 1 ? '' : b.hit}</small>${b.nat === 1 ? '' : b.dmg}</div>`,
-						)
-						.join('')}</div>`
-				);
-			});
-
-			both('n1', (beams) => {
-				let sum = 0;
-				return (
-					nameLine() +
-					`<div class="stairs">${sortedDown(beams)
-						.map((b) => {
-							if (b.nat === 1) return `<div><span class="miss">nat 1</span><span>&nbsp;</span></div>`;
-							sum += b.dmg;
-							return `<div><span><span class="${b.crit ? 'crit' : ''}">${b.hit}</span> → ${b.dmg}</span><span class="run">${sum}</span></div>`;
-						})
-						.join('')}</div>`
-				);
-			});
-
-			both('n2', (beams) => {
-				const sure = beams.filter(landsAlways).reduce((n, b) => n + b.dmg, 0);
-				const most = beams.filter(canLand).reduce((n, b) => n + b.dmg, 0);
-				return (
-					nameLine(`<span class="push big">${sure === most ? most : `${sure}–${most}`}</span>`) +
-					`<div class="attacks">${beams.map((b) => `<span class="attack">${attackText(b)}</span>`).join('')}</div>`
-				);
-			});
-
-			both('n3', (beams) =>
-				nameLine() +
-				`<div class="cols">${beams
-					.map((b) =>
-						b.nat === 1
-							? `<div><b class="miss">—</b><small>nat 1</small></div>`
-							: `<div><b>${b.dmg}</b><small class="${b.crit ? 'crit' : ''}">to hit ${b.hit}</small></div>`,
-					)
-					.join('')}</div>`,
+			drawAll('n3', (b, oneType) =>
+				b.nat === 1
+					? `<div class="column"><span class="part miss">—</span><small>nat 1</small></div>`
+					: `<div class="column">${parts(b, oneType)}<small class="${b.crit ? 'crit' : ''}">to hit ${b.hit}</small></div>`,
 			);
 		</script>
 	</body>
