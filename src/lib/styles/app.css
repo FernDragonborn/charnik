@@ -77,7 +77,8 @@ select optgroup {
 	border: 0;
 }
 
-/* Skip-to-content link: hidden until focused (keyboard users tab to it first). */
+/* Skip-to-content link: hidden until the KEYBOARD focuses it (keyboard users tab to it first) — a
+   focus put there by script after a press does not match `:focus-visible`, so a finger never sees it. */
 .skip-link {
 	position: absolute;
 	inset-inline-start: var(--space-2);
@@ -90,7 +91,7 @@ select optgroup {
 	border-radius: var(--radius-md);
 	transition: top 0.15s ease;
 }
-.skip-link:focus {
+.skip-link:focus-visible {
 	top: var(--space-2);
 }
 

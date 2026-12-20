@@ -328,7 +328,7 @@ A shared class lives in exactly ONE place. Reuse before making a scoped lookalik
 | `.setting-label` | components.css |  |
 | `.setting-options` | components.css |  |
 | `.setting-row` | components.css | settings option rows (label + pill options / value), shared by the General + Data tabs and the dev previews — one row… |
-| `.skip-link` | app.css | Skip-to-content link: hidden until focused (keyboard users tab to it first). |
+| `.skip-link` | app.css | Skip-to-content link: hidden until the KEYBOARD focuses it (keyboard users tab to it first) — a focus put there by sc… |
 | `.slabtoggle` | components.css | whole label clickable to collapse (chev + name), no button box |
 | `.source-line` | components.css |  |
 | `.stepper` | components.css | --- number stepper: a count you can nudge either way (class level, ability scores, item qty) --- |

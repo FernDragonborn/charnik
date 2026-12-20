@@ -76,6 +76,7 @@
 		"pixelmatch": "^8.0.0",
 		"playwright": "^1.66.0",
 		"pngjs": "^7.0.0",
+		"postcss": "^8.5.35",
 		"postcss-html": "^2.0.1",
 		"prettier": "^3.10.3",
 		"prettier-plugin-svelte": "^4.2.0",
