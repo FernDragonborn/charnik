@@ -2944,6 +2944,7 @@
 		}
 	},
 	"update": {
+		"webReady": "A new version of Charnik is in",
 		"ready": "Update",
 		"tooltip": "Version {version} is ready — click to install and restart",
 		"downloading": "Downloading update… {progress}%",

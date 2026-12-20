@@ -69,7 +69,9 @@ cycle.
   folder picker. Browser storage is evictable, so **export is the backup story**. The build installs
   as an app (`static/manifest.webmanifest`) and opens offline: `src/service-worker/` caches every
   file of the deploy under its version, is registered on the web only (a desktop build ships its own
-  files), and a new deploy takes over once every tab of the old one is closed.
+  files), and a new deploy takes over once every tab of the old one is closed — or at once, when the player
+  presses Update on the standing notice that says it is in (`src/lib/web/web-update.ts`), which saves
+  what is pending and reloads. It never reloads on its own, as the player may be mid-edit.
 
 **`dataDir` is a folder the user can FIND.** "You own your data as plain CSV" is not true of a
 hidden per-app directory nobody can name, so the default is `<documentDir>/charnik` — visible, and

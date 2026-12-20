@@ -1,12 +1,14 @@
 /*
  * The web build's offline shell: every file of this deploy is cached under its version, so an
  * installed Charnik opens with no network. The person's data is in IndexedDB, not here; a new
- * deploy takes over once every tab of the old one is closed, so a page never meets chunks from a
- * deploy other than its own.
+ * deploy takes over once every tab of the old one is closed, or when the player presses Update on
+ * the notice that says it is in (`web-update.ts`), which reloads — so a page never meets chunks from
+ * a deploy other than its own.
  */
 import { self } from '$app/service-worker';
 import { assets, immutable, prerendered } from '$app/manifest';
 import { version } from '$app/env';
+import { TAKE_OVER } from '#lib/web/web-update-message.ts';
 
 const CACHE = `charnik-${version}`;
 // the worker is served from the base path, so its scope is where every manifest path starts
@@ -22,6 +24,10 @@ const SHELL_SET = new Set(SHELL);
 
 self.addEventListener('install', (event) => {
 	event.waitUntil(caches.open(CACHE).then((cache) => cache.addAll(SHELL)));
+});
+
+self.addEventListener('message', (event) => {
+	if (event.data === TAKE_OVER) void self.skipWaiting();
 });
 
 self.addEventListener('activate', (event) => {
