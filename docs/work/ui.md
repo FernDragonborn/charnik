@@ -66,6 +66,6 @@
   of ten strings, which is nothing beside what the app already carries. Constraint (b) — tutorials
   repel — stands on its own and is the real reason.
 
-- [ ] **NOTES-PANEL · the Notes panel is redone as a whole.** The maintainer's call, later than the
+- [ ] **NOTES-PANEL · the Notes panel is redone as a whole.** Later than the
   rest of this wave. **Left:** the pick among `design-preview/notes-panel-variants.html`, then the
   build.

@@ -305,7 +305,7 @@ side.
 **What a player arranges follows the screen, not the width** (`character/arrangement.ts`). The wide and
 the narrow desktop read and write one row order and one set of pins, so a window dragged small keeps
 the sheet its player arranged. The phone keeps its own — a player does not carry one sheet from a phone
-to a desktop, the maintainer's call — and it starts as a copy of the desktop's at the first change made
+to a desktop — and it starts as a copy of the desktop's at the first change made
 on a phone, so arranging there never begins from nothing. Hidden tabs are kept per compact layout
 (`ui.playTabsHidden`); the wide desktop's panel order and collapsed panels are its own.
 
@@ -328,8 +328,8 @@ On the narrow desktop the character block opens its parts in place (`narrow-desk
 the hit points open damage, healing and temporary hit points with exhaustion beside them (D5), the
 field stands open in the block from 760px (D6), the AC opens what it is made of with the defenses
 and senses (D10), and the name opens level, proficiency bonus, species, background, edition and
-advancement — in the narrow window only, so the block keeps the name and the numbers, the
-maintainer's call (D11). The turn fits one line from 360px: below 760px its pills drop their words
+advancement — in the narrow window only, so the block keeps the name and the numbers (D11). The turn
+fits one line from 360px: below 760px its pills drop their words
 and keep their names. Each column scrolls on its own, and the page never does; `layout-widths.mjs`
 fails on a document taller than the window.
 
@@ -1323,7 +1323,7 @@ too, with the shortcut beside it — the menu sends the row's own control that S
 opens under the row as it would by hand. A weapon's properties are read here, not on its hover, which
 keeps only the row's notes. Spells show the casting profile's parts and a feature opens the shared
 own-words editor. Escape leaves the editor first, then returns from the row menu to its trigger.
-On a row the menu takes the browser's own context menu's place — the maintainer's call — and the
+On a row the menu takes the browser's own context menu's place, and the
 open menu refuses the browser's too, since the context-menu key sends one to wherever the focus went
 after it opened ours. A second finger or a scroll cancels a hold. Dismissing the own-words editor
 saves, an arrow restores the original, and a toast offers Undo (P45–P45b).
