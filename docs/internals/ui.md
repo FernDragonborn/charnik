@@ -280,7 +280,7 @@ The play screen chooses among three layouts live (`config/narrow-window.ts`, `pl
   to close it. What the head opens — the hit points' pad, the rests, AC, the effects — drops from the
   head across the screen's width, where the finger already is. The system Back closes either before it
   leaves the page, by a step each drawer keeps in the history through SvelteKit's shallow routing
-  (`back-closes.ts`), taken back out when the drawer closes in the page. It stands above the
+  (`back-closes.ts`), taken back out when the drawer closes in the page. A drawer opens on an empty search: what was typed last time is not what is looked for now. It stands above the
   keyboard: the page is resized for it (`interactive-widget` in `app.html`), and where a browser
   only shrinks what is seen, the drawer is lifted by the keyboard's height. The screen is edge to edge: the head and the bars span
   the width and only the tab's content keeps a gutter. The head (`NarrowHead` `phone`) is three tight
@@ -345,6 +345,10 @@ keyboard joined is typed on:
 - **The keyboard's aids answer only the keyboard.** The skip link opens on `:focus-visible`, never on
   a focus a script put there after a press, and the focus put back after a removal
   (`keepFocusOnPage`) is not put back after a finger's press.
+- **What a finger opened is laid out for the hand over it.** A hint stands above the value, with
+  a gap, and under it only where the top edge leaves no room. A surface closed after a finger hands
+  the focus back without the ring (`focusBack`): the browser rings a focus a script puts down after
+  any key, and a phone's own keyboard typing a search counts.
 - **A finger's press takes no keyboard.** The tray's modifier opens the number pad, and a picker's
   search box does not take the focus on entry, after a finger's press; after a key both are the
   desktop's.

@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { focusBack } from '#lib/stores/input-modality.svelte.ts';
 	// One field that names a character and opens a list to type in: the way to pick one out of
 	// twenty without a switch that only scales to two. ↑/↓ move, Enter picks, Escape closes.
 	import Icon from '#lib/components/Icon.svelte';
@@ -43,7 +44,7 @@
 	/** Closing gives the focus back to the field, not to the page the list vanished from. */
 	function close() {
 		open = false;
-		trigger?.focus();
+		focusBack(trigger);
 	}
 	function pick(id: string) {
 		value = id;

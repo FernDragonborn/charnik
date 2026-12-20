@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { focusBack } from '#lib/stores/input-modality.svelte.ts';
 	// The hit line under a finger: the amount and its type as one press that opens the number pad
 	// (`HpPad`), since a field would call up the phone's keyboard over half the sheet.
 	import DamageIcon from '#lib/components/DamageIcon.svelte';
@@ -38,7 +39,7 @@
 			ondone={() => {
 				const back = anchor;
 				anchor = null;
-				back?.focus();
+				focusBack(back);
 			}}
 		/>
 	</HeadPopover>

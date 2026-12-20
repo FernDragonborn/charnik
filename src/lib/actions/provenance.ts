@@ -1,3 +1,4 @@
+import { inputModality } from '#lib/stores/input-modality.svelte.ts';
 import type { Action } from 'svelte/action';
 import { FOCUSABLE } from './trapFocus';
 import { renderContentMarkdown } from '#lib/content/markdown.ts';
@@ -110,7 +111,9 @@ function popoverElement(): HTMLDivElement {
 	return popover;
 }
 
-/** Under the value, flipped above once the room below runs out, and never off either edge. */
+/** Under the value, flipped above once the room below runs out, and never off either edge. After a
+ *  finger's press the other way round — above it, under it only where the top edge leaves no room —
+ *  since the finger that held the value covers what is under it. */
 function place(node: HTMLElement, tip: HTMLDivElement): void {
 	const at = node.getBoundingClientRect();
 	const size = tip.getBoundingClientRect();
@@ -119,9 +122,16 @@ function place(node: HTMLElement, tip: HTMLDivElement): void {
 		Math.max(EDGE_PX, window.innerWidth - size.width - EDGE_PX),
 	);
 	const below = at.bottom + GAP_PX;
-	const fitsBelow = below + size.height <= window.innerHeight - EDGE_PX;
+	const above = at.top - size.height - GAP_PX;
+	const top = inputModality.byFinger
+		? above >= EDGE_PX
+			? above
+			: below
+		: below + size.height <= window.innerHeight - EDGE_PX
+			? below
+			: Math.max(EDGE_PX, above);
 	tip.style.left = `${left}px`;
-	tip.style.top = `${fitsBelow ? below : Math.max(EDGE_PX, at.top - size.height - GAP_PX)}px`;
+	tip.style.top = `${top}px`;
 }
 
 function hide(): void {

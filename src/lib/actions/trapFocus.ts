@@ -1,3 +1,4 @@
+import { focusBack } from '#lib/stores/input-modality.svelte.ts';
 import type { Action } from 'svelte/action';
 
 /** Elements that can hold keyboard focus — the tab ring a trapped dialog cycles within, and the
@@ -67,7 +68,7 @@ export const trapFocus: Action<HTMLElement, HTMLElement | null | undefined> = (n
 	return {
 		destroy() {
 			node.removeEventListener('keydown', onKeydown);
-			previouslyFocused?.focus?.();
+			if (previouslyFocused instanceof HTMLElement) focusBack(previouslyFocused);
 		},
 	};
 };

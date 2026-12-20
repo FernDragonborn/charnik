@@ -13,6 +13,13 @@
 	const asking = $derived(combat.forms.asking);
 	let query = $state('');
 	let previewId = $state<string | null>(null);
+	// the dialog stays mounted between questions, so a closed one is cleared: the next opens on an
+	// empty search and nothing read
+	$effect(() => {
+		if (asking) return;
+		query = '';
+		previewId = null;
+	});
 
 	const sections = $derived.by(() => {
 		const byRating = new Map<string, NonNullable<typeof asking>['options']>();
