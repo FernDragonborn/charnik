@@ -25,8 +25,12 @@ that were still text, and a pass over every screen for what a player could not r
   which stays in sight with the dice tray.
 
 - **A volley shows every attack.** The last-roll line used to show only a volley's last beam; it now
-  says the whole action, and on a phone each attack is its own box — the to-hit large, the damage
-  with its parts by type.
+  says the whole action, and on a phone each attack is its d20 with its damage under it — a natural
+  20 gold, a natural 1 red with "miss". No total: only the DM knows which hit.
+
+- **A phone is a finger's screen.** A tap no longer leaves a button lit as if a mouse hovered it, and
+  the "Skip to content" link no longer drops in under a finger. The "Mobile is in deep alpha" warning
+  is gone.
 
 - **An attack in the roll log is one line**: its name, what it hits and what it deals. A volley is
   a small table, a column per attack, with the total at its name. Press an attack to give it

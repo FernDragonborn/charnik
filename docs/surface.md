@@ -8,7 +8,7 @@ BEFORE writing a CSS class or a TS helper, so existing ones get reused instead o
 Regenerate with `pnpm surface`. Covers `src/lib` only (routes/tests excluded),
 EXCEPT the duplicate-suspects section, which scans all of `src`.
 
-## Duplicate suspects (156)
+## Duplicate suspects (155)
 
 Review list, NOT a gate: same names / identical bodies / identical literal arrays in
 2+ files. Before adding to it, check whether the shared home already exists; before
@@ -97,7 +97,6 @@ reused for genuinely different things) — judge, then either merge or leave.
 - `DEATH_SAVE_TRACK` ×2 — src/lib/play/hit-points.ts · src/lib/table-link/wire-schema.ts
 - `deleteDraft` ×2 — src/lib/character/draft-repository.ts · src/lib/drafts/store.ts
 - `DEPTH` ×2 — src/lib/play/delta.ts · src/routes/build/draft-history.svelte.ts
-- `dismiss` ×2 — src/lib/components/MobileWarning.svelte · src/routes/DataFolderNotice.svelte
 - `DRAFTS_DIR` ×2 — src/lib/character/draft-repository.ts · src/lib/drafts/store.ts
 - `editionRank` ×2 — src/lib/content/edition-pairs.ts · src/lib/content/grouping.ts
 - `EFFECT_KINDS` ×2 — src/lib/content/schemas.ts · src/lib/effects/token-parser.ts
@@ -349,7 +348,7 @@ A shared class lives in exactly ONE place. Reuse before making a scoped lookalik
 | `.visually-hidden` | app.css | Screen-reader-only content (labels, live regions). |
 | `.vulnerable` | components.css |  |
 
-## Shared components (67)
+## Shared components (66)
 
 | Component | Props | Purpose |
 | --- | --- | --- |
@@ -394,7 +393,6 @@ A shared class lives in exactly ONE place. Reuse before making a scoped lookalik
 | **LinkedRows** | `parent`, `graph`, `locale`, `onopen`, `onadd` | The linked half of an article that owns a second table (`linked-tables.ts` says which): the |
 | **Loading** | `message`, `error` | Full-view loading screen shown while the sheet/content is being loaded (the derive can take a |
 | **MissingContentModal** | — | The rules are gone (REL-4). |
-| **MobileWarning** | `onDismiss` |  |
 | **MonsterHead** | `detail`, `monster`, `editable`, `draft`, `titleAside` |  |
 | **NoCharacter** | `body` | Shared empty state for the play views (Combat / Spellbook) and the roster when there's no character — |
 | **NumberPad** | `typed`, `signed` | One pad for every amount under a finger (`internals/ui.md` ▸ A narrow window): the hit points, |
@@ -3198,4 +3196,4 @@ A shared class lives in exactly ONE place. Reuse before making a scoped lookalik
 - `function offerWebUpdates` — Offer the waiting version now and whenever one finishes installing; ask for one on every return.
 
 ---
-_68 tokens · 122 global classes · 67 components · 1916 exports across 284 modules · 156 duplicate suspects._
+_68 tokens · 122 global classes · 66 components · 1916 exports across 284 modules · 155 duplicate suspects._

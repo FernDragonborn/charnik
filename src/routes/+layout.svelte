@@ -77,7 +77,6 @@
 		openExternalUrl,
 		onWindowCloseRequested,
 	} from '#lib/storage/tauri.ts';
-	import MobileWarning from '#lib/components/MobileWarning.svelte';
 	import {
 		RELOAD_INTENT,
 		flushPendingWrites,
@@ -619,8 +618,6 @@
 	{@render children()}
 </main>
 
-<MobileWarning onDismiss={() => document.getElementById('main')?.focus({ preventScroll: true })} />
-
 <CommandPalette />
 
 <CharacterConflictDialog />
@@ -845,8 +842,8 @@
 	   393px viewport, which scrolls the whole DOCUMENT sideways on every route. So it wraps —
 	   identity and controls keep the first row, the nav takes a scrollable second one — and the two
 	   labelled controls collapse to their icon. Both carry an aria-label, because the bug chip is the
-	   ONLY way into the diagnostics bundle: it may shrink, never disappear. The threshold matches
-	   MobileWarning's own, so the banner and the layout agree on where narrow starts. */
+	   ONLY way into the diagnostics bundle: it may shrink, never disappear. The threshold is
+	   NARROW_WINDOW_QUERY's, spelled out because a media condition cannot read a variable. */
 	@media (max-width: 800px) {
 		/* ONE row, as the narrow desktop mock draws it: the navigation slides sideways if it must, and
 		   every control but the search waits behind ⋯ */

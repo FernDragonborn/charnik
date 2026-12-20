@@ -6,7 +6,7 @@
  *   BASE=http://localhost:PORT node tools/visual/arrange.mjs
  */
 import { chromium } from 'playwright';
-import { dismissMobileWarning, viewportOptions } from './play-viewports.mjs';
+import { viewportOptions } from './play-viewports.mjs';
 
 const BASE = process.env.BASE || 'http://localhost:5173';
 const PROFILES = [
@@ -28,7 +28,6 @@ for (const p of PROFILES) {
 	const page = await ctx.newPage();
 	await page.goto(`${BASE}/combat`);
 	await page.waitForSelector('main .phone-play, main .column-play', { timeout: 20000 });
-	await dismissMobileWarning(page);
 	const press = async (loc) => {
 		if (p.via === 'tap') return loc.tap();
 		if (p.via === 'click') return loc.click();
@@ -92,7 +91,6 @@ for (const p of PROFILES) {
 	await page.waitForTimeout(1500);
 	await page.reload();
 	await page.waitForSelector('main .phone-play, main .column-play', { timeout: 20000 });
-	await dismissMobileWarning(page);
 	check('reload: Actions still hidden', !(await tabs()).includes('Actions'));
 
 	// show it again

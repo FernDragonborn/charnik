@@ -24,7 +24,7 @@ import { chromium } from 'playwright';
 import { PNG } from 'pngjs';
 import pixelmatch from 'pixelmatch';
 import { readFileSync, writeFileSync, existsSync, mkdirSync } from 'node:fs';
-import { dismissMobileWarning, PLAY_VIEWPORTS, viewportOptions } from './play-viewports.mjs';
+import { PLAY_VIEWPORTS, viewportOptions } from './play-viewports.mjs';
 
 const BASE = process.env.BASE || 'http://localhost:5173';
 const UPDATE = process.argv.includes('--update');
@@ -327,7 +327,6 @@ async function capturePass(page, vp, drifted) {
 			const name = vp.width === 1280 ? st.name : `${st.name}@${vp.width}`;
 			try {
 				await page.goto(`${BASE}${route.path}`, { waitUntil: 'networkidle' });
-				await dismissMobileWarning(page);
 				await page.waitForSelector(route.playLayout ? vp.play : route.wait, { timeout: 15000 });
 			} catch {
 				console.log(`! ${name}: route ${route.path} did not load (skipped)`);
