@@ -492,6 +492,7 @@
 			"needClass": "Оберіть клас, щоб побачити, як він накладає закляття.",
 			"groupCantrips": "Замовляння",
 			"groupLevel": "{level} рівень",
+			"groupOutsideRules": "Обрано поза правилами",
 			"concentration": "Концентрація",
 			"ritual": "Ритуал",
 			"noSlotsEver": "без комірок — це накладання їх не дає"

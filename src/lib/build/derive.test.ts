@@ -372,6 +372,18 @@ describe('buildSpellPicker', () => {
 		expect(picker[0]?.groups[1]?.spells.map((s) => s.id)).toEqual(['fireball']);
 	});
 
+	it('STRICT-SWITCH-PICKS: a pick Strict would not offer is listed apart, not hidden', () => {
+		const picker = buildSpellPicker({
+			allSpells,
+			sheet: sheetOf(caster('wizard', [fireBolt, fireball, wish], 3, 15)),
+			graph,
+			strict: true,
+			selectedSpells: [cureWounds.effectiveId, wish.effectiveId, fireball.effectiveId]
+		});
+		expect(picker[0]?.outsideRules.map((s) => s.id)).toEqual(['cure_wounds', 'wish']);
+		expect(picker[0]?.groups.flatMap((g) => g.spells.map((s) => s.id))).not.toContain('wish');
+	});
+
 	it('Free lifts both gates', () => {
 		const picker = buildSpellPicker({
 			allSpells,

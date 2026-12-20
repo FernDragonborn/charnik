@@ -213,7 +213,14 @@ export function buildSpellPicker({
 			cap: book.grants.reduce((total, grant) => total + grant.count, 0),
 			learned: book.entries.filter((entry) => !entry.spellbook?.copied).length,
 		} : null;
-		return { profile, groups, cantripsChosen, leveledChosen, bookCounts };
+		// Strict narrows the pool, never the draft: a pick made in Free that Strict would not offer is
+		// still had, so it is listed apart — said, and one press from being let go — rather than hidden
+		const pooled = new Set(pool.map((s) => s.effectiveId));
+		const outsideRules = chosenForThisClass
+			.filter((id) => !pooled.has(id))
+			.map((id) => graph.get(id))
+			.filter((row): row is LoadedRow => row?.type === 'spell');
+		return { profile, groups, outsideRules, cantripsChosen, leveledChosen, bookCounts };
 	});
 }
 

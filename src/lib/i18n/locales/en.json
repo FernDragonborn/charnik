@@ -492,6 +492,7 @@
 			"needClass": "Choose a class to see its spellcasting.",
 			"groupCantrips": "Cantrips",
 			"groupLevel": "Level {level}",
+			"groupOutsideRules": "Picked outside the rules",
 			"concentration": "Concentration",
 			"ritual": "Ritual",
 			"noSlotsEver": "no slots — this casting brings none"
