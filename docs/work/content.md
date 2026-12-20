@@ -4,6 +4,12 @@
 > [`../internals/content.md`](../internals/content.md) and [`../internals/packs.md`](../internals/packs.md); the
 > ORDER is [`plan.md`](../plan.md) ▸ Implementation order.
 
+- [ ] **SRD-SHORT-TEXT · a short text beside the long ones — to think through.** Some SRD articles
+  are long, and a row, a card or a hint shows all of it or a cut. Open before it is built: whether a
+  short text is a column of its own (`summary_<locale>`) a human writes and a producer sibling fills,
+  which rows want one, and where it shows instead of the full text. Nothing in `src/` may cut a
+  summary out of the prose itself. **Left:** the discussion.
+
 - [~] **MASTERY-HALF · weapon mastery. The picks, the rules text, the numbers and the extra attacks ship; the tail is surfaces.**
   The weapon half was always data — every 2024 weapon carries its one `mastery:<name>` (5.5e only;
   2014 has no such rule) — and nothing read it, because RAW the property does nothing until a feature
