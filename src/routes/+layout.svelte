@@ -454,6 +454,8 @@
 <header
 	class="topbar"
 	class:tucked={ui.topbarTucked && !ui.topbarPulled}
+	class:revealed={ui.topbarTucked && ui.topbarPulled}
+	class:following={ui.topbarTucked && !ui.topbarPulled && ui.topbarPull > 0}
 	style:max-height={ui.topbarTucked && !ui.topbarPulled && ui.topbarPull
 		? `${ui.topbarPull}px`
 		: undefined}
@@ -824,6 +826,22 @@
 		padding-block: 0;
 		border-bottom-width: 0;
 		overflow: hidden;
+	}
+	/* a bar that tucks away slides in and out (PHONE-TOPBAR): open, it has a ceiling of its own, since
+	   a height with none cannot be animated to; while the finger draws it, it follows the finger */
+	.topbar.tucked,
+	.topbar.revealed {
+		transition:
+			max-height 180ms ease,
+			padding-block 180ms ease;
+	}
+	.topbar.revealed {
+		max-height: calc(2 * var(--size-touch));
+		overflow: hidden;
+	}
+	.topbar.following,
+	:global(:root[data-motion='reduced']) .topbar {
+		transition: none;
 	}
 	/* full-bleed routes (translate): use the whole width, keep only a small edge gutter */
 	main.full-bleed {
