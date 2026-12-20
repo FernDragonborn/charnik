@@ -66,6 +66,10 @@
   of ten strings, which is nothing beside what the app already carries. Constraint (b) — tutorials
   repel — stands on its own and is the real reason.
 
-- [ ] **NOTES-PANEL · the Notes panel is redone as a whole.** Later than the
-  rest of this wave. **Left:** the pick among `design-preview/notes-panel-variants.html`, then the
-  build.
+- [ ] **CHARACTER-PANEL · Features and Notes become one panel, Character.** It holds Features,
+  Notes and Story as tabs, the grouping the phone's Bio tab already has, and remembers its last
+  tab; the play screen keeps seven panels. Notes is two tabs of its own: a Journal by session for
+  what happened, kept in the character's notes text as it is, with a line such as "Session 4" read
+  as a heading; and Cards by kind — people, places, things to do — which is a new list in the
+  character's file, its kind an open enum. Drawn in `design-preview/character-panel-variants.html`.
+  **Left:** the build, wide desktop and phone.
