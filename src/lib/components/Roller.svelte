@@ -6,8 +6,7 @@
 	// That is deliberate: it costs no row inside the panel and no space in the header, and the
 	// irregular silhouette it leaves is fine. An ad-hoc roll is this same tray with an empty body —
 	// not a second screen, and not a mode.
-	import { MediaQuery } from 'svelte/reactivity';
-	import { FINGER_QUERY } from '#lib/config/narrow-window.ts';
+	import { inputModality } from '#lib/stores/input-modality.svelte.ts';
 	import NumberPad from './NumberPad.svelte';
 	import { padAmount, padText } from './number-pad.ts';
 	import RollerLine from './RollerLine.svelte';
@@ -34,8 +33,9 @@
 	 *  blocking — otherwise the reason you can't roll would be pushed under a note about a type. */
 	const issue = $derived(blocking[0] ?? diceTray.issues[0]);
 
-	// P20b: under a finger the modifier is the number pad, never the phone's keyboard
-	const finger = new MediaQuery(FINGER_QUERY);
+	// P20b: a finger's press on the modifier is the number pad, never the phone's keyboard; a key
+	// pressed (a keyboard joined to the phone) types it as the desktop does
+	const finger = $derived(inputModality.byFinger);
 	let modPad = $state(false);
 	let modTyped = $state('');
 	const modAmount = $derived(padAmount(modTyped));
@@ -73,13 +73,13 @@
 				type="button"
 				class="roller-die-btn ghost"
 				use:provenance={$_('roller.addModifier')}
-				aria-expanded={finger.current ? modPad : undefined}
-				onclick={finger.current ? toggleModPad : diceTray.addMod}
+				aria-expanded={finger ? modPad : undefined}
+				onclick={finger ? toggleModPad : diceTray.addMod}
 			>
 				{$_('roller.modButton')}
 			</button>
 		</div>
-		{#if finger.current && modPad}
+		{#if finger && modPad}
 			<div class="roller-mod-pad">
 				<p class="roller-mod-readout" aria-live="polite">
 					<b>{padText(modTyped, true)}</b>

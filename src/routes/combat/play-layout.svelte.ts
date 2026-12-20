@@ -3,6 +3,7 @@
  * layout, a mouse in a window below the columns threshold gets the panels dealt into columns of tabs,
  * and anything wider keeps the panel columns it has. Read live, so dragging the window re-lays it.
  */
+import { inputModality } from '#lib/stores/input-modality.svelte.ts';
 import { MediaQuery } from 'svelte/reactivity';
 import { ARRANGEMENT_SCREEN, type ArrangementScreen } from '#lib/character/arrangement.ts';
 import { CHARACTER_PANEL } from './character-panel';
@@ -48,14 +49,15 @@ class PlayLayoutWatch {
 			: ARRANGEMENT_SCREEN.desktop;
 	}
 
-	/** A finger rather than a mouse, whatever the width: what swaps a row of pips for a stepper. */
-	get byFinger(): boolean {
+	/** A finger's screen, whatever the width: what swaps a row of pips for a stepper. The DEVICE,
+	 *  not the last press — a press's size cannot change under the hand that reaches for it. */
+	get fingerScreen(): boolean {
 		return this.finger.current;
 	}
 
-	/** The empty log's hint: tap to a finger, click to a mouse. */
+	/** The empty log's hint: tap to whoever last pressed with a finger, click to a mouse. */
 	get noRollsKey(): string {
-		return this.finger.current ? 'combat.log.noRolls' : 'combat.log.noRollsClick';
+		return inputModality.byFinger ? 'combat.log.noRolls' : 'combat.log.noRollsClick';
 	}
 
 	get groups(): readonly (readonly string[])[] {

@@ -462,7 +462,7 @@ button.turn-pip {
 	justify-content: center;
 }
 /* a glyph is drawn at 14px and a finger is not: under one the press is a square a finger finds */
-@media (pointer: coarse) {
+@media (--finger) {
 	.icon-button {
 		min-inline-size: var(--size-6);
 		min-block-size: var(--size-6);
@@ -681,7 +681,7 @@ svg.hand-drawn {
 /* Below the app's narrow threshold a bar can run out of room with nothing left to narrow (TimeSkip's
    four steps at 320px). It scrolls sideways rather than wrapping, because the one thing a status
    strip must never become is two rows that read as two bars. */
-@media (max-width: 800px) {
+@media (--narrow-window) {
 	.combat-bar {
 		overflow-x: auto;
 	}

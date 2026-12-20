@@ -59,7 +59,7 @@
 		{r.name}
 	</button>
 	<MinePin kind={MINE_KIND.resource} id={r.id} name={r.name} />
-	{#if Number.isFinite(r.max) && playLayout.byFinger}
+	{#if Number.isFinite(r.max) && playLayout.fingerScreen}
 		<PoolStepper
 			name={r.name}
 			left={r.max - spent}

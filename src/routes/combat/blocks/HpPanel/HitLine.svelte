@@ -139,7 +139,7 @@
 	}
 </script>
 
-{#if playLayout.byFinger}
+{#if playLayout.fingerScreen}
 	<HitPadButton />
 {:else}
 	<span class="hit-line" bind:this={line} onfocusout={leftLine}>
@@ -379,7 +379,7 @@
 	}
 
 	/* ---- under a finger at any width, everything pressed is 44px ---- */
-	@media (pointer: coarse) {
+	@media (--finger) {
 		.hit-field {
 			min-height: 2.75rem;
 			box-sizing: border-box;

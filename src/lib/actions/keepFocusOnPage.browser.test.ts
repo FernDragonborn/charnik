@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it } from 'vitest';
 import { keepFocusOnPage } from './keepFocusOnPage';
+import { watchInputModality } from '#lib/stores/input-modality.svelte.ts';
 
 const frame = () => new Promise((resolve) => requestAnimationFrame(resolve));
 
@@ -33,7 +34,9 @@ describe('keepFocusOnPage', () => {
 	it('leaves the focus where a finger left it, until a key is pressed', async () => {
 		const page = '<section><button id="gone">x</button><button id="next">y</button></section>';
 		document.body.innerHTML = page;
-		stop = keepFocusOnPage();
+		const stopFocus = keepFocusOnPage();
+		const stopInput = watchInputModality();
+		stop = () => (stopFocus(), stopInput());
 		const removeFocused = async () => {
 			document.getElementById('gone')?.focus();
 			document.getElementById('gone')?.remove();

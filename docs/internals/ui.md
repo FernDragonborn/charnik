@@ -293,7 +293,7 @@ The play screen chooses among three layouts live (`config/narrow-window.ts`, `pl
   system's animations. The rests and the passing of time wait behind the rest button, being pressed a few
   times a session; in a fight the strip is the turn and stands under the head.
   Bio is the Character panel, its tabs at its top.
-  Under a finger (`playLayout.byFinger`, any width) a pool is never a row of pips: spell slots and
+  Under a finger (`playLayout.fingerScreen`, any width) a pool is never a row of pips: spell slots and
   resource uses are a stepper — spend one, regain one, and Restore for the slots (P5,
   `PoolStepper.svelte`), each press the pip index a mouse's pip row hands the same play action. A
   press that only shows on hover does not stand there invisible: the spell row's ⇡ is hidden and
@@ -330,13 +330,26 @@ whose row looks like the field is the field, edge to edge. The other routes hold
 edge it sits against, and a spell's effect wraps its cells under it where the two do not fit side by
 side.
 
-**A finger meets nothing a mouse or a keyboard leaves behind.** A tap leaves the browser's `:hover`
-stuck on what it pressed, so every `:hover` rule is wrapped in `@media (hover: hover)` at build time
-(`tools/postcss-hover-only.mjs`, the PostCSS config) — no rule writes the wrapper by hand, and none
-can forget it. What only the keyboard needs answers only the keyboard: the skip link opens on
-`:focus-visible`, never on a focus a script put there after a press, and the focus put back after a
-removal (`keepFocusOnPage`) is not put back after a finger's press — a key pressed since, a keyboard
-joined to a phone, turns it back on.
+**A finger, a mouse and a keyboard never get in each other's way.** Two layers, kept apart. What
+the DEVICE can do — a media query, `FINGER_QUERY` in code and `--finger` in the stylesheets — decides
+the layout and the size of a press: the phone's tabs, the 32px floor, a stepper over a row of pips
+(`playLayout.fingerScreen`). What the player is USING now — the last press's `pointerType`, a mouse
+that moves, a key outside a field or a Tab (`inputModality`, mirrored onto `<html data-input>`) —
+decides everything passing, so a tablet with a mouse joined is driven by a mouse and a phone with a
+keyboard joined is typed on:
+
+- **Hover** lights only while a pointer that hovers is in use. Every `:hover` rule is rewritten at
+  build time (`tools/postcss-hover-by-input.mjs`) into a screen whose primary pointer hovers, unless a
+  finger pressed last, and any screen a mouse moves on — no rule writes this by hand, and none can
+  forget it. A tap leaves the browser's `:hover` stuck on what it pressed; nothing is lit by it.
+- **The keyboard's aids answer only the keyboard.** The skip link opens on `:focus-visible`, never on
+  a focus a script put there after a press, and the focus put back after a removal
+  (`keepFocusOnPage`) is not put back after a finger's press.
+- **A finger's press takes no keyboard.** The tray's modifier opens the number pad, and a picker's
+  search box does not take the focus on entry, after a finger's press; after a key both are the
+  desktop's.
+- **The phone's own keyboard is not a keyboard joined.** It types into fields, so a key in a field
+  counts only when it is Tab, and a key an input method composes never does.
 
 **What a player arranges follows the screen, not the width** (`character/arrangement.ts`). The wide and
 the narrow desktop read and write one row order and one set of pins, so a window dragged small keeps
@@ -732,8 +745,8 @@ back to the slot that opened it. At rest there is no drawer, and the review bar 
 carries the todos. On a phone (640px and under) the drawer is the whole screen, so one picker or one
 article is in view at a time and closing it lands back on the sheet; the review bar sticks to the
 bottom of the screen, its todos one line that scrolls sideways, so what is owed and Create are always in
-reach. Under a finger the picker's search box does not take the focus on entry, since a focused box
-throws the keyboard over the list; search is one tap away.
+reach. After a finger's press the picker's search box does not take the focus on entry, since a
+focused box throws the keyboard over the list; search is one tap away.
 
 **"Walk me through it" is a second way into the same builder**, offered in the resting inspector and in
 the review bar while anything is owed. It walks the inspector through the draft's todos one target at a

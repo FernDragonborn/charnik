@@ -1003,7 +1003,7 @@
 	/* On a narrow window a 320px menu opened by a button that sits half-way across the row runs off the
 	   right edge. Anchoring to the controls ROW instead of to the button drops it straight down the
 	   width of the row, which is the only width guaranteed to fit. */
-	@media (max-width: 800px) {
+	@media (--narrow-window) {
 		.controls {
 			position: relative;
 		}

@@ -1,0 +1,12 @@
+/*
+ * The media conditions the stylesheets name, one name per fact — the same facts `config/narrow-window.ts`
+ * names for code. A component writes `@media (--finger)`; the build (`postcss.config.js`) puts the
+ * condition in, because a media query cannot read a custom property. Never imported: the build reads
+ * it into every stylesheet and drops it.
+ */
+
+/* A finger's screen — `FINGER_QUERY`: the primary pointer is coarse */
+@custom-media --finger (pointer: coarse);
+
+/* Where the narrow layout starts — `NARROW_WINDOW_QUERY` */
+@custom-media --narrow-window (max-width: 800px);
