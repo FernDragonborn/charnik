@@ -24,7 +24,6 @@ import {
 } from '#lib/rules/dice.ts';
 import { CRIT_THRESHOLD_MAX } from '#lib/rules/core.ts';
 import { app } from '#lib/stores/app.svelte.ts';
-import { toastRoll } from '#lib/dice/roll-toast.ts';
 import type { PlayNotice } from '#lib/play/outcome.ts';
 import {
 	wantsTray,
@@ -47,7 +46,7 @@ import {
 	sayRollName,
 	nameFields,
 } from '#lib/combat/helpers.ts';
-import type { RollSpec, RollJournal } from './roll-journal.svelte';
+import { announceRoll, type RollSpec, type RollJournal } from './roll-journal.svelte';
 import type { TurnEconomy } from './turn-economy.svelte';
 
 /** What roll semantics need from the sheet around them. */
@@ -502,6 +501,6 @@ export class SheetRolls {
 		this.savagePending = null;
 		// re-toast the REVISED roll, not a summary line: the reroll changed the damage, so the player
 		// should see the same card again with the kept dice in it
-		toastRoll(revised);
+		announceRoll(revised);
 	};
 }

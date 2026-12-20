@@ -387,7 +387,8 @@ content row: what Dodge gives is the row's, never the code's.
 
 Phone Skills shows the six abilities three across, the skills under their abilities with tools
 last, and the resources, passives and defenses at the foot (P4). Phone Items opens on one card with
-the load, attunement and the coins in one line, with › choosing which coins stand there (P13).
+the load, attunement and the coins in one line, a cell each with the name over the number, with ›
+choosing which coins stand there (P13).
 
 On the phone, Actions folds by action, bonus action and reaction. Feature rolls and options
 without a turn cost have their own group. The Standard actions row opens a sheet of the
@@ -656,7 +657,8 @@ good", so they are pinned here and every component follows them.
     repeats. All of it is `#lib/toast/toast`, the only module allowed to import `svelte-sonner`
     besides the `<Toaster>` in `+layout.svelte` — the linter refuses the import anywhere else. A
     lone notice keeps the toaster's own card; a roll's card and the log stay the place a past roll
-    is read again.
+    is read again. On the phone a roll raises no card (`announceRoll`): the last-roll strip under
+    the thumb is where its result lands, and a card over it would say it twice.
 21. **A dashed border means optional capacity: something can go here.** It is neutral, not a
     required-choice warning. Empty builder slots, an optional portrait or custom class, and the
     roller's additive controls use the strong muted border token. Required choices are named in the
@@ -1348,7 +1350,8 @@ saves, an arrow restores the original, and a toast offers Undo (P45–P45b).
 `tools/visual/row-menu.mjs` drives every row kind by each of those ways on the wide and the narrow
 desktop and by a real held finger on the phone and the narrow desktop.
 
-**`Ctrl+K` opens the command palette** — all content and every character. **`Ctrl+Shift+K` opens
+**`Ctrl+K` opens the command palette** — all content and every character. Its rows name their
+chords only where there is a fine pointer, since a finger alone has no keys to press them with. **`Ctrl+Shift+K` opens
 the same palette over what the open character has** — its spells, items and features
 (`character/owned-rows.ts`), named in the box — and running a result goes to that row on the play
 sheet with the focus on it; a row no panel shows (hidden, folded away) opens its article instead.

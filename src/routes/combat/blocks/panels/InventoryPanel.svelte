@@ -812,17 +812,41 @@
 		border-radius: var(--radius-lg);
 		background: var(--color-surface);
 	}
-	/* one line where five coins fit, two where they do not */
+	/* the coins one line at any phone's width, as a column of the narrow desktop has them: a cell
+	   each, the name over the number, and the number the press that opens its pad (PHONE-COINS) */
 	.phone-holdings .purse {
-		align-items: center;
-		gap: var(--space-2);
+		flex-wrap: nowrap;
+		align-items: stretch;
+		gap: 0;
 		padding-top: var(--space-2);
 		border-top: var(--border-thin) solid var(--color-border);
 	}
 	.phone-holdings .coin {
+		flex: 1 1 0;
+		min-width: 0;
+		flex-direction: column;
+		gap: 0;
 		padding: 0;
 		border: 0;
+		border-radius: 0;
 		background: transparent;
+	}
+	.phone-holdings .coin + .coin {
+		border-inline-start: var(--border-thin) solid var(--color-border);
+	}
+	.phone-holdings .coin :global(.coin-pad-open) {
+		inline-size: 100%;
+		min-inline-size: 0;
+		border: 0;
+		background: transparent;
+		font-family: var(--font-display);
+		font-weight: 700;
+	}
+	.phone-holdings .coin.none :global(.coin-pad-open) {
+		color: var(--color-text-muted);
+	}
+	.phone-holdings .coins-pick {
+		flex: none;
 	}
 	.coins-pick {
 		margin-inline-start: auto;

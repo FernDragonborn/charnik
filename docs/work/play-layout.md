@@ -75,8 +75,6 @@ and fall apart on a device, where the browser's own bars, the keyboard and a thu
   row (`1ST 0/0 Restore`) does not line up with the spells under it.
 - [ ] **PHONE-LOG · the last-roll strip reads as a roll, and its two buttons differ.** The strip is
   cramped (`[2] ◆ 1`), and the dice tray's button and the log's carry the same icon.
-- [ ] **PHONE-TOAST · a roll's result is said once.** The toast opens a large card right above the
-  last-roll strip, which already shows the same roll; on the phone the strip is where a result lands.
 - [ ] **PHONE-TRAY-KEYBOARD · the dice tray stays above the keyboard.** Its field opens the keyboard,
   which covers the Roll button even on a low keyboard; most keyboards are taller.
 - [ ] **PHONE-SWIPE · a swipe sideways changes the tab.**
@@ -87,7 +85,3 @@ and fall apart on a device, where the browser's own bars, the keyboard and a thu
 - [ ] **PHONE-TOPBAR · the top bar slides in, not snaps in.**
 - [ ] **PHONE-PILLS · the condition pills hold still while they scroll.** Scrolling them sideways
   brings the last pill in at once and every pill jumps along the row.
-- [ ] **PHONE-HINTS · search offers no keyboard shortcuts on touch.** The search's hints name
-  Ctrl+Shift chords a phone has no keys for.
-- [ ] **PHONE-COINS · the inventory's coins are one row.** They wrap onto two, and the old coin block
-  still stands beside the new one.
