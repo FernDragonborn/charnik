@@ -1,0 +1,276 @@
+<!doctype html>
+<html lang="en">
+	<head>
+		<meta charset="utf-8" />
+		<title>BUILDER-TOASTS · where a builder's notice stands</title>
+		<style>
+			:root {
+				--bg: #eef0ee;
+				--surface: #ffffff;
+				--surface-2: #f4f6f2;
+				--border: #d9ddd6;
+				--border-strong: #c3c9bd;
+				--text: #1b2024;
+				--muted: #5a6570;
+				--accent: #b3243a;
+				--good: #16705f;
+				--display: 'Space Grotesk', system-ui, sans-serif;
+				--body: 'Inter', system-ui, sans-serif;
+			}
+			:root.dark {
+				--bg: #0f1116;
+				--surface: #171a21;
+				--surface-2: #1f232c;
+				--border: #272c37;
+				--border-strong: #333a47;
+				--text: #e6e8ec;
+				--muted: #878f9d;
+				--accent: #e0635a;
+				--good: #3fb59a;
+			}
+			body {
+				margin: 0;
+				padding: 2rem;
+				background: var(--bg);
+				color: var(--text);
+				font: 14px/1.5 var(--body);
+			}
+			h1 {
+				font-family: var(--display);
+				margin: 0 0 0.4rem;
+			}
+			.lede {
+				max-width: 62rem;
+				color: var(--muted);
+			}
+			.theme {
+				position: fixed;
+				top: 1rem;
+				right: 1rem;
+				font: inherit;
+				padding: 0.3rem 0.8rem;
+				border-radius: 999px;
+				border: 1px solid var(--border-strong);
+				background: var(--surface);
+				color: var(--text);
+			}
+			.variant {
+				margin-top: 2rem;
+			}
+			.variant h2 {
+				font-family: var(--display);
+				font-size: 1.05rem;
+				margin: 0 0 0.2rem;
+			}
+			.variant p {
+				margin: 0 0 0.6rem;
+				color: var(--muted);
+				max-width: 62rem;
+			}
+			/* a 1536-wide builder at half scale */
+			.screen {
+				position: relative;
+				width: 960px;
+				height: 420px;
+				background: var(--bg);
+				border: 1px solid var(--border-strong);
+				border-radius: 0.8rem;
+				overflow: hidden;
+			}
+			.topbar {
+				height: 34px;
+				border-bottom: 1px solid var(--border);
+				background: var(--surface);
+				display: flex;
+				align-items: center;
+				gap: 1rem;
+				padding: 0 1rem;
+				font-family: var(--display);
+				font-weight: 700;
+			}
+			.topbar span {
+				font-weight: 400;
+				color: var(--muted);
+				font-size: 0.85rem;
+			}
+			.sheet {
+				position: absolute;
+				left: 14px;
+				top: 50px;
+				width: 540px;
+				bottom: 14px;
+				display: grid;
+				grid-template-columns: repeat(6, 1fr);
+				grid-auto-rows: 64px;
+				gap: 8px;
+			}
+			.sheet div {
+				background: var(--surface);
+				border: 1px solid var(--border);
+				border-radius: 0.5rem;
+			}
+			.sheet .wide {
+				grid-column: span 6;
+				height: 64px;
+			}
+			.inspector {
+				position: absolute;
+				right: 0;
+				top: 35px;
+				bottom: 0;
+				width: 380px;
+				border-left: 1px solid var(--border);
+				background: var(--surface);
+				padding: 0.8rem 1rem;
+			}
+			.inspector b {
+				font-family: var(--display);
+				font-size: 1.05rem;
+			}
+			.row {
+				display: flex;
+				align-items: center;
+				gap: 0.6rem;
+				margin-top: 0.6rem;
+				color: var(--muted);
+			}
+			.stepper {
+				display: inline-flex;
+				gap: 0.8rem;
+				padding: 0.1rem 0.6rem;
+				border: 1px solid var(--border-strong);
+				border-radius: 0.4rem;
+				color: var(--text);
+			}
+			.stepper .pressed {
+				background: var(--surface-2);
+				outline: 2px solid var(--accent);
+				border-radius: 0.2rem;
+				padding: 0 0.2rem;
+			}
+			.notice {
+				position: absolute;
+				z-index: 2;
+				padding: 0.6rem 0.9rem;
+				background: var(--surface);
+				border: 1px solid var(--border-strong);
+				border-radius: 0.5rem;
+				box-shadow: 0 6px 20px rgb(0 0 0 / 0.14);
+				font-size: 0.85rem;
+				white-space: nowrap;
+			}
+			.now .notice {
+				top: 8px;
+				left: 50%;
+				transform: translateX(-50%);
+			}
+			.a .notice {
+				top: 76px;
+				right: 14px;
+				width: 340px;
+				white-space: normal;
+			}
+			.b .notice {
+				top: 112px;
+				right: 150px;
+			}
+			.b .notice::before {
+				content: '';
+				position: absolute;
+				top: -6px;
+				right: 18px;
+				width: 10px;
+				height: 10px;
+				background: var(--surface);
+				border-left: 1px solid var(--border-strong);
+				border-top: 1px solid var(--border-strong);
+				transform: rotate(45deg);
+			}
+			.c .notice {
+				bottom: 14px;
+				right: 14px;
+			}
+		</style>
+	</head>
+	<body>
+		<button class="theme" onclick="document.documentElement.classList.toggle('dark')">Light / dark</button>
+		<h1>BUILDER-TOASTS · where a builder's notice stands</h1>
+		<p class="lede">
+			A player pressed + on STR at 15 in the inspector; the notice says "Point buy stops at 15." Players
+			report they do not see the builder's notices. Each frame is the desktop builder at half scale,
+			the press outlined in red.
+		</p>
+
+		<section class="variant now">
+			<h2>Now · top centre, over the header</h2>
+			<p>Where every notice stands today: shown, but across the screen from the press.</p>
+			<div class="screen">
+				<div class="topbar">Charnik <span>Roster Combat Compendium Settings</span></div>
+				<div class="sheet">
+					<div class="wide"></div><div></div><div></div><div></div><div></div><div></div><div></div>
+					<div class="wide"></div><div class="wide"></div>
+				</div>
+				<div class="inspector">
+					<b>Ability scores</b>
+					<div class="row">STR <span class="stepper">− <span>15</span> <span class="pressed">+</span></span></div>
+					<div class="row">DEX <span class="stepper">− <span>8</span> +</span></div>
+				</div>
+				<div class="notice">Point buy stops at 15.</div>
+			</div>
+		</section>
+
+		<section class="variant a">
+			<h2>A · at the top of the inspector</h2>
+			<p>Every builder notice drops into the head of the pane the press was in — the inspector's width, under its title.</p>
+			<div class="screen">
+				<div class="topbar">Charnik <span>Roster Combat Compendium Settings</span></div>
+				<div class="sheet">
+					<div class="wide"></div><div></div><div></div><div></div><div></div><div></div><div></div>
+					<div class="wide"></div><div class="wide"></div>
+				</div>
+				<div class="inspector">
+					<b>Ability scores</b>
+					<div class="row" style="margin-top: 3.4rem">STR <span class="stepper">− <span>15</span> <span class="pressed">+</span></span></div>
+					<div class="row">DEX <span class="stepper">− <span>8</span> +</span></div>
+				</div>
+				<div class="notice">Point buy stops at 15.</div>
+			</div>
+		</section>
+
+		<section class="variant b">
+			<h2>B · under the control that raised it</h2>
+			<p>A notice about a press points at that press, as a hint does; one with no control (a file that could not be read) stays where it is now.</p>
+			<div class="screen">
+				<div class="topbar">Charnik <span>Roster Combat Compendium Settings</span></div>
+				<div class="sheet">
+					<div class="wide"></div><div></div><div></div><div></div><div></div><div></div><div></div>
+					<div class="wide"></div><div class="wide"></div>
+				</div>
+				<div class="inspector">
+					<b>Ability scores</b>
+					<div class="row">STR <span class="stepper">− <span>15</span> <span class="pressed">+</span></span></div>
+					<div class="row">DEX <span class="stepper">− <span>8</span> +</span></div>
+				</div>
+				<div class="notice">Point buy stops at 15.</div>
+			</div>
+		</section>
+
+		<section class="variant c">
+			<h2>C · the bottom-right corner, on every desktop screen</h2>
+			<p>One place for every notice on a desktop, the corner the inspector and the combat rail both end in.</p>
+			<div class="screen">
+				<div class="topbar">Charnik <span>Roster Combat Compendium Settings</span></div>
+				<div class="sheet">
+					<div class="wide"></div><div></div><div></div><div></div><div></div><div></div><div></div>
+					<div class="wide"></div><div class="wide"></div>
+				</div>
+				<div class="inspector">
+					<b>Ability scores</b>
+					<div class="row">STR <span class="stepper">− <span>15</span> <span class="pressed">+</span></span></div>
+					<div class="row">DEX <span class="stepper">− <span>8</span> +</span></div>
+				</div>
+				<div class="notice">Point buy stops at 15.</div>
+			</div>
+		</section>
+	</body>
+</html>
