@@ -270,8 +270,7 @@ position and are given per wave, because most of them were learned the hard way.
   ones included: the playtest's reports close before the release.
   1. **PICK-CONTROL-STUDY**.
   2. **APPIMAGE-UPDATE-INFO** and **CATALOG-SCREENSHOT**, which the AppImage catalog requires.
-  3. **CHARACTER-PANEL** — drawn; the build is left.
-  4. **The phone, on a real device** (`work/play-layout.md`): PHONE-EDGE and PHONE-HEAD first, since
+  3. **The phone, on a real device** (`work/play-layout.md`): PHONE-EDGE and PHONE-HEAD first, since
      every other phone item is laid out inside the room they give back.
 
   **The maintainer's checks** — what no harness reaches, collected so a session does not wait on

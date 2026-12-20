@@ -24,9 +24,10 @@
 	import EffectsPanel from './panels/EffectsPanel.svelte';
 	import SpellsPanel from './panels/SpellsPanel.svelte';
 	import InventoryPanel from './panels/InventoryPanel.svelte';
-	import NoteLines from './NoteLines.svelte';
 	import MinePanel from './MinePanel.svelte';
-	import FeaturesPanel from './panels/FeaturesPanel.svelte';
+	import CharacterPanel from './CharacterPanel.svelte';
+	import SegmentTabs from './SegmentTabs.svelte';
+	import { CHARACTER_PANEL, CHARACTER_TAB, CHARACTER_TABS } from '../character-panel';
 
 	// asTab: shown as one tab of a column (internals/ui.md ▸ A narrow window). The tab names it, so
 	// the title and its fold go, and a tab is not dragged; only the buttons of the panel itself stay.
@@ -47,6 +48,7 @@
 		phone?: boolean;
 	} = $props();
 	const layoutControls = $derived(!asTab || combat.layout.arranging);
+	const characterTab = $derived(combat.layout.activeColumnTab(CHARACTER_TABS));
 
 	// keyed on `e.code`, so it is the physical arrow key on every layout (AGENTS.md ▸ Taste)
 	const ARROW_MOVE: Record<string, PanelMove> = {
@@ -117,11 +119,26 @@
 				aria-label={autoCalcLabel}><Icon name="zap" size={13} /></button
 			>
 		</span>
-	{:else if pid === 'features' && layoutControls}
-		<button class="pill-btn" onclick={(e) => openMenu('featuresview', e)}>
-			<EyeIcon on={true} />
-			{$_('combat.panel.showHide')}
-		</button>
+	{:else if pid === CHARACTER_PANEL}
+		<span class="head-btns">
+			{#if characterTab === CHARACTER_TAB.features && layoutControls}
+				<button class="pill-btn" onclick={(e) => openMenu('featuresview', e)}>
+					<EyeIcon on={true} />
+					{$_('combat.panel.showHide')}
+				</button>
+			{/if}
+			{#if !asTab}
+				<SegmentTabs
+					ids={CHARACTER_TABS}
+					active={characterTab}
+					label={$_('combat.panel.character')}
+					labelOf={(id) => $_(`combat.bio.${id}`)}
+					idPrefix="character-tab-"
+					controls="character-panel-body"
+					onpick={(id) => combat.layout.pickColumnTab(CHARACTER_TABS, id)}
+				/>
+			{/if}
+		</span>
 	{:else if pid === 'inventory' && !phone && !column}
 		<button class="pill-btn" onclick={(e) => openMenu('coins', e)}>
 			<Icon name="coins" size={13} />
@@ -189,17 +206,10 @@
 			<SpellsPanel {s} compact={column} {layoutControls} />
 		{:else if pid === 'inventory'}
 			<InventoryPanel {layoutControls} {phone} {column} />
-		{:else if pid === 'features'}
-			<FeaturesPanel {layoutControls} />
 		{:else if pid === 'mine'}
 			<MinePanel {s} {phone} {column} />
-		{:else if pid === 'notes'}
-			<NoteLines
-				heading={$_('combat.panel.notes')}
-				headingShown={false}
-				bind:value={c.play.notes}
-				empty={$_('combat.bio.notesEmpty')}
-			/>
+		{:else if pid === CHARACTER_PANEL}
+			<CharacterPanel {c} {s} {layoutControls} tabsShown={asTab} {phone} />
 		{/if}
 	</div>
 {/if}

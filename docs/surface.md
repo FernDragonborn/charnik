@@ -8,7 +8,7 @@ BEFORE writing a CSS class or a TS helper, so existing ones get reused instead o
 Regenerate with `pnpm surface`. Covers `src/lib` only (routes/tests excluded),
 EXCEPT the duplicate-suspects section, which scans all of `src`.
 
-## Duplicate suspects (152)
+## Duplicate suspects (153)
 
 Review list, NOT a gate: same names / identical bodies / identical literal arrays in
 2+ files. Before adding to it, check whether the shared home already exists; before
@@ -23,13 +23,13 @@ reused for genuinely different things) — judge, then either merge or leave.
 - `check` ×11 — src/routes/dev/characters-write/+page.svelte · src/routes/dev/data-dir-kind/+page.svelte · src/routes/dev/durable-write/+page.svelte · src/routes/dev/locked-seed/+page.svelte · src/routes/dev/packs-write/+page.svelte · src/routes/dev/page-reach/+page.svelte · src/routes/dev/plugin-consent/+page.svelte · src/routes/dev/self-update/+page.svelte · src/routes/dev/storage-edges/+page.svelte · src/routes/dev/table-link/+page.svelte · src/routes/dev/table-live/+page.svelte
 - `open` ×9 — src/lib/actions/provenance.ts · src/lib/components/OwnWords.svelte · src/lib/effects/dependency-graph.ts · src/lib/storage/tab-sync.ts · src/routes/+page.svelte · src/routes/build/blocks/SheetAbilities.svelte · src/routes/build/blocks/SheetOrigin.svelte · src/routes/build/blocks/SheetSpells.svelte · src/routes/combat/blocks/panels/CoinPad.svelte
 - `pick` ×7 — src/routes/combat/blocks/EffectDurationMenu.svelte · src/routes/combat/blocks/HpPanel/HitLine.svelte · src/routes/combat/blocks/panels/SpellSlotCells.svelte · src/routes/compendium/[...entry]/+page.svelte · src/routes/settings/+page.svelte · src/routes/table/AskComposer.svelte · src/routes/table/CharacterPicker.svelte
+- `close` ×6 — src/lib/actions/provenance.ts · src/lib/components/OwnWords.svelte · src/lib/dice/roller.ts · src/routes/combat/blocks/CharacterCards.svelte · src/routes/combat/narrow/NarrowHead.svelte · src/routes/table/CharacterPicker.svelte
 - `label` ×6 — src/lib/components/settings/ThemesSettings.svelte · src/lib/content/grouping.ts · src/lib/content/homebrew-fields.ts · src/routes/build/blocks/GuideSteps.svelte · src/routes/build/blocks/RarityRange.svelte · src/routes/build/rows.ts
 - `onKeydown` ×6 — src/lib/actions/contextAct.ts · src/lib/actions/dismissOnEscape.ts · src/lib/actions/rowGrid.ts · src/lib/actions/submitOnEnter.ts · src/lib/actions/trapFocus.ts · src/lib/components/RollerLine.svelte
 - `place` ×6 — src/lib/actions/provenance.ts · src/routes/build/blocks/PickerCard.svelte · src/routes/build/blocks/PickerPeek.svelte · src/routes/build/blocks/RarityRange.svelte · src/routes/combat/CombatMenus.svelte · src/routes/dev/storage-edges/+page.svelte
 - `toggle` ×6 — src/lib/components/ClassPicker.svelte · src/lib/components/settings/PluginsSettings.svelte · src/routes/build/blocks/LevelUpPane.svelte · src/routes/combat/narrow/NarrowHead.svelte · src/routes/compendium/[...entry]/+page.svelte · src/routes/table/RosterTables.svelte
-- `close` ×5 — src/lib/actions/provenance.ts · src/lib/components/OwnWords.svelte · src/lib/dice/roller.ts · src/routes/combat/narrow/NarrowHead.svelte · src/routes/table/CharacterPicker.svelte
+- `add` ×5 — src/lib/components/UpcastBuilder.svelte · src/routes/build/ability-allocation.svelte.ts · src/routes/build/blocks/ItemInstanceAsk.svelte · src/routes/build/blocks/OwnEntries.svelte · src/routes/combat/blocks/CharacterJournal.svelte
 - `SKILLS` ×5 — src/lib/content/column-reading.ts · src/routes/build/blocks/FeatSubChoices.svelte · src/routes/build/blocks/SkillRows.svelte · src/routes/build/blocks/SkillsPane.svelte · src/routes/combat/narrow/PhonePlay.svelte
-- `add` ×4 — src/lib/components/UpcastBuilder.svelte · src/routes/build/ability-allocation.svelte.ts · src/routes/build/blocks/ItemInstanceAsk.svelte · src/routes/build/blocks/OwnEntries.svelte
 - `cell` ×4 — src/lib/components/UpcastBuilder.svelte · src/lib/content/edition-pairs.ts · src/lib/content/locale-merge.ts · src/lib/content/migrations.ts
 - `fileOf` ×4 — src/lib/character/draft-repository.ts · src/lib/character/repository.ts · src/lib/i18n/dropped-locales.svelte.ts · src/lib/styles/themeFiles.ts
 - `files` ×4 — src/lib/character/draft-repository.ts · src/lib/components/settings/PackTranslationBackups.svelte · src/lib/content/review.svelte.ts · src/lib/storage/fetch.ts
@@ -44,6 +44,7 @@ reused for genuinely different things) — judge, then either merge or leave.
 - `show` ×4 — src/lib/actions/focusHalo.ts · src/lib/actions/provenance.ts · src/routes/dev/storage/+page.svelte · src/routes/table/CharacterPicker.svelte
 - `take` ×4 — src/lib/stores/flash.ts · src/lib/stores/theme-on-screen.svelte.ts · src/routes/build/blocks/SectionedPicker.svelte · src/routes/build/feat-slots.svelte.ts
 - `ask` ×3 — src/lib/components/settings/BrowserStorageKeeping.svelte · src/lib/table-link/web.ts · src/routes/dev/plugin-consent/+page.svelte
+- `change` ×3 — src/lib/play/changes.ts · src/lib/play/delta.ts · src/routes/combat/blocks/CharacterCards.svelte
 - `cleanup` ×3 — src/routes/dev/characters-write/+page.svelte · src/routes/dev/packs-write/+page.svelte · src/routes/dev/storage-edges/+page.svelte
 - `DIR` ×3 — src/routes/dev/characters-write/+page.svelte · src/routes/dev/data-dir-kind/+page.svelte · src/routes/dev/durable-write/+page.svelte
 - `fieldLabel` ×3 — src/lib/components/EditContentForm.svelte · src/lib/components/OrphanDialog.svelte · src/lib/content/detail.ts
@@ -64,6 +65,7 @@ reused for genuinely different things) — judge, then either merge or leave.
 - `rather` ×3 — src/lib/dice/roll-lines.ts · src/lib/play/outcome.ts · src/lib/rules/proficiency.ts
 - `refusal` ×3 — src/lib/play/cast.ts · src/lib/play/option-activation.ts · src/lib/play/turn.ts
 - `refused` ×3 — src/routes/dev/page-reach/+page.svelte · src/routes/dev/self-update/+page.svelte · src/routes/dev/table-link/+page.svelte
+- `remove` ×3 — src/lib/components/DraftsPane.svelte · src/lib/components/settings/ThemesSettings.svelte · src/routes/combat/blocks/CharacterCards.svelte
 - `REPO` ×3 — src/routes/dev/packs-live/+page.svelte · src/routes/dev/packs-write/+page.svelte · src/routes/dev/packs/+page.svelte
 - `settle` ×3 — src/lib/actions/rowGrid.ts · src/lib/components/CharacterConflictDialog.svelte · src/routes/combat/blocks/panels/CoinPad.svelte
 - `sourceOf` ×3 — src/lib/components/RollerLine.svelte · src/lib/content/remote/diff.ts · src/lib/effects/resolver.ts
@@ -81,7 +83,6 @@ reused for genuinely different things) — judge, then either merge or leave.
 - `carrier` ×2 — src/lib/effects/plugin.bench.ts · src/test-support/plugin-fixtures.ts
 - `CASES` ×2 — src/routes/dev/roller/+page.svelte · src/routes/dev/rolltoast/+page.svelte
 - `CELLS` ×2 — src/lib/actions/rowGrid.ts · src/routes/combat/blocks/RowGrip.svelte
-- `change` ×2 — src/lib/play/changes.ts · src/lib/play/delta.ts
 - `choose` ×2 — src/lib/components/LanguagePicker.svelte · src/lib/components/settings/TableSettings.svelte
 - `closeMenu` ×2 — src/routes/+page.svelte · src/routes/combat/blocks/HpPanel/HitLine.svelte
 - `closeOnOutside` ×2 — src/lib/actions/anchored.ts · src/routes/combat/CombatMenus.svelte
@@ -136,7 +137,6 @@ reused for genuinely different things) — judge, then either merge or leave.
 - `record` ×2 — src/lib/diag/logger.ts · src/lib/effects/plugin-store.svelte.ts
 - `reflow` ×2 — src/lib/actions/anchored.ts · src/routes/combat/CombatMenus.svelte
 - `release` ×2 — src/lib/actions/provenance.ts · src/lib/actions/spendDismissingPress.ts
-- `remove` ×2 — src/lib/components/DraftsPane.svelte · src/lib/components/settings/ThemesSettings.svelte
 - `reorder` ×2 — src/routes/combat/blocks/panels/FeaturesPanel.svelte · src/routes/combat/blocks/panels/InventoryPanel.svelte
 - `resolutionLabel` ×2 — src/lib/content/detail.ts · src/routes/combat/blocks/panels/SpellsPanel.svelte
 - `restore` ×2 — src/lib/components/MissingContentModal.svelte · src/lib/components/settings/PackTranslationBackups.svelte
@@ -160,6 +160,7 @@ reused for genuinely different things) — judge, then either merge or leave.
 - `typed` ×2 — src/lib/content/remote/pack-lifecycle.ts · src/routes/combat/blocks/HpPanel/HitLine.svelte
 - `UNTYPED` ×2 — src/routes/combat/blocks/HpPanel/HitLine.svelte · src/routes/table/AskComposer.svelte
 - `varNode` ×2 — src/lib/effects/expression-evaluator.ts · src/lib/effects/expression-parser.ts
+- `walk` ×2 — src/lib/actions/focusHalo.ts · src/routes/combat/blocks/SegmentTabs.svelte
 - `WALK` ×2 — src/lib/character/forms.ts · src/routes/dev/storage-edges/+page.svelte
 - `walkTabs` ×2 — src/routes/combat/narrow/ColumnPlay.svelte · src/routes/combat/narrow/PhonePlay.svelte
 - `word` ×2 — src/lib/content/column-reading.ts · src/lib/util/say.ts
@@ -3171,4 +3172,4 @@ A shared class lives in exactly ONE place. Reuse before making a scoped lookalik
 - `const touchHoldLengthMs` — A save holding a length this build does not know reads as standard.
 
 ---
-_68 tokens · 121 global classes · 67 components · 1909 exports across 279 modules · 152 duplicate suspects._
+_68 tokens · 121 global classes · 67 components · 1909 exports across 279 modules · 153 duplicate suspects._

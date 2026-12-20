@@ -9,6 +9,7 @@ import { movedOrder, orderRows } from '#lib/combat/row-order.ts';
 import type { CharacterUi } from '#lib/character/schema.ts';
 import { arrangementOf, editableArrangementOf } from '#lib/character/arrangement.ts';
 import { playLayout } from './play-layout.svelte.ts';
+import { CHARACTER_PANEL, PANEL_RENAMED } from './character-panel';
 
 /** Which way a keyboard move goes. Up/down reorders inside a column; left/right hands the panel to
  *  the other one — between them they reach every arrangement a drag can. */
@@ -26,7 +27,7 @@ export class PanelLayout {
 	collapsed = $state<Record<string, boolean>>({});
 	// two independent column arrays (svelte-dnd-action items need an id)
 	columns = $state<{ id: string }[][]>([
-		[{ id: 'skills' }, { id: 'spells' }, { id: 'features' }, { id: 'notes' }],
+		[{ id: 'skills' }, { id: 'spells' }, { id: CHARACTER_PANEL }],
 		[{ id: 'attacks' }, { id: 'effects' }, { id: 'actions' }, { id: 'inventory' }],
 	]);
 	flipDurationMs = 150;
@@ -83,8 +84,14 @@ export class PanelLayout {
 	restore = (saved?: string[][]) => {
 		if (!saved?.length) return;
 		const known = new Set(this.columns.flat().map((panel) => panel.id));
-		const kept = saved.map((col) => col.filter((id) => known.has(id)).map((id) => ({ id })));
-		const seen = new Set(kept.flat().map((panel) => panel.id));
+		const seen = new Set<string>();
+		// a panel that took the place of others stands where the first of them stood
+		const kept = saved.map((col) =>
+			col
+				.map((id) => PANEL_RENAMED[id] ?? id)
+				.filter((id) => known.has(id) && !seen.has(id) && seen.add(id))
+				.map((id) => ({ id })),
+		);
 		const added = [...known].filter((id) => !seen.has(id)).map((id) => ({ id }));
 		const last = kept[kept.length - 1];
 		if (last) last.push(...added);
