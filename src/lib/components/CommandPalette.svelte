@@ -338,6 +338,12 @@
 {/if}
 
 <style>
+	/* a key chord is no hint where there are no keys: a phone or a tablet with nothing but a finger */
+	@media not (any-pointer: fine) {
+		.menu-shortcut {
+			display: none;
+		}
+	}
 	.backdrop {
 		position: fixed;
 		inset: 0;

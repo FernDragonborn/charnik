@@ -22,6 +22,7 @@ import {
 } from '#lib/rules/dice.ts';
 import { CRIT_THRESHOLD_MAX } from '#lib/rules/core.ts';
 import { toastRoll } from '#lib/dice/roll-toast.ts';
+import { playLayout, PLAY_LAYOUT } from './play-layout.svelte.ts';
 import { DiceTray } from '#lib/dice/dice-tray.svelte.ts';
 import type { SaidText, SaidValue } from '#lib/util/say.ts';
 import type { LogKind } from '#lib/character/log-kind.ts';
@@ -117,6 +118,12 @@ const entryOf = ({
 	...(noteParts?.length ? { noteParts } : {}),
 	at,
 });
+
+/** A roll's card, except on the phone: there the last-roll strip under the thumb already says the
+ *  result, and a card over it says the same thing twice (PHONE-TOAST). */
+export function announceRoll(rolled: RollLogEntry | RollLogEntry[]): void {
+	if (playLayout.current !== PLAY_LAYOUT.phone) toastRoll(rolled);
+}
 
 export class RollJournal {
 	/** The roll being built — the dice tray this subsystem mounts. Its lines, pills and toggles ARE
@@ -261,7 +268,7 @@ export class RollJournal {
 		noteParts?: SaidText[],
 	): RollLogEntry => {
 		const entry = this.logRoll(name, r, damage, noteParts);
-		toastRoll(entry);
+		announceRoll(entry);
 		return entry;
 	};
 
@@ -328,7 +335,7 @@ export class RollJournal {
 		this.log = [...action, ...this.log].slice(0, ROLL_LOG_MAX);
 		for (const entry of action) this.persist?.(entry);
 		this.onRecorded?.(action);
-		toastRoll(action);
+		announceRoll(action);
 	};
 
 	/** Replace an existing log entry (identity match) with a revised copy — used by the Savage Attacker
