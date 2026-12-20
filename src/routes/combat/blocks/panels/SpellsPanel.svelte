@@ -675,9 +675,14 @@
 			grid-column: 2;
 			grid-row: 1;
 		}
+		/* under the name, where the eye already is, rather than pushed to the far edge with the left
+		   half of the line empty (PHONE-ROWS); indented as the name is, past the prepared dot (its
+		   width and margin, each a --space-2) and the name cell's gap */
 		.spell-row .spell-summary {
 			grid-column: 1;
 			grid-row: 2;
+			text-align: start;
+			padding-inline-start: calc(2 * var(--space-2) + var(--space-1-5));
 		}
 		.spell-row .resolution-tag {
 			grid-column: 2;

@@ -396,6 +396,9 @@ what an act just put on must be in sight. A standard action
 that changes the sheet does so by verbs on its catalog line (`StandardAction.verbs`), which name a
 content row: what Dodge gives is the row's, never the code's.
 
+On the phone a list's rows take its whole width: a spell that needs two lines has its name and level
+on the first and what it rolls under the name on the second, its resolution at the end; Mine's
+resources are rows with their stepper at the end rather than chips (`ResourceChip` `row`).
 Phone Skills shows the six abilities three across, the skills under their abilities with tools
 last, and the resources, passives and defenses at the foot (P4). Phone Items opens on one card with
 the load, attunement and the coins in one line, a cell each with the name over the number, with ›
