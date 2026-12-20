@@ -1203,7 +1203,8 @@
 			"autoCalc": "Auto-calc",
 			"autoCalcHint": "Auto-calculate derived stats from effects (off → base values only)",
 			"notes": "Notes",
-			"mine": "Mine"
+			"mine": "Mine",
+			"character": "Character"
 		},
 		"playEvent": {
 			"turn_start": "turn start"
@@ -1497,6 +1498,40 @@
 		"initiativeOffer": {
 			"started": "Combat started",
 			"roll": "Roll {mod}"
+		},
+		"notes": {
+			"journal": "Journal",
+			"cards": "Cards"
+		},
+		"journal": {
+			"title": "Journal",
+			"add": "What just happened?",
+			"search": "Search the journal",
+			"session": "Session {n}",
+			"newSession": "New session",
+			"editAll": "Edit as text",
+			"editLine": "Edit this note",
+			"remove": "Remove this note",
+			"removed": "Note removed",
+			"nothingFound": "Nothing here says that."
+		},
+		"cards": {
+			"title": "Cards",
+			"search": "Search the cards",
+			"kinds": "Show the cards of a kind",
+			"all": "All",
+			"name": "Name",
+			"text": "A few words",
+			"remove": "Remove",
+			"removed": "{name} removed",
+			"done": "{name} is done",
+			"unnamed": "No name yet",
+			"empty": "None yet.",
+			"kind": {
+				"person": "People",
+				"place": "Places",
+				"todo": "To do"
+			}
 		}
 	},
 	"command": {

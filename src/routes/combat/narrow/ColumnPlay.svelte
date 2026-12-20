@@ -32,6 +32,7 @@
 	import Abilities from '../blocks/Abilities.svelte';
 	import PluginNeeds from '#lib/components/PluginNeeds.svelte';
 	import ArrangeTab from './ArrangeTab.svelte';
+	import { CHARACTER_PANEL } from '../character-panel';
 
 	let { c, s }: { c: Character; s: CharacterSheet } = $props();
 	const arranging = $derived(combat.layout.arranging);
@@ -46,8 +47,7 @@
 		inventory: 'backpack',
 		skills: 'list-checks',
 		effects: 'activity',
-		features: 'award',
-		notes: 'notebook-pen',
+		[CHARACTER_PANEL]: 'user-round',
 	};
 	const columnName = (index: number) =>
 		$_('combat.arrange.column', { values: { number: index + 1 } });

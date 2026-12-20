@@ -28,6 +28,7 @@
 	import ColumnPlay from './narrow/ColumnPlay.svelte';
 	import PhonePlay from './narrow/PhonePlay.svelte';
 	import { playLayout, PLAY_LAYOUT } from './play-layout.svelte';
+	import { CHARACTER_PANEL, CHARACTER_TABS } from './character-panel';
 
 	// The page is a thin shell: it renders the area blocks and owns only the draggable panel grid
 	// (which needs the dnd wiring). Everything else lives in the `combat` view-model + blocks/.
@@ -65,8 +66,12 @@
 		)
 			return;
 		const digit = /^Digit([1-9])$/.exec(event.code)?.[1];
-		const panel = digit ? PANEL_SHORTCUTS[Number(digit) - 1] : undefined;
-		if (!panel) return;
+		const shortcut = digit ? PANEL_SHORTCUTS[Number(digit) - 1] : undefined;
+		if (!shortcut) return;
+		// Features and Notes are tabs of the Character panel: the key opens the tab, then the panel
+		const characterTab = CHARACTER_TABS.find((tab) => tab === shortcut);
+		if (characterTab) combat.layout.pickColumnTab(CHARACTER_TABS, characterTab);
+		const panel = characterTab ? CHARACTER_PANEL : shortcut;
 		const wide = playLayout.current === PLAY_LAYOUT.wide;
 		if (wide) {
 			const header = document.getElementById(`panel-title-${panel}`);
@@ -80,24 +85,16 @@
 			return;
 		}
 		const phone = playLayout.current === PLAY_LAYOUT.phone;
-		const bio = phone && (panel === 'features' || panel === 'notes');
 		const prefix = phone ? 'phone' : 'pane';
 		const aliases: Record<string, string> = phone
-			? { attacks: 'actions', inventory: 'items', features: 'bio', notes: 'bio' }
+			? { attacks: 'actions', inventory: 'items', [CHARACTER_PANEL]: 'bio' }
 			: { attacks: 'actions' };
 		const tab = document.getElementById(`${prefix}-tab-${aliases[panel] ?? panel}`);
 		if (!tab) return;
 		event.preventDefault();
 		tab.click();
 		await tick();
-		const section = bio ? document.getElementById(`phone-bio-${panel}`) : null;
-		if (section) {
-			section.click();
-			await tick();
-		}
-		const body =
-			document.querySelector<HTMLElement>(`[data-panel="${panel}"]`) ??
-			(bio ? document.getElementById('phone-bio-body') : null);
+		const body = document.querySelector<HTMLElement>(`[data-panel="${panel}"]`);
 		const control = body?.querySelector<HTMLElement>(FOCUSABLE);
 		(control ?? tab).focus();
 	}

@@ -5,6 +5,7 @@
  */
 import { MediaQuery } from 'svelte/reactivity';
 import { ARRANGEMENT_SCREEN, type ArrangementScreen } from '#lib/character/arrangement.ts';
+import { CHARACTER_PANEL } from './character-panel';
 import {
 	COLUMNS_WINDOW_QUERY,
 	FINGER_QUERY,
@@ -19,12 +20,12 @@ export type PlayLayout = (typeof PLAY_LAYOUT)[keyof typeof PLAY_LAYOUT];
 export const COLUMN_GROUPS = {
 	two: [
 		['mine', 'actions', 'spells', 'inventory'],
-		['skills', 'effects', 'features', 'notes'],
+		['skills', 'effects', CHARACTER_PANEL],
 	],
 	three: [
 		['mine', 'actions', 'inventory'],
 		['spells', 'effects'],
-		['skills', 'features', 'notes'],
+		['skills', CHARACTER_PANEL],
 	],
 } as const;
 

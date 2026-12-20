@@ -2345,6 +2345,18 @@ describe('PanelLayout · a saved layout is reconciled with the panels that exist
 		expect([...restored].sort()).toEqual([...shipped].sort());
 	});
 
+	it('puts the Character panel where Features stood, once, for a layout saved with Features and Notes', () => {
+		const layout = new PanelLayout();
+		layout.restore([
+			['skills', 'features', 'spells'],
+			['attacks', 'effects', 'actions', 'inventory', 'notes'],
+		]);
+		expect(layout.columns.map((col) => col.map((p) => p.id))).toEqual([
+			['skills', 'character', 'spells'],
+			['attacks', 'effects', 'actions', 'inventory'],
+		]);
+	});
+
 	it('moves a panel by keyboard, within a column and across to the other, and persists it', () => {
 		// the drag was the only way to arrange the screen; a keyboard user could not get back out of a
 		// layout they did not choose

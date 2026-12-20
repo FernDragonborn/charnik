@@ -34,7 +34,7 @@ on the one-line shape.
 ## Panels, and the views made of them
 
 The sheet is built from discrete **panels** — HP, combat stats, abilities, skills, attacks, spells,
-actions, effects and conditions, inventory, notes. A **view is a preset arrangement of panels**
+actions, effects and conditions, inventory, and the character. A **view is a preset arrangement of panels**
 (Profile · Combat · Inventory · Build), with a fixed stats header above and a two-column panel area
 below; the panel area is the only customizable zone. Every panel collapses, reorders and hides, and
 that arrangement is per character and lives in `ui`, not in `play` (`characters.md`).
@@ -97,6 +97,20 @@ because that one genuinely makes a new thing.
 a spell being concentrated on, an item — reads as on and is not a control, with a hint saying where
 to end it. Ending a spell is the panel's, where the cost is visible: a list that reads as a
 reference must not quietly drop concentration.
+
+**What is read about the character is one panel, Character** (`CharacterPanel.svelte`): Features,
+Notes and Story as tabs, the open one kept per character (`ui.columnTabs`, under the list of its tabs).
+A play screen with a panel for each of them had more panels than a player looks at, and Features is
+looked up, not played from. Notes is two tabs of its own. The **Journal** (`journal.ts`) reads the
+play notes by session: a line starting with `#` is a session's heading, so the text stays the
+player's own and a note written before the journal existed is a session with no heading. A note typed
+at the top joins the session written last, New session writes the next "Session N" under it, the
+newest session stands first and folds, and a press on a line edits that line alone; the whole text
+stays behind Edit as text. **Cards** (`note-cards.ts`) are `play.cards` by kind — people, places,
+things to do — found by search or by kind, a thing to do struck through when done. Removing a note or
+a card says so with Undo. A layout saved with the Features and Notes panels gets Character where
+Features stood (`PANEL_RENAMED`). On the phone the panel is the Bio tab, its Story holding the portrait
+and the facts the name's popover lists as well.
 
 **The Features panel reads `character/features.ts`, not the sheet's effect list.** The gather keeps
 only rows carrying effect TOKENS, and most features are pure prose, so they never reach it. Class
@@ -259,10 +273,7 @@ The play screen chooses among three layouts live (`config/narrow-window.ts`, `pl
 
 - **Phone.** A coarse primary pointer at up to 800px gets one tab at a time (`PhonePlay.svelte`).
   The tab bar under the thumb shows Mine, Actions, Spells, Skills, Items and Bio as available.
-  Bio plays as three inner tabs (`PhoneBio.svelte`): About — the portrait, the facts the name's
-  popover lists (`CharacterFacts.svelte`) and the story from the builder (`build.notes`); Features;
-  and Notes, what the player writes while playing (`play.notes`). Both texts are one bullet per
-  line, a line added from the field at their foot and the whole text behind Edit (`NoteLines`).
+  Bio is the Character panel, its tabs at its top.
   Under a finger (`playLayout.byFinger`, any width) a pool is never a row of pips: spell slots and
   resource uses are a stepper — spend one, regain one, and Restore for the slots (P5,
   `PoolStepper.svelte`), each press the pip index a mouse's pip row hands the same play action. A
@@ -277,8 +288,7 @@ The play screen chooses among three layouts live (`config/narrow-window.ts`, `pl
   ±mod opens the pad with a ± key and the tray's lines to choose from, and adds the amount to the lit
   one. Every
   control on the phone's tabs passes the finger probe (`tools/visual/narrow.mjs` walks each tab).
-  The desktop layouts show the play notes as their own Notes panel, so a line written on the phone
-  is there on the desktop. Arranging Bio orders its features, as the panel does elsewhere.
+  Arranging Bio orders its features, as the panel does elsewhere.
   `MobileWarning` uses the same pointer and width checks.
 - **Narrow desktop.** A mouse window below 1024px, or a coarse-pointer window above 800px and
   below 1024px, gets tabs dealt into columns (`ColumnPlay.svelte`). Two columns fit below 760px,
@@ -1337,7 +1347,7 @@ sheet with the focus on it; a row no panel shows (hidden, folded away) opens its
 The panels mark those rows with `data-ref`, the row's effective id. The other key while it is open
 switches what is searched. **`Ctrl+Shift+1..4` open the views** in the navigation's order.
 **`Ctrl+1..9` on the play screen** go to Mine, Actions, Attacks, Spells, Items, Skills, Effects,
-Features and Notes in that order. On narrow desktop the shortcut opens the tab and moves focus
+and the Character panel's Features and Notes, in that order. On narrow desktop the shortcut opens the tab and moves focus
 into the requested panel. Actions and Attacks share one tab there.
 
 On desktop, **`Ctrl+E` toggles the focused row's pin** and **`Ctrl+D` opens its roll in the tray**
