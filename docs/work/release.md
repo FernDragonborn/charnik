@@ -255,6 +255,9 @@
   `apple-native-keyring-store` gives a key back and forgets it. **Left:** on a Mac, by the
   maintainer and not soon — a table remembered across quitting the app and Return, with the login
   Keychain's own question answered once.
+- **TABLE-LINK-GM-SCREEN · the GM's screen, redesigned whole, in 0.10.0.** The maintainer's call:
+  the screen a GM runs the table from is redone from scratch rather than patched, and it ships in
+  0.10.0, not 0.9.0. Until then the GM's screen takes fixes only, no new layout.
 - **TABLE-LINK-HUB · the table's hub is somebody other than the GM, and can move.** Asked for a
   GM on a poor connection. Today it would move nothing that matters: every frame on the wire has
   the GM at one end — a sheet goes to the GM, an ask comes from the GM — so the GM's link is in
@@ -358,9 +361,11 @@
     exported through wasm-bindgen; the web demo joins through it, behind the page's own prompt,
     wherever the site serves the wasm (`../internals/table-link.md` ▸ A seat in a browser).
     Driven in chromium on the built site under its CSP: the prompt reads the invitation, a no dials
-    nothing, a yes to a table nobody holds ends in the GM's app not reached. **Left:** a join in a
-    browser through n0's relay to a table a desktop GM holds, with a person at the GM's two native
-    questions; a hidden tab on a device; and the Pages workflow building the seat (`../internals/tooling.md`
+    nothing, a yes to a table nobody holds ends in the GM's app not reached. Driven live on one
+    machine through n0's relay: a browser player follows a desktop GM's invitation, shows the
+    same table code, is seated eight seconds after its yes with a person at the GM's native
+    questions, and hears the table close. **Left:** two machines on two networks; a hidden tab on a
+    device; and the Pages workflow building the seat (`../internals/tooling.md`
     ▸ the browser seat holds the steps), in the change that turns `table-link` on in a release.
 - **DEMO-FULL · the web demo saves, installs and fetches packs.** The maintainer's call
   (`../plan.md` ▸ The web demo carries everything a browser allows). The web build seeds the
