@@ -35,18 +35,23 @@
 		s,
 		arrangeTab = '',
 		phone = false,
-		scrolled = false,
+		collapsed = false,
+		slimHeight = $bindable(0),
+		onexpand,
 	}: {
 		c: Character;
 		s: CharacterSheet;
 		arrangeTab?: string;
 		/** The phone's head (PHONE-HEAD): three tight lines, and the rests behind a button. */
 		phone?: boolean;
-		/** The phone's tab is scrolled: the head is one line — name, hit points, AC, conditions. */
-		scrolled?: boolean;
+		/** The phone's tab has scrolled the head up to its one line, which now takes the presses. */
+		collapsed?: boolean;
+		/** The one line's height: what of the head stays in sight as the tab scrolls. */
+		slimHeight?: number;
+		/** A press on the one line's name: the whole head again. */
+		onexpand?: () => void;
 	} = $props();
 	const arranging = $derived(combat.layout.arranging);
-	const slim = $derived(phone && scrolled && !arranging);
 
 	const OPEN = {
 		title: 'title',
@@ -108,7 +113,7 @@
 	</div>
 {/snippet}
 
-<section class="narrow-head" class:phone class:slim data-region>
+<section class="narrow-head" class:phone data-region>
 	<div class="headline" role="toolbar" aria-label={c.build.name} use:toolbarKeys>
 		<div class="narrow-title" class:arranging>
 			{#if arranging}
@@ -217,18 +222,6 @@
 					{$_('combat.narrow.ac')}
 				</span>
 			</button>
-			{#if slim}
-				<button
-					class="stat effects-count"
-					aria-expanded={open?.what === OPEN.effects}
-					aria-label={$_('combat.narrow.effectsCount', {
-						values: { count: c.play.effects.length },
-					})}
-					onclick={(e) => toggle(OPEN.effects, e)}
-				>
-					<Icon name="sparkles" size={13} /><b>{c.play.effects.length}</b>
-				</button>
-			{/if}
 			<button
 				class="stat"
 				use:provenance={why(s.initiative, $_)}
@@ -342,6 +335,53 @@
 			</button>
 		</span>
 	</div>
+	{#if phone && !arranging}
+		<!-- the one line the head leaves in sight as the tab scrolls: it fades in over the head's foot
+		     as the rows above scroll away under the finger, so nothing changes height and nothing
+		     jumps — and it takes presses only once it is all that is left -->
+		<div
+			class="slim-line"
+			inert={!collapsed}
+			aria-hidden={!collapsed}
+			bind:offsetHeight={slimHeight}
+		>
+			<button type="button" class="slim-who" onclick={() => onexpand?.()}>
+				<b class="who-name">{c.build.name}</b>
+			</button>
+			{#if !down}
+				<button
+					type="button"
+					class="slim-hp"
+					aria-label={$_('combat.hp.hitPoints')}
+					aria-expanded={open?.what === OPEN.hp}
+					onclick={(e) => toggle(OPEN.hp, e)}
+				>
+					<span class="hp-num">
+						{hp.current} <small>/ {max}</small>{#if hp.temp}<em>+{hp.temp}</em>{/if}
+					</span>
+				</button>
+			{/if}
+			<span class="stat" use:provenance={why(s.ac, $_)}>
+				<Icon name="shield" size={13} /><b>{s.ac.value}</b>
+			</span>
+			{#if c.play.effects.length}
+				<button
+					type="button"
+					class="stat effects-count"
+					aria-expanded={open?.what === OPEN.effects}
+					aria-label={$_('combat.narrow.effectsCount', {
+						values: { count: c.play.effects.length },
+					})}
+					onclick={(e) => toggle(OPEN.effects, e)}
+				>
+					<Icon name="sparkles" size={13} /><b>{c.play.effects.length}</b>
+				</button>
+			{/if}
+			<span class="slim-bar" aria-hidden="true">
+				<i style="width: {ofMax(hp.current)}"></i><u style="width: {ofMax(hp.temp)}"></u>
+			</span>
+		</div>
+	{/if}
 </section>
 
 {#if open?.what === OPEN.rests}
@@ -766,43 +806,60 @@
 	.phone .chips {
 		margin-top: var(--space-1);
 	}
-	/* while the tab scrolls: one line, the bar a rule along the head's foot */
-	.slim .headline {
-		flex-wrap: nowrap;
+	/* the one line, over the head's foot: as opaque as the tab has scrolled the head away
+	   (`--head-collapse`, 0 to 1, set by the phone's play screen) */
+	.slim-line {
+		position: absolute;
+		inset: auto 0 0;
+		display: flex;
+		align-items: center;
+		gap: var(--space-2);
+		min-block-size: var(--size-touch);
+		padding-inline: var(--space-3);
+		background: var(--color-surface);
+		opacity: var(--head-collapse, 0);
 	}
-	.slim .narrow-title {
+	.slim-who {
 		flex: 1 1 0;
+		min-width: 0;
+		padding: 0;
+		border: 0;
+		background: transparent;
+		color: inherit;
+		font: inherit;
+		text-align: start;
+		cursor: pointer;
 	}
-	.slim .who-classes,
-	.slim .narrow-arrange-toggle,
-	.slim .head-rests,
-	.slim .chips,
-	.slim .who :global(svg),
-	.slim .stats > :not(:first-child, .effects-count) {
-		display: none;
-	}
-	.slim .hp {
-		flex: none;
-	}
-	.slim .who-name {
+	.slim-who .who-name {
 		display: block;
-		max-width: none;
 		white-space: nowrap;
 		overflow: hidden;
 		text-overflow: ellipsis;
 	}
-	.slim .who {
-		display: block;
+	.slim-hp {
+		padding: 0;
+		border: 0;
+		background: transparent;
+		color: inherit;
+		font: inherit;
+		cursor: pointer;
 	}
-	.slim .hp-num {
+	.slim-line .hp-num {
 		font-size: var(--font-size-md);
 	}
-	.slim .hp-bar {
+	/* the bar is a rule along the line's foot */
+	.slim-bar {
 		position: absolute;
-		inset-inline: 0;
-		bottom: 0;
-		height: 2px;
-		border-radius: 0;
+		inset: auto 0 0;
+		display: flex;
+		height: var(--border-thick);
+		background: var(--color-bg);
+	}
+	.slim-bar i {
+		background: var(--color-accent);
+	}
+	.slim-bar u {
+		background: var(--color-good);
 	}
 	/* a phone (P1): the name takes its own line and the numbers share the one under it */
 	.headline:has(> .down-block) {
@@ -813,7 +870,7 @@
 			flex-wrap: wrap;
 			row-gap: var(--space-1);
 		}
-		.narrow-title:not(.slim *) {
+		.narrow-title {
 			flex-basis: 100%;
 		}
 		.hp {

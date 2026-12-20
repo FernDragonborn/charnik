@@ -284,10 +284,12 @@ The play screen chooses among three layouts live (`config/narrow-window.ts`, `pl
   only shrinks what is seen, the drawer is lifted by the keyboard's height. The screen is edge to edge: the head and the bars span
   the width and only the tab's content keeps a gutter. The head (`NarrowHead` `phone`) is three tight
   lines — the name with the class beside it, the rests and Arrange; the hit points with their bar,
-  then AC, Initiative and Speed as captionless chips; the condition pills — and once the tab scrolls
-  it is one line, the name, the hit points, AC and how many effects are on, the bar a rule along its
-  foot. It comes back whole only at the tab's top, so a head that shrinks and lets the tab fit does
-  not flicker. The rests and the passing of time wait behind the rest button, being pressed a few
+  then AC, Initiative and Speed as captionless chips; the condition pills — and it scrolls with the
+  tab, a sticky block, until only its foot is left in sight. Over that foot one line fades in as the
+  rows above leave — the name, the hit points, AC and how many effects are on, the bar a rule along
+  its foot — and takes the presses once it is all that is left; its name brings the head back whole.
+  Nothing changes height as the tab scrolls, so nothing under the finger jumps, with or without the
+  system's animations. The rests and the passing of time wait behind the rest button, being pressed a few
   times a session; in a fight the strip is the turn and stands under the head.
   Bio is the Character panel, its tabs at its top.
   Under a finger (`playLayout.byFinger`, any width) a pool is never a row of pips: spell slots and
@@ -376,10 +378,11 @@ fields keep their editing keys. The log popup starts on the scroll surface so it
 the top. Tab enters the first entry's controls and Escape returns to the log button.
 
 On the phone the play screen fills `main` to its bottom edge, and the app's top bar is tucked away
-above it. Pulling the sheet down from its top draws the bar out, following the finger, and past
-`PULL_COMMIT_PX` it stays until the tab scrolls again (`pullToReveal`), the way a chat app hides its
-archive. Tab into the bar opens it too. It slides in and out rather than snapping, following the
-finger while drawn. The strip's steps of time wait behind the clock (P36), the
+above it. It waits above the screen's edge at its own height, and pulling the sheet down from its top draws
+it out of there, following the finger (`pullToReveal`), the way a chat app hides its archive: let go
+past half its height it settles open, short of that it slips back — a short ease that ends the
+finger's own move, so it stays with the system's animations off, where a snap would be the jump.
+Open, it leaves as the tab scrolls, in step with the scroll. Tab into the bar opens it too. The strip's steps of time wait behind the clock (P36), the
 effects stay one line with the way in pinned at its end — the count of what is out of sight beside
 it keeps its room while it is zero, so the row's length never changes under the finger — and the last roll is one line — except a
 volley, which is a box per attack (`ROLL_LAYOUT.boxes`): the to-hit large, then the damage with its

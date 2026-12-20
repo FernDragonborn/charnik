@@ -273,7 +273,7 @@ position and are given per wave, because most of them were learned the hard way.
 
   **The maintainer's checks** — what no harness reaches, collected so a session does not wait on
   them: COMBAT-RAIL's border dragged with a mouse and the rail's look on an installed build; on a
-  real phone or tablet, the head shrinking to one line as a tab scrolls and back at its top, a swipe sideways changing the tab, a drawer drawn down and closed by Back, the dice tray's drawer above the keyboard on Android and on an iPhone, a tap inside a draggable row pressing once and the slot and resource
+  real phone or tablet, the head scrolling up to its one line under the finger with no jolt, the top bar drawn out of the screen's top edge and slipping back when let go short, both with the system's animations off, the tab bar in sight with Chrome's address bar shown, a swipe sideways changing the tab, a drawer drawn down and closed by Back, the dice tray's drawer above the keyboard on Android and on an iPhone, a tap inside a draggable row pressing once and the slot and resource
   steppers under a thumb, and the 32px floor the pills, selects and search field take under a
   finger (PHONE-ROUTES); a
   survey of players on how TABLE-LINK-LOG hides one roll of an action; 0.9.0's own release run for APPIMAGE-UPDATE-INFO (there is no test release short of a real one), and the catalog's test of 0.9.0 for CATALOG-SCREENSHOT;

@@ -22,10 +22,15 @@
 	import { ui } from '#lib/stores/ui.svelte.ts';
 	import { pullToReveal } from '#lib/actions/pullToReveal.ts';
 	import { swipeSideways, type SwipeStep } from '#lib/actions/swipeSideways.ts';
+	import { Tween } from 'svelte/motion';
+	import { cubicOut } from 'svelte/easing';
 
 	let { c, s }: { c: Character; s: CharacterSheet } = $props();
 
-	// the app's top bar waits above the sheet: the maintainer's call, the way a chat app hides its archive
+	// The app's top bar waits above the sheet, the way a chat app hides its archive: at the tab's top
+	// a finger draws it down out of the screen's edge, and it follows the finger; let go past half its
+	// height it settles open, short of that it slips back. Open, it leaves as the tab scrolls, in step
+	// with the scroll. Every move is the finger's own, so nothing jumps with the system's animations off.
 	let body = $state<HTMLDivElement>();
 	$effect(() => {
 		ui.topbarTucked = true;
@@ -35,14 +40,36 @@
 			ui.topbarPull = 0;
 		};
 	});
+	const barHeight = (): number =>
+		document.querySelector<HTMLElement>('header.topbar')?.offsetHeight ?? 0;
+	// the bar's shown height: set at once while a finger or the scroll moves it, eased only for the
+	// short settle after a finger lets go — the end of the finger's own move, so it stays with the
+	// system's animations off, where a snap would be the jump
+	const SETTLE = { duration: 180, easing: cubicOut };
+	const shown = new Tween(0, SETTLE);
+	const AT_ONCE = { duration: 0 };
+	$effect(() => {
+		ui.topbarPull = shown.current;
+	});
 	const pull = {
 		scroller: () => body,
-		onPull: (distance: number) => (ui.topbarPull = distance),
-		onRelease: (committed: boolean) => {
-			ui.topbarPull = 0;
-			if (committed) ui.topbarPulled = true;
+		onPull: (distance: number) => {
+			if (!ui.topbarPulled) void shown.set(Math.min(distance, barHeight()), AT_ONCE);
+		},
+		onRelease: () => {
+			if (ui.topbarPulled) return;
+			const full = barHeight();
+			const open = shown.current >= full / 2;
+			ui.topbarPulled = open;
+			void shown.set(open ? full : 0);
 		},
 	};
+	function followScroll(top: number): void {
+		if (!ui.topbarPulled) return;
+		const left = Math.max(0, barHeight() - top);
+		void shown.set(left, AT_ONCE);
+		if (left === 0) ui.topbarPulled = false;
+	}
 
 	/** The tabs, in the mock's order, and the panels each one shows. Mine is the character's own set:
 	 *  the six abilities over whatever they pinned (P1). */
@@ -71,13 +98,17 @@
 	let picked = $state<TabId>(MINE);
 	const on = $derived(tabs.find((tab) => tab.id === picked) ?? tabs[0]);
 	const panelsShown = $derived(on?.panels ?? []);
-	/** How far the tab scrolls before the head becomes its one line. */
-	const SLIM_AFTER_PX = 24;
-	let scrolled = $state(false);
+	// The head scrolls with the tab until only its one line is left in sight, which then stays: how
+	// far it travels is its height less that line's, and how far along it is fades the line in.
+	let headHeight = $state(0);
+	let slimHeight = $state(0);
+	let scrollTop = $state(0);
+	const travel = $derived(arranging ? 0 : Math.max(0, headHeight - slimHeight));
+	const collapse = $derived(travel ? Math.min(1, scrollTop / travel) : 0);
 	$effect(() => {
 		// a new tab starts at its top, with the whole head
 		void on?.id;
-		scrolled = false;
+		if (body) body.scrollTop = 0;
 	});
 	const tabName = (id: TabId) => $_(`combat.phone.tab.${id}`);
 	const tabId = (id: TabId) => `phone-tab-${id}`;
@@ -106,37 +137,51 @@
 </script>
 
 <div class="phone-play" use:pullToReveal={pull}>
-	<NarrowHead {c} {s} arrangeTab={on ? tabName(on.id) : ''} phone {scrolled} />
-	<!-- out of a fight the strip waits behind the head's rest button; in one it is the turn -->
-	{#if !arranging && c.play.inCombat}<div class="phone-strip"><PlayStrip {c} phone /></div>{/if}
-	<PluginNeeds issues={s.deriveIssues} />
-
 	<div
 		bind:this={body}
 		onscroll={() => {
 			if (!body) return;
-			if (body.scrollTop > 0) ui.topbarPulled = false;
-			// two thresholds, so a head that shrinks and lets the page fit does not flicker back
-			if (body.scrollTop > SLIM_AFTER_PX) scrolled = true;
-			else if (body.scrollTop === 0) scrolled = false;
+			scrollTop = body.scrollTop;
+			followScroll(scrollTop);
 		}}
-		class="phone-body"
+		class="phone-scroller"
 		use:swipeSideways={stepTab}
-		role="tabpanel"
-		id="phone-body"
-		data-region
-		aria-labelledby={barShown && on ? tabId(on.id) : undefined}
-		aria-label={!barShown && on ? tabName(on.id) : undefined}
 	>
-		{#if arranging && on && on.id !== MINE}
-			<ArrangeTab layout={PLAY_LAYOUT.phone} id={on.id} name={tabName(on.id)} />
-		{/if}
-		<!-- P4: the six abilities, their skills under them, and what is looked up last at the foot -->
-		{#if on?.id === SKILLS || (on?.id === MINE && !arranging)}<Abilities {s} compact />{/if}
-		{#each panelsShown as pid (pid)}
-			<div class="phone-panel"><PanelCard {pid} {c} {s} asTab phone /></div>
-		{/each}
-		{#if on?.id === SKILLS}<div class="phone-foot"><CombatStrip {s} tiles={false} /></div>{/if}
+		<div class="phone-top" style:top="{-travel}px" style:--head-collapse={collapse}>
+			<div bind:offsetHeight={headHeight}>
+				<NarrowHead
+					{c}
+					{s}
+					arrangeTab={on ? tabName(on.id) : ''}
+					phone
+					collapsed={collapse >= 1}
+					bind:slimHeight
+					onexpand={() => body?.scrollTo({ top: 0 })}
+				/>
+			</div>
+			<!-- out of a fight the strip waits behind the head's rest button; in one it is the turn -->
+			{#if !arranging && c.play.inCombat}<div class="phone-strip"><PlayStrip {c} phone /></div>{/if}
+		</div>
+		<PluginNeeds issues={s.deriveIssues} />
+
+		<div
+			class="phone-body"
+			role="tabpanel"
+			id="phone-body"
+			data-region
+			aria-labelledby={barShown && on ? tabId(on.id) : undefined}
+			aria-label={!barShown && on ? tabName(on.id) : undefined}
+		>
+			{#if arranging && on && on.id !== MINE}
+				<ArrangeTab layout={PLAY_LAYOUT.phone} id={on.id} name={tabName(on.id)} />
+			{/if}
+			<!-- P4: the six abilities, their skills under them, and what is looked up last at the foot -->
+			{#if on?.id === SKILLS || (on?.id === MINE && !arranging)}<Abilities {s} compact />{/if}
+			{#each panelsShown as pid (pid)}
+				<div class="phone-panel"><PanelCard {pid} {c} {s} asTab phone /></div>
+			{/each}
+			{#if on?.id === SKILLS}<div class="phone-foot"><CombatStrip {s} tiles={false} /></div>{/if}
+		</div>
 	</div>
 
 	{#if !arranging}<div class="phone-last"><Playbar withDice phone /></div>{/if}
@@ -176,12 +221,25 @@
 		height: 100%;
 		min-height: 24rem;
 	}
-	.phone-body {
-		padding-inline: var(--space-3);
+	.phone-scroller {
 		flex: 1;
 		min-height: 0;
 		overflow: auto;
 		overscroll-behavior-y: contain;
+	}
+	/* the head and, in a fight, the turn: they scroll away with the tab until the head's one line is
+	   all that is left (`top` is minus the head's travel), and that stays */
+	.phone-top {
+		position: sticky;
+		z-index: 1;
+		display: flex;
+		flex-direction: column;
+		gap: var(--space-2);
+		padding-block-end: var(--space-2);
+		background: var(--color-bg);
+	}
+	.phone-body {
+		padding-inline: var(--space-3);
 	}
 	/* the effects stay one line, as the mock draws them: they slide sideways, and the count of what
 	   is out of sight and the way in stay at the end (P27) */
