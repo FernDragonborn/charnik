@@ -33,6 +33,7 @@ reused for genuinely different things) — judge, then either merge or leave.
 - `cell` ×4 — src/lib/components/UpcastBuilder.svelte · src/lib/content/edition-pairs.ts · src/lib/content/locale-merge.ts · src/lib/content/migrations.ts
 - `fileOf` ×4 — src/lib/character/draft-repository.ts · src/lib/character/repository.ts · src/lib/i18n/dropped-locales.svelte.ts · src/lib/styles/themeFiles.ts
 - `files` ×4 — src/lib/character/draft-repository.ts · src/lib/components/settings/PackTranslationBackups.svelte · src/lib/content/review.svelte.ts · src/lib/storage/fetch.ts
+- `has` ×4 — src/lib/components/ClassPicker.svelte · src/lib/content/translate.ts · src/routes/combat/journal.ts · src/routes/dev/plugin-consent/+page.svelte
 - `nameOf` ×4 — src/routes/build/blocks/OptionsPane.svelte · src/routes/combat/blocks/panels/ActionsPanel.svelte · src/routes/combat/blocks/panels/FeaturesPanel.svelte · src/routes/combat/play-outcomes.ts
 - `num` ×4 — src/lib/build/sheet-diff.ts · src/lib/character/derive-stats.ts · src/lib/character/spellcasting.ts · src/lib/effects/expression-evaluator.ts
 - `onKey` ×4 — src/lib/actions/detailsMenu.ts · src/lib/actions/toolbarKeys.ts · src/routes/build/+page.svelte · src/routes/combat/blocks/HpPanel/HitLine.svelte
@@ -46,7 +47,6 @@ reused for genuinely different things) — judge, then either merge or leave.
 - `cleanup` ×3 — src/routes/dev/characters-write/+page.svelte · src/routes/dev/packs-write/+page.svelte · src/routes/dev/storage-edges/+page.svelte
 - `DIR` ×3 — src/routes/dev/characters-write/+page.svelte · src/routes/dev/data-dir-kind/+page.svelte · src/routes/dev/durable-write/+page.svelte
 - `fieldLabel` ×3 — src/lib/components/EditContentForm.svelte · src/lib/components/OrphanDialog.svelte · src/lib/content/detail.ts
-- `has` ×3 — src/lib/components/ClassPicker.svelte · src/lib/content/translate.ts · src/routes/dev/plugin-consent/+page.svelte
 - `inEdition` ×3 — src/lib/content/search.ts · src/routes/compendium/[...entry]/+page.svelte · src/routes/translate/+page.svelte
 - `isOpen` ×3 — src/lib/play/option-activation.ts · src/lib/rules/spellcasting.ts · src/routes/build/blocks/SectionedPicker.svelte
 - `isTaken` ×3 — src/routes/build/blocks/OptionGrid.svelte · src/routes/build/blocks/SectionedPicker.svelte · src/routes/build/blocks/StartingEquipmentPane.svelte
@@ -1117,6 +1117,8 @@ A shared class lives in exactly ONE place. Reuse before making a scoped lookalik
 - `const inventoryEntry`
 - `const EFFECT_CAUSE` — What put an effect on, when a rule did rather than the player — so the rule that ends it takes * off its own and noth…
 - `type DeathCause`
+- `const NOTE_CARD_KIND` — What a note card is about.
+- `type NoteCard`
 - `const SHORT_REST_MODES` — Short-rest healing model (per-character rules variant): `dice` = RAW Hit-Dice spend, `half` = the * ½-max-HP video-ga…
 - `type ShortRestMode`
 - `const DOWN_MOTIONS` — * What the hit-point block plays at 0 hit points, while the death saves are counted.
@@ -3169,4 +3171,4 @@ A shared class lives in exactly ONE place. Reuse before making a scoped lookalik
 - `const touchHoldLengthMs` — A save holding a length this build does not know reads as standard.
 
 ---
-_68 tokens · 121 global classes · 67 components · 1907 exports across 279 modules · 152 duplicate suspects._
+_68 tokens · 121 global classes · 67 components · 1909 exports across 279 modules · 152 duplicate suspects._

@@ -2,7 +2,14 @@ import { describe, it, expect } from 'vitest';
 import { MemoryStorage } from '../storage/memory';
 import { rehydrateLogEntry, type RollLogEntry } from '../combat/roll';
 import { ADVANTAGE_MODE, setAdvantage } from '../rules/dice';
-import { characterSchema, newCharacter, type Character, classRow, inventoryRow } from './schema';
+import {
+	characterSchema,
+	newCharacter,
+	type Character,
+	classRow,
+	inventoryRow,
+	NOTE_CARD_KIND,
+} from './schema';
 import { CHARACTER_SCHEMA_VERSION } from '../schema/version';
 import {
 	saveCharacter,
@@ -43,6 +50,27 @@ function sample(): Character {
 }
 
 describe('character schema', () => {
+	it.each(['5e', '5.5e'] as const)(
+		'a %s character keeps its note cards, an unknown kind among them, and starts with none',
+		(system) => {
+			const c = newCharacter('cards', 'Cards', system);
+			expect(characterSchema.parse(c).play.cards).toEqual([]);
+			const stored = characterSchema.parse({
+				...c,
+				play: {
+					...c.play,
+					cards: [
+						{ id: 'a', kind: NOTE_CARD_KIND.person, name: 'Ilva', text: 'Ferryman' },
+						{ id: 'b', kind: 'faction', name: 'The Gray Hands' },
+					],
+				},
+			});
+			expect(stored.play.cards).toEqual([
+				{ id: 'a', kind: 'person', name: 'Ilva', text: 'Ferryman', done: false },
+				{ id: 'b', kind: 'faction', name: 'The Gray Hands', text: '', done: false },
+			]);
+		},
+	);
 	it('loads saved desktop panels and pins when there are no compact column tabs', () => {
 		const c = sample();
 		const panelColumns = [['spells', 'skills'], ['attacks']];
