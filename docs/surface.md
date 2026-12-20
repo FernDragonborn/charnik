@@ -368,7 +368,7 @@ A shared class lives in exactly ONE place. Reuse before making a scoped lookalik
 | **Chip** | `active`, `onclick`, `children` | A filter / tag chip. |
 | **ClassPicker** | `value`, `options`, `onChange` |  |
 | **CollisionManager** | — | Collision resolution (collisions.json, PLAN invariant). |
-| **CommandPalette** | — | Ctrl/Cmd+K command + global content search. |
+| **CommandPalette** | — |  |
 | **ConfirmDialog** | `ask`, `title`, `message`, `confirmLabel`, `danger`, `onConfirm`, `onCancel` | The confirm dialog: an explicit yes before something that cannot be taken back. |
 | **ContentHealth** | — | Content-health diagnostics — surfaces the loader's findings to the USER (not just the dev |
 | **ContentMetaModal** | `issues`, `onFillAndSave`, `onSkip`, `onNeverAsk` | Full-screen, dark-backdrop modal that reviews content files with missing metadata (DATA-VER-1). |
@@ -634,6 +634,7 @@ A shared class lives in exactly ONE place. Reuse before making a scoped lookalik
 - `const inputModality`
 - `function keySaysKeyboard` — * Does this key say a keyboard is in use?
 - `function watchInputModality` — Follow the presses on `root`; the returned function stops.
+- `function focusBack` — * Give the focus back to what opened a surface.
 
 ### `src/lib/stores/motion.svelte.ts`
 
@@ -3214,4 +3215,4 @@ A shared class lives in exactly ONE place. Reuse before making a scoped lookalik
 - `function offerWebUpdates` — Offer the waiting version now and whenever one finishes installing; ask for one on every return.
 
 ---
-_68 tokens · 122 global classes · 66 components · 1925 exports across 286 modules · 158 duplicate suspects._
+_68 tokens · 122 global classes · 66 components · 1926 exports across 286 modules · 158 duplicate suspects._
