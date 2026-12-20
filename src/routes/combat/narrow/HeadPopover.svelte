@@ -2,11 +2,11 @@
 	// What a number or the name in the narrow top block opens (`internals/ui.md` ▸ A narrow window,
 	// D5, D10, D11): a surface beside it, floated into the body so no column clips it, closed by a press
 	// anywhere else or by Escape — which hands the focus back to what opened it.
-	import type { Snippet } from 'svelte';
+	import { untrack, type Snippet } from 'svelte';
 	import { anchored } from '#lib/actions/anchored.ts';
 	import { floatInBody } from '#lib/actions/floatInBody.ts';
 	import { dismissOnEscape } from '#lib/actions/dismissOnEscape.ts';
-	import { phoneDrawer } from '#lib/actions/phoneDrawer.ts';
+	import { backCloses } from '#lib/actions/back-closes.ts';
 	import { playLayout, PLAY_LAYOUT } from '../play-layout.svelte';
 
 	let {
@@ -17,8 +17,17 @@
 	}: { anchor: HTMLElement; label: string; onclose: () => void; children: Snippet } = $props();
 
 	let box = $state<HTMLDivElement>();
-	/** On the phone it opens as a drawer along the bottom edge (PHONE-DRAWER). */
-	const drawer = playLayout.current === PLAY_LAYOUT.phone;
+	/** On the phone it drops from the head across the screen's width, where the finger that opened
+	 *  it already is — a drawer from the bottom edge sent the thumb back down for a choice made up
+	 *  top — and the system Back closes it first. */
+	const sheet = playLayout.current === PLAY_LAYOUT.phone;
+	$effect(() => {
+		if (!sheet) return;
+		const head = anchor.closest('.narrow-head');
+		if (box && head) box.style.top = `${head.getBoundingClientRect().bottom}px`;
+		// untracked: the step it takes changes the page's state, which would run this again
+		return untrack(() => backCloses(onclose));
+	});
 	// the focus goes to the surface itself, not its first control: a value there would open its own
 	// explanation over the very thing that was just asked to be read; Tab walks on from it. A surface
 	// that asks for typing — the hit points' amount — gives it to its field, which explains nothing
@@ -42,13 +51,13 @@
 
 <div
 	bind:this={box}
-	class:head-popover={!drawer}
+	class="head-popover"
+	class:head-sheet={sheet}
 	role="dialog"
 	aria-label={label}
 	tabindex="-1"
 	use:floatInBody
-	use:anchored={{ anchor, onclose, docked: drawer }}
-	use:phoneDrawer={drawer ? onclose : null}
+	use:anchored={{ anchor, onclose, docked: sheet }}
 	use:dismissOnEscape={closeToAnchor}
 >
 	{@render children()}
@@ -64,5 +73,11 @@
 		border: var(--border-thin) solid var(--color-border-strong);
 		border-radius: var(--radius-md);
 		box-shadow: var(--shadow-2);
+	}
+	.head-sheet {
+		inset-inline: var(--space-2);
+		max-width: none;
+		max-height: 70dvh;
+		overflow: auto;
 	}
 </style>

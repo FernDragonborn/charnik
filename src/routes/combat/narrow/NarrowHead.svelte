@@ -144,7 +144,8 @@
 					use:provenance={$_('combat.narrow.rests')}
 					onclick={(e) => toggle(OPEN.rests, e)}
 				>
-					<Icon name="moon" size={16} />
+					<!-- a camp, not the moon: the moon beside the controls reads as the theme switch -->
+					<Icon name="tent" size={16} />
 				</button>
 			{/if}
 			<button

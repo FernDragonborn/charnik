@@ -287,11 +287,12 @@
 		<div class="volley-grid" use:playFromStart>
 			{#each attacks as a, i (i)}
 				<div class="volley-box" class:nat-20={critical(a)}>
-					<span class="roll-caption eyebrow">
+					<span class="volley-index" aria-hidden="true">{i + 1}</span>
+					<span class="visually-hidden">
 						{$_('roller.attackNumber', { values: { number: i + 1 } })}
 					</span>
 					<b class="volley-hit">{a.subtotal}</b>
-					<span class="volley-formula">{volleyFormula(a)}</span>
+					<span class="visually-hidden">{volleyFormula(a)}</span>
 					<span class="volley-damage">
 						<b>{a.damageTotal}</b>
 						<!-- one type is said by its glyph alone; several by each part with its own -->
@@ -497,33 +498,40 @@
 		overflow: clip;
 		animation: volley-opens 160ms ease-out;
 	}
+	/* a box is one line — which attack, its to-hit, its damage — so a volley of three stays a strip's
+	   height and not a third of the phone; the dice behind each number are in the log */
 	.volley-box {
-		display: grid;
-		gap: var(--space-0-5);
-		padding: var(--space-2) var(--space-2-5);
+		display: flex;
+		align-items: baseline;
+		gap: var(--space-2);
+		padding: var(--space-1) var(--space-2);
 		border: var(--border-thin) solid var(--color-border);
 		border-radius: var(--radius-md);
 		background: var(--color-bg);
 	}
+	.volley-index {
+		align-self: center;
+		font-size: var(--font-size-xs);
+		color: var(--color-text-muted);
+	}
 	.volley-hit {
-		font: 700 var(--font-size-h3) var(--font-display);
+		font: 700 var(--font-size-h5) var(--font-display);
 		line-height: 1;
+	}
+	/* the damage after the to-hit, told apart by the arrow a hit takes to it */
+	.volley-damage::before {
+		content: '→';
+		color: var(--color-text-muted);
 	}
 	.volley-box.nat-20 .volley-hit {
 		color: var(--color-resource);
-	}
-	.volley-formula {
-		font-size: var(--font-size-xs);
-		color: var(--color-text-muted);
-		padding-bottom: var(--space-1);
-		border-bottom: var(--border-thin) solid var(--color-border);
 	}
 	.volley-damage {
 		display: flex;
 		flex-wrap: wrap;
 		align-items: center;
 		gap: var(--space-1);
-		padding-top: var(--space-1);
+		margin-inline-start: auto;
 		font-size: var(--font-size-xs);
 		color: var(--color-text-muted);
 	}
