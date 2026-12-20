@@ -93,9 +93,9 @@
 	<footer class="dialog-foot">
 		<button class="btn" onclick={onKeep}>{$_('drafts.discard.keep')}</button>
 		<span class="dialog-spacer"></span>
-		<button class="btn danger" onclick={onDiscard}
-			>{$_('drafts.discard.action', { values: { count: total } })}</button
-		>
+		<button class="btn danger" onclick={onDiscard}>
+			{$_('drafts.discard.action', { values: { count: total } })}
+		</button>
 	</footer>
 </DialogShell>
 

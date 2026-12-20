@@ -74,8 +74,10 @@
 					onpointerleave={() => (lookingAt[key] = null)}
 					onfocus={() => (lookingAt[key] = choice)}
 					onblur={() => (lookingAt[key] = null)}
-					onclick={() => pick(choice)}>{$_(`settings.table.${key}Name.${choice}`)}</button
+					onclick={() => pick(choice)}
 				>
+					{$_(`settings.table.${key}Name.${choice}`)}
+				</button>
 			{/each}
 		</div>
 	</div>

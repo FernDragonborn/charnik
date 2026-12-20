@@ -225,9 +225,10 @@
 			</div>
 		</div>
 		<footer class="dialog-foot">
-			<button class="btn" bind:this={skipButton} onclick={() => (conflict = null)}
-				><Icon name="arrow-left" size={13} /> {$_('orphan.back')}</button
-			>
+			<button class="btn" bind:this={skipButton} onclick={() => (conflict = null)}>
+				<Icon name="arrow-left" size={13} />
+				{$_('orphan.back')}
+			</button>
 			<span class="dialog-spacer"></span>
 		</footer>
 	{:else}
@@ -284,18 +285,18 @@
 						</div>
 						{#if selectedRow}
 							<div class="orphan-entry">
-								<span class="dialog-label"
-									>{$_('orphan.nowInEntry', { values: { name: rowName(selectedRow) } })}</span
-								>
+								<span class="dialog-label">
+									{$_('orphan.nowInEntry', { values: { name: rowName(selectedRow) } })}
+								</span>
 								<dl class="orphan-fields">
 									{#each fields as f (f.column)}
 										{@const theirs = entryValue(f.column)}
 										<div>
 											<dt>{fieldLabel(f.column)}</dt>
 											<dd>
-												{theirs || '—'}{#if theirs !== f.value}<em class="orphan-differs"
-														>≠ {f.value}</em
-													>{/if}
+												{theirs || '—'}{#if theirs !== f.value}<em class="orphan-differs">
+														≠ {f.value}
+													</em>{/if}
 											</dd>
 										</div>
 									{/each}

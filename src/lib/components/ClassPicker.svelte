@@ -58,9 +58,9 @@
 				aria-pressed={has(o.id)}
 				onclick={() => toggle(o.id)}
 			>
-				<span class="box"
-					>{#if has(o.id)}<Icon name="check" size={12} />{/if}</span
-				>{o.name}
+				<span class="box">
+					{#if has(o.id)}<Icon name="check" size={12} />{/if}
+				</span>{o.name}
 			</button>
 		{/each}
 	</div>
@@ -74,8 +74,10 @@
 						type="button"
 						class="rm"
 						aria-label={$_('app.remove', { values: { name: t } })}
-						onclick={() => removeToken(t)}><Icon name="x" size={11} /></button
+						onclick={() => removeToken(t)}
 					>
+						<Icon name="x" size={11} />
+					</button>
 				</span>
 			{/each}
 		</div>
@@ -88,9 +90,9 @@
 			bind:value={custom}
 			onkeydown={(e) => e.key === 'Enter' && (e.preventDefault(), addCustom())}
 		/>
-		<button type="button" class="add-btn" disabled={!custom.trim()} onclick={addCustom}
-			>{$_('app.add')}</button
-		>
+		<button type="button" class="add-btn" disabled={!custom.trim()} onclick={addCustom}>
+			{$_('app.add')}
+		</button>
 	</div>
 	<p class="hint">{$_('homebrewForm.classHint')}</p>
 </div>

@@ -28,15 +28,19 @@
 			type="button"
 			aria-label={$_('combat.pool.spendOne', { values: { name } })}
 			disabled={left === 0}
-			onclick={() => onpip(left - 1)}><Icon name="minus" size={13} /></button
+			onclick={() => onpip(left - 1)}
 		>
+			<Icon name="minus" size={13} />
+		</button>
 		<span class="base">{left}<small>/{full}</small></span>
 		<button
 			type="button"
 			aria-label={$_('combat.pool.regainOne', { values: { name } })}
 			disabled={left === full}
-			onclick={() => onpip(left)}><Icon name="plus" size={13} /></button
+			onclick={() => onpip(left)}
 		>
+			<Icon name="plus" size={13} />
+		</button>
 	</span>
 	{#if restorable}
 		<button
@@ -44,8 +48,10 @@
 			class="pill-btn"
 			aria-label={$_('combat.pool.restoreAll', { values: { name } })}
 			disabled={left === full}
-			onclick={() => onpip(full - 1)}>{$_('combat.pool.restore')}</button
+			onclick={() => onpip(full - 1)}
 		>
+			{$_('combat.pool.restore')}
+		</button>
 	{/if}
 </span>
 

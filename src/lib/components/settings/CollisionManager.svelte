@@ -39,9 +39,9 @@
 			<div class="collision">
 				<div class="c-head">
 					<span class="c-name">{c.name}</span>
-					<span class="c-type"
-						>{$_(`contentType.${c.type}`, { default: c.type.replace(/_/g, ' ') })}</span
-					>
+					<span class="c-type">
+						{$_(`contentType.${c.type}`, { default: c.type.replace(/_/g, ' ') })}
+					</span>
 					<span class="c-id">{c.id}</span>
 					<span class="c-type">{systemShortLabel(c.system)}</span>
 				</div>

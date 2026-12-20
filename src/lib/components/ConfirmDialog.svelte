@@ -38,8 +38,8 @@
 	<footer class="dialog-foot">
 		<button class="btn" onclick={onCancel}>{$_('app.cancel')}</button>
 		<span class="dialog-spacer"></span>
-		<button class="btn" class:primary={!danger} class:danger onclick={onConfirm}
-			>{confirmLabel ?? $_('app.confirm')}</button
-		>
+		<button class="btn" class:primary={!danger} class:danger onclick={onConfirm}>
+			{confirmLabel ?? $_('app.confirm')}
+		</button>
 	</footer>
 </DialogShell>

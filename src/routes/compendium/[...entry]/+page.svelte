@@ -589,9 +589,9 @@
 				{#each types as t (t)}
 					<Chip active={t === selectedType} onclick={() => pick(t)}>
 						{$_(`contentType.${t}`, { default: t.replace(/_/g, ' ') })}
-						<span class="count"
-							>{graph.list(t).filter((r) => inEdition(r) && isRowActive(r)).length}</span
-						>
+						<span class="count">
+							{graph.list(t).filter((r) => inEdition(r) && isRowActive(r)).length}
+						</span>
 					</Chip>
 				{/each}
 			</div>
@@ -604,9 +604,9 @@
 			data-region
 		>
 			<details class="disclosure" bind:open={groupOpen} use:detailsMenu>
-				<summary class="pill-btn"
-					>{$_('compendium.grouping')} · <b>{groupLabel ? $_(groupLabel) : ''}</b></summary
-				>
+				<summary class="pill-btn">
+					{$_('compendium.grouping')} · <b>{groupLabel ? $_(groupLabel) : ''}</b>
+				</summary>
 				<div class="dropdown-menu">
 					{#each groupings as g (g.key)}
 						<button
@@ -616,17 +616,19 @@
 							onclick={() => {
 								groupBy = g.key;
 								groupOpen = false;
-							}}>{$_(g.labelKey)}</button
+							}}
 						>
+							{$_(g.labelKey)}
+						</button>
 					{/each}
 				</div>
 			</details>
 
 			{#if sources.length > 1 || facetValues.length}
 				<details class="disclosure" use:detailsMenu>
-					<summary class="pill-btn"
-						>{$_('compendium.filter')}{activeFilters ? ` · ${activeFilters}` : ''}</summary
-					>
+					<summary class="pill-btn">
+						{$_('compendium.filter')}{activeFilters ? ` · ${activeFilters}` : ''}
+					</summary>
 					<div class="dropdown-menu wide">
 						{#if sources.length > 1}
 							<div class="dropdown-section eyebrow">{$_('contentField.source')}</div>
@@ -634,8 +636,10 @@
 								{#each sources as s (s)}
 									<Chip
 										active={sourceFilter.has(s)}
-										onclick={() => (sourceFilter = toggle(sourceFilter, s))}>{sourceLabel(s)}</Chip
+										onclick={() => (sourceFilter = toggle(sourceFilter, s))}
 									>
+										{sourceLabel(s)}
+									</Chip>
 								{/each}
 							</div>
 						{/if}
@@ -646,8 +650,9 @@
 									<Chip
 										active={facetFilter.has(v)}
 										onclick={() => (facetFilter = toggle(facetFilter, v))}
-										>{valueLabel(v, facet.key, { type: selectedType, t: $_, graph })}</Chip
 									>
+										{valueLabel(v, facet.key, { type: selectedType, t: $_, graph })}
+									</Chip>
 								{/each}
 							</div>
 						{/if}
@@ -657,8 +662,10 @@
 								onclick={() => {
 									sourceFilter = new Set();
 									facetFilter = new Set();
-								}}>{$_('compendium.clearFilters')}</button
+								}}
 							>
+								{$_('compendium.clearFilters')}
+							</button>
 						{/if}
 					</div>
 				</details>
@@ -678,9 +685,10 @@
 				</button>
 			{:else}
 				<details class="mode-picker" bind:open={pickerOpen} use:detailsMenu>
-					<summary class="pill-btn accent"
-						><Icon name="book-open" size={13} /> {$_('compendium.editMode')}</summary
-					>
+					<summary class="pill-btn accent">
+						<Icon name="book-open" size={13} />
+						{$_('compendium.editMode')}
+					</summary>
 					<!-- One entry for all content-authoring modes; each opens in the right pane. Editor edits
 			     the currently-selected entry (a shipped row forks to homebrew on save). -->
 					<div class="mode-menu">
@@ -691,9 +699,9 @@
 								void goto(resolve(`translate`));
 							}}
 						>
-							<b>{$_('compendium.modeTranslate')}</b><small
-								>{$_('compendium.modeTranslateHint')}</small
-							>
+							<b>{$_('compendium.modeTranslate')}</b><small>
+								{$_('compendium.modeTranslateHint')}
+							</small>
 						</button>
 						<button
 							class="mode-item"
@@ -705,15 +713,15 @@
 								adding = true;
 							}}
 						>
-							<b>{$_('compendium.modeAdd')}</b><small
-								>{$_('compendium.modeAddHint', {
+							<b>{$_('compendium.modeAdd')}</b><small>
+								{$_('compendium.modeAddHint', {
 									values: {
 										type: $_(`contentType.${selectedType}`, {
 											default: selectedType.replace(/_/g, ' '),
 										}),
 									},
-								})}</small
-							>
+								})}
+							</small>
 						</button>
 						<button
 							class="mode-item"
@@ -760,8 +768,9 @@
 					onselect={(e) => openEntry(e.row)}
 				>
 					{#snippet trailing(e)}
-						{#if isHomebrew(e.row)}<span class="homebrew-mark">{$_('compendium.homebrewMark')}</span
-							>{/if}
+						{#if isHomebrew(e.row)}<span class="homebrew-mark">
+								{$_('compendium.homebrewMark')}
+							</span>{/if}
 					{/snippet}
 				</EntryList>
 			</div>
@@ -838,8 +847,10 @@
 										role="tab"
 										class:on={articleTab === tab}
 										aria-selected={articleTab === tab}
-										onclick={() => (articleTab = tab)}>{$_(`compendium.history.tab.${tab}`)}</button
+										onclick={() => (articleTab = tab)}
 									>
+										{$_(`compendium.history.tab.${tab}`)}
+									</button>
 								{/each}
 							</div>
 						{/snippet}
@@ -850,8 +861,10 @@
 										<button
 											class:on={edition.effectiveId === selected?.effectiveId}
 											aria-pressed={edition.effectiveId === selected?.effectiveId}
-											onclick={() => openEntry(edition)}>{editionLabel(edition.systems)}</button
+											onclick={() => openEntry(edition)}
 										>
+											{editionLabel(edition.systems)}
+										</button>
 									{/each}
 								</div>
 							{/if}
@@ -860,11 +873,11 @@
 							{#if selected && otherEdition && differences.length}
 								<!-- what a player moving between tables watches for, read from the cells -->
 								<p class="edition-differs">
-									<b
-										>{$_('compendium.differsIn', {
+									<b>
+										{$_('compendium.differsIn', {
 											values: { edition: editionLabel(otherEdition.systems) },
-										})}</b
-									>
+										})}
+									</b>
 									{differences.join(' · ')}
 								</p>
 							{/if}
@@ -884,12 +897,13 @@
 										class="hb-btn"
 										onclick={() =>
 											selected && sayIfFails($_('app.actionFailed'), convertToDraft(selected))}
-										>{$_('compendium.moveToDrafts')}</button
 									>
+										{$_('compendium.moveToDrafts')}
+									</button>
 
-									<button class="hb-btn danger" onclick={() => (confirmDelete = selected)}
-										>{$_('compendium.deleteEntry')}</button
-									>
+									<button class="hb-btn danger" onclick={() => (confirmDelete = selected)}>
+										{$_('compendium.deleteEntry')}
+									</button>
 								</div>
 							{/if}
 						{/snippet}

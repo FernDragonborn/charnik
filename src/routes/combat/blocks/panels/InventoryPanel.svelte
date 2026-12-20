@@ -184,8 +184,10 @@
 				class="add-item"
 				aria-label={$_('combat.panel.coins')}
 				use:provenance={$_('combat.panel.coins')}
-				onclick={(e) => combat.openMenu('coins', e)}><Icon name="coins" size={14} /></button
+				onclick={(e) => combat.openMenu('coins', e)}
 			>
+				<Icon name="coins" size={14} />
+			</button>
 		{/if}
 		{@render addButton()}
 	</div>{/if}
@@ -251,8 +253,10 @@
 				class="coins-pick"
 				aria-label={$_('combat.panel.coins')}
 				use:provenance={$_('combat.panel.coins')}
-				onclick={(e) => combat.openMenu('coins', e)}><Icon name="chevron-right" size={14} /></button
+				onclick={(e) => combat.openMenu('coins', e)}
 			>
+				<Icon name="chevron-right" size={14} />
+			</button>
 		{/if}
 	</div>
 {/snippet}
@@ -277,8 +281,8 @@
 	{#each groups as group (group.group)}
 		{#if group.items.length}
 			<details class="play-group" open={group.group !== INVENTORY_GROUP.gear}>
-				<summary
-					>{$_(`combat.inventory.groups.${group.group}`)}
+				<summary>
+					{$_(`combat.inventory.groups.${group.group}`)}
 					<span class="group-count">{group.items.length}</span><Icon name="chevron-down" />
 				</summary>
 				{@render inventoryRows(group.items, group.group)}
@@ -358,8 +362,9 @@
 						>
 							<span class="nm">{row.name}</span>
 							{#if row.stat}<span class="item-stat">{row.stat}</span>{/if}
-							{#if row.consumable || row.entry.qty > 1}<span class="qty-tag">×{row.entry.qty}</span
-								>{/if}
+							{#if row.consumable || row.entry.qty > 1}<span class="qty-tag">
+									×{row.entry.qty}
+								</span>{/if}
 						</button>
 						<MinePin kind={MINE_KIND.item} id={row.entry.iid} name={row.name} />
 						{#if row.consumable}
@@ -395,17 +400,19 @@
 								class="nm name-button"
 								aria-haspopup="dialog"
 								use:provenance={$_('combat.inventory.reask', { values: { name: row.name } })}
-								onclick={(e) => reask(row, e.currentTarget)}>{row.name}</button
+								onclick={(e) => reask(row, e.currentTarget)}
 							>
+								{row.name}
+							</button>
 						{:else}
 							<span class="nm">{row.name}</span>
 						{/if}
 						<MinePin kind={MINE_KIND.item} id={row.entry.iid} name={row.name} />
 						{#if row.entry.qty > 1}<span class="qty-tag">×{row.entry.qty}</span>{/if}
 						<span class="meta">{row.meta}</span>
-						{#if row.weightLb}<span class="wt"
-								>{$_('combat.inventory.pounds', { values: { lb: row.weightLb } })}</span
-							>{/if}
+						{#if row.weightLb}<span class="wt">
+								{$_('combat.inventory.pounds', { values: { lb: row.weightLb } })}
+							</span>{/if}
 						<!-- a row carried from before the question was asked at Add still has it open: it grants
 				     nothing until answered, so it says so where it stands -->
 						{#if row.unanswered}
@@ -414,8 +421,9 @@
 								class="pill-btn"
 								aria-haspopup="dialog"
 								onclick={(e) => reask(row, e.currentTarget)}
-								>{$_('combat.inventory.askWhich')}</button
 							>
+								{$_('combat.inventory.askWhich')}
+							</button>
 						{/if}
 						{@render itemControls(row)}
 						<!-- the way OUT, mirroring the grip on the other edge: one press, no confirm — its toast
@@ -431,8 +439,9 @@
 								)}
 							aria-label={$_('combat.inventory.remove', { values: { name: row.name } })}
 							use:provenance={$_('combat.inventory.remove', { values: { name: row.name } })}
-							><Icon name="trash-2" size={12} /></button
 						>
+							<Icon name="trash-2" size={12} />
+						</button>
 					{/if}
 				</div>
 			{/if}
@@ -462,10 +471,9 @@
 		aria-controls={open ? `${buttonId(row.entry.iid)}-more` : undefined}
 		onclick={() => (unfolded[row.entry.iid] = !open)}
 	>
-		<span class="nm"
-			>{row.name}{#if row.entry.qty > 1}&nbsp;<span class="qty-tag">×{row.entry.qty}</span
-				>{/if}</span
-		>
+		<span class="nm">
+			{row.name}{#if row.entry.qty > 1}&nbsp;<span class="qty-tag">×{row.entry.qty}</span>{/if}
+		</span>
 		{#if facts.length}<span class="item-facts">{facts.join(' · ')}</span>{/if}
 	</button>
 	<MinePin kind={MINE_KIND.item} id={row.entry.iid} name={row.name} />
@@ -474,12 +482,14 @@
 			type="button"
 			class="pill-btn"
 			aria-haspopup="dialog"
-			onclick={(e) => reask(row, e.currentTarget)}>{$_('combat.inventory.askWhich')}</button
+			onclick={(e) => reask(row, e.currentTarget)}
 		>
+			{$_('combat.inventory.askWhich')}
+		</button>
 	{:else if row.consumable}
-		<button type="button" class="pill-btn" onclick={() => consume(row)}
-			>{$_('combat.inventory.use')}</button
-		>
+		<button type="button" class="pill-btn" onclick={() => consume(row)}>
+			{$_('combat.inventory.use')}
+		</button>
 	{:else if row.equippable}
 		{@render wearSwitch(
 			row,
@@ -517,8 +527,10 @@
 							type="button"
 							class="pill-btn"
 							aria-haspopup="dialog"
-							onclick={(e) => reask(row, e.currentTarget)}>{$_('combat.inventory.askWhich')}</button
+							onclick={(e) => reask(row, e.currentTarget)}
 						>
+							{$_('combat.inventory.askWhich')}
+						</button>
 					{/if}
 					<button
 						type="button"
@@ -526,8 +538,9 @@
 						aria-label={$_('combat.inventory.remove', { values: { name: row.name } })}
 						use:provenance={$_('combat.inventory.remove', { values: { name: row.name } })}
 						onclick={() => finishItem(row, () => inv.remove(row.entry.iid))}
-						><Icon name="trash-2" size={14} /></button
 					>
+						<Icon name="trash-2" size={14} />
+					</button>
 				</div>
 			</div>
 		</div>
@@ -544,15 +557,16 @@
 		aria-label={`${row.name}: ${hint}`}
 		use:pointerHint={hint}
 		onclick={() => toggle(row.entry.iid)}
-		><Icon
+	>
+		<Icon
 			name={!row.equippable
 				? 'check'
 				: row.item?.row.data.category === 'weapon'
 					? 'swords'
 					: 'shield'}
 			size={16}
-		/></button
-	>
+		/>
+	</button>
 {/snippet}
 
 {#snippet itemControls(row: InventoryRow)}
@@ -656,13 +670,13 @@
 			{#if hasWeight || detail.value}
 				<div class="item-reading">
 					<span>{$_('combat.inventory.weightValue')}</span>
-					<b
-						>{#if hasWeight}
+					<b>
+						{#if hasWeight}
 							{$_('units.pounds', {
 								values: { lb: detail.weightLb, kg: kilograms(detail.weightLb) },
 							})}
-						{/if}{#if detail.value}{hasWeight ? ' · ' : ''}{detail.value}{/if}</b
-					>
+						{/if}{#if detail.value}{hasWeight ? ' · ' : ''}{detail.value}{/if}
+					</b>
 				</div>
 			{/if}
 			{@render itemControls(detail)}
@@ -681,19 +695,21 @@
 				class:accent={combat.mine.isPinned(MINE_KIND.item, detail.entry.iid)}
 				aria-pressed={combat.mine.isPinned(MINE_KIND.item, detail.entry.iid)}
 				onclick={() => combat.mine.togglePin(MINE_KIND.item, detail.entry.iid)}
-				><Icon name="star" />{$_('combat.rowMenu.pin')}</button
 			>
-			{#if itemLink}<a class="pill-btn" href={itemLink}
-					><Icon name="book-open" />{$_('combat.rowMenu.compendium')}</a
-				>{/if}
+				<Icon name="star" />{$_('combat.rowMenu.pin')}
+			</button>
+			{#if itemLink}<a class="pill-btn" href={itemLink}>
+					<Icon name="book-open" />{$_('combat.rowMenu.compendium')}
+				</a>{/if}
 			<button
 				type="button"
 				class="pill-btn item-remove"
 				onclick={() => finishItem(detail, () => inv.remove(detail.entry.iid))}
-				><Icon name="trash-2" />{$_('combat.inventory.remove', {
-					values: { name: detail.name },
-				})}</button
 			>
+				<Icon name="trash-2" />{$_('combat.inventory.remove', {
+					values: { name: detail.name },
+				})}
+			</button>
 		</div>
 	</DialogShell>
 {/if}

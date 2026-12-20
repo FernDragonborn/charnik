@@ -88,14 +88,17 @@
 						class:accent={target === OVERRIDE_SCOPE.character}
 						aria-pressed={target === OVERRIDE_SCOPE.character}
 						onclick={() => (target = OVERRIDE_SCOPE.character)}
-						>{$_('ownWords.scopeCharacter')}</button
 					>
+						{$_('ownWords.scopeCharacter')}
+					</button>
 					<button
 						class="pill-btn"
 						class:accent={target === OVERRIDE_SCOPE.install}
 						aria-pressed={target === OVERRIDE_SCOPE.install}
-						onclick={() => (target = OVERRIDE_SCOPE.install)}>{$_('ownWords.scopeAll')}</button
+						onclick={() => (target = OVERRIDE_SCOPE.install)}
 					>
+						{$_('ownWords.scopeAll')}
+					</button>
 				</div>
 			{/if}
 			<span class="spacer"></span>
@@ -110,21 +113,27 @@
 					onclick={() => {
 						overrides.restore(rowId, locale);
 						close();
-					}}><Icon name="rotate-ccw" size={14} /></button
+					}}
 				>
+					<Icon name="rotate-ccw" size={14} />
+				</button>
 			{/if}
 			<button
 				class="icon-button"
 				use:provenance={$_('app.cancel')}
 				aria-label={$_('app.cancel')}
-				onclick={close}><Icon name="x" size={14} /></button
+				onclick={close}
 			>
+				<Icon name="x" size={14} />
+			</button>
 			<button
 				class="icon-button accent"
 				use:provenance={$_('ownWords.save')}
 				aria-label={$_('ownWords.save')}
-				onclick={save}><Icon name="save" size={14} /></button
+				onclick={save}
 			>
+				<Icon name="save" size={14} />
+			</button>
 		</div>
 	{:else if inMenu}
 		<button class="menu-row" bind:this={editButton} onclick={open}>
@@ -142,8 +151,10 @@
 			bind:this={editButton}
 			onclick={open}
 			use:provenance={ownWordsLabel}
-			aria-label={ownWordsLabel}><Icon name="pencil" size={13} /></button
+			aria-label={ownWordsLabel}
 		>
+			<Icon name="pencil" size={13} />
+		</button>
 	{/if}
 </div>
 

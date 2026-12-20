@@ -71,16 +71,19 @@
 				class="pill-btn"
 				class:accent={kind === null}
 				aria-pressed={kind === null}
-				onclick={() => (kind = null)}>{$_('combat.cards.all')}</button
+				onclick={() => (kind = null)}
 			>
+				{$_('combat.cards.all')}
+			</button>
 			{#each kinds as each (each)}
 				<button
 					class="pill-btn"
 					class:accent={kind === each}
 					aria-pressed={kind === each}
 					onclick={() => (kind = kind === each ? null : each)}
-					>{kindLabel(each)} <span class="count">{countOfKind(cards, each)}</span></button
 				>
+					{kindLabel(each)} <span class="count">{countOfKind(cards, each)}</span>
+				</button>
 			{/each}
 		</div>
 	</div>
@@ -88,9 +91,10 @@
 		<div class="kind">
 			<div class="kind-head">
 				<span class="eyebrow">{kindLabel(group.kind)}</span>
-				<button class="pill-btn" onclick={() => addOfKind(group.kind)}
-					><Icon name="plus" size={12} /> {$_('app.add')}</button
-				>
+				<button class="pill-btn" onclick={() => addOfKind(group.kind)}>
+					<Icon name="plus" size={12} />
+					{$_('app.add')}
+				</button>
 			</div>
 			{#if group.cards.length}
 				<div class="cards">
@@ -116,12 +120,13 @@
 									oninput={(e) => change(card.id, { text: e.currentTarget.value })}
 									use:growToFit></textarea>
 								<div class="card-acts">
-									<button class="pill-btn" onclick={() => remove(card)}
-										><Icon name="trash-2" size={12} /> {$_('combat.cards.remove')}</button
-									>
-									<button class="pill-btn" onclick={() => close(card)}
-										>{$_('combat.bio.done')}</button
-									>
+									<button class="pill-btn" onclick={() => remove(card)}>
+										<Icon name="trash-2" size={12} />
+										{$_('combat.cards.remove')}
+									</button>
+									<button class="pill-btn" onclick={() => close(card)}>
+										{$_('combat.bio.done')}
+									</button>
 								</div>
 							</div>
 						{:else}

@@ -69,8 +69,9 @@
 									aria-pressed={row.keeps !== null}
 									aria-label={`${toggleLabel}: ${row.name}`}
 									onclick={row.toggle}
-									>{row.keeps === 'left' ? '←' : row.keeps === 'right' ? '→' : '·'}</button
 								>
+									{row.keeps === 'left' ? '←' : row.keeps === 'right' ? '→' : '·'}
+								</button>
 							</div>
 						{:else}
 							<div class="fc-arrow" role="cell" aria-hidden="true">
@@ -85,9 +86,9 @@
 					>
 						{#if cell.side}
 							<span class="fc-name">{row.name}</span>
-							<span class="fc-when"
-								>{cell.side.when}{cell.side.extra ? ` · ${cell.side.extra}` : ''}</span
-							>
+							<span class="fc-when">
+								{cell.side.when}{cell.side.extra ? ` · ${cell.side.extra}` : ''}
+							</span>
 							{#if row.keeps === cell.at}
 								<span class="fc-kept">{keepsLabel}{row.note ? ` · ${row.note}` : ''}</span>
 							{/if}

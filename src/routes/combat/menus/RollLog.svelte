@@ -81,9 +81,9 @@
 <div class="log-head"><span class="menu-title eyebrow">{$_('combat.log.rollLog')}</span></div>
 {#if asked.length}
 	<section class="log-asked system-question" aria-labelledby="log-asked-title">
-		<span class="eyebrow" id="log-asked-title"
-			>{$_('table.prompt.waiting', { values: { count: asked.length } })}</span
-		>
+		<span class="eyebrow" id="log-asked-title">
+			{$_('table.prompt.waiting', { values: { count: asked.length } })}
+		</span>
 		<p class="log-asked-note">{$_('table.prompt.subtitle')}</p>
 		{#each asked as pending (pending.requestId)}
 			{@const defended = table.asks.defendedOf(pending.request)}
@@ -93,9 +93,9 @@
 						request={pending.request}
 						sheetState={(id) => table.asks.stateFor(id)?.label}
 					/>{#if defended}
-						<span class="log-asked-after"
-							>{$_('table.prompt.afterDefenses', { values: { final: defended.final } })}</span
-						>{/if}
+						<span class="log-asked-after">
+							{$_('table.prompt.afterDefenses', { values: { final: defended.final } })}
+						</span>{/if}
 				</p>
 				<div class="log-asked-answers"><TableRequestAnswers {pending} /></div>
 			</div>
@@ -149,8 +149,10 @@
 									class="icon-button take-back"
 									aria-label={$_('combat.log.takeBack', { values: { count: back } })}
 									use:provenance={$_('combat.log.takeBack', { values: { count: back } })}
-									onclick={() => combat.takeBackTo(l)}><Icon name="undo-2" size={12} /></button
+									onclick={() => combat.takeBackTo(l)}
 								>
+									<Icon name="undo-2" size={12} />
+								</button>
 							{/if}
 						</div>
 					{/if}

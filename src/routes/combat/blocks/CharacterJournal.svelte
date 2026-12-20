@@ -103,8 +103,10 @@
 				class="icon-button"
 				aria-label={$_('combat.journal.search')}
 				aria-pressed={searching}
-				onclick={toggleSearch}><Icon name="search" size={13} /></button
+				onclick={toggleSearch}
 			>
+				<Icon name="search" size={13} />
+			</button>
 		</div>
 		{#if searching}
 			<input
@@ -143,14 +145,16 @@
 							</div>
 						{:else}
 							<div class="line">
-								<button class="line-text" onclick={() => editLine(line.at, line.text)}
-									>{line.text}</button
-								>
+								<button class="line-text" onclick={() => editLine(line.at, line.text)}>
+									{line.text}
+								</button>
 								<button
 									class="icon-button remove"
 									aria-label={$_('combat.journal.remove')}
-									onclick={() => removeLine(line.at)}><Icon name="x" size={13} /></button
+									onclick={() => removeLine(line.at)}
 								>
+									<Icon name="x" size={13} />
+								</button>
 							</div>
 						{/if}
 					{/each}
@@ -163,9 +167,9 @@
 		{/each}
 		<div class="journal-foot">
 			<button class="pill-btn" onclick={startSession}>{$_('combat.journal.newSession')}</button>
-			<button class="pill-btn" onclick={() => (editingAll = true)}
-				>{$_('combat.journal.editAll')}</button
-			>
+			<button class="pill-btn" onclick={() => (editingAll = true)}>
+				{$_('combat.journal.editAll')}
+			</button>
 		</div>
 	{/if}
 </section>

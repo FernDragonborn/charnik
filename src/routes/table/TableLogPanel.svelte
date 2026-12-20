@@ -41,8 +41,10 @@
 					class:accent={table.rollsTo === to}
 					role="radio"
 					aria-checked={table.rollsTo === to}
-					onclick={() => (table.rollsTo = to)}>{$_(`table.log.audience.${seat}.${to}`)}</button
+					onclick={() => (table.rollsTo = to)}
 				>
+					{$_(`table.log.audience.${seat}.${to}`)}
+				</button>
 			{/each}
 		</div>
 	</div>
@@ -53,8 +55,10 @@
 				<li class="table-row" class:is-gm={line.record.author === line.record.table}>
 					<span class="muted table-log-time">{timeOf(line.record.at)}</span>
 					{#if byTheGm(line)}<span class="durpill">{$_('table.log.gm')}</span>{:else}<b
-							class="table-log-who">{whoRolled(line)}</b
-						>{/if}
+							class="table-log-who"
+						>
+							{whoRolled(line)}
+						</b>{/if}
 					{#if first}<span class="table-log-name">{rollName(first)}</span>{/if}
 					{#if line.record.body.to === AUDIENCE.gm}
 						<span class="durpill">{$_('table.log.gmOnly')}</span>
@@ -66,16 +70,20 @@
 							type="button"
 							class="btn ghost table-log-hide"
 							aria-label={$_('table.log.revealLabel')}
-							onclick={() => table.log.reveal(line)}>{$_('table.log.reveal')}</button
+							onclick={() => table.log.reveal(line)}
 						>
+							{$_('table.log.reveal')}
+						</button>
 					{/if}
 					{#if table.log.canHide(line)}
 						<button
 							type="button"
 							class="btn ghost table-log-hide"
 							aria-label={$_('table.log.hideLabel')}
-							onclick={() => table.log.hide(line)}>{$_('table.log.hide')}</button
+							onclick={() => table.log.hide(line)}
 						>
+							{$_('table.log.hide')}
+						</button>
 					{/if}
 					{#if more.length}
 						<!-- the rest of the action: one press, one record, so hidden together -->

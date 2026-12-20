@@ -54,13 +54,13 @@
 			<span class="dialog-label">{$_('settings.plugins.consent.neededFor')}</span>
 			{#if neededFor.length}
 				<p class="uses">
-					{#each neededFor.slice(0, NEEDED_SHOWN) as use, i (i)}<span class="use"
-							>{use.name} <span class="kind">{use.kind}</span></span
-						>{/each}{#if neededFor.length > NEEDED_SHOWN}<span class="kind"
-							>{$_('settings.plugins.consent.neededMore', {
+					{#each neededFor.slice(0, NEEDED_SHOWN) as use, i (i)}<span class="use">
+							{use.name} <span class="kind">{use.kind}</span>
+						</span>{/each}{#if neededFor.length > NEEDED_SHOWN}<span class="kind">
+							{$_('settings.plugins.consent.neededMore', {
 								values: { count: neededFor.length - NEEDED_SHOWN },
-							})}</span
-						>{/if}
+							})}
+						</span>{/if}
 				</p>
 			{:else}
 				<p class="said muted">{$_('settings.plugins.consent.neededNone')}</p>

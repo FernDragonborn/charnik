@@ -102,9 +102,9 @@
 </p>
 <pre>{lines.join('\n')}</pre>
 <p>
-	<button class="btn" disabled={!store} onclick={ask}
-		>Raise the native dialog ({app.activeLocale})</button
-	>
+	<button class="btn" disabled={!store} onclick={ask}>
+		Raise the native dialog ({app.activeLocale})
+	</button>
 	{asked}
 </p>
 

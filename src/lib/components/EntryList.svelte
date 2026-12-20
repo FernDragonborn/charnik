@@ -97,16 +97,18 @@
 					onclick={() => onselect(e)}
 				>
 					{#if leading}<span class="acts">{@render leading(e)}</span>{/if}
-					<span class="entry-name"
-						><b>{e.name}</b>{#if e.meta}<small>{e.meta}</small>{/if}</span
-					>
+					<span class="entry-name">
+						<b>{e.name}</b>{#if e.meta}<small>{e.meta}</small>{/if}
+					</span>
 					{#if e.editions}
 						<!-- marks, not buttons: an option holds no control; the article switches (`internals/content.md` ▸ One article, two editions) -->
 						<span class="edition-chips">
 							{#each e.editions as edition (edition.label)}<span
 									class="edition-chip"
-									class:current={edition.current}>{edition.label}</span
-								>{/each}
+									class:current={edition.current}
+								>
+									{edition.label}
+								</span>{/each}
 						</span>
 					{:else if showEdition && e.edition}<span class="edition-tag">{e.edition}</span>{/if}
 					{#if trailing}{@render trailing(e)}{/if}

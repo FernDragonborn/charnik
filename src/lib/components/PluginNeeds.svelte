@@ -20,16 +20,16 @@
 		<div class="said">
 			<span>{$_('settings.plugins.needs.title', { values: { count: needs.length } })}:</span>
 			{#each needs as need (need.namespace)}
-				<span class="need"
-					><b>{need.name}</b> — {$_(`settings.plugins.needs.state.${need.state}`)}</span
-				>
+				<span class="need">
+					<b>{need.name}</b> — {$_(`settings.plugins.needs.state.${need.state}`)}
+				</span>
 			{/each}
 		</div>
 		<!-- where plugins do not run there is nothing in Settings to do about it -->
 		{#if plugins.supported}
-			<a class="pill-btn" href={resolve('settings?tab=plugins')}
-				>{$_('settings.plugins.needs.open')}</a
-			>
+			<a class="pill-btn" href={resolve('settings?tab=plugins')}>
+				{$_('settings.plugins.needs.open')}
+			</a>
 		{/if}
 	</div>
 {/if}

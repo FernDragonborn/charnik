@@ -81,9 +81,9 @@
 		{/each}
 	</button>
 	{#each actions as action, index (index)}
-		<button type="button" class="btn ghost toast-action" onclick={action.onClick}
-			>{action.label}</button
-		>
+		<button type="button" class="btn ghost toast-action" onclick={action.onClick}>
+			{action.label}
+		</button>
 	{/each}
 </div>
 

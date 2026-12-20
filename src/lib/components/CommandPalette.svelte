@@ -322,9 +322,9 @@
 							<span class="item-name">{it.label}</span>
 							{#if it.snippet}<span class="item-snippet">{it.snippet}</span>{/if}
 						</span>
-						{#if app.activeEditions.length > 1}<span class="item-edition"
-								>{it.systems.join(' · ')}</span
-							>{/if}
+						{#if app.activeEditions.length > 1}<span class="item-edition">
+								{it.systems.join(' · ')}
+							</span>{/if}
 					{:else}
 						<span class="item-name">{it.label}</span>
 						<kbd class="menu-shortcut">{it.shortcut}</kbd>

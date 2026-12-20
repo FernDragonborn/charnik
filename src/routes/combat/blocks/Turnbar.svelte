@@ -85,8 +85,10 @@
 		class="action-economy-reset"
 		onclick={combat.economy.resetMove}
 		use:provenance={$_('combat.turn.resetMove')}
-		aria-label={$_('combat.turn.resetMove')}><Icon name="rotate-ccw" size={13} /></button
+		aria-label={$_('combat.turn.resetMove')}
 	>
+		<Icon name="rotate-ccw" size={13} />
+	</button>
 	<span class="spacer"></span>
 	<button
 		type="button"
@@ -94,9 +96,10 @@
 		onclick={combat.nextTurn}
 		aria-label={$_('combat.turn.nextTurn')}
 		use:provenance={$_('combat.turn.nextTurn')}
-		><span class="slot-label">{$_('combat.turn.nextTurn')}</span>
-		<Icon name="chevron-right" size={13} /></button
 	>
+		<span class="slot-label">{$_('combat.turn.nextTurn')}</span>
+		<Icon name="chevron-right" size={13} />
+	</button>
 </section>
 
 <style>

@@ -34,9 +34,9 @@
 <section class="note-lines" aria-label={heading}>
 	<div class="note-head">
 		{#if headingShown}<span class="eyebrow">{heading}</span>{/if}
-		<button class="pill-btn" onclick={() => (editing = !editing)}
-			>{$_(editing ? 'combat.bio.done' : 'combat.bio.edit')}</button
-		>
+		<button class="pill-btn" onclick={() => (editing = !editing)}>
+			{$_(editing ? 'combat.bio.done' : 'combat.bio.edit')}
+		</button>
 	</div>
 	{#if editing}
 		<textarea

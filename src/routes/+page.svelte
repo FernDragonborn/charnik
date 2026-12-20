@@ -186,9 +186,9 @@
 					aria-label={$_('roster.search')}
 				/>
 				<details class="disclosure roster-sort" use:detailsMenu>
-					<summary class="pill-btn"
-						>{$_('roster.sortBy')} · <b>{$_(`roster.sort.${sort}`)}</b></summary
-					>
+					<summary class="pill-btn">
+						{$_('roster.sortBy')} · <b>{$_(`roster.sort.${sort}`)}</b>
+					</summary>
 					<div class="dropdown-menu">
 						{#each ROSTER_SORTS as option (option)}
 							<button
@@ -198,8 +198,10 @@
 								onclick={(event) => {
 									sort = option;
 									closeMenu(event);
-								}}>{$_(`roster.sort.${option}`)}</button
+								}}
 							>
+								{$_(`roster.sort.${option}`)}
+							</button>
 						{/each}
 					</div>
 				</details>
@@ -259,8 +261,10 @@
 								class="roster-seat"
 								use:provenance={table.seatTableName
 									? $_('table.roster.seatedAtName', { values: { name: table.seatTableName } })
-									: $_('table.roster.seatedAt')}><Icon name="users" size={12} /></span
+									: $_('table.roster.seatedAt')}
 							>
+								<Icon name="users" size={12} />
+							</span>
 						{/if}
 					</span>
 					{#if renaming?.id === c.id}
@@ -287,17 +291,17 @@
 						</form>
 					{:else}
 						<button class="roster-open" onclick={() => open(c.id, c.name)}>
-							<span class="roster-name"
-								>{c.name}{#if c.id === DEMO_ID}
-									<span class="roster-tag">{$_('roster.demoTag')}</span>{/if}</span
-							>
+							<span class="roster-name">
+								{c.name}{#if c.id === DEMO_ID}
+									<span class="roster-tag">{$_('roster.demoTag')}</span>{/if}
+							</span>
 							<span class="roster-subtitle">
 								{c.classes || $_('roster.level', { values: { level: c.level } })}
 								{#if c.system}<span class="sysbadge">{systemShortLabel(c.system)}</span>{/if}
-								{#if c.error}<span class="roster-error"
-										><Icon name="triangle-alert" size={13} />
-										{c.error}</span
-									>{/if}
+								{#if c.error}<span class="roster-error">
+										<Icon name="triangle-alert" size={13} />
+										{c.error}
+									</span>{/if}
 							</span>
 						</button>
 					{/if}
@@ -305,37 +309,46 @@
 						class="roster-delete"
 						href={resolve(`build?edit=${c.id}`)}
 						use:provenance={$_('roster.edit', { values: { name: c.name } })}
-						aria-label={$_('roster.edit', { values: { name: c.name } })}><Icon name="pencil" /></a
+						aria-label={$_('roster.edit', { values: { name: c.name } })}
 					>
+						<Icon name="pencil" />
+					</a>
 					<details class="disclosure roster-menu" use:detailsMenu>
 						<summary
 							class="roster-delete"
 							use:provenance={$_('roster.actions', { values: { name: c.name } })}
 							aria-label={$_('roster.actions', { values: { name: c.name } })}
-							><Icon name="ellipsis" /></summary
 						>
+							<Icon name="ellipsis" />
+						</summary>
 						<div class="dropdown-menu">
 							<button
 								class="dropdown-option"
 								onclick={(event) => {
 									closeMenu(event);
 									renaming = { id: c.id, text: c.name };
-								}}>{$_('roster.rename')}</button
+								}}
 							>
+								{$_('roster.rename')}
+							</button>
 							<button
 								class="dropdown-option"
 								onclick={(event) => {
 									closeMenu(event);
 									sayIfFails($_('app.actionFailed'), duplicateCharacter(c.id));
-								}}>{$_('roster.duplicate')}</button
+								}}
 							>
+								{$_('roster.duplicate')}
+							</button>
 							<button
 								class="dropdown-option"
 								onclick={(event) => {
 									closeMenu(event);
 									sayIfFails($_('app.actionFailed'), exportOne(c.id, c.name));
-								}}>{$_('roster.exportOne')}</button
+								}}
 							>
+								{$_('roster.exportOne')}
+							</button>
 							<button
 								class="dropdown-option danger"
 								onclick={(event) => {
@@ -348,8 +361,10 @@
 										run: () => removeCharacter(c.id),
 										card: cardOf(event),
 									};
-								}}>{$_('roster.deleteOption')}</button
+								}}
 							>
+								{$_('roster.deleteOption')}
+							</button>
 						</div>
 					</details>
 				</li>
@@ -359,9 +374,9 @@
 	{#if !loading && !error}
 		<!-- on the web the browser is the only copy, so the way out stands where the characters are -->
 		<footer class="roster-transfer">
-			<span class="muted"
-				>{$_('settings.transfer.count', { values: { count: characters.roster.length } })}</span
-			>
+			<span class="muted">
+				{$_('settings.transfer.count', { values: { count: characters.roster.length } })}
+			</span>
 			<CharacterTransferButtons />
 		</footer>
 	{/if}

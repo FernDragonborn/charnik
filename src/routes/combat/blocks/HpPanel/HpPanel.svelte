@@ -132,8 +132,10 @@
 		aria-label={$_('combat.hp.options')}
 		aria-haspopup="true"
 		aria-expanded={choosing}
-		onclick={toggleChoosing}><Icon name="pencil" size={12} /></button
+		onclick={toggleChoosing}
 	>
+		<Icon name="pencil" size={12} />
+	</button>
 {/snippet}
 <!-- beside the label, for a block with no room beside itself -->
 {#snippet pencil()}{@render pencilButton('inside')}{/snippet}

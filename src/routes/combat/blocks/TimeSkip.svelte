@@ -35,8 +35,10 @@
 			aria-hidden={i >= FOLDING_FROM && givingWay ? true : undefined}
 			tabindex={i >= FOLDING_FROM && givingWay ? -1 : undefined}
 			onclick={() => combat.economy.advanceTime(rounds)}
-			use:provenance={$_('combat.timeSkip.hint', { values: { rounds } })}>{$_(key)}</button
+			use:provenance={$_('combat.timeSkip.hint', { values: { rounds } })}
 		>
+			{$_(key)}
+		</button>
 	{/each}
 	<!-- Dawn and dusk are BOUNDARIES, not durations: a wand recharges at dawn, and the app has no
 	     clock to know when that is, so the player says so. Shown only when something comes back
@@ -47,8 +49,10 @@
 			class="step boundary"
 			onclick={() => combat.resources.passBoundary('dawn')}
 			use:provenance={$_('combat.timeSkip.newDayHint')}
-			><Icon name="sun" size={12} /> {$_('combat.timeSkip.newDay')}</button
 		>
+			<Icon name="sun" size={12} />
+			{$_('combat.timeSkip.newDay')}
+		</button>
 	{/if}
 	{#if combat.hasDuskPool}
 		<button
@@ -56,8 +60,10 @@
 			class="step boundary"
 			onclick={() => combat.resources.passBoundary('dusk')}
 			use:provenance={$_('combat.timeSkip.nightfallHint')}
-			><Icon name="moon" size={12} /> {$_('combat.timeSkip.nightfall')}</button
 		>
+			<Icon name="moon" size={12} />
+			{$_('combat.timeSkip.nightfall')}
+		</button>
 	{/if}
 </section>
 

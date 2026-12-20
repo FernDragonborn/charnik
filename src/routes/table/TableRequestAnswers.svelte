@@ -25,14 +25,14 @@
 </script>
 
 {#if !acceptOnly}
-	<button class="btn ghost" onclick={() => void table.asks.decline(pending)}
-		>{$_('table.prompt.decline')}</button
-	>
+	<button class="btn ghost" onclick={() => void table.asks.decline(pending)}>
+		{$_('table.prompt.decline')}
+	</button>
 {/if}
 {#if buildable}
-	<button class="btn" onclick={() => void table.asks.buildInTray(pending)}
-		>{$_('table.prompt.inTray')}</button
-	>
+	<button class="btn" onclick={() => void table.asks.buildInTray(pending)}>
+		{$_('table.prompt.inTray')}
+	</button>
 {/if}
 <!-- blocked, not disabled: a disabled control takes no focus, so its reason could not be read -->
 <button
@@ -41,5 +41,6 @@
 	aria-disabled={!takeable}
 	use:provenance={takeable ? '' : table.asks.cannotSay(request)}
 	onclick={() => void table.asks.accept(pending)}
-	>{$_(`table.prompt.accept.${request.kind}`)}</button
 >
+	{$_(`table.prompt.accept.${request.kind}`)}
+</button>

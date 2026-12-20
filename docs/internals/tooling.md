@@ -143,7 +143,7 @@ is fine, while a 550-line one carrying 221 lines of script is not.
   > `PanelCard.svelte` reported eight untouched combat panels; so did a `/** … */` doc comment inside
   > the `$props()` type annotation there — keep a prop's comment above the `let`. Read the list as a POINTER — the
   > culprit is whatever imports them — and bisect the file you actually edited.
-- **`pnpm jscpd`** — copy-paste detection, threshold 1.8%. The config reporter is `silent`, i.e. the
+- **`pnpm jscpd`** — copy-paste detection, threshold 2.1%, measured over the CSS inside `.svelte` files as well. The config reporter is `silent`, i.e. the
   one-line verdict and nothing else, because a hook that prints two hundred lines of CSS on every
   successful commit trains you to stop reading it. The threshold still fails the commit; the reporter
   only decides what is printed. `pnpm jscpd` overrides it to `consoleFull` when you want the list.

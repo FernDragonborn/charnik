@@ -39,10 +39,11 @@
 		class:on={c.play.inCombat}
 		onclick={combat.toggleCombat}
 		use:provenance={$_('combat.controls.combatHint')}
-		><Icon name="swords" />
-		{$_('combat.controls.combat')}
-		<span class="toggle-state">{state(c.play.inCombat)}</span></button
 	>
+		<Icon name="swords" />
+		{$_('combat.controls.combat')}
+		<span class="toggle-state">{state(c.play.inCombat)}</span>
+	</button>
 	<!-- shown only when this character carries a shield: the toggle IS that shield's equip button, so
 	     with none in the pack it could never do anything, and a button like that says the wrong thing
 	     about the sheet (the same rule the Dawn/Dusk buttons follow). -->
@@ -52,10 +53,11 @@
 			class:on={shield.entry.equipped}
 			onclick={() => combat.inventory.equip(shield.entry.iid)}
 			use:provenance={$_('combat.controls.shieldHint')}
-			><Icon name="shield" />
-			{$_('combat.controls.shield')}
-			<span class="toggle-state">{state(shield.entry.equipped)}</span></button
 		>
+			<Icon name="shield" />
+			{$_('combat.controls.shield')}
+			<span class="toggle-state">{state(shield.entry.equipped)}</span>
+		</button>
 	{/if}
 	<!-- The chip ROLLS the save; ending the spell on purpose is the ✕ that drops out of it. The two are
 	     one press apart on purpose: a miss ends concentration, so the roll is the common act and the
@@ -75,16 +77,17 @@
 							},
 						})
 					: $_('combat.controls.concentrationHint')}
-				><Icon name="target" />
+			>
+				<Icon name="target" />
 				{$_('combat.controls.concentration')}
 				<span class="toggle-state">{conc.label}</span>
 				<!-- one mark per save owed, oldest first: two hits before a roll are two saves -->
 				{#each owed as save, index (index)}
-					<span class="toggle-state owed"
-						>{$_('combat.controls.concentrationDc', { values: { dc: save.dc } })}</span
-					>
-				{/each}</button
-			>
+					<span class="toggle-state owed">
+						{$_('combat.controls.concentrationDc', { values: { dc: save.dc } })}
+					</span>
+				{/each}
+			</button>
 			<span
 				class="conc-drop"
 				use:submitOnEnter={owed[0] ? combat.rollConcentrationSave : undefined}
@@ -104,15 +107,17 @@
 						class="conc-act"
 						onclick={combat.dismissConcentrationSave}
 						use:provenance={$_('combat.hp.keepConcentrating')}
-						>{$_('combat.controls.concentrationSkip')}</button
 					>
+						{$_('combat.controls.concentrationSkip')}
+					</button>
 					{#if owed.length > 1}
 						<button
 							class="conc-act"
 							onclick={combat.hp.mergeOwedConcentrationSaves}
 							use:provenance={$_('combat.controls.concentrationOneHitHint')}
-							>{$_('combat.controls.concentrationOneHit')}</button
 						>
+							{$_('combat.controls.concentrationOneHit')}
+						</button>
 					{/if}
 				{/if}
 				<button
@@ -123,8 +128,9 @@
 					}}
 					use:provenance={$_('combat.hp.endConcentration', { values: { spell: conc.label } })}
 					aria-label={$_('combat.hp.endConcentration', { values: { spell: conc.label } })}
-					><Icon name="x" size={12} /></button
 				>
+					<Icon name="x" size={12} />
+				</button>
 			</span>
 		</span>
 	{/if}
@@ -138,18 +144,20 @@
 				use:provenance={form.hpBefore === undefined
 					? $_('combat.controls.formHint')
 					: $_('combat.controls.formHintOwnHp', { values: { hp: form.hpBefore } })}
-				><Icon name="paw-print" />
-				{$_('combat.controls.form')}
-				<span class="toggle-state">{form.name}</span></span
 			>
+				<Icon name="paw-print" />
+				{$_('combat.controls.form')}
+				<span class="toggle-state">{form.name}</span>
+			</span>
 			<span class="conc-drop">
 				<button
 					class="conc-end"
 					onclick={combat.forms.revert}
 					use:provenance={$_('combat.controls.formLeave', { values: { name: form.name } })}
 					aria-label={$_('combat.controls.formLeave', { values: { name: form.name } })}
-					><Icon name="x" size={12} /></button
 				>
+					<Icon name="x" size={12} />
+				</button>
 			</span>
 		</span>
 		<!-- A table ruling the text and common play disagree on, so both are offered and neither is
@@ -163,14 +171,14 @@
 				use:provenance={$_('combat.controls.formSpeciesHint')}
 			>
 				{$_('combat.controls.formSpecies')}
-				<span class="toggle-state"
-					>{$_(
+				<span class="toggle-state">
+					{$_(
 						combat.forms.speciesKept
 							? 'combat.controls.formSpeciesKept'
 							: 'combat.controls.formSpeciesShed',
-					)}</span
-				></button
-			>
+					)}
+				</span>
+			</button>
 		{/if}
 	{/if}
 	<span class="spacer"></span>
@@ -182,18 +190,24 @@
 				combat.shortRestMode === 'half'
 					? 'combat.controls.shortHintHalf'
 					: 'combat.controls.shortHintDice',
-			)}><Icon name="flame-kindling" /> {$_('combat.controls.short')}</button
+			)}
 		>
+			<Icon name="flame-kindling" />
+			{$_('combat.controls.short')}
+		</button>
 		<button
 			class="toggle rest"
 			onclick={(e) => combat.rests.startLongRest(e)}
 			use:provenance={$_('combat.controls.longHint')}
-			><Icon name="tent" /> {$_('combat.controls.long')}</button
-		>{/if}
-	{#if !compact}
-		<button class="toggle dice" onclick={openDice}
-			><DiceIcon /> {$_('combat.controls.diceTray')}</button
 		>
+			<Icon name="tent" />
+			{$_('combat.controls.long')}
+		</button>{/if}
+	{#if !compact}
+		<button class="toggle dice" onclick={openDice}>
+			<DiceIcon />
+			{$_('combat.controls.diceTray')}
+		</button>
 	{/if}
 </section>
 

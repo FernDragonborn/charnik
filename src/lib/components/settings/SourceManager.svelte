@@ -99,10 +99,11 @@
 						class="source-name"
 						aria-expanded={open[g.key] ?? false}
 						onclick={() => (open[g.key] = !open[g.key])}
-						><span class="chevron"
-							><Icon name={open[g.key] ? 'chevron-down' : 'chevron-right'} size={13} /></span
-						>{g.pack}</button
 					>
+						<span class="chevron">
+							<Icon name={open[g.key] ? 'chevron-down' : 'chevron-right'} size={13} />
+						</span>{g.pack}
+					</button>
 					<button
 						class="source-tag as-toggle"
 						use:provenance={$_('settings.sources.turnOff', { values: { source: g.source } })}
@@ -111,14 +112,14 @@
 					>
 						{sourceLabel(g.source)}
 					</button>
-					<span class="source-count"
-						>{$_('settings.sources.fileCount', {
+					<span class="source-count">
+						{$_('settings.sources.fileCount', {
 							values: {
 								on: g.files.filter((f) => !fileOff(f.path)).length,
 								total: g.files.length,
 							},
-						})}</span
-					>
+						})}
+					</span>
 				</div>
 				{#if open[g.key]}
 					<div class="files">

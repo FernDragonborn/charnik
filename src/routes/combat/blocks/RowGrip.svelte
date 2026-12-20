@@ -68,8 +68,9 @@
 	use:outOfTabOrder
 	bind:this={grip}
 	use:pointerHint={label}
-	><span class="grip-icon" aria-hidden="true"><Icon name="grip-vertical" /></span></span
 >
+	<span class="grip-icon" aria-hidden="true"><Icon name="grip-vertical" /></span>
+</span>
 
 <style>
 	/* INVISIBLE at rest. A list of things you own is not a list of handles, and a mark on every row was

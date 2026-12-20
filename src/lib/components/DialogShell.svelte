@@ -78,9 +78,9 @@
 			{#if !bottom}
 				<LangSwitcher />
 			{:else if onDismiss}
-				<button type="button" class="icon-button" aria-label={$_('app.close')} onclick={onDismiss}
-					><Icon name="x" /></button
-				>
+				<button type="button" class="icon-button" aria-label={$_('app.close')} onclick={onDismiss}>
+					<Icon name="x" />
+				</button>
 			{/if}
 		</div>
 		{#if ask}<p class="dialog-ask">{ask}</p>{/if}

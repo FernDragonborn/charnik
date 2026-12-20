@@ -523,8 +523,9 @@
 					? `${$_('refresh.title')} (F5)\n${$_('refresh.reload')} (Ctrl+Shift+R)`
 					: $_('refresh.title')}
 			aria-label={isDesktop ? `${$_('refresh.title')} (F5)` : $_('refresh.title')}
-			><Icon name="rotate-cw" /></button
 		>
+			<Icon name="rotate-cw" />
+		</button>
 		<!-- Content packs with an update waiting. "Check and notify" has to NOTIFY somewhere the user
 		     actually is: the panel that knows about it lives three clicks deep in Settings, so without
 		     this the mode only worked for someone who happened to open that tab. Rules data, unlike an
@@ -548,8 +549,11 @@
 				onclick={() => void installUpdate()}
 				disabled={updateBusy}
 				use:provenance={updateTitle}
-				aria-label={updateTitle}><Icon name="download" size={13} /> {updateLabel}</button
+				aria-label={updateTitle}
 			>
+				<Icon name="download" size={13} />
+				{updateLabel}
+			</button>
 		{/if}
 	{/snippet}
 	{#if narrowBar.current}
@@ -562,8 +566,10 @@
 				aria-expanded={moreOpen}
 				aria-label={$_('nav.more')}
 				use:provenance={$_('nav.more')}
-				onclick={() => (moreOpen = !moreOpen)}><Icon name="ellipsis" /></button
+				onclick={() => (moreOpen = !moreOpen)}
 			>
+				<Icon name="ellipsis" />
+			</button>
 		</div>
 		{#if moreOpen && moreButton}
 			<div

@@ -46,8 +46,10 @@
 			aria-controls={controls}
 			tabindex={active === id ? 0 : -1}
 			onclick={() => onpick(id)}
-			onkeydown={walk}>{labelOf(id)}</button
+			onkeydown={walk}
 		>
+			{labelOf(id)}
+		</button>
 	{/each}
 </div>
 

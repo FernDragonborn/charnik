@@ -142,18 +142,18 @@
 		</div>
 	{:else}
 		<div class="counts">
-			<span class="count err" class:zero={errors.length === 0}
-				>{$_('settings.health.countErrors', { values: { count: errors.length } })}</span
-			>
-			<span class="count warn" class:zero={warnings.length === 0}
-				>{$_('settings.health.countWarnings', { values: { count: warnings.length } })}</span
-			>
-			<span class="count meta" class:zero={metaIssues.length === 0}
-				>{$_('settings.health.countMeta', { values: { count: metaIssues.length } })}</span
-			>
-			<span class="count drift" class:zero={driftItems.length === 0}
-				>{$_('settings.health.countDrift', { values: { count: driftItems.length } })}</span
-			>
+			<span class="count err" class:zero={errors.length === 0}>
+				{$_('settings.health.countErrors', { values: { count: errors.length } })}
+			</span>
+			<span class="count warn" class:zero={warnings.length === 0}>
+				{$_('settings.health.countWarnings', { values: { count: warnings.length } })}
+			</span>
+			<span class="count meta" class:zero={metaIssues.length === 0}>
+				{$_('settings.health.countMeta', { values: { count: metaIssues.length } })}
+			</span>
+			<span class="count drift" class:zero={driftItems.length === 0}>
+				{$_('settings.health.countDrift', { values: { count: driftItems.length } })}
+			</span>
 		</div>
 
 		{#snippet issueGroup(label: string, rows: typeof issues, cls: string)}
@@ -169,22 +169,24 @@
 						{#if it.detail}<div class="row-detail">{it.detail}</div>{/if}
 						{#if canEditContent && isTypeAssignable(it.key)}
 							<div class="assign-type">
-								<label class="assign-label" for="assign-{file}"
-									>{$_('settings.health.assignTypeLabel')}</label
-								>
+								<label class="assign-label" for="assign-{file}">
+									{$_('settings.health.assignTypeLabel')}
+								</label>
 								<select id="assign-{file}" bind:value={typeChoice[file]}>
 									<option value="">—</option>
 									{#each CONTENT_TYPE_NAMES as name (name)}
-										<option value={name}
-											>{$_(`contentType.${name}`, { default: name.replace(/_/g, ' ') })}</option
-										>
+										<option value={name}>
+											{$_(`contentType.${name}`, { default: name.replace(/_/g, ' ') })}
+										</option>
 									{/each}
 								</select>
 								<button
 									class="retry-btn"
 									disabled={!typeChoice[file] || assigning === file}
-									onclick={() => assignType(file)}>{$_('settings.health.assignType')}</button
+									onclick={() => assignType(file)}
 								>
+									{$_('settings.health.assignType')}
+								</button>
 							</div>
 							{#if assignError[file]}<div class="row-detail">{assignError[file]}</div>{/if}
 						{/if}
@@ -242,8 +244,10 @@
 						<button
 							class="retry-btn"
 							disabled={releasing === a.file}
-							onclick={() => releaseAdopted(a.file)}>{$_('settings.health.releaseAdopted')}</button
+							onclick={() => releaseAdopted(a.file)}
 						>
+							{$_('settings.health.releaseAdopted')}
+						</button>
 					{/if}
 				</div>
 			{/each}
@@ -275,15 +279,15 @@
 			<div class="group-label eyebrow warn plugin-retry-row">
 				<!-- not only EFFECT problems any more: a missing per-system data row (e.g. no class_casting
 			     for the active edition) is reported through the same channel -->
-				<span
-					>{$_('settings.health.groupDerive', {
+				<span>
+					{$_('settings.health.groupDerive', {
 						values: { name: deriveHealth.characterName },
-					})}</span
-				>
+					})}
+				</span>
 				{#if hasPluginIssue}
-					<button class="retry-btn" onclick={retryPlugins}
-						>{$_('settings.health.retryPlugins')}</button
-					>
+					<button class="retry-btn" onclick={retryPlugins}>
+						{$_('settings.health.retryPlugins')}
+					</button>
 				{/if}
 			</div>
 			{#each deriveIssues as it, i (it.token + i)}

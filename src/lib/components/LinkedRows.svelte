@@ -59,9 +59,9 @@
 					<li>
 						<button class="linked-row" onclick={() => onopen(r)}>
 							{#if linkedLevel(r)}
-								<span class="lvl"
-									>{$_('compendium.levelNth', { values: { level: linkedLevel(r) } })}</span
-								>
+								<span class="lvl">
+									{$_('compendium.levelNth', { values: { level: linkedLevel(r) } })}
+								</span>
 							{/if}
 							<span class="lname">{localizedName(r, locale)}</span>
 						</button>

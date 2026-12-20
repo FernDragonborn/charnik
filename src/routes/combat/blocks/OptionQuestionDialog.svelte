@@ -22,10 +22,10 @@
 		<div class="answers">
 			{#each asking.values as value (value)}
 				<button class="combat-row" onclick={() => asking.answer(value)}>
-					<span class="row-name"
-						>{asking.labels?.[value] ??
-							$_(`combat.menu.optionAnswer.${asking.kind}`, { values: { value } })}</span
-					>
+					<span class="row-name">
+						{asking.labels?.[value] ??
+							$_(`combat.menu.optionAnswer.${asking.kind}`, { values: { value } })}
+					</span>
 				</button>
 			{/each}
 		</div>

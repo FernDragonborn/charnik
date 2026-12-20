@@ -15,12 +15,12 @@
 	<span class="data-folder-words">
 		{$_('dataFolderNotice.text')} <code>{folder}</code>
 	</span>
-	<a class="pill-btn" href={resolve('settings?tab=data')} onclick={dismiss}
-		>{$_('dataFolderNotice.change')}</a
-	>
-	<button type="button" class="pill-btn quiet" onclick={dismiss}
-		>{$_('dataFolderNotice.dismiss')}</button
-	>
+	<a class="pill-btn" href={resolve('settings?tab=data')} onclick={dismiss}>
+		{$_('dataFolderNotice.change')}
+	</a>
+	<button type="button" class="pill-btn quiet" onclick={dismiss}>
+		{$_('dataFolderNotice.dismiss')}
+	</button>
 </div>
 
 <style>

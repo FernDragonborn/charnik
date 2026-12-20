@@ -63,8 +63,9 @@
 						{#each links as link, at (link.row.effectiveId)}{#if at},
 							{/if}<a
 								href={compendiumEntryPath(BASE_PATH, link.row.type, link.row.source, link.row.id)}
-								>{link.label}</a
-							>{/each}
+							>
+								{link.label}
+							</a>{/each}
 					{:else}{say(v, $_)}{/if}
 				</div>
 			</div>

@@ -242,16 +242,16 @@
 {:else}
 	<div class="mgrhead">
 		<h1>{$_('spellbook.title')}</h1>
-		<span class="prepared-count"
-			><PreparedCaps tallies={preparedTallies} /> · {$_('spellbook.known', {
+		<span class="prepared-count">
+			<PreparedCaps tallies={preparedTallies} /> · {$_('spellbook.known', {
 				values: { count: resolved.length },
-			})}</span
-		>
+			})}
+		</span>
 		{#each slotPools as pool (pool.key)}
-			<span class="slot-pool"
-				>{pool.label}
-				<SlotPips full={pool.full} spent={pool.spent} title={$_('combat.spells.slotPip')} /></span
-			>
+			<span class="slot-pool">
+				{pool.label}
+				<SlotPips full={pool.full} spent={pool.spent} title={$_('combat.spells.slotPip')} />
+			</span>
 		{/each}
 		<span class="spacer"></span>
 		{#if copyBook}
@@ -284,17 +284,17 @@
 		>
 			{#snippet filters()}
 				{#if !copyBook}
-					<Chip active={filter === 'all'} onclick={() => (filter = 'all')}
-						>{$_('spellbook.filterAll')}</Chip
-					>
+					<Chip active={filter === 'all'} onclick={() => (filter = 'all')}>
+						{$_('spellbook.filterAll')}
+					</Chip>
 
-					<Chip active={filter === 'prepared'} onclick={() => (filter = 'prepared')}
-						>{$_('spellbook.filterPrepared')}</Chip
-					>
+					<Chip active={filter === 'prepared'} onclick={() => (filter = 'prepared')}>
+						{$_('spellbook.filterPrepared')}
+					</Chip>
 
-					<Chip active={filter === 'pinned'} onclick={() => (filter = 'pinned')}
-						>{$_('spellbook.filterPinned')}</Chip
-					>
+					<Chip active={filter === 'pinned'} onclick={() => (filter = 'pinned')}>
+						{$_('spellbook.filterPinned')}
+					</Chip>
 				{/if}
 			{/snippet}
 			{#snippet leading(e)}
@@ -342,10 +342,10 @@
 						selected.data.level > 0 &&
 						(!selEntry || !isPrepared(selEntry))}
 					{@const ritual = selected?.type === 'spell' && selected.data.ritual}
-					<button class="cta" disabled={bookUnprepared && !ritual} onclick={cast}
-						><DiceIcon size={14} />
-						{$_(bookUnprepared && ritual ? 'spellbook.castRitual' : 'spellbook.cast')}</button
-					>
+					<button class="cta" disabled={bookUnprepared && !ritual} onclick={cast}>
+						<DiceIcon size={14} />
+						{$_(bookUnprepared && ritual ? 'spellbook.castRitual' : 'spellbook.cast')}
+					</button>
 					<span class="detail-toggle">
 						{$_('spellbook.detailPrepared')}
 						<Switch

@@ -46,12 +46,14 @@
 	}
 </script>
 
-<button class="pill-btn" onclick={() => sayIfFails($_('app.actionFailed'), exportAll())}
-	><Icon name="download" size={13} /> {$_('settings.transfer.export')}</button
->
-<button class="pill-btn" onclick={() => fileInput?.click()}
-	><Icon name="upload" size={13} /> {$_('settings.transfer.import')}</button
->
+<button class="pill-btn" onclick={() => sayIfFails($_('app.actionFailed'), exportAll())}>
+	<Icon name="download" size={13} />
+	{$_('settings.transfer.export')}
+</button>
+<button class="pill-btn" onclick={() => fileInput?.click()}>
+	<Icon name="upload" size={13} />
+	{$_('settings.transfer.import')}
+</button>
 <input
 	bind:this={fileInput}
 	type="file"

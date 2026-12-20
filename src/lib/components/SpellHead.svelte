@@ -61,16 +61,15 @@
 					<RollButton
 						formula="1d20"
 						label={$_('compendium.rollToHit', { values: { name: detail.title } })}
-						><DiceIcon size={14} /> d20</RollButton
 					>
+						<DiceIcon size={14} /> d20
+					</RollButton>
 				{/if}
 				{#if spell.dice}
-					<RollButton formula={spell.dice} label={detail.title}
-						><DiceIcon size={14} />
-						{$_(
-							spell.resChip === 'auto' ? 'compendium.rollHeal' : 'compendium.rollDamage',
-						)}</RollButton
-					>
+					<RollButton formula={spell.dice} label={detail.title}>
+						<DiceIcon size={14} />
+						{$_(spell.resChip === 'auto' ? 'compendium.rollHeal' : 'compendium.rollDamage')}
+					</RollButton>
 				{/if}
 			</div>
 		</div>
@@ -88,8 +87,10 @@
 				<div class="stat-value">
 					{#each spell.availableTo as c, i (c.name)}{i ? ', ' : ''}{c.name}{#if c.homebrew}<span
 								class="homebrew-mark"
-								use:provenance={$_('compendium.grantedClassSide')}>+</span
-							>{/if}{/each}
+								use:provenance={$_('compendium.grantedClassSide')}
+							>
+								+
+							</span>{/if}{/each}
 				</div>
 			</div>
 		{:else if spell.classes}

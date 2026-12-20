@@ -329,9 +329,9 @@
 				{#if pill.max !== undefined}<span class="roller-bound">≤{pill.max}</span>{/if}
 				{#if doubles(pill)}<span class="roller-mult">×2</span>{/if}
 			{:else if pill.kind === PILL_KIND.flat}
-				<span class="roller-value {pill.amount < 0 ? 'negative' : 'positive'}"
-					>{signed(pill.amount)}</span
-				>
+				<span class="roller-value {pill.amount < 0 ? 'negative' : 'positive'}">
+					{signed(pill.amount)}
+				</span>
 			{:else if pill.kind === PILL_KIND.count}
 				<span class="roller-value">×{pill.times} attacks</span>
 			{:else if pill.kind === PILL_KIND.damageType}
@@ -360,13 +360,17 @@
 						type="button"
 						aria-label={$_('roller.oneLess')}
 						onclick={(e) => (e.stopPropagation(), diceTray.bumpPill(index, at, -1))}
-						ondblclick={(e) => e.stopPropagation()}><Icon name="minus" size={9} /></button
-					><button
+						ondblclick={(e) => e.stopPropagation()}
+					>
+						<Icon name="minus" size={9} />
+					</button><button
 						type="button"
 						aria-label={$_('roller.oneMore')}
 						onclick={(e) => (e.stopPropagation(), diceTray.bumpPill(index, at, 1))}
-						ondblclick={(e) => e.stopPropagation()}><Icon name="plus" size={9} /></button
+						ondblclick={(e) => e.stopPropagation()}
 					>
+						<Icon name="plus" size={9} />
+					</button>
 				</span>
 			{/if}
 		</span>
@@ -481,20 +485,23 @@
 							{:else}
 								<span
 									class="roller-menu-preview {previewTone(hit.candidate.preview)}"
-									class:empty={!hit.candidate.preview}>{hit.candidate.preview}</span
+									class:empty={!hit.candidate.preview}
 								>
+									{hit.candidate.preview}
+								</span>
 							{/if}
 							<span class="roller-menu-name">
-								{#if hit.at >= 0}{hit.candidate.label.slice(0, hit.at)}<b
-										>{hit.candidate.label.slice(hit.at, hit.at + hit.length)}</b
-									>{hit.candidate.label.slice(hit.at + hit.length)}{:else}{hit.candidate.label}{/if}
+								{#if hit.at >= 0}{hit.candidate.label.slice(0, hit.at)}<b>
+										{hit.candidate.label.slice(hit.at, hit.at + hit.length)}
+									</b>{hit.candidate.label.slice(hit.at + hit.length)}{:else}{hit.candidate
+										.label}{/if}
 							</span>
 							{#if !isDamageType(hit.candidate)}
 								<span class="roller-menu-dot" class:active={hit.candidate.active}></span>
 							{/if}
-							{#if row === diceTray.highlight}<span class="roller-menu-key"
-									>{picking >= 0 ? '↵' : 'Tab'}</span
-								>{/if}
+							{#if row === diceTray.highlight}<span class="roller-menu-key">
+									{picking >= 0 ? '↵' : 'Tab'}
+								</span>{/if}
 						</button>
 					{/each}
 				</div>
@@ -529,8 +536,10 @@
 			use:provenance={$_('roller.critHint')}
 			aria-label={$_('roller.critHint')}
 			aria-pressed={line.crit}
-			onclick={() => diceTray.toggleCrit(index)}>×2</button
+			onclick={() => diceTray.toggleCrit(index)}
 		>
+			×2
+		</button>
 	{/if}
 </div>
 

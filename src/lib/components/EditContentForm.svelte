@@ -359,8 +359,10 @@
 				class="chip syschip"
 				class:on={hasSystem(sys)}
 				aria-pressed={hasSystem(sys)}
-				onclick={() => toggleSystem(sys)}>{systemShortLabel(sys)}</button
+				onclick={() => toggleSystem(sys)}
 			>
+				{systemShortLabel(sys)}
+			</button>
 		{/each}
 	</div>
 
@@ -408,9 +410,10 @@
 
 	{#if hasClasses}
 		<div class="classes-block">
-			<span class="block-label eyebrow"
-				>{fieldLabel('classes', $_('compendium.availableTo'))} {@render infoBadge('classes')}</span
-			>
+			<span class="block-label eyebrow">
+				{fieldLabel('classes', $_('compendium.availableTo'))}
+				{@render infoBadge('classes')}
+			</span>
 			<ClassPicker
 				value={draft.classes ?? ''}
 				options={classList}
@@ -423,9 +426,10 @@
 	     textarea-kind bottom fields (higher_level), so it lives in one snippet -->
 	{#snippet textareaBlock(f: (typeof bodyFields)[number])}
 		<label class="body-block">
-			<span class="block-label eyebrow"
-				>{fieldLabel(f.name, f.label)} {@render infoBadge(f.name)}</span
-			>
+			<span class="block-label eyebrow">
+				{fieldLabel(f.name, f.label)}
+				{@render infoBadge(f.name)}
+			</span>
 			<textarea
 				class="body-input"
 				placeholder={fieldLabel(f.name, f.label)}
@@ -442,9 +446,10 @@
 			{@render textareaBlock(f)}
 		{:else}
 			<label class="bottom-field">
-				<span class="block-label eyebrow"
-					>{fieldLabel(f.name, f.label)} {@render infoBadge(f.name)}</span
-				>
+				<span class="block-label eyebrow">
+					{fieldLabel(f.name, f.label)}
+					{@render infoBadge(f.name)}
+				</span>
 				<input type="text" bind:value={draft[f.name]} />
 			</label>
 			<!-- the upcast cell is a GRAMMAR, so it gets a builder under its raw field rather than a
@@ -464,9 +469,9 @@
 			<select class="target-select" aria-labelledby="{uid}-target" bind:value={sel}>
 				<option value={homebrewFile(type)}>{$_('homebrewForm.targetHomebrew')}</option>
 				{#each targets.filter((t) => t.file !== homebrewFile(type)) as t (t.file)}
-					<option value={t.file}
-						>{t.file}{t.shipped ? ` · ${$_('homebrewForm.targetShippedTag')}` : ''}</option
-					>
+					<option value={t.file}>
+						{t.file}{t.shipped ? ` · ${$_('homebrewForm.targetShippedTag')}` : ''}
+					</option>
 				{/each}
 				<option value={NEW_FILE}>{$_('homebrewForm.targetNewFile')}</option>
 			</select>
@@ -483,9 +488,9 @@
 			<div class="shipped-warn">
 				<b><Icon name="triangle-alert" size={13} /> {$_('homebrewForm.srdWarnTitle')}</b>
 				<p>{$_('homebrewForm.srdWarnBody')}</p>
-				<button type="button" class="btn primary" onclick={() => (sel = homebrewFile(type))}
-					>{$_('homebrewForm.srdWarnAction')}</button
-				>
+				<button type="button" class="btn primary" onclick={() => (sel = homebrewFile(type))}>
+					{$_('homebrewForm.srdWarnAction')}
+				</button>
 			</div>
 		{/if}
 	{/if}
@@ -514,9 +519,9 @@
 		</button>
 		<button type="button" class="cancel" onclick={leave}>{$_('homebrewForm.cancel')}</button>
 		{#if editRow?.source === HOMEBREW_SOURCE && ondelete}
-			<button type="button" class="delete-entry" onclick={ondelete}
-				>{$_('compendium.deleteEntry')}</button
-			>
+			<button type="button" class="delete-entry" onclick={ondelete}>
+				{$_('compendium.deleteEntry')}
+			</button>
 		{/if}
 	</div>
 	<div class="source-line">{$_('homebrewForm.ownership')}</div>
