@@ -8,7 +8,7 @@ BEFORE writing a CSS class or a TS helper, so existing ones get reused instead o
 Regenerate with `pnpm surface`. Covers `src/lib` only (routes/tests excluded),
 EXCEPT the duplicate-suspects section, which scans all of `src`.
 
-## Duplicate suspects (153)
+## Duplicate suspects (155)
 
 Review list, NOT a gate: same names / identical bodies / identical literal arrays in
 2+ files. Before adding to it, check whether the shared home already exists; before
@@ -123,7 +123,9 @@ reused for genuinely different things) — judge, then either merge or leave.
 - `moved` ×2 — src/lib/components/OrphanDialog.svelte · src/lib/storage/memory.ts
 - `NOT_MODIFIED` ×2 — src/lib/content/remote/browser-fetch.ts · src/lib/content/remote/tauri-fetch.ts
 - `NOTE_KEY` ×2 — src/lib/combat/roll.ts · src/lib/rules/pipeline.ts
+- `onEnd` ×2 — src/lib/actions/pullToReveal.ts · src/lib/actions/swipeSideways.ts
 - `onkeydown` ×2 — src/routes/combat/blocks/RailSplitter.svelte · src/routes/table/CharacterPicker.svelte
+- `onStart` ×2 — src/lib/actions/pullToReveal.ts · src/lib/actions/swipeSideways.ts
 - `onTouchStart` ×2 — src/lib/actions/contextAct.ts · src/lib/actions/dragMotion.ts
 - `optionsOf` ×2 — src/lib/content/homebrew-fields.ts · src/lib/content/options.ts
 - `ORDER` ×2 — src/lib/play/delta.ts · src/routes/combat/blocks/panels/FeaturesPanel.svelte
@@ -644,7 +646,7 @@ A shared class lives in exactly ONE place. Reuse before making a scoped lookalik
 - `function simulateUpdateAvailable` — Dev-only: light the update chip without a published release, to preview its styling/states.
 - `function installUpdate` — Download + install the update the last check found, reporting progress; Rust restarts into the * new version when it …
 
-## Library functions & types (260 modules)
+## Library functions & types (261 modules)
 
 ### `src/lib/actions/anchored.ts`
 
@@ -743,6 +745,12 @@ A shared class lives in exactly ONE place. Reuse before making a scoped lookalik
 ### `src/lib/actions/submitOnEnter.ts`
 
 - `const submitOnEnter` — * Enter in a one-line field inside `node` does what the context's main button does (ui.md ▸ rule * 19) — one home for…
+
+### `src/lib/actions/swipeSideways.ts`
+
+- `type SwipeStep` — A swipe's step: to the next item in reading order, or the one before it.
+- `function swipeStep` — What a finger's stroke asks for: a step, or nothing when it was short or mostly a scroll.
+- `const swipeSideways` — A finger drawn sideways across the node steps to the next or the previous of what it shows.
 
 ### `src/lib/actions/takeFocus.ts`
 
@@ -3172,4 +3180,4 @@ A shared class lives in exactly ONE place. Reuse before making a scoped lookalik
 - `const touchHoldLengthMs` — A save holding a length this build does not know reads as standard.
 
 ---
-_68 tokens · 121 global classes · 67 components · 1909 exports across 279 modules · 153 duplicate suspects._
+_68 tokens · 121 global classes · 67 components · 1912 exports across 280 modules · 155 duplicate suspects._

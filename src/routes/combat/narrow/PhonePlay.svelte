@@ -21,6 +21,7 @@
 	import Icon from '#lib/components/Icon.svelte';
 	import { ui } from '#lib/stores/ui.svelte.ts';
 	import { pullToReveal } from '#lib/actions/pullToReveal.ts';
+	import { swipeSideways, type SwipeStep } from '#lib/actions/swipeSideways.ts';
 
 	let { c, s }: { c: Character; s: CharacterSheet } = $props();
 
@@ -81,6 +82,15 @@
 	const tabName = (id: TabId) => $_(`combat.phone.tab.${id}`);
 	const tabId = (id: TabId) => `phone-tab-${id}`;
 
+	/** A swipe across the tab steps to its neighbour, as the arrows walk the bar; not while arranging,
+	 *  where a sideways stroke is a drag. */
+	function stepTab(step: SwipeStep): void {
+		if (arranging) return;
+		const at = tabs.findIndex(({ id }) => id === on?.id);
+		const next = tabs[at + step];
+		if (next) picked = next.id;
+	}
+
 	function walkTabs(event: KeyboardEvent, current: TabId): void {
 		walkInlineOptions(event, {
 			ids: tabs.map(({ id }) => id),
@@ -111,6 +121,7 @@
 			else if (body.scrollTop === 0) scrolled = false;
 		}}
 		class="phone-body"
+		use:swipeSideways={stepTab}
 		role="tabpanel"
 		id="phone-body"
 		data-region
