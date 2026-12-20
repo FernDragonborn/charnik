@@ -39,7 +39,7 @@
 	{count}
 </button>
 {#if anchor}
-	<HeadPopover {anchor} label={name} onclose={() => (anchor = null)}>
+	<HeadPopover {anchor} label={name} onclose={() => (anchor = null)} drawer>
 		<div class="coin-pad">
 			<p class="coin-pad-readout" aria-live="polite">
 				<b>{amount}</b>
@@ -85,6 +85,10 @@
 		flex-direction: column;
 		gap: var(--space-2);
 		inline-size: min(18rem, calc(100vw - 4 * var(--space-2)));
+	}
+	/* in the phone's drawer the keys take its width: the thumb finds a wide key without looking */
+	:global(.phone-drawer) .coin-pad {
+		inline-size: auto;
 	}
 	.coin-pad-readout {
 		display: flex;
