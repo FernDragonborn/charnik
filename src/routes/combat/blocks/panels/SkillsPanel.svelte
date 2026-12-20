@@ -88,11 +88,11 @@
 				     an untrained skill says nothing either way, eighteen times over -->
 			{#if sk.prof !== 'none'}<span class="visually-hidden">{$_(PROF_LABEL[sk.prof])}</span>{/if}
 			<span class="skill-name">{$_(`skillName.${skill}`, { default: titleCase(skill) })}</span>
-			{#if combat.mine.isPinned(MINE_KIND.skill, skill)}<span class="skill-pinned"
-					><Icon name="star" size={11} fill="currentColor" /><span class="visually-hidden"
-						>{$_('combat.mine.pinned')}</span
-					></span
-				>{/if}
+			{#if combat.mine.isPinned(MINE_KIND.skill, skill)}<span class="skill-pinned">
+					<Icon name="star" size={11} fill="currentColor" /><span class="visually-hidden">
+						{$_('combat.mine.pinned')}
+					</span>
+				</span>{/if}
 			<b class="skill-mod">{signed(sk.value)}</b>
 		</button>
 	{/if}
@@ -157,8 +157,10 @@
 								// proficiency bonus" — a tool check is one, so it carries the same scope a
 								// proficient skill does
 								scopes: new Set(['proficient']),
-							})}><b class="skill-mod">{signed(check.value)}</b></button
+							})}
 					>
+						<b class="skill-mod">{signed(check.value)}</b>
+					</button>
 				{/if}
 			</div>
 		{/each}

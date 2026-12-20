@@ -29,8 +29,10 @@
 			class="icon-button"
 			aria-label={$_('combat.arrange.moveTab', { values: { tab: name } })}
 			aria-haspopup="dialog"
-			onclick={onMove}><Icon name="ellipsis" size={16} /></button
+			onclick={onMove}
 		>
+			<Icon name="ellipsis" size={16} />
+		</button>
 	{/if}
 </div>
 

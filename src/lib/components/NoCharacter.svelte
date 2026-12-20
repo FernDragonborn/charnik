@@ -35,13 +35,13 @@
 		<h2 class="nc-title">{$_('noCharacter.title')}</h2>
 		<p class="nc-body">{body ?? $_('noCharacter.body')}</p>
 		<div class="nc-actions">
-			<button class="btn primary" onclick={() => goto(resolve(`build`))} disabled={busy}
-				>{$_('noCharacter.create')}</button
-			>
+			<button class="btn primary" onclick={() => goto(resolve(`build`))} disabled={busy}>
+				{$_('noCharacter.create')}
+			</button>
 
-			<button class="btn ghost" onclick={restoreDemo} disabled={busy}
-				>{$_('noCharacter.restoreDemo')}</button
-			>
+			<button class="btn ghost" onclick={restoreDemo} disabled={busy}>
+				{$_('noCharacter.restoreDemo')}
+			</button>
 		</div>
 	</div>
 </div>

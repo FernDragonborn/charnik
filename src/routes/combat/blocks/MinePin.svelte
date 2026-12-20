@@ -21,8 +21,10 @@
 		onclick={(event) => {
 			event.stopPropagation();
 			combat.mine.togglePin(kind, id);
-		}}><Icon name="star" size={12} fill="currentColor" /></button
+		}}
 	>
+		<Icon name="star" size={12} fill="currentColor" />
+	</button>
 {/if}
 
 <style>

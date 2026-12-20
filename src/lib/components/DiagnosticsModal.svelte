@@ -118,8 +118,10 @@
 			href={link.url}
 			target="_blank"
 			rel="noopener noreferrer"
-			onclick={keepFullCopy}>{$_('feedback.diag.send')}</a
+			onclick={keepFullCopy}
 		>
+			{$_('feedback.diag.send')}
+		</a>
 	</footer>
 </DialogShell>
 

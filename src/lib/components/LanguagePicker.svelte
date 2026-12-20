@@ -86,9 +86,10 @@
 				<div class="section eyebrow">{$_('languagePicker.addLanguage')}</div>
 				{#each addable as o (o.code)}
 					<button class="opt add" onclick={() => choose(o.code)}>
-						<span class="opt-name">{o.name}</span><span class="opt-code"
-							><Icon name="plus" size={11} /> {o.code}</span
-						>
+						<span class="opt-name">{o.name}</span><span class="opt-code">
+							<Icon name="plus" size={11} />
+							{o.code}
+						</span>
 					</button>
 				{/each}
 			{/if}

@@ -76,22 +76,25 @@
 					onclick={(event) => {
 						combat.endConcentrationByHand();
 						rescueFocus(event);
-					}}><Icon name="target" size={13} /> {$_('combat.effects.concentration')}</button
+					}}
 				>
+					<Icon name="target" size={13} />
+					{$_('combat.effects.concentration')}
+				</button>
 			{/if}
 			{#each tags as tok (tok)}
 				{@const note = noteText(tok)}
 				{#if note}
-					<span class="effect-tag effect-tag--note" title={$_('combat.effects.referenceOnly')}
-						><span aria-hidden="true">ⓘ</span><span class="visually-hidden"
-							>{$_('combat.effects.referenceOnly')}:</span
-						>
-						{note}</span
-					>
+					<span class="effect-tag effect-tag--note" title={$_('combat.effects.referenceOnly')}>
+						<span aria-hidden="true">ⓘ</span><span class="visually-hidden">
+							{$_('combat.effects.referenceOnly')}:
+						</span>
+						{note}
+					</span>
 				{:else}
-					<span class="effect-tag effect-tag--{polarity}"
-						>{effectTagResolved(tok, s.facts, $_)}</span
-					>
+					<span class="effect-tag effect-tag--{polarity}">
+						{effectTagResolved(tok, s.facts, $_)}
+					</span>
 				{/if}
 			{/each}
 		</div>
@@ -102,16 +105,19 @@
 				<button
 					class="icon-button effect-info-btn"
 					aria-label={$_('combat.effects.rulesText')}
-					use:provenance={{ markdown: infoText, pin: true }}>ⓘ</button
+					use:provenance={{ markdown: infoText, pin: true }}
 				>
+					ⓘ
+				</button>
 			{/if}
 			<button
 				class="duration-select"
 				use:provenance={$_('combat.effects.setDuration')}
 				onclick={(ev) => (durationMenu = { iid: e.iid, anchor: ev.currentTarget })}
-				>{durationLabel(remainingRounds(e, combat.round))}
-				<Icon name="chevron-down" size={12} /></button
 			>
+				{durationLabel(remainingRounds(e, combat.round))}
+				<Icon name="chevron-down" size={12} />
+			</button>
 			<button
 				class="icon-button effect-remove"
 				use:provenance={$_('combat.effects.remove')}
@@ -122,8 +128,10 @@
 						'.effect-row',
 						() => combat.effects.removeEffect(e.iid),
 						ev.currentTarget.closest('.panel-region')?.querySelector<HTMLElement>('.htoggle'),
-					)}><Icon name="x" size={13} /></button
+					)}
 			>
+				<Icon name="x" size={13} />
+			</button>
 		</span>
 	</div>
 {/snippet}
@@ -143,11 +151,12 @@
 					stroke-width="1.6"
 					stroke-linejoin="round"
 					aria-hidden="true"
-					><path d="M10 2.5 L16 5 V10 C16 14 13 16.6 10 18 C7 16.6 4 14 4 10 V5 Z" /><path
+				>
+					<path d="M10 2.5 L16 5 V10 C16 14 13 16.6 10 18 C7 16.6 4 14 4 10 V5 Z" /><path
 						d="M10 7 V12 M7.5 9.5 H12.5"
 						stroke-linecap="round"
-					/></svg
-				>
+					/>
+				</svg>
 				{$_('combat.effects.buffs')}
 				<span class="section-count">· {effectGroups.buffs.length}</span>
 			</div>
@@ -166,11 +175,12 @@
 					stroke-width="1.7"
 					stroke-linejoin="round"
 					aria-hidden="true"
-					><path d="M10 2.5 L16 5 V10 C16 14 13 16.6 10 18 C7 16.6 4 14 4 10 V5 Z" /><path
+				>
+					<path d="M10 2.5 L16 5 V10 C16 14 13 16.6 10 18 C7 16.6 4 14 4 10 V5 Z" /><path
 						d="M10.5 4.5 L8.5 9 L11 10.5 L9.2 15.5"
 						stroke-linecap="round"
-					/></svg
-				>
+					/>
+				</svg>
 				{$_('combat.effects.debuffs')}
 				<span class="section-count">· {effectGroups.debuffs.length}</span>
 			</div>
@@ -189,11 +199,12 @@
 					stroke-width="1.8"
 					stroke-linejoin="round"
 					aria-hidden="true"
-					><rect x="3" y="6" width="12" height="8" rx="2" /><path
+				>
+					<rect x="3" y="6" width="12" height="8" rx="2" /><path
 						d="M17 9 V11"
 						stroke-linecap="round"
-					/><path d="M6 10 H9" stroke-linecap="round" /></svg
-				>
+					/><path d="M6 10 H9" stroke-linecap="round" />
+				</svg>
 				{$_('combat.effects.resources')}
 				<span class="section-count">· {effectGroups.resources.length}</span>
 			</div>
@@ -251,8 +262,10 @@
 								'.resource-row',
 								() => combat.effects.removeEffect(r.iid),
 								e.currentTarget.closest('.panel-region')?.querySelector<HTMLElement>('.htoggle'),
-							)}><Icon name="x" size={12} /></button
+							)}
 					>
+						<Icon name="x" size={12} />
+					</button>
 				</div>
 			{/each}
 		</div>

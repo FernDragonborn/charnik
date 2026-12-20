@@ -54,8 +54,10 @@
 				source: r.source,
 			},
 		})}
-		onclick={() => combat.useResourceOrEnter(r.id, r.max)}>{r.name}</button
+		onclick={() => combat.useResourceOrEnter(r.id, r.max)}
 	>
+		{r.name}
+	</button>
 	<MinePin kind={MINE_KIND.resource} id={r.id} name={r.name} />
 	{#if Number.isFinite(r.max) && playLayout.byFinger}
 		<PoolStepper

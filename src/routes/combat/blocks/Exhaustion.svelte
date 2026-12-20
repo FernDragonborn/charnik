@@ -52,14 +52,16 @@
 					type="button"
 					aria-label={$_('combat.exhaustion.decrease')}
 					onclick={() => combat.effects.setExhaustion(level - 1)}
-					><Icon name="minus" size={12} /></button
 				>
+					<Icon name="minus" size={12} />
+				</button>
 				<button
 					type="button"
 					aria-label={$_('combat.exhaustion.increase')}
 					onclick={() => combat.effects.setExhaustion(level + 1)}
-					><Icon name="plus" size={12} /></button
 				>
+					<Icon name="plus" size={12} />
+				</button>
 			</div>
 		</div>
 	</div>

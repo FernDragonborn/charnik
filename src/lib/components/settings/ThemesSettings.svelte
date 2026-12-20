@@ -172,9 +172,10 @@
 
 {#if mode.view === 'list'}
 	<div class="themes-toolbar">
-		<button class="btn ghost" onclick={() => fileInput?.click()}
-			><Icon name="upload" size={13} /> {$_('settings.themes.import')}</button
-		>
+		<button class="btn ghost" onclick={() => fileInput?.click()}>
+			<Icon name="upload" size={13} />
+			{$_('settings.themes.import')}
+		</button>
 		<input
 			bind:this={fileInput}
 			type="file"
@@ -196,9 +197,9 @@
 					<span class="theme-tag eyebrow">{$_('settings.themes.builtIn')}</span>
 				</button>
 				<div class="theme-actions">
-					<button class="btn ghost" onclick={() => cloneTheme(b.id, b.clean)}
-						>{$_('settings.themes.clone')}</button
-					>
+					<button class="btn ghost" onclick={() => cloneTheme(b.id, b.clean)}>
+						{$_('settings.themes.clone')}
+					</button>
 				</div>
 			</div>
 		{/each}
@@ -219,18 +220,18 @@
 					</span>
 				</button>
 				<div class="theme-actions">
-					<button class="btn ghost" onclick={() => (mode = { view: 'edit', id: t.id })}
-						>{$_('settings.themes.edit')}</button
-					>
-					<button class="btn ghost" onclick={() => duplicate(t)}
-						>{$_('settings.themes.duplicate')}</button
-					>
-					<button class="btn ghost" onclick={() => exportTheme(t)}
-						>{$_('settings.themes.export')}</button
-					>
-					<button class="btn ghost danger" onclick={() => (deleting = { id: t.id, name: t.name })}
-						>{$_('settings.themes.delete')}</button
-					>
+					<button class="btn ghost" onclick={() => (mode = { view: 'edit', id: t.id })}>
+						{$_('settings.themes.edit')}
+					</button>
+					<button class="btn ghost" onclick={() => duplicate(t)}>
+						{$_('settings.themes.duplicate')}
+					</button>
+					<button class="btn ghost" onclick={() => exportTheme(t)}>
+						{$_('settings.themes.export')}
+					</button>
+					<button class="btn ghost danger" onclick={() => (deleting = { id: t.id, name: t.name })}>
+						{$_('settings.themes.delete')}
+					</button>
 				</div>
 			</div>
 		{/each}
@@ -239,19 +240,20 @@
 		<!-- a shipped palette deleted is one press from back: a delete is not a one-way door -->
 		<div class="themes-restore">
 			{#each deletedBundled as t (t.id)}
-				<button class="btn ghost" onclick={() => addTheme(structuredClone(t))}
-					><Icon name="plus" size={13} />
-					{$_('settings.themes.restore', { values: { name: t.name } })}</button
-				>
+				<button class="btn ghost" onclick={() => addTheme(structuredClone(t))}>
+					<Icon name="plus" size={13} />
+					{$_('settings.themes.restore', { values: { name: t.name } })}
+				</button>
 			{/each}
 		</div>
 	{/if}
 {:else if editing}
 	<!-- editor -->
 	<div class="editor-head">
-		<button class="btn ghost" onclick={() => (mode = { view: 'list' })}
-			><Icon name="arrow-left" size={13} /> {$_('settings.themes.back')}</button
-		>
+		<button class="btn ghost" onclick={() => (mode = { view: 'list' })}>
+			<Icon name="arrow-left" size={13} />
+			{$_('settings.themes.back')}
+		</button>
 		<input
 			class="text-field name-input"
 			value={editing.name}
@@ -274,9 +276,9 @@
 			<div class="token-row">
 				<span class="token-names">
 					<span class="token-label eyebrow">{label(token)}</span>
-					<span class="token-use" id="token-use-{token}"
-						>{$_(`settings.themes.tokenUse.${token}`)}</span
-					>
+					<span class="token-use" id="token-use-{token}">
+						{$_(`settings.themes.tokenUse.${token}`)}
+					</span>
 				</span>
 				{#if isColorToken(token) && isHex6(value)}
 					<input

@@ -92,8 +92,10 @@
 					class:accent={view === v}
 					role="radio"
 					aria-checked={view === v}
-					onclick={() => (view = v)}>{$_(VIEW_KEY[v], { values: { count: countOf(v) } })}</button
+					onclick={() => (view = v)}
 				>
+					{$_(VIEW_KEY[v], { values: { count: countOf(v) } })}
+				</button>
 			{/each}
 		</div>
 		{#if groups.length}
@@ -110,9 +112,9 @@
 	</div>
 
 	<footer class="dialog-foot">
-		<button class="btn" bind:this={safeBtn} onclick={onPickAnother}
-			>{$_('settings.conflict.pickAnother')}</button
-		>
+		<button class="btn" bind:this={safeBtn} onclick={onPickAnother}>
+			{$_('settings.conflict.pickAnother')}
+		</button>
 		<span class="dialog-spacer"></span>
 		<button class="btn" onclick={onRepoint}>{$_('settings.conflict.repoint')}</button>
 		<button class="btn primary" onclick={onMerge}>{$_('settings.conflict.merge')}</button>

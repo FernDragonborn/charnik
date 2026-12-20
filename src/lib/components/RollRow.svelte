@@ -220,9 +220,9 @@
 			{/if}
 			{#if amend}<span class="roll-cue advantage-cue advantage-cue-{cueShape(a)}"></span>{/if}
 		</svelte:element>
-		{#if a.mod}<span class="roll-modifier" use:pointerHint={modTitle(a.modParts)}
-				>{signed(a.mod)}</span
-			>{/if}
+		{#if a.mod}<span class="roll-modifier" use:pointerHint={modTitle(a.modParts)}>
+				{signed(a.mod)}
+			</span>{/if}
 	</span>
 {/snippet}
 
@@ -263,8 +263,10 @@
 		</svelte:element>
 		{#if d.mod && d.chips.length && !strip}<span
 				class="roll-modifier"
-				use:pointerHint={modTitle(d.modParts)}>{signed(d.mod)}</span
-			>{/if}
+				use:pointerHint={modTitle(d.modParts)}
+			>
+				{signed(d.mod)}
+			</span>{/if}
 	</span>
 {/snippet}
 
@@ -285,9 +287,9 @@
 		<div class="volley-grid" use:playFromStart>
 			{#each attacks as a, i (i)}
 				<div class="volley-box" class:nat-20={critical(a)}>
-					<span class="roll-caption eyebrow"
-						>{$_('roller.attackNumber', { values: { number: i + 1 } })}</span
-					>
+					<span class="roll-caption eyebrow">
+						{$_('roller.attackNumber', { values: { number: i + 1 } })}
+					</span>
 					<b class="volley-hit">{a.subtotal}</b>
 					<span class="volley-formula">{volleyFormula(a)}</span>
 					<span class="volley-damage">
@@ -296,11 +298,12 @@
 						{#each a.damage as d, j (j)}{#if j > 0}<span>+</span>{/if}<span
 								class="roll-type-sum"
 								use:pointerHint={damageTypeLabel(d.type, $_) || undefined}
-								>{#if a.damage.length > 1}<span>{d.total}</span>{/if}<DamageIcon
+							>
+								{#if a.damage.length > 1}<span>{d.total}</span>{/if}<DamageIcon
 									type={d.type}
 									size={13}
-								/></span
-							>{/each}
+								/>
+							</span>{/each}
 					</span>
 				</div>
 			{/each}
@@ -327,9 +330,9 @@
 		     exists to avoid. A strip says WHAT happened and how much; the card and the log carry the
 		     attack-by-attack breakdown. -->
 		<span class="roll-grid volley">
-			<span class="roll-modifier"
-				>{$_('roller.attacks', { values: { count: attacks.length } })}</span
-			>
+			<span class="roll-modifier">
+				{$_('roller.attacks', { values: { count: attacks.length } })}
+			</span>
 			{#each model.byType as t, i (i)}
 				<span class="roll-type-sum" use:pointerHint={damageTypeLabel(t.type, $_) || undefined}>
 					<DamageIcon type={t.type} size={14} /><span>{t.total}</span>
@@ -346,9 +349,9 @@
 			{#each attacks as a, i (i)}
 				{#if model.tested}{@render hitDice(a, i)}{/if}
 				{#if twoPart}
-					<span class="roll-to-hit-total" class:nat-20={critical(a)} class:nat-1={a.natural === 1}
-						>{a.subtotal}</span
-					>
+					<span class="roll-to-hit-total" class:nat-20={critical(a)} class:nat-1={a.natural === 1}>
+						{a.subtotal}
+					</span>
 				{/if}
 				{#if model.damaging}
 					<span class="roll-damage">
@@ -360,9 +363,9 @@
 					</span>
 				{/if}
 				<span class="roll-total big-total" class:nat-20={critical(a)} class:nat-1={a.natural === 1}>
-					{#if !model.damaging}{shown(a.subtotal)}{:else if a.natural === 1}<span class="roll-miss"
-							>{$_('roller.miss')}</span
-						>{:else}{a.damageTotal}{/if}
+					{#if !model.damaging}{shown(a.subtotal)}{:else if a.natural === 1}<span class="roll-miss">
+							{$_('roller.miss')}
+						</span>{:else}{a.damageTotal}{/if}
 				</span>
 			{/each}
 		</span>
@@ -378,15 +381,17 @@
 					{#if multi}<span class="roll-attack-index" class:nat-20={critical(a)}>{i + 1}</span>{/if}
 					{#if model.tested}
 						<div class="roll-box">
-							<span class="roll-caption eyebrow"
-								>{$_(model.damaging ? 'roller.toHit' : 'roller.result')}</span
-							>
+							<span class="roll-caption eyebrow">
+								{$_(model.damaging ? 'roller.toHit' : 'roller.result')}
+							</span>
 							<span class="roll-answer">
 								<span
 									class="roll-answer-sum"
 									class:nat-20={critical(a)}
-									class:nat-1={a.natural === 1}>{shown(a.subtotal)}</span
+									class:nat-1={a.natural === 1}
 								>
+									{shown(a.subtotal)}
+								</span>
 								<span class="roll-formula">{@render hitDice(a, i)}</span>
 							</span>
 						</div>
@@ -413,9 +418,9 @@
 			{#if multi}
 				<div class="roll-lane">
 					<div class="roll-box damage-box">
-						<span class="roll-caption eyebrow"
-							>{$_('roller.attacks', { values: { count: attacks.length } })}</span
-						>
+						<span class="roll-caption eyebrow">
+							{$_('roller.attacks', { values: { count: attacks.length } })}
+						</span>
 						<span class="roll-answer">
 							<span class="roll-answer-sum">{shown(model.total)}</span>
 							<span class="roll-formula">
@@ -438,10 +443,10 @@
 	     which is one tap away and renders it in full. On a one-line strip it is permanent space for a
 	     few seconds of value, and for an amendment it is redundant besides: the cue in the d20 and the
 	     struck-through die already say the roll was changed. Kept as the strip's tooltip. -->
-	{#if model.note && !strip && !attackLog}<span class="roll-note" class:said={model.kind}
-			>{#if !model.kind}<Icon name="arrow-up" size={11} />{/if}
-			{model.note}</span
-		>{/if}
+	{#if model.note && !strip && !attackLog}<span class="roll-note" class:said={model.kind}>
+			{#if !model.kind}<Icon name="arrow-up" size={11} />{/if}
+			{model.note}
+		</span>{/if}
 </div>
 
 <style>

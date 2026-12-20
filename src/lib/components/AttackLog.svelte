@@ -64,13 +64,13 @@
 </script>
 
 {#snippet hitNumber(attack: RollToastAttack)}
-	<b class="throw-number"
-		>{attack.subtotal}{#if attack.advantageMode && attack.advantageMode !== ADVANTAGE_MODE.neither}<span
+	<b class="throw-number">
+		{attack.subtotal}{#if attack.advantageMode && attack.advantageMode !== ADVANTAGE_MODE.neither}<span
 				class="read-as {attack.advantageMode} advantage-cue advantage-cue-{ADVANTAGE_CUE[
 					attack.advantageMode
 				]}"
-			></span>{/if}</b
-	>
+			></span>{/if}
+	</b>
 {/snippet}
 
 {#snippet damageNumber(attack: RollToastAttack)}
@@ -95,12 +95,12 @@
 			{#if model.tested}{@render hitNumber(attack)}{/if}
 			{@render damageNumber(attack)}
 		{:else}
-			<span class="throw-half"
-				><span class="eyebrow">{$_('roller.toHit')}</span>{@render hitNumber(attack)}</span
-			>
-			<span class="throw-half"
-				><span class="eyebrow">{$_('roller.damage')}</span>{@render damageNumber(attack)}</span
-			>
+			<span class="throw-half">
+				<span class="eyebrow">{$_('roller.toHit')}</span>{@render hitNumber(attack)}
+			</span>
+			<span class="throw-half">
+				<span class="eyebrow">{$_('roller.damage')}</span>{@render damageNumber(attack)}
+			</span>
 		{/if}
 	</svelte:element>
 {/snippet}
@@ -113,32 +113,34 @@
 			aria-expanded={open}
 			aria-controls={open ? diceId : undefined}
 			onclick={() => ontoggle?.()}
-			><span class="attack-label">{label}</span>{#if several}<span class="attack-count"
-					>×{model.attacks.length}</span
-				>{/if}</button
 		>
+			<span class="attack-label">{label}</span>{#if several}<span class="attack-count">
+					×{model.attacks.length}
+				</span>{/if}
+		</button>
 		{#if several}
-			<span class="attack-total"
-				><span class="eyebrow">{$_('roller.total')}</span><b class="throw-number">{model.total}</b
-				>{#each model.byType as part, i (i)}<span
+			<span class="attack-total">
+				<span class="eyebrow">{$_('roller.total')}</span><b class="throw-number">
+					{model.total}
+				</b>{#each model.byType as part, i (i)}<span
 						class="type-sum"
 						use:pointerHint={damageTypeLabel(part.type, $_) || undefined}
-						>{#if model.byType.length > 1}{part.total}{/if}<DamageIcon
-							type={part.type}
-							size={14}
-						/></span
-					>{/each}</span
-			>
+					>
+						{#if model.byType.length > 1}{part.total}{/if}<DamageIcon type={part.type} size={14} />
+					</span>{/each}
+			</span>
 		{:else}{#each model.attacks as attack, i (i)}{@render oneThrow(attack, i)}{/each}{/if}
 	</div>
 	{#if several}
 		{#each bands as band, b (b)}
 			<div class="band">
-				<span class="band-captions"
-					>{#if model.tested}<span class="eyebrow">{$_('roller.toHit')}</span>{/if}<span
-						class="eyebrow">{$_('roller.damage')}</span
-					></span
-				>
+				<span class="band-captions">
+					{#if model.tested}<span class="eyebrow">{$_('roller.toHit')}</span>{/if}<span
+						class="eyebrow"
+					>
+						{$_('roller.damage')}
+					</span>
+				</span>
 				{#each band as attack, i (i)}{@render oneThrow(attack, b * THROWS_PER_BAND + i)}{/each}
 			</div>
 		{/each}
@@ -149,8 +151,13 @@
 				<div class="throw-dice">
 					{#if several}<span class="throw-index">{i + 1}</span>{/if}
 					{#if model.tested}{@render hitDice(attack, i)}{/if}
-					{#if missed(attack)}<span class="miss-word nat-1">{$_('roller.miss')}</span
-						>{:else}{#each attack.damage as part, j (j)}{@render damagePart(part, i, j)}{/each}{/if}
+					{#if missed(attack)}<span class="miss-word nat-1">
+							{$_('roller.miss')}
+						</span>{:else}{#each attack.damage as part, j (j)}{@render damagePart(
+								part,
+								i,
+								j,
+							)}{/each}{/if}
 					{#if attack.amended}<span class="throw-note">{attack.amended}</span>{/if}
 				</div>
 			{/each}

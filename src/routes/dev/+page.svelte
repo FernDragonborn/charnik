@@ -66,14 +66,14 @@
 			<li><a href={resolve('dev/packs-live')}>Pack update · network (read-only)</a></li>
 			<li><a href={resolve('dev/packs-write')}>Pack update · apply on the real filesystem</a></li>
 			<li>
-				<a href={resolve('dev/characters-write')}
-					>Characters · portraits, backups and drafts on the disk</a
-				>
+				<a href={resolve('dev/characters-write')}>
+					Characters · portraits, backups and drafts on the disk
+				</a>
 			</li>
 			<li>
-				<a href={resolve('dev/storage-edges')}
-					>Storage edges · junctions, held files, the move, plugins</a
-				>
+				<a href={resolve('dev/storage-edges')}>
+					Storage edges · junctions, held files, the move, plugins
+				</a>
 			</li>
 			<li>
 				<a href={resolve('dev/self-update')}>Self-update · what the page may ask of the updater</a>

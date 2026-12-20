@@ -183,11 +183,12 @@
 									class="def-sign"
 									role="img"
 									aria-label={$_(`combat.defense.${statement.tone}`)}
-									><Icon
+								>
+									<Icon
 										name={statement.tone === 'good' ? 'circle-plus' : 'circle-minus'}
 										size={14}
-									/></span
-								>{/if}<span class="def-subject">{statement.subject}</span>
+									/>
+								</span>{/if}<span class="def-subject">{statement.subject}</span>
 							<span class="def-effect">{statement.effect}</span>
 						</span>
 					{/each}
@@ -202,9 +203,10 @@
 		{#if beingHit.length}
 			<div class="def-zone">
 				{#if showArmorClass}
-					<span class="def-ac" use:provenance={why(sheet.ac, $_)}
-						><b>{sheet.ac.value}</b> {$_('combat.sensitivity.ac')}</span
-					>
+					<span class="def-ac" use:provenance={why(sheet.ac, $_)}>
+						<b>{sheet.ac.value}</b>
+						{$_('combat.sensitivity.ac')}
+					</span>
 				{/if}
 				{@render rows(beingHit)}
 			</div>

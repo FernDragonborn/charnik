@@ -94,15 +94,17 @@
 			aria-label={$_('combat.exhaustion.decrease')}
 			disabled={c.play.exhaustion <= 0}
 			onclick={() => combat.effects.setExhaustion(c.play.exhaustion - 1)}
-			><Icon name="minus" size={13} /></button
 		>
+			<Icon name="minus" size={13} />
+		</button>
 		<button
 			class="icon-button"
 			aria-label={$_('combat.exhaustion.increase')}
 			disabled={c.play.exhaustion >= exhaustionMax}
 			onclick={() => combat.effects.setExhaustion(c.play.exhaustion + 1)}
-			><Icon name="plus" size={13} /></button
 		>
+			<Icon name="plus" size={13} />
+		</button>
 	</div>
 {/snippet}
 
@@ -110,11 +112,11 @@
 	<div class="headline" role="toolbar" aria-label={c.build.name} use:toolbarKeys>
 		<div class="narrow-title" class:arranging>
 			{#if arranging}
-				<b class="who-name"
-					>{arrangeTab
+				<b class="who-name">
+					{arrangeTab
 						? $_('combat.arrange.currentTab', { values: { tab: arrangeTab } })
-						: $_('combat.arrange.arranging')}</b
-				>
+						: $_('combat.arrange.arranging')}
+				</b>
 			{:else}
 				<button
 					class="who"
@@ -135,8 +137,10 @@
 					aria-label={$_('combat.narrow.rests')}
 					aria-expanded={open?.what === OPEN.rests}
 					use:provenance={$_('combat.narrow.rests')}
-					onclick={(e) => toggle(OPEN.rests, e)}><Icon name="moon" size={16} /></button
+					onclick={(e) => toggle(OPEN.rests, e)}
 				>
+					<Icon name="moon" size={16} />
+				</button>
 			{/if}
 			<button
 				type="button"
@@ -154,16 +158,17 @@
 			     the way back stands under it at a finger's size: healing, or the revival healing is not -->
 			<div class="down-block" use:playFromStart><HpPanel {c} {s} fingered /></div>
 			{#if c.play.death}
-				<button type="button" class="down-act" onclick={combat.revive}
-					>{$_('combat.death.revived')}</button
-				>
+				<button type="button" class="down-act" onclick={combat.revive}>
+					{$_('combat.death.revived')}
+				</button>
 			{:else}
 				<button
 					type="button"
 					class="down-act heal"
 					onclick={(event) => combat.openMenu('restore', event)}
-					><Icon name="plus" size={14} />{$_('combat.hp.healOrTemp')}</button
 				>
+					<Icon name="plus" size={14} />{$_('combat.hp.healOrTemp')}
+				</button>
 			{/if}
 		{:else}
 			<button
@@ -173,12 +178,12 @@
 				aria-label={$_('combat.hp.hitPoints')}
 				onclick={(e) => toggle(OPEN.hp, e)}
 			>
-				<span class="hp-num"
-					>{hp.current} <small>/ {max}</small>{#if hp.temp}<em>+{hp.temp}</em>{/if}</span
-				>
-				<span class="hp-bar" aria-hidden="true"
-					><i style="width: {ofMax(hp.current)}"></i><u style="width: {ofMax(hp.temp)}"></u></span
-				>
+				<span class="hp-num">
+					{hp.current} <small>/ {max}</small>{#if hp.temp}<em>+{hp.temp}</em>{/if}
+				</span>
+				<span class="hp-bar" aria-hidden="true">
+					<i style="width: {ofMax(hp.current)}"></i><u style="width: {ofMax(hp.temp)}"></u>
+				</span>
 			</button>
 		{/if}
 
@@ -192,8 +197,9 @@
 					aria-label={$_('combat.hp.healOrTemp')}
 					use:provenance={$_('combat.hp.healOrTemp')}
 					onclick={(event) => combat.openMenu('restore', event)}
-					><Icon name="plus" size={13} /></button
 				>
+					<Icon name="plus" size={13} />
+				</button>
 			</div>
 		{/if}
 
@@ -204,10 +210,13 @@
 				aria-expanded={open?.what === OPEN.ac}
 				use:provenance={why(s.ac, $_)}
 				onclick={(e) => toggle(OPEN.ac, e)}
-				>{#if phone}<Icon name="shield" size={13} />{/if}<b>{s.ac.value}</b><span
-					class:visually-hidden={phone}>{$_('combat.narrow.ac')}</span
-				></button
 			>
+				{#if phone}<Icon name="shield" size={13} />{/if}<b>{s.ac.value}</b><span
+					class:visually-hidden={phone}
+				>
+					{$_('combat.narrow.ac')}
+				</span>
+			</button>
 			{#if slim}
 				<button
 					class="stat effects-count"
@@ -216,8 +225,9 @@
 						values: { count: c.play.effects.length },
 					})}
 					onclick={(e) => toggle(OPEN.effects, e)}
-					><Icon name="sparkles" size={13} /><b>{c.play.effects.length}</b></button
 				>
+					<Icon name="sparkles" size={13} /><b>{c.play.effects.length}</b>
+				</button>
 			{/if}
 			<button
 				class="stat"
@@ -229,15 +239,16 @@
 						e,
 						'initiative',
 					)}
-				><b>{signed(s.initiative.value)}</b><span class:visually-hidden={phone}
-					>{$_('combat.narrow.initiative')}</span
-				></button
 			>
-			<span class="stat" use:provenance={why(s.speed, $_)}
-				><b>{s.speed.value} ft</b><span class:visually-hidden={phone}
-					>{$_('combat.narrow.speed')}</span
-				></span
-			>
+				<b>{signed(s.initiative.value)}</b><span class:visually-hidden={phone}>
+					{$_('combat.narrow.initiative')}
+				</span>
+			</button>
+			<span class="stat" use:provenance={why(s.speed, $_)}>
+				<b>{s.speed.value} ft</b><span class:visually-hidden={phone}>
+					{$_('combat.narrow.speed')}
+				</span>
+			</span>
 		</div>
 	</div>
 	<!-- what is on the character, one chip each — concentration first, with its way out — and the way
@@ -252,8 +263,8 @@
 		{#if combat.conc}
 			{@const conc = combat.conc}
 			{@const owed = combat.hp.owedConcentrationSaves.length > 0}
-			<span class="chip conc" class:owed
-				><Icon name="target" size={11} />{owed
+			<span class="chip conc" class:owed>
+				<Icon name="target" size={11} />{owed
 					? $_('combat.conc.saveOwed', { values: { spell: conc.label } })
 					: conc.label}<button
 					class="chip-x"
@@ -263,9 +274,10 @@
 					}}
 					aria-label={$_('combat.hp.endConcentration', { values: { spell: conc.label } })}
 					use:provenance={$_('combat.hp.endConcentration', { values: { spell: conc.label } })}
-					><Icon name="x" size={10} /></button
-				></span
-			>
+				>
+					<Icon name="x" size={10} />
+				</button>
+			</span>
 		{/if}
 		{#if down && exhaustionMax > 0}
 			<!-- at 0 hit points the head is the block and the hit points' popover is gone: exhaustion is
@@ -276,16 +288,17 @@
 				class:bad={c.play.exhaustion > 0}
 				aria-expanded={open?.what === OPEN.exhaustion}
 				onclick={(e) => toggle(OPEN.exhaustion, e)}
-				>{$_('combat.exhaustion.reading', {
-					values: { level: c.play.exhaustion, max: exhaustionMax },
-				})}</button
 			>
+				{$_('combat.exhaustion.reading', {
+					values: { level: c.play.exhaustion, max: exhaustionMax },
+				})}
+			</button>
 		{:else if c.play.exhaustion > 0}
-			<span class="chip bad"
-				>{$_('combat.exhaustion.reading', {
+			<span class="chip bad">
+				{$_('combat.exhaustion.reading', {
 					values: { level: c.play.exhaustion, max: exhaustionMax },
-				})}</span
-			>
+				})}
+			</span>
 		{/if}
 		<!-- P27: every chip opens the whole list, what each effect does and how long it lasts, on any tab -->
 		<!-- newest first: the line scrolls sideways, and what an act just put on must be in sight -->
@@ -297,8 +310,10 @@
 				class:bad={!effect.positive}
 				{...{ [CLIP_COUNTED]: '' }}
 				aria-expanded={open?.what === OPEN.effects}
-				onclick={(e) => toggle(OPEN.effects, e)}>{effect.label}</button
+				onclick={(e) => toggle(OPEN.effects, e)}
 			>
+				{effect.label}
+			</button>
 		{/each}
 		<!-- P27: what the line cannot show is counted at its end, and the count opens all of it -->
 		<span class="chips-end" {...{ [CLIP_END]: '' }}>
@@ -312,15 +327,19 @@
 					aria-expanded={open?.what === OPEN.effects}
 					aria-label={$_('combat.narrow.moreEffects', { values: { count: clippedEffects } })}
 					onclick={(e) => toggle(OPEN.effects, e)}
-					>+{clippedEffects} <Icon name="chevron-right" size={11} /></button
 				>
+					+{clippedEffects}
+					<Icon name="chevron-right" size={11} />
+				</button>
 			{/if}
 			<button
 				class="chip add"
 				aria-label={$_('combat.narrow.addEffect')}
 				use:provenance={$_('combat.narrow.addEffect')}
-				onclick={(e) => combat.openMenu('addstate', e)}><Icon name="plus" size={11} /></button
+				onclick={(e) => combat.openMenu('addstate', e)}
 			>
+				<Icon name="plus" size={11} />
+			</button>
 		</span>
 	</div>
 </section>
@@ -356,9 +375,9 @@
 				<HitLine />
 				<!-- one popover at a time on a narrow screen: the hit points step aside for healing,
 				     which opens under the same hit-point block -->
-				<button type="button" class="hp-heal" onclick={healFromHead}
-					><Icon name="plus" size={13} />{$_('combat.hp.healOrTemp')}</button
-				>
+				<button type="button" class="hp-heal" onclick={healFromHead}>
+					<Icon name="plus" size={13} />{$_('combat.hp.healOrTemp')}
+				</button>
 				{#if exhaustionMax > 0}{@render exhaustionStepper()}{/if}
 			</div>
 		{/if}

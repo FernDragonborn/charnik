@@ -33,8 +33,11 @@
 	</button>
 	<div class="hp-value" use:provenance={hpWhy}>
 		{c.play.hp.current}<small>&nbsp;/ {combat.hpMax}</small>{#if c.play.hp.temp > 0}<span
-				class="temp">+{c.play.hp.temp} {$_('combat.hp.temp')}</span
-			>{/if}
+				class="temp"
+			>
+				+{c.play.hp.temp}
+				{$_('combat.hp.temp')}
+			</span>{/if}
 	</div>
 	<div class="hp-hit"><HitLine /></div>
 	<div class="hp-bar">

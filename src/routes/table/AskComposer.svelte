@@ -137,8 +137,10 @@
 			class="pill-btn"
 			class:accent={everyone}
 			aria-pressed={everyone}
-			onclick={() => (everyone = true)}>{$_('table.ask.everyone')}</button
+			onclick={() => (everyone = true)}
 		>
+			{$_('table.ask.everyone')}
+		</button>
 		{#each present as player (player.id)}
 			{@const on = !everyone && picked.includes(player.id)}
 			<button
@@ -146,8 +148,10 @@
 				class="pill-btn"
 				class:accent={on}
 				aria-pressed={on}
-				onclick={() => pick(player.id)}>{player.name}</button
+				onclick={() => pick(player.id)}
 			>
+				{player.name}
+			</button>
 		{/each}
 	</div>
 
@@ -159,8 +163,10 @@
 				class="pill-btn"
 				class:accent={kind === choice}
 				aria-pressed={kind === choice}
-				onclick={() => (kind = choice)}>{$_(`table.ask.kind.${choice}`)}</button
+				onclick={() => (kind = choice)}
 			>
+				{$_(`table.ask.kind.${choice}`)}
+			</button>
 		{/each}
 	</div>
 
@@ -259,8 +265,10 @@
 			class="btn primary"
 			class:is-blocked={!askable}
 			aria-disabled={!askable}
-			aria-describedby={present.length ? undefined : 'ask-nobody'}>{$_('table.ask.send')}</button
+			aria-describedby={present.length ? undefined : 'ask-nobody'}
 		>
+			{$_('table.ask.send')}
+		</button>
 	</div>
 </form>
 

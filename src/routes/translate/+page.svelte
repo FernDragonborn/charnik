@@ -291,15 +291,15 @@
 			</button>
 			<span class="sep"></span>
 			<select class="type-sel" bind:value={selectedType}>
-				{#each types as t (t)}<option value={t}
-						>{$_(`contentType.${t}`, { default: t.replace(/_/g, ' ') })}</option
-					>{/each}
+				{#each types as t (t)}<option value={t}>
+						{$_(`contentType.${t}`, { default: t.replace(/_/g, ' ') })}
+					</option>{/each}
 			</select>
-			<span class="prog"
-				>{$_('translate.progress', {
+			<span class="prog">
+				{$_('translate.progress', {
 					values: { reviewed: reviewedCount, total: pool.length },
-				})}</span
-			>
+				})}
+			</span>
 			<!-- prose somebody keeps open while they do what it says, so a press pins it (ui.md ▸ rule 3) -->
 			<button
 				class="pill-btn"

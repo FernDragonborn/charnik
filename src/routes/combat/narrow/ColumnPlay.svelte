@@ -139,8 +139,10 @@
 
 {#snippet tabFace(id: string)}
 	<span class="tab-icon"><Icon name={TAB_ICON[id] ?? 'circle'} size={18} /></span><span
-		class="tab-name">{tabName(id)}</span
+		class="tab-name"
 	>
+		{tabName(id)}
+	</span>
 {/snippet}
 
 <div class="column-play">
@@ -211,8 +213,10 @@
 										onkeydown={(event) => {
 											if (arranging && isContextMenuKey(event)) openTabMenu(event, column, pid);
 											else walkTabs(event, group, visible, pid);
-										}}>{@render tabFace(pid)}</button
+										}}
 									>
+										{@render tabFace(pid)}
+									</button>
 								{/if}
 							</div>
 						{/each}

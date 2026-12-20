@@ -33,8 +33,10 @@
 	aria-haspopup="dialog"
 	aria-expanded={anchor !== null}
 	aria-label={`${name} ${count}`}
-	onclick={open}>{count}</button
+	onclick={open}
 >
+	{count}
+</button>
 {#if anchor}
 	<HeadPopover {anchor} label={name} onclose={() => (anchor = null)}>
 		<div class="coin-pad">
@@ -49,15 +51,17 @@
 					class="btn"
 					disabled={amount <= 0 || amount > count}
 					onclick={() => settle(count - amount)}
-					>{$_('combat.inventory.coinPad.spend', { values: { amount } })}</button
 				>
+					{$_('combat.inventory.coinPad.spend', { values: { amount } })}
+				</button>
 				<button
 					type="button"
 					class="btn primary"
 					disabled={amount <= 0}
 					onclick={() => settle(count + amount)}
-					>{$_('combat.inventory.coinPad.gain', { values: { amount } })}</button
 				>
+					{$_('combat.inventory.coinPad.gain', { values: { amount } })}
+				</button>
 			</div>
 		</div>
 	</HeadPopover>

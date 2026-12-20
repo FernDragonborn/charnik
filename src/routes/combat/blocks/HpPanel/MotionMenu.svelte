@@ -52,9 +52,9 @@
 				/>
 				<span class="motion-name">{$_(`combat.hp.motion.${motion}`)}</span>
 				{#if DEAR_MOTIONS.has(motion)}
-					<span class="motion-dear" use:provenance={$_('combat.hp.motionDearHint')}
-						>{$_('combat.hp.motionDear')}</span
-					>
+					<span class="motion-dear" use:provenance={$_('combat.hp.motionDearHint')}>
+						{$_('combat.hp.motionDear')}
+					</span>
 				{/if}
 			</label>
 		{/each}

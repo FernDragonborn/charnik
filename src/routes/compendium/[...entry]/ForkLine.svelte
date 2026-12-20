@@ -67,12 +67,12 @@
 			})}
 			{#if tie.originalChanged}{$_('compendium.fork.originalChanged')}{/if}
 		</span>
-		<button class="hb-btn" aria-expanded={comparing} onclick={() => (comparing = !comparing)}
-			>{$_('compendium.fork.compare')}</button
-		>
-		<button class="hb-btn" onclick={() => onopen(original)}
-			>{$_('compendium.fork.openOriginal')}</button
-		>
+		<button class="hb-btn" aria-expanded={comparing} onclick={() => (comparing = !comparing)}>
+			{$_('compendium.fork.compare')}
+		</button>
+		<button class="hb-btn" onclick={() => onopen(original)}>
+			{$_('compendium.fork.openOriginal')}
+		</button>
 	</div>
 	{#if comparing}
 		<p class="fork-compare">

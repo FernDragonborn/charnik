@@ -26,12 +26,13 @@
 		<button
 			class="pill-btn"
 			onclick={() => openInBuilder(c, combat.canLevelUp ? 'levelup' : 'edit')}
-			>{s.level} · {combat.canLevelUp
+		>
+			{s.level} · {combat.canLevelUp
 				? $_(xp?.levelDue ? 'combat.hero.levelEarned' : 'combat.hero.levelUpTo', {
 						values: { level: s.level + 1 },
 					})
-				: $_('combat.hero.editCharacter')}</button
-		>
+				: $_('combat.hero.editCharacter')}
+		</button>
 	</dd>
 	<dt>{$_('combat.hero.proficiency')}</dt>
 	<dd>{signed(s.proficiencyBonus)}</dd>
@@ -43,9 +44,9 @@
 	<dd>{systemShortLabel(c.system)}</dd>
 	<dt>{$_('combat.narrow.advancement')}</dt>
 	<dd>
-		<button class="pill-btn" onclick={(e) => combat.openMenu('experience', e)}
-			>{xp ? `${$_('combat.hero.xp')} ${xp.xp}` : $_('combat.hero.milestone')}</button
-		>
+		<button class="pill-btn" onclick={(e) => combat.openMenu('experience', e)}>
+			{xp ? `${$_('combat.hero.xp')} ${xp.xp}` : $_('combat.hero.milestone')}
+		</button>
 	</dd>
 </dl>
 

@@ -86,9 +86,9 @@
 						aria-describedby="table-invite-hint"
 						onfocus={(e) => e.currentTarget.select()}
 					/>
-					<button class="btn primary" onclick={() => void copyInvite()}
-						>{$_('table.gm.copy')}</button
-					>
+					<button class="btn primary" onclick={() => void copyInvite()}>
+						{$_('table.gm.copy')}
+					</button>
 				</div>
 				<p class="muted" id="table-invite-hint">{$_('table.gm.inviteHint')}</p>
 			{:else}
@@ -122,15 +122,18 @@
 							{#if verdict}
 								<span
 									class="durpill table-asked-verdict"
-									class:is-passed={verdict === 'table.asked.passed'}>{$_(verdict)}</span
+									class:is-passed={verdict === 'table.asked.passed'}
 								>
+									{$_(verdict)}
+								</span>
 							{:else}
 								<span
 									class="durpill table-asked-status"
 									class:is-pending={row.status === ASK_STATUS.pending}
 									class:is-declined={row.status === ASK_STATUS.declined}
-									>{$_(STATUS_KEY[row.status])}</span
 								>
+									{$_(STATUS_KEY[row.status])}
+								</span>
 							{/if}
 						</li>
 					{/each}

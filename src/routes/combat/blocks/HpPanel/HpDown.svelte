@@ -152,8 +152,10 @@
 			type="button"
 			class="same-blow"
 			onclick={combat.hp.oneBlow}
-			use:provenance={$_('combat.hp.oneBlowHint')}>{$_('combat.hp.oneBlow')}</button
+			use:provenance={$_('combat.hp.oneBlowHint')}
 		>
+			{$_('combat.hp.oneBlow')}
+		</button>
 	{/if}
 {/snippet}
 
@@ -171,11 +173,11 @@
 	<div class="line" inert={over ? true : undefined}>
 		{@render track('successes')}
 		<div class="middle">
-			<span class="eyebrow at"
-				>{$_('combat.hp.hitPointsAt', {
+			<span class="eyebrow at">
+				{$_('combat.hp.hitPointsAt', {
 					values: { current: shown?.hitPoints ?? c.play.hp.current, max: combat.hpMax },
-				})}{@render pencil()}</span
-			>
+				})}{@render pencil()}
+			</span>
 			<div class="acts">
 				<button
 					type="button"
@@ -197,9 +199,9 @@
 			{#if dead && cause}
 				<small>{$_(DEATH_CAUSE_LABEL[cause])}</small>
 				<!-- healing does not raise the dead; a revival does, and it is the player's to say -->
-				{#if !fingered}<button type="button" class="revive" onclick={combat.revive}
-						>{$_('combat.death.revived')}</button
-					>{/if}
+				{#if !fingered}<button type="button" class="revive" onclick={combat.revive}>
+						{$_('combat.death.revived')}
+					</button>{/if}
 			{:else if !fingered}
 				{@render heal()}
 			{/if}
@@ -210,8 +212,10 @@
 					class="take-back"
 					onclick={combat.hp.takeBackLastSave}
 					aria-label={$_('combat.hp.takeBackSave')}
-					use:provenance={$_('combat.hp.takeBackSave')}><Icon name="rotate-ccw" size={14} /></button
+					use:provenance={$_('combat.hp.takeBackSave')}
 				>
+					<Icon name="rotate-ccw" size={14} />
+				</button>
 			{/if}
 		</div>
 	{/if}

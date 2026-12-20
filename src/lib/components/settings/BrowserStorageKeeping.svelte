@@ -44,9 +44,9 @@
 		<div class="setting-options">
 			<span class="sec-note" role="status">{$_(`settings.storage.keep.${keeping}`)}</span>
 			{#if keeping === KEEPING.notKept}
-				<button class="pill-btn" onclick={ask} disabled={asking}
-					>{$_('settings.storage.keep.ask')}</button
-				>
+				<button class="pill-btn" onclick={ask} disabled={asking}>
+					{$_('settings.storage.keep.ask')}
+				</button>
 			{/if}
 		</div>
 	</div>

@@ -14,10 +14,10 @@
 	{:else}
 		<b>{roll.total}</b>
 		{#if roll.natural !== undefined}
-			<span class="muted"
-				>{$_('table.asked.natural', { values: { natural: roll.natural } })}
-				{signed(roll.mod)}</span
-			>
+			<span class="muted">
+				{$_('table.asked.natural', { values: { natural: roll.natural } })}
+				{signed(roll.mod)}
+			</span>
 		{/if}
 	{/if}
 </span>

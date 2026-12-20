@@ -40,8 +40,10 @@
 	class="roll {variant}"
 	use:provenance={title}
 	aria-label={variant === 'icon' ? title : undefined}
-	onclick={onClick}>{@render children?.()}</button
+	onclick={onClick}
 >
+	{@render children?.()}
+</button>
 
 <style>
 	.roll.pill {

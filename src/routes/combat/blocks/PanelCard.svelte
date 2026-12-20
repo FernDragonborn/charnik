@@ -87,9 +87,9 @@
 			aria-expanded={!collapsed[pid]}
 			onclick={() => toggle(pid)}
 		>
-			<span class="chevron"
-				><Icon name={collapsed[pid] ? 'chevron-right' : 'chevron-down'} size={13} /></span
-			>{$_(`combat.panel.${pid}`)}
+			<span class="chevron">
+				<Icon name={collapsed[pid] ? 'chevron-right' : 'chevron-down'} size={13} />
+			</span>{$_(`combat.panel.${pid}`)}
 		</button>
 	{/if}
 	{#if pid === 'actions' && layoutControls}
@@ -116,8 +116,10 @@
 				aria-pressed={c.play.autoCalc}
 				onclick={combat.effects.toggleAutoCalc}
 				use:provenance={`${autoCalcLabel} — ${$_('combat.panel.autoCalcHint')}`}
-				aria-label={autoCalcLabel}><Icon name="zap" size={13} /></button
+				aria-label={autoCalcLabel}
 			>
+				<Icon name="zap" size={13} />
+			</button>
 		</span>
 	{:else if pid === CHARACTER_PANEL}
 		<span class="head-btns">
@@ -183,8 +185,10 @@
 			tabindex="0"
 			aria-label={moveLabel}
 			use:provenance={moveLabel}
-			onkeydown={moveOnArrow}><Icon name="grip-vertical" size={15} /></span
-		>{/if}
+			onkeydown={moveOnArrow}
+		>
+			<Icon name="grip-vertical" size={15} />
+		</span>{/if}
 </div>
 {#if asTab || !collapsed[pid]}
 	<!-- the panel's rows are ONE Tab stop, walked by the arrows (internals/ui.md ▸ Accessibility) -->

@@ -51,11 +51,11 @@
 </script>
 
 {#if tiles}<div class="sectlab">
-		<button class="slabtoggle" onclick={() => toggle('combat')}
-			><span class="chevron"
-				><Icon name={collapsed.combat ? 'chevron-right' : 'chevron-down'} size={13} /></span
-			>{$_('combat.section.combat')}</button
-		>
+		<button class="slabtoggle" onclick={() => toggle('combat')}>
+			<span class="chevron">
+				<Icon name={collapsed.combat ? 'chevron-right' : 'chevron-down'} size={13} />
+			</span>{$_('combat.section.combat')}
+		</button>
 	</div>{/if}
 {#if !tiles || !collapsed.combat}
 	<section
@@ -76,9 +76,9 @@
 				<!-- one piece per contribution, never broken inside: a source's own name carries spaces, commas
 			     and plus signs ("Cloak of Protection +1"), so a run of them joined by spaces read as one -->
 				<div class="tile-text">
-					{#each shownTrace(s.ac) as part, index (index)}<span class="tile-part"
-							>{contributionText(part, $_)}</span
-						>{/each}
+					{#each shownTrace(s.ac) as part, index (index)}<span class="tile-part">
+							{contributionText(part, $_)}
+						</span>{/each}
 				</div>
 			</button>
 			<button
@@ -141,15 +141,17 @@
 					<i>{$_(`skillName.${p.key}`)}</i>{p.comp.value}{#if advDis}<span
 							class="advantage-mark"
 							class:disadvantage={!isAdv}
-							><Icon name={isAdv ? 'chevron-up' : 'chevron-down'} size={12} /></span
-						>{/if}
+						>
+							<Icon name={isAdv ? 'chevron-up' : 'chevron-down'} size={12} />
+						</span>{/if}
 				</span>
 			{:else}
 				<span class="ability-save"><i>{$_('combat.section.nonePinned')}</i></span>
 			{/each}
-			<button class="edit" onclick={(e) => openMenu('pinskills', e)}
-				><Icon name="pencil" size={13} /> {$_('combat.section.pinSkills')}</button
-			>
+			<button class="edit" onclick={(e) => openMenu('pinskills', e)}>
+				<Icon name="pencil" size={13} />
+				{$_('combat.section.pinSkills')}
+			</button>
 		</div>
 
 		{#if system && hasDefenseChips(s)}

@@ -65,17 +65,19 @@
 		     there are always more of them than would fit. -->
 		<div class="roller-header">
 			{#each DICE as sides (sides)}
-				<button type="button" class="roller-die-btn" onclick={() => diceTray.addDie(sides)}
-					>d{sides}</button
-				>
+				<button type="button" class="roller-die-btn" onclick={() => diceTray.addDie(sides)}>
+					d{sides}
+				</button>
 			{/each}
 			<button
 				type="button"
 				class="roller-die-btn ghost"
 				use:provenance={$_('roller.addModifier')}
 				aria-expanded={finger.current ? modPad : undefined}
-				onclick={finger.current ? toggleModPad : diceTray.addMod}>{$_('roller.modButton')}</button
+				onclick={finger.current ? toggleModPad : diceTray.addMod}
 			>
+				{$_('roller.modButton')}
+			</button>
 		</div>
 		{#if finger.current && modPad}
 			<div class="roller-mod-pad">
@@ -91,8 +93,9 @@
 							class:accent={diceTray.focus === index}
 							aria-pressed={diceTray.focus === index}
 							onclick={() => (diceTray.focus = index)}
-							>{$_(line.role === ROLLER_ROLE.damage ? 'roller.damage' : 'roller.testRoll')}</button
 						>
+							{$_(line.role === ROLLER_ROLE.damage ? 'roller.damage' : 'roller.testRoll')}
+						</button>
 					{/each}
 				</div>
 				<NumberPad signed bind:typed={modTyped} />
@@ -100,8 +103,10 @@
 					type="button"
 					class="btn primary"
 					disabled={modAmount === 0 || !diceTray.lines.length}
-					onclick={addPadMod}>{$_('roller.modAdd')}</button
+					onclick={addPadMod}
 				>
+					{$_('roller.modAdd')}
+				</button>
 			</div>
 		{/if}
 
@@ -116,9 +121,9 @@
 			     Settings ▸ General, not something anyone clicks back and forth mid-roll. -->
 			{#if !hasDamage}
 				<div class="roller-extras">
-					<button type="button" class="roller-extra" onclick={diceTray.addDamageLine}
-						>{$_('roller.damageLine')}</button
-					>
+					<button type="button" class="roller-extra" onclick={diceTray.addDamageLine}>
+						{$_('roller.damageLine')}
+					</button>
 				</div>
 			{/if}
 		</div>
@@ -130,11 +135,11 @@
 		{#if issue}
 			<div class="roller-blocked" class:warn={!issue.blocking}>
 				{#if issue.blocking}<span class="roller-blocked-badge">!</span>{/if}
-				<span
-					>{$_(issue.key, { ...(issue.values ? { values: issue.values } : {}) })} — {$_(
+				<span>
+					{$_(issue.key, { ...(issue.values ? { values: issue.values } : {}) })} — {$_(
 						issue.blocking ? 'roller.issue.blockingWhy' : 'roller.issue.warnWhy',
-					)}.</span
-				>
+					)}.
+				</span>
 			</div>
 		{/if}
 
@@ -148,8 +153,10 @@
 			class="roller-roll"
 			class:muted={!diceTray.rollable}
 			use:provenance={$_(diceTray.rollable ? 'roller.rollHint' : 'roller.notAccounted')}
-			onclick={fire}>{$_('roller.roll')}</button
+			onclick={fire}
 		>
+			{$_('roller.roll')}
+		</button>
 	</div>
 </div>
 

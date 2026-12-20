@@ -269,21 +269,21 @@
 	<div class="hitdice-row">
 		<span class="hitdice-name">{row.die} <small>{row.count}</small></span>
 		<div class="hitdice-steppers">
-			<button class="pill-btn" disabled={row.picked <= 0} onclick={() => row.step(-1)}
-				><Icon
+			<button class="pill-btn" disabled={row.picked <= 0} onclick={() => row.step(-1)}>
+				<Icon
 					name="minus"
 					size={12}
 					label={$_(row.slot ? 'combat.menu.slotFewer' : 'combat.menu.dieFewer')}
-				/></button
-			>
+				/>
+			</button>
 			<span class="hitdice-pick">{row.picked}</span>
-			<button class="pill-btn" disabled={!row.canMore} onclick={() => row.step(1)}
-				><Icon
+			<button class="pill-btn" disabled={!row.canMore} onclick={() => row.step(1)}>
+				<Icon
 					name="plus"
 					size={12}
 					label={$_(row.slot ? 'combat.menu.slotMore' : 'combat.menu.dieMore')}
-				/></button
-			>
+				/>
+			</button>
 		</div>
 	</div>
 {/snippet}
@@ -334,9 +334,9 @@
 						aria-label={$_('combat.hp.hpAmount')}
 					/>
 					<button type="submit" class="submit-btn">{$_('combat.hp.heal')}</button>
-					<button type="button" class="submit-btn ghost" onclick={setTempHp}
-						>{$_('combat.hp.tempHp')}</button
-					>
+					<button type="button" class="submit-btn ghost" onclick={setTempHp}>
+						{$_('combat.hp.tempHp')}
+					</button>
 				</div>
 				<p class="note">{$_('combat.menu.tempHpNote')}</p>
 			</form>
@@ -359,9 +359,9 @@
 							aria-label={$_('combat.menu.xpGain')}
 							bind:value={combat.experience.gain}
 						/>
-						<button class="submit-btn" onclick={combat.experience.add}
-							>{$_('combat.menu.xpAdd')}</button
-						>
+						<button class="submit-btn" onclick={combat.experience.add}>
+							{$_('combat.menu.xpAdd')}
+						</button>
 					</div>
 				{/if}
 				<p class="note">
@@ -407,11 +407,11 @@
 				class="menu-row"
 				onclick={() => combat.overlay && (combat.overlay = { ...overlay, kind: 'customeffect' })}
 			>
-				<span class="main"
-					><span class="effect-icon"><Icon name="pencil" size={11} /></span><b
-						>{$_('combat.menu.customEffect')}</b
-					></span
-				><span class="meta">{$_('combat.menu.customEffectMeta')}</span>
+				<span class="main">
+					<span class="effect-icon"><Icon name="pencil" size={11} /></span><b>
+						{$_('combat.menu.customEffect')}
+					</b>
+				</span><span class="meta">{$_('combat.menu.customEffectMeta')}</span>
 			</button>
 		{:else if overlay.kind === 'customeffect'}
 			<div class="menu-panel" use:submitOnEnter={addCustomModifier}>
@@ -426,9 +426,9 @@
 					>
 						{#each MOD_TARGETS as g (g.groupKey)}
 							<optgroup label={$_(g.groupKey)}>
-								{#each g.targets as target (target)}<option value={target}
-										>{$_(modTargetKey(target))}</option
-									>{/each}
+								{#each g.targets as target (target)}<option value={target}>
+										{$_(modTargetKey(target))}
+									</option>{/each}
 							</optgroup>
 						{/each}
 					</select>
@@ -436,8 +436,10 @@
 						class="modifier-sign"
 						onclick={() =>
 							(combat.effects.customModSign = combat.effects.customModSign === '+' ? '-' : '+')}
-						use:provenance={$_('combat.menu.toggleSign')}>{combat.effects.customModSign}</button
+						use:provenance={$_('combat.menu.toggleSign')}
 					>
+						{combat.effects.customModSign}
+					</button>
 					<input
 						class="modifier-amount"
 						type="number"
@@ -456,24 +458,27 @@
 							(combat.effects.newEffectDuration = Math.max(
 								0,
 								combat.effects.newEffectDuration - 1,
-							))}><Icon name="minus" size={12} label={$_('combat.menu.roundsFewer')} /></button
+							))}
 					>
-					<span class="dur-picker-val"
-						>{combat.effects.newEffectDuration > 0
+						<Icon name="minus" size={12} label={$_('combat.menu.roundsFewer')} />
+					</button>
+					<span class="dur-picker-val">
+						{combat.effects.newEffectDuration > 0
 							? `${combat.effects.newEffectDuration} ${$_('combat.menu.roundsShort')}`
-							: $_('combat.menu.untilRemovedLong')}</span
-					>
-					<button class="dur-step" onclick={() => (combat.effects.newEffectDuration += 1)}
-						><Icon name="plus" size={12} label={$_('combat.menu.roundsMore')} /></button
-					>
+							: $_('combat.menu.untilRemovedLong')}
+					</span>
+					<button class="dur-step" onclick={() => (combat.effects.newEffectDuration += 1)}>
+						<Icon name="plus" size={12} label={$_('combat.menu.roundsMore')} />
+					</button>
 					<button
 						class="dur-inf"
 						class:on={combat.effects.newEffectDuration === 0}
 						aria-pressed={combat.effects.newEffectDuration === 0}
 						use:provenance={$_('combat.menu.untilRemovedTitle')}
 						onclick={() => (combat.effects.newEffectDuration = 0)}
-						><Icon name="infinity" size={13} label={$_('combat.menu.untilRemoved')} /></button
 					>
+						<Icon name="infinity" size={13} label={$_('combat.menu.untilRemoved')} />
+					</button>
 				</div>
 				<div class="field">
 					<input
@@ -501,24 +506,27 @@
 				{$_('combat.menu.whichActions')}<button
 					class="icon-button"
 					onclick={() => (combat.overlay = null)}
-					><Icon name="x" size={13} label={$_('combat.menu.close')} /></button
 				>
+					<Icon name="x" size={13} label={$_('combat.menu.close')} />
+				</button>
 			</div>
 			<!-- like the features' presets: each WRITES the eyes below, so what it did reads back there -->
 			<div class="view-presets">
 				{#each Object.values(ACTION_PRESET) as preset (preset)}
-					<button class="pill-btn" onclick={() => combat.applyActionPreset(preset)}
-						>{$_(`combat.menu.actionsPreset.${preset}`)}</button
-					>
+					<button class="pill-btn" onclick={() => combat.applyActionPreset(preset)}>
+						{$_(`combat.menu.actionsPreset.${preset}`)}
+					</button>
 				{/each}
 			</div>
 			{#each actions as a (a.id)}
 				<button class="menu-row" onclick={() => combat.toggleActionHidden(a.id)}>
-					<span class="passive-eye" class:on={!hiddenActions[a.id]}
-						><EyeIcon on={!hiddenActions[a.id]} /></span
-					><span class="main">{$_(a.nameKey)}</span>{#if hiddenActions[a.id]}<span class="meta"
-							>{$_('combat.menu.hidden')}</span
-						>{/if}
+					<span class="passive-eye" class:on={!hiddenActions[a.id]}>
+						<EyeIcon on={!hiddenActions[a.id]} />
+					</span><span class="main">{$_(a.nameKey)}</span>{#if hiddenActions[a.id]}<span
+							class="meta"
+						>
+							{$_('combat.menu.hidden')}
+						</span>{/if}
 				</button>
 			{/each}
 		{:else if overlay.kind === 'featuresview'}
@@ -526,45 +534,50 @@
 				{$_('combat.menu.whichFeatures')}<button
 					class="icon-button"
 					onclick={() => (combat.overlay = null)}
-					><Icon name="x" size={13} label={$_('combat.menu.close')} /></button
 				>
+					<Icon name="x" size={13} label={$_('combat.menu.close')} />
+				</button>
 			</div>
 			<!-- The presets WRITE the eyes below rather than filtering past them, so there is one answer
 			     to "is this shown" and a player can see and undo what a press did. -->
 			<div class="view-presets">
-				<button class="pill-btn" onclick={() => combat.featureView.applyPreset(FEATURE_PRESET.all)}
-					>{$_('combat.menu.featuresAll')}</button
-				>
+				<button class="pill-btn" onclick={() => combat.featureView.applyPreset(FEATURE_PRESET.all)}>
+					{$_('combat.menu.featuresAll')}
+				</button>
 				<button
 					class="pill-btn"
 					onclick={() => combat.featureView.applyPreset(FEATURE_PRESET.newest)}
-					>{$_('combat.menu.featuresNewest')}</button
 				>
+					{$_('combat.menu.featuresNewest')}
+				</button>
 				{#each combat.featureView.classes as className (className)}
 					<button
 						class="pill-btn"
 						onclick={() => combat.featureView.applyPreset(FEATURE_PRESET.class, className)}
-						>{className}</button
 					>
+						{className}
+					</button>
 				{/each}
 			</div>
 			{#each combat.features as f, i (`${f.row.effectiveId}:${i}`)}
 				{@const id = f.row.effectiveId}
 				<button class="menu-row" onclick={() => combat.featureView.toggleHidden(id)}>
-					<span class="passive-eye" class:on={!combat.featureView.isHidden(id)}
-						><EyeIcon on={!combat.featureView.isHidden(id)} /></span
-					><span class="main">{localizedName(f.row, app.activeLocale)}</span
-					>{#if combat.featureView.isHidden(id)}<span class="meta">{$_('combat.menu.hidden')}</span
-						>{/if}
+					<span class="passive-eye" class:on={!combat.featureView.isHidden(id)}>
+						<EyeIcon on={!combat.featureView.isHidden(id)} />
+					</span><span class="main">
+						{localizedName(f.row, app.activeLocale)}
+					</span>{#if combat.featureView.isHidden(id)}<span class="meta">
+							{$_('combat.menu.hidden')}
+						</span>{/if}
 				</button>
 			{/each}
 		{:else if overlay.kind === 'row' && rowMenu}
 			<!-- a row's own menu (internals/ui.md ▸ Accessibility): what its number is made of, the roll's
 			     swing, its pin, its article, its own acts — only what this row has -->
 			<div class="popup-heading eyebrow">
-				{rowMenu.title}<button class="icon-button" onclick={closeToTrigger}
-					><Icon name="x" size={13} label={$_('combat.menu.close')} /></button
-				>
+				{rowMenu.title}<button class="icon-button" onclick={closeToTrigger}>
+					<Icon name="x" size={13} label={$_('combat.menu.close')} />
+				</button>
 			</div>
 			{#if rowMenu.why}<p class="row-why">{rowMenu.why}</p>{/if}
 			{#if rowMenu.roll}
@@ -575,22 +588,30 @@
 						onclick={(event) => {
 							closeToTrigger();
 							rollIt(ROLL_SWING.disadvantage, event);
-						}}><Icon name="chevron-down" size={13} /> {$_('combat.rowMenu.disadvantage')}</button
+						}}
 					>
+						<Icon name="chevron-down" size={13} />
+						{$_('combat.rowMenu.disadvantage')}
+					</button>
 					<button
 						class="pill-btn accent"
 						onclick={(event) => {
 							closeToTrigger();
 							rollIt(ROLL_SWING.straight, event);
-						}}>{$_('combat.rowMenu.roll')}</button
+						}}
 					>
+						{$_('combat.rowMenu.roll')}
+					</button>
 					<button
 						class="pill-btn"
 						onclick={(event) => {
 							closeToTrigger();
 							rollIt(ROLL_SWING.advantage, event);
-						}}><Icon name="chevron-up" size={13} /> {$_('combat.rowMenu.advantage')}</button
+						}}
 					>
+						<Icon name="chevron-up" size={13} />
+						{$_('combat.rowMenu.advantage')}
+					</button>
 				</div>
 			{/if}
 			{#if rowMenu.opensInTray}
@@ -603,11 +624,12 @@
 						closeToTrigger();
 						if (row) combat.menus.openRowTray(row);
 					}}
-					><DiceIcon />
-					{$_('combat.rowMenu.openInTray')}<kbd class="menu-shortcut"
-						>{desktop ? 'Ctrl+D' : $_('combat.rowMenu.trayShortcut')}</kbd
-					></button
 				>
+					<DiceIcon />
+					{$_('combat.rowMenu.openInTray')}<kbd class="menu-shortcut">
+						{desktop ? 'Ctrl+D' : $_('combat.rowMenu.trayShortcut')}
+					</kbd>
+				</button>
 			{/if}
 			{#if rowMenu.pin}
 				{@const pin = rowMenu.pin}
@@ -618,15 +640,17 @@
 						closeToTrigger();
 						pin.toggle();
 					}}
-					><Icon name="star" size={13} fill={pin.on ? 'currentColor' : 'none'} />
-					{$_(pin.on ? 'combat.rowMenu.unpin' : 'combat.rowMenu.pin')}
-					{#if desktop}<kbd class="menu-shortcut">Ctrl+E</kbd>{/if}</button
 				>
+					<Icon name="star" size={13} fill={pin.on ? 'currentColor' : 'none'} />
+					{$_(pin.on ? 'combat.rowMenu.unpin' : 'combat.rowMenu.pin')}
+					{#if desktop}<kbd class="menu-shortcut">Ctrl+E</kbd>{/if}
+				</button>
 			{/if}
 			{#if rowMenu.compendium}
-				<a class="menu-row" href={rowMenu.compendium} onclick={() => (combat.overlay = null)}
-					><Icon name="book-open" size={13} /> {$_('combat.rowMenu.compendium')}</a
-				>
+				<a class="menu-row" href={rowMenu.compendium} onclick={() => (combat.overlay = null)}>
+					<Icon name="book-open" size={13} />
+					{$_('combat.rowMenu.compendium')}
+				</a>
 			{/if}
 			{#if rowMenu.words}
 				{#key rowMenu.words.rowId}
@@ -640,16 +664,19 @@
 					onclick={(event) => {
 						closeToTrigger();
 						act.run(event);
-					}}>{act.label}</button
+					}}
 				>
+					{act.label}
+				</button>
 			{/each}
 		{:else if overlay.kind === 'pinskills'}
 			<div class="popup-heading eyebrow">
 				{$_('combat.menu.passiveSenses')}<EyeIcon on={true} />{$_('combat.menu.legendShown')}<button
 					class="icon-button"
 					onclick={() => (combat.overlay = null)}
-					><Icon name="x" size={13} label={$_('combat.menu.close')} /></button
 				>
+					<Icon name="x" size={13} label={$_('combat.menu.close')} />
+				</button>
 			</div>
 			<div class="pin-wrap">
 				{#each ABIL as ab (ab)}
@@ -661,11 +688,11 @@
 							<div class="section eyebrow">{$_(`abilityName.${ab}`)}</div>
 							{#each list as skill (skill)}
 								<button class="menu-row" onclick={() => togglePassive(skill)}>
-									<span class="passive-eye" class:on={passiveSkills.includes(skill)}
-										><EyeIcon on={passiveSkills.includes(skill)} /></span
-									><span class="skill-name"
-										>{$_(`skillName.${skill}`, { default: titleCase(skill) })}</span
-									>
+									<span class="passive-eye" class:on={passiveSkills.includes(skill)}>
+										<EyeIcon on={passiveSkills.includes(skill)} />
+									</span><span class="skill-name">
+										{$_(`skillName.${skill}`, { default: titleCase(skill) })}
+									</span>
 								</button>
 							{/each}
 						</div>
@@ -689,9 +716,9 @@
 				     the ordinary way to cast would have disappeared behind the picker. -->
 				{#if !compact && combat.casting.allowsSlots(r) && !combat.castableSlots(r).length}
 					<button class="menu-row" onclick={(e) => combat.cast(r, e)}>
-						<span class="main"
-							>{$_('combat.menu.slotLevelBase', { values: { level: r.level } })}</span
-						>
+						<span class="main">
+							{$_('combat.menu.slotLevelBase', { values: { level: r.level } })}
+						</span>
 					</button>
 				{/if}
 				{#each combat.castableSlots(r) as lvl (lvl)}
@@ -706,16 +733,16 @@
 							combat.castAtSlot(lvl, e);
 						}}
 					>
-						<span class="main"
-							>{$_(lvl === r.level ? 'combat.menu.slotLevelBase' : 'combat.menu.slotLevel', {
+						<span class="main">
+							{$_(lvl === r.level ? 'combat.menu.slotLevelBase' : 'combat.menu.slotLevel', {
 								values: { level: lvl },
-							})}</span
-						>
+							})}
+						</span>
 						{#if preview}<span class="meta">{preview}</span>{/if}
 						{#if compact && slot}
-							<span class="meta"
-								>{$_('combat.inventory.leftCount', { values: { count: slot.left } })}</span
-							>
+							<span class="meta">
+								{$_('combat.inventory.leftCount', { values: { count: slot.left } })}
+							</span>
 						{/if}
 					</button>
 				{/each}
@@ -723,11 +750,12 @@
 				{@const pactLevel = combat.casting.castablePact(r)}
 				{#if pactLevel !== null}
 					<button class="menu-row" onclick={(e) => combat.casting.castWithPact(e)}>
-						<span class="main"
-							>{$_('combat.menu.castFromPact', { values: { level: pactLevel } })}</span
-						>
-						{#if compact}<span class="meta">{combat.casting.castReading(r, pactLevel, $_)}</span
-							>{/if}
+						<span class="main">
+							{$_('combat.menu.castFromPact', { values: { level: pactLevel } })}
+						</span>
+						{#if compact}<span class="meta">
+								{combat.casting.castReading(r, pactLevel, $_)}
+							</span>{/if}
 					</button>
 				{/if}
 				<!-- FEAT-FREE-CAST: the other way to pay. A pool is offered, never chosen for the player —
@@ -736,9 +764,9 @@
 				{#each combat.castablePools(r) as pool (pool.id)}
 					{@const level = poolCastLevel(pool, r)}
 					<button class="menu-row" onclick={(e) => combat.castFromPool(pool.id, e)}>
-						<span class="main"
-							>{$_('combat.menu.castFromPool', { values: { pool: pool.name } })}</span
-						>
+						<span class="main">
+							{$_('combat.menu.castFromPool', { values: { pool: pool.name } })}
+						</span>
 						<span class="meta">
 							{#if level && level > r.level}
 								{$_('combat.menu.slotLevel', { values: { level } })} ·
@@ -776,9 +804,9 @@
 			<div class="popup-heading eyebrow" style="border: 0">{$_('combat.menu.coinsTitle')}</div>
 			{#each COINS as coin (coin.id)}
 				<button class="menu-row" onclick={() => combat.inventory.toggleCoin(coin.id)}>
-					<span class="passive-eye" class:on={combat.inventory.isCoinShown(coin.id)}
-						><EyeIcon on={combat.inventory.isCoinShown(coin.id)} /></span
-					><span class="main">{$_(`coinNameLong.${coin.id}`)}</span>
+					<span class="passive-eye" class:on={combat.inventory.isCoinShown(coin.id)}>
+						<EyeIcon on={combat.inventory.isCoinShown(coin.id)} />
+					</span><span class="main">{$_(`coinNameLong.${coin.id}`)}</span>
 					<span class="meta">{$_(`coinName.${coin.id}`)}</span>
 				</button>
 			{/each}
@@ -860,9 +888,9 @@
 					<p class="note" style="padding: 8px 13px">{$_('combat.menu.noHitDiceNote')}</p>
 				{/if}
 				<div class="field" style="padding: 0 13px 4px">
-					<button class="submit-btn" onclick={() => combat.commitShortRest()}
-						>{$_('combat.menu.takeShortRest')}</button
-					>
+					<button class="submit-btn" onclick={() => combat.commitShortRest()}>
+						{$_('combat.menu.takeShortRest')}
+					</button>
 				</div>
 			{/if}
 		{:else if overlay.kind === 'restlong'}
@@ -900,9 +928,9 @@
 				</p>
 			{/if}
 			<div class="field" style="padding: 0 13px 4px">
-				<button class="submit-btn" onclick={rests.commitLongRest}
-					>{$_('combat.menu.takeLongRest')}</button
-				>
+				<button class="submit-btn" onclick={rests.commitLongRest}>
+					{$_('combat.menu.takeLongRest')}
+				</button>
 			</div>
 		{/if}
 	</div>

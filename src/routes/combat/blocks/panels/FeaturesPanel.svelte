@@ -217,12 +217,13 @@
 										e.preventDefault();
 										combat.featureView.togglePinned(id);
 									}}
-									><Icon
+								>
+									<Icon
 										name="star"
 										size={12}
 										{...combat.featureView.isPinned(id) ? { fill: 'currentColor' } : {}}
-									/></button
-								>
+									/>
+								</button>
 							{/if}
 						</span>
 					</summary>

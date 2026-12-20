@@ -116,18 +116,19 @@
 				class:accent={app.themeMode === mode}
 				aria-pressed={app.themeMode === mode}
 				onclick={() => (app.themeMode = mode)}
-				><Icon name={MODE_ICON[mode]} size={13} />
-				{$_(`settings.general.themeMode.${mode}`)}</button
 			>
+				<Icon name={MODE_ICON[mode]} size={13} />
+				{$_(`settings.general.themeMode.${mode}`)}
+			</button>
 		{/each}
 	</div>
 </div>
 
 {#each picks as pick (pick.kind)}
 	<div class="setting-row">
-		<label class="setting-label" for="theme-pick-{pick.kind}"
-			>{$_(`settings.general.themePick.${pick.kind}`)}</label
-		>
+		<label class="setting-label" for="theme-pick-{pick.kind}">
+			{$_(`settings.general.themePick.${pick.kind}`)}
+		</label>
 		<div class="setting-options">
 			<select
 				id="theme-pick-{pick.kind}"
@@ -151,20 +152,25 @@
 				class:accent={app.activeLocale === l.id}
 				aria-pressed={app.activeLocale === l.id}
 				lang={l.id}
-				onclick={() => (app.activeLocale = l.id)}>{l.label}</button
+				onclick={() => (app.activeLocale = l.id)}
 			>
+				{l.label}
+			</button>
 			{#if isDroppedLocale(l.id)}
 				<button
 					class="btn ghost"
 					aria-label={$_('settings.languages.remove', { values: { name: l.label } })}
 					use:provenance={$_('settings.languages.remove', { values: { name: l.label } })}
-					onclick={() => (removing = l)}><Icon name="x" size={13} /></button
+					onclick={() => (removing = l)}
 				>
+					<Icon name="x" size={13} />
+				</button>
 			{/if}
 		{/each}
-		<button class="btn ghost" onclick={() => localeInput?.click()}
-			><Icon name="upload" size={13} /> {$_('settings.languages.add')}</button
-		>
+		<button class="btn ghost" onclick={() => localeInput?.click()}>
+			<Icon name="upload" size={13} />
+			{$_('settings.languages.add')}
+		</button>
 		<input
 			bind:this={localeInput}
 			type="file"
@@ -196,8 +202,10 @@
 				class="pill-btn"
 				class:accent={app.activeEditions.includes(sys)}
 				aria-pressed={app.activeEditions.includes(sys)}
-				onclick={() => toggleEdition(sys)}>{SYSTEM_LABELS[sys]}</button
+				onclick={() => toggleEdition(sys)}
 			>
+				{SYSTEM_LABELS[sys]}
+			</button>
 		{/each}
 	</div>
 </div>
@@ -211,8 +219,9 @@
 				class:accent={app.critMethod === method}
 				use:provenance={$_(`settings.general.critHint.${method}`)}
 				onclick={() => (app.critMethod = method)}
-				>{$_(`settings.general.critName.${method}`)}</button
 			>
+				{$_(`settings.general.critName.${method}`)}
+			</button>
 		{/each}
 	</div>
 </div>
@@ -227,8 +236,9 @@
 				class:accent={app.reduceMotion === choice}
 				aria-pressed={app.reduceMotion === choice}
 				onclick={() => (app.reduceMotion = choice)}
-				>{$_(`settings.general.reduceMotionName.${choice}`)}</button
 			>
+				{$_(`settings.general.reduceMotionName.${choice}`)}
+			</button>
 		{/each}
 	</div>
 </div>
@@ -243,8 +253,9 @@
 				class:accent={app.touchHold === choice}
 				aria-pressed={app.touchHold === choice}
 				onclick={() => (app.touchHold = choice)}
-				>{$_(`settings.general.touchHoldName.${choice}`)}</button
 			>
+				{$_(`settings.general.touchHoldName.${choice}`)}
+			</button>
 		{/each}
 	</div>
 </div>

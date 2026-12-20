@@ -159,8 +159,10 @@
 					tabindex={tab.id === on?.id ? 0 : -1}
 					onclick={() => (picked = tab.id)}
 					onkeydown={(event) => walkTabs(event, tab.id)}
-					aria-label={tabName(tab.id)}><Icon name={tab.icon} size={21} /></button
+					aria-label={tabName(tab.id)}
 				>
+					<Icon name={tab.icon} size={21} />
+				</button>
 			{/each}
 		</div>{/if}
 </div>

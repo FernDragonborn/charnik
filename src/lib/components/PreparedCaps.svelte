@@ -13,9 +13,9 @@
 	{@const only = tallies[0]}
 	{$_('combat.spells.prepared_count')} <b>{only.count}</b> / {only.cap}
 {:else}
-	{#each tallies as t (t.classId)}<span class="prep-cls"
-			>{t.className} <b>{t.count}</b>/{t.cap}</span
-		>{/each}
+	{#each tallies as t (t.classId)}<span class="prep-cls">
+			{t.className} <b>{t.count}</b>/{t.cap}
+		</span>{/each}
 {/if}
 
 <style>

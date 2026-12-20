@@ -60,8 +60,10 @@
 			class="icon-button"
 			use:provenance={$_('table.seat.dismiss', { values: { name: player.name } })}
 			aria-label={$_('table.seat.dismiss', { values: { name: player.name } })}
-			onclick={ondismiss}><Icon name="x" size={14} /></button
+			onclick={ondismiss}
 		>
+			<Icon name="x" size={14} />
+		</button>
 	</header>
 
 	{#if !player.present}
@@ -75,9 +77,9 @@
 			<span class="eyebrow">{$_('table.seat.hitPoints')}</span>
 			<b class="table-seat-hp-value">{view.hp.current} / {view.hp.max}</b>
 			{#if view.hp.temp > 0}
-				<span class="table-seat-temp"
-					>{$_('table.seat.temp', { values: { temp: view.hp.temp } })}</span
-				>
+				<span class="table-seat-temp">
+					{$_('table.seat.temp', { values: { temp: view.hp.temp } })}
+				</span>
 			{/if}
 			{#if downKey}
 				<span class="table-seat-down">{$_(downKey, { values: view.deathSaves })}</span>
@@ -124,8 +126,9 @@
 					class="table-seat-value"
 					class:is-proficient={save.saveProficient}
 					use:provenance={why(save.save, $_)}
-					>{abilityShortLabel(ability, $_)} <b>{signed(save.save.value)}</b></span
 				>
+					{abilityShortLabel(ability, $_)} <b>{signed(save.save.value)}</b>
+				</span>
 			{/each}
 		</div>
 
@@ -134,9 +137,9 @@
 			{#each PASSIVES as skill (skill)}
 				{@const passive = view.passives[skill]}
 				{#if passive}
-					<span class="table-seat-value" use:provenance={why(passive, $_)}
-						>{$_(`skillName.${skill}`)} <b>{passive.value}</b></span
-					>
+					<span class="table-seat-value" use:provenance={why(passive, $_)}>
+						{$_(`skillName.${skill}`)} <b>{passive.value}</b>
+					</span>
 				{/if}
 			{/each}
 		</div>
@@ -150,14 +153,14 @@
 				<span class="durpill table-seat-state">{label}</span>
 			{/each}
 			{#if view.exhaustion > 0}
-				<span class="durpill table-seat-state is-condition"
-					>{$_('table.seat.exhaustion', { values: { level: view.exhaustion } })}</span
-				>
+				<span class="durpill table-seat-state is-condition">
+					{$_('table.seat.exhaustion', { values: { level: view.exhaustion } })}
+				</span>
 			{/if}
 			{#if concentration}
-				<span class="durpill table-seat-state"
-					>{$_('table.seat.concentration')} · {concentration}</span
-				>
+				<span class="durpill table-seat-state">
+					{$_('table.seat.concentration')} · {concentration}
+				</span>
 			{/if}
 			{#if !view.conditions.length && !view.effects.length && !view.exhaustion && !concentration}
 				<span class="muted">{$_('table.seat.noStates')}</span>

@@ -45,9 +45,9 @@
 	{#if request.kind === TABLE_REQUEST.damage}
 		{$_('table.request.damage', { values: { amount: request.amount } })}
 		{#if request.type}
-			<span class="durpill"
-				>{$_(`damageType.${request.type}`, { default: titleCase(request.type) })}</span
-			>
+			<span class="durpill">
+				{$_(`damageType.${request.type}`, { default: titleCase(request.type) })}
+			</span>
 		{/if}
 	{:else if request.kind === TABLE_REQUEST.heal}
 		{$_('table.request.heal', { values: { amount: request.amount } })}

@@ -40,9 +40,9 @@
 		</details>
 	</div>
 	<footer class="dialog-foot">
-		<button class="btn ghost" bind:this={cancel} onclick={() => onAnswer(false)}
-			>{$_('app.cancel')}</button
-		>
+		<button class="btn ghost" bind:this={cancel} onclick={() => onAnswer(false)}>
+			{$_('app.cancel')}
+		</button>
 		<span class="dialog-spacer"></span>
 		<button class="btn primary" onclick={() => onAnswer(true)}>{$_('table.webJoin.join')}</button>
 	</footer>

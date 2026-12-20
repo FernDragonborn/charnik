@@ -83,9 +83,9 @@
 		<button class="btn" onclick={onSkip}>{$_('contentDrift.skip')}</button>
 		<button class="btn ghost link" onclick={onNeverAsk}>{$_('contentDrift.neverAsk')}</button>
 		<span class="dialog-spacer"></span>
-		<button class="btn primary" onclick={apply} disabled={!anyChecked}
-			>{$_('contentDrift.update')}</button
-		>
+		<button class="btn primary" onclick={apply} disabled={!anyChecked}>
+			{$_('contentDrift.update')}
+		</button>
 	</footer>
 </DialogShell>
 

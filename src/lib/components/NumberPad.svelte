@@ -37,15 +37,19 @@
 		type="button"
 		class="pad-key pad-aside"
 		aria-label={$_(signed ? 'numberPad.sign' : 'numberPad.clear')}
-		onclick={() => press(corner)}>{signed ? '±' : 'C'}</button
+		onclick={() => press(corner)}
 	>
+		{signed ? '±' : 'C'}
+	</button>
 	<button type="button" class="pad-key" onclick={() => press('0')}>0</button>
 	<button
 		type="button"
 		class="pad-key pad-aside"
 		aria-label={$_('numberPad.back')}
-		onclick={() => press(PAD_KEY.back)}><Icon name="delete" size={20} /></button
+		onclick={() => press(PAD_KEY.back)}
 	>
+		<Icon name="delete" size={20} />
+	</button>
 </div>
 
 <style>

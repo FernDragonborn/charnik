@@ -52,8 +52,9 @@
 					class:accent={ordering}
 					aria-pressed={ordering}
 					onclick={() => (ordering = !ordering)}
-					>{$_(ordering ? 'combat.arrange.done' : 'combat.arrange.start')}</button
 				>
+					{$_(ordering ? 'combat.arrange.done' : 'combat.arrange.start')}
+				</button>
 			</div>
 			<MinePanel {s} {ordering} />
 		</section>

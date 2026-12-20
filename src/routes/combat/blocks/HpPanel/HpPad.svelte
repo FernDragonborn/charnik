@@ -61,20 +61,23 @@
 				aria-pressed={type === option}
 				aria-label={mark ? `${damageTypeLabel(option, $_)} ${mark}` : damageTypeLabel(option, $_)}
 				onclick={() => (hp.damageType = type === option ? null : option)}
-				><DamageIcon type={option} size={20} />{#if defence}<b
-						class="defence-mark pad-type-mark {defence}">{mark}</b
-					>{/if}</button
 			>
+				<DamageIcon type={option} size={20} />{#if defence}<b
+						class="defence-mark pad-type-mark {defence}"
+					>
+						{mark}
+					</b>{/if}
+			</button>
 		{/each}
 	</div>
 	<NumberPad bind:typed />
 	<div class="pad-presses">
-		<button type="button" class="btn pad-damage" disabled={amount <= 0} onclick={damage}
-			>{$_('combat.hp.pad.damage', { values: { amount: takes } })}</button
-		>
-		<button type="button" class="btn pad-heal" disabled={amount <= 0} onclick={heal}
-			>{$_('combat.hp.heal')}</button
-		>
+		<button type="button" class="btn pad-damage" disabled={amount <= 0} onclick={damage}>
+			{$_('combat.hp.pad.damage', { values: { amount: takes } })}
+		</button>
+		<button type="button" class="btn pad-heal" disabled={amount <= 0} onclick={heal}>
+			{$_('combat.hp.heal')}
+		</button>
 		<button type="button" class="btn pad-temp" onclick={tempHp}>{$_('combat.hp.tempHp')}</button>
 	</div>
 </div>

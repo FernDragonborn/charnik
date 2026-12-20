@@ -111,8 +111,8 @@
 							<div class="field" class:wide={key === 'license'}>
 								<span class="field-label" class:optional-tag={optional}>
 									{keyLabel(key)}{#if optional}<span class="optional-label">
-											{$_('contentMeta.optional')}</span
-										>{/if}
+											{$_('contentMeta.optional')}
+										</span>{/if}
 								</span>
 
 								{#if key === 'license'}

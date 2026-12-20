@@ -49,31 +49,33 @@
 			<div class="sides">
 				<section class="dialog-card">
 					<span class="dialog-label">{$_('character.conflict.mine')}</span>
-					<span class="what"
-						>{$_('character.conflict.summary', { values: summaryOf(conflict.mine) })}</span
-					>
-					<button class="btn" disabled={settling} onclick={() => settle(CONFLICT_CHOICE.mine)}
-						>{$_('character.conflict.keepThis')}</button
-					>
+					<span class="what">
+						{$_('character.conflict.summary', { values: summaryOf(conflict.mine) })}
+					</span>
+					<button class="btn" disabled={settling} onclick={() => settle(CONFLICT_CHOICE.mine)}>
+						{$_('character.conflict.keepThis')}
+					</button>
 				</section>
 				<section class="dialog-card">
 					<span class="dialog-label">{$_('character.conflict.file')}</span>
 					{#if theirs}
-						<span class="what"
-							>{$_('character.conflict.summary', { values: summaryOf(theirs) })}</span
-						>
+						<span class="what">
+							{$_('character.conflict.summary', { values: summaryOf(theirs) })}
+						</span>
 					{:else}
-						<span class="what"
-							>{$_('character.conflict.unreadable', {
+						<span class="what">
+							{$_('character.conflict.unreadable', {
 								values: { error: conflict.file.error ?? '' },
-							})}</span
-						>
+							})}
+						</span>
 					{/if}
 					<button
 						class="btn"
 						disabled={settling || !theirs}
-						onclick={() => settle(CONFLICT_CHOICE.file)}>{$_('character.conflict.keepThis')}</button
+						onclick={() => settle(CONFLICT_CHOICE.file)}
 					>
+						{$_('character.conflict.keepThis')}
+					</button>
 				</section>
 			</div>
 			<p class="hint">
@@ -87,9 +89,9 @@
 
 		<footer class="dialog-foot">
 			<span class="dialog-spacer"></span>
-			<button class="btn primary" disabled={settling} onclick={() => settle(CONFLICT_CHOICE.copy)}
-				>{$_('character.conflict.keepBoth')}</button
-			>
+			<button class="btn primary" disabled={settling} onclick={() => settle(CONFLICT_CHOICE.copy)}>
+				{$_('character.conflict.keepBoth')}
+			</button>
 		</footer>
 	</DialogShell>
 {/if}

@@ -87,11 +87,11 @@
 	{/each}
 {:else}
 	{#if !compact}<div class="sectlab">
-			<button class="slabtoggle" onclick={() => toggle('abilities')}
-				><span class="chevron"
-					><Icon name={collapsed.abilities ? 'chevron-right' : 'chevron-down'} size={13} /></span
-				>{$_('combat.section.abilities')}</button
-			><em>{$_('combat.section.abilitiesHint')}</em>
+			<button class="slabtoggle" onclick={() => toggle('abilities')}>
+				<span class="chevron">
+					<Icon name={collapsed.abilities ? 'chevron-right' : 'chevron-down'} size={13} />
+				</span>{$_('combat.section.abilities')}
+			</button><em>{$_('combat.section.abilitiesHint')}</em>
 		</div>{/if}
 	{#if compact || !collapsed.abilities}
 		<!-- the grid is one Tab stop walked by ←/→ (the keyboard standard), and on the wide sheet a region

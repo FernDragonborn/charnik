@@ -61,11 +61,11 @@
 				<dt>{$_('settings.migrate.leftCopy')}</dt>
 				<dd>
 					<span class="path">{left.dir}</span>
-					<span class="count"
-						>{$_('settings.migrate.leftCount', {
+					<span class="count">
+						{$_('settings.migrate.leftCount', {
 							values: { files: left.files, size: size(left.bytes) },
-						})}</span
-					>
+						})}
+					</span>
 				</dd>
 			</dl>
 			<p class="why">
@@ -82,19 +82,19 @@
 
 	<footer class="dialog-foot">
 		{#if left}
-			<button class="btn" bind:this={closeBtn} onclick={onclose}
-				>{$_('settings.migrate.keepAsIs')}</button
-			>
+			<button class="btn" bind:this={closeBtn} onclick={onclose}>
+				{$_('settings.migrate.keepAsIs')}
+			</button>
 			{#if onReveal}
-				<button class="btn ghost reveal" onclick={onReveal}
-					>{$_('settings.migrate.revealOld')}</button
-				>
+				<button class="btn ghost reveal" onclick={onReveal}>
+					{$_('settings.migrate.revealOld')}
+				</button>
 			{/if}
 			<span class="dialog-spacer"></span>
 			{#if onRetry}
-				<button class="btn primary" disabled={retrying} onclick={onRetry}
-					>{$_('settings.migrate.retry')}</button
-				>
+				<button class="btn primary" disabled={retrying} onclick={onRetry}>
+					{$_('settings.migrate.retry')}
+				</button>
 			{/if}
 		{:else}
 			<span class="dialog-spacer"></span>

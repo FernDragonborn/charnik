@@ -196,12 +196,12 @@
 				<p class="mine-starter-names">{starterNames}</p>
 				<p class="mine-empty">{$_('combat.mine.starterLater')}</p>
 				<div class="mine-starter-acts">
-					<button type="button" class="btn primary" onclick={() => mine.takeStarter(starter)}
-						>{$_('combat.mine.starterTake')}</button
-					>
-					<button type="button" class="btn" onclick={mine.declineStarter}
-						>{$_('combat.mine.starterDecline')}</button
-					>
+					<button type="button" class="btn primary" onclick={() => mine.takeStarter(starter)}>
+						{$_('combat.mine.starterTake')}
+					</button>
+					<button type="button" class="btn" onclick={mine.declineStarter}>
+						{$_('combat.mine.starterDecline')}
+					</button>
 				</div>
 			</section>
 		{/if}

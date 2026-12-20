@@ -282,9 +282,9 @@
 						<span class="combat-row-desc">{$_(action.descKey)}</span>
 						{#if action.hint}
 							{@const check = action.skill ? combat.sheet?.skills[action.skill] : undefined}
-							<span class="combat-row-hint" use:provenance={check ? why(check, $_) : undefined}
-								>{action.hint}</span
-							>
+							<span class="combat-row-hint" use:provenance={check ? why(check, $_) : undefined}>
+								{action.hint}
+							</span>
 						{/if}
 					</button>
 				{/each}
@@ -345,12 +345,12 @@
 				{#if row.kind === ROW_KIND.action}
 					{@const a = row.a}
 					<button class="combat-row action-description" onclick={(e) => combat.actionClick(a, e)}>
-						<span class="row-name">{$_(a.nameKey)}</span><span class="combat-row-hint"
-							>{a.hint || '—'}</span
-						>
-						<span class="combat-row-desc">{$_(a.descKey)}</span><span class="combat-row-marker"
-							>{$_(a.markerKey)}</span
-						>
+						<span class="row-name">{$_(a.nameKey)}</span><span class="combat-row-hint">
+							{a.hint || '—'}
+						</span>
+						<span class="combat-row-desc">{$_(a.descKey)}</span><span class="combat-row-marker">
+							{$_(a.markerKey)}
+						</span>
 					</button>
 					<!-- EFX-ROLL: feature-granted rollables (Sneak Attack Nd6, Bardic Inspiration die). The expr
 				     is already resolved to a formula in derive; tap opens the dice tray via the seam. -->
@@ -359,8 +359,9 @@
 					{@const used = combat.economy.isRollUsed(r.id)}
 					<div class="combat-row feature-roll" class:is-blocked={used}>
 						<button class="roll-part" onclick={() => combat.rollFeature(r)}>
-							<span class="row-name">{r.label}</span><span class="combat-row-hint">{r.formula}</span
-							>
+							<span class="row-name">{r.label}</span><span class="combat-row-hint">
+								{r.formula}
+							</span>
 							<span class="combat-row-desc">{r.source}</span>
 						</button>
 						<!-- "used this turn" sets itself only for a roll whose row SAYS it is once per turn (Sneak
@@ -378,9 +379,10 @@
 								{$_('combat.panel.usedThisTurn')}
 							</button>
 						{:else}
-							<span class="combat-row-marker"
-								>{$_('combat.panel.roll')} <Icon name="chevron-right" size={11} /></span
-							>
+							<span class="combat-row-marker">
+								{$_('combat.panel.roll')}
+								<Icon name="chevron-right" size={11} />
+							</span>
 						{/if}
 					</div>
 					<!-- a resource spend-option (Ki → Flurry of Blows…) with a cost chip; blocked when the pool
@@ -408,8 +410,9 @@
 						<span class="row-name">{o.name}</span>
 						<span class="combat-row-hint">
 							{#if o.cost === 'x' || o.cost > 0}
-								<span class="cost-chip">{`${o.cost === 'x' ? 'X' : o.cost} ${o.resourceName}`}</span
-								>
+								<span class="cost-chip">
+									{`${o.cost === 'x' ? 'X' : o.cost} ${o.resourceName}`}
+								</span>
 							{:else if o.action.split(';').includes(OPTION_SPENDS_SLOT)}
 								<span class="cost-chip">{$_('combat.actions.costSlot')}</span>
 							{/if}

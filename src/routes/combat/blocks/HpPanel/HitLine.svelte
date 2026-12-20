@@ -239,22 +239,22 @@
 								pick(idOf(row));
 							}}
 						>
-							<span class="roller-menu-glyph"
-								>{#if row.key && damageGlyph(row.key).length}<DamageIcon
-										type={row.key}
-									/>{/if}</span
-							>
+							<span class="roller-menu-glyph">
+								{#if row.key && damageGlyph(row.key).length}<DamageIcon type={row.key} />{/if}
+							</span>
 							<span class="roller-menu-name">
-								{#if row.at >= 0}{row.label.slice(0, row.at)}<b
-										>{row.label.slice(row.at, row.at + row.length)}</b
-									>{row.label.slice(row.at + row.length)}{:else}{row.label}{/if}
+								{#if row.at >= 0}{row.label.slice(0, row.at)}<b>
+										{row.label.slice(row.at, row.at + row.length)}
+									</b>{row.label.slice(row.at + row.length)}{:else}{row.label}{/if}
 							</span>
 							{#if defence}<b class="defence-mark {defence}">{DEFENCE_MARK[defence]}</b>{/if}
 							<span
 								class="roller-menu-key"
 								class:inactive-key={idOf(row) !== highlight}
-								aria-hidden="true">↵</span
+								aria-hidden="true"
 							>
+								↵
+							</span>
 						</button>
 					{:else}
 						<span class="hit-menu-empty">{$_('combat.hp.noSuchType')}</span>

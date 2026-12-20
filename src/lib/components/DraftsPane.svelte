@@ -143,9 +143,9 @@
 								{$_('drafts.resolve')}
 							</button>
 						{:else}
-							<button class="btn primary" onclick={() => onResume(r.env)}
-								>{$_('drafts.resume')}</button
-							>
+							<button class="btn primary" onclick={() => onResume(r.env)}>
+								{$_('drafts.resume')}
+							</button>
 						{/if}
 						<button class="btn danger" onclick={() => remove(r.env)}>{$_('drafts.delete')}</button>
 					</div>

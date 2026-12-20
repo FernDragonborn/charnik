@@ -313,12 +313,12 @@
 	<div class="setting-row">
 		<span class="setting-label"></span>
 		<div class="setting-options">
-			<button class="pill-btn" onclick={openDataDir} disabled={busy}
-				>{$_('settings.storage.open')}</button
-			>
-			<button class="pill-btn" onclick={changeFolder} disabled={busy}
-				>{$_('settings.storage.change')}</button
-			>
+			<button class="pill-btn" onclick={openDataDir} disabled={busy}>
+				{$_('settings.storage.open')}
+			</button>
+			<button class="pill-btn" onclick={changeFolder} disabled={busy}>
+				{$_('settings.storage.change')}
+			</button>
 		</div>
 	</div>
 {:else}
@@ -335,9 +335,9 @@
 <div class="setting-row">
 	<span class="setting-label"></span>
 	<div class="setting-options">
-		<button class="pill-btn" onclick={() => (confirmRestore = true)}
-			>{$_('settings.demo.restore')}</button
-		>
+		<button class="pill-btn" onclick={() => (confirmRestore = true)}>
+			{$_('settings.demo.restore')}
+		</button>
 	</div>
 </div>
 
@@ -359,8 +359,9 @@
 							<button
 								class="pill-btn"
 								onclick={() => (confirmSnapshot = { id: entry.id, name: entry.name, backup })}
-								>{$_('settings.snapshots.restore')}</button
 							>
+								{$_('settings.snapshots.restore')}
+							</button>
 						</li>
 					{/each}
 				</ul>

@@ -13,8 +13,8 @@
 	}: { full: number; spent: number; title: string; onpick?: (index: number) => void } = $props();
 </script>
 
-<span class="pips"
-	>{#each range(full) as i (i)}{#if onpick}<button
+<span class="pips">
+	{#each range(full) as i (i)}{#if onpick}<button
 				type="button"
 				class="slot-pip"
 				class:full={i < full - spent}
@@ -26,8 +26,8 @@
 				class="slot-pip"
 				class:full={i < full - spent}
 				class:spent={i >= full - spent}
-			></span>{/if}{/each}</span
->
+			></span>{/if}{/each}
+</span>
 
 <style>
 	.pips {

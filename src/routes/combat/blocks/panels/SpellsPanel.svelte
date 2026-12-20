@@ -265,8 +265,10 @@
 								data-row-tray
 								aria-disabled={!!blockedReason || !!refusal}
 								use:provenance={blockedReason || (refusal ? sayText(refusal, $_) : '')}
-								onclick={(e) => cast(r, e)}><span class="name-main">{r.name}</span></button
+								onclick={(e) => cast(r, e)}
 							>
+								<span class="name-main">{r.name}</span>
+							</button>
 							<!-- a pinned spell keeps its star outside Arrange, so one press unpins it (P23) -->
 							{#if layoutControls || pinned[r.ref]}
 								<button
@@ -276,12 +278,9 @@
 									aria-label={$_('combat.spells.pinToTop')}
 									aria-pressed={!!pinned[r.ref]}
 									onclick={() => combat.togglePin(r.ref)}
-									><Icon
-										name="star"
-										size={13}
-										fill={pinned[r.ref] ? 'currentColor' : 'none'}
-									/></button
 								>
+									<Icon name="star" size={13} fill={pinned[r.ref] ? 'currentColor' : 'none'} />
+								</button>
 							{/if}
 							{#each combat.ownUses(r) as own (own.pool.id)}
 								<!-- the spell's own uses, before any slot: a cast spends one of these first -->
@@ -291,8 +290,10 @@
 									use:provenance={$_(
 										own.left > 0 ? 'combat.spells.ownUses' : 'combat.spells.ownUsesSpent',
 										{ values: { resource: own.pool.name, left: own.left, max: own.pool.max } },
-									)}>{own.left}/{own.pool.max}</span
+									)}
 								>
+									{own.left}/{own.pool.max}
+								</span>
 							{/each}
 							{#if r.ritualCast}
 								<!-- ritual cast: no spell slot (A17). Offered when the class this spell is cast as
@@ -302,8 +303,10 @@
 									aria-label={$_('combat.spells.castRitualName', { values: { name: r.name } })}
 									aria-disabled={!!blockedReason}
 									use:provenance={blockedReason || $_('combat.spells.castRitual')}
-									onclick={(e) => cast(r, e, { ritual: true })}>R</button
+									onclick={(e) => cast(r, e, { ritual: true })}
 								>
+									R
+								</button>
 							{/if}
 						</span>
 						<!-- a `title` for the one thing rule 3 leaves it: the cell's own text, where the
@@ -319,29 +322,28 @@
 								{/if}
 							</span>
 						{:else}<span></span>{/if}
-						<span class="spell-level"
-							><!-- the casting time is a mark, not a press: it is said on hover and in the row's menu,
+						<span class="spell-level">
+							<!-- the casting time is a mark, not a press: it is said on hover and in the row's menu,
 							     and a 12px target beside the cast is too small for a finger -->{#if r.castTimeIcon}<span
 									class="cast-icon"
 									role="img"
 									use:provenance={castTime(r)}
 									aria-label={castTime(r)}
-									><Icon
-										name={r.castTimeIcon === 'react' ? 'corner-down-left' : 'zap'}
-										size={12}
-									/></span
-								>{/if}{#if r.level > 0 && combat.hasCastChoice(r)}<!-- cast-SOURCE picker: more than one way to pay — a higher slot (item 1) or a pool instead of a slot (FEAT-FREE-CAST) --><button
+								>
+									<Icon name={r.castTimeIcon === 'react' ? 'corner-down-left' : 'zap'} size={12} />
+								</span>{/if}{#if r.level > 0 && combat.hasCastChoice(r)}<!-- cast-SOURCE picker: more than one way to pay — a higher slot (item 1) or a pool instead of a slot (FEAT-FREE-CAST) --><button
 									class="upcast-btn"
 									aria-label={$_('combat.spells.castUpcast')}
 									use:provenance={[$_('combat.spells.castUpcast'), combat.upcastLadder(r, $_)]
 										.filter(Boolean)
 										.join('\n')}
 									onclick={(e) => combat.openUpcast(r, e)}
-									><Icon name="arrow-up" size={12} /></button
-								>{/if}{$_(r.levelTagKey, {
+								>
+									<Icon name="arrow-up" size={12} />
+								</button>{/if}{$_(r.levelTagKey, {
 								...(r.levelTagValues ? { values: r.levelTagValues } : {}),
-							})}</span
-						>
+							})}
+						</span>
 					</div>
 				{/each}
 			</div>

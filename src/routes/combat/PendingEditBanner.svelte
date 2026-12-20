@@ -35,19 +35,19 @@
 	{@const record = waiting}
 	<aside class="pending-edit" aria-live="polite">
 		<p>
-			<b
-				>{record.summary.level > level
+			<b>
+				{record.summary.level > level
 					? $_('build.pendingEdit.levelUp', { values: { level: record.summary.level } })
-					: $_('build.pendingEdit.edit', { values: { name: character.build.name } })}</b
-			>
+					: $_('build.pendingEdit.edit', { values: { name: character.build.name } })}
+			</b>
 			<span class="muted">{$_('build.pendingEdit.note')}</span>
 		</p>
-		<button class="btn ghost" onclick={() => (confirming = true)}
-			>{$_('build.pendingEdit.discard')}</button
-		>
-		<button class="btn primary" onclick={() => void goto(resolve(`build?draft=${record.guid}`))}
-			>{$_('build.pendingEdit.resume')}</button
-		>
+		<button class="btn ghost" onclick={() => (confirming = true)}>
+			{$_('build.pendingEdit.discard')}
+		</button>
+		<button class="btn primary" onclick={() => void goto(resolve(`build?draft=${record.guid}`))}>
+			{$_('build.pendingEdit.resume')}
+		</button>
 	</aside>
 	{#if confirming}
 		<ConfirmDialog

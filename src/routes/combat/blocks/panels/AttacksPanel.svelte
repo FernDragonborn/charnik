@@ -168,12 +168,14 @@
 						use:provenance={attackNotes(at, $_)}
 						onclick={(e) => combat.attackRoll(at, e)}
 					>
-						<span class="row-name">{attackName(at, $_)}</span><span class="combat-row-hint"
-							>{signed(at.toHit)}</span
-						>
+						<span class="row-name">{attackName(at, $_)}</span><span class="combat-row-hint">
+							{signed(at.toHit)}
+						</span>
 						<span class="combat-row-desc">{formatDamageParts(at.damageParts, $_)}</span><span
-							class="combat-row-marker">{attackMeta(at, $_)}</span
+							class="combat-row-marker"
 						>
+							{attackMeta(at, $_)}
+						</span>
 					</button>
 					<MinePin kind={MINE_KIND.attack} id={at.id} name={attackName(at, $_)} />
 					<!-- FINESSE-ABILITY: RAW hands the player this choice every swing, and the app used to take
@@ -196,8 +198,11 @@
 							<!-- BOTH abilities stand, the live one lit: showing only the current
 							     one made the control read as one more meta tag, and a player who
 							     never pressed it would never learn a choice was there. -->
-							<span class="fin-ab" class:on={fin.ability === 'str'}>{$_('abilityShort.str')}</span
-							><span class="fin-ab" class:on={fin.ability === 'dex'}>{$_('abilityShort.dex')}</span>
+							<span class="fin-ab" class:on={fin.ability === 'str'}>
+								{$_('abilityShort.str')}
+							</span><span class="fin-ab" class:on={fin.ability === 'dex'}>
+								{$_('abilityShort.dex')}
+							</span>
 						</button>
 					{/if}
 				</div>
@@ -222,13 +227,13 @@
 					>
 						<Icon name="corner-down-right" size={13} />
 						<span class="extra-name">{extra.name}</span>
-						<span class="extra-cost"
-							>{$_(
+						<span class="extra-cost">
+							{$_(
 								extra.cost === EXTRA_ATTACK_WORD.bonus
 									? 'combat.attacks.extraCostBonus'
 									: 'combat.attacks.extraCostFree',
-							)}</span
-						>
+							)}
+						</span>
 						<span class="extra-damage">{formatDamageParts(extra.damageParts, $_)}</span>
 					</button>
 				{/each}

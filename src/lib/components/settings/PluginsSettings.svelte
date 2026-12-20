@@ -142,8 +142,10 @@
 						<button
 							class="pill-btn"
 							use:provenance={$_('settings.plugins.forgetTitle')}
-							onclick={() => forgetPlugin(p.namespace)}>{$_('settings.plugins.forget')}</button
+							onclick={() => forgetPlugin(p.namespace)}
 						>
+							{$_('settings.plugins.forget')}
+						</button>
 					{/if}
 				</div>
 			{/each}

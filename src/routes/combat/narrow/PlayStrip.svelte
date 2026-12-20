@@ -35,8 +35,9 @@
 			aria-label={$_('combat.timeSkip.title')}
 			aria-expanded={timeOpen}
 			onclick={() => (timeOpen = !timeOpen)}
-			><Icon name="timer" size={15} /><Icon name="chevron-down" size={12} /></button
 		>
+			<Icon name="timer" size={15} /><Icon name="chevron-down" size={12} />
+		</button>
 	{:else}<TimeSkip />{/if}
 </div>
 

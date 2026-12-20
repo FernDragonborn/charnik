@@ -93,15 +93,18 @@
 				class:primary={door !== DOOR.host}
 				aria-expanded={door === DOOR.join}
 				onclick={() => toggle(DOOR.join)}
-				><Icon name="log-in" size={14} />{$_('table.join.title')}</button
 			>
+				<Icon name="log-in" size={14} />{$_('table.join.title')}
+			</button>
 			{#if table.hosts}
 				<button
 					type="button"
 					class="btn"
 					aria-expanded={door === DOOR.host}
-					onclick={() => toggle(DOOR.host)}>{$_('table.host.title')}</button
+					onclick={() => toggle(DOOR.host)}
 				>
+					{$_('table.host.title')}
+				</button>
 			{/if}
 		{/if}
 	</div>
@@ -157,8 +160,10 @@
 					type="submit"
 					class="btn primary"
 					class:is-blocked={!canJoin}
-					aria-disabled={!canJoin}>{$_('table.join.join')}</button
+					aria-disabled={!canJoin}
 				>
+					{$_('table.join.join')}
+				</button>
 				<p class="muted">{$_('table.join.next')}</p>
 			</form>
 		</div>
@@ -189,8 +194,10 @@
 					type="submit"
 					class="btn primary"
 					class:is-blocked={!canHost}
-					aria-disabled={!canHost}>{$_('table.host.open')}</button
+					aria-disabled={!canHost}
 				>
+					{$_('table.host.open')}
+				</button>
 				<p class="muted">
 					{$_('table.host.relay')}: {$_(`table.host.relayName.${app.tableRelay.mode}`)}{relayHost
 						? ` — ${relayHost}`
@@ -204,11 +211,11 @@
 	{#if seated}
 		{@const waiting = table.role === TABLE_ROLE.player && table.connection !== CONNECTION.connected}
 		<div class="table-row" class:is-waiting={waiting} aria-live="polite">
-			<b
-				>{table.role === TABLE_ROLE.gm
+			<b>
+				{table.role === TABLE_ROLE.gm
 					? table.tableName
-					: (combat.character?.build.name ?? $_('nav.table'))}</b
-			>
+					: (combat.character?.build.name ?? $_('nav.table'))}
+			</b>
 			<span class="muted">
 				{table.role === TABLE_ROLE.gm
 					? $_('table.remembered.as.gm')
@@ -218,9 +225,9 @@
 			{#if waiting}<em class="table-code">{table.code}</em>{/if}
 			<a class="btn" href={resolve('table')}>{$_('table.roster.open')}</a>
 			{#if table.role === TABLE_ROLE.player}
-				<button type="button" class="btn ghost" onclick={() => void table.leave()}
-					>{$_(waiting ? 'table.roster.cancel' : 'table.roster.leave')}</button
-				>
+				<button type="button" class="btn ghost" onclick={() => void table.leave()}>
+					{$_(waiting ? 'table.roster.cancel' : 'table.roster.leave')}
+				</button>
 			{/if}
 		</div>
 	{/if}
@@ -234,8 +241,10 @@
 				class="btn"
 				class:is-blocked={table.busy || seated}
 				aria-disabled={table.busy || seated}
-				onclick={() => void table.returnTo(kept)}>{$_('table.remembered.return')}</button
+				onclick={() => void table.returnTo(kept)}
 			>
+				{$_('table.remembered.return')}
+			</button>
 			<button
 				type="button"
 				class="icon-button"
@@ -243,8 +252,10 @@
 				aria-disabled={table.busy}
 				use:provenance={$_('table.remembered.forget')}
 				aria-label={$_('table.remembered.forget')}
-				onclick={() => (confirmForget = kept)}><Icon name="x" size={12} /></button
+				onclick={() => (confirmForget = kept)}
 			>
+				<Icon name="x" size={12} />
+			</button>
 		</div>
 	{/each}
 </section>

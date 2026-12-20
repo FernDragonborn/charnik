@@ -47,11 +47,13 @@
 		<button
 			type="button"
 			onclick={() => combat.effects.bumpEffectDuration(iid, -1)}
-			aria-label={$_('combat.duration.roundFewer')}><Icon name="minus" size={12} /></button
+			aria-label={$_('combat.duration.roundFewer')}
 		>
-		<button type="button" onclick={() => combat.effects.bumpEffectDuration(iid, 1)}
-			><Icon name="plus" size={12} label={$_('combat.duration.roundMore')} /></button
-		>
+			<Icon name="minus" size={12} />
+		</button>
+		<button type="button" onclick={() => combat.effects.bumpEffectDuration(iid, 1)}>
+			<Icon name="plus" size={12} label={$_('combat.duration.roundMore')} />
+		</button>
 	</div>
 	{#each EFFECT_DURATION_PRESETS as p (p.label)}
 		<button
@@ -59,8 +61,10 @@
 			class="dur-item"
 			class:on={rounds === p.rounds || (p.rounds === null && rounds == null)}
 			aria-pressed={rounds === p.rounds || (p.rounds === null && rounds == null)}
-			onclick={() => pick(p.rounds)}>{$_(p.label)}</button
+			onclick={() => pick(p.rounds)}
 		>
+			{$_(p.label)}
+		</button>
 	{/each}
 	{#if custom}
 		<div class="dur-custom">
@@ -70,14 +74,14 @@
 				bind:value={customValue}
 				aria-label={$_('combat.duration.customRounds')}
 				onkeydown={(e) => e.key === 'Enter' && applyCustom()}
-			/><span>{$_('combat.menu.roundsShort')}</span><button type="button" onclick={applyCustom}
-				>{$_('combat.duration.set')}</button
-			>
+			/><span>{$_('combat.menu.roundsShort')}</span><button type="button" onclick={applyCustom}>
+				{$_('combat.duration.set')}
+			</button>
 		</div>
 	{:else}
-		<button type="button" class="dur-item dur-custom-open" onclick={openCustom}
-			>{$_('combat.duration.custom')}</button
-		>
+		<button type="button" class="dur-item dur-custom-open" onclick={openCustom}>
+			{$_('combat.duration.custom')}
+		</button>
 	{/if}
 </div>
 
