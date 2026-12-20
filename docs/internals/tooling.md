@@ -361,6 +361,10 @@ read the report. `/dev/packs-write` is the worked example.
   character is a plain slug it deletes at the end (`zz-probe-character`).
 - **Editing a probe while the app shows it reruns it** (HMR remounts the page), and killing the app
   mid-run leaves that run's throwaway files behind. Edit, let it finish, or clean up by hand.
+- **Windows reserves port ranges, and 5173 can fall inside one.** Hyper-V and WSL take blocks of
+  ports, so `pnpm dev` fails with `listen EACCES ::1:5173` although nothing listens there.
+  `netsh int ipv4 show excludedportrange protocol=tcp` lists the blocks; pass a port outside them
+  (`pnpm dev --port 6173`) and the same port as `BASE` and in a `tauri dev` config's `devUrl`.
 - **Stopping a background `pnpm dev` or `pnpm tauri dev` can leave its vite alive**, still holding
   the port, so the next run walks to 5174 while `devUrl` still names 5173 — and serves you from the
   orphan. List what is listening on 5173–5175 before starting and after stopping.
