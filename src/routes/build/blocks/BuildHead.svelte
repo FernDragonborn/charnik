@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { NAME_FIELD_ID } from '../inspector-specs';
 	// The sheet's masthead: who this is, which ruleset they live under, and how hard the app should
 	// hold them to it. Sticky, because the name field and the Strict/Free switch stay relevant while
 	// the sheet below scrolls. The `.segment-group` toggles are the shared style in components.css.
@@ -76,7 +77,7 @@
 
 	<label class="namewrap">
 		<span class="name-label" aria-hidden="true">{nameLabel}</span>
-		<input class="nameinput" aria-label={nameLabel} placeholder={$_('build.namePlaceholder')} bind:value={b.draft.name} />
+		<input id={NAME_FIELD_ID} class="nameinput" aria-label={nameLabel} placeholder={$_('build.namePlaceholder')} bind:value={b.draft.name} />
 	</label>
 
 	<span class="level" use:provenance={$_('build.levelTotal')}>
