@@ -202,7 +202,7 @@
 		cursor: pointer;
 	}
 	/* under a finger the save is a whole press, not a 21px strip at the card's foot */
-	@media (pointer: coarse) {
+	@media (--finger) {
 		.ability .ability-save {
 			min-block-size: var(--size-8);
 		}

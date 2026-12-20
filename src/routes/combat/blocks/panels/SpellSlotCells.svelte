@@ -69,7 +69,7 @@
 	>
 		<span class="eyebrow">{activeName}</span>
 		<span class="spell-slot-pips">
-			{#if playLayout.byFinger}
+			{#if playLayout.fingerScreen}
 				<PoolStepper
 					name={activeName}
 					left={active.full - active.spent}

@@ -64,7 +64,7 @@
 	}
 	/* under a finger the tabs share the width, each a finger's height (P8), so a long name keeps one
 	   line at 320 */
-	@media (pointer: coarse) {
+	@media (--finger) {
 		.segment-tabs {
 			align-self: stretch;
 		}

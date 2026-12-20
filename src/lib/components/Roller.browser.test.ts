@@ -6,6 +6,7 @@ import { DiceTray } from '#lib/dice/dice-tray.svelte.ts';
 import { rollerCandidates, type NamedRollSource } from '#lib/dice/roller-vocabulary.ts';
 import { PILL_KIND, ROLLER_ROLE } from '#lib/dice/roller.ts';
 import { startI18n, locale, waitLocale } from '#lib/i18n/index.ts';
+import { watchInputModality } from '#lib/stores/input-modality.svelte.ts';
 
 /*
  * The tray's KEYBOARD, in a real browser — the half of the design that unit tests can't reach,
@@ -188,5 +189,23 @@ describe('the dice tray (browser)', () => {
 		expect(diceTray.lines[0]?.pills).toHaveLength(0);
 		expect(diceTray.lines[1]?.role).toBe(ROLLER_ROLE.damage);
 		expect(diceTray.lines[1]?.pills[0]).toMatchObject({ sides: 8 });
+	});
+
+	it('opens the number pad for a finger, and types the modifier for a keyboard', async () => {
+		const stop = watchInputModality();
+		try {
+			const { diceTray } = await mount();
+			const modButton = () => document.querySelector<HTMLButtonElement>('.roller-die-btn.ghost');
+			document.dispatchEvent(new PointerEvent('pointerdown', { pointerType: 'touch' }));
+			modButton()?.click();
+			await expect.poll(() => document.querySelector('.roller-mod-pad')).not.toBeNull();
+
+			document.body.dispatchEvent(new KeyboardEvent('keydown', { bubbles: true, code: 'Enter' }));
+			await expect.poll(() => document.querySelector('.roller-mod-pad')).toBeNull();
+			modButton()?.click();
+			expect(diceTray.lines[0]?.pills.some((p) => p.kind === PILL_KIND.flat)).toBe(true);
+		} finally {
+			stop();
+		}
 	});
 });

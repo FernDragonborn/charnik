@@ -63,6 +63,7 @@
 	import { externalLinkToOpen, shouldCancelNavigation } from '#lib/util/links.ts';
 	import { onMount, onDestroy } from 'svelte';
 	import { keepFocusOnPage } from '#lib/actions/keepFocusOnPage.ts';
+	import { watchInputModality } from '#lib/stores/input-modality.svelte.ts';
 	import {
 		detectPlatform,
 		Platform,
@@ -608,7 +609,7 @@
 
 <!-- Translate + the compendium editor (3-column views) need the full viewport width; other routes stay
      centred to 1040px. A view flips `ui.fullBleed` while it needs the width. -->
-<svelte:document {@attach () => keepFocusOnPage()} />
+<svelte:document {@attach () => keepFocusOnPage()} {@attach () => watchInputModality()} />
 
 <main
 	id="main"
@@ -727,7 +728,7 @@
 		display: none;
 	}
 	/* a finger on the header: the four glyph links and the chips beside them were 27px wide */
-	@media (pointer: coarse) {
+	@media (--finger) {
 		.nav a,
 		.chip {
 			min-inline-size: var(--size-8);
@@ -844,7 +845,7 @@
 	   labelled controls collapse to their icon. Both carry an aria-label, because the bug chip is the
 	   ONLY way into the diagnostics bundle: it may shrink, never disappear. The threshold is
 	   NARROW_WINDOW_QUERY's, spelled out because a media condition cannot read a variable. */
-	@media (max-width: 800px) {
+	@media (--narrow-window) {
 		/* ONE row, as the narrow desktop mock draws it: the navigation slides sideways if it must, and
 		   every control but the search waits behind ⋯ */
 		.topbar {

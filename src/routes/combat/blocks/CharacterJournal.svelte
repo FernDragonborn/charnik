@@ -243,7 +243,7 @@
 	.line:focus-within .remove {
 		opacity: 1;
 	}
-	@media (pointer: coarse) {
+	@media (--finger) {
 		.remove {
 			opacity: 1;
 		}

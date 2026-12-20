@@ -300,7 +300,7 @@
 		color: var(--color-text-muted);
 		cursor: grab;
 	}
-	@media (pointer: coarse) {
+	@media (--finger) {
 		.pane-tab-grip {
 			min-inline-size: var(--size-8);
 		}

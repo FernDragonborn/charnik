@@ -8,7 +8,7 @@ BEFORE writing a CSS class or a TS helper, so existing ones get reused instead o
 Regenerate with `pnpm surface`. Covers `src/lib` only (routes/tests excluded),
 EXCEPT the duplicate-suspects section, which scans all of `src`.
 
-## Duplicate suspects (155)
+## Duplicate suspects (157)
 
 Review list, NOT a gate: same names / identical bodies / identical literal arrays in
 2+ files. Before adding to it, check whether the shared home already exists; before
@@ -29,6 +29,7 @@ reused for genuinely different things) — judge, then either merge or leave.
 - `place` ×6 — src/lib/actions/provenance.ts · src/routes/build/blocks/PickerCard.svelte · src/routes/build/blocks/PickerPeek.svelte · src/routes/build/blocks/RarityRange.svelte · src/routes/combat/CombatMenus.svelte · src/routes/dev/storage-edges/+page.svelte
 - `toggle` ×6 — src/lib/components/ClassPicker.svelte · src/lib/components/settings/PluginsSettings.svelte · src/routes/build/blocks/LevelUpPane.svelte · src/routes/combat/narrow/NarrowHead.svelte · src/routes/compendium/[...entry]/+page.svelte · src/routes/table/RosterTables.svelte
 - `add` ×5 — src/lib/components/UpcastBuilder.svelte · src/routes/build/ability-allocation.svelte.ts · src/routes/build/blocks/ItemInstanceAsk.svelte · src/routes/build/blocks/OwnEntries.svelte · src/routes/combat/blocks/CharacterJournal.svelte
+- `onKey` ×5 — src/lib/actions/detailsMenu.ts · src/lib/actions/toolbarKeys.ts · src/lib/stores/input-modality.svelte.ts · src/routes/build/+page.svelte · src/routes/combat/blocks/HpPanel/HitLine.svelte
 - `SKILLS` ×5 — src/lib/content/column-reading.ts · src/routes/build/blocks/FeatSubChoices.svelte · src/routes/build/blocks/SkillRows.svelte · src/routes/build/blocks/SkillsPane.svelte · src/routes/combat/narrow/PhonePlay.svelte
 - `cell` ×4 — src/lib/components/UpcastBuilder.svelte · src/lib/content/edition-pairs.ts · src/lib/content/locale-merge.ts · src/lib/content/migrations.ts
 - `fileOf` ×4 — src/lib/character/draft-repository.ts · src/lib/character/repository.ts · src/lib/i18n/dropped-locales.svelte.ts · src/lib/styles/themeFiles.ts
@@ -36,7 +37,6 @@ reused for genuinely different things) — judge, then either merge or leave.
 - `has` ×4 — src/lib/components/ClassPicker.svelte · src/lib/content/translate.ts · src/routes/combat/journal.ts · src/routes/dev/plugin-consent/+page.svelte
 - `nameOf` ×4 — src/routes/build/blocks/OptionsPane.svelte · src/routes/combat/blocks/panels/ActionsPanel.svelte · src/routes/combat/blocks/panels/FeaturesPanel.svelte · src/routes/combat/play-outcomes.ts
 - `num` ×4 — src/lib/build/sheet-diff.ts · src/lib/character/derive-stats.ts · src/lib/character/spellcasting.ts · src/lib/effects/expression-evaluator.ts
-- `onKey` ×4 — src/lib/actions/detailsMenu.ts · src/lib/actions/toolbarKeys.ts · src/routes/build/+page.svelte · src/routes/combat/blocks/HpPanel/HitLine.svelte
 - `persist` ×4 — src/lib/components/settings/ThemesSettings.svelte · src/lib/content/packs.svelte.ts · src/lib/content/sources.svelte.ts · src/lib/stores/app.svelte.ts
 - `rowName` ×4 — src/lib/components/OrphanDialog.svelte · src/lib/content/loader.ts · src/routes/build/rows.ts · src/routes/combat/delta-text.ts
 - `save` ×4 — src/lib/components/ContentMetaModal.svelte · src/lib/components/EditContentForm.svelte · src/lib/components/OwnWords.svelte · src/routes/translate/+page.svelte
@@ -98,6 +98,7 @@ reused for genuinely different things) — judge, then either merge or leave.
 - `deleteDraft` ×2 — src/lib/character/draft-repository.ts · src/lib/drafts/store.ts
 - `DEPTH` ×2 — src/lib/play/delta.ts · src/routes/build/draft-history.svelte.ts
 - `DRAFTS_DIR` ×2 — src/lib/character/draft-repository.ts · src/lib/drafts/store.ts
+- `EDITABLE` ×2 — src/lib/actions/rowGrid.ts · src/lib/stores/input-modality.svelte.ts
 - `editionRank` ×2 — src/lib/content/edition-pairs.ts · src/lib/content/grouping.ts
 - `EFFECT_KINDS` ×2 — src/lib/content/schemas.ts · src/lib/effects/token-parser.ts
 - `entryOf` ×2 — src/lib/components/EntryList.svelte · src/routes/combat/roll-journal.svelte.ts
@@ -149,6 +150,7 @@ reused for genuinely different things) — judge, then either merge or leave.
 - `run` ×2 — src/lib/components/CommandPalette.svelte · src/routes/combat/blocks/panels/InventoryPanel.svelte
 - `same` ×2 — src/routes/build/draft-history.svelte.ts · src/routes/combat/roll-journal.svelte.ts
 - `seed` ×2 — src/routes/dev/health/+page.svelte · src/routes/dev/packs/+page.svelte
+- `set` ×2 — src/lib/content/locale-merge.ts · src/lib/stores/input-modality.svelte.ts
 - `settled` ×2 — src/lib/play/settle.ts · src/routes/dev/characters-write/+page.svelte
 - `SKILL_IDS` ×2 — src/lib/character/skills.ts · src/lib/combat/constants.ts
 - `spell` ×2 — src/lib/demo/sheet.ts · src/routes/dev/health/+page.svelte
@@ -423,7 +425,7 @@ A shared class lives in exactly ONE place. Reuse before making a scoped lookalik
 | **UpcastBuilder** | `value` | The `upcast` cell, built rather than typed. |
 | **WikiDetail** | `detail`, `actions`, `footer`, `titleAside`, `replaceBody`, `editable`, `draft` | Right-pane wiki detail: a thin DISPATCHER. |
 
-## Stores & reactive state (19 modules)
+## Stores & reactive state (20 modules)
 
 ### `src/lib/character/health.svelte.ts`
 
@@ -623,6 +625,14 @@ A shared class lives in exactly ONE place. Reuse before making a scoped lookalik
 - `const takeFlash` — Read and clear the queued message (null if none).
 - `const markReload` — Leave word that the page is about to be reloaded by the app itself.
 - `const takeReloadMark` — Was this page loaded by the app's own reload?
+
+### `src/lib/stores/input-modality.svelte.ts`
+
+- `const INPUT`
+- `type Input`
+- `const inputModality`
+- `function keySaysKeyboard` — * Does this key say a keyboard is in use?
+- `function watchInputModality` — Follow the presses on `root`; the returned function stops.
 
 ### `src/lib/stores/motion.svelte.ts`
 
@@ -1442,8 +1452,8 @@ A shared class lives in exactly ONE place. Reuse before making a scoped lookalik
 
 ### `src/lib/config/narrow-window.ts`
 
-- `const NARROW_WINDOW_QUERY` — Where the app's narrow layout starts (`docs/internals/ui.md` ▸ A narrow window): one width, so * the warning, the lay…
-- `const FINGER_QUERY` — A finger rather than a mouse — what tells a phone from a desktop window dragged small * (`internals/ui.md` ▸ A narrow…
+- `const NARROW_WINDOW_QUERY` — Where the app's narrow layout starts (`docs/internals/ui.md` ▸ A narrow window): one width, so * the layout's own rul…
+- `const FINGER_QUERY` — A finger's screen rather than a mouse's — what tells a phone from a desktop window dragged small * (`internals/ui.md`…
 - `const COLUMNS_WINDOW_QUERY` — Below this a mouse-driven play screen deals its panels into columns of tabs * (`internals/ui.md` ▸ A narrow window); …
 - `const THREE_COLUMNS_QUERY` — Wide enough for three columns of tabs rather than two.
 
@@ -3196,4 +3206,4 @@ A shared class lives in exactly ONE place. Reuse before making a scoped lookalik
 - `function offerWebUpdates` — Offer the waiting version now and whenever one finishes installing; ask for one on every return.
 
 ---
-_68 tokens · 122 global classes · 66 components · 1916 exports across 284 modules · 155 duplicate suspects._
+_68 tokens · 122 global classes · 66 components · 1921 exports across 285 modules · 157 duplicate suspects._

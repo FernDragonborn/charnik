@@ -223,7 +223,7 @@
 			<div class="spgroup">
 				<div class="spell-category eyebrow" class:star={g.key === 'pinned'} hidden={!!only}>
 					{groupName(g)}
-					{#if !compact && g.slots && playLayout.byFinger}{@const sl = g.slots}<PoolStepper
+					{#if !compact && g.slots && playLayout.fingerScreen}{@const sl = g.slots}<PoolStepper
 							name={groupName(g)}
 							left={sl.full - sl.spent}
 							full={sl.full}
@@ -567,7 +567,7 @@
 	}
 	/* no hover under a finger, so the ⇡ would stand invisible and still take taps: its picker is in
 	   the row's menu there */
-	@media (pointer: coarse) {
+	@media (--finger) {
 		.spell-row .spell-level .upcast-btn {
 			display: none;
 		}

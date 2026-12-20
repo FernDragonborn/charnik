@@ -1,7 +1,5 @@
 import { FOCUSABLE } from './trapFocus';
-
-/** A pen presses like a finger: neither comes with a Tab key. */
-const MOUSE_POINTER = 'mouse';
+import { inputModality } from '#lib/stores/input-modality.svelte.ts';
 
 /**
  * A control that takes itself off the page — a deleted row's ✕, a mode switch that redraws its
@@ -16,20 +14,13 @@ const MOUSE_POINTER = 'mouse';
  *
  * Nor is a removal a finger made: a finger has no Tab to resume, and the focus put back would draw
  * what is there for the keyboard — the skip link, the first control on the page — and raise the
- * on-screen keyboard over an input. A key pressed since (a keyboard joined to a phone) turns it
- * back on.
+ * on-screen keyboard over an input. A keyboard joined to a phone turns it back on with its first
+ * key (`inputModality`).
  */
 export function keepFocusOnPage(root: Document = document): () => void {
-	let lastPressByFinger = false;
-	const onPointerDown = (event: PointerEvent) => {
-		lastPressByFinger = event.pointerType !== MOUSE_POINTER;
-	};
-	const onKeyDown = () => {
-		lastPressByFinger = false;
-	};
 	const onFocusOut = (event: FocusEvent) => {
 		const lost = event.target;
-		if (lastPressByFinger || event.relatedTarget || !(lost instanceof Element)) return;
+		if (inputModality.byFinger || event.relatedTarget || !(lost instanceof Element)) return;
 		const ancestors: Element[] = [];
 		for (let at = lost.parentElement; at; at = at.parentElement) ancestors.push(at);
 		requestAnimationFrame(() => {
@@ -44,12 +35,6 @@ export function keepFocusOnPage(root: Document = document): () => void {
 			target?.focus({ preventScroll: true });
 		});
 	};
-	root.addEventListener('pointerdown', onPointerDown, true);
-	root.addEventListener('keydown', onKeyDown, true);
 	root.addEventListener('focusout', onFocusOut, true);
-	return () => {
-		root.removeEventListener('pointerdown', onPointerDown, true);
-		root.removeEventListener('keydown', onKeyDown, true);
-		root.removeEventListener('focusout', onFocusOut, true);
-	};
+	return () => root.removeEventListener('focusout', onFocusOut, true);
 }

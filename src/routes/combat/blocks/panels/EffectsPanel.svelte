@@ -224,7 +224,7 @@
 					>
 						<span class="resource-name">{r.name}</span>
 					</button>
-					{#if Number.isFinite(r.max) && playLayout.byFinger}
+					{#if Number.isFinite(r.max) && playLayout.fingerScreen}
 						<PoolStepper
 							name={r.name}
 							left={r.max - spent}

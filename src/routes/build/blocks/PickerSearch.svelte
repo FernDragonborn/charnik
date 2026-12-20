@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { FINGER_QUERY } from '#lib/config/narrow-window.ts';
+	import { inputModality } from '#lib/stores/input-modality.svelte.ts';
 	// The search row every builder picker opens with: an icon, the query, and how many options are
 	// left. One component rather than one per picker — the grid and the sectioned list ask the same
 	// question of the same lists, and two copies of a search box drift.
@@ -9,6 +9,7 @@
 	// combobox — APG's is single-select with selection following focus, and these pickers are
 	// multi-select walks that deliberately commit nothing (`option-walk.ts`). The command palette IS
 	// a combobox, and says why it differs: `docs/internals/ui.md` ▸ the picker contract.
+	import { untrack } from 'svelte';
 	import Icon from '#lib/components/Icon.svelte';
 	import { _ } from '#lib/i18n/index.ts';
 
@@ -39,10 +40,11 @@
 	// "the walk happens from the search box", and with focus that never moves the box's
 	// `aria-activedescendant` is the only thing a screen reader has to go on — but nothing moved focus
 	// in, and the pane is the last column in the DOM: 89 Tab stops from the card that opened it.
-	// …except under a finger: there a focused box is a keyboard thrown over the list on every entry,
-	// and search is one tap away instead.
+	// …except after a finger's press: there a focused box is a keyboard thrown over the list on every
+	// entry, and search is one tap away instead.
+	// read once, on entry: a mouse that moves later must not pull the caret back here
 	$effect(() => {
-		if (!matchMedia(FINGER_QUERY).matches) element?.focus();
+		if (!untrack(() => inputModality.byFinger)) element?.focus();
 	});
 </script>
 

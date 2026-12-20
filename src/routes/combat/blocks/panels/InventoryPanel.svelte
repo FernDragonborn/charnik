@@ -230,7 +230,7 @@
 		{#each inv.shownCoins as coin (coin.id)}
 			<label class="coin" class:none={!inv.coinOf(coin.id)}>
 				<span class="coin-name">{$_(`coinName.${coin.id}`)}</span>
-				{#if playLayout.byFinger}
+				{#if playLayout.fingerScreen}
 					<CoinPad
 						coin={coin.id}
 						count={inv.coinOf(coin.id)}

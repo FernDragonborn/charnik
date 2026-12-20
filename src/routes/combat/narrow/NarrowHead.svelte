@@ -401,7 +401,7 @@
 	<HeadPopover anchor={open.anchor} label={$_('combat.hp.hitPoints')} onclose={close}>
 		<!-- D5: the hit on one line — amount, type, the red press — healing and temporary hit points
 			     behind the green one, and exhaustion as a stepper -->
-		{#if playLayout.byFinger}
+		{#if playLayout.fingerScreen}
 			<!-- P7: under a finger the hit points are the number pad, and Heal and Temp HP stand in it -->
 			<HpPad
 				ondone={() => {
@@ -675,7 +675,7 @@
 	}
 	/* under a finger the small presses grow, not the words: the ✕ takes the chip's whole end and the
 	   exhaustion steps are 44px */
-	@media (pointer: coarse) {
+	@media (--finger) {
 		.chip-x {
 			min-inline-size: 1.5rem;
 			min-block-size: 1.5rem;

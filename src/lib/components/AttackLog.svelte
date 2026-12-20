@@ -343,7 +343,7 @@
 	.throw-dice > .throw-note {
 		flex-basis: 100%;
 	}
-	@media (pointer: coarse) {
+	@media (--finger) {
 		.attack-name,
 		.attack-head > .throw {
 			min-height: var(--size-touch);
