@@ -1059,7 +1059,7 @@ On the phone there is no room beside the control, so the same picker opens as a 
 (`import '#lib/styles/build.css'` and `build-page` on the surface): the round ✓ that takes a row
 and the picker's scrollbars are styled there, under that scope, and without both the picker is
 drawn with the browser's own buttons. A rail that overflows sideways takes `wheelSideways`
-(`lib/actions`), so a mouse wheel moves it. Not being
+(`lib/actions`), so a mouse wheel moves it; a turn past the rail's end goes on to the page. Not being
 full-screen, a popover carries no `LangSwitcher`: the topbar's is still in reach.
 
 ## The hit-point block

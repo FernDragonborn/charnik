@@ -44,4 +44,12 @@ describe('wheelSideways', () => {
 		expect(turn(node, { deltaX: 40, deltaY: 3 })).toBe(true);
 		expect(node.scrollLeft).toBe(0);
 	});
+
+	it('hands a turn past either end of the rail on to the page', () => {
+		const node = rail(100, 400);
+		expect(turn(node, { deltaY: -120 })).toBe(true); // already at the start
+		node.scrollLeft = 300;
+		expect(turn(node, { deltaY: 120 })).toBe(true); // already at the end
+		expect(node.scrollLeft).toBe(300);
+	});
 });
