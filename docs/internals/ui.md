@@ -275,10 +275,11 @@ The play screen chooses among three layouts live (`config/narrow-window.ts`, `pl
   The tab bar under the thumb shows Mine, Actions, Spells, Skills, Items and Bio as available, each
   its icon alone with its name as its label. A finger drawn sideways across the tab steps to its
   neighbour (`swipeSideways`), against the reading direction for the next, unless the stroke starts
-  on what takes it itself — a row that scrolls sideways, a field. What opens — a row's menu, the
-  tray, the log, the hit points' pad, the rests — is a drawer along the bottom edge (`phoneDrawer`):
-  a finger draws it down to close it, and the system Back closes the open drawer before it leaves
-  the page, by a step each drawer keeps in the history through SvelteKit's shallow routing
+  on what takes it itself — a row that scrolls sideways, a field. What opens from below — a row's
+  menu, the tray, the log — is a drawer along the bottom edge (`phoneDrawer`): a finger draws it down
+  to close it. What the head opens — the hit points' pad, the rests, AC, the effects — drops from the
+  head across the screen's width, where the finger already is. The system Back closes either before it
+  leaves the page, by a step each drawer keeps in the history through SvelteKit's shallow routing
   (`back-closes.ts`), taken back out when the drawer closes in the page. It stands above the
   keyboard: the page is resized for it (`interactive-widget` in `app.html`), and where a browser
   only shrinks what is seen, the drawer is lifted by the keyboard's height. The screen is edge to edge: the head and the bars span
@@ -385,8 +386,9 @@ finger's own move, so it stays with the system's animations off, where a snap wo
 Open, it leaves as the tab scrolls, in step with the scroll. Tab into the bar opens it too. The strip's steps of time wait behind the clock (P36), the
 effects stay one line with the way in pinned at its end — the count of what is out of sight beside
 it keeps its room while it is zero, so the row's length never changes under the finger — and the last roll is one line — except a
-volley, which is a box per attack (`ROLL_LAYOUT.boxes`): the to-hit large, then the damage with its
-parts by type, since several types per attack run a sentence out of room. Every layout's last roll
+volley, which is a box per attack (`ROLL_LAYOUT.boxes`), each one line — which attack, its to-hit,
+then the damage with its parts by type, since several types per attack run a sentence out of room;
+the dice behind each are in the log. Every layout's last roll
 is the whole action, every line that shares its `group`, never only the last beam. Beside it the
 log's press is a scroll and the tray's is the dice, so the two are told apart at a glance. While a
 concentration save is owed the phone's line asks for it instead — "Keep Hex? · CON save DC 11" with

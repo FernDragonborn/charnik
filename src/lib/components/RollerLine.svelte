@@ -401,6 +401,9 @@
 			bind:this={input}
 			class="roller-input"
 			type="text"
+			autocomplete="off"
+			autocapitalize="off"
+			spellcheck="false"
 			size={(diceTray.drafts[index] ?? '').length + 1}
 			value={diceTray.drafts[index] ?? ''}
 			aria-label={$_(isTest ? 'roller.testRoll' : 'roller.damageRoll')}
