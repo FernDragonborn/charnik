@@ -51,12 +51,12 @@
 
 <div class="upcast-builder" use:submitOnEnter={token && !problem ? add : undefined}>
 	<span class="ub-label">{$_('homebrewForm.upcastBuild')}</span>
-	<select bind:value={kind} aria-label={$_('homebrewForm.upcastKind')}>
+	<select class="text-field" bind:value={kind} aria-label={$_('homebrewForm.upcastKind')}>
 		{#each UPCAST_KINDS as k (k)}
 			<option value={k}>{$_(`upcastKind.${k}`, { default: k.replace(/_/g, ' ') })}</option>
 		{/each}
 	</select>
-	<select bind:value={shape} aria-label={$_('homebrewForm.upcastShape')}>
+	<select class="text-field" bind:value={shape} aria-label={$_('homebrewForm.upcastShape')}>
 		{#each SHAPES as s (s)}
 			<option value={s}>{$_(`homebrewForm.upcastShape_${s}`)}</option>
 		{/each}

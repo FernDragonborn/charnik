@@ -935,6 +935,11 @@ svg.hand-drawn {
 	border-radius: var(--radius);
 	color: var(--color-text);
 }
+/* a select has no padding of its own worth keeping: the browser's is a native button's */
+select.text-field {
+	padding: var(--space-1) var(--space-2);
+	cursor: pointer;
+}
 
 /* --- toggle-track: the pill on/off switch knob (Switch component, combat menus) --- */
 .toggle-track {
