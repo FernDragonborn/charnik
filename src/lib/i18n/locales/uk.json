@@ -636,7 +636,9 @@
 			"species": "Вид",
 			"background": "Передісторія",
 			"rules": "Правила",
-			"advancement": "Розвиток"
+			"advancement": "Розвиток",
+			"rests": "Відпочинки й час",
+			"effectsCount": "Ефектів і станів: {count}"
 		},
 		"rowMenu": {
 			"useAction": "Виконати дію",

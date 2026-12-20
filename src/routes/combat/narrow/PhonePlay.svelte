@@ -70,6 +70,14 @@
 	let picked = $state<TabId>(MINE);
 	const on = $derived(tabs.find((tab) => tab.id === picked) ?? tabs[0]);
 	const panelsShown = $derived(on?.panels ?? []);
+	/** How far the tab scrolls before the head becomes its one line. */
+	const SLIM_AFTER_PX = 24;
+	let scrolled = $state(false);
+	$effect(() => {
+		// a new tab starts at its top, with the whole head
+		void on?.id;
+		scrolled = false;
+	});
 	const tabName = (id: TabId) => $_(`combat.phone.tab.${id}`);
 	const tabId = (id: TabId) => `phone-tab-${id}`;
 
@@ -88,14 +96,19 @@
 </script>
 
 <div class="phone-play" use:pullToReveal={pull}>
-	<NarrowHead {c} {s} arrangeTab={on ? tabName(on.id) : ''} />
-	{#if !arranging}<PlayStrip {c} phone />{/if}
+	<NarrowHead {c} {s} arrangeTab={on ? tabName(on.id) : ''} phone {scrolled} />
+	<!-- out of a fight the strip waits behind the head's rest button; in one it is the turn -->
+	{#if !arranging && c.play.inCombat}<div class="phone-strip"><PlayStrip {c} phone /></div>{/if}
 	<PluginNeeds issues={s.deriveIssues} />
 
 	<div
 		bind:this={body}
 		onscroll={() => {
-			if (body && body.scrollTop > 0) ui.topbarPulled = false;
+			if (!body) return;
+			if (body.scrollTop > 0) ui.topbarPulled = false;
+			// two thresholds, so a head that shrinks and lets the page fit does not flicker back
+			if (body.scrollTop > SLIM_AFTER_PX) scrolled = true;
+			else if (body.scrollTop === 0) scrolled = false;
 		}}
 		class="phone-body"
 		role="tabpanel"
@@ -135,7 +148,7 @@
 					tabindex={tab.id === on?.id ? 0 : -1}
 					onclick={() => (picked = tab.id)}
 					onkeydown={(event) => walkTabs(event, tab.id)}
-					><Icon name={tab.icon} size={19} />{tabName(tab.id)}</button
+					aria-label={tabName(tab.id)}><Icon name={tab.icon} size={21} /></button
 				>
 			{/each}
 		</div>{/if}
@@ -151,6 +164,7 @@
 		min-height: 24rem;
 	}
 	.phone-body {
+		padding-inline: var(--space-3);
 		flex: 1;
 		min-height: 0;
 		overflow: auto;
@@ -174,8 +188,10 @@
 	.phone-foot {
 		margin-top: var(--space-3);
 	}
-	.phone-last {
+	.phone-last,
+	.phone-strip {
 		flex: none;
+		padding-inline: var(--space-3);
 	}
 	.phone-last :global(.playbar),
 	.phone-last :global(.last-roll) {
@@ -195,8 +211,8 @@
 		display: flex;
 		flex-direction: column;
 		align-items: center;
-		gap: var(--space-0-5);
-		flex: 1 1 auto;
+		justify-content: center;
+		flex: 1 1 0;
 		min-width: var(--size-touch);
 		min-height: var(--size-touch);
 		padding: var(--space-2) var(--space-1);

@@ -192,7 +192,7 @@ for (const profile of PROFILES) {
 			for (let tab = 1; tab < (await phoneTabs.count()); tab++) {
 				await phoneTabs.nth(tab).tap();
 				await page.waitForTimeout(250);
-				const name = await phoneTabs.nth(tab).innerText();
+				const name = await phoneTabs.nth(tab).getAttribute('aria-label');
 				for (const target of await page.evaluate(findSmallTargets))
 					smallTargets.add(`${route} ▸ ${name}  ${target}`);
 			}
