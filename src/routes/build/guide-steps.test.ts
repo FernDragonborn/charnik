@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { BuildTodo } from '#lib/build/build-todos.ts';
-import { bringReopenedAhead, isStepDone, mergeSteps, stepId, walkable } from './guide-steps';
+import { bringReopenedAhead, isStepDone, mergeSteps, stepId, stepOnTarget, walkable } from './guide-steps';
+import { targetForTodo } from './inspector-specs';
 
 const todo = (kind: BuildTodo['kind'], key: string = kind): BuildTodo => ({ kind, key, required: true });
 
@@ -43,6 +44,19 @@ describe('guided build steps', () => {
 		expect(mergeSteps([points], [points, boosts], 0).map((t) => t.key)).toEqual(['abilityPoints', 'backgroundBoosts']);
 		// the wording that names the list is the same ask: a second list arriving keeps the step
 		expect(stepId({ ...cantrips, key: 'cantrips' })).toBe(stepId(cantrips));
+	});
+
+	it('stays on a step whose pane opens again, so Next walks past a list with cantrips and spells', () => {
+		const cantrips: BuildTodo = { ...todo('spells', 'cantrips'), profileId: 'class:bard' };
+		const spells: BuildTodo = { ...todo('spells', 'spells'), profileId: 'class:bard' };
+		const initiate: BuildTodo = { ...todo('spells', 'cantripsFor'), profileId: 'feat:magic_initiate' };
+		const steps = [species, cantrips, spells, initiate];
+		const pane = targetForTodo(spells);
+		if (!pane) throw new Error('a spells todo opens the spells pane');
+		expect(stepOnTarget(steps, 2, pane)).toBe(2);
+		expect(stepOnTarget(steps, 3, pane)).toBe(3);
+		// opened from the sheet while elsewhere: the first step on that pane
+		expect(stepOnTarget(steps, 0, pane)).toBe(1);
 	});
 
 	it('keeps the scores one step when the point buy becomes the standard array', () => {
