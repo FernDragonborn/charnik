@@ -25,6 +25,7 @@
 	import HpPad from '../blocks/HpPanel/HpPad.svelte';
 	import { playLayout } from '../play-layout.svelte';
 	import PanelCard from '../blocks/PanelCard.svelte';
+	import PlayStrip from './PlayStrip.svelte';
 	import { MediaQuery } from 'svelte/reactivity';
 	import { THREE_COLUMNS_QUERY } from '#lib/config/narrow-window.ts';
 	import { playFromStart } from '#lib/actions/playFromStart.ts';
@@ -33,8 +34,19 @@
 		c,
 		s,
 		arrangeTab = '',
-	}: { c: Character; s: CharacterSheet; arrangeTab?: string } = $props();
+		phone = false,
+		scrolled = false,
+	}: {
+		c: Character;
+		s: CharacterSheet;
+		arrangeTab?: string;
+		/** The phone's head (PHONE-HEAD): three tight lines, and the rests behind a button. */
+		phone?: boolean;
+		/** The phone's tab is scrolled: the head is one line — name, hit points, AC, conditions. */
+		scrolled?: boolean;
+	} = $props();
 	const arranging = $derived(combat.layout.arranging);
+	const slim = $derived(phone && scrolled && !arranging);
 
 	const OPEN = {
 		title: 'title',
@@ -42,6 +54,7 @@
 		ac: 'ac',
 		effects: 'effects',
 		exhaustion: 'exhaustion',
+		rests: 'rests',
 	} as const;
 	type Open = (typeof OPEN)[keyof typeof OPEN];
 	let open = $state<{ what: Open; anchor: HTMLElement } | null>(null);
@@ -93,7 +106,7 @@
 	</div>
 {/snippet}
 
-<section class="narrow-head" data-region>
+<section class="narrow-head" class:phone class:slim data-region>
 	<div class="headline" role="toolbar" aria-label={c.build.name} use:toolbarKeys>
 		<div class="narrow-title" class:arranging>
 			{#if arranging}
@@ -112,6 +125,18 @@
 					<span class="who-classes">{combat.className}</span>
 					<b class="who-name">{c.build.name}<Icon name="chevron-down" size={13} /></b>
 				</button>
+			{/if}
+			{#if phone && !arranging && !c.play.inCombat}
+				<!-- the rests and the passing of time are pressed a few times a session, so on the phone
+				     they wait behind one button; in a fight the strip is the turn and stands under the head -->
+				<button
+					type="button"
+					class="pill-btn head-rests"
+					aria-label={$_('combat.narrow.rests')}
+					aria-expanded={open?.what === OPEN.rests}
+					use:provenance={$_('combat.narrow.rests')}
+					onclick={(e) => toggle(OPEN.rests, e)}><Icon name="moon" size={16} /></button
+				>
 			{/if}
 			<button
 				type="button"
@@ -179,8 +204,21 @@
 				aria-expanded={open?.what === OPEN.ac}
 				use:provenance={why(s.ac, $_)}
 				onclick={(e) => toggle(OPEN.ac, e)}
-				><b>{s.ac.value}</b><span>{$_('combat.narrow.ac')}</span></button
+				>{#if phone}<Icon name="shield" size={13} />{/if}<b>{s.ac.value}</b><span
+					class:visually-hidden={phone}>{$_('combat.narrow.ac')}</span
+				></button
 			>
+			{#if slim}
+				<button
+					class="stat effects-count"
+					aria-expanded={open?.what === OPEN.effects}
+					aria-label={$_('combat.narrow.effectsCount', {
+						values: { count: c.play.effects.length },
+					})}
+					onclick={(e) => toggle(OPEN.effects, e)}
+					><Icon name="sparkles" size={13} /><b>{c.play.effects.length}</b></button
+				>
+			{/if}
 			<button
 				class="stat"
 				use:provenance={why(s.initiative, $_)}
@@ -191,10 +229,14 @@
 						e,
 						'initiative',
 					)}
-				><b>{signed(s.initiative.value)}</b><span>{$_('combat.narrow.initiative')}</span></button
+				><b>{signed(s.initiative.value)}</b><span class:visually-hidden={phone}
+					>{$_('combat.narrow.initiative')}</span
+				></button
 			>
 			<span class="stat" use:provenance={why(s.speed, $_)}
-				><b>{s.speed.value} ft</b><span>{$_('combat.narrow.speed')}</span></span
+				><b>{s.speed.value} ft</b><span class:visually-hidden={phone}
+					>{$_('combat.narrow.speed')}</span
+				></span
 			>
 		</div>
 	</div>
@@ -280,7 +322,11 @@
 	</div>
 </section>
 
-{#if open?.what === OPEN.title}
+{#if open?.what === OPEN.rests}
+	<HeadPopover anchor={open.anchor} label={$_('combat.narrow.rests')} onclose={close}>
+		<PlayStrip {c} phone />
+	</HeadPopover>
+{:else if open?.what === OPEN.title}
 	<HeadPopover anchor={open.anchor} label={c.build.name} onclose={close}>
 		<CharacterFacts {c} {s} />
 	</HeadPopover>
@@ -624,6 +670,115 @@
 		font-size: var(--font-size-sm);
 		color: var(--color-text-muted);
 	}
+	/* PHONE-HEAD (design-preview/phone-head-variants.html): edge to edge, the class beside the name,
+	   the hit points' bar beside their number and the three numbers without their captions */
+	.narrow-head.phone {
+		position: relative;
+		padding: var(--space-1-5) var(--space-3);
+		border-width: 0 0 var(--border-thin);
+		border-radius: 0;
+	}
+	.phone .headline {
+		gap: 0 var(--space-2);
+	}
+	.phone .who {
+		display: flex;
+		align-items: baseline;
+		gap: var(--space-2);
+		padding-block: 0;
+	}
+	.phone .who-name {
+		flex: none;
+		max-width: 70%;
+	}
+	.phone .who-classes {
+		order: 1;
+		flex: 1 1 0;
+		min-width: 0;
+		letter-spacing: normal;
+		text-transform: none;
+		color: var(--color-text-muted);
+	}
+	.phone .narrow-arrange-toggle,
+	.head-rests {
+		min-block-size: var(--size-8);
+		min-inline-size: var(--size-8);
+		padding: 0;
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+	}
+	.phone .narrow-title {
+		justify-content: flex-start;
+	}
+	.head-rests {
+		margin-inline-start: auto;
+	}
+	.phone .hp {
+		display: flex;
+		align-items: center;
+		gap: var(--space-2);
+		padding-block: 0;
+	}
+	.phone .hp-num {
+		font-size: var(--font-size-lg);
+	}
+	.phone .hp-bar {
+		flex: 1;
+		margin-top: 0;
+	}
+	.phone .stat {
+		flex-direction: row;
+		align-items: center;
+		gap: var(--space-1);
+		padding: var(--space-1) var(--space-2);
+		border-color: var(--color-border);
+		border-radius: var(--radius-full);
+	}
+	.phone .stat b {
+		font-size: var(--font-size-sm);
+	}
+	.phone .chips {
+		margin-top: var(--space-1);
+	}
+	/* while the tab scrolls: one line, the bar a rule along the head's foot */
+	.slim .headline {
+		flex-wrap: nowrap;
+	}
+	.slim .narrow-title {
+		flex: 1 1 0;
+	}
+	.slim .who-classes,
+	.slim .narrow-arrange-toggle,
+	.slim .head-rests,
+	.slim .chips,
+	.slim .who :global(svg),
+	.slim .stats > :not(:first-child, .effects-count) {
+		display: none;
+	}
+	.slim .hp {
+		flex: none;
+	}
+	.slim .who-name {
+		display: block;
+		max-width: none;
+		white-space: nowrap;
+		overflow: hidden;
+		text-overflow: ellipsis;
+	}
+	.slim .who {
+		display: block;
+	}
+	.slim .hp-num {
+		font-size: var(--font-size-md);
+	}
+	.slim .hp-bar {
+		position: absolute;
+		inset-inline: 0;
+		bottom: 0;
+		height: 2px;
+		border-radius: 0;
+	}
 	/* a phone (P1): the name takes its own line and the numbers share the one under it */
 	.headline:has(> .down-block) {
 		flex-wrap: wrap;
@@ -633,7 +788,7 @@
 			flex-wrap: wrap;
 			row-gap: var(--space-1);
 		}
-		.narrow-title {
+		.narrow-title:not(.slim *) {
 			flex-basis: 100%;
 		}
 		.hp {

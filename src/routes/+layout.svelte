@@ -812,8 +812,10 @@
 		overflow: hidden;
 		padding: 0;
 	}
+	/* the phone's play screen is edge to edge (PHONE-EDGE): its head and bars span the width, and
+	   the tab's own content keeps a small gutter of its own */
 	main:has(> :global(.phone-play)) {
-		padding-block-start: var(--space-2);
+		padding: 0;
 	}
 	/* tucked away while its height follows the finger; Tab into it still opens it, so the keyboard
 	   reaches what the finger pulls down */

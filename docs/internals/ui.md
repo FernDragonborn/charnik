@@ -272,7 +272,15 @@ short on purpose: a word already self-evident inside its component (`.pip`, `.mo
 The play screen chooses among three layouts live (`config/narrow-window.ts`, `play-layout.svelte.ts`):
 
 - **Phone.** A coarse primary pointer at up to 800px gets one tab at a time (`PhonePlay.svelte`).
-  The tab bar under the thumb shows Mine, Actions, Spells, Skills, Items and Bio as available.
+  The tab bar under the thumb shows Mine, Actions, Spells, Skills, Items and Bio as available, each
+  its icon alone with its name as its label. The screen is edge to edge: the head and the bars span
+  the width and only the tab's content keeps a gutter. The head (`NarrowHead` `phone`) is three tight
+  lines — the name with the class beside it, the rests and Arrange; the hit points with their bar,
+  then AC, Initiative and Speed as captionless chips; the condition pills — and once the tab scrolls
+  it is one line, the name, the hit points, AC and how many effects are on, the bar a rule along its
+  foot. It comes back whole only at the tab's top, so a head that shrinks and lets the tab fit does
+  not flicker. The rests and the passing of time wait behind the rest button, being pressed a few
+  times a session; in a fight the strip is the turn and stands under the head.
   Bio is the Character panel, its tabs at its top.
   Under a finger (`playLayout.byFinger`, any width) a pool is never a row of pips: spell slots and
   resource uses are a stepper — spend one, regain one, and Restore for the slots (P5,

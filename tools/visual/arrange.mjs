@@ -42,7 +42,13 @@ for (const p of PROFILES) {
 		} else await press(loc);
 	};
 	const arrange = page.locator('.narrow-arrange-toggle');
-	const tabs = () => page.locator(`${p.tablist} [role=tab]`).allInnerTexts();
+	// a tab's name is its accessible name: the phone's bar draws icons alone
+	const tabs = () =>
+		page
+			.locator(`${p.tablist} [role=tab]`)
+			.evaluateAll((all) =>
+				all.map((tab) => tab.getAttribute('aria-label') ?? tab.innerText.trim()),
+			);
 	const grips = () => page.locator('main .row-grip').count();
 	const switches = () => page.locator('main .arrange-tab').count();
 
@@ -126,17 +132,17 @@ for (const p of PROFILES) {
 	await page.waitForTimeout(300);
 	check('Alt+ArrowUp puts it back', JSON.stringify(await rowNames()) === JSON.stringify(order0));
 
-	// a pinned feature keeps its star outside Arrange (P23), and one press unpins it
+	// a pinned feature keeps its star outside Arrange (P23), and one press unpins it. The features
+	// are a tab of the Character panel, which is the phone's Bio
 	await press(
 		page
-			.getByRole('tab', { name: p.tablist === '.phone-tabs' ? 'Bio' : 'Features', exact: true })
+			.getByRole('tab', { name: p.tablist === '.phone-tabs' ? 'Bio' : 'Character', exact: true })
 			.first(),
 	);
+	const featuresTab = page.locator('#character-tab-features');
+	if ((await featuresTab.getAttribute('aria-selected')) !== 'true') await press(featuresTab);
 	await press(page.locator('main button[aria-label="Pin above the rest"]').first());
 	await press(arrange);
-	// out of Arrange the phone's Bio reopens on About; the features are its own inner tab
-	const featuresTab = page.getByRole('tab', { name: 'Features', exact: true });
-	if (p.tablist === '.phone-tabs') await press(featuresTab.first());
 	const stars = page.locator('main button.feature-pin');
 	check(
 		'done: the pinned feature keeps its star',
