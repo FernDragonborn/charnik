@@ -184,7 +184,7 @@
 				<div class="mine-resources">
 					{#each run.ids as id (id)}
 						{@const r = s.resources.find((x) => x.id === id)}
-						{#if r}<ResourceChip {r} />{/if}
+						{#if r}<ResourceChip {r} row={phone} />{/if}
 					{/each}
 				</div>
 			{/if}
@@ -217,6 +217,10 @@
 		display: flex;
 		flex-wrap: wrap;
 		gap: var(--space-1-5);
+	}
+	/* rows meet at their rules, as every list's rows do */
+	.mine-resources:has(> :global(.as-row)) {
+		gap: 0;
 	}
 	.mine-empty {
 		margin: var(--space-1) 0;

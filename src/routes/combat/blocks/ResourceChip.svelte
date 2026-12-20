@@ -13,7 +13,14 @@
 	import MinePin from './MinePin.svelte';
 	import PoolStepper from './PoolStepper.svelte';
 
-	let { r }: { r: CharacterSheet['resources'][number] } = $props();
+	let {
+		r,
+		row = false,
+	}: {
+		r: CharacterSheet['resources'][number];
+		/** A row the width of its list — the phone's Mine (PHONE-ROWS) — rather than a chip. */
+		row?: boolean;
+	} = $props();
 	// Above this many pips a row is a wall of dots (and a garbage homebrew `max` could OOM the
 	// render) — past the cap we show a numeric counter instead of pips (B10).
 	const PIP_CAP = 20;
@@ -36,7 +43,7 @@
 	     the slot pips in the Spells panel are: a pip nested in the chip's `<button>` is
 	     invalid content that the chip then swallows the tab stop of, leaving a keyboard
 	     able to SPEND a use and never to restore one. -->
-<span class="resource" use:contextAct={{ touch: true, open: menu }}>
+<span class="resource" class:as-row={row} use:contextAct={{ touch: true, open: menu }}>
 	<button
 		type="button"
 		class="resource-use"
@@ -94,6 +101,23 @@
 		border: var(--border-thin) solid var(--color-border);
 		border-radius: var(--radius-full);
 		padding: var(--space-1) var(--space-2-5);
+	}
+	/* a row lines up with the rows above and below it: the name takes the line, what counts stands
+	   at its end */
+	.resource.as-row {
+		display: flex;
+		width: 100%;
+		box-sizing: border-box;
+		border-width: var(--border-thin) 0 0;
+		border-radius: 0;
+		background: transparent;
+		padding: var(--space-1-5) var(--space-1-5);
+		font-size: var(--font-size-sm);
+	}
+	.as-row .resource-use {
+		flex: 1;
+		min-width: 0;
+		text-align: start;
 	}
 	.resource-use {
 		padding: 0;

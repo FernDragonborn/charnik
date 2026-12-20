@@ -65,11 +65,3 @@ and a panel's rows share one Tab stop with their controls on the arrows.
   the keyboard already has Alt+↑/↓ and the row menu. Arranging as a mode stays the phone's and the
   narrow desktop's.
 
-## The phone, on a real device
-
-Read off a phone at the web demo's play screen: the layouts above hold in a 360px Playwright window
-and fall apart on a device, where the browser's own bars, the keyboard and a thumb take their share.
-
-- [ ] **PHONE-ROWS · rows fill their width.** The pinned resources on Mine are pills of ragged widths
-  instead of rows; on Spells a row's name, level and damage wrap onto two uneven lines and the slot
-  row (`1ST 0/0 Restore`) does not line up with the spells under it.
