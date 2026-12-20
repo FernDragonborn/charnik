@@ -1,0 +1,424 @@
+<!doctype html>
+<html lang="en">
+	<head>
+		<meta charset="utf-8" />
+		<title>RESOURCE-COUNTER · a pool's count on the phone, lower</title>
+		<style>
+			:root {
+				--bg: #0f1116;
+				--surface: #171a21;
+				--surface-2: #1f232c;
+				--border: #272c37;
+				--border-strong: #333a47;
+				--text: #e6e8ec;
+				--muted: #878f9d;
+				--gold: #caa24a;
+				--gold-soft: #2a2415;
+				--gold-line: #5a4d28;
+				--display: 'Space Grotesk', system-ui, sans-serif;
+				--body: 'Inter', system-ui, sans-serif;
+			}
+			:root.light {
+				--bg: #eef0ee;
+				--surface: #ffffff;
+				--surface-2: #f4f6f2;
+				--border: #d9ddd6;
+				--border-strong: #c3c9bd;
+				--text: #1b2024;
+				--muted: #5a6570;
+				--gold: #805516;
+				--gold-soft: #f1e7cf;
+				--gold-line: #cbb684;
+			}
+			body {
+				margin: 0;
+				padding: 2rem;
+				background: var(--bg);
+				color: var(--text);
+				font: 15px/1.5 var(--body);
+			}
+			h1 {
+				margin: 0 0 0.4rem;
+				font-family: var(--display);
+			}
+			.lede {
+				max-width: 60rem;
+				color: var(--muted);
+			}
+			.theme {
+				position: fixed;
+				top: 1rem;
+				right: 1rem;
+				font: inherit;
+				padding: 0.3rem 0.8rem;
+				border-radius: 999px;
+				border: 1px solid var(--border-strong);
+				background: var(--surface);
+				color: var(--text);
+			}
+			.variants {
+				display: flex;
+				flex-wrap: wrap;
+				gap: 2rem;
+				margin-top: 1.5rem;
+			}
+			.variant {
+				width: 393px;
+			}
+			.variant h2 {
+				font-family: var(--display);
+				font-size: 1.05rem;
+				margin: 0 0 0.2rem;
+			}
+			.variant p {
+				margin: 0 0 0.8rem;
+				color: var(--muted);
+				font-size: 0.85rem;
+				min-height: 4.2em;
+			}
+			.phone {
+				background: var(--bg);
+				border: 1px solid var(--border-strong);
+				border-radius: 1.2rem;
+				padding: 0.75rem;
+				display: flex;
+				flex-direction: column;
+				gap: 0.5rem;
+			}
+			.eyebrow {
+				font-size: 0.72rem;
+				letter-spacing: 0.08em;
+				text-transform: uppercase;
+				color: var(--muted);
+			}
+			/* a resource as the phone's Mine draws it: a row the width of the list */
+			.row {
+				display: flex;
+				align-items: center;
+				gap: 0.5rem;
+				padding: 0.35rem 0.6rem;
+				background: var(--surface);
+				border: 1px solid var(--border);
+				border-radius: 0.6rem;
+			}
+			.row .name {
+				flex: 1;
+				font-family: var(--display);
+				font-weight: 600;
+			}
+			.row.head {
+				background: none;
+				border: 0;
+				padding-inline: 0;
+			}
+			.row.head .name {
+				font: 0.72rem/1 var(--body);
+				letter-spacing: 0.08em;
+				text-transform: uppercase;
+				color: var(--muted);
+			}
+			button {
+				font: inherit;
+				color: inherit;
+			}
+			small {
+				color: var(--muted);
+				font-size: 0.8rem;
+			}
+
+			/* ---- NOW: the stepper at a finger's size, both ways ---- */
+			.now .stepper {
+				display: inline-flex;
+				align-items: center;
+				border: 1px solid var(--border-strong);
+				border-radius: 0.75rem;
+				background: var(--surface-2);
+			}
+			.now .stepper button {
+				width: 44px;
+				height: 44px;
+				border: 0;
+				background: none;
+				font-size: 1.2rem;
+			}
+			.now .stepper b {
+				font-family: var(--display);
+				font-size: 1.3rem;
+				padding-inline: 0.2rem;
+			}
+			.now .restore {
+				min-height: 44px;
+				padding-inline: 0.9rem;
+				border: 1px solid var(--border-strong);
+				border-radius: 0.75rem;
+				background: var(--surface-2);
+				font-family: var(--display);
+				font-weight: 600;
+			}
+
+			/* ---- A: one slim capsule, the press still 32px ---- */
+			.a .capsule {
+				display: inline-flex;
+				align-items: center;
+				height: 32px;
+				border: 1px solid var(--border-strong);
+				border-radius: 999px;
+				background: var(--surface-2);
+			}
+			.a .capsule button {
+				width: 32px;
+				height: 32px;
+				border: 0;
+				background: none;
+				font-size: 1rem;
+				color: var(--muted);
+			}
+			.a .capsule b {
+				font-family: var(--display);
+				min-width: 2.4rem;
+				text-align: center;
+			}
+			.a .capsule b small {
+				font-size: 0.75rem;
+			}
+			.icon {
+				width: 32px;
+				height: 32px;
+				border-radius: 999px;
+				border: 1px solid var(--border);
+				background: none;
+				color: var(--muted);
+			}
+
+			/* ---- B: the pips themselves, each a 32px press around a small dot ---- */
+			.b .pips {
+				display: inline-flex;
+				align-items: center;
+			}
+			.b .pip {
+				width: 26px;
+				height: 32px;
+				border: 0;
+				background: none;
+				display: grid;
+				place-items: center;
+			}
+			.b .pip::before {
+				content: '';
+				width: 14px;
+				height: 14px;
+				border-radius: 50%;
+				background: var(--gold);
+				border: 1.5px solid var(--gold);
+			}
+			.b .pip.used::before {
+				background: none;
+				border-color: var(--border-strong);
+			}
+			.b .count {
+				font-family: var(--display);
+				font-weight: 600;
+				min-width: 2.2rem;
+				text-align: end;
+			}
+
+			/* ---- C: the count is a chip; it opens the pool's steps in a drawer ---- */
+			.c .chip {
+				height: 28px;
+				padding-inline: 0.7rem;
+				border-radius: 999px;
+				border: 1px solid var(--gold-line);
+				background: var(--gold-soft);
+				font-family: var(--display);
+				font-weight: 600;
+				color: var(--gold);
+			}
+			.c .chip.empty {
+				border-color: var(--border-strong);
+				background: none;
+				color: var(--muted);
+			}
+			.c .drawer {
+				margin-top: 0.4rem;
+				padding: 0.4rem 0.8rem 0.8rem;
+				background: var(--surface);
+				border: 1px solid var(--border-strong);
+				border-radius: 1rem 1rem 0 0;
+			}
+			.c .drawer::before {
+				content: '';
+				display: block;
+				width: 2rem;
+				height: 4px;
+				margin: 0 auto 0.6rem;
+				border-radius: 999px;
+				background: var(--border-strong);
+			}
+			.c .drawer .line {
+				display: flex;
+				align-items: center;
+				justify-content: space-between;
+				gap: 0.5rem;
+			}
+			.c .drawer .stepper {
+				display: inline-flex;
+				align-items: center;
+				gap: 0.4rem;
+			}
+			.c .drawer .stepper button,
+			.c .drawer .restore {
+				min-width: 44px;
+				height: 44px;
+				border-radius: 0.75rem;
+				border: 1px solid var(--border-strong);
+				background: var(--surface-2);
+			}
+			.c .drawer .stepper b {
+				font-family: var(--display);
+				font-size: 1.3rem;
+				min-width: 3rem;
+				text-align: center;
+			}
+			.c .drawer .restore {
+				padding-inline: 0.8rem;
+				font-family: var(--display);
+				font-weight: 600;
+			}
+		</style>
+	</head>
+	<body>
+		<button class="theme" onclick="document.documentElement.classList.toggle('light')">
+			Light / dark
+		</button>
+		<h1>RESOURCE-COUNTER · a pool's count on the phone, lower</h1>
+		<p class="lede">
+			Under a finger every pool — a resource, the pact slots, hit dice — is a stepper whose minus,
+			plus and Restore are each 44px square, so a pool's row stands 46px tall and the count in it is
+			the largest thing on the line. The press stays a finger's (the 32px floor), the row comes down.
+			Same four pools in each: the pact slots' heading, Rage 2 of 3, Second Wind spent, Hit Dice 3 of
+			5.
+		</p>
+
+		<div class="variants">
+			<section class="variant now">
+				<h2>Now</h2>
+				<p>For reference: 44px presses on both axes; Restore a word beside them.</p>
+				<div class="phone">
+					<div class="row head">
+						<span class="name">Pact Magic · 3rd</span>
+						<span class="stepper"><button>−</button><b>1<small>/2</small></b><button>+</button></span>
+						<button class="restore">Restore</button>
+					</div>
+					<div class="row">
+						<span class="name">Rage</span>
+						<span class="stepper"><button>−</button><b>2<small>/3</small></b><button>+</button></span>
+					</div>
+					<div class="row">
+						<span class="name">Second Wind</span>
+						<span class="stepper"><button>−</button><b>0<small>/1</small></b><button>+</button></span>
+					</div>
+					<div class="row">
+						<span class="name">Hit Dice</span>
+						<span class="stepper"><button>−</button><b>3<small>/5</small></b><button>+</button></span>
+					</div>
+				</div>
+			</section>
+
+			<section class="variant a">
+				<h2>A · One slim capsule</h2>
+				<p>
+					The same three presses in one 32px capsule; Restore is an icon (↺) beside it. Nothing to
+					relearn — only lower and quieter.
+				</p>
+				<div class="phone">
+					<div class="row head">
+						<span class="name">Pact Magic · 3rd</span>
+						<span class="capsule"><button>−</button><b>1<small>/2</small></b><button>+</button></span>
+						<button class="icon" aria-label="Restore">↺</button>
+					</div>
+					<div class="row">
+						<span class="name">Rage</span>
+						<span class="capsule"><button>−</button><b>2<small>/3</small></b><button>+</button></span>
+					</div>
+					<div class="row">
+						<span class="name">Second Wind</span>
+						<span class="capsule"><button>−</button><b>0<small>/1</small></b><button>+</button></span>
+					</div>
+					<div class="row">
+						<span class="name">Hit Dice</span>
+						<span class="capsule"><button>−</button><b>3<small>/5</small></b><button>+</button></span>
+					</div>
+				</div>
+			</section>
+
+			<section class="variant b">
+				<h2>B · The pips back, at a finger's height</h2>
+				<p>
+					The desktop's pips, each a 26×32 press around a 14px dot; the count after them. A pool past
+					six falls back to A’s capsule. A dot is pressed to set the count there; Restore stays in the row’s menu.
+				</p>
+				<div class="phone">
+					<div class="row head">
+						<span class="name">Pact Magic · 3rd</span>
+						<span class="pips"><button class="pip"></button><button class="pip used"></button></span>
+						<span class="count">1/2</span>
+					</div>
+					<div class="row">
+						<span class="name">Rage</span>
+						<span class="pips"
+							><button class="pip"></button><button class="pip"></button
+							><button class="pip used"></button
+						></span>
+						<span class="count">2/3</span>
+					</div>
+					<div class="row">
+						<span class="name">Second Wind</span>
+						<span class="pips"><button class="pip used"></button></span>
+						<span class="count">0/1</span>
+					</div>
+					<div class="row">
+						<span class="name">Hit Dice</span>
+						<span class="pips"
+							><button class="pip"></button><button class="pip"></button><button class="pip"></button
+							><button class="pip used"></button><button class="pip used"></button
+						></span>
+						<span class="count">3/5</span>
+					</div>
+				</div>
+			</section>
+
+			<section class="variant c">
+				<h2>C · A count chip that opens the steps</h2>
+				<p>
+					The row shows only "2/3" as a 28px chip; a press on it opens the pool's steps in a drawer at
+					full finger size. Lowest rows, one more press to change a count.
+				</p>
+				<div class="phone">
+					<div class="row head">
+						<span class="name">Pact Magic · 3rd</span>
+						<button class="chip">1/2</button>
+					</div>
+					<div class="row">
+						<span class="name">Rage</span>
+						<button class="chip">2/3</button>
+					</div>
+					<div class="row">
+						<span class="name">Second Wind</span>
+						<button class="chip empty">0/1</button>
+					</div>
+					<div class="row">
+						<span class="name">Hit Dice</span>
+						<button class="chip">3/5</button>
+					</div>
+					<div class="drawer">
+						<div class="eyebrow">Rage — opened from its chip</div>
+						<div class="line">
+							<span class="stepper"><button>−</button><b>2/3</b><button>+</button></span>
+							<button class="restore">Restore</button>
+						</div>
+					</div>
+				</div>
+			</section>
+		</div>
+	</body>
+</html>
