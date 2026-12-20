@@ -153,6 +153,32 @@
 				font: 700 22px var(--display);
 				line-height: 1;
 			}
+			.attacks {
+				display: flex;
+				flex-wrap: wrap;
+				gap: 4px;
+				font-size: 13px;
+				color: var(--muted);
+			}
+			.attacks b {
+				color: var(--text);
+			}
+			.attack {
+				padding: 1px 7px;
+				border: 1px solid transparent;
+				border-radius: 999px;
+				font: inherit;
+				color: inherit;
+				background: none;
+			}
+			.attack.press {
+				border-color: var(--border-strong);
+				cursor: pointer;
+			}
+			.attack.press.out {
+				opacity: 0.45;
+				border-style: dashed;
+			}
 			.miss {
 				color: var(--muted);
 				text-decoration: line-through;
@@ -281,35 +307,58 @@
 		<button id="theme" onclick="document.documentElement.classList.toggle('light')">Light / dark</button>
 		<h1>VOLLEY-STRIP · the phone's last roll for several attacks</h1>
 		<p class="say">
-			Eldritch Blast at level 5 is two beams, at 11 three — each its own to-hit and its own damage. The
-			strip above the tab bar says the last roll. Every variant is drawn for two beams that both hit,
-			and for three where one is a natural 1 and one a natural 20. The log (the scroll beside the strip)
-			keeps every die either way.
+			Eldritch Blast at level 5 is two beams, at 11 three, at 17 four — each its own to-hit and its own
+			damage. The strip above the tab bar says the last roll: the name, and one small line under it
+			with every attack as "to-hit → damage". The log (the scroll beside the strip) keeps every die
+			either way.
 		</p>
 
 		<h2>For reference: the boxes before, and the one-line boxes now</h2>
 		<div class="row" id="reference"></div>
 
-		<h2>B · the total first, the attacks said under it</h2>
 		<p class="say">
-			What the player reads out first is the damage: the total large beside the name, and one small
-			line under it with every attack as "to-hit → damage". The app does not know the target's AC, so
-			it calls no attack a hit: the DM says which landed. A natural 1 is the one miss it can call —
-			struck through, its damage left out of the total. A natural 20 is gold. Two lines, always.
+			The app does not know the target's AC, so it cannot call a hit. It knows two things: a natural 1
+			always misses and a natural 20 always hits. Everything between is the DM's word — and a low roll
+			like 3 almost surely missed, so a total that adds it is a number the player reads out wrong.
+			Each variant is drawn for two beams, and for four (level 17) with a natural 20, a 16, a 3 and a
+			natural 1. The attacks in B2 and B3 are buttons: press them.
 		</p>
-		<div class="row" id="b"></div>
+
+		<h2>B1 · no total: each attack's damage, the player adds what landed</h2>
+		<p class="say">
+			The strip never states a number it cannot know. Each attack is "to-hit → damage", the damage
+			bold; a natural 1 is struck through. Nothing to press, nothing to undo — the player sums the
+			hits the DM names.
+		</p>
+		<div class="row" id="b1"></div>
+
+		<h2>B2 · the total of all, a press strikes a miss out</h2>
+		<p class="say">
+			The total counts every attack but a natural 1; the player presses the ones the DM calls a miss
+			and the total drops. One press per miss, and misses are the rarer case — but until they are
+			pressed, the total is the all-hit number.
+		</p>
+		<div class="row" id="b2"></div>
+
+		<h2>B3 · the total of what is known to hit, a press adds a hit</h2>
+		<p class="say">
+			The total counts only what the app knows landed — a natural 20 — and the rest stand dim; a press
+			on one the DM calls a hit adds it. The number is never more than what landed; the cost is a press
+			per ordinary hit. With no natural 20 the total reads a dash until the first press.
+		</p>
+		<div class="row" id="b3"></div>
 
 		<script>
 			const two = [
 				{ hit: 13, dmg: 7 },
 				{ hit: 9, dmg: 5 },
 			];
-			const three = [
+			const four = [
 				{ hit: 20, dmg: 13, crit: true },
-				{ hit: 6, nat: 1, miss: true },
 				{ hit: 16, dmg: 6 },
+				{ hit: 3, dmg: 8 },
+				{ hit: 6, nat: 1, dmg: 4 },
 			];
-			const total = (beams) => beams.reduce((n, b) => n + (b.dmg ?? 0), 0);
 
 			const phone = (strip, above = '') => `
 				<div class="phone">
@@ -325,7 +374,7 @@
 			const fig = (caption, html) => `<figure><figcaption>${caption}</figcaption>${html}</figure>`;
 			const both = (id, draw) => {
 				document.getElementById(id).innerHTML =
-					fig('two beams', phone(draw(two))) + fig('three · a natural 20 and a natural 1', phone(draw(three)));
+					fig('two beams', phone(draw(two))) + fig('four · a 20, a 16, a 3 and a natural 1', phone(draw(four)));
 			};
 
 			const head = (beams) =>
@@ -356,18 +405,56 @@
 					),
 				);
 
+			const attackText = (b) =>
+				b.nat === 1
+					? `<span class="miss">nat 1</span>`
+					: `<span class="${b.crit ? 'crit' : ''}">${b.hit}</span> → <b>${b.dmg}</b>`;
 			both(
-				'b',
+				'b1',
 				(beams) =>
-					`<div class="line"><span class="name">Eldritch Blast</span><span class="push big">${total(beams)}</span><span class="force">⊙ force</span></div>
-					 <div class="small muted">${beams
-							.map((b) =>
-								b.miss
-									? `<span class="miss">nat 1</span>`
-									: `<span class="${b.crit ? 'crit' : ''}">${b.hit}</span> → <b style="color:var(--text)">${b.dmg}</b>`,
-							)
-							.join(' · ')}</div>`,
+					`<div class="line"><span class="name">Eldritch Blast</span><span class="force push">⊙ force</span></div>
+					 <div class="attacks">${beams.map((b) => `<span class="attack">${attackText(b)}</span>`).join('')}</div>`,
 			);
+
+			// B2 and B3: each attack a button; `counted` is what the total adds
+			const pressable = (id, startsCounted) => {
+				const host = document.getElementById(id);
+				const draw = (beams) => {
+					const counted = beams.map(startsCounted);
+					const render = () => {
+						const sum = beams.reduce((n, b, i) => n + (counted[i] ? b.dmg : 0), 0);
+						const shown = counted.some(Boolean) ? sum : '—';
+						return `<div class="line"><span class="name">Eldritch Blast</span><span class="push big">${shown}</span><span class="force">⊙ force</span></div>
+							<div class="attacks">${beams
+								.map((b, i) =>
+									b.nat === 1 || b.crit
+										? `<span class="attack">${attackText(b)}</span>`
+										: `<button class="attack press ${counted[i] ? '' : 'out'}" data-i="${i}">${attackText(b)}</button>`,
+								)
+								.join('')}</div>`;
+					};
+					const figure = document.createElement('div');
+					const body = () => figure.querySelector('.strip-body');
+					figure.addEventListener('click', (e) => {
+						const button = e.target.closest('button.press');
+						if (!button) return;
+						const i = Number(button.dataset.i);
+						counted[i] = !counted[i];
+						body().innerHTML = render();
+					});
+					figure.innerHTML = phone(render());
+					return figure;
+				};
+				host.append(fig2('two beams', draw(two)), fig2('four · a 20, a 16, a 3 and a natural 1', draw(four)));
+			};
+			const fig2 = (caption, node) => {
+				const figure = document.createElement('figure');
+				figure.innerHTML = `<figcaption>${caption}</figcaption>`;
+				figure.append(node);
+				return figure;
+			};
+			pressable('b2', (b) => b.nat !== 1);
+			pressable('b3', (b) => Boolean(b.crit));
 		</script>
 	</body>
 </html>
