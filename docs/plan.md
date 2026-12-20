@@ -302,7 +302,8 @@ position and are given per wave, because most of them were learned the hard way.
   **Deliberately not in a wave:** RULES-TEXT, which is transcription from the SRD.
 
 - **0.10.0 · the GM's screen redesigned whole** (TABLE-LINK-GM-SCREEN), **and onboarding begun**
-  (ONBOARD), a piece at a time, the dice tray first.
+  (ONBOARD), a piece at a time, the dice tray first; the dice tray done with the mouse alone
+  (TRAY-BY-MOUSE).
 - **Levels 5–10, after 0.9.0 — a wave of its own.** It opens with ITEM-AT-THE-TABLE, picked and
   described and moved out of 0.9.0: the GM hands an item over the same table
   link the wave's spells travel on. The mechanisms the middle levels lean on, read

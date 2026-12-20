@@ -4,7 +4,7 @@
 > [`../internals/roller.md`](../internals/roller.md); the ORDER these are done in is
 > [`plan.md`](../plan.md) ▸ Implementation order.
 
-- [ ] **TRAY-BY-MOUSE · everything the dice tray does, done with the mouse alone.** A player who
+- [ ] **TRAY-BY-MOUSE · everything the dice tray does, done with the mouse alone — 0.10.0.** A player who
   does not want to type is a case of their own, designed for rather than left to the keyboard: today
   a damage type reaches a line only as a typed word, so a mouse alone cannot give one. **Left:** walk
   every thing a line can hold — a die, a modifier, an effect's die, a damage type, a test's mode, a
