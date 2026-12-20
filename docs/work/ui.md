@@ -4,6 +4,23 @@
 > [`../internals/ui.md`](../internals/ui.md); the ORDER is [`plan.md`](../plan.md) ▸ Implementation order.
 > Every open item gates 0.9.0, except ONBOARD, which is the 1.0.0 release's.
 
+- [ ] **GUIDE-TWO-CASTERS · Walk me through it stalls on a second casting source.** A player's
+  report: a character with Magic Initiate has two sources to choose spells for in the spell step;
+  with one filled, Next in Walk me through it does nothing, and the player cannot tell what is left.
+  A path a user starts and cannot finish, so it gates the release (plan ▸ the release gate).
+  **Left:** reproduce with a class caster plus Magic Initiate, find what Next waits on, and either
+  walk to the unfilled source or say which one is open.
+
+- [ ] **SPELL-LIST-SCROLL · the spell list sometimes stops scrolling.** A player's report: the list
+  of spells stops scrolling now and then, with no pattern they could see. Which screen, which input
+  and which width are not known yet. **Left:** find a reproduction — finger and wheel, the play
+  screen's Spells and the spellbook, after a menu or a drawer was opened and closed — then the
+  cause; a container left with `overflow` or a scroll lock not released is where to look first.
+
+- [ ] **BUILDER-TOASTS · notices are not seen on the desktop builder.** A player's report: in the
+  builder on a desktop, the toasts do not show. **Left:** reproduce, then find whether they are
+  hidden (under a surface, off screen) or never raised there.
+
 - [ ] **RTL-READING · the app read right to left, once its interface is settled.** The interface
   is still moving, so mirroring it now is work the next layout change undoes — the maintainer's
   call. **Left:** when the screens stop changing, drive every route under `dir="rtl"` at desktop and
