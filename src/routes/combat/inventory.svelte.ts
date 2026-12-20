@@ -12,7 +12,6 @@ import { translator } from '#lib/i18n/index.ts';
 import {
 	ATTUNEMENT_CAP,
 	attunedCount,
-	carriedWeight,
 	isConsumable,
 	isEquippable,
 	needsAttunement,
@@ -210,10 +209,8 @@ export class InventoryTracker {
 	/** What the purse adds to the load — zero unless this character weighs coins. */
 	coinsLb = $derived(this.weighsCoins ? purseWeightLb(this.purse) : 0);
 
-	carriedLb = $derived(
-		// through `resolveItem`, so a magic weapon weighs what the weapon it IS weighs
-		carriedWeight(this.list, (ref, base) => this.resolve(ref, base)?.weightLb ?? 0) + this.coinsLb,
-	);
+	/** The derive weighs the load, since the speed reads it too. */
+	carriedLb = $derived.by(() => this.getSheet()?.carriedLb ?? 0);
 	capacityLb = $derived.by(() => this.getSheet()?.carryingCapacity.value ?? 0);
 	/** 0…1 for the load meter; 0 when nothing has told us a capacity yet. */
 	load = $derived(this.capacityLb > 0 ? Math.min(1, this.carriedLb / this.capacityLb) : 0);

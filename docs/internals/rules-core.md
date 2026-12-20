@@ -340,8 +340,10 @@ Render **imperial first with metric in parentheses** — feet to metres ×0.3048
 Carrying capacity is STR × 15 at Small or Medium, doubled for each size above Medium and halved at
 Tiny — the same rule in both SRDs — at the size the character counts as for carrying: the species'
 own, plus any `carry_size` steps an effect adds (`carrySize`). It is **optional**, behind a toggle. The encumbrance tiers with their ×5 and ×10 speed
-penalties are a **5e-only variant**, off by default, and not part of 5.5e core — in 5.5e, being over
-capacity simply drops speed to 5 ft.
+penalties are a **5e-only variant**, off by default, and not part of 5.5e core. Past the capacity the
+load is dragged, and in both SRDs a creature dragging more than it can carry moves at most 5 ft: the
+derive weighs what is carried (`sheet.carriedLb`, coins counted where `ui.coinWeight` says so) and
+puts that on the speed as a `cap`, so it holds over whatever an effect adds and its trace says why.
 
 ## The system belongs to the character
 

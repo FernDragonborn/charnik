@@ -85,6 +85,8 @@ export interface CharacterSheet {
 	 *  view can pin any skill as a passive sense; the strip highlights perception/investigation/insight. */
 	passives: Record<SkillId, Computed>;
 	carryingCapacity: Computed;
+	/** What the character carries, in pounds, coins counted where this character weighs them. */
+	carriedLb: number;
 	/** How many attacks one Attack action makes (Extra Attack and its ladder). One for most
 	 *  characters; the panel only says so when a feature has raised it. */
 	attacksPerAction: Computed;

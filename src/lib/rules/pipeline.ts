@@ -164,6 +164,8 @@ export const SOURCE_KEY = {
 	speciesDefault: 'provenance.source.speciesDefault',
 	armorTooHeavy: 'provenance.source.armorTooHeavy',
 	armorStrShort: 'provenance.source.armorStrShort',
+	overCapacity: 'provenance.source.overCapacity',
+	loadOfCapacity: 'provenance.source.loadOfCapacity',
 	formLacksSense: 'provenance.source.formLacksSense',
 	advantage: 'provenance.source.advantage',
 	disadvantage: 'provenance.source.disadvantage',

@@ -302,13 +302,30 @@ export function deriveAc(
 	return applyEffects('ac', acBase, facts);
 }
 
+/** What the character carries against what they can carry, in pounds. */
+export interface CarriedLoad {
+	carriedLb: number;
+	capacityLb: number;
+}
+
+/** The most a character moves while dragging more than they can carry — the same in both SRDs. */
+export const OVER_CAPACITY_SPEED_FT = 5;
+
+/** What the walking speed is worked out from, besides the shared stat inputs. */
+export interface SpeedInputs {
+	speciesRow: LoadedRow | undefined;
+	baseSpeed: number;
+	equippedArmor: ResolvedItem | undefined;
+	load: CarriedLoad;
+}
+
 /** Speed from species base; A3: armor whose `str_min` exceeds the wearer's STR drops it 10 ft (RAW,
- *  both editions), traced as an item-layer contribution so it's explained; then effects layer on top. */
+ *  both editions), traced as an item-layer contribution so it's explained; then effects layer on top.
+ *  Past the carrying capacity the load is dragged, and a dragger's speed is at most 5 ft (RAW, both
+ *  editions): a `cap`, so it holds over whatever an effect adds. */
 export function deriveSpeed(
 	{ scores, facts }: StatInputs,
-	speciesRow: LoadedRow | undefined,
-	baseSpeed: number,
-	equippedArmor: ResolvedItem | undefined,
+	{ speciesRow, baseSpeed, equippedArmor, load }: SpeedInputs,
 ): Computed {
 	const speedBase: Contribution[] = [
 		{
@@ -339,6 +356,17 @@ export function deriveSpeed(
 				required: armorStrMin,
 				score: scores.str,
 			},
+		});
+	if (load.capacityLb > 0 && load.carriedLb > load.capacityLb)
+		speedBase.push({
+			source: 'Over capacity',
+			layer: 'condition',
+			op: 'cap',
+			amount: OVER_CAPACITY_SPEED_FT,
+			note: `${load.carriedLb} / ${load.capacityLb} lb`,
+			key: SOURCE_KEY.overCapacity,
+			noteKey: SOURCE_KEY.loadOfCapacity,
+			params: { carried: load.carriedLb, capacity: load.capacityLb },
 		});
 	return applyEffects('speed', computed(speedBase, { min: 0 }), facts);
 }

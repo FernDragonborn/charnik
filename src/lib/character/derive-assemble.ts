@@ -40,7 +40,9 @@ import { isArmorProficient } from '../rules/proficiency';
 import { ITEM_TAG } from '../content/item-tags';
 import { TOOL_ITEM_CATEGORY } from '../content/schemas';
 import { conditionRows } from '../content/states';
-import { armorCategoryOf, type ResolvedItem } from '../content/resolved-item';
+import { armorCategoryOf, resolveItem, type ResolvedItem } from '../content/resolved-item';
+import { carriedWeight } from './inventory';
+import { purseWeightLb } from '../rules/currency';
 import { resourceNames, namedResources } from './resource-names';
 import {
 	type EffectCtx,
@@ -202,6 +204,34 @@ export interface AssembleInput {
 	issues: EffectIssue[];
 }
 
+/** What the character carries, in pounds: every row at what its item weighs — a magic weapon what
+ *  the weapon it IS weighs — and the purse too where this character weighs coins (`ui.coinWeight`). */
+function carriedLoadLb(character: Character, graph: ContentGraph): number {
+	const weightOf = (ref: string, base?: string): number => {
+		const row = graph.get(ref);
+		return row?.type === 'item' ? resolveItem(graph, row, base).weightLb : 0;
+	};
+	const coins = character.ui.coinWeight ? purseWeightLb(character.play.currency) : 0;
+	return carriedWeight(character.build.inventory, weightOf) + coins;
+}
+
+/** The capacity, what is carried against it, and the walking speed the load leaves. */
+function deriveLoadAndSpeed(
+	{ character, graph, setup, state }: AssembleInput,
+	statInputs: StatInputs,
+): { carryingCapacity: Computed; carriedLb: number; speed: Computed } {
+	const { speciesRow, baseSpeed, equippedArmor } = setup;
+	const carryingCapacity = capacityAt(state.scores.str, character.system, speciesRow, state.facts);
+	const carriedLb = carriedLoadLb(character, graph);
+	const speed = deriveSpeed(statInputs, {
+		speciesRow,
+		baseSpeed,
+		equippedArmor,
+		load: { carriedLb, capacityLb: carryingCapacity.value },
+	});
+	return { carryingCapacity, carriedLb, speed };
+}
+
 /** Carrying capacity at the size the character counts as for it: the species' own, plus any size
  *  steps an effect adds for carrying alone (`carry_size`), named in the trace by what added them. */
 function capacityAt(
@@ -224,15 +254,7 @@ function capacityAt(
 export function assembleSheet(input: AssembleInput): CharacterSheet {
 	const { character, graph, isActive, setup, state, missing, issues } = input;
 	const { facts, scores, abilityComputed, maxHpBase, effCtx, resolvedEffects } = state;
-	const {
-		level,
-		proficiencyBonus: prof,
-		equippedArmor,
-		equippedShield,
-		wornIids,
-		speciesRow,
-		baseSpeed,
-	} = setup;
+	const { level, proficiencyBonus: prof, equippedArmor, equippedShield, wornIids } = setup;
 	const build = character.build;
 	const system = character.system;
 	const poolNames = resourceNames(graph, system, isActive);
@@ -272,7 +294,7 @@ export function assembleSheet(input: AssembleInput): CharacterSheet {
 	// gates effect LAYERS, not spell mechanics like upcast; N6).
 	const baseCtx = ctxOf(effCtx, { source: '', layer: 'feature', tokens: [] });
 
-	const speed = deriveSpeed(statInputs, speciesRow, baseSpeed, equippedArmor);
+	const { carryingCapacity, carriedLb, speed } = deriveLoadAndSpeed(input, statInputs);
 
 	const damageSensitivities = deriveDamageSensitivities(facts);
 	const conditionImmunities = deriveConditionImmunities(facts);
@@ -294,7 +316,8 @@ export function assembleSheet(input: AssembleInput): CharacterSheet {
 		maxHp,
 		hitDice: hitDicePools(build, graph),
 		passives: derivePassives(skills, facts),
-		carryingCapacity: capacityAt(scores.str, system, speciesRow, facts),
+		carryingCapacity,
+		carriedLb,
 		attacksPerAction: applyEffects('attacks', attacksPerActionBase(), facts),
 		damageSensitivities,
 		conditionImmunities,
