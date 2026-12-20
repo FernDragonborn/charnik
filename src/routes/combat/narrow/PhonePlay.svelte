@@ -238,7 +238,10 @@
 		padding-block-end: var(--space-2);
 		background: var(--color-bg);
 	}
+	/* its own stacking: a row's raised controls (a spell's prepare pip, its uses) rank only among the
+	   tab's rows, never over the sticky head they scroll under */
 	.phone-body {
+		isolation: isolate;
 		padding-inline: var(--space-3);
 	}
 	/* the effects stay one line, as the mock draws them: they slide sideways, and the count of what
