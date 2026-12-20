@@ -53,8 +53,8 @@
   deliberate floor (`release.yml`), and the catalog lists it without asking for a change.
 - [ ] **CATALOG-SCREENSHOT · the AppImage catalog's screenshot shows the main window — 0.9.0.**
   The catalog asks for its screenshot to show the main window. Its shot of 0.8.3 shows two layers
-  over it: the mobile warning, which 0.8.3 showed on any window up to 800px and which now also needs
-  a coarse pointer (`MobileWarning.svelte`), and the first-run data-folder dialog. The catalog's
+  over it: the mobile warning, which 0.8.3 showed on any window up to 800px and which the app no
+  longer has, and the first-run data-folder dialog. The catalog's
   test starts the app and captures without clicking, so a modal first run is always what it shows.
   Both layers are gone: the first run starts in the proposed folder with no dialog, and a line on
   top of the Roster (`DataFolderNotice.svelte`) says where the files are, leads to Settings ▸ Data,

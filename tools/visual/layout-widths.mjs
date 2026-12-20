@@ -7,7 +7,7 @@
  *   BASE=http://localhost:PORT node tools/visual/layout-widths.mjs
  */
 import { chromium } from 'playwright';
-import { dismissMobileWarning, viewportOptions } from './play-viewports.mjs';
+import { viewportOptions } from './play-viewports.mjs';
 
 const BASE = process.env.BASE || 'http://localhost:5173';
 const EDGES = [
@@ -70,7 +70,6 @@ for (const edge of EDGES) {
 	await page.waitForSelector('main .phone-play, main .column-play, main .wide-play', {
 		timeout: 20000,
 	});
-	await dismissMobileWarning(page);
 	report(
 		`${edge.touch ? 'touch' : 'mouse'} ${edge.width}`,
 		await page.evaluate(layoutOf),
@@ -90,7 +89,6 @@ for (const [pointer, steps] of Object.entries(DRAG)) {
 	for (const [width, want] of steps) {
 		await page.setViewportSize({ width, height: 800 });
 		await page.waitForFunction((w) => window.innerWidth === w, width);
-		await dismissMobileWarning(page);
 		report(
 			`dragged ${pointer} ${width}`,
 			await page.evaluate(layoutOf),

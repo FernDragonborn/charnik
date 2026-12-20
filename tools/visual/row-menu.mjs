@@ -7,7 +7,7 @@
  *   BASE=http://localhost:PORT node tools/visual/row-menu.mjs
  */
 import { chromium } from 'playwright';
-import { dismissMobileWarning, viewportOptions } from './play-viewports.mjs';
+import { viewportOptions } from './play-viewports.mjs';
 
 const BASE = process.env.BASE || 'http://localhost:5173';
 const HOLD_MS = 800; // past the standard touch hold (550ms, util/touch-hold.ts)
@@ -46,7 +46,6 @@ async function open(profile) {
 	await page.waitForSelector('main .phone-play, main .column-play, main .wide-play', {
 		timeout: 20000,
 	});
-	await dismissMobileWarning(page);
 	// a native `contextmenu` that reaches the page after our own menu opened would put the
 	// browser's menu over it, or close ours again
 	await page.evaluate(() => {

@@ -22,7 +22,7 @@
  * `findSmallTargets`), and it never fails the run.
  */
 import { chromium } from 'playwright';
-import { dismissMobileWarning, PLAY_VIEWPORTS, viewportOptions } from './play-viewports.mjs';
+import { PLAY_VIEWPORTS, viewportOptions } from './play-viewports.mjs';
 
 const BASE = process.env.BASE || 'http://localhost:5173';
 const arg = (name) => (process.argv.find((a) => a.startsWith(`--${name}=`)) ?? '').split('=')[1];
@@ -157,7 +157,6 @@ for (const profile of PROFILES) {
 	);
 	for (const route of ROUTES) {
 		await page.goto(BASE + route, { waitUntil: 'networkidle' }).catch(() => {});
-		await dismissMobileWarning(page);
 		await page.waitForTimeout(450);
 		const root = page.locator('html');
 		const wrongLocale = LOCALE && (await root.getAttribute('lang')) !== LOCALE;

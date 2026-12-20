@@ -308,7 +308,6 @@ The play screen chooses among three layouts live (`config/narrow-window.ts`, `pl
   one. Every
   control on the phone's tabs passes the finger probe (`tools/visual/narrow.mjs` walks each tab).
   Arranging Bio orders its features, as the panel does elsewhere.
-  `MobileWarning` uses the same pointer and width checks.
 - **Narrow desktop.** A mouse window below 1024px, or a coarse-pointer window above 800px and
   below 1024px, gets tabs dealt into columns (`ColumnPlay.svelte`). Two columns fit below 760px,
   and three fit from 760px. Each scrolls independently and restores its active tab per character.

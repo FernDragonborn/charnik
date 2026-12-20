@@ -2115,11 +2115,6 @@
 		"restoring": "Putting it back…",
 		"keepDeleted": "I meant to — don’t ask again"
 	},
-	"mobile": {
-		"title": "Mobile is in deep alpha",
-		"body": "The phone layout is early and rough — screens still overflow, and nothing here is designed for touch yet.\n\nIt gets better as the core settles.\n\nPlease open Charnik on a desktop for anything real.",
-		"continue": "Continue anyway"
-	},
 	"nav": {
 		"more": "More",
 		"pages": "Pages",
