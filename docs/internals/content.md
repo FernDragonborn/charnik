@@ -476,8 +476,8 @@ Two things follow, and both are easy to forget:
 
 1. **Bump `CONTENT_SEED_VERSION`** whenever the shipped set of files changes. A new file is the
    easiest case to miss, because nothing about the existing files looks stale — and without the bump
-   a desktop install seeded at the old version never receives it. The bump is no longer a thing to
-   remember: `content_stamps.test.ts` pins the shipped set's signature beside the constant, so content
+   a desktop install seeded at the old version never receives it. The bump need not be remembered:
+   `content_stamps.test.ts` pins the shipped set's signature beside the constant, so content
    that moved without it fails there. Paste the new signature in with the bump.
 2. **Do not declare `#content-type:` on a file whose type is new.** Left to the filename, an older
    build reports a warning and skips one file; declared explicitly, the same build reports an error.
@@ -485,7 +485,7 @@ Two things follow, and both are easy to forget:
 
 The failure is silent in the direction that matters — the app is fine, the missing file only removes
 something additive — so the message names the real cause ("content newer than the app") precisely
-because a typo is no longer the likeliest explanation.
+because a typo is not the likeliest explanation.
 
 ## Writing CSV back
 
@@ -719,11 +719,11 @@ ASI tokens from its Ability Score Increase paragraph. What makes that legitimate
 a CSV column, in a diff, that a human reads before it ships. That review is the boundary; downstream
 of it, the column is the only truth, and this repository only ever sees the downstream side.
 
-There is **no live exception left in `src/`**. The last one was an item's `item_type`, which held a
-category for mundane gear (`martial melee`) and a prose phrase for magic items (`weapon (any sword
-that deals slashing damage)`) — three readers sniffed substrings out of it, so a magic weapon had no
-properties, no damage dice and no fighting-style scopes. The `tags` column and `base_item_id`
-replaced it; the phrase is now read once, upstream, into a column.
+There is **no live exception in `src/`**. An item's `item_type` holds a category for mundane gear
+(`martial melee`) and a prose phrase for magic items (`weapon (any sword that deals slashing
+damage)`), so nothing reads it for a value: a magic weapon's properties, damage dice and
+fighting-style scopes come from the `tags` column and `base_item_id`, which carry the phrase read
+once, upstream, into columns.
 
 **A cell's shape is not a rule either.** Whether a healing spell adds the spellcasting modifier is
 the spell's `heal_modifier` (an open enum; `spellcasting` is "plus your spellcasting ability

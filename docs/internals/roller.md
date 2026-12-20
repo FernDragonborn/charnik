@@ -22,8 +22,8 @@ interface RolledDie {
 }
 ```
 
-This is the house contract (`rules-core.md` ▸ "Every value carries its provenance") applied to the
-one computation that used to answer in prose. A formatted string cannot say which effect contributed
+This is the house contract (`rules-core.md` ▸ "Every value carries its provenance") applied to
+rolls. A formatted string cannot say which effect contributed
 a die, what damage type it is, or that a die was doubled by a crit — and it cannot round-trip a
 positive bonus die's sign, so after one pass a pool die and an effect die become indistinguishable.
 
@@ -124,8 +124,8 @@ which is all it should ever have been.
 
 **A roll site describes the whole action ONCE.** `RollSpec` carries the label, the d20 test, the
 damage parts, the note and how many instances fire; an absent `test` is what makes a roll a
-QUANTITY (a Fireball's target saves, so it has no to-hit half). An attack used to arrive in two
-calls whose second label was dropped on the floor. `times` belongs to the ACTION and not to its
+QUANTITY (a Fireball's target saves, so it has no to-hit half). So an attack is one call, never two.
+`times` belongs to the ACTION and not to its
 test half, so a damage-only spell can fire N times too. The advantage axis is numeric in the
 request — arithmetic over effects — and becomes the named mode at one seam, `RollJournal.prefill`.
 
@@ -169,8 +169,8 @@ throw's d20 can be re-read on its own.
 - **A pill's `text` is the token it is spelled as, built in one place.** `dicePillToken` writes the
   sign a sourced die carries and nothing a token cannot hold — a bound arrives as its own token and
   lands on the die, so spelling it into the text would come back from an unfold as one unparsable
-  fragment. The number and the token are the same fact twice: nudging a count used to rewrite the text
-  without the sign, and unfolding that turned a Bane die into a bonus.
+  fragment. The number and the token are the same fact twice: text rewritten without the sign
+  unfolds a Bane die into a bonus.
 - **The fold keeps what a pill knows.** `foldValues` hands `rollPool` dice that carry their own
   `source` and a modifier told as its parts, so a Bless d4 and a typed d4 stay different on the card,
   in the toast and on disk. A die's and a modifier's hover names the effect; a `note` pill has no
@@ -288,8 +288,8 @@ which is the named member. The two meet at exactly one seam, `advantageMode()` i
   forced-outcome notice all ask the same question.
 
 - **Throwing the deciding d20 again is a LEGACY kind, not a control.** `AMENDMENT_KIND.d20Reroll`
-  stays in the vocabulary because a `log.jsonl` line written before the Heroic Inspiration control was
-  removed carries it and a log must stay readable; nothing produces one any more. Re-reading a roll at
+  stays in the vocabulary because older `log.jsonl` lines carry it and a log must stay readable;
+  nothing produces one. Re-reading a roll at
   a different advantage is the one amendment a d20 offers today.
 
 - **A roll's own provenance is FACTS, never a sentence — and so is an amendment.** `noteParts:
@@ -299,12 +299,13 @@ which is the named member. The two meet at exactly one seam, `advantageMode()` i
   places that turn them into words, both taking the translator — and an amendment's `source` is a
   `Said`, so a feature's own NAME passes through while the app's own word (Inspiration) stays a key
   the reader's catalog resolves. `note` is the PLAYER's own words from a `note` pill, which
-  are data and pass through; a row written before 2026-09-05 also carries the app's prose there, and
-  that still renders — it is the legacy seam, and nothing writes it any more. Prose composed into
-  `note` had to be matched back out with a regex, which ate an upcast's provenance once and grew the
-  note a lap; prose already written into `log.jsonl` also cannot be localised afterwards, which is the
+  are data and pass through; an older row also carries the app's prose there, and that still renders
+  — it is the legacy seam, and nothing writes it. Prose composed into `note` would have to be
+  matched back out with a regex, which loses an upcast's provenance and grows the note a lap; prose
+  already written into `log.jsonl` also cannot be localised afterwards, which is the
   whole reason the record keeps facts. Only what cannot be derived is stored: an advantage amendment carries the two MODES, never the dice,
-  because the roll's own `d20s` are the record of those. The pre-2026-09-04 sentence is stripped by
+  because the roll's own `d20s` are the record of those. An older row's amendment sentence is
+  stripped by
   `withoutLegacyAmendment` the first time such a roll is amended — the `parseLegacyExpr` seam again.
 - **Never a silently-wrong number.** Where the roller cannot express a mechanic it surfaces a reminder
   rather than rolling something plausible. Changing the draw ORDER breaks every seeded expectation, so
@@ -317,8 +318,8 @@ which is the named member. The two meet at exactly one seam, `advantageMode()` i
   one skips the other must not read as a number.
 - **A dice term carries its SIGN, and a pool cannot hold one.** `parseSignedDice` splits a formula's
   terms: the added ones into the `{sides: count}` pool, the subtracted ones into signed `BonusDie`s,
-  which `rollFormula` rolls as such — `2d6-1d4` used to come out as `2d6+1d4` on this path while the
-  tray's own parser read the same string correctly. A caller holding only a pool (a damage PART) cannot
+  which `rollFormula` rolls as such — so `2d6-1d4` rolls as written on this path, as it does in the
+  tray. A caller holding only a pool (a damage PART) cannot
   express a penalty die, so it surfaces the term as unread rather than rolling it with the wrong sign.
 - **An attack deals damage on dice OR on a flat value.** Unarmed Strike is `1 + STR` and rolled
   nothing while the gate asked for dice.

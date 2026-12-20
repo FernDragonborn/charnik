@@ -1,7 +1,7 @@
 # Roll surfaces in existing trackers — how a rolled attack is shown, and where a per-roll decision lives
 
-Research collected 2026-08-10 while designing the volley toast (UBUG-11/UBUG-20) and the
-per-attack damage reroll. Companion to `existing-generators.md`, which covers **builders**;
+Research for the volley toast and the per-attack damage reroll. Companion to
+`existing-generators.md`, which covers **builders**;
 this one covers the **play/roll surface** — the thing Charnik's `RollToast` + roll log are.
 
 The question that started it: with a multi-attack action (Extra Attack, Flurry of Blows), a
@@ -58,13 +58,13 @@ reroll" flow was found.
    time, so no existing tool grants the player "see all three, then choose" — but real tables
    routinely roll every attack and every damage die at once. A grouped card is closer to how
    people actually play than sequential cards are; the information gain is a deviation from RAW
-   procedure, not from RAW outcome. (Maintainer decision 2026-08-10: acceptable, surfaced.)
+   procedure, not from RAW outcome. Accepted, and surfaced.
 
 ---
 
 # Part 2 — how a roll gets CONFIGURED (advantage, modifiers) before it fires
 
-Researched 2026-08-10 for a separate question: Charnik binds Alt/Ctrl-click on a stat to "open the
+A separate question: Charnik binds Alt/Ctrl-click on a stat to "open the
 roll tray", and the app is explicitly used on a phone, where modifiers do not exist. What do the
 others bind, and how do they reach it on touch?
 
@@ -167,7 +167,7 @@ nothing to forget, no per-row control, no mode, and no pre-roll gesture at all:
 
 That is zero interface space, works identically with a mouse and a finger, needs no modifier key, and
 needs no tutorial provided the pill looks like a control. **It also unifies with the Savage Attacker
-reroll already designed** (PLAN UBUG-20): the pill is not a one-off affordance for one feat, it is the
+reroll already designed**: the pill is not a one-off affordance for one feat, it is the
 general interaction model of a roll card — click the d20 to change how it was rolled, click a damage
 pill to reroll what it dealt.
 

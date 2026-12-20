@@ -36,8 +36,8 @@ is a standing risk of a well-meaning wrong merge. **Do not collapse them:**
   `.cls`, `.choice` and `.jumpbtn` are `radius-full` at three different sizes and paddings, and the
   `.eyebrow` family carries `text-transform: uppercase` + `letter-spacing` that a weight figure or a
   timestamp must not get. Two declarations shared by two different controls is a coincidence of the
-  palette, not a shared class. Merge only where the base rules are the same too — `.syschip` was, and
-  is now `.chip` plus its padding.
+  palette, not a shared class. Merge only where the base rules are the same too — a system chip is
+  `.chip` plus its padding.
 - **`displayNamesByLocale`** and the translate name reads versus **`localizedName`** — different
   semantics. Search indexes *all* locales with no fallback; translate uses `?? ''`, where empty means
   "not translated" and specifically **not** the English fallback. Merging breaks both.

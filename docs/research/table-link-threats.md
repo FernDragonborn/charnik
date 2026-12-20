@@ -1,8 +1,8 @@
 # Table link — threat model and attack catalog
 
-Research collected 2026-10-04, before the first spec of the **table link**: an opt-in module that
+Research for the **table link**: an opt-in module that
 lets a GM's Charnik and the players' Charniks exchange data across networks, in both directions,
-with no server anyone has to deploy. Transport candidate: iroh.
+with no server anyone has to deploy. Transport: iroh.
 
 **The spec this fed is [`internals/table-link.md`](../internals/table-link.md).** It answers the
 catalog below and departs from it where the spec argues so:
@@ -620,7 +620,7 @@ else" ([doc]). **MUST** — rewrite both deliberately before the first line of t
 
 ## Appendix A — experiments
 
-All three were run on 2026-10-04 in a Linux sandbox. Outputs are quoted verbatim (trimmed only where
+All three were run in a Linux sandbox. Outputs are quoted verbatim (trimmed only where
 marked).
 
 ### A.1 JavaScript (Node 22.22.0; zod 4.6.2, dompurify 3.4.15 + jsdom, marked 18.0.12)
