@@ -283,7 +283,7 @@
 			<!-- a phone gives the roll's name the room: the cue is its glyph, a log's and not the tray's
 			     dice, so the two presses beside each other are told apart -->
 			{#if !logInSight}<button
-					class="log-cue"
+					class="log-cue first-cue"
 					onclick={(e) => openMenu('log', e)}
 					aria-label={phone ? $_('combat.log.rollLog') : undefined}
 					use:provenance={$_('combat.log.rollLog')}
@@ -295,6 +295,7 @@
 			{#if withDice}
 				<button
 					class="log-cue"
+					class:first-cue={logInSight}
 					onclick={openDice}
 					aria-label={phone ? $_('combat.controls.diceTray') : undefined}
 				>
@@ -306,6 +307,11 @@
 	</div>{/if}
 
 <style>
+	/* the cues stand at the strip's end whatever the line before them says, so a thumb finds them in
+	   the same place after every roll */
+	.first-cue {
+		margin-inline-start: auto;
+	}
 	/* the page puts this in a row beside the turn/time bar, so the strip owns no outer spacing and
 	   takes only the width its roll needs (the bar beside it absorbs the rest) */
 	.playbar {
