@@ -301,7 +301,8 @@ position and are given per wave, because most of them were learned the hard way.
 
   **Deliberately not in a wave:** RULES-TEXT, which is transcription from the SRD.
 
-- **0.10.0 · the GM's screen redesigned whole** (TABLE-LINK-GM-SCREEN).
+- **0.10.0 · the GM's screen redesigned whole** (TABLE-LINK-GM-SCREEN), **and onboarding begun**
+  (ONBOARD), a piece at a time, the dice tray first.
 - **Levels 5–10, after 0.9.0 — a wave of its own.** It opens with ITEM-AT-THE-TABLE, picked and
   described and moved out of 0.9.0: the GM hands an item over the same table
   link the wave's spells travel on. The mechanisms the middle levels lean on, read
@@ -339,8 +340,7 @@ position and are given per wave, because most of them were learned the hard way.
   DISTRIBUTION-EXPANSION (the 1.0.0 pre-release, its own session, blocked on
   accounts, not on code), WEB-DEMO-ORIGIN (asked of the maintainer before the 1.0.0 release),
   ANY-HOST-PACKAGE-DISTRIBUTION (post-1.0), COMPANION (four design answers
-  await sign-off), TABLE-LINK-MACOS-STORE (the maintainer's check on a Mac, not soon) and ONBOARD
-  (the 1.0.0 release, not 0.9.0).
+  await sign-off) and TABLE-LINK-MACOS-STORE (the maintainer's check on a Mac, not soon).
 
 ## Verification
 Automated coverage and conventions live in [testing.md](internals/testing.md) (run
