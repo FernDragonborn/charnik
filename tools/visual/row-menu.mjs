@@ -27,7 +27,7 @@ const ROWS = [
 		kind: 'feature',
 		row: 'main .row-wrap:has(.feature-item)',
 		phoneTab: ['Bio', 'Features'],
-		columnTab: 'Features',
+		columnTab: ['Character', 'Features'],
 	},
 	{ kind: 'item', row: 'main .inv-row', phoneTab: 'Items', columnTab: 'Items' },
 ];
@@ -58,11 +58,12 @@ async function open(profile) {
 	return { ctx, page };
 }
 
-const menu = (page) => page.locator('.popup[role=dialog]');
+// a popover beside its row, or on the phone a drawer along the bottom edge
+const menu = (page) => page.locator('.popup[role=dialog], .phone-drawer[role=dialog]');
 const menuTitle = async (page) =>
 	(await menu(page).count()) ? (await menu(page).locator('.popup-heading').innerText()).trim() : '';
 
-/** A tab by its name, or a path of tabs inside tabs (the phone's Bio holds its features). */
+/** A tab by its name, or a path of tabs inside tabs (the Character panel holds its features). */
 async function showTab(page, names) {
 	for (const name of [names ?? []].flat()) {
 		const tab = page.getByRole('tab', { name, exact: true }).first();

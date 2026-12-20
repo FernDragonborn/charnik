@@ -19,6 +19,7 @@ const alias = {
 	'$app/navigation': fileURLToPath(
 		new URL('./src/test-support/app-navigation.ts', import.meta.url),
 	),
+	'$app/state': fileURLToPath(new URL('./src/test-support/app-state.ts', import.meta.url)),
 };
 
 export default defineConfig({
