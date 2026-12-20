@@ -71,9 +71,14 @@ and a panel's rows share one Tab stop with their controls on the arrows.
   level 5 and three at 11, each its own to-hit and damage, and the strip above the tab bar says the
   whole action (`ROLL_LAYOUT.boxes`). A tall box per attack took about a quarter of a 360px screen; a
   box per attack on one line (`1 · 13 → 7`) is what ships now, and reads badly — the attack's
-  number, its to-hit and its damage run together. The strip takes the shape drawn in
-  `design-preview/volley-strip-variants.html`: the total large beside the name, and one small line
-  under it with every attack as `to-hit → damage`. The app does not know the target's AC, so it calls
-  no attack a hit and the DM says which landed; a natural 1 is the one miss it can call — struck
-  through, its damage out of the total — and a natural 20 is gold. **Left:** the strip draws it, then
-  the mock moves to `design-preview/archive/`.
+  number, its to-hit and its damage run together. The strip says the name, and one small line under it
+  with every attack as `to-hit → damage`. The app does not know the target's AC: a natural 1 is the
+  one miss it calls and a natural 20 the one hit, and a total that adds a roll of 3 is a number the
+  player reads out wrong. Three ways to treat the total are drawn in
+  `design-preview/volley-strip-variants.html`:
+  - **B1** — no total; the player adds the hits the DM names.
+  - **B2** — the total of all but a natural 1; a press on an attack strikes a miss out.
+  - **B3** — the total of what is known to hit (a natural 20); a press on an attack adds a hit, so the
+    number is never more than what landed.
+  **Left:** the pick between them; then the strip draws it and the mock moves to
+  `design-preview/archive/`.
