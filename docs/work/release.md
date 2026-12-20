@@ -408,7 +408,8 @@
   served at `<owner>.github.io/<repo>`, so IndexedDB and localStorage — the demo's characters — are
   readable by any other site under the same `github.io` host of that owner. A host of its own (a
   custom domain on the Pages site, or a dedicated `<name>.github.io` repository) gives it an origin
-  nobody else writes to. A deployment change, no code.
+  nobody else writes to. A deployment change, no code. **Raised with the maintainer before the 1.0.0
+  release**; not before.
 - [ ] **AUDIT-DEC-18 · what `../audit-dec-18.md` could not check here — before 0.9.0.** Every
   finding is closed with the probe or test that holds it. **Left:** its "Not checked" — T1, T4 and
   half-open connections across two machines, and the macOS list.
