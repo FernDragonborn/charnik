@@ -430,6 +430,41 @@
 {/snippet}
 
 <style>
+	/* a granted roll: the row is a press that rolls, with the turn's mark beside it as its own press */
+	.feature-roll {
+		display: flex;
+		align-items: center;
+		gap: var(--space-2);
+	}
+	.roll-part {
+		display: grid;
+		grid-template-columns: 1fr auto;
+		gap: 1px var(--space-2-5);
+		flex: 1;
+		min-width: 0;
+		background: transparent;
+		border: 0;
+		padding: 0;
+		color: inherit;
+		text-align: start;
+		cursor: pointer;
+	}
+	.used-mark {
+		font-family: var(--font-mono);
+		font-size: var(--font-size-micro);
+		text-transform: uppercase;
+		letter-spacing: 0.05em;
+		padding: var(--space-0-5) var(--space-1-5);
+		border: var(--border-thin) solid var(--color-border);
+		border-radius: var(--radius-full);
+		background: transparent;
+		color: var(--color-text-muted);
+		cursor: pointer;
+	}
+	.used-mark.on {
+		border-color: var(--color-resource);
+		color: var(--color-resource);
+	}
 	@media (width <= 1023px) {
 		.action-description .combat-row-marker {
 			grid-area: 2 / 2;
