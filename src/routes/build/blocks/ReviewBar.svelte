@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { NAME_FIELD_ID } from '../inspector-specs';
 	// The bottom of the sheet: what is still open, and the one button that turns a draft into a
 	// character. Each unfinished line is a LINK to the control that fixes it — a list of complaints
 	// you can't act on is just nagging.
@@ -28,6 +29,11 @@
 					{@const text = $_(`build.todo.${todo.key}`, { values: todo.values })}
 					{#if target}
 						<button class="pill-btn todo" onclick={() => b.openTodo(todo)}>{text}</button>
+					{:else if todo.kind === 'name'}
+						<!-- the name is typed in the header, not picked: the press puts the caret there -->
+						<button class="pill-btn todo" onclick={() => document.getElementById(NAME_FIELD_ID)?.focus()}
+							>{text}</button
+						>
 					{:else}
 						<span class="pill-btn todo static">{text}</span>
 					{/if}

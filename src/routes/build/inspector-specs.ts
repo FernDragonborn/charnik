@@ -154,6 +154,9 @@ interface EditSpec extends SpecCopy {
 
 export type Spec = PickSpec | EditSpec;
 
+/** The name's field in the header: its todo leads there rather than to an inspector pane. */
+export const NAME_FIELD_ID = 'build-character-name';
+
 /** The inspector target that fixes a todo, so every "still to do" line is a link into the control
  *  that resolves it. `null` for the name, whose field is always on screen in the header. */
 export function targetForTodo(todo: BuildTodo): InspectorTarget | null {
