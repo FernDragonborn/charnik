@@ -620,9 +620,12 @@
 	.chip.more.spent {
 		visibility: hidden;
 	}
+	/* the way in stands at the row's end, wherever the effects stop: with none it is not at the start,
+	   and the room the zero count keeps falls between the pills and it, where no gap shows */
 	.chips-end {
 		display: inline-flex;
 		gap: var(--space-1);
+		margin-inline-start: auto;
 	}
 	.chip-x {
 		display: inline-grid;

@@ -647,7 +647,7 @@ A shared class lives in exactly ONE place. Reuse before making a scoped lookalik
 - `function simulateUpdateAvailable` — Dev-only: light the update chip without a published release, to preview its styling/states.
 - `function installUpdate` — Download + install the update the last check found, reporting progress; Rust restarts into the * new version when it …
 
-## Library functions & types (263 modules)
+## Library functions & types (265 modules)
 
 ### `src/lib/actions/anchored.ts`
 
@@ -3188,5 +3188,13 @@ A shared class lives in exactly ONE place. Reuse before making a scoped lookalik
 - `const TOUCH_HOLD_CHOICES`
 - `const touchHoldLengthMs` — A save holding a length this build does not know reads as standard.
 
+### `src/lib/web/web-update-message.ts`
+
+- `const TAKE_OVER` — What the page posts to a waiting offline shell to have it take over now (`web-update.ts`).
+
+### `src/lib/web/web-update.ts`
+
+- `function offerWebUpdates` — Offer the waiting version now and whenever one finishes installing; ask for one on every return.
+
 ---
-_68 tokens · 122 global classes · 67 components · 1914 exports across 282 modules · 155 duplicate suspects._
+_68 tokens · 122 global classes · 67 components · 1916 exports across 284 modules · 155 duplicate suspects._
