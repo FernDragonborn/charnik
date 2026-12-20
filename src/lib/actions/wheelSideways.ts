@@ -5,7 +5,7 @@
  * reaches for first.
  *
  * A gesture that is already sideways (a trackpad, Shift + wheel) is left to the browser, and so is
- * a rail that fits. The listener is not passive, because the turn must not also scroll whatever is
+ * a rail that fits, and a turn past the rail's end. The listener is not passive, because the turn must not also scroll whatever is
  * under the rail.
  */
 const LINE_PX = 16;
@@ -17,8 +17,11 @@ export function wheelSideways(node: HTMLElement) {
 		const turned = e.deltaMode === WheelEvent.DOM_DELTA_LINE ? e.deltaY * LINE_PX : e.deltaY;
 		// scrolling "down" moves towards the END of the rail, which is the left in a right-to-left one
 		const towardsEnd = getComputedStyle(node).direction === 'rtl' ? -1 : 1;
+		const before = node.scrollLeft;
 		node.scrollLeft += turned * towardsEnd;
-		e.preventDefault();
+		// a rail already at its end in the turn's direction hands the turn on: kept, it would leave the
+		// wheel dead wherever the pointer rests on the rail, and the list beside it would not move
+		if (node.scrollLeft !== before) e.preventDefault();
 	};
 	node.addEventListener('wheel', onWheel, { passive: false });
 	return { destroy: () => node.removeEventListener('wheel', onWheel) };

@@ -6,14 +6,17 @@
 
 - [ ] **SPELL-LIST-SCROLL · the spell list sometimes stops scrolling.** A player's report: the list
   of spells stops scrolling now and then, with no pattern they could see. Which screen, which input
-  and which width are not known yet. **Left:** find a reproduction — finger and wheel, the play
-  screen's Spells and the spellbook, after a menu or a drawer was opened and closed — then the
+  and which width are not known yet. One cause is found and gone: the rows of chips above the
+  builder's list (schools, and the jump between sections) took every wheel turn once they
+  overflowed, even with nothing left to move, so the wheel was dead wherever the pointer rested on
+  them — which happened only at some widths and with some schools present. **Left:** a finger
+  reproduction — the play screen's Spells and the spellbook, after a menu or a drawer was opened and closed — then the
   cause; a container left with `overflow` or a scroll lock not released is where to look first.
 
 - [ ] **BUILDER-TOASTS · notices are not seen on the desktop builder.** A player's report: in the
   builder on a desktop, the toasts do not show. Driven at 1536 wide: a notice the inspector raises
-  (point buy past 15) is shown, opaque and covered by nothing — at the top centre, over the header, while the press that raised it is in the inspector
-  at the right edge. So it is most likely not seen for where it stands, not hidden. **Left:** two or
+  (point buy past 15) is shown, opaque and covered by nothing — at the top centre, over the header,
+  while the press that raised it is in the inspector at the right edge. So it is most likely not seen for where it stands, not hidden. **Left:** two or
   three rendered placements for a builder's notice (beside the inspector, under the control that
   raised it, the toaster's corner on desktop), picked from seeing them, then the same question for
   the play screen.
