@@ -34,6 +34,9 @@ that were still text, and a pass over every screen for what a player could not r
   hovers, and a keyboard types the tray's modifier instead of opening the number pad. In the dice
   tray, hold a pill to take it — let go to turn it back into text, or carry it to the other line.
 
+- **Notices wear the theme on screen** — no longer black on a dark theme and white on a light one, and
+  a theme you wrote yourself colours them too.
+
 - **An attack in the roll log is one line**: its name, what it hits and what it deals. A volley is
   a small table, a column per attack, with the total at its name. Press an attack to give it
   advantage or disadvantage after the fact; press the name to see the dice.
