@@ -22,7 +22,11 @@ html {
 
 body {
 	margin: 0;
+	/* the height that is seen: on a phone `vh` counts the browser's address bar as page too, and a
+	   body that tall puts the play screen's tab bar under the screen's edge. `vh` stays for an engine
+	   that has no `dvh` */
 	min-height: 100vh;
+	min-height: 100dvh;
 	background: var(--color-bg);
 	color: var(--color-text);
 }
