@@ -178,6 +178,9 @@ export function canTogglePreparedFor({
 type SpEntry = { sp: Character['build']['spells'][number]; row: SpellRow };
 
 /** Bucket by spell level (0 = cantrips), ascending; leveled groups carry their castable slot pool. */
+const slotsOf = (full: number | undefined, spent: number): SpellGroup['slots'] =>
+	full ? { full, spent } : null;
+
 function groupByLevel(
 	all: SpEntry[],
 	graph: ContentGraph,
@@ -197,10 +200,8 @@ function groupByLevel(
 			label: lvl === 0 ? 'Cantrips' : ordinal(lvl),
 			labelKey: lvl === 0 ? 'spellLevel.cantrips' : 'spellLevel.nth',
 			...(lvl === 0 ? {} : { labelValues: { level: lvl } }),
-			slots:
-				lvl === 0
-					? null
-					: { full: slotsByLevel.get(lvl) ?? 0, spent: spellSlotsSpent[String(lvl)] ?? 0 },
+			// a level the character has no slots of — a cantrip, every level of a pure warlock — shows none
+			slots: slotsOf(slotsByLevel.get(lvl), spellSlotsSpent[String(lvl)] ?? 0),
 			rows: byLevel.get(lvl) ?? [],
 		}));
 }

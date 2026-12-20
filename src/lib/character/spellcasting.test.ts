@@ -475,6 +475,18 @@ describe.each([
 		return rows.flatMap((group) => group.rows).some((r) => r.ritualCast);
 	};
 
+	it("shows no slots on a level the character has none of — every level of a pact caster's", () => {
+		const c = caster([{ id: 'warlock' }], 'omen', true);
+		const groups = buildSpellGroups({
+			character: c,
+			sheet: deriveSheet(c, g),
+			graph: g,
+			groupBy: 'level',
+			pinned: {},
+		});
+		expect(groups.find((group) => group.key === '1')?.slots).toBeNull();
+	});
+
 	it('a spellbook caster rituals a spell it has not prepared', () => {
 		expect(offered(caster([{ id: 'wizard' }], 'omen', false))).toBe(true);
 	});
