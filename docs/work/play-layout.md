@@ -19,6 +19,14 @@ have; *layout*, *flow* and *hard case* place behaviour the app has.
 Every surface here follows the keyboard standard (`../internals/ui.md` ▸ Accessibility). A column is a region F6 can reach,
 and a panel's rows share one Tab stop with their controls on the arrows.
 
+- [ ] **DEAD-SHEET · a dead character's sheet is dimmed and cannot act.** A player's request: once
+  the character is dead (`internals/ui.md` ▸ the third save), the whole play screen goes dim and its
+  presses stop — no ability, spell, attack, resource or roll can be used — while the inventory still
+  lets the player move their things about, since a body's belongings are still handed out. `I was
+  revived` stays live: it is the way back out. **Left:** which presses stay live besides the
+  inventory and the revival (notes, the log's take-back), then one switch at the play screen's root
+  rather than a check in every control.
+
 ## The layouts
 
 - [~] **COMBAT-RAIL · the wide desktop: a scrolling body beside a rail that does not scroll.**
