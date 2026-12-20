@@ -249,6 +249,23 @@ stay semi-manual.
   are picked in the builder like any other build choice rather than being walked through, and adding
   a class while levelling goes through the builder too.
 
+## Time and load
+
+- [ ] **ROUND-BACK · a round back, beside the steps forward.** A player's request: the pass-time
+  steps only go forward (`TimeSkip`, `economy.advanceTime`), so a round pressed by mistake is undone
+  only through the log's take-back, if the player knows to look there. **Left:** a "−1 rd" press that
+  takes the last round step back — the round counter, and every duration and turn mark it ticked —
+  through the same take-back the log already does, so there is one way back, not two.
+
+- [ ] **LOAD-SPEED · carrying past capacity changes the speed, not only a note.** A player's report:
+  over capacity the sheet says "Over capacity → speed 5 ft" and the speed stays what it was. The rule
+  (`internals/rules-core.md` ▸ carrying capacity): in 5.5e, over capacity drops the speed to 5 ft; in
+  5e the ×5 / ×10 tiers (−10 / −20 ft) are a variant, off by default. Size: the carried weight is
+  summed in the combat view-model (`inventory.svelte.ts`, with the coins' weight behind
+  `ui.coinWeight`), while the speed is folded in `derive-assemble.ts`, so the weight has to reach the
+  derive as an input; then one speed contribution with its trace, both editions asserted.
+  **Left:** that input, the contribution, the 5e variant behind its toggle, and the tests.
+
 ## Spellcasting
 
 - [ ] **RAGE-CAST-OFFER · casting while a state forbids it asks whether to end the state — to discuss.**
