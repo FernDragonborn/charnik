@@ -26,8 +26,7 @@
 	import StartingEquipmentPane from './StartingEquipmentPane.svelte';
 	import LevelUpPane from './LevelUpPane.svelte';
 	import GuideSteps from './GuideSteps.svelte';
-	import { isStepDone, walkable } from '../guide-steps';
-	import { targetForTodo, sameTarget } from '../inspector-specs';
+	import { isStepDone, stepOnTarget, walkable } from '../guide-steps';
 	import { untrack, type Component } from 'svelte';
 	const b = build;
 
@@ -108,7 +107,7 @@
 		if (!guiding) return;
 		untrack(() => {
 			if (!target) return b.guide.stop();
-			const at = b.guide.steps.findIndex((step) => sameTarget(targetForTodo(step), target));
+			const at = stepOnTarget(b.guide.steps, b.guide.current, target);
 			if (at >= 0 && at !== b.guide.current) b.guide.current = at;
 		});
 	});

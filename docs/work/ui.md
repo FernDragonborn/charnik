@@ -4,12 +4,13 @@
 > [`../internals/ui.md`](../internals/ui.md); the ORDER is [`plan.md`](../plan.md) ▸ Implementation order.
 > Every open item gates 0.9.0, except ONBOARD, which is the 1.0.0 release's.
 
-- [ ] **GUIDE-TWO-CASTERS · Walk me through it stalls on a second casting source.** A player's
-  report: a character with Magic Initiate has two sources to choose spells for in the spell step;
-  with one filled, Next in Walk me through it does nothing, and the player cannot tell what is left.
-  A path a user starts and cannot finish, so it gates the release (plan ▸ the release gate).
-  **Left:** reproduce with a class caster plus Magic Initiate, find what Next waits on, and either
-  walk to the unfilled source or say which one is open.
+- [ ] **STRICT-SWITCH-PICKS · switching Free to Strict seemed to drop every pick.** A player's
+  report, from the same session as a walk that would not move on (Walk me through it stood still on
+  any pane two steps share, fixed): after switching a bard with Magic Initiate from Free to Strict,
+  every spell they had picked looked unpicked. The switch itself only sets the flag, so the likely
+  cause is the Strict list hiding picks it does not hold. **Left:** reproduce with spells picked off
+  the class list in Free, switch, and see whether the picks are gone from the draft or only from the
+  list; a pick Strict will not keep is said, not hidden.
 
 - [ ] **SPELL-LIST-SCROLL · the spell list sometimes stops scrolling.** A player's report: the list
   of spells stops scrolling now and then, with no pattern they could see. Which screen, which input

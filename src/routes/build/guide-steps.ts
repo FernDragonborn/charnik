@@ -4,7 +4,7 @@
  * runes live in `guide.svelte.ts`.
  */
 import type { BuildTodo } from '#lib/build/build-todos.ts';
-import { targetForTodo, targetKey } from './inspector-specs';
+import { sameTarget, targetForTodo, targetKey, type InspectorTarget } from './inspector-specs';
 
 /** Todos that are one ask worded per method: switching point buy to the standard array is still
  *  the scores step, not that step done and a new one owed. */
@@ -72,4 +72,15 @@ export function bringReopenedAhead(
 	const kept = steps.filter((step) => !reopened.includes(step));
 	const at = current - reopened.length;
 	return { steps: [...kept.slice(0, at + 1), ...reopened, ...kept.slice(at + 1)], current: at };
+}
+
+/**
+ * The step a pane opened from the sheet stands for. Several steps open one pane — a caster's cantrips
+ * and spells, a second list a feat grants — so a current step already on that pane stays the step;
+ * otherwise the first step on it. -1 when no step opens it.
+ */
+export function stepOnTarget(steps: readonly BuildTodo[], current: number, target: InspectorTarget): number {
+	const now = steps[current];
+	if (now && sameTarget(targetForTodo(now), target)) return current;
+	return steps.findIndex((step) => sameTarget(targetForTodo(step), target));
 }
