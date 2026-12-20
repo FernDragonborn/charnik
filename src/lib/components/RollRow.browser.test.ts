@@ -43,14 +43,40 @@ beforeAll(async () => {
 });
 
 describe('a volley on the last-roll strip', () => {
-	it('is a box per attack in the phone layout, each with its parts by type', async () => {
+	it('is a die per attack in the phone layout, each part of the damage under it with its glyph', async () => {
 		const screen = await render(RollRow, { model: volley, layout: ROLL_LAYOUT.boxes });
-		await expect.element(screen.getByText('Attack 1')).toBeVisible();
-		await expect.element(screen.getByText('Attack 2')).toBeVisible();
-		await expect.element(screen.getByText('to hit · d20 14 + 5')).toBeVisible();
-		await expect.element(screen.getByText('to hit · d20 5 + 5')).toBeVisible();
-		await expect.element(screen.getByText('11', { exact: true }).first()).toBeVisible();
+		await expect.element(screen.getByText('Attack 1')).toBeInTheDocument();
+		await expect.element(screen.getByText('to hit · d20 14 + 5')).toBeInTheDocument();
+		await expect.element(screen.getByText('19', { exact: true })).toBeVisible();
 		await expect.element(screen.getByText('2 attacks')).toBeVisible();
+		const dice = screen.container.querySelectorAll('.volley-die');
+		expect(dice).toHaveLength(2);
+		// force and necrotic: each part carries its glyph, and nothing sums them
+		expect(dice[0]?.querySelectorAll('.volley-part svg')).toHaveLength(2);
+		expect(screen.container.textContent).not.toContain('17');
+	});
+
+	it('says one damage type once, on the name line, and the parts go bare', async () => {
+		const forceOnly = (a: RollToastAttack): RollToastAttack => ({
+			...a,
+			damage: a.damage.slice(0, 1),
+		});
+		const model = {
+			...volley,
+			attacks: volley.attacks.map(forceOnly),
+			byType: [{ type: 'force', total: 11 }],
+		};
+		const screen = await render(RollRow, { model, layout: ROLL_LAYOUT.boxes });
+		expect(screen.container.querySelectorAll('.volley-part svg')).toHaveLength(0);
+		expect(screen.container.querySelectorAll('.volley-types svg')).toHaveLength(1);
+	});
+
+	it('a natural 1 says miss in place of its damage', async () => {
+		const model = { ...volley, attacks: [beam(1, 7, 4), beam(12, 3, 2)] };
+		const screen = await render(RollRow, { model, layout: ROLL_LAYOUT.boxes });
+		const fumble = screen.container.querySelector('.volley-die.nat-1');
+		expect(fumble?.textContent).toContain('miss');
+		expect(fumble?.querySelector('.volley-part')).toBeNull();
 	});
 
 	it('stays a one-line summary in the strip layout', async () => {

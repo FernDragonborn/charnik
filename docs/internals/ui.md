@@ -386,9 +386,14 @@ finger's own move, so it stays with the system's animations off, where a snap wo
 Open, it leaves as the tab scrolls, in step with the scroll. Tab into the bar opens it too. The strip's steps of time wait behind the clock (P36), the
 effects stay one line with the way in pinned at its end — the count of what is out of sight beside
 it keeps its room while it is zero, so the row's length never changes under the finger — and the last roll is one line — except a
-volley, which is a box per attack (`ROLL_LAYOUT.boxes`), each one line — which attack, its to-hit,
-then the damage with its parts by type, since several types per attack run a sentence out of room;
-the dice behind each are in the log. Every layout's last roll
+volley (`ROLL_LAYOUT.boxes`): each attack its d20 as it fell, the to-hit on its face and the
+damage under it, a natural 20 a gold die and a natural 1 a red one saying "miss". It adds no total and
+calls no hit — the app does not know the target's AC, and a sum would count a 3 that surely missed —
+and nothing in it waits for a press, since the strip turns over with every roll. One damage type for
+the whole volley is its glyph once beside the count, the numbers bare; several put a glyph on each
+part, one over the other and never summed, since the DM applies a resistance per type. The dice keep
+one line, which scrolls sideways under a fading edge once it is full; the dice behind each are in the
+log. Every layout's last roll
 is the whole action, every line that shares its `group`, never only the last beam. Beside it the
 log's press is a scroll and the tray's is the dice, so the two are told apart at a glance. While a
 concentration save is owed the phone's line asks for it instead — "Keep Hex? · CON save DC 11" with

@@ -64,21 +64,3 @@ and a panel's rows share one Tab stop with their controls on the arrows.
   **Decided, part 4:** the wide desktop keeps its layout controls at rest — it is a pointer's screen, and
   the keyboard already has Alt+↑/↓ and the row menu. Arranging as a mode stays the phone's and the
   narrow desktop's.
-
-## The phone
-
-- [ ] **VOLLEY-STRIP · the phone's last roll for several attacks.** Eldritch Blast is two beams at
-  level 5 and three at 11, each its own to-hit and damage, and the strip above the tab bar says the
-  whole action (`ROLL_LAYOUT.boxes`). A tall box per attack took about a quarter of a 360px screen; a
-  box per attack on one line (`1 · 13 → 7`) is what ships now, and reads badly — the attack's
-  number, its to-hit and its damage run together. The app does not know the target's AC, so the strip
-  calls no hit and adds no total — a natural 1 is the one miss it knows, a natural 20 the one hit — and
-  it turns over with every roll, so nothing in it waits for a press. Each attack is its d20 with the
-  to-hit on its face and the damage under it: a natural 20 a gold die, a natural 1 a red one with
-  "miss" under it, the colours the roll already gives them. One damage type for every attack is its
-  `DamageIcon` once on the name's line, the numbers bare; differing types (a beam under Hex) put the glyph on each part, the parts one over the other
-  and never summed, since the DM applies a resistance per type. The dice keep one line, which scrolls
-  sideways past about five and fades at its cut edge, the name's line saying how many
-  (`design-preview/volley-strip-variants.html`, drawn for two beams, four with a natural 20 and a
-  natural 1, the four under Hex, and ten Scorching Rays). **Left:** the strip draws it, then the mock
-  moves to `design-preview/archive/`.

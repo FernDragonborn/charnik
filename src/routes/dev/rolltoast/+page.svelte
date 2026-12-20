@@ -226,6 +226,40 @@
 		},
 	];
 
+	// the phone's last roll for a volley: a die per attack, so the shapes are the ones whose die and
+	// damage change — the colours of a natural 20 and a natural 1, two types under Hex, and more dice
+	// than one line holds
+	/** A damage part from its dice — a crit's doubled dice are two faces. */
+	const part = (type: string, sides: number, faces: number[]) => ({
+		type,
+		expr: faces.map((f) => `d${sides}(${f})`).join(' + '),
+		total: faces.reduce((n, f) => n + f, 0),
+	});
+	const attack = (
+		label: string,
+		d20: number,
+		damage: ReturnType<typeof part>[],
+	): StoredRollLogEntry => ({
+		label,
+		expr: `d20(${d20}) +5`,
+		total: d20 + 5,
+		natural: d20,
+		damage,
+	});
+	const blast = (d20: number, force: number[], necrotic?: number[]) =>
+		attack('Eldritch Blast', d20, [
+			part('force', 10, force),
+			...(necrotic ? [part('necrotic', 6, necrotic)] : []),
+		]);
+	const STORED_VOLLEYS: StoredRollLogEntry[][] = [
+		[blast(20, [6, 7]), blast(11, [6]), blast(2, [8]), blast(1, [4])],
+		[blast(20, [6, 7], [3, 4]), blast(11, [6], [2]), blast(2, [8], [5]), blast(1, [4], [3])],
+		[9, 16, 4, 12, 7, 20, 1, 14, 10, 6].map((d20, i) =>
+			attack('Scorching Ray', d20, [part('fire', 6, d20 === 20 ? [4, 5] : [(i % 6) + 1])]),
+		),
+	];
+	const VOLLEYS = STORED_VOLLEYS.map((volley) => volley.map(rehydrateLogEntry));
+
 	const cases = CASES.map((c) => ({
 		title: c.title,
 		entry: Array.isArray(c.entry) ? c.entry.map(rehydrateLogEntry) : rehydrateLogEntry(c.entry),
@@ -263,6 +297,20 @@
 			{#each cases as c, i (i)}
 				<div class="strip">
 					<RollRow model={rollToastModel(c.entry, $_)} layout={ROLL_LAYOUT.strip} />
+				</div>
+			{/each}
+		</div>
+	</div>
+
+	<div class="case">
+		<div class="cap">
+			a volley on the PHONE's last-roll strip: each attack its d20 with the damage under it, no
+			total, and past one line the dice scroll sideways under a fading edge.
+		</div>
+		<div class="strips phone-strips">
+			{#each VOLLEYS as volley, i (i)}
+				<div class="strip">
+					<RollRow model={rollToastModel(volley, $_)} layout={ROLL_LAYOUT.boxes} />
 				</div>
 			{/each}
 		</div>
@@ -327,6 +375,10 @@
 		border-radius: var(--radius-md);
 		min-height: 56px;
 		overflow: hidden;
+	}
+	/* the strip as wide as it stands on a 360px phone */
+	.phone-strips {
+		max-width: 336px;
 	}
 	.slot.live {
 		border-color: var(--color-accent);
