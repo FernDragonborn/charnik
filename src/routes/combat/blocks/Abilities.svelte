@@ -98,6 +98,8 @@
 	     F6 reaches; in a column or a phone's tab the pane around it is already the region -->
 		<div
 			use:rowGrid={'.grid'}
+			class:stilled={combat.dead}
+			inert={combat.dead}
 			data-region={playLayout.current === PLAY_LAYOUT.wide ? '' : undefined}
 			role="group"
 			aria-label={$_('combat.section.abilities')}

@@ -224,7 +224,7 @@ Style **only** through these — never hardcode a color/size. Names are semantic
 
 **the light a moving surface catches: a spark, a shaft, a bright edge** — `--color-overlay`, `--color-accent`, `--color-accent-bright`, `--color-accent-deep`, `--color-accent-soft`, `--color-resource`, `--color-good`, `--color-good-line`, `--color-resource-line`, `--color-warning-text`, `--color-danger-soft`, `--color-death`, `--color-glint`
 
-## Global CSS classes (122)
+## Global CSS classes (123)
 
 A shared class lives in exactly ONE place. Reuse before making a scoped lookalike.
 
@@ -336,6 +336,7 @@ A shared class lives in exactly ONE place. Reuse before making a scoped lookalik
 | `.slabtoggle` | components.css | whole label clickable to collapse (chev + name), no button box |
 | `.source-line` | components.css |  |
 | `.stepper` | components.css | --- number stepper: a count you can nudge either way (class level, ability scores, item qty) --- |
+| `.stilled-contents` | components.css |  |
 | `.system-question` | components.css | the answer to a question the system asks — in a dialog, or where a GM's request waits beside the sheet (`.system-ques… |
 | `.table-row` | components.css |  |
 | `.table-row-roll` | components.css |  |
@@ -3226,4 +3227,4 @@ A shared class lives in exactly ONE place. Reuse before making a scoped lookalik
 - `function offerWebUpdates` — Offer the waiting version now and whenever one finishes installing; ask for one on every return.
 
 ---
-_68 tokens · 122 global classes · 66 components · 1932 exports across 287 modules · 160 duplicate suspects._
+_68 tokens · 123 global classes · 66 components · 1932 exports across 287 modules · 160 duplicate suspects._

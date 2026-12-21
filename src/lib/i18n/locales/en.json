@@ -773,6 +773,7 @@
 			"concentrationSkip": "Skip"
 		},
 		"death": {
+			"trayStilled": "A dead character rolls nothing. I was revived, under the hit points, is the way back.",
 			"revived": "I was revived"
 		},
 		"deathCause": {

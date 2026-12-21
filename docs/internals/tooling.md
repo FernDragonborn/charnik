@@ -142,8 +142,8 @@ is fine, while a 550-line one carrying 221 lines of script is not.
   > reported as unused while the file itself is not**. One `$derived` holding a template literal in
   > `PanelCard.svelte` reported eight untouched combat panels; so did a `/** … */` doc comment inside
   > the `$props()` type annotation there — keep a prop's comment above the `let`. A `/** … */` above a
-  > `const` in `build/+page.svelte`'s script did the same to every block of the sheet; a `//` comment
-  > there does not. Read the list as a POINTER — the
+  > `const` did the same in `build/+page.svelte` and in `PanelCard.svelte`, though not in every script
+  > that has one (the trigger is not narrowed down); a `//` comment in its place passed both times. Read the list as a POINTER — the
   > culprit is whatever imports them — and bisect the file you actually edited.
 - **`pnpm jscpd`** — copy-paste detection, threshold 2.1%, measured over the CSS inside `.svelte` files as well. The config reporter is `silent`, i.e. the
   one-line verdict and nothing else, because a hook that prints two hundred lines of CSS on every

@@ -1138,6 +1138,14 @@ Under `Dead` stand the cause and `I was revived`, since healing does not raise t
 `Stabilized`, the healing control. Once the verdict stands on black the motion under it is let go.
 A character already dead when the sheet opens is shown dead, with nothing played.
 
+**A dead character's sheet cannot act.** While `play.death` stands (`combat.dead`), every press that
+would use something — an ability, a spell, an attack, a resource, a check or a save, the dice tray's
+roll — is dimmed and `inert` (`.stilled`, `components.css`). It is one switch where the surfaces
+are made — `PanelCard`, `MinePanel`'s runs, `Abilities`, the combat strip, the tray — not a check in
+each control. What stays live: the inventory, since a body's belongings are still handed out; the
+conditions and effects on it, which are facts, the Exhaustion level a revival reads among them; the
+notes and story; the head, where `I was revived` is the way back.
+
 **Nothing is raised over the block while it is the thing to watch.** A death save is recorded
 without its card (`PlayLogLine.quiet` → `RollJournal.logRoll`): it is still the last roll in the
 strip and a row in the log, but the card would land on the block that is lighting the save. For the

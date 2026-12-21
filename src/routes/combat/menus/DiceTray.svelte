@@ -43,7 +43,10 @@
 </script>
 
 <div class="tray">
-	<Roller {diceTray} onroll={combat.recordTrayRolls} />
+	{#if combat.dead}<p class="dead-note">{$_('combat.death.trayStilled')}</p>{/if}
+	<div class="roller-hold" class:stilled-contents={combat.dead} inert={combat.dead}>
+		<Roller {diceTray} onroll={combat.recordTrayRolls} />
+	</div>
 	<!-- the tray's own result readout: the same RollRow the toast and the log mount, so the roll you
 	     just built reads identically to the roll you re-read later (UBUG-20) -->
 	{#if log[0]}
@@ -52,6 +55,15 @@
 </div>
 
 <style>
+	/* a wrapper for the dead character's stilling only, not for the layout */
+	.roller-hold {
+		display: contents;
+	}
+	.dead-note {
+		margin: 0;
+		font-size: var(--font-size-sm);
+		color: var(--color-text-muted);
+	}
 	/* what you are BUILDING and what you already ROLLED are two things, so they are two cards with a
 	   gap — one continuous sheet made the Roll tab between them look like it was floating in the
 	   middle of nothing. The gap is the room the tab hangs into (`.roller`'s own bottom margin). */

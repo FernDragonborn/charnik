@@ -48,6 +48,12 @@
 		phone?: boolean;
 	} = $props();
 	const layoutControls = $derived(!asTab || combat.layout.arranging);
+	// What a dead character's sheet keeps live: the belongings, which are still handed out; the
+	// conditions and effects on the body, which are facts rather than acts (the Exhaustion level a
+	// revival reads is among them); and the notes and story. Every other panel is dimmed and takes
+	// no press, the way back being the head's I was revived.
+	const LIVE_WHILE_DEAD: readonly string[] = ['inventory', 'effects', CHARACTER_PANEL];
+	const stilled = $derived(combat.dead && !LIVE_WHILE_DEAD.includes(pid));
 	const characterTab = $derived(combat.layout.activeColumnTab(CHARACTER_TABS));
 
 	// keyed on `e.code`, so it is the physical arrow key on every layout (AGENTS.md ▸ Taste)
@@ -194,6 +200,8 @@
 	<!-- the panel's rows are ONE Tab stop, walked by the arrows (internals/ui.md ▸ Accessibility) -->
 	<div
 		class="panel-body"
+		class:stilled-contents={stilled}
+		inert={stilled}
 		data-panel={pid}
 		class:arranging={asTab && layoutControls}
 		use:rowGrid={PANEL_ROWS}
@@ -223,6 +231,7 @@
 	.panel-body {
 		display: contents;
 	}
+
 	.panel-body.arranging {
 		display: block;
 		padding-inline-start: calc(var(--space-5) + var(--space-2));
