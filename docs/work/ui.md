@@ -2,7 +2,7 @@
 
 > Tracker. Screens, the builder, accessibility and UI copy. The contracts are
 > [`../internals/ui.md`](../internals/ui.md); the ORDER is [`plan.md`](../plan.md) ▸ Implementation order.
-> Every open item gates 0.9.0, except ONBOARD and TEXT-SIZE, which are the 0.10.0 release's.
+> Every open item gates 0.9.0, except ONBOARD, which is the 0.10.0 release's.
 
 - [ ] **UKRAINIAN-TYPE · the Ukrainian text feels set in another type than the English.** A
   report: the Ukrainian reads differently from the English, and in some places — not yet named — the
@@ -59,12 +59,6 @@
   Five players answer it. If most never look for a choice on the row, the finding is about the shape
   (a standing control may be the wrong one), and the next step is drawing alternatives to it, not
   picking among the three.
-
-- [ ] **TEXT-SIZE · a setting that makes the text larger on the desktop — 0.10.0.** A player's
-  request: the desktop's text is too small for some, and the browser's zoom is not there in the
-  installed app. **Left:** a Settings control (a few steps, kept per device like the theme) that
-  scales the type tokens, and the layout driven at each step at the widths `shot.mjs` covers, so no
-  pane clips or overflows at the largest.
 
 - [ ] **ONBOARD · First-run onboarding — 0.10.0, added a piece at a time.** Not one flow designed
   whole: each piece lands on its own, and the first is the dice tray, which a new player most needs
