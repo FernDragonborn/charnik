@@ -570,8 +570,9 @@
 		<a href="#s6"><span class="n">06</span><span>Targets</span></a>
 		<a href="#s7"><span class="n">07</span><span>Formulas</span></a>
 		<a href="#s8"><span class="n">08</span><span>Getting it wrong</span></a>
-		<a href="#s9"><span class="n">09</span><span>Worked examples</span></a>
-		<a href="#s10"><span class="n">10</span><span>Where next</span></a>
+		<a href="#s9"><span class="n">09</span><span>Items</span></a>
+		<a href="#s10"><span class="n">10</span><span>Worked examples</span></a>
+		<a href="#s11"><span class="n">11</span><span>Where next</span></a>
 	</nav>
 
 	<main>
@@ -821,7 +822,7 @@ not is_wearing_armor and not is_wearing_shield ? set_base:ac:10+dex_mod+wis_mod<
 	<div class="kind">
 		<div class="kind-name">grant_resource</div>
 		<div class="kind-form"><code><span class="g-kind">grant_resource</span><span class="g-punc">:</span><span class="g-punc">&lt;</span><span class="g-slot">id</span><span class="g-punc">&gt;</span><span class="g-punc">:</span><span class="g-punc">&lt;</span><span class="g-slot">max</span><span class="g-punc">&gt;</span><span class="g-punc">:</span><span class="g-punc">&lt;</span><span class="g-slot">recharge</span><span class="g-punc">&gt;</span></code></div>
-		<div class="kind-desc">A pool with a size and a way back: <code>short</code>, <code>long</code>, <code>short_one</code>, <code>consumable</code>, <code>other</code>, or one carrying an amount like <code>long(2)</code> or <code>dawn(1d6+1)</code>. Rage, ki, an item's charges. Add <code>:spell:&lt;spell_id&gt;</code> to let this pool cast that spell without a slot; a comma list authorizes several spells from the same pool. <code>:spell:chosen</code> uses a feat's selected leveled spells, one separate pool per spell and repeatable feat instance. Without the suffix this pool cannot pay for spells.</div>
+		<div class="kind-desc">A pool with a size and a way back: <code>short</code>, <code>long</code>, <code>short_one</code>, <code>consumable</code>, <code>other</code>, or one carrying an amount like <code>long(2)</code> or <code>dawn(1d6+1)</code>. Rage, ki, an item's charges — a pool an item grants belongs to that one copy, so two wands of the same kind keep two counts. Add <code>:spell:&lt;spell_id&gt;</code> to let this pool cast that spell without a slot; a comma list authorizes several spells from the same pool. <code>:spell:chosen</code> uses a feat's selected leveled spells, one separate pool per spell and repeatable feat instance. Without the suffix this pool cannot pay for spells.</div>
 	</div>
 	<div class="kind">
 		<div class="kind-name">grant_roll</div>
@@ -894,7 +895,7 @@ not is_wearing_armor and not is_wearing_shield ? set_base:ac:10+dex_mod+wis_mod<
 	<div class="kind">
 		<div class="kind-name">on_event</div>
 		<div class="kind-form"><code><span class="g-kind">on_event</span><span class="g-punc">:</span><span class="g-punc">&lt;</span><span class="g-slot">event</span><span class="g-punc">&gt;</span><span class="g-punc">:</span><span class="g-punc">&lt;</span><span class="g-slot">action</span><span class="g-punc">&gt;</span></code></div>
-		<div class="kind-desc">When something happens to this character, do something. Today the event is <code>turn_start</code>, and the actions are a small fixed list — see <code>docs/internals/actions.md</code>. Combine with a guard for "only while bloodied": <code>is_bloodied ? on_event:turn_start:heal:5+con_mod</code>.</div>
+		<div class="kind-desc">When something happens to this character, do something. The events are <code>turn_start</code> and, on an item, <code>last_charge</code> (§9); the actions are a small fixed list — see <code>docs/internals/actions.md</code>. Combine with a guard for "only while bloodied": <code>is_bloodied ? on_event:turn_start:heal:5+con_mod</code>.</div>
 	</div>
 	<div class="kind">
 		<div class="kind-name">plugin</div>
@@ -1177,7 +1178,86 @@ disadvantage:attacked.spell        <span class="cmt">Spellguard Shield</span></c
 			</p>
 		</div>
 
-		<h2 id="s9"><span class="n">09</span><span>Worked examples, from the shipped rules</span></h2>
+		<h2 id="s9"><span class="n">09</span><span>Items: what a player does with one</span></h2>
+		<div class="measure">
+			<p>
+				What an item IS goes in its own row: its <code>category</code> is the shelf it sits on, its
+				<code>tags</code> say what it is (<code>finesse</code>, <code>attunement</code>), and its
+				<code>effects</code> say what holds while it is carried and which pools it grants. What a
+				player DOES with it — drink it, cast from it — is a row of <strong><code>resource_options</code></strong>,
+				the same table Flurry of Blows lives in, with the same columns and the same verbs. The item's
+				article in the compendium lists its acts and adds a new one for you, with the joins below
+				already filled.
+			</p>
+			<ul>
+				<li>
+					<code>granted_by</code> — the item that offers it, as <code>item:&lt;id&gt;</code>, or one
+					variety of it, as <code>option:&lt;id&gt;</code>. The act is offered once per inventory row
+					holding that item. Blank on an act paid from a pool: the copy holding the pool offers it.
+				</li>
+				<li>
+					<code>resource_id</code> — <code>item</code> pays with the item itself: <code>cost</code>
+					comes off the stack, and the last one leaves the inventory. A pool id pays from that copy's
+					charges instead, and the act is offered while the pool exists — while the item is worn or
+					attuned.
+				</li>
+				<li>
+					<code>cost</code> — how many. <code>x</code> asks the player at the press;
+					<code>x&lt;=3</code> asks, and offers no more than 3.
+				</li>
+				<li>
+					<code>action</code> — what it does, in the action verbs (<code>heal:2d4+2</code>,
+					<code>spend_resource:…</code>).
+					<strong><code>cast:&lt;spell&gt;[@&lt;level&gt;][+x][:dc&lt;n&gt;]</code></strong> casts a
+					spell from the item at that level, <code>+x</code> raising it by the charges spent past the
+					first, with the item's own save DC — no slot, no preparation.
+				</li>
+				<li>
+					<code>action_type</code> — <code>action</code>, <code>bonus_action</code>,
+					<code>reaction</code> or <code>free</code>.
+				</li>
+			</ul>
+			<p>
+				<strong>When an item's charges run out</strong>, its <code>effects</code> can say what follows:
+				<code>on_event:last_charge:[chance:&lt;dice&gt;&lt;cmp&gt;&lt;n&gt;:]&lt;outcome&gt;</code>. It
+				fires when an act spends the copy's pool from above 0 to 0. The chance is rolled into the log
+				with the guards' operators (<code>&lt; &lt;= &gt; &gt;= == !=</code>), and when it comes up the
+				app OFFERS the outcome as a button rather than doing it: <code>destroyed</code> removes the
+				item, <code>becomes:&lt;item id&gt;</code> turns it into that row of the same pack,
+				<code>regain:&lt;formula&gt;</code> rolls charges back. A pool that never refills
+				(<code>consumable</code>) and is spent to 0 shows its item as "(used)", with no hook at all.
+			</p>
+			<p>
+				<strong>A variety of an item</strong> — Potion of Greater Healing under Potions of Healing — is
+				an <code>options</code> row naming its parent in <code>option_of</code>. It may give its own
+				<code>rarity</code>, <code>cost</code> and <code>weight_lb</code>; a blank cell takes the
+				parent's.
+			</p>
+			<p>From the shipped packs:</p>
+		</div>
+		<div class="worked">
+			<figure>
+				<pre><code>grant_resource:wand_of_fireballs:7:dawn(1d6+1);on_event:last_charge:chance:1d20==1:destroyed</code></pre>
+				<figcaption>
+					<b>Wand of Fireballs' effects.</b> Seven charges back at dawn, and a 1 on the d20 crumbles it.
+				</figcaption>
+			</figure>
+			<figure>
+				<pre><code>wand_of_fireballs_cast · resource_id wand_of_fireballs · cost x&lt;=3 · cast:fireball@2+x:dc15</code></pre>
+				<figcaption>
+					<b>Its act.</b> Fireball at level 3 for one charge, a level more for each charge up to three.
+				</figcaption>
+			</figure>
+			<figure>
+				<pre><code>drink_potion_of_healing · resource_id item · cost 1 · heal:2d4+2 · bonus_action</code></pre>
+				<figcaption>
+					<b>Potion of Healing.</b> Granted by <code>option:potion_of_healing</code> — the common
+					variety, drunk for its own dice.
+				</figcaption>
+			</figure>
+		</div>
+
+		<h2 id="s10"><span class="n">10</span><span>Worked examples, from the shipped rules</span></h2>
 		<div class="measure">
 			<p>Every one of these is a real cell in the SRD packs.</p>
 		</div>
@@ -1249,14 +1329,14 @@ grant_proficiency:partial_up:check.con</code></pre>
 			</figure>
 		</div>
 
-		<h2 id="s10"><span class="n">10</span><span>Where to go next</span></h2>
+		<h2 id="s11"><span class="n">11</span><span>Where to go next</span></h2>
 		<div class="measure">
 			<ul>
 				<li>
 					<code>docs/internals/effects.md</code> — the normative specification: the same vocabulary
 					with the reasoning, the ordering rules and the invariants.
 				</li>
-				<li><code>docs/internals/actions.md</code> — what <code>on_event</code> can actually do.</li>
+				<li><code>docs/internals/actions.md</code> — what <code>on_event</code> and an option's <code>action</code> can actually do, every verb.</li>
 				<li>
 					<code>docs/internals/plugins.md</code> — writing a plugin, for when the vocabulary
 					genuinely cannot say it.
@@ -1277,7 +1357,7 @@ grant_proficiency:partial_up:check.con</code></pre>
 
 <script>
 	/* Which section you are reading, marked in the rail. A scroll position rather than an
-	   IntersectionObserver: the sections here are wildly uneven — §5 is a third of the page and §10 is
+	   IntersectionObserver: the sections here are wildly uneven — §5 is a third of the page and §11 is
 	   four lines — and an observer answers "which is visible", which is a different question from "which
 	   one am I in". The last heading above a line near the top of the viewport IS the answer. */
 	(() => {

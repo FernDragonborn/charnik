@@ -173,7 +173,7 @@ how exhausted they are. The full list of what a guard can ask is in §7.
 | Effect | Write it as | What it does |
 | --- | --- | --- |
 | `grant_proficiency` | `grant_proficiency:[<rung>:]<target>` | Proficiency, at one of the rungs: `partial` (half your bonus, rounded down — Jack of All Trades), `partial_up` (the same half, rounded up — 2014 Remarkable Athlete), `proficient` (the default when you write no rung), `expertise`. Rungs combine by taking the highest, so a grant never demotes what a character already has. The trace names YOUR feature, whatever the rung. |
-| `grant_resource` | `grant_resource:<id>:<max>:<recharge>[:spell:<id-or-chosen>]` | A pool with a size and a way back: `short`, `long`, `short_one`, `consumable`, `other`, or one carrying an amount like `long(2)` or `dawn(1d6+1)`. Rage, ki, an item's charges. Add `:spell:<spell_id>` to let this pool cast that spell without a slot; a comma list authorizes several spells from the same pool. `:spell:chosen` uses a feat's selected leveled spells, one separate pool per spell and repeatable feat instance. Without the suffix this pool cannot pay for spells. |
+| `grant_resource` | `grant_resource:<id>:<max>:<recharge>[:spell:<id-or-chosen>]` | A pool with a size and a way back: `short`, `long`, `short_one`, `consumable`, `other`, or one carrying an amount like `long(2)` or `dawn(1d6+1)`. Rage, ki, an item's charges — a pool an item grants belongs to that one copy, so two wands of the same kind keep two counts. Add `:spell:<spell_id>` to let this pool cast that spell without a slot; a comma list authorizes several spells from the same pool. `:spell:chosen` uses a feat's selected leveled spells, one separate pool per spell and repeatable feat instance. Without the suffix this pool cannot pay for spells. |
 | `grant_roll` | `grant_roll:<id>:<expr>[:<limit>]` | A named die the feature lets you roll — Sneak Attack, Bardic Inspiration. It becomes a chip you can tap. Add `:turn` when the rule says "once per turn": the sheet then marks the roll used when it is made, and clears the mark on the next turn. |
 | `grant_value` | `grant_value:<id>[.<qualifier>]:<expr>` | A named number the row states about one attack — what a miss still deals (`miss_damage`), the DC of a save the hit forces (`save_dc.con`). It changes nothing: the attack row prints it beside the property's name. Works on a weapon property's row; anywhere else there is no attack to state it for, and it is flagged. |
 | `weapon_rule` | `weapon_rule:<dex\|die>:<scope>[:<roll id>]` | What a feature lets an attack its scope names do: `dex` — resolve from Dexterity, the player's call as a finesse weapon's is; `die` — roll the named `grant_roll` in place of the weapon's own damage die where it is the bigger. A rule holds only while every weapon wielded is one some token of the same word names ("wielding only Monk weapons"). Martial Arts is a `dex` and a `die` token per kind of monk weapon, guarded by `not is_wearing_armor and not is_wearing_shield`; the 2014 "simple melee weapons that don't have the two-handed or heavy property" is `simple,melee,!two_handed,!heavy`. |
@@ -196,7 +196,7 @@ how exhausted they are. The full list of what a guard can ask is in §7.
 
 | Effect | Write it as | What it does |
 | --- | --- | --- |
-| `on_event` | `on_event:<event>:<action>` | When something happens to this character, do something. Today the event is `turn_start`, and the actions are a small fixed list — see [`../internals/actions.md`](../internals/actions.md). Combine with a guard for "only while bloodied": `is_bloodied ? on_event:turn_start:heal:5+con_mod`. |
+| `on_event` | `on_event:<event>:<action>` | When something happens to this character, do something. The events are `turn_start` and, on an item, `last_charge` (§9); the actions are a small fixed list — see [`../internals/actions.md`](../internals/actions.md). Combine with a guard for "only while bloodied": `is_bloodied ? on_event:turn_start:heal:5+con_mod`. |
 | `plugin` | `plugin:<namespace>:<handler>[:<args>]` | Hands off to an installed plugin. It is a *reference* to a handler, never code in your CSV. See [`../internals/plugins.md`](../internals/plugins.md). |
 
 ---
@@ -363,7 +363,51 @@ which is the thing the whole design is arranged to prevent.
 
 ---
 
-## 9 · Worked examples, from the shipped rules
+## 9 · Items: what a player does with one
+
+What an item IS goes in its own row: its `category` is the shelf it sits on, its `tags` say what it
+is (`finesse`, `attunement`), and its `effects` say what holds while it is carried and which pools
+it grants. What a player DOES with it — drink it, cast from it — is a row of
+**`resource_options`**, the same table Flurry of Blows lives in, with the same columns and the
+same verbs. The item's article in the compendium lists its acts and adds a new one for you, with
+the joins below already filled.
+
+| Column | For an item's act |
+| --- | --- |
+| `granted_by` | The item that offers it, as `item:<id>` — or one variety of it, as `option:<id>`. The act is offered once per inventory row holding that item. Blank on an act paid from a pool: the copy holding the pool offers it. |
+| `resource_id` | `item` pays with the item itself: `cost` comes off the stack, and the last one leaves the inventory. A pool id pays from that copy's charges instead, and the act is offered while the pool exists — while the item is worn or attuned. |
+| `cost` | How many. `x` asks the player at the press; `x<=3` asks, and offers no more than 3. |
+| `action` | What it does, in the action verbs (`heal:2d4+2`, `spend_resource:…`). **`cast:<spell>[@<level>][+x][:dc<n>]`** casts a spell from the item at that level, `+x` raising it by the charges spent past the first, with the item's own save DC — no slot, no preparation. |
+| `action_type` | `action`, `bonus_action`, `reaction` or `free`. |
+
+**When an item's charges run out**, its `effects` can say what follows:
+`on_event:last_charge:[chance:<dice><cmp><n>:]<outcome>`. It fires when an act spends the copy's
+pool from above 0 to 0. The chance is rolled into the log with the guards' operators
+(`< <= > >= == !=`), and when it comes up the app OFFERS the outcome as a button rather than doing
+it: `destroyed` removes the item, `becomes:<item id>` turns it into that row of the same pack,
+`regain:<formula>` rolls charges back. A pool that never refills (`consumable`) and is spent to 0
+shows its item as "(used)", with no hook at all.
+
+**A variety of an item** — Potion of Greater Healing under Potions of Healing — is an `options` row
+naming its parent in `option_of`. It may give its own `rarity`, `cost` and `weight_lb`; a blank
+cell takes the parent's.
+
+From the shipped packs:
+
+```
+grant_resource:wand_of_fireballs:7:dawn(1d6+1);on_event:last_charge:chance:1d20==1:destroyed
+        Wand of Fireballs' effects: seven charges back at dawn, and a 1 on the d20 crumbles it.
+
+wand_of_fireballs_cast · resource_id wand_of_fireballs · cost x<=3 · cast:fireball@2+x:dc15
+        Its act: Fireball at level 3 for one charge, a level more for each charge up to three.
+
+drink_potion_of_healing · resource_id item · cost 1 · heal:2d4+2 · bonus_action
+        granted_by option:potion_of_healing — the common variety, drunk for its own dice.
+```
+
+---
+
+## 10 · Worked examples, from the shipped rules
 
 Every one of these is a real cell in the SRD packs.
 
@@ -401,11 +445,12 @@ min_die:damage:two_handed,melee:3;min_die:damage:versatile,melee:3
 
 ---
 
-## 10 · Where to go next
+## 11 · Where to go next
 
 - [`../internals/effects.md`](../internals/effects.md) — the normative specification: the same
   vocabulary with the reasoning, the ordering rules and the invariants.
-- [`../internals/actions.md`](../internals/actions.md) — what `on_event` can actually do.
+- [`../internals/actions.md`](../internals/actions.md) — what `on_event` and an option's `action`
+  can actually do, every verb.
 - [`../internals/plugins.md`](../internals/plugins.md) — writing a plugin, for when the vocabulary
   genuinely cannot say it.
 - **Settings ▸ Content health**, in the app — everything Charnik could not read in the content you

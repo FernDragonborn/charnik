@@ -7,6 +7,12 @@ that were still text, and a pass over every screen for what a player could not r
 
 ### The play screen at every width
 
+- **A dead character's sheet is dimmed and cannot act**: no roll, no cast, no rest. The inventory,
+  the effects and the character's own panel stay live, so belongings can still be handed on.
+- **A step of time just passed can be taken back**: beside +1 rd, +1 min, +10 min and +1 hr stands
+  the step back from the last one, and the log says how much time passed.
+- **A pool's stepper is one capsule** at a finger's size, with Restore an icon beside it.
+
 - **Dodge does what it says.** Taking it in combat puts on Dodging — attacks against you at
   disadvantage, your DEX saves at advantage — until your next turn, ending early if you are
   incapacitated or your speed is 0; Patient Defense puts on the same. A phone's line says what it
@@ -89,6 +95,21 @@ that were still text, and a pass over every screen for what a player could not r
   while one is being read.
 
 ### New
+
+- **Items act from the inventory.** A Potion of Healing is drunk from its own row and heals the dice
+  its edition prints; a wand casts its spell at the wand's own save DC, choosing how many charges to
+  spend up to its cap. Two wands of the same kind keep two counts.
+- **An item's last charge says what becomes of it**: the d20 is rolled into the log, and a notice
+  offers to remove the item or turn it into what it becomes. An item whose charges never come back
+  reads "(used)" once spent.
+- **An item's article lists what it does** — for each of its varieties too — and adds a new act
+  already paid with the item.
+- **Text size on the desktop**: Settings ▸ General offers standard, large and larger. Only the type
+  grows; under a finger the system's own text size applies.
+- **The dice tray by the mouse alone**: a damage group without a type offers its types in a menu, a
+  type is taken off by its ×, and *effects* in the tray's header offers the character's active
+  effects.
+- **A note card is met in a session**, and the journal shows it under that session.
 
 - **Characters export to a file and import back**, from Settings ▸ Data, on the desktop and the web.
 - **An article in both editions is one row** in the list and in search, with a switch beside its
@@ -183,6 +204,8 @@ that were still text, and a pass over every screen for what a player could not r
 
 ### Building a character
 
+- **A notice in the builder stands under the inspector's title**, at its width, in every layout.
+
 - **The phone builder gives the character name its own labelled row.**
 
 - **Creation waits for every choice it needs**: standard-array values not given out, a 2024
@@ -241,6 +264,9 @@ that were still text, and a pass over every screen for what a player could not r
 
 ### Your data
 
+- **Potion of Healing is one article**: the Adventuring Gear row is the common variety of Potions of
+  Healing, at its price and weight, and a character carrying the old row carries the new one.
+
 - **An edit you kept survives the next pack update**, and Content health lists such files with a way
   to hand each back.
 - **Undoing a pack update asks** what becomes of the changes made since — keep, carry over, or
@@ -258,6 +284,13 @@ that were still text, and a pass over every screen for what a player could not r
   other's settings.
 
 ### For content authors
+
+- **An item's acts are `resource_options` rows** with `granted_by` `item:<id>` or a variety's
+  `option:<id>` and `resource_id` `item` (paid with the item itself); `cast:<spell>@<level>:dc<n>`
+  casts from an item, and an `x` cost is capped as `x<=3`.
+- **`on_event:last_charge`** says what an item's last charge does: `destroyed`, `becomes:<item>` or
+  `regain:<formula>`, after an optional `chance:<dice><cmp><n>`.
+- **An option row takes `cost` and `weight_lb`**, an item variety's own price and weight.
 
 - **New effect vocabulary**: `roll_slot:<formula>`, `roll_confirm_spend:<formula>`,
   `recover_pact_slots:half_up`, `attack_pick:<scope>`, `cadence:turn`, `ends_with`,
