@@ -134,64 +134,26 @@ stay semi-manual.
   `granted_by`. Remaining feature rows include Cunning Action, Fast Hands, Stillness of Mind,
   Self-Restoration, Tranquility, and Countercharm. Dark One's Blessing lets the player report
   dropping a creature for `temp_hp:cha_mod+class_level.warlock`.
-- [ ] **ITEM-ACTS · what a player does WITH an item, and what happens when its charges run out.**
-  Today Use exists only for three categories (`potion`, `scroll`, `ammunition` in
-  `character/inventory.ts`), spends one from the stack and does nothing else: a potion of healing
-  heals nobody, and the Adventuring Gear Potion of Healing, Antitoxin, Alchemist's Fire, Acid, Holy
-  Water, Oil, Rations and Torch have no Use at all. The maintainer's decisions:
-  - **Each layer answers one question.** `category` is the shelf (grouping, sorting); `tags` are
-    what the item IS (`attunement`, `finesse`); `effects` is what holds while it is carried, the
-    pools it grants, and `on_event` for what happens on its own; a `resource_options` row is what
-    the player can DO with it — the same table, columns and verbs as Flurry of Blows. The category
-    list in `inventory.ts` goes; nothing marks an item consumable.
-  - **An item's act is a `resource_options` row whose `granted_by` is the item or its variety** in
-    the `type:id` form `option_of` already uses: `item:antitoxin`, `option:potion_of_greater_healing`.
-    It is offered once per inventory entry that holds that row — two stacks of the same potion are two
-    Use buttons.
-  - **`resource_id = item` pays with that stack**: the option spends `cost` of the entry's quantity
-    and the last one leaves the inventory. No id, so a variety and a homebrew copy pay with
-    themselves. A stack-paid act is offered while the item is anywhere in the inventory; a
-    charge-paid one only while its pool exists, which is when the item is equipped or attuned.
-    Several things in one use is the existing `a;b` action list. Giving a potion to someone else is
-    a second option with a `note:`, as Lay On Hands (another creature) is, until E4 lets an act
-    reach another creature.
-  - **Paying with charges is an ordinary pool** (`grant_resource` in `effects`, as the wands are
-    now), and each spell an item casts is its own option row with its own `cost` — Staff of Fire's
-    Burning Hands 1, Fireball 3. **A pool an item grants belongs to that inventory entry**, keyed by
-    the entry's GUID in `play.resourcesSpent`: today the key is the pool id alone, so two Wands of
-    Fireballs share seven charges. Saves holding the bare key migrate onto the entry. Wand of
-    Fireballs' "1 to 3 charges, a level per extra charge" is an `x` cost with `cast:fireball@2+x`;
-    the cap is the cost `x<=3`. The verb **`cast:<spell>[@<level>][:dc<N>]`** casts it, the item's
-    fixed save DC in the verb (`docs/internals/actions.md`).
-  - **A random count is a stack, not a pool.** Necklace of Fireballs' 1d6+3 beads and Beads of
-    Force are a quantity the player types; a pool's max is a fixed number.
-  - **When an item's pool reaches 0, `on_event:last_charge:<outcome>` fires**, optionally behind
-    `chance:<dice><comparison><n>` with the guards' operators (`< <= > >= == !=`):
-    `on_event:last_charge:chance:1d20==1:destroyed`. Outcomes are an open list: `destroyed` ·
-    `becomes:<item id>` (Staff of Striking and of the Woodlands become a Quarterstaff, Staff of
-    Power a +2 one) · `regain:<formula>` (Staff of the Magi on a 20). The app rolls into the log and
-    OFFERS the outcome as a button — Remove, Replace, Regain — and the log's undo takes it back.
-  - **A pool that never refills (`consumable`) at 0 shows the item as "(used)"** after its name,
-    derived and never stored, so undoing the spend removes the mark. That is all Ring of Three
-    Wishes' "becomes nonmagical" means here: no outcome word for it.
-  - **Option rows get `cost` and `weight_lb`**, the item columns' names, so a variety carries its
-    own price. Potion of Healing is then ONE article: the Adventuring Gear row goes and its 50 GP
-    and ½ lb move to the common variety of Potions of Healing, in both editions.
-  - **An item's acts are added and edited from its article** in the compendium, as its linked rows
-    are: they live in another file, and an item whose acts need a spreadsheet breaks "everything is
-    doable from the UI". Ammunition stays spent by the attack, not by Use.
-  Built: the per-copy pool, the `item` payer and the item `granted_by`, and the four Potions of Healing
-  drink in both packs, the "(used)" mark, and `last_charge` with its three outcomes on every item that
-  has a pool. Unbuilt: the pools of the charged items still written as a `note:` (Staff of Fire,
-  of Frost, of Power, of the Magi, of the Woodlands, the Scarab, the Talismans) and their hooks;
-  Staff of Power's "keeps its +2", which `becomes` cannot say yet; `cast` on the staffs, rods and
-  scrolls (the six wands cast in both packs; Wand of Binding's Assisted Escape and Wand of Fear are
-  still prose), and the content rows for every other SRD potion, scroll and throwable, which ride
-  SRD-CONVERTER (`content.md`) as the prose-held facts they are; the category list in
-  `inventory.ts` goes once they do. The option columns are built, and Potion of Healing is one
-  article. Finding: the pack's `weight_lb` holds no fraction — the Potion of Healing the SRD weighs
-  at ½ lb reads 1, and a vial or Antitoxin reads blank — which is the converter's to correct.
-  An item's acts are listed, added and opened from its article and from each variety's.
+- [~] **ITEM-ACTS · what a player does WITH an item, and what happens when its charges run out.**
+  Built to `../internals/actions.md` ▸ an item's act, `../internals/effects.md` ▸ an item's pool and
+  its last charge, and `../internals/content.md` ▸ linked tables and option varieties: an act is a
+  `resource_options` row granted by the item or its variety, paid with the stack (`resource_id =
+  item`) or with the copy's own pool; `cast:<spell>[@<level>][:dc<N>]` and a capped `x<=N` cost;
+  `on_event:last_charge` with `destroyed`, `becomes` and `regain`, offered and never applied; the
+  "(used)" mark; a variety's own `cost` and `weight_lb`, with Potion of Healing one article; acts
+  listed and added from the article. Shipped: the four Potions of Healing drink and the six wands
+  cast in both packs, and every item with a pool says what its last charge does.
+  **Left:**
+  - the pools of the charged items still written as a `note:` (Staff of Fire, of Frost, of Power,
+    of the Magi, of the Woodlands, the Scarab, the Talismans) and their hooks; `cast` on the staffs,
+    rods and scrolls; Wand of Binding's Assisted Escape and Wand of Fear;
+  - Staff of Power's "keeps its +2", which `becomes` cannot say yet;
+  - the act rows of every other SRD potion, scroll and throwable (Antitoxin, Alchemist's Fire, Acid,
+    Holy Water, Oil, Rations, Torch…), which ride SRD-CONVERTER (`content.md`) as the prose-held
+    facts they are; the category list in `character/inventory.ts` (`potion`, `scroll`,
+    `ammunition`) goes once they do, ammunition staying spent by the attack;
+  - the pack's `weight_lb` holds no fraction: the Potion of Healing the SRD weighs at ½ lb reads 1,
+    a vial or Antitoxin reads blank — the converter's to correct.
 - [ ] **A17 · what a 2014 Book of Shadows holds besides the warlock's own spells.** A Tome
   warlock casts rituals: Pact Boon is a choice of three, Book of Ancient Secrets is an invocation
   that requires Pact of the Tome, and holding it gives the warlock `ritual_source: prepared` —

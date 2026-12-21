@@ -276,8 +276,9 @@ row. An option that points at nothing is listed in content health (`optionJoinIs
 `choice_options` stays what it is: a damage type is a word the vocabulary already knows, and a row
 per word would be rows that say nothing. `species_option` is not folded into `option` either — it
 carries three columns and a `kind` of its own, and merging it is a migration with no
-player-visible gain. An option does not make a consumable act: a Potion of Healing's variety gives
-the row a name and a rarity, and drinking stays the player's.
+player-visible gain. What an item or a variety DOES is not an option column: it is a
+`resource_options` row the variety grants (`granted_by` `option:<id>` — a Potion of Healing's
+variety is drunk for its own dice; `actions.md` ▸ an item's act).
 
 **An entry the book prints once is filed under every rarity it is found at** (`options.ts` ▸
 `itemRarities`): each rung's where `bonus_choice` states them, each variety's where the varieties
