@@ -289,6 +289,9 @@ const noteCard = z.object({
 	text: z.string().default(''),
 	/** A thing to do that is done stays, struck through, until the player removes it. */
 	done: z.boolean().default(false),
+	/** The journal session the card was met in, by its heading's words; absent for a card kept
+	 *  outside any session. The journal shows it under that session. */
+	session: z.string().optional(),
 });
 export type NoteCard = z.infer<typeof noteCard>;
 

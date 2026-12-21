@@ -1,6 +1,17 @@
 import { describe, expect, it } from 'vitest';
 import { NOTE_CARD_KIND, type NoteCard } from '#lib/character/schema.ts';
-import { addCard, cardKinds, countOfKind, groupCards, removeCard, updateCard } from './note-cards';
+import {
+	addCard,
+	cardKinds,
+	cardsOfSession,
+	countOfKind,
+	followRenamedSessions,
+	groupCards,
+	orphanSessions,
+	removeCard,
+	setCardSession,
+	updateCard,
+} from './note-cards';
 
 const card = (id: string, kind: string, name: string, text = ''): NoteCard => ({
 	id,
@@ -47,5 +58,22 @@ describe('note cards', () => {
 		expect(done.find((c) => c.id === '4')?.done).toBe(true);
 		expect(removeCard(done, '4').map((c) => c.id)).toEqual(['1', '2', '3', '5']);
 		expect(CARDS).toHaveLength(4);
+	});
+
+	it('JOURNAL-CARDS: a card is met in a session, taken out of it, and follows its heading renamed', () => {
+		const met = setCardSession(CARDS, '1', 'Session 1');
+		expect(cardsOfSession(met, 'Session 1').map((c) => c.id)).toEqual(['1']);
+		expect('session' in (setCardSession(met, '1', null)[0] ?? {})).toBe(false);
+		const renamed = followRenamedSessions(
+			met,
+			['Session 1', 'Session 2'],
+			['The mill', 'Session 2'],
+		);
+		expect(cardsOfSession(renamed, 'The mill').map((c) => c.id)).toEqual(['1']);
+		// a heading added or taken away moves nothing; the card's session is then shown apart
+		const added = followRenamedSessions(met, ['Session 1'], ['Prologue', 'Session 2']);
+		expect(added).toBe(met);
+		expect(orphanSessions(added, ['Prologue', 'Session 2'])).toEqual(['Session 1']);
+		expect(orphanSessions(met, ['Session 1'])).toEqual([]);
 	});
 });

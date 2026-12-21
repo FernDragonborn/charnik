@@ -79,3 +79,7 @@ export function removeJournalLine(text: string, at: number): string {
 	lines.splice(at, 1);
 	return lines.join('\n');
 }
+
+/** Every session's heading, in the order written. */
+export const journalHeadings = (text: string): string[] =>
+	text.split('\n').filter(isHeading).map(headingWords);

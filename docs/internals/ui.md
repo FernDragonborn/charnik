@@ -107,7 +107,12 @@ player's own and a note written before the journal existed is a session with no 
 at the top joins the session written last, New session writes the next "Session N" under it, the
 newest session stands first and folds, and a press on a line edits that line alone; the whole text
 stays behind Edit as text. **Cards** (`note-cards.ts`) are `play.cards` by kind — people, places,
-things to do — found by search or by kind, a thing to do struck through when done. Removing a note or
+things to do — found by search or by kind, a thing to do struck through when done. The two are one
+record read two ways: a card carries the session it was met in (`session`, the heading's words;
+absent for one kept outside any session), the Journal shows each session's cards under its notes with
+a Card press that makes one there, and an open card picks its kind and its session, or none. A heading
+renamed through Edit takes its cards along by place while the count of headings holds; a card whose
+heading is gone stands under the words it still names, at the Journal's foot, until it is moved. Removing a note or
 a card says so with Undo. A layout saved with the Features and Notes panels gets Character where
 Features stood (`PANEL_RENAMED`). On the phone the panel is the Bio tab, its Story holding the portrait
 and the facts the name's popover lists as well.

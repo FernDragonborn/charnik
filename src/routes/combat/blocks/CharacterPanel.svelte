@@ -12,6 +12,7 @@
 	import NoteLines from './NoteLines.svelte';
 	import CharacterJournal from './CharacterJournal.svelte';
 	import CharacterCards from './CharacterCards.svelte';
+	import { journalHeadings } from '../journal';
 	import SegmentTabs from './SegmentTabs.svelte';
 	import CharacterFacts from '../narrow/CharacterFacts.svelte';
 
@@ -66,9 +67,9 @@
 			/>
 			<div id="notes-body" role="tabpanel" aria-labelledby={`notes-tab-${notesTab}`}>
 				{#if notesTab === NOTES_TAB.cards}
-					<CharacterCards bind:cards={c.play.cards} />
+					<CharacterCards bind:cards={c.play.cards} sessions={journalHeadings(c.play.notes)} />
 				{:else}
-					<CharacterJournal bind:value={c.play.notes} />
+					<CharacterJournal bind:value={c.play.notes} bind:cards={c.play.cards} />
 				{/if}
 			</div>
 		{:else}
