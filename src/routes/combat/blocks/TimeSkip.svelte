@@ -14,11 +14,13 @@
 	// key → rounds (1 round = 6 s → 1 min = 10 rd, 10 min = 100 rd, 1 hr = 600 rd). The step is the
 	// app's own vocabulary, and its abbreviation is not "rd" in every language
 	const STEPS = [
-		['combat.timeSkip.round', 1],
-		['combat.timeSkip.minute', 10],
-		['combat.timeSkip.tenMinutes', 100],
-		['combat.timeSkip.hour', 600],
+		['combat.timeSkip.round', 1, 'combat.timeSkip.roundBack'],
+		['combat.timeSkip.minute', 10, 'combat.timeSkip.minuteBack'],
+		['combat.timeSkip.tenMinutes', 100, 'combat.timeSkip.tenMinutesBack'],
+		['combat.timeSkip.hour', 600, 'combat.timeSkip.hourBack'],
 	] as const;
+	/** The step a press back would take back, named as the step it was. */
+	const backStep = $derived(STEPS.find(([, rounds]) => rounds === combat.lastTimeStep));
 	/** While a GM's request widens the playbar beside it, the two long steps give way — folding
 	 *  their width as well as their ink, so nothing after them jumps. */
 	const FOLDING_FROM = 2;
@@ -27,6 +29,18 @@
 
 <section class="combat-bar">
 	<span class="bar-label"><Icon name="timer" size={13} /> {$_('combat.timeSkip.title')}</span>
+	{#if backStep}
+		<button
+			type="button"
+			class="step back"
+			aria-label={$_('combat.timeSkip.back', { values: { rounds: backStep[1] } })}
+			onclick={combat.stepTimeBack}
+			use:provenance={$_('combat.timeSkip.back', { values: { rounds: backStep[1] } })}
+		>
+			<Icon name="undo-2" size={12} />
+			{$_(backStep[2])}
+		</button>
+	{/if}
 	{#each STEPS as [key, rounds], i (key)}
 		<button
 			type="button"

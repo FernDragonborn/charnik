@@ -153,6 +153,9 @@ export function nextTurn(character: Character, ctx: PlayContext): PlayOutcome {
 	return expireTimedEffects({ ...character, play }, ctx);
 }
 
+/** The log line of time passed — its `rounds` is what a step back names. */
+export const TIME_PASSED_KEY = 'combat.timeSkip.passed';
+
 /** Pass time OUT of combat — `rounds` of six seconds each — and expire what ran out, so a ten-round
  *  Bless cast outside a fight ends instead of hanging until a rest. No turn is being taken, so the
  *  slots are left alone. */
@@ -162,8 +165,15 @@ export function advanceTime(
 	ctx: PlayContext,
 ): PlayOutcome {
 	if (rounds <= 0) return quietly(character);
-	const play = { ...character.play, round: character.play.round + Math.floor(rounds) };
-	return expireTimedEffects({ ...character, play }, ctx);
+	const passed = Math.floor(rounds);
+	const play = { ...character.play, round: character.play.round + passed };
+	const expired = expireTimedEffects({ ...character, play }, ctx);
+	// its own line, so the step is in the log with what it changed, and a step back takes it back
+	const line = {
+		name: { text: `${passed} rounds passed`, key: TIME_PASSED_KEY, values: { rounds: passed } },
+		kind: LOG_KIND.time,
+	};
+	return { ...expired, log: [line, ...expired.log] };
 }
 
 /** Record that something once-per-turn was done. Out of combat there is no turn to hold it. */

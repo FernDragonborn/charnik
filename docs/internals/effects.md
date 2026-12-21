@@ -476,7 +476,10 @@ amount for one trigger and ignoring it for the other made the example in the lin
 **Dawn and dusk are not rests.** RAW ties a wand to the hour, and eight hours from noon is not dawn,
 so sleeping never refills one; the player presses **Dawn** (or **Dusk**) in the pass-time bar, which
 is shown only when this character HAS such a pool. The app has no clock, and inventing one to decide
-when a day turned would be the tracker deciding rather than surfacing.
+when a day turned would be the tracker deciding rather than surfacing. A step of the bar is an act
+of its own in the log (`LOG_KIND.time`, the rounds it passed), so while it is the newest act the bar
+offers it back beside the steps forward (`−1 min`), through the log's own take-back: the round counter
+and every effect it expired come back, and there is one way back, not two.
 
 **Item charges are an ordinary pool, not a second counter.** A charged item says
 `grant_resource:<id>:<charges>:<trigger(amount)>` in its own `effects` cell, and an equipped or
