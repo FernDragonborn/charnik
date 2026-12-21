@@ -58,6 +58,7 @@
 	import type { FilledMeta } from '#lib/content/meta.ts';
 	import type { RestampFailure } from '#lib/content/restamp.ts';
 	import { Toaster } from 'svelte-sonner';
+	import { noticeAnchor } from '#lib/toast/notice-anchor.svelte.ts';
 	import { toast, toastFailure } from '#lib/toast/toast.ts';
 	import { takeFlash, takeReloadMark } from '#lib/stores/flash.ts';
 	import { externalLinkToOpen, shouldCancelNavigation } from '#lib/util/links.ts';
@@ -669,9 +670,9 @@
 </div>
 
 <!-- in a narrow window the top is the hit points: a notice takes the log's strip over the tab bar
-     instead (P37) -->
+     instead (P37) — unless a pane holds the notices at its head (`anchorNotices`) -->
 <Toaster
-	position={narrowBar.current ? 'bottom-center' : 'top-center'}
+	position={narrowBar.current && !noticeAnchor.held ? 'bottom-center' : 'top-center'}
 	mobileOffset={{ bottom: 'var(--space-8)' }}
 	theme={toasterTheme}
 	richColors

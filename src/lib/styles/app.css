@@ -140,6 +140,19 @@ select optgroup {
 	--gray4: var(--color-border-strong);
 	--gray12: var(--color-text);
 }
+/* A pane holding the notices (`anchorNotices`) puts them under its own title, its width: the card
+ * stands where the press that raised it was. */
+:root[data-notice-anchored] [data-sonner-toaster][data-sonner-theme] {
+	inset-inline: auto;
+	left: var(--notice-left);
+	top: calc(var(--notice-top) + var(--space-2));
+	width: var(--notice-width);
+	transform: none;
+}
+/* the library sets its own width on the toaster in-line, so the card is sized itself */
+:root[data-notice-anchored] [data-sonner-toaster][data-sonner-theme] [data-sonner-toast] {
+	width: var(--notice-width);
+}
 /* A roll's card stands at the top of the screen, where a menu dropped from the head or the rail also
  * opens: while a surface the player is pressing in is open, the notices go under it (menus 51,
  * drawers and the head's surfaces 61), still over the page (30 at most). A modal dialog keeps them
