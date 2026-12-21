@@ -9,7 +9,6 @@ packages:
 #   js-yaml           → via stylelint / eslint config loading
 #   brace-expansion   → via minimatch/glob
 #   fast-uri          → via ajv
-#   minimatch         → glob escaping and globparts DoS (GHSA-c859-jr93-m5j4, GHSA-g3hv-75wg-m249), via madge
 overrides:
   esbuild@<=0.24.2: '>=0.25.0'
   cookie@<0.7.0: '~0.7.2'
@@ -18,7 +17,6 @@ overrides:
   js-yaml@<4.3.1: '>=4.3.1'
   brace-expansion@<5.0.12: '>=5.0.12'
   fast-uri@<4.2.3: '>=4.2.3'
-  minimatch@>=7.0.0 <11.0.8: '>=11.0.8'
 
 # Approve install/postinstall build scripts (pnpm 11 blocks the rest by default for
 # supply-chain safety). esbuild builds its native binary, simple-git-hooks installs the
