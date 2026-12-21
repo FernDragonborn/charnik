@@ -165,7 +165,8 @@
 
 {#if !arranging || grouped}
 	{#each mine.runs as run, index (`${index}:${run.kind}`)}
-		<div class="mine-run">
+		{@const stilled = combat.dead && run.kind !== MINE_KIND.item}
+		<div class="mine-run" class:stilled inert={stilled}>
 			{#if run.kind === MINE_KIND.attack}
 				<AttacksPanel layoutControls={false} only={run.ids} />
 			{:else if run.kind === MINE_KIND.action}

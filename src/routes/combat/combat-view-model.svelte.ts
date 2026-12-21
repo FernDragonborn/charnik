@@ -136,6 +136,10 @@ class CombatVM {
 	/* The HP verbs stay ON the view-model: `hpMax` and `die` are declared on two sibling subsystems'
 	   host interfaces, the panels bind `healAmount`/`hpAmount`, and the behavioural tests drive all
 	   of them from here (ui.md ▸ Splitting a large view). */
+	/** A dead character's sheet cannot act: what reads this stills the presses that would. */
+	get dead(): boolean {
+		return (this.character?.play.death ?? null) !== null;
+	}
 	get hpMax(): number {
 		return this.hp.hpMax;
 	}

@@ -62,6 +62,8 @@
 		class="combat-grid"
 		class:has-resources={s.resources.length}
 		class:stacked={!tiles}
+		class:stilled={combat.dead}
+		inert={combat.dead}
 		data-region={tiles ? '' : undefined}
 		aria-label={$_('combat.section.combat')}
 	>

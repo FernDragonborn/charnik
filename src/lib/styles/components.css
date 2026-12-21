@@ -1391,3 +1391,11 @@ select.text-field {
 :root[data-motion='reduced'] .phone-drawer {
 	transition: none;
 }
+
+/* --- a dead character's sheet (DEAD-SHEET): what would act stands dimmed, beside `inert`, which takes
+   its presses away. `-contents` is for a wrapper with no box of its own (`display: contents`). --- */
+.stilled,
+.stilled-contents > * {
+	opacity: 0.45;
+	filter: grayscale(1);
+}
