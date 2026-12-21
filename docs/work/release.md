@@ -400,10 +400,6 @@
   compendium entry, the builder, translate and every Settings tab, a deep link opened cold, and the
   offline shell, with no request outside the base and no 404. **Left:** the live table
   (`table-link.md` ▸ Driving a live table) on 3.x, before the next release.
-- **DEP-6 · `minimatch 10.2.6`, two advisories** (GHSA-g3hv-75wg-m249 glob amplification, patched
-  in 11.0.1; GHSA-c859-jr93-m5j4, patched in 11.0.8; both moderate) — build/lint tooling only. ESLint and TypeScript ESLint still require 10.x, including their
-  available updates. The patterns are repository-owned and no minimatch ships in the app. Move with
-  the upstream toolchain rather than forcing a major across its dependency ranges.
 - **WEB-DEMO-ORIGIN · the web demo shares its origin with the owner's other Pages sites.** It is
   served at `<owner>.github.io/<repo>`, so IndexedDB and localStorage — the demo's characters — are
   readable by any other site under the same `github.io` host of that owner. A host of its own (a
@@ -413,7 +409,7 @@
 - [ ] **AUDIT-DEC-18 · what `../audit-dec-18.md` could not check here — before 0.9.0.** Every
   finding is closed with the probe or test that holds it. **Left:** its "Not checked" — T1, T4 and
   half-open connections across two machines, and the macOS list.
-- **AUDIT-DRIFT · re-run both audits before every release.** `pnpm audit` reports DEP-6; `cargo audit` reports DEP-3 and the platform-specific warnings below. The standing rules:
+- **AUDIT-DRIFT · re-run both audits before every release.** `pnpm audit` reports nothing; `cargo audit` reports DEP-3 and the platform-specific warnings below. The standing rules:
   - **`cargo audit` is the other half**, run from `src-tauri/`: the Rust crates are not in
     `pnpm audit`, and the tool is a separate install (`cargo install cargo-audit`). Its warnings
     include unmaintained `chrono`, `paste`, `zbus_names`/`zvariant` and `proc-macro-error`;
