@@ -584,7 +584,6 @@ A shared class lives in exactly ONE place. Reuse before making a scoped lookalik
 
 ### `src/lib/dice/dice-tray.svelte.ts`
 
-- `interface RollerPrefill` — What a caller hands the tray to build a roll it already knows about (an attack row, a spell).
 - `class DiceTray`
 
 ### `src/lib/dice/tray.svelte.ts`
@@ -670,7 +669,7 @@ A shared class lives in exactly ONE place. Reuse before making a scoped lookalik
 - `function simulateUpdateAvailable` — Dev-only: light the update chip without a published release, to preview its styling/states.
 - `function installUpdate` — Download + install the update the last check found, reporting progress; Rust restarts into the * new version when it …
 
-## Library functions & types (268 modules)
+## Library functions & types (269 modules)
 
 ### `src/lib/actions/anchored.ts`
 
@@ -2111,6 +2110,12 @@ A shared class lives in exactly ONE place. Reuse before making a scoped lookalik
 - `function rollToastModel` — * Build the toast model from completed rolls (the same shape the roll log stores).
 - `function toastRoll` — Toast a completed roll.
 
+### `src/lib/dice/roller-prefill.ts`
+
+- `interface RollerPrefill` — What a caller hands the tray to build a roll it already knows about (an attack row, a spell).
+- `const testLineOf` — The test half as its line: the pool's dice and modifier, and the mode it starts in.
+- `function damageLineOf` — The damage half as its line, or null when no part deals any.
+
 ### `src/lib/dice/roller-sources.ts`
 
 - `const damageTypeSources` — * The damage types as named sources.
@@ -3252,4 +3257,4 @@ A shared class lives in exactly ONE place. Reuse before making a scoped lookalik
 - `function offerWebUpdates` — Offer the waiting version now and whenever one finishes installing; ask for one on every return.
 
 ---
-_69 tokens · 123 global classes · 66 components · 1948 exports across 289 modules · 161 duplicate suspects._
+_69 tokens · 123 global classes · 66 components · 1950 exports across 290 modules · 161 duplicate suspects._

@@ -371,6 +371,19 @@
 				     the base-item chooser) is what marks it, rather than a cue invented for one pill. -->
 				<Icon name="chevron-down" size={10} />
 			{/if}
+			{#if pill.kind === PILL_KIND.damageType && !pill.inherited}
+				<!-- the way out of a type picked by a press: Del is the keyboard's -->
+				<span class="roller-steps">
+					<button
+						type="button"
+						aria-label={$_('roller.removeType')}
+						onclick={(e) => (e.stopPropagation(), diceTray.removePill(index, at))}
+						ondblclick={(e) => e.stopPropagation()}
+					>
+						<Icon name="x" size={9} />
+					</button>
+				</span>
+			{/if}
 			{#if sourceOf(pill)}<span class="roller-source">{sourceOf(pill)}</span>{/if}
 			{#if pill.kind === PILL_KIND.dice || pill.kind === PILL_KIND.flat}
 				<!-- clicking the NUMBER has to stay a caret placement, or a pill can't be entered with a
@@ -414,6 +427,20 @@
 					at,
 				)}{/if}{/each}
 	</span>
+	{#if untyped(group)}
+		{@const last = group[group.length - 1] ?? -1}
+		<!-- the mouse's way to a type: typing its name is the keyboard's -->
+		<button
+			type="button"
+			class="roller-add-type"
+			tabindex="-1"
+			aria-expanded={picking === last && diceTray.retyping?.insert === true}
+			onclick={() => diceTray.typeGroup(index, last)}
+		>
+			{$_('roller.addType')}
+			<Icon name="chevron-down" size={10} />
+		</button>
+	{/if}
 {/snippet}
 
 <!-- the caret and its grey completion are ONE item, so the field's pill gap can't open between what
@@ -709,6 +736,30 @@
 	}
 	.roller-steps button:hover {
 		color: var(--color-text);
+	}
+	/* dashed and hollow, as everything is that ADDS to the line rather than being in it */
+	.roller-add-type {
+		display: inline-flex;
+		align-items: center;
+		gap: var(--space-0-5);
+		margin-inline-start: var(--space-1);
+		padding: 0 var(--space-1-5);
+		border: var(--border-thin) dashed var(--color-border-strong);
+		border-radius: var(--radius-sm);
+		background: transparent;
+		color: var(--color-text-muted);
+		font-size: var(--font-size-xs);
+		cursor: pointer;
+	}
+	@media (--finger) {
+		.roller-add-type {
+			min-block-size: var(--size-8);
+		}
+	}
+	.roller-add-type:hover,
+	.roller-add-type[aria-expanded='true'] {
+		color: var(--color-text);
+		border-color: var(--color-text-muted);
 	}
 	/* not a pill, because it isn't one: text the parser could not account for, left where it was */
 	.roller-raw {

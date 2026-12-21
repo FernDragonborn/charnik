@@ -2342,7 +2342,10 @@
 		"attackNumber": "Атака {number}",
 		"modifier": "модифікатор",
 		"modInto": "Рядок, до якого він додається",
-		"modAdd": "Додати до рядка"
+		"modAdd": "Додати до рядка",
+		"addType": "тип",
+		"removeType": "прибрати тип",
+		"effectsButton": "ефекти"
 	},
 	"roster": {
 		"search": "Пошук персонажів",

@@ -240,6 +240,39 @@ describe('editing pills', () => {
 	});
 });
 
+describe('by the mouse alone', () => {
+	it('types an untyped damage group from its press, and takes the type off again', () => {
+		diceTray.addDamageLine();
+		diceTray.focus = 1;
+		diceTray.addDie(6);
+		diceTray.typeGroup(1, 0);
+		expect(diceTray.menu.map((row) => row.candidate.key)).toEqual(['cold', 'fire']);
+		const fire = diceTray.menu.find((row) => row.candidate.key === 'fire');
+		if (!fire) throw new Error('the fire row');
+		diceTray.pick(1, fire.candidate);
+		expect(diceTray.lines[1]?.pills.map((p) => p.kind)).toEqual(['dice', 'damageType']);
+		expect(diceTray.menu).toEqual([]);
+		diceTray.removePill(1, 1);
+		expect(diceTray.lines[1]?.pills.map((p) => p.kind)).toEqual(['dice']);
+	});
+
+	it('offers the active effects from the header, and a second press closes them', () => {
+		expect(diceTray.hasEffectsToBrowse).toBe(true);
+		diceTray.browseEffects();
+		// Blur is not active and fire is a type: neither is offered
+		expect(diceTray.menu.map((row) => row.candidate.key)).toEqual(['bless']);
+		expect(diceTray.ghost).toBe('');
+		const bless = diceTray.menu[0];
+		if (!bless) throw new Error('the bless row');
+		diceTray.pick(0, bless.candidate);
+		expect(diceTray.lines[0]?.pills[0]).toMatchObject({ sides: 4, source: 'Bless' });
+		expect(diceTray.browsing).toBe(false);
+		diceTray.browseEffects();
+		diceTray.browseEffects();
+		expect(diceTray.menu).toEqual([]);
+	});
+});
+
 describe('rolling', () => {
 	it('commits a half-typed token first, so pressing Roll never drops it', () => {
 		typeInto(0, 'd20 +7');

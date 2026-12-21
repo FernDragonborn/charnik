@@ -2342,7 +2342,10 @@
 		"attackNumber": "Attack {number}",
 		"modifier": "modifier",
 		"modInto": "The line it goes into",
-		"modAdd": "Add to the line"
+		"modAdd": "Add to the line",
+		"addType": "type",
+		"removeType": "remove the type",
+		"effectsButton": "effects"
 	},
 	"roster": {
 		"search": "Search characters",
