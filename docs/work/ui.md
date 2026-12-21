@@ -4,6 +4,16 @@
 > [`../internals/ui.md`](../internals/ui.md); the ORDER is [`plan.md`](../plan.md) ▸ Implementation order.
 > Every open item gates 0.9.0, except ONBOARD and TEXT-SIZE, which are the 0.10.0 release's.
 
+- [ ] **UKRAINIAN-TYPE · the Ukrainian text feels set in another type than the English.** A
+  report: the Ukrainian reads differently from the English, and in some places — not yet named — the
+  text seems to have no formatting at all. A likely cause, read from the code: `--font-display` and
+  `--font-body` name Space Grotesk and Inter, and the app ships neither font file, so each is used only
+  where the system has it installed — and Space Grotesk has no Cyrillic, so a Ukrainian heading falls
+  back to the system's face while an English one may not. **Left:** render the same screens in both
+  locales side by side; pick a display face with Cyrillic (or one face for both) and ship the font files
+  with the app so every machine draws the same type; then ask where the text looked unformatted and
+  drive those screens in Ukrainian.
+
 - [ ] **SPELL-LIST-SCROLL · the spell list sometimes stops scrolling.** A player's report: the list
   of spells stops scrolling now and then, with no pattern they could see. Which screen, which input
   and which width are not known yet. One cause is found and gone: the rows of chips above the
