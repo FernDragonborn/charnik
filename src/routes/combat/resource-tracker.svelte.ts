@@ -4,6 +4,7 @@
  * `#lib/play/resources` and `#lib/play/rests`; this is the names the panels and the action executor
  * call, and the one thing only a screen has — noticing that an ability's window has opened.
  */
+import { poolIdOfKey } from '#lib/effects/facts.ts';
 import { saveCharacterGuarded } from '#lib/character/store.svelte.ts';
 import type { Character } from '#lib/character/schema.ts';
 import type { CharacterSheet, ResourceOption } from '#lib/character/derive.ts';
@@ -62,7 +63,7 @@ export class ResourceTracker {
 	 *  with the same sentence. */
 	resourceName = (id: string): string => {
 		const sheet = this.getSheet();
-		return sheet ? resourceName(sheet, id) : titleCase(id);
+		return sheet ? resourceName(sheet, id) : titleCase(poolIdOfKey(id));
 	};
 
 	/** Spent count for a resource, clamped to what the current sheet actually grants. */

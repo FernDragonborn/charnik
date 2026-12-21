@@ -1187,7 +1187,8 @@
 			"undone": "Taken back",
 			"rewound": "{count, plural, one {Taken back} other {# acts taken back}}",
 			"undoRefused": "Cannot take it back: something it changed has moved since.",
-			"itemDropped": "Dropped {item}"
+			"itemDropped": "Dropped {item}",
+			"itemBecame": "{item} became {into}"
 		},
 		"panel": {
 			"actions": "Actions",
@@ -1547,6 +1548,16 @@
 				"place": "Places",
 				"todo": "To do"
 			}
+		},
+		"lastCharge": {
+			"chanceRoll": "{name}: last charge",
+			"regainRoll": "Charges regained",
+			"destroyed": "{name} is spent — it is destroyed",
+			"destroyedButton": "Remove it",
+			"becomes": "{name} is spent — it becomes {into}",
+			"becomesButton": "Replace it",
+			"regain": "{name} is spent — it regains charges",
+			"regainButton": "Regain"
 		}
 	},
 	"command": {

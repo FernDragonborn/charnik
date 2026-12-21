@@ -88,6 +88,31 @@ export function dropItem(
 	};
 }
 
+/** One row becomes another item — a staff gone to a plain quarterstaff at its last charge. It keeps
+ *  its place, quantity and wear; the answers it was given were about what it was, and go. */
+export function replaceItem(
+	character: Character,
+	{ row, item }: { row: string; item: string },
+	ctx: PlayContext,
+): PlayOutcome {
+	const entry = character.build.inventory.find((carried) => carried.iid === row);
+	if (!entry || !ctx.graph.get(item)) return { ...quietly(character), refused: true };
+	const inventory = character.build.inventory.map((carried) => {
+		if (carried.iid !== row) return carried;
+		const { base: _base, bonus: _bonus, choice: _choice, ...kept } = carried;
+		return { ...kept, item };
+	});
+	const replaced = settled(quietly(withInventory(character, inventory)), ctx);
+	return {
+		...replaced,
+		undoable: true,
+		notices: [
+			{ text: { key: 'combat.notice.itemBecame' }, rows: { item: entry.item, into: item } },
+			...replaced.notices,
+		],
+	};
+}
+
 /** Change how many of a stack are carried. */
 export const changeQuantity = listAction<{ row: string; by: number }>((list, { row, by }) =>
 	bumpQty(list, row, by),
