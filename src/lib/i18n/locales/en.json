@@ -1647,7 +1647,8 @@
 			"same": "Same as the original.",
 			"youHaveOne": "You have your own version of this.",
 			"openYours": "Open yours"
-		}
+		},
+		"itemActs": "Act"
 	},
 	"contentDrift": {
 		"title": "Content files changed outside Charnik",

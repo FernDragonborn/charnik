@@ -1669,7 +1669,7 @@ A shared class lives in exactly ONE place. Reuse before making a scoped lookalik
 ### `src/lib/content/linked-tables.ts`
 
 - `interface LinkSpec`
-- `const linkOf` — The linked table this row owns, if any.
+- `const linksOf` — The linked tables this row owns, in the order its article lists them.
 - `const linkedLevel` — A linked row's level, when its table has one (class features read in level order); else 0.
 - `function linkedRowsOf` — * The rows of `parent`'s linked table, in reading order.
 - `function linkedPrefill` — The draft a new linked row starts from: the joins the user cannot guess, plus the parent's * editions and whatever th…
