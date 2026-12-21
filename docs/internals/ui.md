@@ -1189,6 +1189,16 @@ phone's last-roll line says which concentration the act took ("Concentration end
 of the act itself: all the head shows of it is a chip gone, and the player has to know what to
 stop describing.
 
+## Text size is one multiplier
+
+The player's text size (`app.textSize`, Settings ▸ General: standard, large, larger) is written on
+the root as `data-text-size` — by `static/theme-first-paint.js` before the first paint and by the
+root layout after — and `tokens.css` turns it into `--text-scale`, which every `--font-size-*`
+token is multiplied by. Only the type grows: spacing and control sizes stay, so a layout keeps its
+widths and the header's navigation slides sideways rather than pushing the page. It is a mouse's
+setting: under a finger the system's own text size reaches the page (`app.html` ▸ text-scale), so
+the steps apply under `(pointer: fine)` only and the row is not offered to a finger.
+
 ## Reduce motion is one switch
 
 Whether anything moves by itself is ONE answer, written on the root element as `data-motion` by the

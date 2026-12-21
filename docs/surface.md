@@ -203,6 +203,8 @@ Style **only** through these — never hardcode a color/size. Names are semantic
 
 **typography** — `--font-display`, `--font-body`, `--font-mono`
 
+**the player's text size (`util/text-size.ts`): every font-size token is drawn at this multiple** — `--text-scale`
+
 **28px** — `--font-size-2xl`
 
 **34px** — `--line-height`
@@ -668,7 +670,7 @@ A shared class lives in exactly ONE place. Reuse before making a scoped lookalik
 - `function simulateUpdateAvailable` — Dev-only: light the update chip without a published release, to preview its styling/states.
 - `function installUpdate` — Download + install the update the last check found, reporting progress; Rust restarts into the * new version when it …
 
-## Library functions & types (267 modules)
+## Library functions & types (268 modules)
 
 ### `src/lib/actions/anchored.ts`
 
@@ -3227,6 +3229,13 @@ A shared class lives in exactly ONE place. Reuse before making a scoped lookalik
 - `function suggestClosest` — * The nearest 1–2 candidates to `input` within the length-relative cap, CLOSEST first.
 - `function didYouMean` — The suffix to append to an error reason: ` — did you mean "x" or "y"?`, or '' if nothing is * close.
 
+### `src/lib/util/text-size.ts`
+
+- `const TEXT_SIZE` — An open enum, not a number field: another step is a new case, never a typed value.
+- `type TextSize`
+- `const TEXT_SIZE_CHOICES`
+- `const textSizeOnScreen` — What the root element says: a save holding a step this build does not know reads as standard.
+
 ### `src/lib/util/touch-hold.ts`
 
 - `const TOUCH_HOLD` — An open enum, not a number field: a fourth length is a new case, never a typed value.
@@ -3243,4 +3252,4 @@ A shared class lives in exactly ONE place. Reuse before making a scoped lookalik
 - `function offerWebUpdates` — Offer the waiting version now and whenever one finishes installing; ask for one on every return.
 
 ---
-_68 tokens · 123 global classes · 66 components · 1944 exports across 288 modules · 161 duplicate suspects._
+_69 tokens · 123 global classes · 66 components · 1948 exports across 289 modules · 161 duplicate suspects._

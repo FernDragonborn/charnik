@@ -29,6 +29,7 @@
 	import { CRIT_METHOD, type CritMethod } from '#lib/rules/dice.ts';
 	import { REDUCE_MOTION_CHOICES } from '#lib/util/motion.ts';
 	import { TOUCH_HOLD_CHOICES } from '#lib/util/touch-hold.ts';
+	import { TEXT_SIZE_CHOICES } from '#lib/util/text-size.ts';
 
 	// a closed vocabulary: the id is the fact, and its name and hint are catalog entries derived from
 	// it, so a method is spelled in exactly one place (docs/internals/ui.md ▸ Strings live in the catalogs)
@@ -244,6 +245,22 @@
 </div>
 <p class="sec-note crit-note">{$_('settings.general.reduceMotionNote')}</p>
 
+<div class="setting-row text-size-row">
+	<span class="setting-label">{$_('settings.general.textSize')}</span>
+	<div class="setting-options">
+		{#each TEXT_SIZE_CHOICES as choice (choice)}
+			<button
+				class="pill-btn"
+				class:accent={app.textSize === choice}
+				aria-pressed={app.textSize === choice}
+				onclick={() => (app.textSize = choice)}
+			>
+				{$_(`settings.general.textSizeName.${choice}`)}
+			</button>
+		{/each}
+	</div>
+</div>
+
 <div class="setting-row">
 	<span class="setting-label">{$_('settings.general.touchHold')}</span>
 	<div class="setting-options">
@@ -274,5 +291,11 @@
 	}
 	.crit-note {
 		margin-top: var(--space-1-5);
+	}
+	/* under a finger the system's text size is the one that applies (`util/text-size.ts`) */
+	@media (--finger) {
+		.text-size-row {
+			display: none;
+		}
 	}
 </style>

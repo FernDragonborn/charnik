@@ -75,23 +75,29 @@
 	 * the "mono" token now renders in the same sans family — one consistent typeface across locales.
 	 * (True monospace can come back with a bundled Cyrillic-capable mono font at P7.5.) */
 	--font-mono: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
-	--font-size-micro: 0.625rem; /* 10px — tiny mono labels/eyebrows (9/10px unify here) */
-	--font-size-xs: 0.6875rem; /* 11px (11/12px unify here) */
-	--font-size-sm: 0.8125rem; /* 13px */
-	--font-size-body: 0.875rem; /* 14px — body/control text (14/15px unify here) */
-	--font-size-md: 1rem; /* 16px (16/17px unify here) */
-	--font-size-lg: 1.25rem; /* 20px */
-	--font-size-xl: 1.75rem; /* 28px */
-	--font-size-2xl: 2.75rem;
+	/* the player's text size (`util/text-size.ts`): every font-size token is drawn at this multiple */
+	--text-scale: 1;
+	--font-size-micro: calc(
+		0.625rem * var(--text-scale)
+	); /* 10px — tiny mono labels/eyebrows (9/10px unify here) */
+	--font-size-xs: calc(0.6875rem * var(--text-scale)); /* 11px (11/12px unify here) */
+	--font-size-sm: calc(0.8125rem * var(--text-scale)); /* 13px */
+	--font-size-body: calc(
+		0.875rem * var(--text-scale)
+	); /* 14px — body/control text (14/15px unify here) */
+	--font-size-md: calc(1rem * var(--text-scale)); /* 16px (16/17px unify here) */
+	--font-size-lg: calc(1.25rem * var(--text-scale)); /* 20px */
+	--font-size-xl: calc(1.75rem * var(--text-scale)); /* 28px */
+	--font-size-2xl: calc(2.75rem * var(--text-scale));
 	/* heading/display ramp — the sizes headers & big readouts actually use (ARCH-4: these
 	 * did not map onto the t-shirt body scale, so a literal px was the only way to hit them;
 	 * naming them as tokens lets the size-unit stylelint guard run and keeps themes overridable) */
-	--font-size-h6: 1.125rem; /* 18px */
-	--font-size-h5: 1.375rem; /* 22px */
-	--font-size-h4: 1.5rem; /* 24px */
-	--font-size-h3: 1.625rem; /* 26px */
-	--font-size-h2: 1.875rem; /* 30px */
-	--font-size-h1: 2.125rem; /* 34px */
+	--font-size-h6: calc(1.125rem * var(--text-scale)); /* 18px */
+	--font-size-h5: calc(1.375rem * var(--text-scale)); /* 22px */
+	--font-size-h4: calc(1.5rem * var(--text-scale)); /* 24px */
+	--font-size-h3: calc(1.625rem * var(--text-scale)); /* 26px */
+	--font-size-h2: calc(1.875rem * var(--text-scale)); /* 30px */
+	--font-size-h1: calc(2.125rem * var(--text-scale)); /* 34px */
 	--line-height: 1.5;
 	--tracking-label: 0.12em; /* mono uppercase labels/eyebrows */
 
@@ -169,4 +175,16 @@
 
 	--shadow-1: 0 1px 2px rgb(0 0 0 / 0.08);
 	--shadow-2: 0 10px 30px rgb(0 0 0 / 0.12);
+}
+
+/* the text size steps (`util/text-size.ts`), set on the root by the layout. A mouse's only: under a
+   finger the system's own text size already reaches the page (`app.html` ▸ text-scale), and the
+   two together would scale twice */
+@media (pointer: fine) {
+	:root[data-text-size='large'] {
+		--text-scale: 1.125;
+	}
+	:root[data-text-size='larger'] {
+		--text-scale: 1.25;
+	}
 }

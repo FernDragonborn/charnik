@@ -16,6 +16,7 @@
 	import { app } from '#lib/stores/app.svelte.ts';
 	import { motion } from '#lib/stores/motion.svelte.ts';
 	import { MOTION } from '#lib/util/motion.ts';
+	import { textSizeOnScreen } from '#lib/util/text-size.ts';
 	import { registerCustomThemes } from '#lib/styles/customThemes.ts';
 	import { BUNDLED_THEMES } from '#lib/styles/presetThemes.ts';
 	import { initThemes } from '#lib/styles/themeFiles.ts';
@@ -211,6 +212,11 @@
 	$effect(() => {
 		if (browser)
 			document.documentElement.dataset.motion = motion.reduced ? MOTION.reduced : MOTION.full;
+	});
+
+	// The text size is one attribute on <html>; the font-size tokens read it.
+	$effect(() => {
+		if (browser) document.documentElement.dataset.textSize = textSizeOnScreen(app.textSize);
 	});
 
 	// Keep svelte-i18n's active locale in sync with the store.
@@ -709,13 +715,17 @@
 	.wordmark span {
 		color: var(--color-accent);
 	}
+	/* the bar never pushes the page sideways: at a larger text size the navigation slides instead */
 	.nav {
 		display: flex;
 		gap: var(--space-3);
+		min-width: 0;
+		overflow-x: auto;
 		font-family: var(--font-display);
 		font-size: var(--font-size-sm);
 	}
 	.nav a {
+		white-space: nowrap;
 		text-decoration: none;
 		color: var(--color-text-muted);
 		padding: var(--space-1) var(--space-2);
