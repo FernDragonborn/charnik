@@ -43,7 +43,7 @@ import { conditionRows } from '../content/states';
 import { armorCategoryOf, resolveItem, type ResolvedItem } from '../content/resolved-item';
 import { carriedWeight } from './inventory';
 import { purseWeightLb } from '../rules/currency';
-import { resourceNames, namedResources } from './resource-names';
+import { resourceNames, namedResources, poolKeysOf } from './resource-names';
 import {
 	type EffectCtx,
 	type EffectIssue,
@@ -328,7 +328,7 @@ export function assembleSheet(input: AssembleInput): CharacterSheet {
 		resourceOptions: resolveResourceOptions({
 			graph,
 			character,
-			resourceIds: new Set(facts.resources.map((r) => r.id)),
+			poolKeys: poolKeysOf(facts.resources),
 			poolNames,
 			system,
 			isActive,

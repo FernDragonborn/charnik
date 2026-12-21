@@ -485,7 +485,11 @@ and every effect it expired come back, and there is one way back, not two.
 `grant_resource:<id>:<charges>:<trigger(amount)>` in its own `effects` cell, and an equipped or
 attuned item's effects are already gathered — so charges get the pips, the spend path, the chip and
 the rest handling that every other resource has. There is deliberately **no `charges` column**: the
-same fact spelled in two places is the drift this vocabulary exists to avoid.
+same fact spelled in two places is the drift this vocabulary exists to avoid. **A pool an item grants
+belongs to that copy**: it is stored under `itemPoolKey` (`<id>@<inventory iid>`), with `pool` the
+authored id that options and the pool's name row still join by, so two Wands of Fireballs keep two
+counts and each offers its own options. A count a save holds under the bare id, from when the
+copies shared one, is moved onto the first copy carried when the sheet settles.
 
 Two patterns still living in their own subsystems, on purpose:
 
