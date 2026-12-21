@@ -54,18 +54,6 @@
   kinds and before its mastery, and wraps to a second line where the row is narrow.
   `versatile:1d10` is still the other half of this shape: data with no mechanic reading it, and a grip
   the player CHOOSES, so it wants a control before it can mean anything.
-- [ ] **SRD-TRANSCRIPTION · shipped rows are typed by hand from the SRD, and nothing parses it.**
-  The local sources are `tools/srd-src/` (gitignored): SRD 5.1 as PDF, HTML and text, SRD 5.2.1 as
-  Markdown. A row or a token is written by reading the source and typing what it says, and the
-  content-repo commit quotes the sentence it stands on. A script may do what is purely structural
-  — add an empty column to every row — and never reads the SRD.
-  **A source's layout is not its text.** The HTML and text conversions of SRD 5.1 split words and
-  sentences where the page did ("hit po ints", a paragraph ending mid-sentence at a column break)
-  and flatten dashes; repair those against the PDF while typing.
-  A producer sibling that converts whole chapters is put AFTER the engine work by the maintainer
-  (`../internals/content.md` ▸ Where the shipped data comes from). Until it exists a re-run is a
-  re-write: whoever regenerates a pack must carry the hand-typed columns across, and the app
-  repo's content tests are what fail if they do not.
 - [ ] **RULES-TEXT · the packs carry the SRD's ROWS and none of its rules chapters.** Both packs hold
   spells, items, monsters, classes, species, feats, backgrounds, languages and states — every
   row-shaped thing — and nothing else, because a converter that walks rows produces rows. So text
@@ -84,29 +72,31 @@
   What has to be decided first is the row SHAPE — a rules chapter is nested sections, not the flat
   `id, name, text` every current type is, and flattening it wrongly is harder to undo than to design.
 
-- [ ] **STRUCTURE-FROM-TEXT · facts that still sit in prose and would be better as columns.** None
-  block the loader; each raises fidelity where the UI later wants a structured filter. Ability
-  bonuses ship as data (2014 species `effects` + `boost_choice`, 2024 backgrounds
-  `ability_choices`), and a monster's saves, resistances, immunities, condition immunities,
-  vulnerabilities, senses and skills are columns. What is left, in order — every value typed by
-  hand from the local source (SRD-TRANSCRIPTION):
+- [ ] **SRD-CONVERTER · the SRD converted whole by a producer sibling — 0.10.0.** Until it exists a
+  row or a token is typed by hand from the local sources (`tools/srd-src/`: SRD 5.1 as PDF, HTML and
+  text, SRD 5.2.1 as Markdown), the content-repo commit quoting the sentence it stands on, and a
+  re-run is a re-write: whoever regenerates a pack carries the hand-typed columns across, and the app
+  repo's content tests fail if they do not. A source's layout is not its text — the HTML and text
+  conversions of SRD 5.1 split words and sentences where the page did ("hit po ints", a paragraph
+  ending mid-sentence at a column break) and flatten dashes — so the converter repairs them against
+  the PDF. Its output is a CSV diff a human reads; nothing in this repository parses the SRD.
+  **What its output must carry that the packs still hold only as prose** — each a column the app
+  then reads:
   - **A monster of two sizes reads as one, its other size in its type.** SRD 5.2.1 prints 36 stat
     blocks "Medium or Small Humanoid" (the Assassin, the Mage, the werecreatures…); the 2024 pack
     has `size` `medium` and `creature_type` `or small humanoid`, which the compendium's type filter
-    lists as a type of its own. Monster `size` becomes a list of `Size` (`medium,small`,
-    read through `splitList`), the 36 rows get it and a bare `creature_type`, and the article says
-    both sizes. Nothing derives from a monster's size today, so the readers are the schema, the
-    article line and the list's meta — a few dozen lines and one content commit with a seed bump.
+    lists as a type of its own. Monster `size` becomes a list of `Size` (`medium,small`, read through
+    `splitList`), the rows get it and a bare `creature_type`, and the article says both sizes.
   - **An Armor Class's own note has no column.** "13 (natural armor)", "12 (15 with mage armor)":
     `ac` is a number. The 116 appendix rows of the 2014 pack keep that one line at the top of their
     text; the 201 chapter rows, and the 2024 pack, do not carry the note at all.
   - **A 5e Dragonborn has no Draconic Ancestry to choose.** The SRD 5.1 row carries the ten-dragon
     table in its text (damage type, breath shape, save), and the 2024 pack ships the same choice as
     ten `species_options` rows with `ancestry`. The 2014 pack has none, so a 5e Dragonborn built in
-    the app is asked nothing and gets no damage resistance; the breath weapon's damage, area and save
-    are the same gap as on the 2024 rows. The ten rows follow the 2024 shape, from the table.
+    the app is asked nothing and gets no damage resistance. The ten rows follow the 2024 shape.
   - **Legendary actions are prose in both packs** (2014: 23 rows, 2024: 30); nothing reads them
     yet. A proficiency bonus needs no column — it follows from `cr`.
+
 - [~] **E4 · the spells whose effect is still only prose.** A cast leaves the spell's own effect
   tokens on the caster (`../internals/rules-core.md` ▸ Spellcasting), and the row of a spell that
   rolls nothing is captioned from those tokens, resolved against the sheet
