@@ -48,8 +48,8 @@ export const attunedCount = (list: InventoryList): number =>
  *  a template magic item weighs what the weapon the player answered with weighs. */
 export const carriedWeight = (
 	list: InventoryList,
-	weightOf: (ref: string, base?: string) => number,
-): number => list.reduce((lb, entry) => lb + weightOf(entry.item, entry.base) * entry.qty, 0);
+	weightOf: (entry: InventoryEntry) => number,
+): number => list.reduce((lb, entry) => lb + weightOf(entry) * entry.qty, 0);
 
 /*
  * A row is named by its own `iid`, never by the item it holds: two rows may hold the same item — a

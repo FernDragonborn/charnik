@@ -28,7 +28,10 @@
 			const row = rowOfType(b.row(entry.item), 'item');
 			// through `resolveItem`: a magic weapon's own weight cell is blank and the weapon it IS
 			// carries the pounds
-			const weight = row && b.graph ? resolveItem(b.graph, row, entry.base ?? undefined).weightLb : 0;
+			const weight =
+				row && b.graph
+					? resolveItem(b.graph, row, entry.base ?? undefined, entry.choice).weightLb
+					: 0;
 			return lb + weight * entry.qty;
 		}, 0)
 	);

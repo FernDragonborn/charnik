@@ -220,6 +220,55 @@ describe('character migration v1→v2 (E3 kebab→snake refs)', () => {
 		expect(c.build.inventory[0]!.item).toBe('item:SRD 5.2.1:leather_armor');
 		expect(c.build.spells[0]!.spell).toBe('spell:SRD 5.2.1:fire_bolt');
 	});
+
+	it('v4→v5 carries a gear Potion of Healing as the common Potions of Healing, in both packs', async () => {
+		const s = new MemoryStorage();
+		const v4 = {
+			schemaVersion: 4,
+			id: 'kit',
+			uid: 'u',
+			system: '5e',
+			build: {
+				name: 'Kit',
+				abilities: { str: 10, dex: 10, con: 10, int: 10, wis: 10, cha: 10 },
+				classes: [],
+				inventory: [
+					{
+						iid: 'a',
+						item: 'item:SRD 5.1:potion_of_healing',
+						qty: 3,
+						equipped: false,
+						attuned: false,
+					},
+					{
+						iid: 'b',
+						item: 'item:SRD 5.2.1:potion_of_healing',
+						qty: 1,
+						equipped: false,
+						attuned: false,
+					},
+					{
+						iid: 'c',
+						item: 'item:Homebrew:potion_of_healing',
+						qty: 1,
+						equipped: false,
+						attuned: false,
+					},
+				],
+			},
+			play: { hp: { current: 5, temp: 0 } },
+		};
+		await s.write('characters/kit/character.json', JSON.stringify(v4));
+		const res = await loadCharacter(s, 'kit');
+		expect(res.ok).toBe(true);
+		expect(
+			res.character?.build.inventory.map(({ item, choice, qty }) => ({ item, choice, qty })),
+		).toEqual([
+			{ item: 'item:SRD 5.1:potions_of_healing', choice: 'potion_of_healing', qty: 3 },
+			{ item: 'item:SRD 5.2.1:potions_of_healing', choice: 'potion_of_healing', qty: 1 },
+			{ item: 'item:Homebrew:potion_of_healing', choice: undefined, qty: 1 },
+		]);
+	});
 });
 
 describe('character repository (in-memory)', () => {
@@ -599,7 +648,7 @@ describe('inventory operations (shared by the builder draft and the play sheet)'
 	});
 
 	it('weight counts the whole stack, not the row', () => {
-		expect(carriedWeight(list, (ref) => (ref === 'item:S:potion' ? 0.5 : 1))).toBe(2);
+		expect(carriedWeight(list, (entry) => (entry.item === 'item:S:potion' ? 0.5 : 1))).toBe(2);
 	});
 
 	it('attunement is counted from the entries, so the cap can be judged anywhere', () => {

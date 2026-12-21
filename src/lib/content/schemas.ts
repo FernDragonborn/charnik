@@ -652,6 +652,10 @@ const optionSchema = baseRow.extend({
 	option_of: reqStr,
 	/** An item variety's own rarity; blank inherits the parent's. */
 	rarity: z.preprocess(blankToUndef, Rarity.optional()),
+	/** An item variety's own price and weight, the item columns' names; blank inherits the parent's.
+	 *  A Potion of Healing and a Supreme one are one article and cost what each costs. */
+	cost: optStr,
+	weight_lb: optNum,
 	/** The id of another option the character must hold first (an invocation that names a boon). */
 	requires: optStr,
 	/** The class level the option opens at; blank is the level its parent is gained at. */

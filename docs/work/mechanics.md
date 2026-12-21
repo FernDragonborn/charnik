@@ -186,8 +186,12 @@ stay semi-manual.
   of Frost, of Power, of the Magi, of the Woodlands, the Scarab, the Talismans) and their hooks;
   Staff of Power's "keeps its +2", which `becomes` cannot say yet; `cast` on the staffs, rods and
   scrolls (the six wands cast in both packs; Wand of Binding's Assisted Escape and Wand of Fear are
-  still prose), the option
-  columns, and the content rows for every SRD potion, scroll, throwable and charged item.
+  still prose), and the content rows for every other SRD potion, scroll and throwable, which ride
+  SRD-CONVERTER (`content.md`) as the prose-held facts they are; the category list in
+  `inventory.ts` goes once they do. The option columns are built, and Potion of Healing is one
+  article. Finding: the pack's `weight_lb` holds no fraction — the Potion of Healing the SRD weighs
+  at ½ lb reads 1, and a vial or Antitoxin reads blank — which is the converter's to correct.
+  Also unbuilt: adding and editing an item's acts from its article.
 - [ ] **A17 · what a 2014 Book of Shadows holds besides the warlock's own spells.** A Tome
   warlock casts rituals: Pact Boon is a choice of three, Book of Ancient Secrets is an invocation
   that requires Pact of the Tome, and holding it gives the warlock `ritual_source: prepared` —

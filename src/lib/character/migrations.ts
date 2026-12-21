@@ -110,9 +110,33 @@ const migrateV3toV4: Migration<Versioned> = (data) => {
 	return { uid: crypto.randomUUID(), ...d, build, schemaVersion: 4 } as unknown as Versioned;
 };
 
+/** The two shipped Adventuring Gear potions that are now the common variety of an article. */
+const GEAR_POTION_OF_HEALING = [
+	'item:SRD 5.1:potion_of_healing',
+	'item:SRD 5.2.1:potion_of_healing',
+];
+const POTIONS_OF_HEALING = 'potions_of_healing';
+const COMMON_HEALING = 'potion_of_healing';
+
+/** v4→v5: a carried Adventuring Gear Potion of Healing is carried as the Potions of Healing article,
+ *  answered with its common variety — the same potion, now one row with its acts. */
+const migrateV4toV5: Migration<Versioned> = (data) => {
+	const d = data as unknown as Record<string, unknown>;
+	const build = isRecord(d.build) ? d.build : {};
+	if (Array.isArray(build.inventory))
+		build.inventory = build.inventory.map((row: unknown) => {
+			if (!isRecord(row) || typeof row.item !== 'string') return row;
+			if (!GEAR_POTION_OF_HEALING.includes(row.item)) return row;
+			const source = row.item.split(':')[1] ?? '';
+			return { ...row, item: `item:${source}:${POTIONS_OF_HEALING}`, choice: COMMON_HEALING };
+		});
+	return { ...d, build, schemaVersion: 5 } as unknown as Versioned;
+};
+
 /** Forward migrations keyed by the version they upgrade FROM. */
 export const CHARACTER_MIGRATIONS: Record<number, Migration<Versioned>> = {
 	1: migrateV1toV2,
 	2: migrateV2toV3,
 	3: migrateV3toV4,
+	4: migrateV4toV5,
 };

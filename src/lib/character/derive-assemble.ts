@@ -41,7 +41,7 @@ import { ITEM_TAG } from '../content/item-tags';
 import { TOOL_ITEM_CATEGORY } from '../content/schemas';
 import { conditionRows } from '../content/states';
 import { armorCategoryOf, resolveItem, type ResolvedItem } from '../content/resolved-item';
-import { carriedWeight } from './inventory';
+import { carriedWeight, type InventoryEntry } from './inventory';
 import { purseWeightLb } from '../rules/currency';
 import { resourceNames, namedResources, poolKeysOf } from './resource-names';
 import {
@@ -207,9 +207,9 @@ export interface AssembleInput {
 /** What the character carries, in pounds: every row at what its item weighs — a magic weapon what
  *  the weapon it IS weighs — and the purse too where this character weighs coins (`ui.coinWeight`). */
 function carriedLoadLb(character: Character, graph: ContentGraph): number {
-	const weightOf = (ref: string, base?: string): number => {
-		const row = graph.get(ref);
-		return row?.type === 'item' ? resolveItem(graph, row, base).weightLb : 0;
+	const weightOf = (entry: InventoryEntry): number => {
+		const row = graph.get(entry.item);
+		return row?.type === 'item' ? resolveItem(graph, row, entry.base, entry.choice).weightLb : 0;
 	};
 	const coins = character.ui.coinWeight ? purseWeightLb(character.play.currency) : 0;
 	return carriedWeight(character.build.inventory, weightOf) + coins;

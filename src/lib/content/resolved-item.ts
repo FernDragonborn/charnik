@@ -6,6 +6,7 @@
  * is one module doing two jobs — the cycle madge flags.
  */
 import type { ContentGraph, LoadedRowOf } from './loader';
+import { optionNamed } from './options';
 import {
 	parseItemTags,
 	armorWeightOf,
@@ -25,6 +26,8 @@ export interface ResolvedItem {
 	 *  a `base_item_id` leaves its own weight blank, so a magic weapon read off its own row weighs
 	 *  nothing — on the sheet whose load meter is the only place capacity is shown. */
 	weightLb: number;
+	/** Its price as the cell says it ("50 gp"): the variety's own where it states one. */
+	cost: string | undefined;
 	/** WHICH KIND of weapon or armour this is, as a bare id: the base row's when there is one, the
 	 *  row's own otherwise. A +1 Greataxe is a Greataxe — so this is what a rule about a kind of
 	 *  weapon (weapon mastery) matches against, where `row.id` would be the magic row and match
@@ -63,16 +66,21 @@ export function resolveItem(
 	graph: ContentGraph,
 	row: LoadedRowOf<'item'>,
 	chosenBase?: string,
+	/** The variety this one is (`InventoryEntry.choice`), whose own price and weight stand. */
+	choice?: string,
 ): ResolvedItem {
 	const own = parseItemTags(row.data.tags);
 	const base = baseRowOf(graph, row, chosenBase);
-	const ownWeight = Number(row.data.weight_lb ?? 0);
+	const variety = optionNamed(graph, row, choice);
+	const ownWeight = Number(variety?.data.weight_lb || row.data.weight_lb || 0);
+	const cost = variety?.data.cost || row.data.cost;
 	if (!base)
 		return {
 			row,
 			tags: own,
 			damage: row.data.damage ?? '',
 			weightLb: ownWeight,
+			cost,
 			kindId: row.data.id,
 		};
 	const tags = new Map(parseItemTags(base.data.tags));
@@ -82,6 +90,7 @@ export function resolveItem(
 		tags,
 		damage: row.data.damage || base.data.damage || '',
 		weightLb: ownWeight || Number(base.data.weight_lb ?? 0),
+		cost,
 		kindId: base.data.id,
 	};
 }
