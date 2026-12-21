@@ -155,7 +155,7 @@ throw's d20 can be re-read on its own.
 ## The dice tray
 
 `dice/roller.ts` (pure model) · `dice/roller-vocabulary.ts` (the suggestion menu, pure) ·
-`dice/roller-sources.ts` (the one file that reads the content graph) ·
+`dice/roller-prefill.ts` (a known roll as lines, pure) · `dice/roller-sources.ts` (the one file that reads the content graph) ·
 `dice/dice-tray.svelte.ts` (live state) · `components/Roller.svelte` + `RollerLine.svelte`.
 
 - **The app does not know AC or DC, so the roller shows no threshold.** "Hit" is the player's call. The
@@ -201,6 +201,12 @@ throw's d20 can be re-read on its own.
 - **A pill that opens a menu says so with the app's own chevron** — the one the duration select and
   the base-item chooser wear, quiet until the pointer is on it — rather than a cue invented for one
   pill. A damage-type pill without it was being found by accident.
+- **Everything a line holds has a press, so the mouse alone builds any roll.** A die and a
+  modifier are the header's; a mode and a crit are the line's toggles; a damage group with no type
+  ends in a `type ⌄` press that opens the type menu and puts the pick after the group, and a typed
+  type pill carries a × beside its chevron; `effects ⌄` in the header opens the character's ACTIVE
+  effects as the focused line's menu — the whole vocabulary is every spell in the packs, and an
+  effect a player is under is on their sheet. A note is the player's own words, so it is typed.
 - **The language you type in is not the language the UI is in.** A name matches across every localized
   `name_*` a row carries and against the key; the menu SHOWS the interface locale's name; the pill and
   the log keep the key. An exact name two candidates share stays unresolved rather than guessed.

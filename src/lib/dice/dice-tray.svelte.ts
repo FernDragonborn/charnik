@@ -9,17 +9,15 @@
  * ad-hoc roll (an empty body) and a prefilled attack without a mode flag telling them apart.
  */
 import { app } from '#lib/stores/app.svelte.ts';
-import { dealsDamage, type DamagePartSpec, type RollLogEntry } from '#lib/combat/roll.ts';
+import type { DamagePartSpec, RollLogEntry } from '#lib/combat/roll.ts';
 import { damageSpecsOf, rollLines } from './roll-lines';
+import { damageLineOf, testLineOf, type RollerPrefill } from './roller-prefill';
 import {
 	ADVANTAGE_MODE,
 	ADVANTAGE_SIGN,
 	advantageFromSign,
 	naturalOf,
 	NEXT_ADVANTAGE,
-	type AdvantageMode,
-	type BonusDie,
-	type DieMods,
 	type Rng,
 } from '#lib/rules/dice.ts';
 import { signed } from '#lib/util/format.ts';
@@ -35,7 +33,6 @@ import {
 	emptyLine,
 	isInherited,
 	normalizeLine,
-	pillsFromPool,
 	rollerIssues,
 	type RollerLine,
 	type RollerPill,
@@ -47,39 +44,6 @@ import {
 	matchCandidates,
 	type RollerCandidate,
 } from './roller-vocabulary';
-
-/** What a caller hands the tray to build a roll it already knows about (an attack row, a spell).
- *  Both halves are optional and independent: a check is a test with no damage, a Fireball is damage
- *  with no test — the target saves, not you (§3). */
-export interface RollerPrefill {
-	label: string;
-	/** The catalog key for `label`, carried straight through to the entries `roll()` answers with —
-	 *  the dice tray has no locale and never turns it into a word. */
-	labelKey?: string;
-	/** ICU values for `labelKey` — a numbered strike's "1 of 2", a content row's own name. Carried for
-	 *  the same reason the key is: without them the recorded row asks the catalog for a numbering frame
-	 *  with no numbers in it. */
-	labelValues?: Record<string, SaidValue>;
-	test?: {
-		dice: Record<number, number>;
-		mod: number;
-		advantage?: AdvantageMode;
-		laterAdvantage?: number;
-		/** reroll / bounds that ride the pool's own dice (GWF, Reliable Talent). */
-		mods?: DieMods;
-		/** Signed effect dice (Bless +1d4). They arrive without the effect's NAME — see
-		 *  `pillsFromPool` — but they arrive, which is more than the old tray managed. */
-		bonusDice?: BonusDie[];
-	};
-	damage?: DamagePartSpec[];
-	/** How many instances the ACTION fires — Eldritch Blast's beams. It belongs to the action and not
-	 *  to its test half, because a damage-only spell can fire N times too (`roll()` reads the count
-	 *  off whichever line carries it). It arrives as the same `×N` pill a person types, so the count
-	 *  is visible and editable rather than a hidden multiplier. */
-	times?: number;
-	/** Provenance recorded with the roll — an upcast's "8d6 base + 1d6 @ slot 4". */
-	note?: string;
-}
 
 /** The caret is in the LINE, not in the suggestion menu. `↓` moves it in, `↑` off the top row moves
  *  it back — so there is one selection, not a line selection and a menu selection at once. */
@@ -124,7 +88,11 @@ export class DiceTray {
 	/** Which type pill is being re-chosen, as `{line, pill}`, or null. A type pill has no caret to
 	 *  click into, so the pill itself is the control: clicking one re-opens the SAME menu carrying the
 	 *  only rows that could go there. "Slashing, actually" is then one click, not delete-and-retype. */
-	retyping = $state<{ line: number; pill: number } | null>(null);
+	retyping = $state<{ line: number; pill: number; insert?: true } | null>(null);
+
+	/** The effects menu a mouse opens from the header (`browseEffects`): what typing a name finds,
+	 *  offered as a list, because a player who does not type has no other way to add one. */
+	browsing = $state(false);
 
 	/** What a line of THIS role may be told by name. A damage type is a fact about damage: on a d20
 	 *  line it inserts a pill that means nothing, so it is not offered there and — because the same
@@ -152,13 +120,27 @@ export class DiceTray {
 			.sort((a, b) => a.candidate.label.localeCompare(b.candidate.label)),
 	);
 
-	/** The menu, from whichever source opened it: what is being typed, or the types a clicked type
-	 *  pill may become. ONE list, so ↓ ↑ Enter Esc need no second selection model.
+	/** The effects a mouse may add to the focused line: the character's ACTIVE ones only — the whole
+	 *  vocabulary is every spell in the packs, and an effect a player is under is on their sheet. A
+	 *  damage type is not among them: its own picker hangs off the group it types. */
+	private effectRows = $derived(
+		this.vocabularyFor(this.roleAt(this.focus))
+			.filter((candidate) => candidate.active && !isDamageType(candidate))
+			.map((candidate) => ({ candidate, at: -1, length: 0 }))
+			.sort((a, b) => a.candidate.label.localeCompare(b.candidate.label)),
+	);
+	/** Whether the header offers the effects menu at all: with nothing active it would open empty. */
+	hasEffectsToBrowse = $derived(this.effectRows.length > 0);
+
+	/** The menu, from whichever source opened it: what is being typed, the types a clicked type pill
+	 *  may become, or the effects the header offers. ONE list, so ↓ ↑ Enter Esc need no second
+	 *  selection model.
 	 *
 	 *  Typing opens it the moment the token has a LETTER — digits and `d` belong to the dice parser
 	 *  and must not raise a menu over a `2d6` in progress. */
 	menu = $derived.by(() => {
 		if (this.retyping) return this.typeRows;
+		if (this.browsing) return this.effectRows;
 		if (this.dismissed || !/\p{L}/u.test(this.draft)) return [];
 		return matchCandidates(this.draft, this.vocabularyFor(this.roleAt(this.focus)));
 	});
@@ -170,7 +152,7 @@ export class DiceTray {
 	highlight = $derived.by(() => {
 		if (!this.menu.length) return IN_LINE;
 		const clamped = Math.min(this.selected, this.menu.length - 1);
-		return this.retyping ? clamped : Math.max(0, clamped);
+		return this.retyping || this.browsing ? clamped : Math.max(0, clamped);
 	});
 	inMenu = $derived(this.selected !== IN_LINE && this.menu.length > 0);
 
@@ -179,7 +161,7 @@ export class DiceTray {
 	ghost = $derived.by(() => {
 		const top = this.menu[this.highlight];
 		// nothing was typed to complete when the menu came from a pill, so there is no ghost
-		if (!top || this.retyping) return '';
+		if (!top || this.retyping || this.browsing) return '';
 		const rest = top.at === 0 ? top.candidate.label.slice(this.draft.length) : '';
 		// what Tab INSERTS, when that is not already what completing the word spells out: a row with no
 		// chip (a damage type, a mode) says its whole self in the completion, and "ad|vantage → advantage"
@@ -206,8 +188,9 @@ export class DiceTray {
 		this.drafts = this.lines.map((_, i) => (i === index ? text : (this.drafts[i] ?? '')));
 		this.selected = IN_LINE;
 		this.dismissed = false;
-		// typing is the other source of the menu — it takes it back from the pill
+		// typing is the other source of the menu — it takes it back from the pill and the header
 		this.retyping = null;
+		this.browsing = false;
 	}
 
 	/** Where the caret is in a line: the index of the pill it stands in front of, `pills.length` at the
@@ -261,6 +244,25 @@ export class DiceTray {
 		this.dismissed = true;
 		this.selected = IN_LINE;
 		this.retyping = null;
+		this.browsing = false;
+	};
+
+	/** The header's effects press: the menu opens on the focused line with its active effects, and a
+	 *  second press closes it. */
+	browseEffects = (): void => {
+		this.browsing = !this.browsing;
+		this.retyping = null;
+		this.selected = IN_LINE;
+	};
+
+	/** A damage group with no type is given one by a press: the type menu opens, and the type picked
+	 *  lands after the group's last pill — the mouse's way to what typing `fire` does. */
+	typeGroup = (index: number, lastPill: number): void => {
+		const open =
+			this.retyping?.line === index && this.retyping.pill === lastPill && this.retyping.insert;
+		this.retyping = open ? null : { line: index, pill: lastPill, insert: true };
+		this.browsing = false;
+		this.selected = IN_LINE;
 	};
 
 	/** Click a damage-type pill: the menu opens carrying every type, so changing one is a pick rather
@@ -271,6 +273,7 @@ export class DiceTray {
 		const open = this.retyping?.line === index && this.retyping.pill === pillIndex;
 		this.retyping =
 			!open && pill?.kind === PILL_KIND.damageType ? { line: index, pill: pillIndex } : null;
+		this.browsing = false;
 		this.selected = IN_LINE;
 	};
 
@@ -322,13 +325,17 @@ export class DiceTray {
 		if (retyping && candidate.insert.kind === TOKEN_KIND.pill) {
 			const chosen = candidate.insert.pill;
 			this.retyping = null;
-			this.replace(
-				index,
-				normalizeLine({
-					...line,
-					pills: line.pills.map((p, i) => (i === retyping.pill ? chosen : p)),
-				}),
-			);
+			const pills = retyping.insert
+				? [
+						...line.pills.slice(0, retyping.pill + 1),
+						chosen,
+						...line.pills.slice(retyping.pill + 1),
+					]
+				: line.pills.map((p, i) => (i === retyping.pill ? chosen : p));
+			const caret = this.caretAt(index);
+			this.replace(index, normalizeLine({ ...line, pills }));
+			// a caret past the group stays in front of the same pill it stood before
+			if (retyping.insert && caret > retyping.pill) this.setCaret(index, caret + 1);
 			return;
 		}
 		if (candidate.insert.kind === TOKEN_KIND.advantage)
@@ -537,16 +544,7 @@ export class DiceTray {
 				first: ADVANTAGE_SIGN[spec.test.advantage ?? ADVANTAGE_MODE.neither],
 				later: spec.test.laterAdvantage,
 			};
-		const lines: RollerLine[] = [];
-		if (spec.test)
-			lines.push({
-				...emptyLine(ROLLER_ROLE.test),
-				pills: pillsFromPool(spec.test.dice, spec.test.mod, {
-					...(spec.test.mods ? { mods: spec.test.mods } : {}),
-					...(spec.test.bonusDice?.length ? { bonusDice: spec.test.bonusDice } : {}),
-				}),
-				advantage: spec.test.advantage ?? ADVANTAGE_MODE.neither,
-			});
+		const lines: RollerLine[] = spec.test ? [testLineOf(spec.test)] : [];
 		this.lines = lines;
 		this.drafts = lines.map(() => '');
 		this.carets = [];
@@ -572,18 +570,8 @@ export class DiceTray {
 	 * the d20 and the card resolved a silently-wrong number.
 	 */
 	setDamage = (parts: DamagePartSpec[]): void => {
-		const real = parts.filter((p) => dealsDamage([p])); // one predicate, not two spellings of it
-		const line: RollerLine = {
-			...emptyLine(ROLLER_ROLE.damage),
-			pills: real.flatMap((p) =>
-				pillsFromPool(p.dice, p.mod, {
-					...(p.type ? { type: p.type } : {}),
-					...(p.mods ? { mods: p.mods } : {}),
-					...(p.bonusDice?.length ? { bonusDice: p.bonusDice } : {}),
-				}),
-			),
-		};
-		if (!real.length) return;
+		const line = damageLineOf(parts);
+		if (!line) return;
 		const at = this.lines.findIndex((l) => l.role === ROLLER_ROLE.damage);
 		this.lines = at >= 0 ? this.lines.map((l, i) => (i === at ? line : l)) : [...this.lines, line];
 		this.drafts = this.lines.map((_, i) => this.drafts[i] ?? '');

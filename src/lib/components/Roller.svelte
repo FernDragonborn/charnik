@@ -6,6 +6,7 @@
 	// That is deliberate: it costs no row inside the panel and no space in the header, and the
 	// irregular silhouette it leaves is fine. An ad-hoc roll is this same tray with an empty body —
 	// not a second screen, and not a mode.
+	import Icon from './Icon.svelte';
 	import { inputModality } from '#lib/stores/input-modality.svelte.ts';
 	import NumberPad from './NumberPad.svelte';
 	import { padAmount, padText } from './number-pad.ts';
@@ -61,8 +62,9 @@
 <div class="roller" onkeydown={(e) => e.key === 'Enter' && (e.ctrlKey || e.metaKey) && fire()}>
 	<div class="roller-panel">
 		<!-- the header carries dice and a modifier and NO role of its own: a die lands in the line the
-		     caret is in, which is why it never has to ask which half you meant. Effects are not here —
-		     there are always more of them than would fit. -->
+		     caret is in, which is why it never has to ask which half you meant. Effects are not drawn
+		     here, there are always more than would fit: one press opens the active ones as the line's
+		     menu, the mouse's way to what typing a name does. -->
 		<div class="roller-header">
 			{#each DICE as sides (sides)}
 				<button type="button" class="roller-die-btn" onclick={() => diceTray.addDie(sides)}>
@@ -78,6 +80,17 @@
 			>
 				{$_('roller.modButton')}
 			</button>
+			{#if diceTray.hasEffectsToBrowse}
+				<button
+					type="button"
+					class="roller-die-btn ghost roller-effects-btn"
+					aria-expanded={diceTray.browsing}
+					onclick={diceTray.browseEffects}
+				>
+					{$_('roller.effectsButton')}
+					<Icon name="chevron-down" size={10} />
+				</button>
+			{/if}
 		</div>
 		{#if finger && modPad}
 			<div class="roller-mod-pad">
@@ -238,6 +251,11 @@
 		border-style: dashed;
 		background: transparent;
 		color: var(--color-text-muted);
+	}
+	.roller-effects-btn {
+		display: inline-flex;
+		align-items: center;
+		gap: var(--space-0-5);
 	}
 	/* subordinate to the dice: these change the SHAPE of the roll, not its contents */
 	.roller-extras {
