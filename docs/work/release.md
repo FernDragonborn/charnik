@@ -171,29 +171,21 @@
   `src-tauri/`, which `tauri dev` watches — the suspect, unproven; the drive now runs the test
   binary directly and does not touch it. A roll built in the tray needs a player APP at the
   table, and one machine runs one Charnik (the single-instance plugin), so it is TABLE-LINK-FIELD's.
-- [ ] **TABLE-LINK-FIELD · the table on two real networks, then on in a release — blocks 0.9.0.** Everything so
-  far is driven on one machine with no relay. Before the `table-link` Cargo feature is turned on
-  for a release build: a session through n0's relays between two networks and one with no relay
-  on one LAN; how often a path stays on the relay and what a session's traffic comes to against
-  n0's unpublished limits; a relay that drops mid-session and the redials after it; **ten real
-  minutes without a network**, once at a player's end and once at the GM's, each ending with the
-  table whole again and nobody asked anything — a power cut is an ordinary evening for part of
+- [ ] **TABLE-LINK-FIELD · the table on two real networks — driven on 0.9.0 itself.** Release builds
+  carry the table and the web demo its browser seat; everything so far is driven on one machine.
+  **Left**, on the installed 0.9.0: a session through n0's relays between two networks and one with
+  no relay on one LAN; how often a path stays on the relay and what a session's traffic comes to
+  against n0's unpublished limits; a relay that drops mid-session and the redials after it; **ten
+  real minutes without a network**, once at a player's end and once at the GM's, each ending with
+  the table whole again and nobody asked anything — a power cut is an ordinary evening for part of
   the people this is for, and what a path does after ten minutes of silence (a NAT mapping gone,
   an address changed, a phone's hotspot in place of the router) is iroh's and the network's to
-  show, not a timer's; two Charnik versions at one table. `cargo audit` over the crates the
-  feature adds finds nothing of theirs alone: `url`, which iroh shares with Tauri, was bumped past
-  its advisory, and `chrono` is the app's own as well (AUDIT-DRIFT); it is run again with the
-  rest before the release that turns the feature on. A player's own app at the table, which no one-machine drive has: a request
-  answered from the page, and a roll built in the dice tray first. **The Windows firewall's
-  question**: Windows asks once per program the first time it listens, and Settings ▸ Table (the
-  first table's dialog too) says so under *no relay* — what a no-relay table does for a player on
-  the LAN when that question was answered Cancel, and whether a relay table's path stays on the
-  relay after it. The release workflow
-  then builds with the feature, `../internals/overview.md` and `security.md` stop saying it is in
-  no release, and the changelog of that release is where the table is first named: until then no
-  release has it, so no changelog mentions it. That same commit writes the table's section into
-  the changelog's top block, from the table-link commits since 0.8.3 — the block that is there
-  says every other change and leaves the table out.
+  show, not a timer's; two Charnik versions at one table, once there is a second version. A
+  player's own app at the table, which no one-machine drive has: a request answered from the page,
+  and a roll built in the dice tray first. **The Windows firewall's question**: Windows asks once
+  per program the first time it listens, and Settings ▸ Table (the first table's dialog too) says
+  so under *no relay* — what a no-relay table does for a player on the LAN when that question was
+  answered Cancel, and whether a relay table's path stays on the relay after it.
 - [~] **TABLE-LINK-LOG · a roll log the table shares.** Every other tool's floor
   (`../research/table-features-elsewhere.md`) and not in the first table: players' rolls on the
   GM's screen as one stream, GM-only rolls, and moderation from day one. A star gives a player
@@ -364,9 +356,8 @@
     nothing, a yes to a table nobody holds ends in the GM's app not reached. Driven live on one
     machine through n0's relay: a browser player follows a desktop GM's invitation, shows the
     same table code, is seated eight seconds after its yes with a person at the GM's native
-    questions, and hears the table close. **Left:** two machines on two networks; a hidden tab on a
-    device; and the Pages workflow building the seat (`../internals/tooling.md`
-    ▸ the browser seat holds the steps), in the change that turns `table-link` on in a release.
+    questions, and hears the table close. **Left:** two machines on two networks, and a hidden tab on a
+    device.
 - **DEMO-FULL · the web demo saves, installs and fetches packs.** Settled in `../plan.md` ▸ The web
   demo carries everything a browser allows. The web build seeds the
   shipped packs into IndexedDB as the desktop seeds them onto disk (`content/provider.ts`), and
@@ -406,9 +397,9 @@
   custom domain on the Pages site, or a dedicated `<name>.github.io` repository) gives it an origin
   nobody else writes to. A deployment change, no code. **Raised with the maintainer before the 1.0.0
   release**; not before.
-- [ ] **AUDIT-DEC-18 · what `../audit-dec-18.md` could not check here — before 0.9.0.** Every
+- [ ] **AUDIT-DEC-18 · what `../audit-dec-18.md` could not check here.** Every
   finding is closed with the probe or test that holds it. **Left:** its "Not checked" — T1, T4 and
-  half-open connections across two machines, and the macOS list.
+  half-open connections across two machines, with TABLE-LINK-FIELD on 0.9.0, and the macOS list.
 - **AUDIT-DRIFT · re-run both audits before every release.** `pnpm audit` reports nothing; `cargo audit` reports DEP-3 and the platform-specific warnings below. The standing rules:
   - **`cargo audit` is the other half**, run from `src-tauri/`: the Rust crates are not in
     `pnpm audit`, and the tool is a separate install (`cargo install cargo-audit`). Its warnings

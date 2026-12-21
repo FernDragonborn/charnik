@@ -19,7 +19,7 @@ under the same key instead of coming back a stranger (Remembering a table). Leav
 it: a GM's leaving closes it for everyone, and either seat's leaving forgets it on that computer.
 
 **It is desktop to desktop, and a browser as a player.** A desktop build has a table only with the
-`table-link` Cargo feature, which is OFF in a release (`overview.md` ▸ TableLink is the seam a
+`table-link` Cargo feature, which the release workflow turns on (`overview.md` ▸ TableLink is the seam a
 table stands on); a web build has a seat only where the site serves the seat's wasm (A seat in a
 browser).
 
@@ -556,8 +556,7 @@ The web demo sits at a table as a player. `src-tauri/table-link-web` is its seat
 `wire.rs`, `records.rs` and `session.rs` named by path, without Tauri, checked by CI for
 `wasm32-unknown-unknown`, and built into the site's `table-seat/` (`tooling.md` ▸ the browser
 seat). A build without that folder has no table, and `available()` says so. The Pages workflow
-builds the seat in the change that turns the feature on in a release, so the public demo never
-offers a seat at a table no released app can open.
+builds the seat into the public demo.
 
 - **Relay only.** A browser has no UDP, so iroh there reaches a peer only through its relay, over a
   WebSocket, end-to-end encrypted. An invitation whose relay setting is *none* is refused before

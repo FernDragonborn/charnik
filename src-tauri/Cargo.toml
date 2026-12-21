@@ -15,8 +15,8 @@ name = "app_lib"
 crate-type = ["staticlib", "cdylib", "rlib"]
 
 [features]
-# The table link's commands and their capability (`src/table_link.rs`). Off in a release: the app
-# ships with no command of it for the page to call. CI compiles it on.
+# The table link's commands and their capability (`src/table_link.rs`). `release.yml` turns it on;
+# a plain build leaves it and its crates out. CI compiles it on.
 table-link = [
     "dep:iroh",
     "dep:tokio",
