@@ -2,7 +2,7 @@
 
 > Tracker. Screens, the builder, accessibility and UI copy. The contracts are
 > [`../internals/ui.md`](../internals/ui.md); the ORDER is [`plan.md`](../plan.md) ▸ Implementation order.
-> Every open item gates 0.9.0, except ONBOARD, which is the 0.10.0 release's.
+> Every open item gates 0.9.0, except ONBOARD and TEXT-SIZE, which are the 0.10.0 release's.
 
 - [ ] **SPELL-LIST-SCROLL · the spell list sometimes stops scrolling.** A player's report: the list
   of spells stops scrolling now and then, with no pattern they could see. Which screen, which input
@@ -12,14 +12,6 @@
   them — which happened only at some widths and with some schools present. **Left:** a finger
   reproduction — the play screen's Spells and the spellbook, after a menu or a drawer was opened and closed — then the
   cause; a container left with `overflow` or a scroll lock not released is where to look first.
-
-- [ ] **BUILDER-TOASTS · notices are not seen on the desktop builder.** A player's report: in the
-  builder on a desktop, the toasts do not show. Driven at 1536 wide: a notice the inspector raises
-  (point buy past 15) is shown, opaque and covered by nothing — at the top centre, over the header,
-  while the press that raised it is in the inspector at the right edge. So it is most likely not seen for where it stands, not hidden. **Left:** two or
-  three rendered placements for a builder's notice (beside the inspector, under the control that
-  raised it, the toaster's corner on desktop), picked from seeing them, then the same question for
-  the play screen.
 
 - [ ] **RTL-READING · the app read right to left, once its interface is settled.** The interface
   is still moving, so mirroring it now is work the next layout change undoes — the maintainer's
@@ -57,6 +49,12 @@
   Five players answer it. If most never look for a choice on the row, the finding is about the shape
   (a standing control may be the wrong one), and the next step is drawing alternatives to it, not
   picking among the three.
+
+- [ ] **TEXT-SIZE · a setting that makes the text larger on the desktop — 0.10.0.** A player's
+  request: the desktop's text is too small for some, and the browser's zoom is not there in the
+  installed app. **Left:** a Settings control (a few steps, kept per device like the theme) that
+  scales the type tokens, and the layout driven at each step at the widths `shot.mjs` covers, so no
+  pane clips or overflows at the largest.
 
 - [ ] **ONBOARD · First-run onboarding — 0.10.0, added a piece at a time.** Not one flow designed
   whole: each piece lands on its own, and the first is the dice tray, which a new player most needs

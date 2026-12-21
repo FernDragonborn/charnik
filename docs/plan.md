@@ -274,7 +274,7 @@ position and are given per wave, because most of them were learned the hard way.
   **The maintainer's checks** — what no harness reaches, collected so a session does not wait on
   them: COMBAT-RAIL's border dragged with a mouse and the rail's look on an installed build; on a
   real phone or tablet, the head scrolling up to its one line under the finger with no jolt, the top bar drawn out of the screen's top edge and slipping back when let go short, both with the system's animations off, the tab bar in sight with Chrome's address bar shown, a swipe sideways changing the tab, a drawer drawn down and closed by Back, the dice tray's drawer above the keyboard on Android and on an iPhone, and no autofill bar (key, card, place) over the keyboard while typing in the tray's line, what the head opens — the rests, the hit points' pad — dropping from under the head, a new deploy offered by the standing Update notice and taken over by its press, a dice-tray pill held, carried and let go under a finger, a mouse on a tablet lighting what it hovers and a tap leaving nothing lit, a tap inside a draggable row pressing once and the slot and resource
-  steppers under a thumb, and the 32px floor the pills, selects and search field take under a
+  steppers — one 32px capsule — under a thumb, a held row's hint standing above it clear of the finger, the volley strip scrolled sideways by a finger, a bard's Bardic Inspiration row and its used mark, and the 32px floor the pills, selects and search field take under a
   finger (PHONE-ROUTES); a
   survey of players on how TABLE-LINK-LOG hides one roll of an action; 0.9.0's own release run for APPIMAGE-UPDATE-INFO (there is no test release short of a real one), and the catalog's test of 0.9.0 for CATALOG-SCREENSHOT;
   PICK-CONTROL-STUDY's session with players; a GM's table requests on a real table, where each
@@ -303,7 +303,7 @@ position and are given per wave, because most of them were learned the hard way.
 
 - **0.10.0 · the GM's screen redesigned whole** (TABLE-LINK-GM-SCREEN), **and onboarding begun**
   (ONBOARD), a piece at a time, the dice tray first; the dice tray done with the mouse alone
-  (TRAY-BY-MOUSE).
+  (TRAY-BY-MOUSE); a setting for larger text on the desktop (TEXT-SIZE).
 - **Levels 5–10, after 0.9.0 — a wave of its own.** It opens with ITEM-AT-THE-TABLE, picked and
   described and moved out of 0.9.0: the GM hands an item over the same table
   link the wave's spells travel on. The mechanisms the middle levels lean on, read
