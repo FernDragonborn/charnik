@@ -373,17 +373,6 @@
     script-written storage after seven days without a visit spares a persisted origin or a Home
     Screen web app — MDN and WebKit's storage-policy post state the rule and name neither
     exemption — which is a device test.
-- **DEP-1 · `glib 0.18.5` moderate advisory** (GHSA-wrw7-89jp-8q8g, dependabot #3) — transitive via
-  Tauri's Linux webkit2gtk/wry backend; fix is `glib 0.20` (a gtk-rs major, pinned by Tauri, not a
-  plain `cargo update`). Only affects a LINUX desktop build; Windows (WebView2) + the web target have
-  no glib. Defer to a Tauri upgrade; safe to dismiss with that rationale meanwhile.
-- **DEP-3 · `zip 4.6.1`, six advisories** (RUSTSEC-2026-0367/0368/0369/0429/0545/0548) — transitive via
-  `tauri-plugin-updater` 2.14; the fix is `zip >=9.0.5`, outside that updater's dependency range. The first
-  three concern Unix permission bits and symlink extraction; the fourth can abort extraction on an
-  oversized symlink entry. The others concern truncated AES entries (the updater does not enable
-  `aes-crypto`) and inconsistent local-header names in stream extraction (the updater uses
-  `ZipArchive`, not `ZipStreamReader`). Its ZIP extraction is Windows-only and follows minisign
-  verification, so an unsigned archive cannot reach it. Moves with the updater's dependency bump.
 - [ ] **KIT3-DRIVES · the two drives SvelteKit 3 has not had.** The migration is verified by the
   gate, every `shot.mjs` state pixel-identical to 2.x and the `storage-edges` and `page-reach` probes
   on the desktop app, and the web demo built under a Pages subpath (`BASE_PATH=/charnik`, where every
@@ -400,12 +389,14 @@
 - [ ] **AUDIT-DEC-18 · what `../audit-dec-18.md` could not check here.** Every
   finding is closed with the probe or test that holds it. **Left:** its "Not checked" — T1, T4 and
   half-open connections across two machines, with TABLE-LINK-FIELD on 0.9.0, and the macOS list.
-- **AUDIT-DRIFT · re-run both audits before every release.** `pnpm audit` reports nothing; `cargo audit` reports DEP-3 and the platform-specific warnings below. The standing rules:
+- **AUDIT-DRIFT · re-run both audits before every release.** `pnpm audit` reports nothing; `cargo audit` reports the warnings below. The standing rules:
   - **`cargo audit` is the other half**, run from `src-tauri/`: the Rust crates are not in
     `pnpm audit`, and the tool is a separate install (`cargo install cargo-audit`). Its warnings
-    include unmaintained `chrono`, `paste`, `zbus_names`/`zvariant` and `proc-macro-error`;
-    the Linux `glib` warning is DEP-1. A patch release that fixes an advisory is
+    are `chrono` and `zbus_names`/`zvariant`, with `paste` in the browser seat's own lockfile
+    (`src-tauri/table-link-web`). A patch release that fixes an advisory is
     `cargo update -p <name>`.
+  - **The Tauri npm packages and crates move together**: `tauri build` refuses a different minor on
+    the two sides, and dependabot groups them apart. Nothing before the release build notices.
   - **A direct dependency is bumped in `package.json`**, never overridden (`dompurify`, the vitest
     family).
   - **A transitive one is pinned in `pnpm-workspace.yaml` ▸ `overrides`, and the pin's range must
