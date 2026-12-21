@@ -3,6 +3,7 @@ import { makeTempContentRoot, buildCharacter } from '../../test-support/fixtures
 import { loadPacks } from '../../test-support/real-content';
 import { inventoryRow } from '#lib/character/schema.ts';
 import { deriveSheet } from '#lib/character/derive.ts';
+import { resolveItem } from '#lib/content/resolved-item.ts';
 import type { ContentGraph } from '#lib/content/loader.ts';
 import { activateOption } from './option-activation';
 import type { PlayContext } from './outcome';
@@ -102,6 +103,17 @@ describe.each([
 		const drink = deriveSheet(c, graph).resourceOptions.find((o) => o.id === `drink_${variety}`);
 		expect(drink).toMatchObject({ action: `heal:${dice}`, actionType, cost: 1 });
 		expect(drink?.stack).toBe(c.build.inventory[0]?.iid);
+	});
+
+	it('the common one is the Adventuring Gear potion too: its price and weight are the variety’s', async () => {
+		const graph = await loadPacks(dir);
+		const row = graph.get(`item:${source}:potions_of_healing`);
+		if (row?.type !== 'item') throw new Error('the article');
+		expect(graph.get(`item:${source}:potion_of_healing`)).toBeUndefined();
+		const common = resolveItem(graph, row, undefined, 'potion_of_healing');
+		expect(common.cost?.toLowerCase()).toBe('50 gp');
+		expect(common.weightLb).toBe(1);
+		expect(resolveItem(graph, row, undefined, 'potion_of_supreme_healing').cost).toBeUndefined();
 	});
 });
 

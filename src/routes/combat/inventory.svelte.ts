@@ -121,11 +121,11 @@ export class InventoryTracker {
 	private getSheet = () => this.host().sheet;
 	private act: InventoryHost['act'] = (action) => this.host().act(action);
 
-	private resolve = (ref: string, base?: string): ResolvedItem | undefined => {
+	private resolve = (ref: string, base?: string, choice?: string): ResolvedItem | undefined => {
 		const graph = this.getGraph();
 		if (!graph) return undefined;
 		const row = graph.get(ref);
-		return row?.type === 'item' ? resolveItem(graph, row, base) : undefined;
+		return row?.type === 'item' ? resolveItem(graph, row, base, choice) : undefined;
 	};
 
 	private get list(): InventoryEntry[] {
@@ -156,17 +156,16 @@ export class InventoryTracker {
 			// resolved TWICE only for a template that has a base: once as the row itself is (is there a
 			// question to ask?) and once as the player answered it (what does the sheet show?)
 			const bare = this.resolve(entry.item);
-			const item = entry.base ? this.resolve(entry.item, entry.base) : bare;
+			const item =
+				entry.base || entry.choice ? this.resolve(entry.item, entry.base, entry.choice) : bare;
 			const ac = item ? tagInt(item.tags, ITEM_TAG.ac) : null;
 			const damage = item?.damage ?? '';
 			const questions =
 				scope && bare ? instanceQuestions(scope, bare.row) : { bases: [], rungs: [], choices: [] };
-			const value = say(costSaid(item?.row.data.cost), translator());
+			const value = say(costSaid(item?.cost), translator());
 			return {
 				entry,
-				name: usedUp(entry.iid)
-					? translator()('combat.inventory.usedUp', { values: { name: this.nameOf(entry, item) } })
-					: this.nameOf(entry, item),
+				name: this.rowName(entry, item, usedUp(entry.iid)),
 				item,
 				weightLb: item?.weightLb ?? 0,
 				value,
@@ -193,6 +192,12 @@ export class InventoryTracker {
 			};
 		});
 	});
+
+	/** A row's name, marked "(used)" while the pool that made it what it is lies spent. */
+	private rowName(entry: InventoryEntry, item: ResolvedItem | undefined, spent: boolean): string {
+		const name = this.nameOf(entry, item);
+		return spent ? translator()('combat.inventory.usedUp', { values: { name } }) : name;
+	}
 
 	/** What a carried row is called (`carriedName`) — and the ref itself as the last resort, because
 	 *  a row whose item left the graph must still be visible and removable, never a blank line. */

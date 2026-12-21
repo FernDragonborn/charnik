@@ -223,7 +223,9 @@ Belt of Giant Strength is one entry in the book and five belts at the table, eac
 different score at a different rarity: a different TOKEN per answer, which neither a number nor a
 word can carry. So a variety is a row of its own, naming its parent in `option_of` as
 `<type>:<id>` (`item:belt_of_giant_strength`), with its own `effects`, folded beside the parent's
-at the parent's layer, and its own `rarity`. The answer is the option's id on the same inventory
+at the parent's layer, and its own `rarity`, `cost` and `weight_lb` (`resolveItem` reads them
+over the parent's, so a Potion of Healing and a Supreme one are one article at two prices). The
+answer is the option's id on the same inventory
 field `choice_options` answers (`inventoryEntry.choice`), and the row goes by the variety's name
 once it is given.
 

@@ -235,12 +235,17 @@ export const CONTENT_SCHEMA_VERSION = 3;
 // v97: the Wands of Fireballs, Lightning Bolts, Magic Missiles, Web, Polymorph and Binding cast
 // their spells (`cast:` options), at the item's own save DC. An install left at v96 spends their
 // charges and casts nothing.
-export const CONTENT_SEED_VERSION = 97;
+// v98: Potion of Healing is one article: the Adventuring Gear row goes, and its price, weight and
+// words are the common variety's (`options_srd.csv` gains `cost` and `weight_lb`). An install left
+// at v97 lists the potion twice.
+export const CONTENT_SEED_VERSION = 98;
 // v2 (E3): content ids migrated kebab→snake, so saved character refs are rewritten forward.
 // v3: the same snaking re-run — the v2-SEEDED demo character still carried kebab refs.
 // v4: a character has a `uid`, and its inventory and class rows an id of their own — a class row
 // saved while slot picks were keyed by its index takes those keys onto its id.
-export const CHARACTER_SCHEMA_VERSION = 4;
+// v5: the Adventuring Gear Potion of Healing is the common variety of Potions of Healing, so a row
+// carrying the first carries the second, answered.
+export const CHARACTER_SCHEMA_VERSION = 5;
 
 export interface Versioned {
 	schemaVersion: number;
