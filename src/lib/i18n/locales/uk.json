@@ -1187,7 +1187,8 @@
 			"undone": "Скасовано",
 			"rewound": "{count, plural, one {Скасовано} few {Скасовано # дії} many {Скасовано # дій} other {Скасовано # дії}}",
 			"undoRefused": "Не вдається скасувати: щось із того, що змінилося, відтоді змінилося знову.",
-			"itemDropped": "Викинуто: {item}"
+			"itemDropped": "Викинуто: {item}",
+			"itemBecame": "{item} стає: {into}"
 		},
 		"panel": {
 			"actions": "Дії",
@@ -1547,6 +1548,16 @@
 				"place": "Місця",
 				"todo": "Зробити"
 			}
+		},
+		"lastCharge": {
+			"chanceRoll": "{name}: останній заряд",
+			"regainRoll": "Відновлені заряди",
+			"destroyed": "{name}: заряди вичерпано — предмет знищено",
+			"destroyedButton": "Прибрати",
+			"becomes": "{name}: заряди вичерпано — стає: {into}",
+			"becomesButton": "Замінити",
+			"regain": "{name}: заряди вичерпано — відновлює заряди",
+			"regainButton": "Відновити"
 		}
 	},
 	"command": {

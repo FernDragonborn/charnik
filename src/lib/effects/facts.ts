@@ -231,7 +231,12 @@ export interface ResourceDef {
 }
 
 /** The key a carried item's pool is stored under: the copy's own, so two wands keep two counts. */
-export const itemPoolKey = (pool: string, origin: string): string => `${pool}@${origin}`;
+const ITEM_POOL_SEPARATOR = '@';
+export const itemPoolKey = (pool: string, origin: string): string =>
+	`${pool}${ITEM_POOL_SEPARATOR}${origin}`;
+
+/** The authored id a stored pool key names — what a pool no longer granted is called by. */
+export const poolIdOfKey = (key: string): string => key.split(ITEM_POOL_SEPARATOR)[0] ?? key;
 
 export const resourceGrantWins = (
 	candidate: ResourceDef,
@@ -302,7 +307,8 @@ export interface EffectFacts {
 	 *  `action` — a resolved executor verb (actions.md §2) — and NOTIFIES, labelled from `source`, the
 	 *  feature's name. A hook whose L2 guard is false right now was never gathered, which is how
 	 *  "if you are Bloodied" is said: `is_bloodied ? on_event:turn_start:heal:5+con_mod`. */
-	onEvent: { event: PlayEvent; action: string; source: string }[];
+	/** `origin` is the carried item copy a hook rides on, which a `last_charge` hook fires for. */
+	onEvent: { event: PlayEvent; action: string; source: string; origin?: string }[];
 	rerolls: RollMod[];
 	minDie: RollMod[];
 	/** `extra_attack` statements made by the CHARACTER rather than by a weapon — a feature that

@@ -554,7 +554,11 @@ const parseRollMod: KindParser = (rest, raw, kind) => {
  * towards). `turn_start` fires on Next turn AND on entering combat, because the tracker's round 1 is
  * the character's first turn and dropping the feature's first use there would be a rules bug.
  */
-export const PLAY_EVENT = { turnStart: 'turn_start' } as const;
+export const PLAY_EVENT = {
+	turnStart: 'turn_start',
+	/** An item copy's pool spent to 0 (`play/last-charge.ts`): its action is an outcome to offer. */
+	lastCharge: 'last_charge',
+} as const;
 export type PlayEvent = (typeof PLAY_EVENT)[keyof typeof PLAY_EVENT];
 const PLAY_EVENTS = new Set<string>(Object.values(PLAY_EVENT));
 /** Is this string one of the fired events? The parser rejects anything else, but a consumer reading

@@ -8,7 +8,7 @@ BEFORE writing a CSS class or a TS helper, so existing ones get reused instead o
 Regenerate with `pnpm surface`. Covers `src/lib` only (routes/tests excluded),
 EXCEPT the duplicate-suspects section, which scans all of `src`.
 
-## Duplicate suspects (160)
+## Duplicate suspects (161)
 
 Review list, NOT a gate: same names / identical bodies / identical literal arrays in
 2+ files. Before adding to it, check whether the shared home already exists; before
@@ -118,6 +118,7 @@ reused for genuinely different things) — judge, then either merge or leave.
 - `KEY` ×2 — src/lib/actions/focusHalo.ts · src/routes/table/asked-log.ts
 - `kindLabel` ×2 — src/routes/combat/blocks/CharacterCards.svelte · src/routes/combat/blocks/NoteCardGrid.svelte
 - `KINDS` ×2 — src/routes/dev/table-question/+page.svelte · src/routes/table/AskComposer.svelte
+- `left` ×2 — src/lib/play/last-charge.ts · src/routes/dev/durable-write/+page.svelte
 - `line` ×2 — src/lib/styles/theme-mapping.ts · src/routes/dev/roller/+page.svelte
 - `listDrafts` ×2 — src/lib/character/draft-repository.ts · src/lib/drafts/store.ts
 - `localizedName` ×2 — src/lib/content/detail.ts · src/lib/content/names.ts
@@ -667,7 +668,7 @@ A shared class lives in exactly ONE place. Reuse before making a scoped lookalik
 - `function simulateUpdateAvailable` — Dev-only: light the update chip without a published release, to preview its styling/states.
 - `function installUpdate` — Download + install the update the last check found, reporting progress; Rust restarts into the * new version when it …
 
-## Library functions & types (266 modules)
+## Library functions & types (267 modules)
 
 ### `src/lib/actions/anchored.ts`
 
@@ -2269,7 +2270,8 @@ A shared class lives in exactly ONE place. Reuse before making a scoped lookalik
 - `interface NumericFact` — A resolved numeric token (`flat_bonus`/`set_override`) — its L2 expression already evaluated * against the derive ctx…
 - `interface FactRef` — A non-numeric fact tied to a target key (`advantage:attack` → {target:'attack', source}).
 - `interface ResourceDef` — A trackable resource pool a feature/effect grants (rage, ki, sorcery points, an item's N/day…).
-- `const itemPoolKey` — The key a carried item's pool is stored under: the copy's own, so two wands keep two counts.
+- `const itemPoolKey`
+- `const poolIdOfKey` — The authored id a stored pool key names — what a pool no longer granted is called by.
 - `const resourceGrantWins`
 - `const resourcesForChoices`
 - `interface EffectFacts` — * The ONE typed-facts object (AUDIT D7): every token of the resolved effect list, parsed once and * value-resolved on…
@@ -2545,6 +2547,7 @@ A shared class lives in exactly ONE place. Reuse before making a scoped lookalik
 - `const ownItemInstance` — Start carrying one particular instance — see `addItemInstance`.
 - `const disownItem`
 - `function dropItem` — One row leaves — said, so its line in the log carries what Undo puts back with its quantity, * attunement and answers.
+- `function replaceItem` — One row becomes another item — a staff gone to a plain quarterstaff at its last charge.
 - `const changeQuantity` — Change how many of a stack are carried.
 - `const reorderInventory` — * Reorder what is carried.
 - `const setItemAnswers` — Which one a carried row is, answered again (`answerItem`).
@@ -2552,6 +2555,13 @@ A shared class lives in exactly ONE place. Reuse before making a scoped lookalik
 - `const USED_ITEM_NOTICE` — The play strip and the log use the same item-use wording.
 - `function useItem` — Spend one of a stack — or `count`, never more than it holds.
 - `function setCoin` — How many of one coin the purse holds.
+
+### `src/lib/play/last-charge.ts`
+
+- `const LAST_CHARGE_OUTCOME` — What an item can become of when its last charge goes.
+- `interface LastChargeHook` — A hook's action, read: the chance it waits on, if any, and the outcome it offers.
+- `function readLastCharge` — Read a `last_charge` action; null when it names no outcome this app offers.
+- `function afterLastCharge` — * The `last_charge` hooks of every item copy whose pool an action just spent to its end: each one's * chance rolled i…
 
 ### `src/lib/play/option-activation.ts`
 
@@ -3233,4 +3243,4 @@ A shared class lives in exactly ONE place. Reuse before making a scoped lookalik
 - `function offerWebUpdates` — Offer the waiting version now and whenever one finishes installing; ask for one on every return.
 
 ---
-_68 tokens · 123 global classes · 66 components · 1938 exports across 287 modules · 160 duplicate suspects._
+_68 tokens · 123 global classes · 66 components · 1944 exports across 288 modules · 161 duplicate suspects._

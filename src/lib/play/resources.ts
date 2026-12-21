@@ -15,7 +15,9 @@ import type { SaidText } from '#lib/util/say.ts';
 import { countAt } from '#lib/util/records.ts';
 import { quietly, type PlayContext, type PlayNotice, type PlayOutcome } from './outcome';
 import { settled } from './settle';
+import { poolIdOfKey } from '#lib/effects/facts.ts';
 import { useItem } from './inventory';
+import { afterLastCharge } from './last-charge';
 
 /** A boundary that is not a rest. */
 export type DayBoundary = 'dawn' | 'dusk';
@@ -25,7 +27,7 @@ const poolOf = (sheet: CharacterSheet, id: string) => sheet.resources.find((r) =
 /** What a pool is CALLED — never its id, which is a key, not a word the player has ever read. A
  *  pool nothing grants any more reads like a pool rather than like a database key. */
 export const resourceName = (sheet: CharacterSheet, id: string): string =>
-	poolOf(sheet, id)?.name ?? titleCase(id);
+	poolOf(sheet, id)?.name ?? titleCase(poolIdOfKey(id));
 
 /** Spent count for a pool, CLAMPED to what the sheet grants: after a feature is removed or its max
  *  drops, the stored count can exceed the live max, or name a pool that is gone (max 0). */
@@ -90,18 +92,23 @@ export function useResource(
 				},
 			],
 		};
-	return settled(
-		{
-			character: withSpent(character, id, before + 1),
-			log: [],
-			notices: [
-				{
-					text: { key: 'combat.notice.resourceUsed', values: { name } },
-					description: leftOf(max, before + 1),
-					kind: LOG_KIND.resource,
-				},
-			],
-		},
+	return afterLastCharge(
+		character,
+		settled(
+			{
+				character: withSpent(character, id, before + 1),
+				log: [],
+				notices: [
+					{
+						text: { key: 'combat.notice.resourceUsed', values: { name } },
+						description: leftOf(max, before + 1),
+						kind: LOG_KIND.resource,
+					},
+				],
+			},
+			ctx,
+		),
+		sheet,
 		ctx,
 	);
 }
@@ -134,7 +141,12 @@ export function setResourcePip(
 						kind: LOG_KIND.resource,
 					},
 				];
-	return settled({ character: withSpent(character, id, after), log: [], notices }, ctx);
+	return afterLastCharge(
+		character,
+		settled({ character: withSpent(character, id, after), log: [], notices }, ctx),
+		sheet,
+		ctx,
+	);
 }
 
 /** What a spend-option takes from its pool, and what it is called while it does. */
@@ -195,18 +207,23 @@ export function spendOnOption(
 	if (cost === 0)
 		return { ...quietly(character), notices: [{ text: name, description: spend.says }] };
 	const spent = resourceSpent(character, sheet, spend.resource) + cost;
-	return settled(
-		{
-			character: withSpent(character, spend.resource, spent),
-			log: [],
-			notices: [
-				{
-					text: { key: 'combat.notice.resourceSpent', values: { name, cost, resource } },
-					description: spend.says,
-					kind: LOG_KIND.resource,
-				},
-			],
-		},
+	return afterLastCharge(
+		character,
+		settled(
+			{
+				character: withSpent(character, spend.resource, spent),
+				log: [],
+				notices: [
+					{
+						text: { key: 'combat.notice.resourceSpent', values: { name, cost, resource } },
+						description: spend.says,
+						kind: LOG_KIND.resource,
+					},
+				],
+			},
+			ctx,
+		),
+		sheet,
 		ctx,
 	);
 }
@@ -219,8 +236,14 @@ export function spendResource(
 	{ id, count }: { id: string; count: number },
 	ctx: PlayContext,
 ): PlayOutcome {
-	const spent = resourceSpent(character, ctx.derive(character), id) + count;
-	return settled(quietly(withSpent(character, id, spent)), ctx);
+	const sheet = ctx.derive(character);
+	const spent = resourceSpent(character, sheet, id) + count;
+	return afterLastCharge(
+		character,
+		settled(quietly(withSpent(character, id, spent)), ctx),
+		sheet,
+		ctx,
+	);
 }
 
 /** One more spell slot of a level. It is a slot, not a restored one: it stands above the table's

@@ -320,6 +320,7 @@ class FactsCollector {
 			event: p.target,
 			action: resolveActionFormula(p.action, ctxOf(this.ctx, eff), eff.source, this.issues),
 			source: eff.source,
+			...(eff.origin !== undefined ? { origin: eff.origin } : {}),
 		});
 	}
 

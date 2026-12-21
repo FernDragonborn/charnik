@@ -494,6 +494,15 @@ spent to 0 shows its item as "(used)" in the inventory (`combat.inventory.usedUp
 stored, so taking the last spend back takes the mark away. That is all an item that "becomes
 nonmagical" (Ring of Three Wishes) needs; there is no outcome word for it.
 
+**An item's last charge is an event on that copy.** `on_event:last_charge:[chance:<dice><cmp><n>:]<outcome>`
+(`play/last-charge.ts`) fires when an action spends the copy's pool from above 0 to 0 — a pip, a
+chip, an option, a verb's `spend_resource` — and not again while it stays empty. The chance is
+rolled into the log with the guards' operators; when it comes up the outcome is OFFERED as the
+notice's button (`PlayNotice.offer`), never applied: `destroyed` drops the entry, `becomes:<item
+id>` turns it into that row of the same pack (its answers go, its place and wear stay), and
+`regain:<formula>` rolls charges back. Each is an undoable act of its own. An item whose charges are
+still a `note:` rather than a pool has nothing to fire, and gets its hook with its pool.
+
 Two patterns still living in their own subsystems, on purpose:
 
 1. **Partial-on-long** — SRD 5.1 Hit Dice regain HALF your level on a long rest (5.2.1 regains them

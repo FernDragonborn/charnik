@@ -6,6 +6,8 @@ import { deriveSheet } from '#lib/character/derive.ts';
 import type { ContentGraph } from '#lib/content/loader.ts';
 import { activateOption } from './option-activation';
 import type { PlayContext } from './outcome';
+import { spendResource } from './resources';
+import { rngSequence } from '../../test-support/rng';
 
 const S = 'Test';
 
@@ -100,5 +102,117 @@ describe.each([
 		const drink = deriveSheet(c, graph).resourceOptions.find((o) => o.id === `drink_${variety}`);
 		expect(drink).toMatchObject({ action: `heal:${dice}`, actionType, cost: 1 });
 		expect(drink?.stack).toBe(c.build.inventory[0]?.iid);
+	});
+});
+
+// ITEM-ACTS: an item's last charge rolls its chance into the log and OFFERS its outcome
+describe('an item’s last charge', () => {
+	let graph: ContentGraph;
+	beforeAll(async () => {
+		graph = await makeTempContentRoot({
+			'items_srd.csv': [
+				'id,systems,source,name_en,effects,category',
+				`frail_rod,5.5e,${S},Frail Rod,grant_resource:frail_rod:1:dawn;on_event:last_charge:chance:1d20==1:destroyed,wand`,
+				`old_staff,5.5e,${S},Old Staff,grant_resource:old_staff:1:dawn;on_event:last_charge:becomes:stick,staff`,
+				`deep_staff,5.5e,${S},Deep Staff,grant_resource:deep_staff:2:dawn;on_event:last_charge:chance:1d20>=20:regain:1d4,staff`,
+				`stick,5.5e,${S},Stick,,weapon`,
+			],
+		});
+	});
+	const ctx = (...draws: number[]): PlayContext => ({
+		derive: (character) => deriveSheet(character, graph),
+		locale: 'en',
+		graph,
+		...(draws.length ? { rng: rngSequence(...draws) } : {}),
+	});
+	const holding = (id: string) =>
+		buildCharacter({
+			build: {
+				...buildCharacter().build,
+				inventory: [
+					inventoryRow({ item: `item:${S}:${id}`, qty: 1, equipped: true, attuned: false }),
+				],
+			},
+		});
+	const spendAll = (c: ReturnType<typeof holding>, id: string, ...draws: number[]) => {
+		const pool = `${id}@${c.build.inventory[0]?.iid ?? ''}`;
+		const max = deriveSheet(c, graph).resources.find((r) => r.id === pool)?.max ?? 0;
+		return spendResource(c, { id: pool, count: max }, ctx(...draws));
+	};
+
+	it('a chance that comes up offers the outcome, and the offer removes the item', () => {
+		const c = holding('frail_rod');
+		const out = spendAll(c, 'frail_rod', 0); // a 1 on the d20
+		expect(out.log[0]?.rolled?.total).toBe(1);
+		const offer = out.notices.find((n) => n.offer)?.offer;
+		expect(offer).toBeDefined();
+		if (!offer) return;
+		expect(offer.act(out.character, ctx()).character.build.inventory).toEqual([]);
+	});
+
+	it('a chance that does not come up is only a roll in the log', () => {
+		const out = spendAll(holding('frail_rod'), 'frail_rod', 0.5);
+		expect(out.log[0]?.rolled?.total).toBe(11);
+		expect(out.notices.some((n) => n.offer)).toBe(false);
+	});
+
+	it('becomes offers the item it turns into, from the same pack', () => {
+		const out = spendAll(holding('old_staff'), 'old_staff');
+		const offer = out.notices.find((n) => n.offer)?.offer;
+		if (!offer) throw new Error('an offer');
+		const after = offer.act(out.character, ctx()).character;
+		expect(after.build.inventory[0]?.item).toBe(`item:${S}:stick`);
+	});
+
+	it('regain rolls its charges back into the pool', () => {
+		const c = holding('deep_staff');
+		const out = spendAll(c, 'deep_staff', 0.99); // a 20
+		const offer = out.notices.find((n) => n.offer)?.offer;
+		if (!offer) throw new Error('an offer');
+		const pool = `deep_staff@${c.build.inventory[0]?.iid ?? ''}`;
+		const after = offer.act(out.character, ctx(0.5)).character; // a 3 on the d4
+		expect(after.play.resourcesSpent[pool]).toBe(0);
+	});
+
+	it('a pool already empty does not fire again', () => {
+		const out = spendAll(holding('old_staff'), 'old_staff');
+		const pool = `old_staff@${out.character.build.inventory[0]?.iid ?? ''}`;
+		const again = spendResource(out.character, { id: pool, count: 1 }, ctx());
+		expect(again.notices.some((n) => n.offer)).toBe(false);
+	});
+});
+
+describe.each([
+	['srd-2014', 'SRD 5.1', '5e'],
+	['srd-2024', 'SRD 5.2.1', '5.5e'],
+] as const)('%s: a Wand of Fireballs at its last charge', (dir, source, system) => {
+	it('crumbles on a 1 — offered, not done', async () => {
+		const graph = await loadPacks(dir);
+		const c = buildCharacter({
+			system,
+			build: {
+				...buildCharacter({ system }).build,
+				inventory: [
+					inventoryRow({
+						item: `item:${source}:wand_of_fireballs`,
+						qty: 1,
+						equipped: true,
+						attuned: true,
+					}),
+				],
+			},
+		});
+		const ctx: PlayContext = {
+			derive: (character) => deriveSheet(character, graph),
+			locale: 'en',
+			graph,
+			rng: rngSequence(0),
+		};
+		const pool = `wand_of_fireballs@${c.build.inventory[0]?.iid ?? ''}`;
+		const out = spendResource(c, { id: pool, count: 7 }, ctx);
+		expect(out.character.build.inventory).toHaveLength(1);
+		expect(out.notices.find((n) => n.offer)?.text).toMatchObject({
+			key: 'combat.lastCharge.destroyed',
+		});
 	});
 });

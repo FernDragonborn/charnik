@@ -230,7 +230,9 @@ export const CONTENT_SCHEMA_VERSION = 3;
 // v89 shows them run together.
 // v95: the four Potions of Healing, and the Adventuring Gear one, are drunk from the inventory
 // (`drink_*` options paid with the item). An install left at v94 has a potion that heals nobody.
-export const CONTENT_SEED_VERSION = 95;
+// v96: the wands and the charged staffs and rod say what their last charge does
+// (`on_event:last_charge`). An install left at v95 spends a wand to 0 and nothing is rolled.
+export const CONTENT_SEED_VERSION = 96;
 // v2 (E3): content ids migrated kebab→snake, so saved character refs are rewritten forward.
 // v3: the same snaking re-run — the v2-SEEDED demo character still carried kebab refs.
 // v4: a character has a `uid`, and its inventory and class rows an id of their own — a class row

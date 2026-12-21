@@ -166,9 +166,15 @@ export class PlayOutcomes {
 		const description = [notice.description ?? []].flat().map(named);
 		const translate = translator();
 		const spoken = description.map((part) => say(part, translate)).join(SENTENCE_SEPARATOR);
+		const { offer } = notice;
+		const button =
+			action ??
+			(offer
+				? { label: say(offer.label, translate), onClick: () => this.act(offer.act) }
+				: undefined);
 		toast(say(text, translate), {
 			...(spoken ? { description: spoken } : {}),
-			...(action ? { action } : {}),
+			...(button ? { action: button } : {}),
 		});
 		return {
 			name:

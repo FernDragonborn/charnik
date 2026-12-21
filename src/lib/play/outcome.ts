@@ -55,6 +55,9 @@ export interface PlayNotice {
 	 *  and the host does not log the same change a second time from the state it sees move. Absent is
 	 *  a `notice`: a refusal, a reminder, anything that changed nothing. */
 	kind?: LogKind;
+	/** A further act the notice offers as its button — what an item becomes of at its last charge.
+	 *  Offered, never applied: the player presses it or lets the notice go. */
+	offer?: { label: Said; act: (character: Character, ctx: PlayContext) => PlayOutcome };
 }
 
 /** What a request in `asks` is for. */
