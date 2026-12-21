@@ -2643,6 +2643,7 @@ A shared class lives in exactly ONE place. Reuse before making a scoped lookalik
 - `function spendTurnSlot` — * In combat, spend one pip of a slot, or refuse when there is none: incapacitated is a hard block * with its own sent…
 - `function spendStrike` — Spend the turn cost of ONE weapon strike.
 - `function nextTurn` — End the turn: every slot fresh, the round counter one on, and whatever ran out expired.
+- `const TIME_PASSED_KEY` — The log line of time passed — its `rounds` is what a step back names.
 - `function advanceTime` — Pass time OUT of combat — `rounds` of six seconds each — and expire what ran out, so a ten-round * Bless cast outside…
 - `function markRollUsed` — Record that something once-per-turn was done.
 - `function toggleRollUsed` — The player's own mark on a granted roll, on or off.
@@ -3227,4 +3228,4 @@ A shared class lives in exactly ONE place. Reuse before making a scoped lookalik
 - `function offerWebUpdates` — Offer the waiting version now and whenever one finishes installing; ask for one on every return.
 
 ---
-_68 tokens · 123 global classes · 66 components · 1932 exports across 287 modules · 160 duplicate suspects._
+_68 tokens · 123 global classes · 66 components · 1933 exports across 287 modules · 160 duplicate suspects._

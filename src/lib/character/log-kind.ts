@@ -26,6 +26,8 @@ export const LOG_KIND = {
 	exhaustion: 'exhaustion',
 	experience: 'experience',
 	level: 'level',
+	/** Time passed out of combat (`advanceTime`): the act a step back takes back. */
+	time: 'time',
 } as const;
 export type LogKind = (typeof LOG_KIND)[keyof typeof LOG_KIND];
 
@@ -42,6 +44,7 @@ export function isTurnAct(kind: LogKind): boolean {
 		case LOG_KIND.healing:
 		case LOG_KIND.rest:
 		case LOG_KIND.undo:
+		case LOG_KIND.time:
 			return true;
 		case LOG_KIND.notice:
 		case LOG_KIND.tempHp:

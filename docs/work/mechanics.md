@@ -249,14 +249,6 @@ stay semi-manual.
   are picked in the builder like any other build choice rather than being walked through, and adding
   a class while levelling goes through the builder too.
 
-## Time and load
-
-- [ ] **ROUND-BACK · a round back, beside the steps forward.** A player's request: the pass-time
-  steps only go forward (`TimeSkip`, `economy.advanceTime`), so a round pressed by mistake is undone
-  only through the log's take-back, if the player knows to look there. **Left:** a "−1 rd" press that
-  takes the last round step back — the round counter, and every duration and turn mark it ticked —
-  through the same take-back the log already does, so there is one way back, not two.
-
 ## Spellcasting
 
 - [ ] **RAGE-CAST-OFFER · casting while a state forbids it asks whether to end the state — to discuss.**

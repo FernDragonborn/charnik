@@ -8,8 +8,10 @@ import { newCharacter, type Character, classRow } from '#lib/character/schema.ts
 import { deriveSheet } from '#lib/character/derive.ts';
 import type { ContentGraph } from '#lib/content/loader.ts';
 import type { PlayContext } from './outcome';
+import { LOG_KIND } from '#lib/character/log-kind.ts';
 import {
 	advanceTime,
+	TIME_PASSED_KEY,
 	markRollUsed,
 	nextTurn,
 	spendMove,
@@ -143,7 +145,13 @@ describe.each(['5e', '5.5e'] as const)('turn actions · %s', (system) => {
 				},
 			];
 		});
-		const play = advanceTime(c, { rounds: 10 }, ctx).character.play;
+		const passed = advanceTime(c, { rounds: 10 }, ctx);
+		const play = passed.character.play;
+		// ROUND-BACK: the step is its own line, naming the rounds, for a step back to take back
+		expect(passed.log[0]).toMatchObject({
+			kind: LOG_KIND.time,
+			name: { key: TIME_PASSED_KEY, values: { rounds: 10 } },
+		});
 		expect(play.round).toBe(11);
 		expect(play.effects).toEqual([]);
 		expect(play.turn.action).toBe(1);

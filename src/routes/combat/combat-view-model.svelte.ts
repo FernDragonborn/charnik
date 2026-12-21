@@ -69,6 +69,7 @@ import { InventoryTracker } from './inventory.svelte';
 import { Concentration } from './concentration';
 import { FormShift } from './form-shift.svelte';
 import { forgetCharacterState } from './forget-character-state';
+import { LOG_KIND } from '#lib/character/log-kind.ts';
 import { Experience } from './experience.svelte';
 import { sheetAttacks } from '#lib/combat/form-attacks.ts';
 import { PlayOutcomes } from './play-outcomes';
@@ -273,6 +274,20 @@ class CombatVM {
 	enact = (...a: Parameters<PlayOutcomes['enact']>) => this.outcomes.enact(...a);
 	takeBackTo = (...a: Parameters<PlayOutcomes['takeBackTo']>) => this.outcomes.takeBackTo(...a);
 	notify = (...a: Parameters<PlayOutcomes['notify']>) => this.outcomes.notify(...a);
+
+	/** The rounds the newest act passed, when that act was a step of time: what a step back takes
+	 *  back. Null once anything else has happened since — the log's take-back reaches further. */
+	get lastTimeStep(): number | null {
+		const newest = this.journal.log[0];
+		if (newest?.kind !== LOG_KIND.time || !newest.delta?.length) return null;
+		const rounds = newest.labelValues?.rounds;
+		return typeof rounds === 'number' ? rounds : null;
+	}
+	/** Take the newest step of time back, through the log's own take-back. */
+	stepTimeBack = (): void => {
+		const newest = this.journal.log[0];
+		if (newest && this.lastTimeStep !== null) this.takeBackTo(newest);
+	};
 
 	// the clock is the PERSISTED play.round — no VM copy to drift; effect expiry reads it
 	get round(): number {
