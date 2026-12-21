@@ -47,7 +47,7 @@ import { isRowActive } from '#lib/content/sources.svelte.ts';
 import { tagInt, ITEM_TAG } from '#lib/content/item-tags.ts';
 import { ammunitionStacks, firedAmmunition } from '#lib/character/ammunition.ts';
 import type { Character } from '#lib/character/schema.ts';
-import type { CharacterSheet } from '#lib/character/derive.ts';
+import type { CharacterSheet, ResourceOption } from '#lib/character/derive.ts';
 import type { MenuKind } from '#lib/combat/helpers.ts';
 
 /** The anchored menu a shot asks "which stack" through. */
@@ -71,6 +71,9 @@ export interface InventoryRow {
 	equippable: boolean;
 	consumable: boolean;
 	attunable: boolean;
+	/** What the player can do with THIS entry (ITEM-ACTS): its item's options, paid with the entry
+	 *  itself or with this copy's own pool. */
+	acts: ResourceOption[];
 	/** What the row can be asked — which item a template is, which +N, which kind — empty for a row
 	 *  that asks nothing. It stays offered after an answer: which one you found is yours to correct,
 	 *  and the row's own name is where the question is asked again. */
@@ -131,6 +134,13 @@ export class InventoryTracker {
 		const c = this.getCharacter();
 		if (!c) return [];
 		const scope = this.instanceScope;
+		const sheet = this.getSheet();
+		const actsOf = (iid: string): ResourceOption[] =>
+			(sheet?.resourceOptions ?? []).filter(
+				(option) =>
+					option.stack === iid ||
+					sheet?.resources.find((pool) => pool.id === option.resourceId)?.origin === iid,
+			);
 		return c.build.inventory.map((entry) => {
 			// resolved TWICE only for a template that has a base: once as the row itself is (is there a
 			// question to ask?) and once as the player answered it (what does the sheet show?)
@@ -160,6 +170,7 @@ export class InventoryTracker {
 					.join(' · '),
 				equippable: isEquippable(item),
 				consumable: isConsumable(item),
+				acts: actsOf(entry.iid),
 				attunable: needsAttunement(item),
 				questions,
 				unanswered:

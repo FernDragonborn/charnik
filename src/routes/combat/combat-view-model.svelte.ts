@@ -70,6 +70,7 @@ import { Concentration } from './concentration';
 import { FormShift } from './form-shift.svelte';
 import { forgetCharacterState } from './forget-character-state';
 import { LOG_KIND } from '#lib/character/log-kind.ts';
+import { spendableLeft } from '#lib/play/resources.ts';
 import { Experience } from './experience.svelte';
 import { sheetAttacks } from '#lib/combat/form-attacks.ts';
 import { PlayOutcomes } from './play-outcomes';
@@ -417,8 +418,12 @@ class CombatVM {
 		(this.sheet?.resourceOptions ?? []).map((o) => ({
 			...o,
 			left:
-				(this.sheet?.resources.find((r) => r.id === o.resourceId)?.max ?? 0) -
-				this.resources.resourceSpent(o.resourceId),
+				this.character && this.sheet
+					? spendableLeft(this.character, this.sheet, {
+							resource: o.resourceId,
+							...(o.stack ? { stack: o.stack } : {}),
+						})
+					: 0,
 		})),
 	);
 

@@ -15,6 +15,7 @@
  */
 import { parseToken, splitGuard } from '#lib/effects/token-parser.ts';
 import { issueText, type IssueText } from './issue-text';
+import { OPTION_PAID_WITH_ITEM } from './schemas';
 import type { ContentGraph, LoadedRow } from './loader';
 import { tokensOf } from './loader';
 
@@ -57,7 +58,8 @@ export function resourceJoinIssues(graph: ContentGraph, system: string): JoinIss
 		if (!row.systems.includes(system)) continue;
 		if (row.type !== 'resource_option' && row.type !== 'resource') continue;
 		const referenced = row.type === 'resource_option' ? row.data.resource_id : row.id;
-		if (!referenced || granted.has(referenced)) continue;
+		// an item's act paid with the item itself names no pool
+		if (!referenced || granted.has(referenced) || referenced === OPTION_PAID_WITH_ITEM) continue;
 		out.push({
 			file: where(row),
 			id: row.id,

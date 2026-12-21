@@ -1951,6 +1951,7 @@ A shared class lives in exactly ONE place. Reuse before making a scoped lookalik
 - `const VALENCE` — Whether a state is something you WANT.
 - `type Valence`
 - `const OPTION_CADENCE`
+- `const OPTION_PAID_WITH_ITEM` — The `resource_id` of an option an item gives that is paid with the item itself — a potion * drunk, a flask thrown — o…
 - `const CONTENT_TYPES`
 - `type ContentType`
 - `const TYPE_ALIASES` — Type names and filebases that are no longer types of their own, and what they resolve to — with * the `kind` a row of…
@@ -2598,6 +2599,7 @@ A shared class lives in exactly ONE place. Reuse before making a scoped lookalik
 - `function setResourcePip` — Press a pool's pip: set the spent count the way a slot pip does, and say which way it moved.
 - `interface OptionSpend` — What a spend-option takes from its pool, and what it is called while it does.
 - `const canAfford` — Can a pool pay this many uses right now?
+- `const spendableLeft` — What a spend can draw on: the entry's quantity when it is paid with an item, else its pool.
 - `function spendOnOption` — Pay an option's cost out of its pool, or refuse when the pool cannot cover it.
 - `function spendResource` — Spend `count` uses of a pool as PART of an action that already said what it is — a feature * paying out of a pool ano…
 - `function gainSlot` — One more spell slot of a level.
@@ -3230,4 +3232,4 @@ A shared class lives in exactly ONE place. Reuse before making a scoped lookalik
 - `function offerWebUpdates` — Offer the waiting version now and whenever one finishes installing; ask for one on every return.
 
 ---
-_68 tokens · 123 global classes · 66 components · 1935 exports across 287 modules · 160 duplicate suspects._
+_68 tokens · 123 global classes · 66 components · 1937 exports across 287 modules · 160 duplicate suspects._

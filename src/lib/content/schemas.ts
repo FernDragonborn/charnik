@@ -588,6 +588,9 @@ const spellListsSchema = z.object({
  *  Carries name/text (shown in the picker) but is NOT a browsable article. */
 const ACTION_TYPES = ['action', 'bonus_action', 'reaction', 'free'] as const;
 export const OPTION_CADENCE = { turn: 'turn' } as const;
+/** The `resource_id` of an option an item gives that is paid with the item itself — a potion
+ *  drunk, a flask thrown — out of the inventory entry it is offered for. */
+export const OPTION_PAID_WITH_ITEM = 'item';
 /** Named, but carries no effect tokens of its own. `effects` rides on `base` for the ARTICLE types,
  *  where a row's own tokens are how it acts on a sheet; on these two the column would be inert AND
  *  inviting — the tokens that matter already live on the class feature / item that grants the pool
@@ -607,7 +610,8 @@ const resourceOptionSchema = namedRow
 		available: optStr,
 		// the bare id of the feature, feat or trait that GIVES this option, when that is not the row
 		// granting the pool: Land's Aid spends a use of Wild Shape, and only a Circle of the Land druid
-		// has it. Empty → whoever has the pool has the option.
+		// has it. An item or a variety of one gives it as `item:<id>` / `option:<id>`, and it is
+		// offered once per inventory entry holding that row. Empty → whoever has the pool has it.
 		granted_by: optStr,
 	})
 	.refine((row) => row.resource_id || (row.granted_by && (!row.cost || row.cost === '0')), {

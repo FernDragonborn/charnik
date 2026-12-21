@@ -138,6 +138,12 @@ hit points actually restored.
   collision UI. `isRowActive` (file+source filtering) applies to this table too.
 - A pool-free action leaves `resource_id` blank, names its granting feature in `granted_by`, and
   has zero pool cost. It appears in Actions and can still pay a turn slot or spell slot.
+- **An item's act is an option its item gives**: `granted_by` names the row or its variety in
+  `type:id` form (`item:antitoxin`, `option:potion_of_greater_healing`), and it is offered once per
+  inventory entry holding that row — in Actions and as a button on the entry's inventory row.
+  `resource_id = item` (`OPTION_PAID_WITH_ITEM`) pays `cost` out of that entry's quantity
+  (`ResourceOption.stack`), the last one leaving the inventory; a pool id pays out of that copy's
+  own pool (`itemPoolKey`), so the act is offered while the pool exists.
 - `cadence:turn` records an action option's use once per tracked turn.
 - **`apply_condition` in an action is self-only** — there is no TARGET model, so an on-enemy effect
   (Stunning Strike's condition on the target) degrades to `note:` + the DC, not an applied condition.
