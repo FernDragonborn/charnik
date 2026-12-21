@@ -144,6 +144,14 @@ hit points actually restored.
   `resource_id = item` (`OPTION_PAID_WITH_ITEM`) pays `cost` out of that entry's quantity
   (`ResourceOption.stack`), the last one leaving the inventory; a pool id pays out of that copy's
   own pool (`itemPoolKey`), so the act is offered while the pool exists.
+- **`cast:<spell id>[@<level>][:dc<N>]` casts a spell out of an item already paid for**: the spell
+  of that id in the character's edition, through `castSpell` with `item` set — no slot, no spell
+  list, no preparation. `<level>` is `<n>` or `<n>+x`, so many levels past `n` for the charges an
+  `x` cost was answered with (Wand of Fireballs `@2+x`). The item's own save DC lives in the verb,
+  because it is the item's and not the caster's; without `:dc` the caster's stands, as a staff's
+  "your spell save DC" says. The roll carries it as a note (`roller.note.itemDc`).
+- **`x<=<n>` is an `x` cost the player answers up to `n` at once** (`ResourceOption.costMax`) — 2024's
+  "no more than 3 charges"; a bare `x` goes up to what the pool has left.
 - `cadence:turn` records an action option's use once per tracked turn.
 - **`apply_condition` in an action is self-only** — there is no TARGET model, so an on-enemy effect
   (Stunning Strike's condition on the target) degrades to `note:` + the DC, not an applied condition.

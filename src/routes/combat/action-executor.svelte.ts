@@ -5,6 +5,7 @@
  * for — the strikes an `attack:` verb makes, rolled through the sheet's own attack path, and the
  * question an `assume_form:` verb puts before anything is paid.
  */
+import type { SpellCasting } from './spell-casting.svelte';
 import type { Character } from '#lib/character/schema.ts';
 import type { CharacterSheet, ResourceOption } from '#lib/character/derive.ts';
 import { type Attack } from '#lib/combat/attacks.ts';
@@ -47,6 +48,8 @@ export interface ExecutorHost {
 	/** The character's attack rows, and the way to fire one — what `attack:` resolves against. */
 	attacks: Attack[];
 	rolls: SheetRolls;
+	/** The rolls of a spell an item's act casts. */
+	casting: Pick<SpellCasting, 'rollItemCast'>;
 	/** What a shot spends, when the table counts ammunition. */
 	inventory: Pick<InventoryTracker, 'shoot'>;
 	/** Carry out a play-state action on the open character, and hand back what came of it. */
@@ -88,6 +91,7 @@ export class ActionExecutor {
 			else if (ask.kind === PLAY_REQUEST.amount) answers.amount?.(ask.max);
 			else if (ask.kind === PLAY_REQUEST.confirmSpend) answers.confirmSpend?.(ask.total);
 			else if (ask.kind === PLAY_REQUEST.pickAttack) answers.pickAttack?.(ask.choices);
+			else if (ask.kind === PLAY_REQUEST.cast) this.host().casting.rollItemCast(ask);
 	}
 
 	/** Use a spend-option: resource cost and turn slot validated ALL-OR-NOTHING, both paid, its verbs

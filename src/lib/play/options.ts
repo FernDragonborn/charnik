@@ -28,6 +28,7 @@ import {
 	type OptionSpend,
 } from './resources';
 import { rest } from './rests';
+import { castSpell } from './cast';
 import { settled } from './settle';
 import { storedCount } from './stored-count';
 
@@ -48,7 +49,41 @@ export const VERB = {
 	spendSlot: OPTION_SPENDS_SLOT,
 	recoverPact: 'recover_pact_slots',
 	pickAttack: 'attack_pick',
+	cast: 'cast',
 } as const;
+
+/** `cast:<spell id>[@<level>][:dc<N>]` — `<level>` is `<n>` or `<n>+x`, a level for each use of an
+ *  `x` cost beyond the first counted from `n`. Without `:dc` the caster's own DC stands. */
+const CAST_ARG = /^([a-z0-9_]+)(?:@(\d+)(\+x)?)?(?::dc(\d+))?$/;
+
+/** An item's spell cast through `castSpell`, the item already paid by the option. The spell is the
+ *  row of that id in the character's own edition. */
+function castFromItem(
+	character: Character,
+	run: ActionRun,
+	arg: string,
+	ctx: PlayContext,
+): PlayOutcome {
+	const parsed = CAST_ARG.exec(arg.trim());
+	const spell = parsed
+		? ctx.graph.rows.find(
+				(row) =>
+					row.type === 'spell' && row.id === parsed[1] && row.systems.includes(character.system),
+			)
+		: undefined;
+	if (!parsed || spell?.type !== 'spell') return unresolved(character, run, arg);
+	const [, , base, perUse, dc] = parsed;
+	const level =
+		base === undefined ? spell.data.level : Number(base) + (perUse ? (run.amount ?? 1) : 0);
+	return castSpell(
+		character,
+		{
+			spell: `spell:${spell.source}:${spell.id}`,
+			item: { level, ...(dc === undefined ? {} : { dc: Number(dc) }) },
+		},
+		ctx,
+	);
+}
 
 export const HALF_ROUNDED_UP = 'half_up';
 
@@ -194,6 +229,7 @@ export const unresolved = (character: Character, run: ActionRun, formula: string
  * or malformed does nothing.
  */
 const VERBS: Record<string, Verb> = {
+	[VERB.cast]: castFromItem,
 	heal: (character, run, given, ctx) => {
 		const arg = given.trim() === HEAL_ANSWERED ? String(run.amount ?? 1) : given;
 		if (!arg) return quietly(character);

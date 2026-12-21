@@ -232,7 +232,10 @@ export const CONTENT_SCHEMA_VERSION = 3;
 // (`drink_*` options paid with the item). An install left at v94 has a potion that heals nobody.
 // v96: the wands and the charged staffs and rod say what their last charge does
 // (`on_event:last_charge`). An install left at v95 spends a wand to 0 and nothing is rolled.
-export const CONTENT_SEED_VERSION = 96;
+// v97: the Wands of Fireballs, Lightning Bolts, Magic Missiles, Web, Polymorph and Binding cast
+// their spells (`cast:` options), at the item's own save DC. An install left at v96 spends their
+// charges and casts nothing.
+export const CONTENT_SEED_VERSION = 97;
 // v2 (E3): content ids migrated kebab→snake, so saved character refs are rewritten forward.
 // v3: the same snaking re-run — the v2-SEEDED demo character still carried kebab refs.
 // v4: a character has a `uid`, and its inventory and class rows an id of their own — a class row

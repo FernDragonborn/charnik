@@ -90,7 +90,14 @@ type PlayRequest =
 			reaction?: boolean;
 	  }
 	| { kind: typeof PLAY_REQUEST.form; form: string }
-	| { kind: typeof PLAY_REQUEST.cast; spell: string; ritual: boolean; slotLevel: number }
+	| {
+			kind: typeof PLAY_REQUEST.cast;
+			spell: string;
+			ritual: boolean;
+			slotLevel: number;
+			/** An item's own save DC, said with the cast in place of the caster's. */
+			dc?: number;
+	  }
 	| { kind: typeof PLAY_REQUEST.weapon; spell: string }
 	/** Which spell slot an option is paid with, where more than one level has a slot left. */
 	| { kind: typeof PLAY_REQUEST.slot; levels: number[] }

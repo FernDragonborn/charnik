@@ -321,7 +321,10 @@ export function activateOption(
 		...(option.stack ? { stack: option.stack } : {}),
 	});
 	if (option.cost === 'x' && use.amount === undefined && left >= 1)
-		return asking(character, { kind: PLAY_REQUEST.amount, max: left }).halt;
+		return asking(character, {
+			kind: PLAY_REQUEST.amount,
+			max: Math.min(left, option.costMax ?? left),
+		}).halt;
 	const amount = use.amount ?? 1;
 	const spend = optionSpend(option, amount);
 	const a: Activation = { character, sheet, use, verbs: verbsOf(option.action), ctx };

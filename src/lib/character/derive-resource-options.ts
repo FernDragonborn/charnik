@@ -39,6 +39,8 @@ export interface ResourceOption {
 	action: string;
 	actionType: 'action' | 'bonus_action' | 'reaction' | 'free';
 	cost: number | 'x';
+	/** The most an `x` cost may be answered with at once (`x<=3`); absent, the pool's remainder. */
+	costMax?: number;
 	/** Whether the option's `available` L2 guard passes right now (no guard → always true). A false
 	 *  guard greys the option out — e.g. Persistent Rage is offerable only at combat start. */
 	available: boolean;
@@ -120,10 +122,17 @@ function resolveAvailable(
 	return true;
 }
 
+/** `x<=<n>`: the player's to say, but no more than `n` at once (Wand of Fireballs, up to 3). */
+const X_UP_TO = /^x<=(\d+)$/;
+const xCap = (raw: string): number | undefined => {
+	const cap = X_UP_TO.exec(raw)?.[1];
+	return cap === undefined ? undefined : Number(cap);
+};
+
 /** An option's cost as a number of uses, or `x` for the player to say; null when the cell says
  *  neither, and an issue says so. */
 function optionCost(raw: string, name: string, issues: EffectIssue[]): number | 'x' | null {
-	if (raw === 'x') return 'x';
+	if (raw === 'x' || X_UP_TO.test(raw)) return 'x';
 	if (/^\d+$/.test(raw)) return Number(raw);
 	issues.push({
 		source: name,
@@ -208,8 +217,10 @@ export function resolveResourceOptions({
 		const authored = row.data.resource_id ?? '';
 		const grantedBy = grantedByOf(row);
 		const name = row.data.name_en;
-		const cost = optionCost(String(row.data.cost ?? (authored ? '' : '0')).trim(), name, issues);
+		const rawCost = String(row.data.cost ?? (authored ? '' : '0')).trim();
+		const cost = optionCost(rawCost, name, issues);
 		if (cost === null) continue;
+		const costMax = xCap(rawCost);
 		const option = {
 			id: row.id,
 			resourceName: poolNames.get(authored) ?? titleCase(authored),
@@ -223,6 +234,7 @@ export function resolveResourceOptions({
 				resolveAvailable(String(row.data.available ?? ''), ctx, name, issues),
 			...(row.data.cadence ? { cadence: row.data.cadence } : {}),
 			...(grantedBy ? { grantedBy } : {}),
+			...(costMax === undefined ? {} : { costMax }),
 		};
 		for (const place of placesOf(row, poolKeys, holders)) out.push({ ...option, ...place });
 	}

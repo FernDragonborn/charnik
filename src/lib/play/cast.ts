@@ -100,6 +100,9 @@ export interface CastIntent {
 	/** The weapon a magic-weapon buff lands on: its id, or `null` once it is settled there is none.
 	 *  Absent means not asked yet. */
 	weapon?: string | null;
+	/** Cast out of an item that has already been paid (`cast:` in an item's act): at this level, and
+	 *  at the item's own save DC when it states one. No slot, no list, no preparation is asked. */
+	item?: { level: number; dc?: number };
 }
 
 const TURN_SLOT_OF: Record<string, ActionSlot> = { react: 'reaction', bonus: 'bonus' };
@@ -397,9 +400,9 @@ export function castSpell(character: Character, intent: CastIntent, ctx: PlayCon
 	const sheet = ctx.derive(character);
 	const blocked = spellcastingBlock(sheet);
 	if (blocked) return refusal(character, { text: blocked });
-	const viaPool = poolCast(character, { sheet, row, intent, ctx });
+	const viaPool = intent.item ? {} : poolCast(character, { sheet, row, intent, ctx });
 	if ('halt' in viaPool) return viaPool.halt;
-	const { freeCastLevel } = viaPool;
+	const freeCastLevel = intent.item?.level ?? viaPool.freeCastLevel;
 	const spell: CastSpell = {
 		subject: { ref: intent.spell, level: row.data.level, upcast: row.data.upcast ?? '' },
 		data: row.data,
@@ -417,6 +420,7 @@ export function castSpell(character: Character, intent: CastIntent, ctx: PlayCon
 			isPrepared,
 		});
 	if (
+		!intent.item &&
 		casterProfile?.spellbook &&
 		row.data.level > 0 &&
 		!intent.pool &&
@@ -425,22 +429,24 @@ export function castSpell(character: Character, intent: CastIntent, ctx: PlayCon
 		(entry || intent.ritual)
 	)
 		return refusal(character, { text: { key: 'combat.notice.bookSpellUnprepared' } });
-	if (!ritual && !intent.pool && innateNeedsPool(character, sheet, spell))
+	if (!intent.item && !ritual && !intent.pool && innateNeedsPool(character, sheet, spell))
 		return refusal(character, { text: { key: 'combat.notice.innateCastNeedsPool' } });
 	const weapon = weaponFor(character, spell, intent, ctx);
 	if (weapon === undefined)
 		return { ...quietly(character), asks: [{ kind: PLAY_REQUEST.weapon, spell: intent.spell }] };
-	const { paid, slot } = payForCast(
-		character,
-		spell,
-		{
-			ritual,
-			...(intent.pool ? { pool: intent.pool } : {}),
-			...(intent.pact ? { pact: true } : {}),
-			...(intent.slot === undefined ? {} : { slot: intent.slot }),
-		},
-		ctx,
-	);
+	const { paid, slot } = intent.item
+		? { paid: quietly(character), slot: null }
+		: payForCast(
+				character,
+				spell,
+				{
+					ritual,
+					...(intent.pool ? { pool: intent.pool } : {}),
+					...(intent.pact ? { pact: true } : {}),
+					...(intent.slot === undefined ? {} : { slot: intent.slot }),
+				},
+				ctx,
+			);
 	if (paid.refused) return paid;
 
 	const caster = paid.character;
@@ -455,7 +461,15 @@ export function castSpell(character: Character, intent: CastIntent, ctx: PlayCon
 			...paid,
 			character: { ...caster, play },
 			notices: [...paid.notices, ...notices],
-			asks: [{ kind: PLAY_REQUEST.cast, spell: intent.spell, ritual, slotLevel }],
+			asks: [
+				{
+					kind: PLAY_REQUEST.cast,
+					spell: intent.spell,
+					ritual,
+					slotLevel,
+					...(intent.item?.dc === undefined ? {} : { dc: intent.item.dc }),
+				},
+			],
 		},
 		ctx,
 	);
