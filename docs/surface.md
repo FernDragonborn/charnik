@@ -2794,6 +2794,7 @@ A shared class lives in exactly ONE place. Reuse before making a scoped lookalik
 
 ### `src/lib/rules/recharge.ts`
 
+- `const RECHARGE_CONSUMABLE` — A pool used up for good: at 0 it is spent, and nothing brings it back.
 - `const RECHARGE_ALL` — The whole pool, said as a cell.
 - `type RechargeAmount` — How much comes back at that boundary: {@link RECHARGE_ALL}, or an L2 expression (`1d6+1`, `2`) * resolved when the bo…
 - `interface RechargePolicy`
@@ -3232,4 +3233,4 @@ A shared class lives in exactly ONE place. Reuse before making a scoped lookalik
 - `function offerWebUpdates` — Offer the waiting version now and whenever one finishes installing; ask for one on every return.
 
 ---
-_68 tokens · 123 global classes · 66 components · 1937 exports across 287 modules · 160 duplicate suspects._
+_68 tokens · 123 global classes · 66 components · 1938 exports across 287 modules · 160 duplicate suspects._

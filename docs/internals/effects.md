@@ -489,7 +489,10 @@ same fact spelled in two places is the drift this vocabulary exists to avoid. **
 belongs to that copy**: it is stored under `itemPoolKey` (`<id>@<inventory iid>`), with `pool` the
 authored id that options and the pool's name row still join by, so two Wands of Fireballs keep two
 counts and each offers its own options. A count a save holds under the bare id, from when the
-copies shared one, is moved onto the first copy carried when the sheet settles.
+copies shared one, is moved onto the first copy carried when the sheet settles. A `consumable` pool
+spent to 0 shows its item as "(used)" in the inventory (`combat.inventory.usedUp`): derived, never
+stored, so taking the last spend back takes the mark away. That is all an item that "becomes
+nonmagical" (Ring of Three Wishes) needs; there is no outcome word for it.
 
 Two patterns still living in their own subsystems, on purpose:
 

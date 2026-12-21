@@ -941,6 +941,7 @@
 			"weight": "{carried} / {capacity} фунтів",
 			"remove": "Прибрати {name}",
 			"reask": "Що це за «{name}»? — відповісти знову",
+			"usedUp": "{name} (використано)",
 			"askWhich": "Який саме?",
 			"groups": {
 				"equipped": "Споряджене та прив’язане",

@@ -2634,3 +2634,30 @@ describe('CombatVM · the concentration saves hits leave owed are a queue', () =
 		expect(character.play.concentration).toBe(bless);
 	});
 });
+
+// ITEM-ACTS: a pool that never refills, spent to its end, marks its item as used — derived, so
+// giving a charge back takes the mark away
+describe('CombatVM · an item used up', () => {
+	it('shows "(used)" after the name while its consumable pool is empty, and not after', async () => {
+		const graph = await loadPacks('srd-2024');
+		const character = newCharacter('vex', 'Vex', '5.5e');
+		character.build.inventory = [
+			inventoryRow({
+				item: 'item:SRD 5.2.1:ring_of_three_wishes',
+				qty: 1,
+				equipped: true,
+				attuned: false,
+			}),
+		];
+		combat.graph = graph;
+		combat.character = character;
+		const iid = character.build.inventory[0]?.iid ?? '';
+		const name = () => combat.inventory.rows[0]?.name ?? '';
+		const fresh = name();
+		character.play.resourcesSpent = { [`ring_of_three_wishes@${iid}`]: 3 };
+		expect(name()).not.toBe(fresh);
+		expect(name()).toContain(fresh);
+		character.play.resourcesSpent = { [`ring_of_three_wishes@${iid}`]: 2 };
+		expect(name()).toBe(fresh);
+	});
+});
