@@ -116,6 +116,10 @@
 		padding: var(--space-1-5) var(--space-1-5);
 		font-size: var(--font-size-sm);
 	}
+	/* the stepper is already a finger's height: the row adds only a hairline around it */
+	.resource.as-row:has(:global(.pool-stepper)) {
+		padding-block: var(--space-0-5);
+	}
 	.as-row .resource-use {
 		flex: 1;
 		min-width: 0;

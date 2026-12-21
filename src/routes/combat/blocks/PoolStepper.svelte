@@ -45,33 +45,51 @@
 	{#if restorable}
 		<button
 			type="button"
-			class="pill-btn"
+			class="restore"
 			aria-label={$_('combat.pool.restoreAll', { values: { name } })}
+			title={$_('combat.pool.restore')}
 			disabled={left === full}
 			onclick={() => onpip(full - 1)}
 		>
-			{$_('combat.pool.restore')}
+			<Icon name="rotate-ccw" size={14} />
 		</button>
 	{/if}
 </span>
 
 <style>
+	/* the press keeps a finger's 32px floor; the row it sits in comes down from 44px to it */
 	.pool-stepper {
 		display: inline-flex;
 		align-items: center;
 		gap: var(--space-2);
 	}
+	.pool-stepper .stepper {
+		border-color: var(--color-border-strong);
+		border-radius: var(--radius-full);
+	}
 	.pool-stepper .stepper button {
-		inline-size: var(--size-touch);
-		block-size: var(--size-touch);
+		inline-size: var(--size-8);
+		block-size: var(--size-8);
+	}
+	.restore {
+		display: inline-grid;
+		place-items: center;
+		inline-size: var(--size-8);
+		block-size: var(--size-8);
+		border: var(--border-thin) solid var(--color-border);
+		border-radius: var(--radius-full);
+		background: none;
+		color: var(--color-text-muted);
+		cursor: pointer;
+	}
+	.restore:hover:not(:disabled) {
+		color: var(--color-text);
+		border-color: var(--color-border-strong);
 	}
 	.pool-stepper .stepper button:disabled,
-	.pool-stepper .pill-btn:disabled {
+	.restore:disabled {
 		opacity: 0.4;
 		cursor: default;
-	}
-	.pool-stepper .pill-btn {
-		min-block-size: var(--size-touch);
 	}
 	small {
 		color: var(--color-text-muted);
