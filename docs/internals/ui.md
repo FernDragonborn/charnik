@@ -300,7 +300,9 @@ The play screen chooses among three layouts live (`config/narrow-window.ts`, `pl
   Bio is the Character panel, its tabs at its top.
   Under a finger (`playLayout.fingerScreen`, any width) a pool is never a row of pips: spell slots and
   resource uses are a stepper — spend one, regain one, and Restore for the slots (P5,
-  `PoolStepper.svelte`), each press the pip index a mouse's pip row hands the same play action. A
+  `PoolStepper.svelte`), each press the pip index a mouse's pip row hands the same play action. The
+  stepper is one 32px capsule and Restore a ↺ icon beside it: the press keeps the finger's floor
+  while the pool's row stays no taller than the rows around it. A
   press that only shows on hover does not stand there invisible: the spell row's ⇡ is hidden and
   its picker is an act in the row's menu, which every pointer and the keyboard reach. An amount is
   never typed on the phone's keyboard under a finger: it is the number pad (`NumberPad.svelte`, the
@@ -712,6 +714,10 @@ good", so they are pinned here and every component follows them.
     lone notice keeps the toaster's own card; a roll's card and the log stay the place a past roll
     is read again. On the phone a roll raises no card (`announceRoll`): the last-roll strip under
     the thumb is where its result lands, and a card over it would say it twice.
+    **A card stands where the press that raised it was.** A pane the player works in holds the
+    toaster at its head (`anchorNotices`, `#lib/toast/notice-anchor`): the builder's inspector puts
+    every card under its title, at the pane's width — as a column, as a drawer and on the phone.
+    While no such pane is on screen, the card keeps the toaster's own place.
 21. **A dashed border means optional capacity: something can go here.** It is neutral, not a
     required-choice warning. Empty builder slots, an optional portrait or custom class, and the
     roller's additive controls use the strong muted border token. Required choices are named in the

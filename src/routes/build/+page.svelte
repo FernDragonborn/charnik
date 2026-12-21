@@ -36,6 +36,9 @@
 	import SheetStory from './blocks/SheetStory.svelte';
 	import ReviewBar from './blocks/ReviewBar.svelte';
 	import Inspector from './blocks/Inspector.svelte';
+	import { anchorNotices } from '#lib/toast/notice-anchor.svelte.ts';
+	// the inspector title; its head while the walk hides the title
+	const INSPECTOR_TITLE = ['h2:not(.visually-hidden)', '.head'];
 
 	const b = build;
 
@@ -192,6 +195,7 @@
 			<aside
 				class="inspector scrolly"
 				class:open={!!b.inspector.target}
+				use:anchorNotices={{ title: INSPECTOR_TITLE }}
 				aria-label={$_('build.inspector.label')}
 			>
 				<Inspector />
