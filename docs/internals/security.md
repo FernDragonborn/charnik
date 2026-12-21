@@ -19,8 +19,8 @@ step.
   Writes are atomic, serialised per character, and refused when the file is not the one the app
   last held — a folder-sync tool that changes a character under a running app raises a question
   instead of losing to the next save (`characters.md` ▸ One writer per character).
-- **The table link is the one networked module, and it is in no release build** (the
-  `table-link` Cargo feature). In a build that has it, a table is the only time the app accepts
+- **The table link is the one networked module, and every release carries it** (the
+  `table-link` Cargo feature, off in a plain build). A table is the only time the app accepts
   a connection or dials a peer, and each is preceded by a native question: opening a table,
   joining one, letting a player in. **Every peer is taken to be a modified build.** What a peer
   may see, ask and send, where each frame is bounded, and which relays an endpoint may use are
@@ -113,9 +113,9 @@ step.
    > `/dev/page-reach` does the same for the dialog plugin's commands and for `window.open`, and
    > presses an outside link with each mouse button.
    >
-   > **The table link's commands are in no release build.** They sit behind the `table-link`
-   > Cargo feature with their capability file (`overview.md` ▸ TableLink is the seam a table
-   > stands on). In a build that has them the page can ASK for a table and cannot have one: `host`,
+   > **The table link's commands are in every release.** They sit behind the `table-link`
+   > Cargo feature, off in a plain build, with their capability file (`overview.md` ▸ TableLink is the seam a table
+   > stands on). The page can ASK for a table and cannot have one: `host`,
    > `join`, each admission and a return are answered by the person in a window Rust opens and
    > believes an answer only from (`table-link.md` ▸ Going online is a question the page cannot
    > answer), whose words are compiled in, and the page supplies a locale and names that are printed as quoted data. A

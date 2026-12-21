@@ -52,6 +52,35 @@ jobs:
 
       - run: pnpm install --frozen-lockfile
 
+      # The player's seat at a table (`src-tauri/table-link-web`), which the page fetches from
+      # `table-seat/`; without that folder the demo has no table. `ring`'s C needs clang's wasm
+      # backend, which the runner has. The CLI must be the version the lockfile holds.
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: wasm32-unknown-unknown
+
+      - uses: swatinem/rust-cache@v2
+        with:
+          workspaces: src-tauri/table-link-web
+
+      - name: Install wasm-bindgen
+        working-directory: src-tauri/table-link-web
+        run: |
+          version=$(awk '/^name = "wasm-bindgen"$/ { getline; gsub(/[^0-9.]/, ""); print }' Cargo.lock)
+          cargo install wasm-bindgen-cli --version "$version" --locked
+
+      - name: Build the browser seat
+        working-directory: src-tauri/table-link-web
+        env:
+          RUSTFLAGS: --cfg getrandom_backend="wasm_js"
+          CC_wasm32_unknown_unknown: clang
+        run: |
+          export AR_wasm32_unknown_unknown="$(command -v llvm-ar || ls /usr/bin/llvm-ar-* | sort -V | tail -1)"
+          cargo build --release --locked --target wasm32-unknown-unknown
+          wasm-bindgen --target web --no-typescript --out-name table_seat \
+            --out-dir ../../static/table-seat \
+            target/wasm32-unknown-unknown/release/table_link_web.wasm
+
       - name: Build SPA for Pages
         # BASE_PATH = the repo subpath (site served at /<repo>). adapter-static emits a
         # 404.html fallback for client-side routing; static/.nojekyll keeps the _app dir.

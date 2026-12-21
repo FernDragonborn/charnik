@@ -5,6 +5,23 @@
 The play screen in a small window and on a phone, the keyboard everywhere, the level 1–4 features
 that were still text, and a pass over every screen for what a player could not reach or read.
 
+### A table across your own apps
+
+- **Play at one table, each on your own Charnik.** A GM opens a table from the Roster and hands out
+  an invitation; a player pastes it and picks who sits. Nobody sits until the GM lets them in, and
+  every step that goes online is asked in a window of its own first.
+- **The GM sees each player's sheet live**, every number with where it came from.
+- **The GM can ask four things**: take this damage, be healed, take this state, make this roll. The
+  player sees the request and answers it; nothing applies itself.
+- **The table shares a roll log.** A roll can be kept to the GM and shown to the table afterwards; a
+  player can hide their own, the GM any.
+- **A table is there after a restart.** Return to it from the Roster until you leave it.
+- **You choose how players reach you**, in Settings ▸ Table: a public relay, a relay of your own, or
+  none on a local network. A relay sees network addresses and never what is sent. No account.
+- **The web version sits at a table too**, as a player.
+- **This is the table's first release.** Both sides need the same version of the table; an app that
+  is older says so.
+
 ### The play screen at every width
 
 - **A dead character's sheet is dimmed and cannot act**: no roll, no cast, no rest. The inventory,

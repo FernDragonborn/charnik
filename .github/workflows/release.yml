@@ -53,7 +53,8 @@ jobs:
           repository: FernDragonborn/charnik-content-srd
           path: .content-srd
 
-      # Tauri v2 Linux build + AppImage bundling deps (webkit2gtk-4.1, appindicator, rsvg, patchelf).
+      # Tauri v2 Linux build + AppImage bundling deps (webkit2gtk-4.1, appindicator, rsvg, patchelf),
+      # and dbus for the table's key in the Secret Service.
       - name: Install Linux dependencies
         if: runner.os == 'Linux'
         run: |
@@ -64,6 +65,7 @@ jobs:
             librsvg2-dev \
             libxdo-dev \
             libssl-dev \
+            libdbus-1-dev \
             patchelf \
             build-essential \
             curl \
@@ -114,7 +116,8 @@ jobs:
           # Signing is release-only: the base config keeps createUpdaterArtifacts OFF so anyone can
           # `pnpm tauri build` from source without the key; this overlay turns it back ON here, where
           # the signing secrets exist, so the release gets its .sig files + latest.json.
-          args: --config src-tauri/tauri.release.conf.json
+          # `table-link` is the table: its transport, commands and capability file.
+          args: --config src-tauri/tauri.release.conf.json --features table-link
           # __VERSION__ is replaced by the version in src-tauri/tauri.conf.json.
           tagName: v__VERSION__
           releaseName: Charnik v__VERSION__
