@@ -15,6 +15,7 @@ import type { SaidText } from '#lib/util/say.ts';
 import { countAt } from '#lib/util/records.ts';
 import { quietly, type PlayContext, type PlayNotice, type PlayOutcome } from './outcome';
 import { settled } from './settle';
+import { useItem } from './inventory';
 
 /** A boundary that is not a rest. */
 export type DayBoundary = 'dawn' | 'dusk';
@@ -139,6 +140,8 @@ export function setResourcePip(
 /** What a spend-option takes from its pool, and what it is called while it does. */
 export interface OptionSpend {
 	resource: string;
+	/** The inventory entry paid with in place of a pool: an item's act uses up the item. */
+	stack?: string;
 	/** Uses it costs — an `x` cost already priced at the amount the player picked. */
 	cost: number;
 	name: string;
@@ -151,8 +154,18 @@ export interface OptionSpend {
 export const canAfford = (
 	character: Character,
 	sheet: CharacterSheet,
-	{ resource, cost }: Pick<OptionSpend, 'resource' | 'cost'>,
-): boolean => cost >= 0 && cost <= resourceLeft(character, sheet, resource);
+	spend: Pick<OptionSpend, 'resource' | 'cost' | 'stack'>,
+): boolean => spend.cost >= 0 && spend.cost <= spendableLeft(character, sheet, spend);
+
+/** What a spend can draw on: the entry's quantity when it is paid with an item, else its pool. */
+export const spendableLeft = (
+	character: Character,
+	sheet: CharacterSheet,
+	{ resource, stack }: Pick<OptionSpend, 'resource' | 'stack'>,
+): number =>
+	stack === undefined
+		? resourceLeft(character, sheet, resource)
+		: (character.build.inventory.find((entry) => entry.iid === stack)?.qty ?? 0);
 
 /** Pay an option's cost out of its pool, or refuse when the pool cannot cover it. */
 export function spendOnOption(
@@ -172,11 +185,12 @@ export function spendOnOption(
 					text: { key: 'combat.notice.notEnoughResource', values: { resource, name } },
 					description: {
 						key: 'combat.notice.notEnoughResourceBody',
-						values: { left: resourceLeft(character, sheet, spend.resource), cost },
+						values: { left: spendableLeft(character, sheet, spend), cost },
 					},
 				},
 			],
 		};
+	if (spend.stack !== undefined) return useItem(character, { row: spend.stack, count: cost }, ctx);
 	// an option that takes nothing from its pool still says what was done, under its own name
 	if (cost === 0)
 		return { ...quietly(character), notices: [{ text: name, description: spend.says }] };

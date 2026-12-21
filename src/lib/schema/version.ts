@@ -228,7 +228,9 @@ export const CONTENT_SCHEMA_VERSION = 3;
 // at v88 has every 2014 character speak nothing from its species.
 // v90: the 2014 subclass names keep their spaces ("Path of the Berserker"). An install left at
 // v89 shows them run together.
-export const CONTENT_SEED_VERSION = 94;
+// v95: the four Potions of Healing, and the Adventuring Gear one, are drunk from the inventory
+// (`drink_*` options paid with the item). An install left at v94 has a potion that heals nobody.
+export const CONTENT_SEED_VERSION = 95;
 // v2 (E3): content ids migrated kebab→snake, so saved character refs are rewritten forward.
 // v3: the same snaking re-run — the v2-SEEDED demo character still carried kebab refs.
 // v4: a character has a `uid`, and its inventory and class rows an id of their own — a class row

@@ -74,6 +74,7 @@ export const cappedStrikes = (count: number): number => Math.min(count, MAX_ATTA
  *  it does — a `note:` action IS that, in the row's own words. */
 export const optionSpend = (option: ResourceOption, amount = 1): OptionSpend => ({
 	resource: option.resourceId,
+	...(option.stack ? { stack: option.stack } : {}),
 	cost: option.cost === 'x' ? amount : option.cost,
 	name: option.name,
 	says: option.action.startsWith(`${VERB.note}:`)

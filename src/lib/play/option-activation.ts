@@ -34,8 +34,8 @@ import {
 } from './outcome';
 import {
 	canAfford,
-	resourceLeft,
 	resourceName,
+	spendableLeft,
 	spendOnOption,
 	type OptionSpend,
 } from './resources';
@@ -123,7 +123,13 @@ function whatBlocks(a: Activation, spend: OptionSpend): PlayNotice | null {
 		return {
 			text: {
 				key: 'combat.notice.notEnoughResource',
-				values: { resource: resourceName(sheet, short.resource), name: option.name },
+				values: {
+					resource:
+						short === spend && spend.stack
+							? option.resourceName
+							: resourceName(sheet, short.resource),
+					name: option.name,
+				},
 			},
 			description: { key: 'combat.notice.restToRecharge' },
 		};
@@ -310,7 +316,10 @@ export function activateOption(
 	const sheet = ctx.derive(character);
 	// a cost of `x` is the player's to say, up to what the pool has left: asked before anything
 	// else, since every later check is of the amount answered
-	const left = resourceLeft(character, sheet, option.resourceId);
+	const left = spendableLeft(character, sheet, {
+		resource: option.resourceId,
+		...(option.stack ? { stack: option.stack } : {}),
+	});
 	if (option.cost === 'x' && use.amount === undefined && left >= 1)
 		return asking(character, { kind: PLAY_REQUEST.amount, max: left }).halt;
 	const amount = use.amount ?? 1;
@@ -337,12 +346,14 @@ export function activateOption(
  */
 export function activateOptionById(
 	character: Character,
-	use: Omit<OptionUse, 'option'> & { option: string; resource: string },
+	use: Omit<OptionUse, 'option'> & { option: string; resource: string; stack?: string },
 	ctx: PlayContext,
 ): PlayOutcome {
 	const option = ctx
 		.derive(character)
-		.resourceOptions.find((o) => o.id === use.option && o.resourceId === use.resource);
+		.resourceOptions.find(
+			(o) => o.id === use.option && o.resourceId === use.resource && o.stack === use.stack,
+		);
 	return option
 		? activateOption(character, { ...use, option }, ctx)
 		: { ...quietly(character), refused: true };

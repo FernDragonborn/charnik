@@ -111,6 +111,17 @@
 		else run();
 	}
 
+	/** Run one of the entry's acts; one that uses up the last of the stack takes the row with it. */
+	function runAct(row: InventoryRow, act: InventoryRow['acts'][number]): void {
+		const run = () => {
+			combat.activateResourceOption(act);
+			return true;
+		};
+		const lastOne = act.stack !== undefined && act.cost !== 'x' && row.entry.qty <= act.cost;
+		if ((phone || column) && lastOne) finishItem(row, run);
+		else run();
+	}
+
 	function consume(row: InventoryRow): void {
 		const run = () => inv.use(row.entry.iid);
 		if ((phone || column) && row.entry.qty === 1) finishItem(row, run);
@@ -486,6 +497,8 @@
 		>
 			{$_('combat.inventory.askWhich')}
 		</button>
+	{:else if row.acts.length}
+		{@render actButtons(row)}
 	{:else if row.consumable}
 		<button type="button" class="pill-btn" onclick={() => consume(row)}>
 			{$_('combat.inventory.use')}
@@ -569,6 +582,19 @@
 	</button>
 {/snippet}
 
+{#snippet actButtons(row: InventoryRow)}
+	{#each row.acts as act (`${act.id}:${act.resourceId}`)}
+		<button
+			type="button"
+			class="pill-btn"
+			onclick={() => runAct(row, act)}
+			use:provenance={act.description || act.name}
+		>
+			{act.name}
+		</button>
+	{/each}
+{/snippet}
+
 {#snippet itemControls(row: InventoryRow)}
 	<span class="acts" class:item-controls={phone}>
 		{#if phone}<span class="quantity-label">{$_('combat.inventory.quantity')}</span>{/if}
@@ -587,7 +613,9 @@
 				<Icon name="plus" size={11} />
 			</button>
 		</span>
-		{#if row.consumable && !column}
+		{#if row.acts.length && !column}
+			{@render actButtons(row)}
+		{:else if row.consumable && !column}
 			<button class="pill-btn" onclick={() => consume(row)}>{$_('combat.inventory.use')}</button>
 		{/if}
 		{#if row.equippable && !column}

@@ -122,6 +122,7 @@ export class ActionExecutor {
 								{
 									option: option.id,
 									resource: option.resourceId,
+									...(option.stack ? { stack: option.stack } : {}),
 									effectRounds,
 									...answer,
 								},

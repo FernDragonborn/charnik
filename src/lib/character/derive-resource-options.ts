@@ -14,7 +14,9 @@ import { evalExpression, type ExprContext } from '../effects/expression-evaluato
 import type { System } from '../rules/pipeline';
 import { titleCase } from '../util/format';
 import { characterFeatures } from './features';
-import { OPTION_CADENCE } from '../content/schemas';
+import { OPTION_CADENCE, OPTION_PAID_WITH_ITEM } from '../content/schemas';
+import { optionNamed } from '../content/options';
+import { itemPoolKey } from '../effects/facts';
 import type { Character } from './schema';
 
 /** Piece 3: a spend-option on a granted resource, resolved for a specific character. `cost` is a
@@ -44,7 +46,39 @@ export interface ResourceOption {
 	/** The feature that gives this option on a pool it does not own (`granted_by`); absent for an
 	 *  option that comes with the pool itself. */
 	grantedBy?: string;
+	/** The inventory entry an item's act is paid with (`resource_id = item`): `cost` of its
+	 *  quantity, the last one leaving the inventory. `resourceId` is then empty. */
+	stack?: string;
 }
+
+/** The two forms a `granted_by` names an item in: the row itself, or the variety it is. */
+const ITEM_GRANTER = { item: 'item', option: 'option' } as const;
+
+/** Each carried entry by the `type:id` names its act may be granted under, with the name a
+ *  stack-paid act calls what it spends. */
+function itemHolders(
+	character: Character,
+	graph: ContentGraph,
+	isActive: (row: LoadedRow) => boolean,
+): { iid: string; granters: string[]; name: string }[] {
+	return character.build.inventory.flatMap((entry) => {
+		const row = graph.get(entry.item);
+		if (!row || !isActive(row)) return [];
+		const variety = optionNamed(graph, row, entry.choice);
+		const granters = [`${ITEM_GRANTER.item}:${row.id}`];
+		if (variety && isActive(variety)) granters.push(`${ITEM_GRANTER.option}:${variety.id}`);
+		return [
+			{
+				iid: entry.iid,
+				granters,
+				name: String(variety?.data.name_en ?? row.data.name_en ?? row.id),
+			},
+		];
+	});
+}
+
+const grantedByItem = (grantedBy: string): boolean =>
+	Object.values(ITEM_GRANTER).some((kind) => grantedBy.startsWith(`${kind}:`));
 
 interface ResourceOptionsInput {
 	graph: ContentGraph;
@@ -119,7 +153,30 @@ function isTheirs(
 ): boolean {
 	const resourceId = row.data.resource_id ?? '';
 	const grantedBy = grantedByOf(row);
+	// an item's act is matched to its holders entry by entry, below
+	if (grantedByItem(grantedBy)) return true;
 	return (!resourceId || poolKeys.has(resourceId)) && (!grantedBy || featureIds.has(grantedBy));
+}
+
+/** Where one option row is offered: each pool key it spends, or — for an item's act — each entry
+ *  holding the item, paid with that entry or with that copy's own pool. */
+function placesOf(
+	row: LoadedRowOf<'resource_option'>,
+	poolKeys: ReadonlyMap<string, readonly string[]>,
+	holders: ReturnType<typeof itemHolders>,
+): { resourceId: string; stack?: string; resourceName?: string }[] {
+	const authored = row.data.resource_id ?? '';
+	const grantedBy = grantedByOf(row);
+	if (!grantedByItem(grantedBy))
+		return (authored ? (poolKeys.get(authored) ?? []) : ['']).map((resourceId) => ({ resourceId }));
+	return holders
+		.filter((holder) => holder.granters.includes(grantedBy))
+		.flatMap((holder) => {
+			if (authored === OPTION_PAID_WITH_ITEM)
+				return [{ resourceId: '', stack: holder.iid, resourceName: holder.name }];
+			const key = itemPoolKey(authored, holder.iid);
+			return poolKeys.get(authored)?.includes(key) ? [{ resourceId: key }] : [];
+		});
 }
 
 /** Gather the spend-options for the resources a character has (edition + source filtered). Pure. */
@@ -139,6 +196,7 @@ export function resolveResourceOptions({
 			.filter((feature) => isActive(feature.row))
 			.map((feature) => feature.row.id),
 	);
+	const holders = itemHolders(character, graph, isActive);
 	const offered = graph.rows.filter(
 		(row): row is LoadedRowOf<'resource_option'> =>
 			row.type === 'resource_option' &&
@@ -166,8 +224,7 @@ export function resolveResourceOptions({
 			...(row.data.cadence ? { cadence: row.data.cadence } : {}),
 			...(grantedBy ? { grantedBy } : {}),
 		};
-		for (const resourceId of authored ? (poolKeys.get(authored) ?? []) : [''])
-			out.push({ ...option, resourceId });
+		for (const place of placesOf(row, poolKeys, holders)) out.push({ ...option, ...place });
 	}
 	return out;
 }
