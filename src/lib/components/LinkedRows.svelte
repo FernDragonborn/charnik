@@ -8,7 +8,7 @@
 	import Icon from './Icon.svelte';
 
 	import { localizedName } from '#lib/content/detail.ts';
-	import { linkOf, linkedLevel, linkedPrefill, linkedRowsOf } from '#lib/content/linked-tables.ts';
+	import { linksOf, linkedLevel, linkedPrefill, linkedRowsOf } from '#lib/content/linked-tables.ts';
 	import type { ContentGraph, LoadedRow } from '#lib/content/loader.ts';
 	import type { ContentType } from '#lib/content/schemas.ts';
 
@@ -28,32 +28,39 @@
 		onadd: (type: ContentType, prefill: Record<string, string>) => void;
 	} = $props();
 
-	const link = $derived(linkOf(parent));
-	const rows = $derived(linkedRowsOf(graph, parent, locale));
-	const prefill = $derived(linkedPrefill(parent));
-
-	const childLabel = $derived(
-		link ? $_(`contentType.${link.child}`, { default: link.child.replace(/_/g, ' ') }) : '',
+	// one section per table the article owns: an item lists its varieties and what it does
+	const tables = $derived(
+		linksOf(parent).map((link) => {
+			const child = link.label
+				? $_(link.label)
+				: $_(`contentType.${link.child}`, { default: link.child.replace(/_/g, ' ') });
+			return {
+				link,
+				rows: linkedRowsOf(graph, parent, link, locale),
+				prefill: linkedPrefill(parent, link),
+				childLabel: child,
+			};
+		}),
 	);
 </script>
 
 <!-- a table with no rows is only the way to add one: where nothing can be added it is not shown,
      and elsewhere it is the add button alone, with no heading over nothing -->
-{#if link && rows.length === 0}
-	<button class="hb-btn linked-add-only" onclick={() => onadd(link.child, prefill)}>
-		<Icon name="plus" size={14} />
-		{$_('compendium.addLinked', { values: { type: childLabel.toLocaleLowerCase(locale) } })}
-	</button>
-{:else if link && rows.length}
-	<section class="linked">
-		<div class="linked-head">
-			<span class="eyebrow">{childLabel}</span>
-			<button class="hb-btn" onclick={() => onadd(link.child, prefill)}>
-				<Icon name="plus" size={14} />
-				{$_('compendium.addLinked', { values: { type: childLabel.toLocaleLowerCase(locale) } })}
-			</button>
-		</div>
-		{#if rows.length}
+{#each tables as { link, rows, prefill, childLabel } (link.label ?? `${link.child}:${link.fk}`)}
+	{#if rows.length === 0}
+		<button class="hb-btn linked-add-only" onclick={() => onadd(link.child, prefill)}>
+			<Icon name="plus" size={14} />
+			{$_('compendium.addLinked', { values: { type: childLabel.toLocaleLowerCase(locale) } })}
+		</button>
+	{:else}
+		<section class="linked">
+			<div class="linked-head">
+				<span class="eyebrow">{childLabel}</span>
+				<button class="hb-btn" onclick={() => onadd(link.child, prefill)}>
+					<Icon name="plus" size={14} />
+					{$_('compendium.addLinked', { values: { type: childLabel.toLocaleLowerCase(locale) } })}
+				</button>
+			</div>
 			<ul class="linked-list">
 				{#each rows as r (r.effectiveId)}
 					<li>
@@ -68,9 +75,9 @@
 					</li>
 				{/each}
 			</ul>
-		{/if}
-	</section>
-{/if}
+		</section>
+	{/if}
+{/each}
 
 <style>
 	.linked {

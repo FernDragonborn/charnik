@@ -525,10 +525,13 @@ other (default licence `Custom`), so the app's own files never trip the metadata
 resource say almost nothing on their own row, so the article shows the rows joined to it and offers
 to write one more with the join columns already filled (`LinkedRows`, over the pure
 `linked-tables.ts`) — a foreign key is an id nobody can guess, which is why "switch type, click add,
-type `subclass_id` by hand" does not count as authoring it. Four links: `class`→`class_feature` (only
+type `subclass_id` by hand" does not count as authoring it. Links: `class`→`class_feature` (only
 the rows no subclass claims), `subclass`→`class_feature` (carrying the parent's `class_id`),
-`species`→`species_option`, `resource`→`resource_option`. A fifth is a row in `LINKED_TABLES`. The
-list is also how a linked row is REACHED to be edited or deleted.
+`species`→`species_option`, `resource`→`resource_option`; and an item, besides its varieties,
+lists its ACTS — the `resource_option` rows it grants (`granted_by` = `item:<id>`, or a variety's
+`option:<id>`), a new one paid with the item itself — as does each variety of an item. An article
+may own several tables, one section each; a new link is a row in `LINKED_TABLES`. The list is also
+how a linked row is REACHED to be edited or deleted.
 
 **Editing a shipped row FORKS it to homebrew** — same id, `source=Homebrew` — and the shipped file is
 never touched, so it survives the next pack update and keeps its attribution. The editor is the

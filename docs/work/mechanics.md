@@ -191,7 +191,7 @@ stay semi-manual.
   `inventory.ts` goes once they do. The option columns are built, and Potion of Healing is one
   article. Finding: the pack's `weight_lb` holds no fraction — the Potion of Healing the SRD weighs
   at ½ lb reads 1, and a vial or Antitoxin reads blank — which is the converter's to correct.
-  Also unbuilt: adding and editing an item's acts from its article.
+  An item's acts are listed, added and opened from its article and from each variety's.
 - [ ] **A17 · what a 2014 Book of Shadows holds besides the warlock's own spells.** A Tome
   warlock casts rituals: Pact Boon is a choice of three, Book of Ancient Secrets is an invocation
   that requires Pact of the Tome, and holding it gives the warlock `ritual_source: prepared` —
