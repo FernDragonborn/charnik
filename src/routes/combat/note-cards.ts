@@ -49,3 +49,46 @@ export const updateCard = (cards: NoteCard[], id: string, change: Partial<NoteCa
 
 export const removeCard = (cards: NoteCard[], id: string): NoteCard[] =>
 	cards.filter((card) => card.id !== id);
+
+/** The cards met in the session headed `heading`. */
+export const cardsOfSession = (cards: NoteCard[], heading: string): NoteCard[] =>
+	cards.filter((card) => card.session === heading);
+
+/** A card's session set to `heading`, or taken away (null). */
+export function setCardSession(cards: NoteCard[], id: string, heading: string | null): NoteCard[] {
+	return cards.map((card) => {
+		if (card.id !== id) return card;
+		if (heading !== null) return { ...card, session: heading };
+		const outside = { ...card };
+		delete outside.session;
+		return outside;
+	});
+}
+
+/** The cards that follow their sessions' headings renamed. The text names a session only by its
+ *  words, so a rename is read by place: with as many headings as before, the one at each place that
+ *  changed takes its cards with it. A heading added or taken away moves no card — a card whose
+ *  session is gone keeps its words and is shown apart (`orphanSessions`). */
+export function followRenamedSessions(
+	cards: NoteCard[],
+	before: readonly string[],
+	after: readonly string[],
+): NoteCard[] {
+	if (before.length !== after.length) return cards;
+	const renamed = new Map<string, string>();
+	before.forEach((heading, place) => {
+		const now = after[place];
+		if (now !== undefined && now !== heading) renamed.set(heading, now);
+	});
+	if (!renamed.size) return cards;
+	return cards.map((card) => {
+		const now = card.session === undefined ? undefined : renamed.get(card.session);
+		return now === undefined ? card : { ...card, session: now };
+	});
+}
+
+/** Sessions a card names that the journal no longer heads, in the order the cards name them. */
+export function orphanSessions(cards: NoteCard[], headings: readonly string[]): string[] {
+	const named = cards.map((card) => card.session).filter((s): s is string => s !== undefined);
+	return [...new Set(named)].filter((session) => !headings.includes(session));
+}

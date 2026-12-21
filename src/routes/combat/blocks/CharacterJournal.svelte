@@ -1,15 +1,20 @@
 <script lang="ts">
 	// The play notes as a journal by session (`journal.ts`): a note typed at the top joins the
 	// session written last, the newest session stands first, and a press on a line edits that line
-	// alone. The whole text stays one Edit away, so a heading is changed the way it was written.
+	// alone. The whole text stays one Edit away, so a heading is changed the way it was written. The
+	// cards met in a session stand under its notes (`note-cards.ts`), and follow its heading renamed.
 	import { growToFit } from '#lib/actions/growToFit.ts';
 	import { submitOnEnter } from '#lib/actions/submitOnEnter.ts';
 	import { takeFocus } from '#lib/actions/takeFocus.ts';
 	import { _ } from '#lib/i18n/index.ts';
 	import { toast } from '#lib/toast/toast.ts';
 	import Icon from '#lib/components/Icon.svelte';
+	import { NOTE_CARD_KIND, type NoteCard } from '#lib/character/schema.ts';
+	import { cardsOfSession, followRenamedSessions, orphanSessions } from '../note-cards';
+	import NoteCardGrid from './NoteCardGrid.svelte';
 	import {
 		addJournalLine,
+		journalHeadings,
 		journalSessionCount,
 		journalSessions,
 		removeJournalLine,
@@ -18,7 +23,7 @@
 		startJournalSession,
 	} from '../journal';
 
-	let { value = $bindable() }: { value: string } = $props();
+	let { value = $bindable(), cards = $bindable() }: { value: string; cards: NoteCard[] } = $props();
 
 	const sessions = $derived(journalSessions(value));
 	let query = $state('');
@@ -31,6 +36,21 @@
 	/** Folded sessions by their heading's place; a search unfolds what it finds. */
 	let folded = $state<Record<string, boolean>>({});
 	const foldKey = (at: number | null) => String(at ?? 'none');
+	const headings = $derived(journalHeadings(value));
+	const orphans = $derived(orphanSessions(cards, headings));
+	const grids: Record<string, NoteCardGrid | undefined> = $state({});
+	/** The headings as they stood when the whole text was opened for editing. */
+	let headingsBeforeEdit: string[] = [];
+
+	function editAll(): void {
+		headingsBeforeEdit = headings;
+		editingAll = true;
+	}
+
+	function doneEditingAll(): void {
+		editingAll = false;
+		cards = followRenamedSessions(cards, headingsBeforeEdit, headings);
+	}
 
 	function add(): void {
 		value = addJournalLine(value, adding);
@@ -80,7 +100,7 @@
 <section class="journal" aria-label={$_('combat.journal.title')}>
 	{#if editingAll}
 		<div class="journal-bar">
-			<button class="pill-btn" onclick={() => (editingAll = false)}>{$_('combat.bio.done')}</button>
+			<button class="pill-btn" onclick={doneEditingAll}>{$_('combat.bio.done')}</button>
 		</div>
 		<textarea
 			class="text-field"
@@ -158,6 +178,23 @@
 							</div>
 						{/if}
 					{/each}
+					{#if session.heading !== null}
+						{@const heading = session.heading}
+						<NoteCardGrid
+							bind:this={grids[heading]}
+							bind:cards
+							shown={cardsOfSession(cards, heading)}
+							sessions={headings}
+							showSession={false}
+						/>
+						<button
+							class="pill-btn add-card"
+							onclick={() => grids[heading]?.add(NOTE_CARD_KIND.person, heading)}
+						>
+							<Icon name="plus" size={12} />
+							{$_('combat.journal.addCard')}
+						</button>
+					{/if}
 				{/if}
 			</div>
 		{:else}
@@ -165,9 +202,21 @@
 				{$_(query.trim() ? 'combat.journal.nothingFound' : 'combat.bio.notesEmpty')}
 			</p>
 		{/each}
+		{#each orphans as heading (heading)}
+			<div class="session">
+				<span class="eyebrow">{$_('combat.journal.goneSession', { values: { heading } })}</span>
+				<NoteCardGrid
+					bind:this={grids[heading]}
+					bind:cards
+					shown={cardsOfSession(cards, heading)}
+					sessions={headings}
+					showSession={false}
+				/>
+			</div>
+		{/each}
 		<div class="journal-foot">
 			<button class="pill-btn" onclick={startSession}>{$_('combat.journal.newSession')}</button>
-			<button class="pill-btn" onclick={() => (editingAll = true)}>
+			<button class="pill-btn" onclick={editAll}>
 				{$_('combat.journal.editAll')}
 			</button>
 		</div>
@@ -256,6 +305,15 @@
 	}
 	textarea {
 		resize: vertical;
+	}
+	.session {
+		display: flex;
+		flex-direction: column;
+		gap: var(--space-1);
+	}
+	.add-card {
+		align-self: flex-start;
+		margin-top: var(--space-1-5);
 	}
 	.empty {
 		margin: 0;

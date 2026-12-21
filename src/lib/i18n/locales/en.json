@@ -1512,6 +1512,8 @@
 			"search": "Search the journal",
 			"session": "Session {n}",
 			"newSession": "New session",
+			"goneSession": "From “{heading}”, no longer in the journal",
+			"addCard": "Card",
 			"editAll": "Edit as text",
 			"editLine": "Edit this note",
 			"remove": "Remove this note",
@@ -1529,6 +1531,8 @@
 			"removed": "{name} removed",
 			"done": "{name} is done",
 			"unnamed": "No name yet",
+			"noSession": "No session",
+			"session": "Session",
 			"empty": "None yet.",
 			"kind": {
 				"person": "People",

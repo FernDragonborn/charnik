@@ -19,15 +19,6 @@ have; *layout*, *flow* and *hard case* place behaviour the app has.
 Every surface here follows the keyboard standard (`../internals/ui.md` ▸ Accessibility). A column is a region F6 can reach,
 and a panel's rows share one Tab stop with their controls on the arrows.
 
-- [ ] **JOURNAL-CARDS · the journal and the cards are one record, read two ways.** A player's
-  request: what they keep about a session and the people, places and things to do they meet in it are
-  one set of notes, not two places to write. Decided: a card carries the session it was met in
-  (optional — a card written outside a session has none), the Journal shows each session's cards
-  under its notes, and Cards keeps listing them by kind. A card made from the Journal takes the
-  session it was made in. **Left:** how a card names its session while sessions are headings in
-  `play.notes` (a heading renamed must not orphan its cards), the field on `noteCard`, the Journal's
-  rendering, and the way back — a card taken out of a session.
-
 - [ ] **DEAD-SHEET · a dead character's sheet is dimmed and cannot act.** A player's request: once
   the character is dead (`internals/ui.md` ▸ the third save), the whole play screen goes dim and its
   presses stop — no ability, spell, attack, resource or roll can be used — while the inventory still
