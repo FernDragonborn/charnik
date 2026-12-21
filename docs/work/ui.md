@@ -83,6 +83,10 @@
   4. **The demo character already does much of this job** and is a shipped asset: it seeds first-run on
      web and desktop and "IS the first impression of the system's scope" (`internals/characters.md` ▸ The demo character). A pre-built
      sheet you can immediately poke beats a walkthrough describing one. Build on it rather than beside it.
+  **Left:** the dice tray's piece is drawn three ways in `design-preview/onboard-tray-variants.html`
+  (A the first roll's toast says it once, B the empty tray points at the sheet, C the demo
+  character asks for it once), all just-in-time and gone once done; the build waits on the
+  maintainer's pick.
   **Text volume is not the binding reason to prefer interactive** — onboarding would add on the order
   of ten strings, which is nothing beside what the app already carries. Constraint (b) — tutorials
   repel — stands on its own and is the real reason.

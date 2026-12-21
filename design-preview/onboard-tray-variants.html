@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Onboarding, piece one: the dice tray (ONBOARD)</title>
+<style>
+	:root {
+		--color-bg: #0f1116; --color-surface: #171a21; --color-surface-2: #1f232c;
+		--color-border: #272c37; --color-border-strong: #333a47; --color-text: #e6e8ec; --color-text-muted: #878f9d;
+		--color-accent: #cf2b40; --color-accent-deep: #b3243a; --color-accent-soft: #241317;
+		--color-good: #3bb8a6; --color-resource: #caa24a;
+	}
+	* { box-sizing: border-box; }
+	body { margin: 0; padding: 2rem; background: var(--color-bg); color: var(--color-text); font: 14px/1.5 Inter, system-ui, sans-serif; }
+	h1, h2 { font-family: 'Space Grotesk', system-ui, sans-serif; }
+	h2 { margin: 3rem 0 0.25rem; }
+	p.lead { max-width: 92ch; color: var(--color-text-muted); }
+	.variant > p { max-width: 74ch; color: var(--color-text-muted); margin: 0 0 0.6rem; font-size: 13px; }
+	.boards { display: flex; gap: 2rem; flex-wrap: wrap; align-items: flex-start; }
+	.label { font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--color-text-muted); margin: 0.75rem 0 0.4rem; }
+	.card { width: 420px; background: var(--color-surface); border: 1px solid var(--color-border-strong); border-radius: 12px; padding: 0.75rem; display: flex; flex-direction: column; gap: 0.45rem; }
+	.row { display: flex; align-items: center; gap: 0.5rem; padding: 0.4rem 0.6rem; border-radius: 8px; background: var(--color-surface-2); }
+	.grow { flex: 1; }
+	.roll { font: 600 12px Inter, system-ui, sans-serif; border: 1px solid var(--color-border-strong); border-radius: 8px; padding: 0.15rem 0.55rem; color: var(--color-text); background: var(--color-surface); }
+	.roll.lit { border-color: var(--color-resource); box-shadow: 0 0 0 3px #caa24a33; }
+	.dmg { color: var(--color-accent); }
+	.muted { color: var(--color-text-muted); font-size: 12px; }
+	.toast { width: 420px; background: var(--color-surface-2); border: 1px solid var(--color-border-strong); border-radius: 10px; padding: 0.6rem 0.75rem; display: flex; flex-direction: column; gap: 0.3rem; box-shadow: 0 8px 30px #0008; }
+	.toast .total { font: 700 22px 'Space Grotesk', system-ui, sans-serif; }
+	.hint { display: flex; align-items: center; gap: 0.5rem; font-size: 12px; color: var(--color-text-muted); border-top: 1px solid var(--color-border); padding-top: 0.35rem; }
+	kbd { font: 600 11px Inter, system-ui, sans-serif; border: 1px solid var(--color-border-strong); border-bottom-width: 2px; border-radius: 4px; padding: 0 0.3rem; color: var(--color-text); }
+	.btn { display: inline-flex; align-items: center; min-height: 26px; padding: 0 0.55rem; border-radius: 8px; border: 1px solid var(--color-border-strong); background: none; color: var(--color-text); font: 600 12px Inter, system-ui, sans-serif; }
+	.btn.primary { background: var(--color-accent-deep); border-color: var(--color-accent-deep); color: #fff; }
+	.tray { width: 420px; background: var(--color-surface); border: 1px solid var(--color-border-strong); border-radius: 10px; overflow: hidden; }
+	.tray-head { display: flex; gap: 0.35rem; padding: 0.5rem 0.6rem; background: var(--color-surface-2); border-bottom: 1px solid var(--color-border); }
+	.die { font: 600 11px Inter, system-ui, sans-serif; border: 1px solid var(--color-border-strong); border-radius: 6px; padding: 0.1rem 0.4rem; background: var(--color-surface); }
+	.die.ghost { border-style: dashed; background: none; color: var(--color-text-muted); }
+	.line { display: flex; align-items: center; gap: 0.35rem; margin: 0.5rem 0.6rem; padding: 0.35rem 0.5rem; border: 1px solid var(--color-border-strong); border-radius: 8px; min-height: 34px; border-left: 3px solid var(--color-accent); }
+	.line.damage { border-left-color: #7a5a2a; }
+	.pill { font: 600 11px Inter, system-ui, sans-serif; border: 1px solid var(--color-border-strong); border-radius: 6px; padding: 0.05rem 0.4rem; background: var(--color-surface-2); }
+	.placeholder { font-size: 12px; color: var(--color-text-muted); font-style: italic; }
+	.tray-foot { display: flex; justify-content: flex-end; padding: 0 0.6rem 0.6rem; }
+	.callout { position: relative; font-size: 11px; color: var(--color-resource); padding-left: 0.6rem; }
+	.callout::before { content: ''; position: absolute; left: 0; top: 0.5em; width: 0.35rem; border-top: 1px solid var(--color-resource); }
+	.badge { font-size: 10px; letter-spacing: 0.04em; color: var(--color-bg); background: var(--color-resource); border-radius: 999px; padding: 0 0.4rem; }
+	.cost { font-size: 12px; color: var(--color-text-muted); margin-top: 0.6rem; max-width: 74ch; }
+</style></head>
+<body>
+<h1>Onboarding, piece one: the dice tray</h1>
+<p class="lead">What a new player most needs shown: what the tray is for, how a roll gets into it, and that Shift-click is
+the way. Each variant teaches it once, at the moment it is useful, with one short line or less, and goes away for good
+once the player has done the thing it teaches. The sheet in every board is the demo character's.</p>
+
+<section class="variant">
+<h2>A · the first roll's toast says it once</h2>
+<p>The first time a player clicks a roll on their sheet, its toast carries one more line: Shift-click to change it
+first, and a Show me that opens the tray with that same roll in it. The line never comes back once the player has
+opened a roll in the tray either way. Nothing appears before a roll is made.</p>
+<div class="boards">
+	<div><div class="label">first click on Greataxe → its toast</div>
+	<div class="toast">
+		<div style="display:flex;align-items:baseline;gap:0.6rem"><b>Greataxe</b><span class="muted">to hit</span><span class="grow"></span><span class="total">17</span></div>
+		<div class="muted">d20 12 + 5</div>
+		<div class="hint"><kbd>Shift</kbd>+click a roll to change it before it rolls<span class="grow"></span><span class="btn">Show me</span></div>
+	</div></div>
+	<div><div class="label">Show me → the tray, holding that roll</div>
+	<div class="tray">
+		<div class="tray-head"><span class="die">d4</span><span class="die">d6</span><span class="die">d8</span><span class="die">d10</span><span class="die">d12</span><span class="die">d20</span><span class="die ghost">±mod</span></div>
+		<div class="line"><span class="pill">1d20</span><span class="pill" style="color:var(--color-good)">+5</span></div>
+		<div class="line damage"><span class="pill">1d12</span><span class="pill" style="color:var(--color-good)">+3</span><span class="pill dmg">⚔ slashing</span></div>
+		<div class="tray-foot"><span class="btn primary">Roll</span></div>
+	</div></div>
+</div>
+<p class="cost">One string and one button. It is invisible to a player who never clicks a roll, and on a phone the line
+says hold instead of Shift-click.</p>
+</section>
+
+<section class="variant">
+<h2>B · the empty tray points at the sheet</h2>
+<p>A tray opened from its own button, with nothing in it, shows one line inside the empty field, and while it is open
+the rolls on the sheet that can be brought into it are outlined. Shift-clicking one fills the tray. The outline and the
+line stop once a roll has arrived that way. This is also the place where eligible damage pills are shown as clickable.</p>
+<div class="boards">
+	<div><div class="label">the tray opened empty</div>
+	<div class="tray">
+		<div class="tray-head"><span class="die">d4</span><span class="die">d6</span><span class="die">d8</span><span class="die">d10</span><span class="die">d12</span><span class="die">d20</span><span class="die ghost">±mod</span></div>
+		<div class="line"><span class="placeholder"><kbd>Shift</kbd>+click a roll on your sheet to bring it here</span></div>
+		<div class="tray-foot"><span class="btn primary" style="opacity:0.5">Roll</span></div>
+	</div></div>
+	<div><div class="label">meanwhile, the sheet</div>
+	<div class="card">
+		<div class="row"><span>Greataxe</span><span class="grow"></span><span class="roll lit">+5</span><span class="roll lit dmg">1d12+3</span></div>
+		<div class="row"><span>Eldritch Blast</span><span class="grow"></span><span class="roll lit">+5</span><span class="roll lit dmg">1d10</span></div>
+		<div class="row"><span>Athletics</span><span class="grow"></span><span class="roll lit">+6</span></div>
+	</div></div>
+</div>
+<p class="cost">One string. It teaches only a player who opens the tray by itself first, so a player who only ever
+clicks rolls on the sheet is never told; A reaches that player instead.</p>
+</section>
+
+<section class="variant">
+<h2>C · the demo character asks for it once</h2>
+<p>On the first visit to the play screen, one roll on the demo character's sheet wears a small Try badge with the
+shortcut. Doing it opens the tray, whose parts carry three short labels the first time only; they go with the first
+roll. Builds on the demo character, which is already the first thing a new player sees.</p>
+<div class="boards">
+	<div><div class="label">first visit: one roll invites the click</div>
+	<div class="card">
+		<div class="row"><span>Greataxe</span><span class="grow"></span><span class="badge">Try <kbd style="color:inherit;border-color:#0004">Shift</kbd>+click</span><span class="roll lit">+5</span><span class="roll dmg">1d12+3</span></div>
+		<div class="row"><span>Eldritch Blast</span><span class="grow"></span><span class="roll">+5</span><span class="roll dmg">1d10</span></div>
+	</div></div>
+	<div><div class="label">the tray, labelled until the first roll</div>
+	<div class="tray">
+		<div class="tray-head"><span class="die">d4</span><span class="die">d6</span><span class="die">d8</span><span class="die">d10</span><span class="die">d12</span><span class="die">d20</span><span class="die ghost">±mod</span></div>
+		<div class="callout" style="margin:0.3rem 0.6rem 0">add dice</div>
+		<div class="line"><span class="pill">1d20</span><span class="pill" style="color:var(--color-good)">+5</span></div>
+		<div class="callout" style="margin:0 0.6rem">the damage, rolled with it</div>
+		<div class="line damage"><span class="pill">1d12</span><span class="pill" style="color:var(--color-good)">+3</span><span class="pill dmg">⚔ slashing</span></div>
+		<div class="tray-foot"><span class="callout" style="margin-right:0.5rem">then roll</span><span class="btn primary">Roll</span></div>
+	</div></div>
+</div>
+<p class="cost">Four strings, and the badge shows only while the demo character is open. A player who starts on their
+own character sees nothing until they open the demo.</p>
+</section>
+
+</body></html>
