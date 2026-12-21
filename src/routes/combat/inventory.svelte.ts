@@ -47,6 +47,8 @@ import { isRowActive } from '#lib/content/sources.svelte.ts';
 import { tagInt, ITEM_TAG } from '#lib/content/item-tags.ts';
 import { ammunitionStacks, firedAmmunition } from '#lib/character/ammunition.ts';
 import type { Character } from '#lib/character/schema.ts';
+import { RECHARGE_CONSUMABLE } from '#lib/rules/recharge.ts';
+import { resourceLeft } from '#lib/play/resources.ts';
 import type { CharacterSheet, ResourceOption } from '#lib/character/derive.ts';
 import type { MenuKind } from '#lib/combat/helpers.ts';
 
@@ -141,6 +143,15 @@ export class InventoryTracker {
 					option.stack === iid ||
 					sheet?.resources.find((pool) => pool.id === option.resourceId)?.origin === iid,
 			);
+		// a pool that never comes back, spent to its end, leaves the item spent: derived, never stored,
+		// so taking the last spend back takes the mark with it
+		const usedUp = (iid: string): boolean =>
+			!!sheet?.resources.some(
+				(pool) =>
+					pool.origin === iid &&
+					pool.recharge.trigger === RECHARGE_CONSUMABLE &&
+					resourceLeft(c, sheet, pool.id) <= 0,
+			);
 		return c.build.inventory.map((entry) => {
 			// resolved TWICE only for a template that has a base: once as the row itself is (is there a
 			// question to ask?) and once as the player answered it (what does the sheet show?)
@@ -153,7 +164,9 @@ export class InventoryTracker {
 			const value = say(costSaid(item?.row.data.cost), translator());
 			return {
 				entry,
-				name: this.nameOf(entry, item),
+				name: usedUp(entry.iid)
+					? translator()('combat.inventory.usedUp', { values: { name: this.nameOf(entry, item) } })
+					: this.nameOf(entry, item),
 				item,
 				weightLb: item?.weightLb ?? 0,
 				value,

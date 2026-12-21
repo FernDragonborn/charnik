@@ -181,7 +181,7 @@ stay semi-manual.
     are: they live in another file, and an item whose acts need a spreadsheet breaks "everything is
     doable from the UI". Ammunition stays spent by the attack, not by Use.
   Built: the per-copy pool, the `item` payer and the item `granted_by`, and the four Potions of Healing
-  drink in both packs. Unbuilt: `cast`, `last_charge` and its outcomes, the "(used)" mark, the option
+  drink in both packs, and the "(used)" mark. Unbuilt: `cast`, `last_charge` and its outcomes, the option
   columns, and the content rows for every SRD potion, scroll, throwable and charged item.
 - [ ] **A17 · what a 2014 Book of Shadows holds besides the warlock's own spells.** A Tome
   warlock casts rituals: Pact Boon is a choice of three, Book of Ancient Secrets is an invocation

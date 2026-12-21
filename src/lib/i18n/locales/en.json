@@ -941,6 +941,7 @@
 			"weight": "{carried} / {capacity} lb",
 			"remove": "Remove {name}",
 			"reask": "Which {name} is this? — answer again",
+			"usedUp": "{name} (used)",
 			"askWhich": "Which one?",
 			"groups": {
 				"equipped": "Equipped & attuned",
