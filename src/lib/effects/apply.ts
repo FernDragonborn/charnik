@@ -27,7 +27,13 @@ import {
 	isPlayEvent,
 } from './token-parser';
 import { resolveActionFormula } from './action-token';
-import { matchesTarget, emptyFacts, resourceGrantWins, resourcesForChoices } from './facts';
+import {
+	matchesTarget,
+	emptyFacts,
+	itemPoolKey,
+	resourceGrantWins,
+	resourcesForChoices,
+} from './facts';
 import type {
 	EffectFacts,
 	NumericFact,
@@ -377,12 +383,21 @@ class FactsCollector {
 			source: eff.source,
 			...(p.resource.spell ? { spell: p.resource.spell } : {}),
 		};
+		const owned = (resource: ResourceDef): ResourceDef =>
+			eff.origin === undefined
+				? resource
+				: {
+						...resource,
+						id: itemPoolKey(resource.id, eff.origin),
+						pool: resource.id,
+						origin: eff.origin,
+					};
 		if (def.spell === RESOURCE_SPELL_CHOICE) {
 			for (const resource of resourcesForChoices(def, eff.resourceChoices ?? []))
-				this.storeResource(resource);
+				this.storeResource(owned(resource));
 			return;
 		}
-		this.storeResource(def);
+		this.storeResource(owned(def));
 	}
 
 	private storeResource(def: ResourceDef): void {

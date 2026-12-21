@@ -223,7 +223,15 @@ export interface ResourceDef {
 	recharge: RechargePolicy;
 	source: string; // the granting effect/feature
 	spell?: string;
+	/** The id the content names the pool by, when `id` is not it: a carried item's pool is that
+	 *  copy's own (`itemPoolKey`), and options and names still join it by the authored id. */
+	pool?: string;
+	/** The inventory entry a carried item's pool belongs to. */
+	origin?: string;
 }
+
+/** The key a carried item's pool is stored under: the copy's own, so two wands keep two counts. */
+export const itemPoolKey = (pool: string, origin: string): string => `${pool}@${origin}`;
 
 export const resourceGrantWins = (
 	candidate: ResourceDef,

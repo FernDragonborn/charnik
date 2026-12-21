@@ -5,6 +5,7 @@ import { parseToken, splitGuard } from '../effects/token-parser';
 import { readPackFile, loadPacks } from '../../test-support/real-content';
 import { newCharacter, characterSchema, classRow, inventoryRow } from '../character/schema';
 import { deriveSheet } from '../character/derive';
+import { settlePlay } from '../play/settle';
 import { computeAttacks, rollEffectsFor } from '../combat/helpers';
 import { UNARMED_STRIKE_ID } from '../combat/attacks';
 import { parseItemTags, ITEM_TAG } from './item-tags';
@@ -265,7 +266,7 @@ describe('shipped charged items · the first consumers of the two-axis recharge 
 			inventoryRow({ item: `item:${source}:${id}`, qty: 1, equipped: true, attuned: true }),
 		];
 		const sheet = deriveSheet(characterSchema.parse(c), graph);
-		return sheet.resources.find((r) => r.id === id);
+		return sheet.resources.find((r) => r.pool === id);
 	};
 
 	it.each([
@@ -291,7 +292,7 @@ describe('shipped charged items · the first consumers of the two-axis recharge 
 	it("a pool only exists while the item is carried — it is the ITEM's pool, not the character's", async () => {
 		const graph = await loadPacks('srd-2024');
 		const bare = deriveSheet(characterSchema.parse(newCharacter('vex', 'Vex', '5.5e')), graph);
-		expect(bare.resources.find((r) => r.id === 'gem_of_seeing')).toBeUndefined();
+		expect(bare.resources.find((r) => r.pool === 'gem_of_seeing')).toBeUndefined();
 	});
 });
 
@@ -447,9 +448,29 @@ describe('shipped magic items · every one of them has its description', () => {
 		];
 		expect(
 			deriveSheet(characterSchema.parse(c), graph).resources.find(
-				(r) => r.id === 'wand_of_fireballs',
+				(r) => r.pool === 'wand_of_fireballs',
 			),
 		).toMatchObject({ max: 7, recharge: { trigger: 'dawn', amount: '1d6+1' } });
+	});
+
+	it("two wands keep two counts, and a count the copies shared is the first copy's", async () => {
+		const graph = await loadPacks('srd-2014');
+		const wand = () =>
+			inventoryRow({
+				item: 'item:SRD 5.1:wand_of_fireballs',
+				qty: 1,
+				equipped: true,
+				attuned: true,
+			});
+		const c = newCharacter('vax', 'Vax', '5e');
+		c.build.inventory = [wand(), wand()];
+		c.play.resourcesSpent = { wand_of_fireballs: 3 };
+		const parsed = characterSchema.parse(c);
+		const derive = (character: typeof parsed) => deriveSheet(character, graph);
+		const pools = derive(parsed).resources.filter((r) => r.pool === 'wand_of_fireballs');
+		expect(pools.map((p) => p.origin)).toEqual(parsed.build.inventory.map((e) => e.iid));
+		const settled = settlePlay(parsed, { derive, locale: 'en', graph }).character;
+		expect(settled.play.resourcesSpent).toEqual({ [pools[0]?.id ?? '']: 3 });
 	});
 
 	it('a pool with no recharge in its text is CONSUMABLE, never a silent dawn', async () => {

@@ -35,6 +35,17 @@ export function resourceNames(
 /** The pools, each carrying the name content gives it (or the one the engine derived, unchanged). */
 export const namedResources = (defs: ResourceDef[], names: Map<string, string>): ResourceDef[] =>
 	defs.map((d) => {
-		const name = names.get(d.id);
+		const name = names.get(d.pool ?? d.id);
 		return name === undefined ? d : { ...d, name };
 	});
+
+/** Each pool by the id the content names it, to the keys it is stored under: one per carried copy
+ *  of an item, the id itself for any other. */
+export function poolKeysOf(defs: readonly ResourceDef[]): Map<string, string[]> {
+	const keys = new Map<string, string[]>();
+	for (const def of defs) {
+		const authored = def.pool ?? def.id;
+		keys.set(authored, [...(keys.get(authored) ?? []), def.id]);
+	}
+	return keys;
+}

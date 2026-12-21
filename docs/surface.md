@@ -1155,6 +1155,7 @@ A shared class lives in exactly ONE place. Reuse before making a scoped lookalik
 
 - `function resourceNames` — Pool id → its authored name, for the active edition + enabled sources.
 - `const namedResources` — The pools, each carrying the name content gives it (or the one the engine derived, unchanged).
+- `function poolKeysOf` — Each pool by the id the content names it, to the keys it is stored under: one per carried copy * of an item, the id i…
 
 ### `src/lib/character/schema.ts`
 
@@ -2267,6 +2268,7 @@ A shared class lives in exactly ONE place. Reuse before making a scoped lookalik
 - `interface NumericFact` — A resolved numeric token (`flat_bonus`/`set_override`) — its L2 expression already evaluated * against the derive ctx…
 - `interface FactRef` — A non-numeric fact tied to a target key (`advantage:attack` → {target:'attack', source}).
 - `interface ResourceDef` — A trackable resource pool a feature/effect grants (rage, ki, sorcery points, an item's N/day…).
+- `const itemPoolKey` — The key a carried item's pool is stored under: the copy's own, so two wands keep two counts.
 - `const resourceGrantWins`
 - `const resourcesForChoices`
 - `interface EffectFacts` — * The ONE typed-facts object (AUDIT D7): every token of the resolved effect list, parsed once and * value-resolved on…
@@ -3228,4 +3230,4 @@ A shared class lives in exactly ONE place. Reuse before making a scoped lookalik
 - `function offerWebUpdates` — Offer the waiting version now and whenever one finishes installing; ask for one on every return.
 
 ---
-_68 tokens · 123 global classes · 66 components · 1933 exports across 287 modules · 160 duplicate suspects._
+_68 tokens · 123 global classes · 66 components · 1935 exports across 287 modules · 160 duplicate suspects._

@@ -145,12 +145,36 @@ export function settlePlay(character: Character, ctx: PlayContext): PlayOutcome 
 				rows: { spell: lost },
 				kind: LOG_KIND.concentration,
 			});
-		const ended = unbroken === settling ? endStatedEffects(settling, sheet, ctx.graph) : unbroken;
+		const stated = unbroken === settling ? endStatedEffects(settling, sheet, ctx.graph) : unbroken;
+		const ended = stated === settling ? adoptSharedItemCount(settling, sheet) : stated;
 		const next = ended === settling ? settleHitPoints(settling, sheet) : ended;
 		if (next === settling) break;
 		settling = next;
 	}
 	return { ...quietly(settling), notices };
+}
+
+/**
+ * A count kept under a carried item's bare pool id, from when every copy of the item shared one, is
+ * moved onto the first copy carried: that copy's charges are what the shared count was spending.
+ */
+function adoptSharedItemCount(character: Character, sheet: CharacterSheet): Character {
+	const spent = character.play.resourcesSpent;
+	const owned = sheet.resources.filter(
+		(pool) =>
+			pool.pool !== undefined &&
+			Object.hasOwn(spent, pool.pool) &&
+			!sheet.resources.some((other) => other.id === pool.pool),
+	);
+	if (!owned.length) return character;
+	const shared = new Set(owned.map((pool) => pool.pool));
+	const resourcesSpent = Object.fromEntries(
+		Object.entries(spent).filter(([key]) => !shared.has(key)),
+	);
+	for (const pool of owned)
+		if (pool.pool !== undefined && shared.delete(pool.pool) && !Object.hasOwn(spent, pool.id))
+			resourcesSpent[pool.id] = spent[pool.pool] ?? 0;
+	return { ...character, play: { ...character.play, resourcesSpent } };
 }
 
 /** An action's result with the rules that follow it applied. */

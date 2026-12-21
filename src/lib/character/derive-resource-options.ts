@@ -50,7 +50,9 @@ interface ResourceOptionsInput {
 	graph: ContentGraph;
 	/** Whose options these are — an option's `granted_by` is asked of what this character HAS. */
 	character: Character;
-	resourceIds: Set<string>;
+	/** The pools this character has, by the id the content names them: each to the keys they are
+	 *  stored under — one per carried copy of an item, so each copy offers its own. */
+	poolKeys: ReadonlyMap<string, readonly string[]>;
 	/** Pool id → its authored name, resolved once by the derive so an option's chip and the pool's
 	 *  own tracker cannot call the same pool different things (RES-NAME). */
 	poolNames: Map<string, string>;
@@ -112,19 +114,19 @@ const grantedByOf = (row: LoadedRowOf<'resource_option'>): string =>
  *  can open. */
 function isTheirs(
 	row: LoadedRowOf<'resource_option'>,
-	resourceIds: ReadonlySet<string>,
+	poolKeys: ReadonlyMap<string, readonly string[]>,
 	featureIds: ReadonlySet<string>,
 ): boolean {
 	const resourceId = row.data.resource_id ?? '';
 	const grantedBy = grantedByOf(row);
-	return (!resourceId || resourceIds.has(resourceId)) && (!grantedBy || featureIds.has(grantedBy));
+	return (!resourceId || poolKeys.has(resourceId)) && (!grantedBy || featureIds.has(grantedBy));
 }
 
 /** Gather the spend-options for the resources a character has (edition + source filtered). Pure. */
 export function resolveResourceOptions({
 	graph,
 	character,
-	resourceIds,
+	poolKeys,
 	poolNames,
 	system,
 	isActive,
@@ -142,18 +144,17 @@ export function resolveResourceOptions({
 			row.type === 'resource_option' &&
 			row.systems.includes(system) &&
 			isActive(row) &&
-			isTheirs(row, resourceIds, featureIds),
+			isTheirs(row, poolKeys, featureIds),
 	);
 	for (const row of offered) {
-		const resourceId = row.data.resource_id ?? '';
+		const authored = row.data.resource_id ?? '';
 		const grantedBy = grantedByOf(row);
 		const name = row.data.name_en;
-		const cost = optionCost(String(row.data.cost ?? (resourceId ? '' : '0')).trim(), name, issues);
+		const cost = optionCost(String(row.data.cost ?? (authored ? '' : '0')).trim(), name, issues);
 		if (cost === null) continue;
-		out.push({
+		const option = {
 			id: row.id,
-			resourceId,
-			resourceName: poolNames.get(resourceId) ?? titleCase(resourceId),
+			resourceName: poolNames.get(authored) ?? titleCase(authored),
 			name,
 			description: String(row.data.text_en ?? ''),
 			action: resolveActionFormula(String(row.data.action ?? ''), ctx, name, issues),
@@ -164,7 +165,9 @@ export function resolveResourceOptions({
 				resolveAvailable(String(row.data.available ?? ''), ctx, name, issues),
 			...(row.data.cadence ? { cadence: row.data.cadence } : {}),
 			...(grantedBy ? { grantedBy } : {}),
-		});
+		};
+		for (const resourceId of authored ? (poolKeys.get(authored) ?? []) : [''])
+			out.push({ ...option, resourceId });
 	}
 	return out;
 }
