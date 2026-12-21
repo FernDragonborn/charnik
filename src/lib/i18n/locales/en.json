@@ -2322,7 +2322,8 @@
 			"formulaUnread": "formula not fully read — {fragments} ignored",
 			"upcast": "{base} base + {added} @ slot {slot}",
 			"damageUnread": "damage not fully read — {fragments} ignored",
-			"upcastPreview": "slot {slot} · {preview}"
+			"upcastPreview": "slot {slot} · {preview}",
+			"itemDc": "the item’s save DC {dc}"
 		},
 		"noteHint": "your own label — it changes no number",
 		"oneLess": "one less",

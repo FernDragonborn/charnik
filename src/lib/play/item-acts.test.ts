@@ -216,3 +216,87 @@ describe.each([
 		});
 	});
 });
+
+// ITEM-ACTS: an item casts a spell it was paid for, at its own level and save DC
+describe('an item that casts', () => {
+	let graph: ContentGraph;
+	beforeAll(async () => {
+		graph = await makeTempContentRoot({
+			'spells_srd.csv': [
+				'id,systems,source,name_en,level,school,casting_time,range,components,duration,classes',
+				`burst,5.5e,${S},Burst,3,evocation,1 action,150 feet,V,Instantaneous,wizard`,
+			],
+			'items_srd.csv': [
+				'id,systems,source,name_en,effects,category',
+				`burst_wand,5.5e,${S},Burst Wand,grant_resource:burst_wand:7:dawn,wand`,
+			],
+			'resource_options_srd.csv': [
+				'id,systems,source,name_en,resource_id,cost,action,action_type,granted_by',
+				`wand_burst,5.5e,${S},Burst,burst_wand,x<=3,cast:burst@2+x:dc15,action,item:burst_wand`,
+			],
+		});
+	});
+	const ctx = (): PlayContext => ({
+		derive: (character) => deriveSheet(character, graph),
+		locale: 'en',
+		graph,
+	});
+	const c = () =>
+		buildCharacter({
+			build: {
+				...buildCharacter().build,
+				inventory: [
+					inventoryRow({ item: `item:${S}:burst_wand`, qty: 1, equipped: true, attuned: false }),
+				],
+			},
+		});
+
+	it('asks how many charges, no more than three', () => {
+		const character = c();
+		const option = deriveSheet(character, graph).resourceOptions.find((o) => o.id === 'wand_burst');
+		if (!option) throw new Error('the act');
+		expect(option.costMax).toBe(3);
+		const asked = activateOption(character, { option, effectRounds: 0 }, ctx());
+		expect(asked.asks).toEqual([{ kind: 'amount', max: 3 }]);
+	});
+
+	it('casts at a level for each charge, under the item’s save DC, with no slot spent', () => {
+		const character = c();
+		const option = deriveSheet(character, graph).resourceOptions.find((o) => o.id === 'wand_burst');
+		if (!option) throw new Error('the act');
+		const out = activateOption(character, { option, effectRounds: 0, amount: 2 }, ctx());
+		expect(out.asks).toContainEqual(
+			expect.objectContaining({ kind: 'cast', spell: `spell:${S}:burst`, slotLevel: 4, dc: 15 }),
+		);
+		expect(out.character.play.resourcesSpent).toEqual({ [option.resourceId]: 2 });
+		expect(out.character.play.spellSlotsSpent).toEqual({});
+	});
+});
+
+describe.each([
+	['srd-2014', 'SRD 5.1', '5e', undefined],
+	['srd-2024', 'SRD 5.2.1', '5.5e', 3],
+] as const)('%s: a Wand of Fireballs casts Fireball', (dir, source, system, cap) => {
+	it('at level 2 + the charges spent, DC 15, as many charges as its text allows', async () => {
+		const graph = await loadPacks(dir);
+		const c = buildCharacter({
+			system,
+			build: {
+				...buildCharacter({ system }).build,
+				inventory: [
+					inventoryRow({
+						item: `item:${source}:wand_of_fireballs`,
+						qty: 1,
+						equipped: true,
+						attuned: true,
+					}),
+				],
+			},
+		});
+		const option = deriveSheet(c, graph).resourceOptions.find(
+			(o) => o.id === 'wand_of_fireballs_cast',
+		);
+		expect(option).toMatchObject({ action: 'cast:fireball@2+x:dc15', cost: 'x' });
+		expect(option?.costMax).toBe(cap);
+	});
+});

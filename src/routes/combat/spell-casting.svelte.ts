@@ -25,6 +25,9 @@ import {
 } from '#lib/play/cast.ts';
 import { PLAY_REQUEST, type PlayContext, type PlayOutcome } from '#lib/play/outcome.ts';
 import { cappedStrikes } from '#lib/play/options.ts';
+import { spellRow } from '#lib/combat/spells.ts';
+import type { ContentGraph } from '#lib/content/loader.ts';
+import { app } from '#lib/stores/app.svelte.ts';
 import {
 	effectsCaption,
 	canTogglePreparedFor,
@@ -80,6 +83,7 @@ function diceDeltas(results: ReturnType<typeof upcastAt>): DamagePart[] {
  *  class, so this module does not import the thing that imports it. */
 export interface CastingHost extends CastRollsHost {
 	character: Character | null;
+	graph: ContentGraph | null;
 	/** What a pool has spent — which of them can still pay for a cast. */
 	resources: { resourceSpent(id: string): number };
 	/** The attacks the sheet shows — the weapons a magic-weapon buff can be laid on. */
@@ -96,6 +100,19 @@ export class SpellCasting {
 	constructor(private host: CastingHost) {
 		this.rolls = new SpellCastRolls(host, this);
 	}
+
+	/** The rolls of a spell an item cast (`cast:` in an item's act): at the level it was cast at, and
+	 *  under the item's own save DC when it states one. */
+	rollItemCast = (ask: { spell: string; slotLevel: number; dc?: number }): void => {
+		const graph = this.host.graph;
+		const r = graph ? spellRow(graph, ask.spell, 'on', { locale: app.activeLocale }) : null;
+		if (!r) return;
+		this.rolls.rollSpellCast(r, new Event('item-cast'), {
+			ritual: false,
+			slotLevel: ask.slotLevel,
+			...(ask.dc === undefined ? {} : { dc: ask.dc }),
+		});
+	};
 
 	/** A spell's `upcast` cell at a slot level (`#lib/play/cast` ▸ `upcastAt`). Each caller picks the
 	 *  kinds it cares about. */

@@ -161,8 +161,8 @@ stay semi-manual.
     the entry's GUID in `play.resourcesSpent`: today the key is the pool id alone, so two Wands of
     Fireballs share seven charges. Saves holding the bare key migrate onto the entry. Wand of
     Fireballs' "1 to 3 charges, a level per extra charge" is an `x` cost with `cast:fireball@2+x`;
-    how an `x` cost is capped at 3 is decided with the verb. A new verb **`cast:<spell>[@<level>]`** casts it; where the item's
-    fixed save DC lives (Wand of Fireballs' 15, a scroll's 13 at level 1) is decided with the verb.
+    the cap is the cost `x<=3`. The verb **`cast:<spell>[@<level>][:dc<N>]`** casts it, the item's
+    fixed save DC in the verb (`docs/internals/actions.md`).
   - **A random count is a stack, not a pool.** Necklace of Fireballs' 1d6+3 beads and Beads of
     Force are a quantity the player types; a pool's max is a fixed number.
   - **When an item's pool reaches 0, `on_event:last_charge:<outcome>` fires**, optionally behind
@@ -184,7 +184,9 @@ stay semi-manual.
   drink in both packs, the "(used)" mark, and `last_charge` with its three outcomes on every item that
   has a pool. Unbuilt: the pools of the charged items still written as a `note:` (Staff of Fire,
   of Frost, of Power, of the Magi, of the Woodlands, the Scarab, the Talismans) and their hooks;
-  Staff of Power's "keeps its +2", which `becomes` cannot say yet; `cast`, the option
+  Staff of Power's "keeps its +2", which `becomes` cannot say yet; `cast` on the staffs, rods and
+  scrolls (the six wands cast in both packs; Wand of Binding's Assisted Escape and Wand of Fear are
+  still prose), the option
   columns, and the content rows for every SRD potion, scroll, throwable and charged item.
 - [ ] **A17 · what a 2014 Book of Shadows holds besides the warlock's own spells.** A Tome
   warlock casts rituals: Pact Boon is a choice of three, Book of Ancient Secrets is an invocation

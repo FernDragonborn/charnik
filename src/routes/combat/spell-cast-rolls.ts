@@ -243,11 +243,14 @@ export class SpellCastRolls {
 			slotLevel,
 			pool,
 			swing = ROLL_SWING.straight,
+			dc,
 		}: {
 			ritual: boolean;
 			slotLevel: number;
 			pool?: string;
 			swing?: RollSwing | undefined;
+			/** An item's own save DC, said under the roll in place of the caster's. */
+			dc?: number;
 		},
 	): void {
 		const caster =
@@ -284,6 +287,7 @@ export class SpellCastRolls {
 			...(unread.length
 				? [{ key: NOTE_KEY.damageUnread, values: { fragments: { list: unread } } }]
 				: []),
+			...(dc === undefined ? [] : [{ key: NOTE_KEY.itemDc, values: { dc } }]),
 		];
 		const up: UpcastCast = {
 			deltas,

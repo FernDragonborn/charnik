@@ -2322,7 +2322,8 @@
 			"formulaUnread": "формулу прочитано не повністю — {fragments} проігноровано",
 			"upcast": "{base} база + {added} з комірки {slot}",
 			"damageUnread": "шкоду прочитано не повністю — {fragments} проігноровано",
-			"upcastPreview": "комірка {slot} · {preview}"
+			"upcastPreview": "комірка {slot} · {preview}",
+			"itemDc": "СК рятівного кидка предмета: {dc}"
 		},
 		"noteHint": "ваша власна позначка — вона не змінює жодного числа",
 		"oneLess": "на одиницю менше",

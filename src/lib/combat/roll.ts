@@ -301,6 +301,8 @@ export const NOTE_KEY = {
 	damageUnread: 'roller.note.damageUnread',
 	/** What the slot above the spell's own level scales, beyond its dice — area, count, duration. */
 	upcastPreview: 'roller.note.upcastPreview',
+	/** The save DC an item casts at, which is its own and not the caster's. */
+	itemDc: 'roller.note.itemDc',
 } as const;
 
 /** What KIND of change was made to a roll after it landed. A named member, so a third kind has to be

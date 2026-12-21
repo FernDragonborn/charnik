@@ -391,6 +391,8 @@ class FactsCollector {
 						...resource,
 						id: itemPoolKey(resource.id, eff.origin),
 						pool: resource.id,
+						// a carried item's charges are called what the item is, which its id only spells
+						name: eff.source,
 						origin: eff.origin,
 					};
 		if (def.spell === RESOURCE_SPELL_CHOICE) {
