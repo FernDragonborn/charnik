@@ -12,13 +12,18 @@ import { initSourceConfig } from './sources.svelte';
 import { initPackConfig } from './packs.svelte';
 import type { ContentGraph } from './loader';
 
-export const content = $state<{ graph: ContentGraph | null; guid: string; error: string | null }>({
-	graph: null,
-	guid: '',
-	// A load failure is recorded here (not thrown) so the loading screen can SHOW it instead of hanging
-	// forever on "Loading content…" — the only way to diagnose a broken content bundle on an installed app.
-	error: null,
-});
+class ContentStore {
+	/** Raw: a graph is never edited in place, only replaced by the next load. A deep `$state` would
+	 *  hand out every row and its columns as proxies, and each read of a column in a pass over all
+	 *  the rows would make a signal — most of what the first load of a page took. */
+	graph = $state.raw<ContentGraph | null>(null);
+	guid = $state('');
+	/** A load failure is recorded here (not thrown) so the loading screen can SHOW it instead of
+	 *  hanging forever on "Loading content…" — the only way to diagnose a broken content bundle on an
+	 *  installed app. */
+	error = $state<string | null>(null);
+}
+export const content = new ContentStore();
 
 /** Load the graph into the store: on success rotate the guid + clear the error; on failure record it
  *  and drop the rejected cache so a retry can re-run. Shared by the initial load + reload. */

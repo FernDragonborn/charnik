@@ -33,6 +33,12 @@ function cellsOf(row: Element): HTMLElement[] {
 	);
 }
 
+/** A row there is somewhere to land in, with its cells. */
+interface GridRow {
+	row: HTMLElement;
+	cells: HTMLElement[];
+}
+
 interface GridPlace {
 	row: number;
 	cell: number;
@@ -82,20 +88,24 @@ export const rowGrid: Action<HTMLElement, string> = (node, rowSelector) => {
 	let at = { row: 0, cell: 0 };
 	let tabStop: HTMLElement | undefined;
 
-	const rows = (): HTMLElement[] => {
+	const rows = (): GridRow[] => {
 		const found = [...node.querySelectorAll<HTMLElement>(selector)];
 		for (const row of found) row.setAttribute('data-grid-row', '');
-		return found.filter((row) => cellsOf(row).length > 0);
+		return found
+			.map((row) => ({ row, cells: cellsOf(row) }))
+			.filter(({ cells }) => cells.length > 0);
 	};
 
 	/** Every cell out of the Tab order but the one the list remembers. */
 	const settle = () => {
 		if (tabStop) tabStop.tabIndex = -1;
 		tabStop = undefined;
+		// every row is read before any is written: a cell is found by its box, and a write between two
+		// reads makes the browser lay the page out again for each row
 		const all = rows();
 		at.row = Math.min(at.row, Math.max(0, all.length - 1));
-		all.forEach((row, r) =>
-			cellsOf(row).forEach((cell, c, cells) => {
+		all.forEach(({ cells }, r) =>
+			cells.forEach((cell, c) => {
 				const current = r === at.row && c === Math.min(at.cell, cells.length - 1);
 				cell.setAttribute(CELL_MARK, '');
 				cell.tabIndex = current ? 0 : -1;
@@ -105,10 +115,8 @@ export const rowGrid: Action<HTMLElement, string> = (node, rowSelector) => {
 	};
 
 	const focusAt = (row: number, cell: number) => {
-		const all = rows();
-		const target = all[row];
-		if (!target) return;
-		const cells = cellsOf(target);
+		const cells = rows()[row]?.cells;
+		if (!cells) return;
 		const index = Math.max(0, Math.min(cell, cells.length - 1));
 		at = { row, cell: index };
 		settle();
@@ -119,9 +127,8 @@ export const rowGrid: Action<HTMLElement, string> = (node, rowSelector) => {
 		const cell = event.target;
 		if (!(cell instanceof HTMLElement)) return;
 		const all = rows();
-		const row = all.findIndex((r) => r.contains(cell));
-		if (row < 0) return;
-		const index = cellsOf(all[row] ?? cell).indexOf(cell);
+		const row = all.findIndex((r) => r.row.contains(cell));
+		const index = all[row]?.cells.indexOf(cell) ?? -1;
 		if (index < 0) return;
 		at = { row, cell: index };
 		settle();
@@ -133,9 +140,9 @@ export const rowGrid: Action<HTMLElement, string> = (node, rowSelector) => {
 		const cell = event.target;
 		if (!(cell instanceof HTMLElement) || cell.matches(EDITABLE)) return;
 		const all = rows();
-		const row = all.findIndex((r) => r.contains(cell));
-		if (row < 0) return;
-		const cells = cellsOf(all[row] ?? cell);
+		const row = all.findIndex((r) => r.row.contains(cell));
+		const cells = all[row]?.cells;
+		if (!cells) return;
 		const next = stepTo(event, getComputedStyle(node).direction === 'rtl', {
 			row,
 			cell: Math.max(0, cells.indexOf(cell)),

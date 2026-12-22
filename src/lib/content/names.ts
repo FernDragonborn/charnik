@@ -31,8 +31,12 @@ export function namesByLocale(row: LoadedRow, locales: Iterable<string>): Record
  *  roller-typeable for free. */
 export function localesOf(graph: ContentGraph): string[] {
 	const set = new Set(['en']);
+	// the rows of one type share their columns, so each name is read once
+	const read = new Set<string>();
 	for (const r of graph.rows)
 		for (const k of Object.keys(r.data)) {
+			if (read.has(k)) continue;
+			read.add(k);
 			const m = NAME_LOCALE_COL.exec(k);
 			if (m?.[1]) set.add(m[1]);
 		}
