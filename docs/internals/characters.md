@@ -47,6 +47,12 @@ a page writes synchronously, and forgets it once its save lands (`character/left
 next start writes back what was left there before anything reads a character, through the checked
 save, so a copy whose own save did land is one rev behind the file and refused.
 
+**On the desktop the copy is put aside with every edit**, because a page is not always asked: macOS
+ends the app from the Dock, at a logout and at a shutdown with no close request and no `pagehide`,
+and any system may kill it. It is forgotten when the save lands with no newer edit waiting. On the web
+it is not: a second tab starting inside the 800ms would write it back under the first. Cmd+Q does ask
+the page — the app's own Quit item closes the window (`src-tauri/src/quit_menu.rs`).
+
 **Feat spell ownership is per instance.** `build.spells` holds class selections;
 `build.featSpells[].spells` holds the selected refs for that feat's stable key. The known-spell view
 unions them and keeps feat spells always prepared without charging a class cap. A repeatable feat

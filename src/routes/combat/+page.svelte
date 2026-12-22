@@ -2,7 +2,7 @@
 	// Thin shell: state + logic live in ./state.svelte.ts (the `combat` view-model);
 	// pure helpers in #lib/combat/helpers. Markup keeps bare names via reactive read-aliases;
 	// writes/binds go through `combat.*`.
-	import { onMount, tick } from 'svelte';
+	import { onMount, tick, untrack } from 'svelte';
 	import { FOCUSABLE } from '#lib/actions/trapFocus.ts';
 	import { forgetUnsaved, putAsideUnsaved } from '#lib/character/left-unsaved.ts';
 	import { _ } from '#lib/i18n/index.ts';
@@ -11,6 +11,7 @@
 	import { combat } from './combat-view-model.svelte';
 	import { content } from '#lib/content/store.svelte.ts';
 	import { saveCharacterGuarded, saveCharacterToStore } from '#lib/character/store.svelte.ts';
+	import { detectPlatform, Platform } from '#lib/storage/platform.ts';
 	import { deriveHealth } from '#lib/character/health.svelte.ts';
 	import type { Character } from '#lib/character/schema.ts';
 	import { onBeforeReload } from '#lib/content/reload.ts';
@@ -124,6 +125,10 @@
 	// object is a fresh read of its file: the copy it replaces is stale, and writing it would make the
 	// fresh one look edited elsewhere
 	let pendingSave: Character | null = null;
+	// macOS ends the app from the Dock, at a logout and at a shutdown without asking the page, and any
+	// system may kill it, so on the desktop the edit is put aside as it is made. Not on the web: another
+	// tab starting inside the debounce would write the copy back under this one's feet
+	const keepsUnsavedCopy = detectPlatform() === Platform.Desktop;
 	$effect(() => {
 		const c = combat.character;
 		if (pendingSave && pendingSave !== c) {
@@ -140,9 +145,14 @@
 		JSON.stringify(c.build);
 		clearTimeout(saveTimer);
 		pendingSave = c;
+		// untracked: the copy holds the whole character, and its `rev` moves with every save
+		if (keepsUnsavedCopy) untrack(() => putAsideUnsaved(c));
 		saveTimer = setTimeout(() => {
 			pendingSave = null;
-			void saveCharacterGuarded(c);
+			void saveCharacterGuarded(c).then((landed) => {
+				// an edit made since has put its own copy aside, and its own save forgets it
+				if (landed && keepsUnsavedCopy && !pendingSave) forgetUnsaved();
+			});
 		}, 800);
 	});
 
