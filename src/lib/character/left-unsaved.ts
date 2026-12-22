@@ -1,10 +1,11 @@
 /*
- * A character edit still waiting on the autosave when the page goes away. On the web a write begun
- * as the page unloads does not outlive it — the save reads the file before it writes, and those
- * IndexedDB requests never answer — so the copy is put aside in localStorage, the one store a page
- * can write synchronously, and written on the next start through the checked save. A copy whose
- * own save did land is one rev behind the file by then and is refused, which is the right answer:
- * the file already holds it. One copy, kept for one start at most.
+ * A character edit still waiting on the autosave when the page goes away. The desktop puts a copy
+ * aside with every edit, since the system may end the app without asking the page. The web does it
+ * as the page unloads: a write begun then does not outlive it — the save reads the file before it
+ * writes, and those IndexedDB requests never answer — so the copy goes to localStorage, the one
+ * store a page can write synchronously. The next start writes it through the checked save. A copy
+ * whose own save did land is one rev behind the file by then and is refused, which is the right
+ * answer: the file already holds it. One copy, kept for one start at most.
  */
 import type { Storage } from '#lib/storage/types.ts';
 import { logger } from '#lib/diag/logger.ts';
