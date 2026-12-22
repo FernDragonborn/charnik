@@ -293,6 +293,12 @@ particular type-checks *nothing*, because vite transpiles with esbuild.
   so re-run the install before reading it as a regression. Run just them with
   `pnpm vitest run --project browser`. Under vitest-browser-svelte 3, `render()` is **async** — miss
   the `await` and you get `screen.getByRole is not a function`.
+- **CI runs the browser tests in WebKit too; here they are asked for.** `pnpm test:webkit [file]`,
+  after `pnpm exec playwright install webkit`. A plain `pnpm test` is Chromium alone, because
+  Playwright's WebKit is built for Ubuntu and Debian: on another Linux it stops at a missing
+  `libicudata.so.74`. Three ways a test passes in one engine and not the other, none of them the app:
+  desktop WebKit has no `Touch` constructor (`test-support/touch.ts` stands in), it focuses no
+  pressed button, and an unstyled component moves under the pointer — import `app.css`.
 - **A type-aware lint COUNT is not a defect count.** `@typescript-eslint/no-unsafe-*` cannot see
   through a generic `.svelte` component: a fully typed `Entry<LoadedRow>[]` passed into `EntryList`
   (`generics="T"`) makes the rule call the callback parameter `any`, and a prop typed

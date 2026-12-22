@@ -133,7 +133,8 @@ describe('prose the renderer cannot be trusted with', () => {
 	const fast = (render: () => string): string => {
 		const started = performance.now();
 		const html = render();
-		expect(performance.now() - started).toBeLessThan(500);
+		// far under what a quadratic pass takes, far over a linear one on a busy machine
+		expect(performance.now() - started).toBeLessThan(1500);
 		return html;
 	};
 

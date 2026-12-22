@@ -15,6 +15,7 @@ import SkillsPanel from './blocks/panels/SkillsPanel.svelte';
 import AttacksPanel from './blocks/panels/AttacksPanel.svelte';
 import ActionsPanel from './blocks/panels/ActionsPanel.svelte';
 import FeaturesPanel from './blocks/panels/FeaturesPanel.svelte';
+import { touchPoint, touchEvent } from '../../test-support/touch.ts';
 
 /*
  * A row's menu (internals/ui.md ▸ Accessibility): a right click on a skill — or Shift+F10 from the
@@ -51,7 +52,7 @@ function pressKey(target: Element | null, code: string, shiftKey = false): void 
 }
 
 function sendTouch(target: Element, type: string, touches: Touch[]): boolean {
-	return target.dispatchEvent(new TouchEvent(type, { touches, bubbles: true, cancelable: true }));
+	return target.dispatchEvent(touchEvent(type, { touches, bubbles: true, cancelable: true }));
 }
 
 describe.each(SYSTEMS)('attack, action and feature menus · %s', (system) => {
@@ -81,7 +82,7 @@ describe.each(SYSTEMS)('attack, action and feature menus · %s', (system) => {
 		await render(CombatMenus);
 		const row = document.querySelector<HTMLButtonElement>('.row-line .combat-row');
 		if (!row) throw new Error('The attack must have a row');
-		const finger = new Touch({ target: row, identifier: 1, clientX: 30, clientY: 30 });
+		const finger = touchPoint({ target: row, identifier: 1, clientX: 30, clientY: 30 });
 		app.touchHold = TOUCH_HOLD.long;
 		vi.useFakeTimers();
 		try {
@@ -106,7 +107,7 @@ describe.each(SYSTEMS)('attack, action and feature menus · %s', (system) => {
 		await render(CombatMenus);
 		const row = document.querySelector<HTMLButtonElement>('.row-line .combat-row');
 		if (!row) throw new Error('The attack must have a row');
-		const finger = new Touch({ target: row, identifier: 1, clientX: 30, clientY: 30 });
+		const finger = touchPoint({ target: row, identifier: 1, clientX: 30, clientY: 30 });
 		const journalEntry = combat.journal.log[0];
 		vi.useFakeTimers();
 		try {
@@ -137,9 +138,9 @@ describe.each(SYSTEMS)('attack, action and feature menus · %s', (system) => {
 		await render(ActionsPanel, { layoutControls: false });
 		const row = document.querySelector('.row-wrap');
 		if (!row) throw new Error('The action must have a row');
-		const finger = new Touch({ target: row, identifier: 1, clientX: 30, clientY: 30 });
-		const moved = new Touch({ target: row, identifier: 1, clientX: 30, clientY: 45 });
-		const second = new Touch({ target: document.body, identifier: 2 });
+		const finger = touchPoint({ target: row, identifier: 1, clientX: 30, clientY: 30 });
+		const moved = touchPoint({ target: row, identifier: 1, clientX: 30, clientY: 45 });
+		const second = touchPoint({ target: document.body, identifier: 2 });
 		vi.useFakeTimers();
 		try {
 			sendTouch(row, 'touchstart', [finger]);

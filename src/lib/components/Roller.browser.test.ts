@@ -1,3 +1,4 @@
+import '#lib/styles/app.css'; // unstyled, a pill made by the press moves the Roll button from under it
 import { describe, it, expect, vi, beforeAll } from 'vitest';
 import { render } from 'vitest-browser-svelte';
 import { userEvent } from 'vitest/browser';
@@ -8,6 +9,7 @@ import { PILL_KIND, ROLLER_ROLE } from '#lib/dice/roller.ts';
 import { startI18n, locale, waitLocale } from '#lib/i18n/index.ts';
 import { watchInputModality } from '#lib/stores/input-modality.svelte.ts';
 import { touchHoldMs } from '#lib/actions/dragMotion.ts';
+import { touchPoint, touchEvent } from '../../test-support/touch.ts';
 
 /*
  * The tray's KEYBOARD, in a real browser — the half of the design that unit tests can't reach,
@@ -215,7 +217,7 @@ describe('the dice tray (browser)', () => {
 		const fingerOn = (target: Element) => {
 			const box = target.getBoundingClientRect();
 			const touchAt = (point: { clientX: number; clientY: number }) =>
-				new Touch({ identifier: 1, target, ...point });
+				touchPoint({ identifier: 1, target, ...point });
 			const centre = (of: Element) => {
 				const r = of.getBoundingClientRect();
 				return { clientX: r.left + r.width / 2, clientY: r.top + r.height / 2 };
@@ -225,14 +227,14 @@ describe('the dice tray (browser)', () => {
 				clientY: box.top + box.height / 2,
 			});
 			target.dispatchEvent(
-				new TouchEvent('touchstart', { bubbles: true, touches: [down], changedTouches: [down] }),
+				touchEvent('touchstart', { bubbles: true, touches: [down], changedTouches: [down] }),
 			);
 			return {
 				async liftOn(over: Element) {
 					await new Promise((resolve) => setTimeout(resolve, touchHoldMs() + 50));
 					const there = touchAt(centre(over));
 					target.dispatchEvent(
-						new TouchEvent('touchmove', {
+						touchEvent('touchmove', {
 							bubbles: true,
 							cancelable: true,
 							touches: [there],
@@ -240,7 +242,7 @@ describe('the dice tray (browser)', () => {
 						}),
 					);
 					target.dispatchEvent(
-						new TouchEvent('touchend', {
+						touchEvent('touchend', {
 							bubbles: true,
 							cancelable: true,
 							touches: [],

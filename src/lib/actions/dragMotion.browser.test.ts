@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { dragMotion } from './dragMotion';
+import { touchPoint, touchEvent } from '../../test-support/touch.ts';
 
 /*
  * The touch hold, as the player experiences it: quiet at first, then a ring that fills, and nothing
@@ -42,10 +43,10 @@ function zoneWithARow(): { zone: HTMLElement; row: HTMLElement; destroy: () => v
 }
 
 const touchAt = (row: HTMLElement, x: number, y: number) =>
-	new Touch({ identifier: 1, target: row, clientX: x, clientY: y });
+	touchPoint({ identifier: 1, target: row, clientX: x, clientY: y });
 const fire = (row: HTMLElement, type: string, touches: Touch[]) =>
 	row.dispatchEvent(
-		new TouchEvent(type, { bubbles: true, cancelable: true, touches, changedTouches: touches }),
+		touchEvent(type, { bubbles: true, cancelable: true, touches, changedTouches: touches }),
 	);
 
 describe('dragMotion · the touch hold is shown', () => {
