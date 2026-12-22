@@ -19,4 +19,9 @@ describe('foldForSearch', () => {
 		expect(text.slice(folded.indexOf('ward'), folded.indexOf('ward') + 4)).toBe('Ward');
 		expect(folded.startsWith('istanbul')).toBe(true);
 	});
+
+	it('folds a letter the same wherever in the word it stands', () => {
+		expect(foldForSearch('ΟΔΟΣ')).toBe('οδοσ');
+		expect(foldForSearch('ΟΔΟΣ Α')).toBe('οδοσ α');
+	});
 });

@@ -7,8 +7,16 @@ const APOSTROPHE_LIKE = /[`´ʹʻʼʽˈ‘’‛′＇ꞌ]/g;
  * «м'ята» finds «мʼята» and "Tasha’s" finds "Tasha's". One character in, one character out, so an
  * index found in the folded string is the same index in the original.
  */
-export const foldForSearch = (text: string): string =>
-	text.replace(/[^]/gu, lowerKeepingLength).replace(APOSTROPHE_LIKE, "'");
+export function foldForSearch(text: string): string {
+	const lower = text.toLowerCase();
+	// the whole string at once is the same answer, and the search index folds every article; a letter
+	// that grows shows in the length, and `Σ` alone lower-cases by where in the word it stands
+	const folded =
+		lower.length === text.length && !text.includes('Σ')
+			? lower
+			: text.replace(/[^]/gu, lowerKeepingLength);
+	return folded.replace(APOSTROPHE_LIKE, "'");
+}
 
 /** A character lower-cased without growing: `İ` lower-cases to `i` plus a combining dot, which
  *  would shift every highlight after it. The base letter is what a search for `i` means. */
