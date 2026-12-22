@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { offerWebUpdates } from '#lib/web/web-update.ts';
 	import { historyStepOf } from '#lib/actions/history-keys.ts';
+	import { commandChord, onMac } from '#lib/util/key-chord.ts';
 	import { cycleRegion } from '#lib/util/region-cycle.ts';
 	import '#lib/styles/app.css';
 	import { anchored } from '#lib/actions/anchored.ts';
@@ -168,7 +169,7 @@
 	function onGlobalKey(e: KeyboardEvent) {
 		leaveFieldOnEscape(e);
 		if (cycleRegion(e)) return;
-		const step = isDesktop && !e.defaultPrevented ? historyStepOf(e) : 0;
+		const step = isDesktop && !e.defaultPrevented ? historyStepOf(e, onMac) : 0;
 		if (step) {
 			e.preventDefault();
 			history.go(step);
@@ -510,12 +511,16 @@
 		<button
 			type="button"
 			class="chip search-chip"
-			onclick={() => (ui.commandPaletteOpen = true)}
+			onclick={(event) => {
+				// the palette gives the focus back to what held it, and WebKit focuses no pressed button
+				event.currentTarget.focus();
+				ui.commandPaletteOpen = true;
+			}}
 			use:provenance={$_('nav.openCommandPalette')}
 			aria-label={$_('nav.openCommandPalette')}
 		>
 			<Icon name="search" size={13} />
-			<span class="control-label">Ctrl K</span>
+			<span class="control-label">{onMac ? commandChord('K') : 'Ctrl K'}</span>
 		</button>
 	{/snippet}
 	{#snippet barChips()}
@@ -538,7 +543,7 @@
 			use:provenance={chipNote
 				? '' /* its note stands where the hint would open, and says more */
 				: isDesktop
-					? `${$_('refresh.title')} (F5)\n${$_('refresh.reload')} (Ctrl+Shift+R)`
+					? `${$_('refresh.title')} (F5)\n${$_('refresh.reload')} (${commandChord('R', { shift: true })})`
 					: $_('refresh.title')}
 			aria-label={isDesktop ? `${$_('refresh.title')} (F5)` : $_('refresh.title')}
 		>

@@ -12,6 +12,7 @@
 	import { padAmount, padText } from './number-pad.ts';
 	import RollerLine from './RollerLine.svelte';
 	import { provenance } from '#lib/actions/provenance.ts';
+	import { commandChord } from '#lib/util/key-chord.ts';
 	import { DICE } from '#lib/combat/helpers.ts';
 	import { _ } from '#lib/i18n/index.ts';
 	import type { RollLogEntry } from '#lib/combat/roll.ts';
@@ -165,7 +166,9 @@
 			type="button"
 			class="roller-roll"
 			class:muted={!diceTray.rollable}
-			use:provenance={$_(diceTray.rollable ? 'roller.rollHint' : 'roller.notAccounted')}
+			use:provenance={$_(diceTray.rollable ? 'roller.rollHint' : 'roller.notAccounted', {
+				values: { chord: commandChord('Enter') },
+			})}
 			onclick={fire}
 		>
 			{$_('roller.roll')}

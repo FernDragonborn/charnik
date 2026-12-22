@@ -12,11 +12,16 @@
 	import { _ } from '#lib/i18n/index.ts';
 	import { build } from '../build-view-model.svelte';
 	import { SYSTEMS, SYSTEM_LABELS, SYSTEM_SHORT_LABELS } from '#lib/rules/pipeline.ts';
+	import { commandChord } from '#lib/util/key-chord.ts';
 	import { signed } from '#lib/util/format.ts';
 	import EditionSwitchDialog from './EditionSwitchDialog.svelte';
 	import { provenance } from '#lib/actions/provenance.ts';
 	import type { SystemId } from '#lib/stores/app.svelte.ts';
 	const b = build;
+	const undoHint = $derived($_('build.undo', { values: { chord: commandChord('Z') } }));
+	const redoHint = $derived(
+		$_('build.redo', { values: { chord: commandChord('Z', { shift: true }) } }),
+	);
 	const nameLabel = $derived($_('build.nameLabel'));
 
 	let photoInput = $state<HTMLInputElement | null>(null);
@@ -91,15 +96,15 @@
 		<button
 			class="icon-button"
 			disabled={!b.history.canUndo}
-			use:provenance={$_('build.undo')}
-			aria-label={$_('build.undo')}
+			use:provenance={undoHint}
+			aria-label={undoHint}
 			onclick={build.history.undo}><Icon name="rotate-ccw" size={14} /></button
 		>
 		<button
 			class="icon-button"
 			disabled={!b.history.canRedo}
-			use:provenance={$_('build.redo')}
-			aria-label={$_('build.redo')}
+			use:provenance={redoHint}
+			aria-label={redoHint}
 			onclick={build.history.redo}><Icon name="rotate-cw" size={14} /></button
 		>
 	</div>

@@ -187,6 +187,11 @@
 							.filter(Boolean)
 							.join('\n')
 					: $_('combat.hp.damageTypeLabel')}
+				onmousedown={(event) => {
+					// the caret stays in the field: WebKit focuses no pressed button, so the field's blur
+					// would close the menu and this press's click open it again
+					event.preventDefault();
+				}}
 				onclick={() => (menuOpen ? closeMenu() : void openMenu())}
 			>
 				{#if said}

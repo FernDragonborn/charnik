@@ -14,17 +14,22 @@ const press = (
 });
 
 describe('historyStepOf', () => {
-	it('reads Alt+arrows and Cmd+brackets as Back and Forward', () => {
-		expect(historyStepOf(press('ArrowLeft', { altKey: true }))).toBe(-1);
-		expect(historyStepOf(press('ArrowRight', { altKey: true }))).toBe(1);
-		expect(historyStepOf(press('BracketLeft', { metaKey: true }))).toBe(-1);
-		expect(historyStepOf(press('BracketRight', { metaKey: true }))).toBe(1);
+	it('reads Alt+arrows as Back and Forward, except on a Mac', () => {
+		expect(historyStepOf(press('ArrowLeft', { altKey: true }), false)).toBe(-1);
+		expect(historyStepOf(press('ArrowRight', { altKey: true }), false)).toBe(1);
+		expect(historyStepOf(press('ArrowLeft', { altKey: true }), true)).toBe(0);
+		expect(historyStepOf(press('ArrowRight', { altKey: true }), true)).toBe(0);
 	});
 
-	it('leaves bare arrows and other chords to the page', () => {
-		expect(historyStepOf(press('ArrowLeft'))).toBe(0);
-		expect(historyStepOf(press('ArrowLeft', { altKey: true, shiftKey: true }))).toBe(0);
-		expect(historyStepOf(press('ArrowLeft', { ctrlKey: true }))).toBe(0);
-		expect(historyStepOf(press('BracketLeft'))).toBe(0);
+	it.each([false, true])('reads Cmd+brackets as Back and Forward (on a Mac: %s)', (onMac) => {
+		expect(historyStepOf(press('BracketLeft', { metaKey: true }), onMac)).toBe(-1);
+		expect(historyStepOf(press('BracketRight', { metaKey: true }), onMac)).toBe(1);
+	});
+
+	it.each([false, true])('leaves other presses to the page (on a Mac: %s)', (onMac) => {
+		expect(historyStepOf(press('ArrowLeft'), onMac)).toBe(0);
+		expect(historyStepOf(press('ArrowLeft', { altKey: true, shiftKey: true }), onMac)).toBe(0);
+		expect(historyStepOf(press('ArrowLeft', { ctrlKey: true }), onMac)).toBe(0);
+		expect(historyStepOf(press('BracketLeft'), onMac)).toBe(0);
 	});
 });
