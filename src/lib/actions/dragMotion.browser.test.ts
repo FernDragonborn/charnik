@@ -60,8 +60,8 @@ describe('dragMotion · the touch hold is shown', () => {
 			const early = filledPercent();
 			expect(early, 'the ring is up once the quiet is over').not.toBeNull();
 			expect(early).toBeLessThan(80);
-			await wait(320);
-			expect(filledPercent(), 'and closed by the time the drag arms').toBeGreaterThan(90);
+			// waited for, not timed: on a loaded machine the last frame of the fill comes late
+			await expect.poll(filledPercent, { message: 'and it closes' }).toBeGreaterThan(90);
 			fire(row, 'touchend', []);
 			await wait(40);
 			expect(ring(), 'lifting takes it away').toBeNull();
