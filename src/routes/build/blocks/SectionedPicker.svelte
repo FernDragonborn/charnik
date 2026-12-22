@@ -199,7 +199,8 @@
 
 {#if controls}{@render controls()}{/if}
 
-<div class="jump" use:wheelSideways>
+<div class="jump">
+	<div class="jump-rail" use:wheelSideways>
 	{#each shown as section (section.key)}
 		{@const got = section.rows.filter((r) => isTaken(r.effectiveId)).length}
 		<button
@@ -210,6 +211,7 @@
 			{section.label}{#if got}<span class="gold">&nbsp;{got}</span>{/if}
 		</button>
 	{/each}
+	</div>
 	<button class="jumpbtn all" onclick={() => (openKeys = allOpen ? [] : shown.map((s) => s.key))}>
 		{$_(allOpen ? 'build.picker.collapseAll' : 'build.picker.expandAll')}
 	</button>
@@ -387,6 +389,12 @@
 		display: flex;
 		gap: var(--space-1);
 		flex: none;
+		align-items: flex-start;
+	}
+	.jump-rail {
+		display: flex;
+		gap: var(--space-1);
+		min-inline-size: 0;
 		overflow-x: auto;
 		padding-bottom: var(--space-0-5);
 		scrollbar-width: thin;
@@ -417,11 +425,10 @@
 		background: var(--color-accent-soft);
 		color: var(--color-accent-bright);
 	}
-	/* pinned to the right edge of the rail: with fourteen item categories the rail scrolls, and the one
-	   control that acts on ALL of them must not be the one that scrolls out of reach */
+	/* beside the rail, not in it: with fourteen item categories the rail scrolls, and the one control
+	   that acts on ALL of them must not be the one that scrolls out of reach */
 	.jumpbtn.all {
-		position: sticky;
-		inset-inline-end: 0;
+		flex: none;
 		margin-inline-start: auto;
 		background: var(--color-bg);
 		box-shadow: -8px 0 8px -4px var(--color-bg);

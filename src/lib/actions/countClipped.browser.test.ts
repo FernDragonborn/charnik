@@ -1,21 +1,17 @@
 import { describe, it, expect, beforeEach } from 'vitest';
-import { CLIP_COUNTED, CLIP_END, countClipped } from './countClipped';
+import { CLIP_COUNTED, countClipped } from './countClipped';
 
-/** A 200px row of five 60px counted chips and a 40px sticky end; returns it and its last report. */
+/** A 160px row of five 60px counted chips; returns it and its last report. */
 function row(dir = 'ltr'): { node: HTMLElement; last: () => number } {
 	const node = document.createElement('div');
 	node.dir = dir;
-	node.style.cssText = 'display:flex;overflow-x:auto;width:200px';
+	node.style.cssText = 'display:flex;overflow-x:auto;width:160px';
 	for (let i = 0; i < 5; i++) {
 		const chip = document.createElement('span');
 		chip.setAttribute(CLIP_COUNTED, '');
 		chip.style.cssText = 'flex:none;width:60px;height:20px';
 		node.append(chip);
 	}
-	const end = document.createElement('span');
-	end.setAttribute(CLIP_END, '');
-	end.style.cssText = 'flex:none;width:40px;position:sticky;inset-inline-end:0';
-	node.append(end);
 	document.body.append(node);
 	let reported = -1;
 	countClipped(node, (count) => (reported = count));
@@ -29,13 +25,13 @@ describe('countClipped', () => {
 		document.body.innerHTML = '';
 	});
 
-	it('counts what the pinned end covers and what is past the edge, and recounts on scroll', async () => {
+	it('counts what is past either edge, and recounts on scroll', async () => {
 		const { node, last } = row();
-		// 160px before the end: two whole chips, the third under the end
+		// two whole chips, the third cut by the edge
 		expect(last()).toBe(3);
 		node.scrollLeft = 10;
 		await frame();
-		// the first chip slid past the start, and the third under the end
+		// the first chip slid past the start, and the third is still cut
 		expect(last()).toBe(4);
 		node.scrollLeft = node.scrollWidth;
 		await frame();
@@ -44,6 +40,13 @@ describe('countClipped', () => {
 
 	it('reads a right-to-left row from its other side', () => {
 		const { last } = row('rtl');
+		expect(last()).toBe(3);
+	});
+
+	it('reports nothing for a row that wraps', () => {
+		const { node, last } = row();
+		node.style.flexWrap = 'wrap';
+		countClipped(node, (count) => expect(count).toBe(0));
 		expect(last()).toBe(3);
 	});
 

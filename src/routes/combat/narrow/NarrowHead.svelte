@@ -2,7 +2,7 @@
 	import { focusBack } from '#lib/stores/input-modality.svelte.ts';
 	import { rescueFocus } from '#lib/actions/rescueFocus.ts';
 	import { toolbarKeys } from '#lib/actions/toolbarKeys.ts';
-	import { CLIP_COUNTED, CLIP_END, countClipped } from '#lib/actions/countClipped.ts';
+	import { CLIP_COUNTED, countClipped } from '#lib/actions/countClipped.ts';
 	// The character in one block, for a desktop window dragged small (`internals/ui.md` ▸ A narrow window,
 	// `design-preview/narrow-desktop-variants.html`): who, how hurt, the three numbers
 	// and what is on them. Each opens what stood around it on the wide screen — the name its title line
@@ -248,70 +248,66 @@
 	</div>
 	<!-- what is on the character, one chip each — concentration first, with its way out — and the way
 	     in last, so the row never disappears (the mock's chips line) -->
-	<div
-		class="chips"
-		role="toolbar"
-		aria-label={$_('combat.panel.effects')}
-		use:toolbarKeys
-		use:countClipped={(count) => (clippedEffects = count)}
-	>
-		{#if combat.conc}
-			{@const conc = combat.conc}
-			{@const owed = combat.hp.owedConcentrationSaves.length > 0}
-			<span class="chip conc" class:owed>
-				<Icon name="target" size={11} />{owed
-					? $_('combat.conc.saveOwed', { values: { spell: conc.label } })
-					: conc.label}<button
-					class="chip-x"
-					onclick={(event) => {
-						combat.endConcentrationByHand();
-						rescueFocus(event);
-					}}
-					aria-label={$_('combat.hp.endConcentration', { values: { spell: conc.label } })}
-					use:provenance={$_('combat.hp.endConcentration', { values: { spell: conc.label } })}
-				>
-					<Icon name="x" size={10} />
-				</button>
-			</span>
-		{/if}
-		{#if down && exhaustionMax > 0}
-			<!-- at 0 hit points the head is the block and the hit points' popover is gone: exhaustion is
+	<div class="chips" role="toolbar" aria-label={$_('combat.panel.effects')} use:toolbarKeys>
+		<div class="chips-scroll" use:countClipped={(count) => (clippedEffects = count)}>
+			{#if combat.conc}
+				{@const conc = combat.conc}
+				{@const owed = combat.hp.owedConcentrationSaves.length > 0}
+				<span class="chip conc" class:owed>
+					<Icon name="target" size={11} />{owed
+						? $_('combat.conc.saveOwed', { values: { spell: conc.label } })
+						: conc.label}<button
+						class="chip-x"
+						onclick={(event) => {
+							combat.endConcentrationByHand();
+							rescueFocus(event);
+						}}
+						aria-label={$_('combat.hp.endConcentration', { values: { spell: conc.label } })}
+						use:provenance={$_('combat.hp.endConcentration', { values: { spell: conc.label } })}
+					>
+						<Icon name="x" size={10} />
+					</button>
+				</span>
+			{/if}
+			{#if down && exhaustionMax > 0}
+				<!-- at 0 hit points the head is the block and the hit points' popover is gone: exhaustion is
 			     stepped from its own chip, which stands even at 0 so it can be raised -->
-			<button
-				type="button"
-				class="chip"
-				class:bad={c.play.exhaustion > 0}
-				aria-expanded={open?.what === OPEN.exhaustion}
-				onclick={(e) => toggle(OPEN.exhaustion, e)}
-			>
-				{$_('combat.exhaustion.reading', {
-					values: { level: c.play.exhaustion, max: exhaustionMax },
-				})}
-			</button>
-		{:else if c.play.exhaustion > 0}
-			<span class="chip bad">
-				{$_('combat.exhaustion.reading', {
-					values: { level: c.play.exhaustion, max: exhaustionMax },
-				})}
-			</span>
-		{/if}
-		<!-- P27: every chip opens the whole list, what each effect does and how long it lasts, on any tab -->
-		<!-- newest first: the line scrolls sideways, and what an act just put on must be in sight -->
-		{#each c.play.effects.toReversed() as effect (effect.iid)}
-			<button
-				type="button"
-				class="chip"
-				class:good={effect.positive}
-				class:bad={!effect.positive}
-				{...{ [CLIP_COUNTED]: '' }}
-				aria-expanded={open?.what === OPEN.effects}
-				onclick={(e) => toggle(OPEN.effects, e)}
-			>
-				{effect.label}
-			</button>
-		{/each}
+				<button
+					type="button"
+					class="chip"
+					class:bad={c.play.exhaustion > 0}
+					aria-expanded={open?.what === OPEN.exhaustion}
+					onclick={(e) => toggle(OPEN.exhaustion, e)}
+				>
+					{$_('combat.exhaustion.reading', {
+						values: { level: c.play.exhaustion, max: exhaustionMax },
+					})}
+				</button>
+			{:else if c.play.exhaustion > 0}
+				<span class="chip bad">
+					{$_('combat.exhaustion.reading', {
+						values: { level: c.play.exhaustion, max: exhaustionMax },
+					})}
+				</span>
+			{/if}
+			<!-- P27: every chip opens the whole list, what each effect does and how long it lasts, on any tab -->
+			<!-- newest first: the line scrolls sideways, and what an act just put on must be in sight -->
+			{#each c.play.effects.toReversed() as effect (effect.iid)}
+				<button
+					type="button"
+					class="chip"
+					class:good={effect.positive}
+					class:bad={!effect.positive}
+					{...{ [CLIP_COUNTED]: '' }}
+					aria-expanded={open?.what === OPEN.effects}
+					onclick={(e) => toggle(OPEN.effects, e)}
+				>
+					{effect.label}
+				</button>
+			{/each}
+		</div>
 		<!-- P27: what the line cannot show is counted at its end, and the count opens all of it -->
-		<span class="chips-end" {...{ [CLIP_END]: '' }}>
+		<span class="chips-end">
 			<!-- its room is kept while nothing is out of sight: a chip that came and went with the count
 			     changed the row's length under the finger, and every pill jumped (PHONE-PILLS) -->
 			{#if c.play.effects.length > 0}
@@ -578,6 +574,11 @@
 		flex-wrap: wrap;
 		gap: var(--space-1);
 		margin-top: var(--space-2);
+	}
+	/* only the phone's one line scrolls (`PhonePlay.svelte`); a row that wraps has the chips and its
+	   end in one flow */
+	.chips-scroll {
+		display: contents;
 	}
 	.chip {
 		display: inline-flex;
