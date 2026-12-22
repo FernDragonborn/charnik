@@ -35,9 +35,9 @@ jobs:
 
       - run: pnpm install --frozen-lockfile
 
-      # component tests run in headless Chromium (vitest browser mode)
-      - name: Install Playwright Chromium
-        run: pnpm exec playwright install --with-deps chromium
+      # component tests run in headless Chromium and WebKit (vitest browser mode)
+      - name: Install Playwright's browsers
+        run: pnpm exec playwright install --with-deps chromium webkit
 
       # The TYPE gate. It ran only in the local pre-push hook until 2026-08-21, so a `--no-verify`
       # push (or a clone whose hooks were never installed) could land type errors with CI still green.

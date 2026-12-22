@@ -1,12 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import { PULL_COMMIT_PX, pullToReveal } from './pullToReveal';
+import { touchPoint, touchEvent } from '../../test-support/touch.ts';
 
 /** A finger drawn straight down over `target` by `distance` pixels. */
 function drawDown(target: Element, distance: number): void {
-	const at = (y: number) => [new Touch({ identifier: 1, target, clientX: 10, clientY: y })];
-	target.dispatchEvent(new TouchEvent('touchstart', { touches: at(100), bubbles: true }));
-	target.dispatchEvent(new TouchEvent('touchmove', { touches: at(100 + distance), bubbles: true }));
-	target.dispatchEvent(new TouchEvent('touchend', { touches: [], bubbles: true }));
+	const at = (y: number) => [touchPoint({ identifier: 1, target, clientX: 10, clientY: y })];
+	target.dispatchEvent(touchEvent('touchstart', { touches: at(100), bubbles: true }));
+	target.dispatchEvent(touchEvent('touchmove', { touches: at(100 + distance), bubbles: true }));
+	target.dispatchEvent(touchEvent('touchend', { touches: [], bubbles: true }));
 }
 
 describe('pullToReveal', () => {

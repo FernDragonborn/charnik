@@ -20,6 +20,7 @@
 		"check:watch": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json --watch",
 		"test": "vitest run",
 		"test:watch": "vitest",
+		"test:webkit": "node tools/test-webkit.mjs",
 		"test:coverage": "vitest run --coverage",
 		"format": "prettier --write .",
 		"lint": "prettier --check . && eslint . && stylelint --config config/stylelint.json \"src/**/*.{css,svelte}\" && knip --config config/knip.json && jscpd -c config/jscpd.json && madge --circular src",
