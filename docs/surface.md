@@ -8,7 +8,7 @@ BEFORE writing a CSS class or a TS helper, so existing ones get reused instead o
 Regenerate with `pnpm surface`. Covers `src/lib` only (routes/tests excluded),
 EXCEPT the duplicate-suspects section, which scans all of `src`.
 
-## Duplicate suspects (161)
+## Duplicate suspects (163)
 
 Review list, NOT a gate: same names / identical bodies / identical literal arrays in
 2+ files. Before adding to it, check whether the shared home already exists; before
@@ -121,6 +121,7 @@ reused for genuinely different things) — judge, then either merge or leave.
 - `left` ×2 — src/lib/play/last-charge.ts · src/routes/dev/durable-write/+page.svelte
 - `line` ×2 — src/lib/styles/theme-mapping.ts · src/routes/dev/roller/+page.svelte
 - `listDrafts` ×2 — src/lib/character/draft-repository.ts · src/lib/drafts/store.ts
+- `listOf` ×2 — src/lib/content/column-reading.ts · src/test-support/touch.ts
 - `localizedName` ×2 — src/lib/content/detail.ts · src/lib/content/names.ts
 - `MARGIN` ×2 — src/lib/actions/anchored.ts · src/routes/build/card-placement.ts
 - `MAX_MAIN_JS_BYTES` ×2 — src/lib/effects/plugin-host.ts · src/lib/effects/plugin-sandbox.ts
@@ -131,6 +132,7 @@ reused for genuinely different things) — judge, then either merge or leave.
 - `NOTE_KEY` ×2 — src/lib/combat/roll.ts · src/lib/rules/pipeline.ts
 - `OFFERED` ×2 — src/routes/combat/blocks/CharacterCards.svelte · src/routes/combat/blocks/NoteCardGrid.svelte
 - `onEnd` ×2 — src/lib/actions/pullToReveal.ts · src/lib/actions/swipeSideways.ts
+- `onFocusIn` ×2 — src/lib/actions/keepFocusOnPage.ts · src/lib/actions/rowGrid.ts
 - `onkeydown` ×2 — src/routes/combat/blocks/RailSplitter.svelte · src/routes/table/CharacterPicker.svelte
 - `onStart` ×2 — src/lib/actions/pullToReveal.ts · src/lib/actions/swipeSideways.ts
 - `optionsOf` ×2 — src/lib/content/homebrew-fields.ts · src/lib/content/options.ts
@@ -669,7 +671,7 @@ A shared class lives in exactly ONE place. Reuse before making a scoped lookalik
 - `function simulateUpdateAvailable` — Dev-only: light the update chip without a published release, to preview its styling/states.
 - `function installUpdate` — Download + install the update the last check found, reporting progress; Rust restarts into the * new version when it …
 
-## Library functions & types (269 modules)
+## Library functions & types (270 modules)
 
 ### `src/lib/actions/anchored.ts`
 
@@ -690,8 +692,7 @@ A shared class lives in exactly ONE place. Reuse before making a scoped lookalik
 ### `src/lib/actions/countClipped.ts`
 
 - `const CLIP_COUNTED` — A child the row counts when it cannot be seen whole.
-- `const CLIP_END` — The part of the row pinned to its inline end: what stands under it is hidden too.
-- `const countClipped` — * Reports how many of a sideways-scrolling row's counted children are out of sight, past either * edge or under its p…
+- `const countClipped` — * Reports how many of a sideways-scrolling row's counted children are out of sight, past either * edge (P27's "+N ›").
 
 ### `src/lib/actions/detailsMenu.ts`
 
@@ -723,7 +724,7 @@ A shared class lives in exactly ONE place. Reuse before making a scoped lookalik
 
 ### `src/lib/actions/history-keys.ts`
 
-- `function historyStepOf` — * The browser's own Back and Forward keys, for the desktop app: Alt+← / Alt+→, and Cmd+[ / Cmd+] as * macOS spells them.
+- `function historyStepOf` — * The browser's own Back and Forward keys, for the desktop app: Alt+← / Alt+→ on Windows and Linux, * and Cmd+[ / Cmd…
 
 ### `src/lib/actions/keepFocusOnPage.ts`
 
@@ -3166,6 +3167,11 @@ A shared class lives in exactly ONE place. Reuse before making a scoped lookalik
 - `const multiclassScoresLabel` — A multiclass prerequisite as read: "STR 13 or DEX 13", "DEX 13 + WIS 13".
 - `function savedAgo` — How long ago something was saved, in the reader's units ("5 min ago"): a draft, a roster entry.
 
+### `src/lib/util/key-chord.ts`
+
+- `const onMac` — * A key chord as the player's own keyboard prints it: Ctrl on Windows and Linux, ⌘ on a Mac.
+- `function commandChord`
+
 ### `src/lib/util/keyed-debounce.ts`
 
 - `class KeyedDebounce` — * A debounced write that belongs to a key — the row and language a draft was typed in.
@@ -3223,7 +3229,7 @@ A shared class lives in exactly ONE place. Reuse before making a scoped lookalik
 
 ### `src/lib/util/search-fold.ts`
 
-- `const foldForSearch` — * A string as search compares it: lower-cased, with every apostrophe-like mark read as `'`, so * «м'ята» finds «мʼята…
+- `function foldForSearch` — * A string as search compares it: lower-cased, with every apostrophe-like mark read as `'`, so * «м'ята» finds «мʼята…
 
 ### `src/lib/util/slug.ts`
 
@@ -3257,4 +3263,4 @@ A shared class lives in exactly ONE place. Reuse before making a scoped lookalik
 - `function offerWebUpdates` — Offer the waiting version now and whenever one finishes installing; ask for one on every return.
 
 ---
-_69 tokens · 123 global classes · 66 components · 1950 exports across 290 modules · 161 duplicate suspects._
+_69 tokens · 123 global classes · 66 components · 1951 exports across 291 modules · 163 duplicate suspects._
