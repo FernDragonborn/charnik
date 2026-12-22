@@ -11,11 +11,9 @@
 	import { trapFocus } from '#lib/actions/trapFocus.ts';
 	import { focusHalo } from '#lib/actions/focusHalo.ts';
 	import { _ } from '#lib/i18n/index.ts';
+	import { onMac } from '#lib/util/key-chord.ts';
 	import Icon from './Icon.svelte';
 	import LangSwitcher from './LangSwitcher.svelte';
-
-	// the key a Mac's keyboard prints is Return
-	const onMac = typeof navigator !== 'undefined' && navigator.userAgent.includes('Mac');
 
 	let {
 		titleId,

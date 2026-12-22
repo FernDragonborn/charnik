@@ -1,6 +1,21 @@
 import { FOCUSABLE } from './trapFocus';
 import { inputModality } from '#lib/stores/input-modality.svelte.ts';
 
+/** The control that holds the focus, with what stood around it while it was still on the page: a
+ *  removed element has lost its chain of parents. */
+interface FocusHolder {
+	element: Element;
+	ancestors: Element[];
+	/** Its `focusout` has been heard. */
+	announced: boolean;
+}
+
+function holderOf(element: Element): FocusHolder {
+	const ancestors: Element[] = [];
+	for (let at = element.parentElement; at; at = at.parentElement) ancestors.push(at);
+	return { element, ancestors, announced: false };
+}
+
 /**
  * A control that takes itself off the page — a deleted row's ✕, a mode switch that redraws its
  * pane, a card a save replaces — drops the keyboard's focus on `<body>`, and the next Tab starts
@@ -16,18 +31,28 @@ import { inputModality } from '#lib/stores/input-modality.svelte.ts';
  * what is there for the keyboard — the skip link, the first control on the page — and raise the
  * on-screen keyboard over an input. A keyboard joined to a phone turns it back on with its first
  * key (`inputModality`).
+ *
+ * Chromium says a removal with a `focusout` and WebKit says nothing, so the document is watched for
+ * it. Where the engine was silent the event is sent from the nearest ancestor left, and everything
+ * else that waits on `focusout` (the tucked top bar, a dialog's halo) hears a removal in both.
  */
 export function keepFocusOnPage(root: Document = document): () => void {
-	const onFocusOut = (event: FocusEvent) => {
-		const lost = event.target;
-		if (inputModality.byFinger || event.relatedTarget || !(lost instanceof Element)) return;
-		const ancestors: Element[] = [];
-		for (let at = lost.parentElement; at; at = at.parentElement) ancestors.push(at);
+	const focusedNow = root.activeElement;
+	let holder = focusedNow && focusedNow !== root.body ? holderOf(focusedNow) : null;
+
+	const rescueIfRemoved = (left: FocusHolder) => {
+		const { byFinger } = inputModality;
 		requestAnimationFrame(() => {
-			if (lost.isConnected) return;
+			if (left.element.isConnected) {
+				// the window losing the focus says `focusout` too, and the element keeps it
+				if (root.activeElement === left.element) left.announced = false;
+				else if (holder === left) holder = null;
+				return;
+			}
+			if (holder === left) holder = null;
 			const active = root.activeElement;
-			if (active && active !== root.body) return;
-			const home = ancestors.find((at) => at.isConnected && at !== root.body);
+			if (byFinger || (active && active !== root.body)) return;
+			const home = left.ancestors.find((at) => at.isConnected && at !== root.body);
 			const target =
 				home?.querySelector<HTMLElement>(FOCUSABLE) ??
 				(home instanceof HTMLElement && home.tabIndex >= 0 ? home : null) ??
@@ -35,6 +60,29 @@ export function keepFocusOnPage(root: Document = document): () => void {
 			target?.focus({ preventScroll: true });
 		});
 	};
+	const onFocusIn = (event: FocusEvent) => {
+		if (event.target instanceof Element) holder = holderOf(event.target);
+	};
+	const onFocusOut = (event: FocusEvent) => {
+		if (!holder || event.target !== holder.element) return;
+		holder.announced = true;
+		if (!event.relatedTarget) rescueIfRemoved(holder);
+	};
+	const removals = new MutationObserver(() => {
+		if (!holder || holder.announced || holder.element.isConnected) return;
+		const gone = holder;
+		gone.announced = true;
+		gone.ancestors
+			.find((at) => at.isConnected)
+			?.dispatchEvent(new FocusEvent('focusout', { bubbles: true }));
+		rescueIfRemoved(gone);
+	});
+	root.addEventListener('focusin', onFocusIn, true);
 	root.addEventListener('focusout', onFocusOut, true);
-	return () => root.removeEventListener('focusout', onFocusOut, true);
+	removals.observe(root, { childList: true, subtree: true });
+	return () => {
+		root.removeEventListener('focusin', onFocusIn, true);
+		root.removeEventListener('focusout', onFocusOut, true);
+		removals.disconnect();
+	};
 }

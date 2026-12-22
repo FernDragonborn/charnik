@@ -53,6 +53,7 @@
 	].map((command, index) => ({
 		...command,
 		code: `Digit${index + 1}`,
+		// Ctrl on a Mac too: Cmd+Shift+3 and 4 are its screenshots
 		shortcut: `Ctrl+Shift+${index + 1}`,
 	}));
 
@@ -64,6 +65,8 @@
 
 	// name index rebuilds on content change; text index on content OR locale change (edition is
 	// a post-filter, never a rebuild). Both derived from the reactive store.
+	// Neither is built before the palette opens: they are over every article, and a page's first load
+	// has no use for them.
 	const nameIndex = $derived(content.graph ? makeNameIndex(content.graph) : null);
 	// …and on the player's own words: a rewritten description that the palette cannot find is a
 	// rewrite that was thrown away. `overrides.guid` is the rebuild trigger.
@@ -251,10 +254,7 @@
 	}
 
 	$effect(() => {
-		if (active >= items.length) active = 0;
-	});
-	$effect(() => {
-		if (ui.commandPaletteOpen) inputEl?.focus();
+		if (ui.commandPaletteOpen && active >= items.length) active = 0;
 	});
 	// Rising/falling-edge setup so opening via EITHER the shortcut or the header chip runs the same
 	// prep (fresh query, remember focus, warm the content store) and closing restores focus.
@@ -271,6 +271,10 @@
 			focusBack(restoreEl);
 		}
 		wasOpen = isOpen;
+	});
+	// after the effect above, which reads who holds the focus before the field takes it
+	$effect(() => {
+		if (ui.commandPaletteOpen) inputEl?.focus();
 	});
 </script>
 

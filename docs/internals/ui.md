@@ -1062,7 +1062,9 @@ compendium's dropdowns (`detailsMenu`) alike; a dialog's backdrop takes the pres
 click passes through, as on any desktop.
 **The focus never falls to the page.** A control that takes itself off the page — a deleted row's ✕,
 a pane a mode switch redraws — would leave the keyboard on `<body>`, so `keepFocusOnPage` (installed
-once by the layout) moves it to the first control of the nearest region still standing. A surface
+once by the layout) moves it to the first control of the nearest region still standing. It watches
+the document for the removal, since WebKit fires no `focusout` for one, and sends that event itself
+where the engine was silent. A surface
 that knows a better place says so itself first: a menu hands it back to its trigger, a hit to 0 puts
 it on Death save (`rescueFocus`), a page the palette opens starts at `main`.
 On the phone there is no room beside the control, so the same picker opens as a bottom sheet.
@@ -1446,8 +1448,14 @@ and the Character panel's Features and Notes, in that order. On narrow desktop t
 into the requested panel. Actions and Attacks share one tab there.
 
 On desktop, **`Ctrl+E` toggles the focused row's pin** and **`Ctrl+D` opens its roll in the tray**
-where the row offers that action. The row menu shows both shortcuts where they apply. In the
+where the row offers that action. The row menu shows both shortcuts where they apply. **A hint names
+the key the player's keyboard has** (`commandChord`): ⌘ on a Mac where the handler takes Cmd as well
+as Ctrl. The view, panel, pin and tray chords stay Ctrl there, and say so — Cmd+Shift+3 and 4 are
+macOS's screenshots. In the
 browser, the menu and Shift+click offer the corresponding actions.
+
+**The palette's indexes are built when it first opens**, never at a page's load: they run over every
+article.
 
 **Every search box compares through `foldForSearch`** (`lib/util/search-fold.ts`): case-blind, and
 every apostrophe-like mark (`’ ‘ ʼ ´ \``, primes) reads as `'`, so «м'ята» finds «мʼята» however the

@@ -339,7 +339,7 @@
 			"notReadable": "That file could not be read as a picture",
 			"notReadableBody": "Pick a PNG, JPEG or WebP image."
 		},
-		"redo": "Redo (Ctrl+Shift+Z)",
+		"redo": "Redo ({chord})",
 		"resources": {
 			"title": "Resources",
 			"hint": "what your features hand you, and when it comes back",
@@ -553,7 +553,7 @@
 			"kitPicks": "{count, plural, one {Choose # more item of your starting equipment.} other {Choose # more items of your starting equipment.}}",
 			"levelUp": "Choose which class gains level {level}."
 		},
-		"undo": "Undo (Ctrl+Z)",
+		"undo": "Undo ({chord})",
 		"unnamed": "Unnamed",
 		"vitals": {
 			"ac": "AC",
@@ -2333,7 +2333,7 @@
 		"rawHeld": "I can’t account for this — the roll is held until it goes",
 		"result": "result",
 		"roll": "Roll",
-		"rollHint": "roll · Ctrl+Enter",
+		"rollHint": "roll · {chord}",
 		"testRoll": "test roll",
 		"toHit": "to hit",
 		"total": "total",
