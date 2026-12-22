@@ -248,15 +248,21 @@
 	   is out of sight and the way in stay at the end (P27) */
 	.phone-play :global(.narrow-head .chips) {
 		flex-wrap: nowrap;
+	}
+	/* the end stands beside what scrolls, never pinned inside it: WebKit pins an inline end inside a
+	   right-to-left scroller to the wrong side */
+	.phone-play :global(.narrow-head .chips-scroll) {
+		display: flex;
+		flex: 0 1 auto;
+		gap: var(--space-1);
+		min-inline-size: 0;
 		overflow-x: auto;
 		padding-block: var(--space-1);
 	}
-	/* its padding is surface too, so a chip half under it ends at a gap rather than as a sliver */
 	.phone-play :global(.narrow-head .chips-end) {
-		position: sticky;
-		inset-inline-end: 0;
-		padding-inline-start: var(--space-2);
-		background: var(--color-surface);
+		flex: none;
+		padding-block: var(--space-1);
+		padding-inline-start: var(--space-1);
 	}
 	.phone-panel + .phone-panel,
 	.phone-foot {
