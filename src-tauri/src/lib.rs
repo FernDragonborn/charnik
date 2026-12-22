@@ -13,6 +13,8 @@ mod native_strings {
 }
 mod durable;
 mod plugin_consent;
+#[cfg(target_os = "macos")]
+mod quit_menu;
 mod remote;
 #[cfg(desktop)]
 mod self_update;
@@ -407,6 +409,16 @@ fn open_main_window(app: &tauri::AppHandle) -> Result<(), Box<dyn std::error::Er
             tauri::webview::NewWindowResponse::Deny
         })
         .build()?;
+    // the app ends with its last window, so a table's question still open must not outlive this one
+    let others = app.clone();
+    window.on_window_event(move |event| {
+        if matches!(event, tauri::WindowEvent::Destroyed) {
+            for other in others.webview_windows().into_values() {
+                // best-effort: a window already going down with its parent has nothing left to close
+                let _ = other.destroy();
+            }
+        }
+    });
     #[cfg(desktop)]
     if let Some(monitor) = window.current_monitor()? {
         window.set_min_size(Some(tauri::PhysicalSize::new(
@@ -469,6 +481,11 @@ pub fn run() {
 
     #[cfg(feature = "table-link")]
     let builder = builder.manage(table_link::TableLinkState::default());
+
+    #[cfg(target_os = "macos")]
+    let builder = builder
+        .menu(quit_menu::menu)
+        .on_menu_event(quit_menu::on_menu_event);
 
     builder
         .manage(GrantedDirs::default())
