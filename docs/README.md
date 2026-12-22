@@ -50,7 +50,7 @@ Open the one whose subject you are about to touch, before the recommendation and
   page's imports, then the plugin sandbox, the seed and the modules no audit had reached; the open
   findings without their steps (the repository is public), what was driven where, and the macOS list.
 - [Audit — platform bugs and performance](audit-dec-22.md) — bugs of the macOS app and of WebKit, each
-  with its cause, how to reproduce it and a suggested fix; and what the web build measures.
+  with its cause and what holds its fix, the check left for a Mac, and what the web build measures.
 
 Design research sits in [research/](research/) — including
 [where an unknown app loses a table](research/adoption-friction.md): the drop-off points a new

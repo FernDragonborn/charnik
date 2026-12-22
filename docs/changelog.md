@@ -104,7 +104,9 @@ that were still text, and a pass over every screen for what a player could not r
   are the abilities, each resource, the exhaustion pips, the builder's skills and small pickers, the
   compendium's type chips and Settings' tabs.
 - **The focus never falls to the page**: after a control removes itself, after a delete, a save, a
-  menu or the palette, it lands on what took its place.
+  menu or the palette, it lands on what took its place — on macOS, Linux and Safari too.
+- **On a Mac, Option+← and Option+→ move the caret by a word** instead of leaving the page, and the
+  shortcut hints say ⌘.
 - **A menu takes the focus as it opens** and Escape hands it back; the compendium's Group, Filter and
   Edit menus take the arrows; Escape in the builder's inspector takes off one layer at a time.
 - **A dialog opens on the answer that declines**, its focus shown from the start.
@@ -290,6 +292,9 @@ that were still text, and a pass over every screen for what a player could not r
   discard.
 - **Every write to the data folder is flushed before it replaces the file**, and pending saves land
   before the window closes, a folder moves, or Create.
+- **Quitting on a Mac keeps the last edit**, and so does the desktop app being killed mid-save.
+- **The desktop app reads and writes files many times faster.**
+- **The play screen and the compendium open sooner.**
 - **A failed save is said**, never dropped, and the diagnostics log says what failed and why.
 - **A new portrait outlives a failed save.**
 - **The first run writes the demo character once**, where the Roster and the play screen could each
