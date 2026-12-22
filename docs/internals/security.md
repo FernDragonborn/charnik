@@ -169,13 +169,19 @@ step.
      > trade, not containment, is what those numbers decide: no budget lets code out of the sandbox.
    Every layer keeps the `{value, trace, notes}` contract so contributions stay explainable.
 5. **Webview hardening.** Strict Tauri **CSP** — `default-src 'self'` (webview may only load
-   its own bundled resources) plus `script-src 'self' 'wasm-unsafe-eval'`,
+   its own bundled resources) plus `connect-src 'self' ipc: http://ipc.localhost`,
+   `script-src 'self' 'wasm-unsafe-eval'`,
    `style-src 'self' 'unsafe-inline'`, `img-src 'self' data: blob:` (a portrait is a blob URL),
    and three directives `default-src` does NOT stand in for: `form-action 'none'`,
    `base-uri 'none'`, `object-src 'none'`. The WEB build carries `script-src` and the last four
    as a `<meta>` (`vite.config.ts` ▸ `csp`), with SvelteKit adding the hash of each page's own
-   bootstrap script — Pages cannot send a header, and a `default-src` in that meta would also be
-   enforced inside the desktop webview and cut Tauri's IPC channel. Neither policy allows `eval`,
+   bootstrap script — Pages cannot send a header, and a `default-src` or a `connect-src` in that
+   meta would also be enforced inside the desktop webview and cut Tauri's IPC channel. The two
+   sources `connect-src` adds are that channel (`ipc://localhost` on macOS and Linux,
+   `http://ipc.localhost` on Windows): Tauri does not add them to a policy of ours, and without
+   them every call falls back to `postMessage`, where a file's bytes travel as a JSON array. They
+   reach only the app's own commands, which the capabilities still guard; no other host is
+   reachable. Neither policy allows `eval`,
    so zod is told it runs without compiled parsers (`hooks.client.ts`) rather than probing for
    them with `Function('')`, which each policy would report. The `'wasm-unsafe-eval'` is **required** because the
    app instantiates WebAssembly (`xxhash-wasm` for content hashing today; the QuickJS effects

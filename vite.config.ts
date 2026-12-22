@@ -96,8 +96,8 @@ export default defineConfig({
 			serviceWorker: { register: false },
 			// The policy the WEB build carries, as a `<meta>` — Pages cannot send a header. Only the
 			// directives that are true of both targets: the desktop webview gets its full policy from
-			// `tauri.conf.json`, and a `default-src` here would be enforced there too, on top of it,
-			// and cut the IPC channel Tauri adds to its own. `script-src` is one of those: SvelteKit adds
+			// `tauri.conf.json`, and a `default-src` or a `connect-src` here would be enforced there too,
+			// on top of it, and cut the IPC channel its `connect-src` names. `script-src` is one of those: SvelteKit adds
 			// the hash of its own bootstrap, and the wasm hasher, the plugin sandbox and the table seat's
 			// worker compile wasm, so on the web prose that escapes sanitising cannot run script.
 			csp: {
