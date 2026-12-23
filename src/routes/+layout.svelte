@@ -557,7 +557,7 @@
 		{#if pendingPacks > 0}
 			<a
 				class="chip chip-packs"
-				href={resolve('settings?tab=sources')}
+				href={resolve('settings?tab=updates')}
 				use:provenance={$_('settings.packs.chipTitle', { values: { count: pendingPacks } })}
 				aria-label={$_('settings.packs.chipTitle', { values: { count: pendingPacks } })}
 			>

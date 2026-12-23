@@ -134,14 +134,14 @@ no proficiency column stays proficient with everything — old homebrew is never
   user picks "all". Sort/filter: spells by level/school/(class, casting time…); generic
   sort/filter elsewhere (groupings: level/school/source/A–Z + school/source facets + edition; the
   class and casting-time spell facets are an optional nice-to-have).
-- **Content-health view** (Settings ▸ Content health): diagnostics over loaded content — broken
+- **Content-health view** (Settings ▸ Books & packs): diagnostics over loaded content — broken
   references, missing translations, ID collisions, malformed rows. Valuable since content is
   user-edited.
-- **Two-dimensional source filtering + collision resolution.** Settings ▸ Sources (per-source and
+- **Two-dimensional source filtering + collision resolution.** Settings ▸ Books & packs (per-source and
   per-file switches; a row shows iff its file AND its source are enabled) and ▸ Collisions (the same
   `type:id` overlapping an edition → keep-all / keep-one, the `collisions.json` resolution). It is
   browse-layer only — the loader's graph is untouched, so it is live and never drops data.
-- **Settings ▸ Themes.** Users author their own colour themes without a rebuild: clone a built-in,
+- **Settings ▸ Appearance.** Users author their own colour themes without a rebuild: clone a built-in,
   edit its tokens, export or import one as a file. Colours only — `internals/ui.md` ▸ Theming.
 
 ### Custom content types (add + persist via UI forms)
@@ -273,7 +273,7 @@ position and are given per wave, because most of them were learned the hard way.
 
   **The maintainer's checks** — what no harness reaches, collected so a session does not wait on
   them: COMBAT-RAIL's border dragged with a mouse and the rail's look on an installed build; the
-  larger text sizes on the installed desktop app (Settings ▸ General); the dice tray's `type ⌄` and
+  larger text sizes on the installed desktop app (Settings ▸ Appearance); the dice tray's `type ⌄` and
   `effects ⌄` and a type pill's × under a finger; ONBOARD's pick among
   `design-preview/onboard-tray-variants.html`; on a
   real phone or tablet, the head scrolling up to its one line under the finger with no jolt, the top bar drawn out of the screen's top edge and slipping back when let go short, both with the system's animations off, the tab bar in sight with Chrome's address bar shown, a swipe sideways changing the tab, a drawer drawn down and closed by Back, the dice tray's drawer above the keyboard on Android and on an iPhone, and no autofill bar (key, card, place) over the keyboard while typing in the tray's line, what the head opens — the rests, the hit points' pad — dropping from under the head, a new deploy offered by the standing Update notice and taken over by its press, a dice-tray pill held, carried and let go under a finger, a mouse on a tablet lighting what it hovers and a tap leaving nothing lit, a tap inside a draggable row pressing once and the slot and resource

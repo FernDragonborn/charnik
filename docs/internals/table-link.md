@@ -121,7 +121,7 @@ A relay does two things: it introduces two endpoints so they can find a direct p
 carries their traffic when no direct path exists. It sees the network addresses of the apps it
 serves, which keys talk to which, when, and how much. It never sees what is sent.
 
-**Which relay a table uses is the GM's setting** (Settings ▸ Table), and the invitation carries it:
+**Which relay a table uses is the GM's setting** (Settings ▸ Data & app), and the invitation carries it:
 
 | setting | the table is reached through | the invitation carries |
 | --- | --- | --- |
@@ -133,9 +133,9 @@ n0 describes its public relays as free, rate-limited and without an uptime promi
 to rely on them for production (design review ▸ 8). They are the default because a remote table
 then works with nothing to set up; the other two settings are how a table stops depending on
 them. The first table opened on a device asks once how players will reach it, with n0 chosen
-(`TableRouteDialog`, Settings ▸ Table's own choices): a no-relay table that players cannot reach is
+(`TableRouteDialog`, Settings ▸ Data & app's own choices): a no-relay table that players cannot reach is
 the failure a GM should not meet on the night. A table with no relay works where the players can reach the GM's addresses — one local
-network, or a forwarded port. It is opened on IPv4 and IPv6, or on IPv4 alone (Settings ▸ Table ▸
+network, or a forwarded port. It is opened on IPv4 and IPv6, or on IPv4 alone (Settings ▸ Data & app ▸
 Addresses; `AddressFamilies`): for a network or a driver without IPv6, or to keep an IPv6 address,
 which can name a machine for longer than an IPv4 one behind a home router, out of the invitation.
 On IPv4 alone only IPv4 sockets are bound and only IPv4 addresses are invited, and the question
@@ -261,7 +261,7 @@ On the GM's side an answer is believed only from the participant who was asked, 
 ## The screen
 
 **The table is in the app only where the build has one.** `TableLink.available()` asks the build
-without opening anything, and the Roster's Tables and Settings ▸ Table exist only when it says
+without opening anything, and the Roster's Tables and Settings ▸ Data & app exist only when it says
 yes — so a release build, which has no table link, shows neither.
 
 **A table is found on the Roster** (`routes/table/RosterTables.svelte`), because it is sat at AS a
@@ -579,7 +579,7 @@ builds the seat into the public demo.
   a dedicated worker the page talks to by message, so the page's thread never waits on it
   (`table-link/web-seat.worker.ts`). `table-link/web.ts` is the web `TableLink` over it: a player's
   seat that joins, publishes, answers and records; no table opened (`hosts` is false, so neither
-  the roster's way to open one nor Settings ▸ Table is shown), nothing held across a reload,
+  the roster's way to open one nor Settings ▸ Data & app is shown), nothing held across a reload,
   nothing remembered. The wasm is fetched from the built site's `table-seat/`, outside the bundle,
   and `/dev/web-seat` drives the chain in a browser.
 - **Clocks and tasks.** `std`'s `Instant::now` and `SystemTime::now` panic in a browser, so the

@@ -31,7 +31,7 @@ There is no database. Writes are atomic and durable — a temp file flushed to t
 (`write_file_durable`, `src-tauri/src/durable.rs`) — with a debounced autosave and
 **rotating backups**: two rings beside the save, `character.bak.save.*` (2 deep, throttled to one
 checkpoint per 10 minutes) and `character.bak.launch.*` (3 deep, one per app run), keyed by the
-snapshot's epoch-ms in the filename so pruning needs no mtime. **Settings ▸ Data ▸ Snapshots is the
+snapshot's epoch-ms in the filename so pruning needs no mtime. **Settings ▸ Data & app ▸ Snapshots is the
 reader**: it lists both rings per character, newest first, and puts one back through the same
 parse → migrate → validate the live save gets — so a corrupt snapshot is refused with its reason
 rather than written over a working character. Restoring is itself a save, so the state it replaced is
@@ -176,7 +176,7 @@ builder's Discard changes drops the draft and leaves the character as it was.
 **Karroth the Red** (id `karroth`) — Tiefling · Soldier · Warlock 5 (Fiend) × Barbarian 3
 (Berserker), SRD-only — seeds first-run on web AND desktop, so it is the first impression of the
 system's scope: keep it deriving clean against the shipped 5.2.1 graph. `recreateDemoCharacter()`
-restores it, and Settings ▸ Data has the button.
+restores it, and Settings ▸ Data & app has the button.
 
 **What the pairing does NOT exercise**, so nobody assumes the demo covers it: `casterLevel` is 0 for
 the barbarian half, so pact-pool-beside-shared-slot math is never hit; and none of its five spells
@@ -288,7 +288,7 @@ The default save holds **id references only**. A **bundle export** additionally 
 rows it references, so a character survives being sent to someone who does not have the packs.
 
 **Characters travel as a file** (`character-transfer.ts`; the same two buttons under the roster and in
-Settings ▸ Data): an array of saves exactly as written, one bare save read as well. It is how a web
+Settings ▸ Data & app): an array of saves exactly as written, one bare save read as well. It is how a web
 player's characters leave the browser's storage. Each save is read through the same parse → migrate →
 validate as a load, and the import says what the file holds — how many, and how many are already
 here — before it writes anything. It then adds each as a NEW character with a fresh id, never over

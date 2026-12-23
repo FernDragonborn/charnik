@@ -15,7 +15,7 @@
   Privacy carries one); **MFA for every team member** on SignPath and GitHub; binaries built from
   source in CI, **each release approved by hand**; product name and version fixed in the metadata;
   data sent elsewhere described, and — on the strictest reading — an installation option to disable
-  it, which the pack check has (Settings ▸ Content updates) and the app's own launch update check
+  it, which the pack check has (Settings ▸ Books & packs) and the app's own launch update check
   does not yet. The certificate is issued to SignPath Foundation, which becomes the publisher shown.
   **The risk:** "for executables, we require a certain verifiable reputation … We cannot sign binaries
   based on source code that nobody knows", and a project was turned down in October 2026 for lacking
@@ -57,7 +57,7 @@
   longer has, and the first-run data-folder dialog. The catalog's
   test starts the app and captures without clicking, so a modal first run is always what it shows.
   Both layers are gone: the first run starts in the proposed folder with no dialog, and a line on
-  top of the Roster (`DataFolderNotice.svelte`) says where the files are, leads to Settings ▸ Data,
+  top of the Roster (`DataFolderNotice.svelte`) says where the files are, leads to Settings ▸ Data & app,
   and goes for good on Got it (R2, `design-preview/archive/first-run-variants.html`). The AppImage
   started the catalog's way — a fresh home, an X server with no desktop, no input — shows the
   Roster with that line and the demo character, with and without a Documents folder
@@ -155,7 +155,7 @@
   GM's setting), the invitation and the door, the three native questions, the wire with its
   ceilings, the bounded schemas the page holds a peer to, and the `TableLink` seam over them.
   Built too: `TableVM` and the Table screen over it (`routes/table/`) for both seats, the request
-  prompt the layout raises over every screen, and Settings ▸ Table — all of it shown only where
+  prompt the layout raises over every screen, and Settings ▸ Data & app — all of it shown only where
   the build has a table link. Driven: the transport inside a test, every state of the screen over
   hand-made state (`/dev/table`), the commands on the real build (`/dev/table-link`), and a live
   table on the real desktop build with a person answering the two native questions
@@ -183,7 +183,7 @@
   show, not a timer's; two Charnik versions at one table, once there is a second version. A
   player's own app at the table, which no one-machine drive has: a request answered from the page,
   and a roll built in the dice tray first. **The Windows firewall's question**: Windows asks once
-  per program the first time it listens, and Settings ▸ Table (the first table's dialog too) says
+  per program the first time it listens, and Settings ▸ Data & app (the first table's dialog too) says
   so under *no relay* — what a no-relay table does for a player on the LAN when that question was
   answered Cancel, and whether a relay table's path stays on the relay after it.
 - [~] **TABLE-LINK-LOG · a roll log the table shares.** Every other tool's floor
@@ -369,7 +369,7 @@
   both hosts answer any origin). It installs as an app and opens offline
   (`../internals/overview.md` ▸ Web). What is left:
   - **Storage that stays.** Browser storage is evictable (`../internals/overview.md` ▸ Web).
-    Settings ▸ Data says whether this browser keeps the data and asks it to on a press
+    Settings ▸ Data & app says whether this browser keeps the data and asks it to on a press
     (`BrowserStorageKeeping.svelte`): Chrome and Safari decide without asking anyone and Firefox asks
     the person, so the request waits for a press rather than greeting a first visit with a prompt,
     and export is named in every state but the kept one. **Left:** whether Safari's deletion of

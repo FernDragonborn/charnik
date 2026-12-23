@@ -89,7 +89,7 @@ house rule forbids.
 ## Crits
 
 `DIE_ROLE.crit` plus `CRIT_METHOD` — *classic* rolls the dice twice, *loyal* maxes one set and rolls
-the other. There is a toggle on the damage line, a rule option in Settings ▸ General, and a per-roll
+the other. There is a toggle on the damage line, a rule option in Settings ▸ Rules, and a per-roll
 override in the roller.
 
 RAW: **every die the roll made gains a twin** — the weapon's and an effect's alike — and the flat

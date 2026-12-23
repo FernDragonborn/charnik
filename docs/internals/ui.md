@@ -189,7 +189,7 @@ driving the control.
 Style only through the design tokens in `styles/tokens.css`: `var(--color-*)`, `var(--font-size-*)`,
 `var(--radius*)`, `var(--space-*)`, `var(--tracking-label)`. Never a hardcoded hex, rgb, px
 font-size, or radius — a literal does not respond to `[data-theme=…]`, so it silently breaks every
-custom theme, and Charnik ships user-authored themes (Settings ▸ Themes → runtime injector →
+custom theme, and Charnik ships user-authored themes (Settings ▸ Appearance → runtime injector →
 `[data-theme=id]`; the themeable list is `THEMEABLE_TOKENS` in `customThemes.ts`).
 
 **A custom theme is a file**: one tagged JSON per theme under `themes/` in the data dir, through the
@@ -230,7 +230,7 @@ theme of that kind, and the mode chooses between them: System (the default, foll
 `prefers-color-scheme` live, which WebKitGTK answers from the GTK preference), Light or Dark. A theme
 declares its `kind` in its file, an open enum; one without it is read off its page colour, so a file
 written by hand still lands on the right side. The topbar's moon or sun names the kind on screen, and
-a press shows the other pick, which makes the mode explicit. Settings ▸ Themes is two galleries, dark
+a press shows the other pick, which makes the mode explicit. Settings ▸ Appearance is two galleries, dark
 and light, each a radio group with its own pick; a card is drawn in its theme's colours and what is done
 to a theme waits in the card's ⋯. Choosing under System sets the kind's pick and leaves System on: a
 theme of the other kind waits for the system to turn, and a toast says so. Under Light or Dark it goes on
@@ -386,7 +386,7 @@ concentration, and the strip carries it while a save is owed. A phone's bonus-ac
 list the prepared spells cast with one, as Spells draws them. In a fight the strip becomes the turn: the turn takes
 a line of its own at full width with the round on it, and the rests leave the strip. The narrow
 desktop's Actions tab opens on the attacks (D1). The root layout uses 800px for its
-compact chrome. A component's own floor, such as 640px for the combat stat grid and settings tabs,
+compact chrome. A component's own floor, such as 640px for the combat stat grid and the settings sections,
 comes from the component's contents.
 
 In the desktop spell column, slot cells show what is left at each level. The selected cell opens
@@ -484,8 +484,14 @@ the article it led to until the reader returns or opens a fresh one from the lis
   Dismissing the phone warning focuses `main`. The skip link remains the first keyboard stop.
   The builder's name keeps its own labelled row at phone width.
 - **Chrome wraps; a status strip scrolls.** A `.combat-bar` never becomes two rows (see its own note
-  in `components.css`), so when it runs out of room it scrolls sideways. Same for the settings tab
-  strip, whose active underline belongs on the strip's own border and not floating mid-panel.
+  in `components.css`), so when it runs out of room it scrolls sideways. Settings is
+  not a strip on a phone: its four sections (`settings/sections.ts`) are a list, each opens as a screen,
+  and Back returns to the list. `?tab=` names a section or a panel inside one, and a panel is scrolled to.
+- **The shape says how many.** One of several is `SegmentedChoice`, several at once are checkboxes, and an
+  action is a button on a line of its own, never the last segment.
+- **A problem in a pack Charnik ships is not the player's to mend** (`content/problem-owner.ts`): the Settings
+  badge and the health list count the player's own packs, content that did not load, and files they edited;
+  the rest is behind “All problems”.
 - **A grid track is `minmax(0, 1fr)`, never a bare `1fr`.** A bare one floors at the track's
   min-content, so the widest card in it sets a width the viewport may not have — which is how the
   whole build sheet ran sideways at 320px.
@@ -677,7 +683,7 @@ good", so they are pinned here and every component follows them.
     drift apart.
     **The length is the player's.** Native long-press is 500ms on both phone platforms; Android lets a
     user change it (Accessibility ▸ Touch & hold delay) and the web is given no way to read that —
-    there is no API, and `pointer: coarse` says only that it is a finger. So Settings ▸ General asks,
+    there is no API, and `pointer: coarse` says only that it is a finger. So Settings ▸ Appearance asks,
     beside Reduce motion: short 300ms and long 1500ms are Android's own, standard 550ms sits just past
     the native long-press so a hold meant for the system's menu is not taken from it
     (`util/touch-hold.ts`). It is read per touch, so a change holds from the next one. A double tap is
@@ -1211,7 +1217,7 @@ stop describing.
 
 ## Text size is one multiplier
 
-The player's text size (`app.textSize`, Settings ▸ General: standard, large, larger) is written on
+The player's text size (`app.textSize`, Settings ▸ Appearance: standard, large, larger) is written on
 the root as `data-text-size` — by `static/theme-first-paint.js` before the first paint and by the
 root layout after — and `tokens.css` turns it into `--text-scale`, which every `--font-size-*`
 token is multiplied by. Only the type grows: spacing and control sizes stay, so a layout keeps its
@@ -1223,7 +1229,7 @@ the steps apply under `(pointer: fine)` only and the row is not offered to a fin
 
 Whether anything moves by itself is ONE answer, written on the root element as `data-motion` by the
 root layout from `motion.reduced` (`stores/motion.svelte.ts`). It weighs the app's own setting — `app.reduceMotion`: follow the
-system, on, or off, on Settings ▸ General — against the system's `prefers-reduced-motion`, and every
+system, on, or off, on Settings ▸ Appearance — against the system's `prefers-reduced-motion`, and every
 rule and every script asks the attribute: the global rule in `app.css`, a component's own
 `:global(:root[data-motion='reduced'])`, and `motionWanted()` for what CSS cannot reach. A stylesheet
 reading the media query beside a script reading the setting is two switches that can disagree; the
@@ -1279,7 +1285,7 @@ the app's iconography, and not in a status or kind map. Map to an `IconName` and
 
 **A language a player adds is a file.** One `<code>.json` shaped like `locales/en.json`, kept under
 `locales/` in the data folder, naming itself under `locale.name`; desktop reads the folder at start,
-and Settings ▸ General adds one from a picked file on either platform (written through `Storage`, so
+and Settings ▸ Appearance adds one from a picked file on either platform (written through `Storage`, so
 on the web it lives in IndexedDB) and removes it again (`i18n/dropped-locales.svelte.ts`). It joins
 every switcher, the roller's vocabulary and the translate page through `installedLocales`, falls back
 to English key by key, and cannot replace a built-in language. Its strings are untrusted: a message

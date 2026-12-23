@@ -450,11 +450,11 @@ would make the user's edit replaceable by the next update. So every in-app re-st
 dialog, the metadata prompt, assigning a type — `restampFiles(…, RESTAMP_FOR.user)`) writes
 `#content-adopted` on a file that drifted or carried no stamp, outside homebrew. `pnpm restamp` does
 not: the maintainer's terminal stamps the pack's own file. Saving a translation keeps the line. The
-way back is Settings ▸ Content health ▸ "Your versions of pack files" ▸ Take updates again
+way back is Settings ▸ Books & packs ▸ "Your versions of pack files" ▸ Take updates again
 (`releaseAdoptedFile`), which removes the line; the next update then replaces the file, carrying its
 translations over as for any pack file. **"Don't ask again"
 is content-editing mode** (`app.contentEditingMode`): it adopts a hand-edit instead of asking and
-mutes both prompts, and it is reachable again in Settings ▸ Content health, because an answer must
+mutes both prompts, and it is reachable again in Settings ▸ Books & packs, because an answer must
 not be a door that locks behind you. Auto-adoption skips a pack mid-swap — an apply re-checks disk
 state before its rename, so a stamp landing then would cancel the user's update. The web build
 detects both conditions and lists them in content health but does NOT prompt: a dialog whose only
@@ -623,7 +623,7 @@ it is one the copy alone keeps, and restoring the copy brings the file back. An 
 does not parse whole is the same case: it lands as its own bytes so the loader can name the damage,
 nothing is merged into it, and every translated row of the file it replaces counts as orphaned.
 
-**The copies have a way back out** (`content/translation-backups.ts`): Settings ▸ packs lists the
+**The copies have a way back out** (`content/translation-backups.ts`): Settings ▸ Books & packs lists the
 runs under the pack whose files they hold, and putting one back goes through the apply's own swap,
 so the pack it replaces becomes `<pack>.prev` and "undo this update" reverses it. It restores the
 whole file as it was — the rules text of that day with the translations it held — because a row the
@@ -739,7 +739,7 @@ the editor's "Healing adds".
 
 ## The content repo
 
-Settings ▸ About shows the app version and licence beside the SRD attribution. Vite reads the
+Settings ▸ Data & app shows the app version and licence beside the SRD attribution. Vite reads the
 statement from the content repository's `ATTRIBUTION.md` and embeds it in the build.
 
 The shipped SRD content is a separate repository, `charnik-content-srd`, so rules data can be

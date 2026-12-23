@@ -3,12 +3,10 @@
 	// SOURCE tag is enabled. Lists every loaded source with its files + row counts; each has an
 	// independent toggle. Config is persisted + live (isRowActive re-filters the compendium with no
 	// reload). Disabling never drops data — re-enabling brings rows straight back.
-	import { provenance } from '#lib/actions/provenance.ts';
 	import { _ } from '#lib/i18n/index.ts';
 	import { content } from '#lib/content/store.svelte.ts';
 	import { sourceLabel } from '#lib/content/detail.ts';
 	import Icon from '#lib/components/Icon.svelte';
-	import PackUpdatesSettings from './PackUpdatesSettings.svelte';
 	import {
 		sourceConfig,
 		setFilesEnabled,
@@ -57,6 +55,15 @@
 	 *  switches hid them. */
 	const shown = (g: { source: string; files: { path: string }[] }) =>
 		!sourceOff(g.source) && !groupOff(g.files);
+	/** A source hidden everywhere comes back with the first of its packs switched on. */
+	function flip(g: { source: string; files: { path: string }[] }): void {
+		const on = !shown(g);
+		if (on && sourceOff(g.source)) toggleSource(g.source);
+		setFilesEnabled(
+			g.files.map((f) => f.path),
+			on,
+		);
+	}
 	const fileOff = (p: string) => sourceConfig.disabledFiles.includes(p);
 	const shortFile = (p: string) => p.split('/').pop() ?? p;
 
@@ -64,11 +71,6 @@
 	// one, and a dozen packs' worth of files buries it. View state only, not persisted.
 	const open = $state<Record<string, boolean>>({});
 </script>
-
-<!-- Packs come FIRST because they are the layer below: a pack is the folder the files below arrive
-     in, so "what is installed" belongs above "what is shown". Splitting them into their own tab put
-     four tabs on one concept. -->
-<PackUpdatesSettings />
 
 <section>
 	<header class="sec-head">
@@ -90,12 +92,7 @@
 						role="switch"
 						aria-checked={shown(g)}
 						aria-label={$_('settings.sources.togglePack', { values: { pack: g.pack } })}
-						disabled={sourceOff(g.source)}
-						onclick={() =>
-							setFilesEnabled(
-								g.files.map((f) => f.path),
-								groupOff(g.files),
-							)}
+						onclick={() => flip(g)}
 					>
 						<span class="knob"></span>
 					</button>
@@ -106,16 +103,9 @@
 					>
 						<span class="chevron">
 							<Icon name={open[g.key] ? 'chevron-down' : 'chevron-right'} size={13} />
-						</span>{g.pack}
+						</span>{sourceLabel(g.source)}
 					</button>
-					<button
-						class="source-tag as-toggle"
-						use:provenance={$_('settings.sources.turnOff', { values: { source: g.source } })}
-						aria-pressed={sourceOff(g.source)}
-						onclick={() => toggleSource(g.source)}
-					>
-						{sourceLabel(g.source)}
-					</button>
+					<span class="source-tag">{g.pack}</span>
 					<span class="source-count">
 						{$_('settings.sources.fileCount', {
 							values: {
@@ -187,24 +177,6 @@
 		font-family: var(--font-mono);
 		font-size: var(--font-size-micro);
 		color: var(--color-text-muted);
-	}
-	/* the tag doubles as the SOURCE switch (the pack switch is the one on the left), so it has to
-	   look pressable — an element that acts on click and says nothing about it is the affordance
-	   rule's exact failure case */
-	.source-tag.as-toggle {
-		border: var(--border-thin) solid var(--color-border);
-		border-radius: var(--radius);
-		background: transparent;
-		padding: var(--space-0-5) var(--space-1-5);
-		cursor: pointer;
-	}
-	.source-tag.as-toggle:hover {
-		border-color: var(--color-border-strong);
-		color: var(--color-text);
-	}
-	.source-tag.as-toggle[aria-pressed='true'] {
-		text-decoration: line-through;
-		opacity: 0.7;
 	}
 	.source-count {
 		margin-inline-start: auto;

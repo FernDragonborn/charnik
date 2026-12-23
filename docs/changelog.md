@@ -16,11 +16,20 @@ that were still text, and a pass over every screen for what a player could not r
 - **The table shares a roll log.** A roll can be kept to the GM and shown to the table afterwards; a
   player can hide their own, the GM any.
 - **A table is there after a restart.** Return to it from the Roster until you leave it.
-- **You choose how players reach you**, in Settings ▸ Table: a public relay, a relay of your own, or
+- **You choose how players reach you**, in Settings ▸ Data & app: a public relay, a relay of your own, or
   none on a local network. A relay sees network addresses and never what is sent. No account.
 - **The web version sits at a table too**, as a player.
 - **This is the table's first release.** Both sides need the same version of the table; an app that
   is older says so.
+
+### Settings
+
+- **Four sections**: Appearance, Rules, Books & packs, Data & app. A phone lists them and opens each as a
+  screen of its own.
+- **Your books come first**, by name, each with one switch; adding and updating packs is folded under them.
+- **The badge counts what is yours to fix.** Gaps in Charnik's own packs wait behind “All problems”.
+- **A choice looks like what it is**: one of several is joined, several at once are checkboxes. Each way of
+  rolling a critical hit has its example in numbers.
 
 ### Themes
 
@@ -155,18 +164,18 @@ that were still text, and a pass over every screen for what a player could not r
   reads "(used)" once spent.
 - **An item's article lists what it does** — for each of its varieties too — and adds a new act
   already paid with the item.
-- **Text size on the desktop**: Settings ▸ General offers standard, large and larger. Only the type
+- **Text size on the desktop**: Settings ▸ Appearance offers standard, large and larger. Only the type
   grows; under a finger the system's own text size applies.
 - **The dice tray by the mouse alone**: a damage group without a type offers its types in a menu, a
   type is taken off by its ×, and *effects* in the tray's header offers the character's active
   effects.
 - **A note card is met in a session**, and the journal shows it under that session.
 
-- **Characters export to a file and import back**, from Settings ▸ Data, on the desktop and the web.
+- **Characters export to a file and import back**, from Settings ▸ Data & app, on the desktop and the web.
 - **An article in both editions is one row** in the list and in search, with a switch beside its
   title and a line naming what differs.
 - **The desktop app's first run asks nothing**: it starts in Documents/charnik, and a line on the
-  Roster says where the files are and leads to Settings ▸ Data.
+  Roster says where the files are and leads to Settings ▸ Data & app.
 - **Ctrl+Shift+K searches what the open character has** — its spells, items and features — and
   goes to the row on the play sheet; **Ctrl+1..4 open the four views**.
 - **Alt+↑/↓ moves a row of the play sheet** from wherever the focus stands in it, and the focus
@@ -185,7 +194,7 @@ that were still text, and a pass over every screen for what a player could not r
 - **The compendium on a phone reads one pane at a time**: search and results first, types and filters
   behind one button, and Back to results returning the list where you left it.
 - **Alt+← and Alt+→ go back and forward in the desktop app**, as in a browser.
-- **Settings ▸ About shows the app version and MIT licence** alongside the bundled attribution for
+- **Settings ▸ Data & app shows the app version and MIT licence** alongside the bundled attribution for
   SRD 5.1 and SRD 5.2.1.
 - **Any act in the log can be taken back from its own line**, and an older line rewinds everything
   after it. A rest, a new day, a dropped item and a removed effect offer Undo as they happen.
