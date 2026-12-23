@@ -7,7 +7,7 @@
  * since the overwrite guard reads the same signal, the seed and every pack update stop touching it
  * forever, freezing that file at whatever the user has on disk.
  *
- * `hashInput` is the single implementation of the rule now; anything that WRITES a stamped file from
+ * `hashInput` is the single implementation of the rule; anything that WRITES a stamped file from
  * outside this repo has to agree with it, and this pins what it must agree with.
  */
 import { describe, it, expect } from 'vitest';

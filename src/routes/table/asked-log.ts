@@ -40,7 +40,7 @@ const askedLogSchema = z.object({
 
 const KEY = 'charnik:table-asked';
 
-/** Keep the log as it stands now, under the table it belongs to. */
+/** Keep the log as it stands, under the table it belongs to. */
 export function keepAskedLog(table: TableId, rows: readonly AskedRow[]): void {
 	try {
 		sessionStorage.setItem(KEY, JSON.stringify({ table, rows }));

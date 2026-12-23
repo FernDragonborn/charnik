@@ -1,9 +1,9 @@
 /*
  * Two tabs of the web demo share one IndexedDB, and each holds a config file's sections in memory.
  * Every write is read-merge-write, but of the SECTION this tab holds — so a tab still holding the
- * state from before the other tab's change wrote it straight back. A write says so on a channel,
- * and the other tabs read the file again before anyone touches it. The desktop app has one window
- * on the data folder, where this says nothing to nobody.
+ * state from before the other tab's change would write it straight back. A write says so on a
+ * channel, and the other tabs read the file again before anyone touches it. The desktop app has
+ * one window on the data folder, where this says nothing to nobody.
  */
 const CHANNEL = 'charnik-config';
 

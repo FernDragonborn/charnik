@@ -24,9 +24,10 @@ const CONFIG_PATH = 'collisions.json';
  *  the file. */
 const LEGACY_KEY = 'charnik:sources';
 
-/** A collision group's resolution: `KEEP_ALL` = keep every source (default), else the one source tag
- *  to keep. Spelled as a plain `string` with a named constant beside it, because `'all' | string`
- *  collapses to `string` anyway — the union LOOKED like it constrained something and didn't. */
+/** A collision group's resolution: `KEEP_ALL` = keep every source (default), else the one source
+ *  tag to keep. Spelled as a plain `string` with a named constant beside it, because `'all' |
+ *  string` collapses to `string` anyway — such a union looks like it constrains something and does
+ *  not. */
 export const KEEP_ALL = 'all';
 export type CollisionChoice = string;
 
@@ -122,7 +123,7 @@ export function toggleFile(path: string): void {
 /**
  * A pack moved to another folder, so every one of its files has a new path — and the per-file
  * toggles are stored BY PATH. Without this a rename silently switches back on every file the user
- * had switched off(`renamePack` moves the registry entry, the `.prev` undo copy and any pending
+ * had switched off (`renamePack` moves the registry entry, the `.prev` undo copy and any pending
  * offer).
  */
 export function renameFileRoot(fromRoot: string, toRoot: string): void {

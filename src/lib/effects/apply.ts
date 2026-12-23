@@ -12,7 +12,7 @@ import { matchesTarget } from './facts';
 import type { EffectFacts, NumericFact, FactRef } from './facts';
 import { collectFacts } from './collect-facts';
 
-// re-export the public facts contract so `#lib/effects/apply.ts` import sites are unchanged
+// the public facts contract, importable from beside the seam
 export { matchesTarget };
 export type { EffectFacts, NumericFact, TargetCheck, ResourceDef } from './facts';
 

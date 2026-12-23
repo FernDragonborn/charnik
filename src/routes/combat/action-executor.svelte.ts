@@ -210,8 +210,8 @@ export class ActionExecutor {
 	 * thing.
 	 *
 	 * The weapon is named by its BARE content id, never its display name, so the token survives a
-	 * translated sheet. An id the character isn't carrying is SURFACED: an action that silently rolls
-	 * nothing is the bug this verb exists to fix, so it must not become a quieter version of itself.
+	 * translated sheet. An id the character isn't carrying is SURFACED: an action that silently
+	 * rolls nothing reads as the app being broken.
 	 */
 	private makeAttacks(name: string, id: string, count: number, ownTurn: boolean) {
 		const at = this.host().attacks.find((a) => a.id.toLowerCase() === id);

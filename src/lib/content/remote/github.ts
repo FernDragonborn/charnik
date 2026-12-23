@@ -1,24 +1,19 @@
 /*
- * GitHub as a HOST ADAPTER, not as the model. The fetcher above takes an HTTPS URL; this file is
- * the per-host optimisation that turns `github.com/owner/repo` into the two calls that make a
- * check cheap:
+ * GitHub as a host adapter: what turns `github.com/owner/repo` into the two calls that make a
+ * check cheap.
  *
- *   1. ONE tree request per REPO returns every path with its blob SHA, so one round trip answers
- *      "what changed?" for every pack in it — and with an `ETag` a no-change check is a `304`,
- *      which does not count against the unauthenticated 60/hr budget at all.
- *   2. The files themselves come from `raw.githubusercontent.com`, which is not the REST API and
- *      not on that budget.
+ * 1. One tree request per repo returns every path with its blob SHA, which answers "what changed?"
+ * for every pack in it. With an `ETag` a no-change check is a `304`, which does not count against
+ * the unauthenticated 60 requests an hour.
  *
- * Everything here is pure string/JSON work so it can be tested without a network. Coupling the
- * MODEL to one forge would break self-hosting, which is a stated project value — hence the split.
+ * 2. The files come from `raw.githubusercontent.com`, which is not the REST API and not on that
+ * budget.
  *
- * GitHub is RUNG ONE of content distribution, not the whole ladder — and the only rung that
- * exists. There is no generic-HTTPS fallback behind `unsupported`: the reachable hosts are pinned
- * in `src-tauri/capabilities/default.json` (api.github.com + raw.githubusercontent), a capability
- * is compiled in, and widening it wholesale would hand any pasted URL the network. The next rung
- * is a per-host user grant (paste URL → "allow this host?" → stored allow-list checked in Rust),
- * at which point the `unsupported` branch grows a real fallback. Until then this file is the fast
- * path AND the only path — deliberately.
+ * Everything here is string and JSON work, so it is tested without a network. It stays apart from
+ * the pack model so that packs do not depend on one forge. GitHub is still the only host: the
+ * reachable ones are compiled into `src-tauri/src/remote.rs`, and opening that to any address
+ * would hand a pasted URL the network. Another host needs a grant from the user, checked in Rust;
+ * until then `unsupported` has no fallback on purpose.
  */
 import { parseUrl } from '#lib/util/links.ts';
 import {
@@ -40,7 +35,7 @@ export interface GithubRepo {
 const DEFAULT_BRANCH = 'main';
 /** Tried when the URL named no branch and `main` isn't there — an older repo keeps its default on
  *  `master`, and for a feature whose whole point is "somebody ELSE publishes content" that is the
- *  primary failure path, surfacing today as an opaque `Not Found` on every check forever. */
+ *  primary failure path, which would otherwise surface as an opaque `Not Found` on every check. */
 const FALLBACK_BRANCH = 'master';
 
 /**
@@ -63,17 +58,11 @@ export function parseGithubRepo(url: string): GithubRepo | null {
 }
 
 /**
- * The branches a URL could have meant, most specific first.
- *
- * `/tree/<...>` is ambiguous and the URL cannot resolve it: `tree/feature/x` is a branch called
- * `feature/x` — slashes in branch names are ordinary — and `tree/main/srd-2024` is the branch `main`
- * plus a folder inside it, which is what you get by clicking a directory on github.com. Both are
- * URLs a user will paste, and taking the first segment (what we did) turned every slashed branch
- * into a 404 on every file, forever, explained as "Not Found".
- *
- * So try the whole thing, then progressively shorter prefixes, and let the repo say which one
- * exists. Costs nothing in the common case — the first candidate is the answer — and only the
- * FAILING path pays for the rest.
+ * The branches a URL could have meant, longest first. `/tree/<...>` is ambiguous: `tree/feature/x`
+ * is a branch called `feature/x`, and `tree/main/srd-2024` is the branch `main` with a folder
+ * inside it, which is what clicking a directory on github.com gives. Taking the first segment
+ * would make every branch with a slash a 404. So the whole thing is tried first, then shorter
+ * prefixes, and the repo says which one exists.
  */
 function branchCandidates(repo: GithubRepo): string[] {
 	const parts = repo.branch.split('/');
@@ -121,13 +110,13 @@ interface TreeEntry {
  * Executable code, in the ONE layout that means anything: `<pack>/plugins/<namespace>/main.js`
  * beside its `plugin.json` (plugins.md §2). Anywhere else — a `main.js` at the pack root, one
  * nested under `plugins/ns/vendor/` — nothing loads it and nothing discloses it, so installing it
- * was writing a script onto the user's disk that no screen in the app would ever mention.
+ * would write a script onto the user's disk that no screen in the app would ever mention.
  */
 const PLUGIN_FILE = /(^|\/)plugins\/[^/]+\/(plugin\.json|main\.js)$/;
 
-/** A file a pack actually ships: content CSVs, plus the plugin files a pack may carry (§ PLUGINS 2).
- *  The DIFF applies the same test to the local side, so a file the pack format doesn't cover — a
- *  README, a leftover from an older layout, notes the user keeps beside the data — is never
+/** A file a pack actually ships: content CSVs, plus the plugin files a pack may carry (plugins.md
+ *  §2). The DIFF applies the same test to the local side, so a file the pack format doesn't cover —
+ *  a README, a leftover from an older layout, notes the user keeps beside the data — is never
  *  proposed for deletion just because the remote doesn't list it. */
 export const isPackFile = (path: string): boolean =>
 	path.toLowerCase().endsWith('.csv') || PLUGIN_FILE.test(path);
@@ -178,16 +167,13 @@ export function packsFromTree(json: string): { packs: RemotePack[]; truncated: b
 }
 
 /**
- * Is this pack too big to touch? Answered from the TREE — the listing that arrives in one request,
- * states every path and size, and is the last thing we see before the first file is asked for.
+ * Is this pack too big to touch? Answered from the TREE listing, which states every path and size
+ * before the first file is asked for: once files are being fetched, the cap on one response can no
+ * longer stop a repo of many small ones.
  *
- * That timing is the whole point. `MAX_REMOTE_BYTES` bounds one response, so fifty thousand small
- * files clear it fifty thousand times over, and `download` mode fetches without asking anyone. The
- * only moment to refuse a runaway repo is while it is still a list.
- *
- * A file whose size the listing didn't state counts as zero rather than blocking the pack: the count
- * cap still applies, and the per-response cap is still there behind it. Refusing on missing metadata
- * would break every future adapter that has a file list but no sizes.
+ * A file whose size the listing does not state counts as zero rather than blocking the pack, so a
+ * host that lists files without sizes still works. The count cap and the per-response cap still
+ * apply.
  */
 export function packTooLarge(remote: RemotePack): { files: number; bytes: number } | null {
 	const files = remote.files.length;

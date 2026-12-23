@@ -148,8 +148,8 @@ describe('seedShippedContent (an uninstalled pack stays uninstalled)', () => {
 		expect(await to.exists('content/srd-2014/classes_srd.csv')).toBe(false);
 	});
 
-	/* a plugin file edited in place is replaced (`disk.ts` ▸ the plugins/rule), and the seed now
-	   says which */
+	/* a plugin file edited in place is replaced (`disk.ts` ▸ the plugins/rule), and the seed says
+	   which */
 	it('names the plugin files edited in place that it replaced', async () => {
 		const from = await bundled();
 		await from.write('content/srd-2024/plugins/house-rules/main.js', 'globalThis.h = {};');
@@ -165,10 +165,10 @@ describe('seedShippedContent (an uninstalled pack stays uninstalled)', () => {
 		);
 	});
 
-	/* A pack may carry plugins in `plugins/<ns>/` (plugins.md §2), and the seed listed ONE level
-	   while the pack differ walked the folder in full — so a bundled pack's code was dropped on
-	   the way to disk, and the half that compares packs then saw files the half that writes them
-	   never wrote. */
+	/* A pack may carry plugins in `plugins/<ns>/` (plugins.md §2), and the pack differ walks the
+	   folder in full. A seed that listed ONE level would drop a bundled pack's code on the way to
+	   disk, and the half that compares packs would see files the half that writes them never
+	   wrote. */
 	it('carries a bundled pack’s plugins onto disk, not just its CSVs', async () => {
 		const from = await bundled();
 		await from.write('content/srd-2024/plugins/house-rules/plugin.json', '{"api":1}');
@@ -296,8 +296,8 @@ describe('seedShippedContent (versioned re-seed on update)', () => {
 		expect(await to.read(P)).toContain('fireball_v2');
 	});
 
-	/* a CSV open in Excel during an app update threw out of the seed and the whole
-	 * content load failed until Excel closed. */
+	/* a CSV open in Excel during an app update must not throw out of the seed: the whole content
+	 * load would fail until Excel closed. */
 	it('UPDATE goes past a file another program holds, and seeds again next launch', async () => {
 		const from = new MemoryStorage();
 		const other = 'content/srd-2024/items_srd.csv';

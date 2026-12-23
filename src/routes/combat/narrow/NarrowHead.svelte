@@ -298,8 +298,8 @@
 		</div>
 		<!-- what the line cannot show is counted at its end, and the count opens all of it -->
 		<span class="chips-end">
-			<!-- its room is kept while nothing is out of sight: a chip that came and went with the
-			     count changed the row's length under the finger, and every pill jumped -->
+			<!-- its room is kept while nothing is out of sight: a chip that comes and goes with the
+			     count would change the row's length under the finger, and every pill would jump -->
 			{#if c.play.effects.length > 0}
 				<button
 					type="button"

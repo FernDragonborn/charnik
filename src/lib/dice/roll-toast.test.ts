@@ -112,9 +112,9 @@ describe('rollToastModel', () => {
 		expect(rollToastModel(hit(14), t).byType).toEqual([]);
 	});
 
-	// a line from before `Rolled` carried its dice stores them nowhere but the rendered string — for
-	// the row AND for every damage part under it. Rehydrating only the row would give a reloaded
-	// attack its d20 back while its damage pills stayed empty.
+	// a line without `Rolled` dice stores them nowhere but the rendered string — for the row AND
+	// for every damage part under it. Rehydrating only the row would give a reloaded attack its d20
+	// back while its damage pills stayed empty.
 	it('a roll read back off disk gets its damage dice back, not just the to-hit', () => {
 		const m = rollToastModel(
 			rehydrateLogEntry({

@@ -1412,7 +1412,7 @@ it('2024: two Agonizing Blasts read as two features, each naming its cantrip', a
 });
 
 // Every class's "Skills: Choose N from …" is a list of skills a character can take — no fragment of
-// the equipment text that once followed it in the 2014 conversion.
+// the equipment text that follows it on the page.
 describe.each(['srd-2014', 'srd-2024'] as const)('class skill lists · %s', (pack) => {
 	it('name only skills, or any', async () => {
 		const { SKILL_ABILITY } = await import('../character/skills');

@@ -72,7 +72,8 @@
 	type Item = { id: string; row: InventoryRow };
 	type Group = (typeof INVENTORY_GROUP)[keyof typeof INVENTORY_GROUP];
 	let dragging = $state<{ group: Group | null; items: Item[] } | null>(null);
-	/* the item carries its ROW — see `AttacksPanel` for what a lookup by id cost the shadow item */
+	/* the item carries its ROW — see `AttacksPanel` for what a lookup by id would cost the shadow
+	   item */
 	const items = $derived(
 		(only ? only.flatMap((iid) => rows.find((row) => row.entry.iid === iid) ?? []) : rows).map(
 			(row) => ({ id: row.entry.iid, row }),

@@ -168,9 +168,8 @@ const languageSchema = baseRow.extend({
 
 /** What a state row IS. Poisoned and Bless are the same fact — something currently modifying the
  *  character — and are one content type: a second would be a distinction the person writing a pack
- *  has no use for. One type now, with the kind naming the two UIs that still differ: a condition is
- *  a binary (or levelled) toggle the rules name, an effect is a "+" catalog entry carrying a
- *  duration.
+ *  has no use for. The kind names the two UIs that differ: a condition is a binary (or levelled)
+ *  toggle the rules name, an effect is a "+" catalog entry carrying a duration.
  *  OPEN, like every other kind column: a pack may name a third and it reaches the panel as itself. */
 export const ROW_KIND = { condition: 'condition', effect: 'effect' } as const;
 
@@ -285,16 +284,14 @@ const resourceOptionSchema = namedRow
 	});
 
 /**
- * A resource POOL, by name. `grant_resource:<id>:…` names the pool by id — the id is the identity:
- * the key in `play.resourcesSpent` on disk and what `resource_option.resource_id` joins to. This
- * row is where the pool is CALLED something, and it exists because the name cannot be derived from
- * the id: 2024's monk pool is granted as `focus` by the feature "Monk's Focus" and is called
- * **Focus Points**, and `bardic_inspiration` is granted by two different features, so no granting
- * feature can own the name either. Carrying it as content also makes it translatable, which a name
- * computed inside the engine never could be.
+ * What a resource POOL is called. `grant_resource:<id>:…` names a pool by id, and the id is its
+ * identity: the key in `play.resourcesSpent` on disk and what `resource_option.resource_id` joins
+ * to. The name cannot be derived from it (2024's `focus` is called **Focus Points**), nor taken
+ * from the granting feature, since two features may grant one pool. As content it is also
+ * translatable.
  *
- * No columns beyond the base ones: id + name/text per locale is the whole point. A pool with no row
- * still works — the display falls back to a title-cased id, so this is additive for homebrew.
+ * It has no columns beyond the base ones. A pool with no row falls back to a title-cased id, so
+ * homebrew need not have one.
  */
 const resourceSchema = namedRow;
 
@@ -369,9 +366,9 @@ export const CONTENT_TYPES = {
 export type ContentType = keyof typeof CONTENT_TYPES;
 
 /** Type names and filebases that are no longer types of their own, and what they resolve to — with
- *  the `kind` a row of such a file gets when it does not say otherwise. `conditions_*.csv` keeps its
- *  name, its header and every row it had: the merge is ours, and making a pack author re-declare
- *  their own file for it would be charging them for our tidying (CONDEFF). */
+ *  the `kind` a row of such a file gets when it does not say otherwise. `conditions_*.csv` keeps
+ *  its name, its header and every row: no pack author has to re-declare a file because two types
+ *  became one. */
 export const TYPE_ALIASES: Readonly<Record<string, { type: ContentType; kind: string }>> = {
 	condition: { type: 'effect', kind: ROW_KIND.condition },
 	conditions: { type: 'effect', kind: ROW_KIND.condition },

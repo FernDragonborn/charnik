@@ -20,9 +20,9 @@
 	//     the move ends with — to the folder the picker is answered with, the app reloaded the way
 	//     Settings reloads it, then a character saved: it must land in the new folder, and the old
 	//     one must be gone. The pointer stays on the new folder.
-	//   - `alive`: only that the page still answers a timer once the layout has loaded everything in
-	//     the data folder — run with a fixture that once hung the startup (two themes
-	//     with one long name). A hung main thread writes no report at all.
+	//   - `alive`: only that the page still answers a timer once the layout has loaded everything
+	//     in the data folder — run with a fixture that can hang the startup (two themes with one
+	//     long name). A hung main thread writes no report at all.
 	// Whatever the pointer is moved to, it is put back to the folder the probe started in.
 	import { onMount } from 'svelte';
 	import { page } from '$app/state';

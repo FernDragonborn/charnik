@@ -105,7 +105,7 @@ describe('draft store', () => {
 	});
 
 	/* a condition's row is `condition:…`, scoped by its kind, and a draft that keyed it as
-	 * `effect:…` read as an orphan — and either answer of the orphan dialog deleted it */
+	 * `effect:…` would read as an orphan — and either answer of the orphan dialog would delete it */
 	it("a condition's draft points at the condition, and one saved without its scope still finds it", async () => {
 		const scoped: DraftTarget = {
 			kind: 'editor',

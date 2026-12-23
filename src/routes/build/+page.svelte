@@ -179,10 +179,11 @@
 <svelte:head><title>{$_('nav.build')} — Charnik</title></svelte:head>
 
 {#if !build.graph}
-	<!-- A content-load failure was silent here (empty pickers) — surface it like other views. The gate
-	     is a MISSING graph, not `content.error`: a FAILED REFRESH leaves the working graph in place and
-	     sets the error beside it, and blanking the builder mid-build over a transient listing failure
-	     is the one screen a user cannot afford to lose. The error still renders, as a reason. -->
+	<!-- A content-load failure is said, as in the other views, rather than left to read as empty
+	     pickers. The gate is a MISSING graph, not `content.error`: a FAILED REFRESH leaves the
+	     working graph in place and sets the error beside it, and blanking the builder mid-build over
+	     a transient listing failure is the one screen a user cannot afford to lose. The error still
+	     renders, as a reason. -->
 	<Loading error={content.error} />
 {:else}
 	<section class="page build-page">
@@ -203,9 +204,9 @@
 				<SheetAttacks />
 				<SheetSpells />
 				<SheetResources />
-				<!-- Skills at full width left a wide hole down its middle: 18 rows in two columns simply
-				     do not need 690px. Paired with the feat slots, which are few and short, the leftover
-				     room lands BELOW the shorter card instead of inside the taller one. -->
+				<!-- Skills at full width leave a wide hole down its middle: 18 rows in two columns
+				     simply do not need 690px. Paired with the feat slots, which are few and short,
+				     the leftover room lands BELOW the shorter card instead of inside the taller one. -->
 				<div class="sheet-pair">
 					<SheetSkills />
 					<SheetFeats />
@@ -238,10 +239,10 @@
 	}
 	.split {
 		display: grid;
-		/* The inspector holds a list AND a full compendium article, so a fixed width is wrong at both
-		   ends: it was cramped on a wide screen and would crowd the sheet on a narrow one. It takes a
-		   share of the window instead, floored so the article never squeezes and capped so the sheet
-		   never becomes the smaller pane. */
+		/* The inspector holds a list AND a full compendium article, so a fixed width is wrong at
+		   both ends: cramped on a wide screen, and crowding the sheet on a narrow one. It takes a
+		   share of the window instead, floored so the article never squeezes and capped so the
+		   sheet never becomes the smaller pane. */
 		grid-template-columns: minmax(0, 1fr) clamp(520px, 40vw, 880px);
 		gap: var(--space-4);
 		flex: 1;
@@ -268,9 +269,9 @@
 		align-items: start;
 	}
 	@media (max-width: 900px) {
-		/* minmax(0, …) rather than a bare 1fr: a bare one floors at the track's min-content, so the
-		   widest card in the pair set a floor the phone viewport could not meet and the whole sheet
-		   overflowed sideways. */
+		/* minmax(0, …) rather than a bare 1fr: a bare one floors at the track's min-content, so
+		   the widest card in the pair would set a floor a phone's viewport cannot meet and the
+		   whole sheet would overflow sideways. */
 		.sheet-pair {
 			grid-template-columns: minmax(0, 1fr);
 		}
@@ -287,9 +288,9 @@
 		padding-inline-start: var(--space-4);
 	}
 
-	/* under ~1100px the sheet takes the whole width and a choice takes the whole window over it: a drawer
-	   left the sheet dimmed and useless and the article on top of its own list. Closing it lands back on
-	   the sheet where the press was; at rest there is no inspector */
+	/* under ~1100px the sheet takes the whole width and a choice takes the whole window over it: a
+	   drawer would leave the sheet dimmed and useless and the article on top of its own list.
+	   Closing it lands back on the sheet where the press was; at rest there is no inspector */
 	@media (max-width: 1100px) {
 		.split {
 			grid-template-columns: minmax(0, 1fr);

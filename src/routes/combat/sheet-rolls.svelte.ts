@@ -91,7 +91,7 @@ export class SheetRolls {
 	/** The pending reroll names its roll by `at`, the roll's own identity, NOT by holding the entry
 	 *  object: an amendment REPLACES that object in the log, so a held reference dangles the moment
 	 *  the player re-reads the d20 — and both surfaces that draw the offer match it by identity, so
-	 *  the offer silently withdrew itself. */
+	 *  the offer would silently withdraw itself. */
 	private savagePending = $state<{
 		spec: DamagePartSpec;
 		roll: TypedRoll;
@@ -217,8 +217,9 @@ export class SheetRolls {
 			return null;
 		}
 		const fx = key ? this.effectsFor(key, scopes) : null;
-		// the effect DICE ride into the tray too: dropping them rolled a Bless d4 short of the same
-		// roll tapped normally — a silently-wrong number, and exactly what the roller's pills show
+		// the effect DICE ride into the tray too: dropping them would roll a Bless d4 short of the
+		// same roll tapped normally — a silently-wrong number, and exactly what the roller's pills
+		// show
 		return {
 			label,
 			...(name.key ? { labelKey: name.key } : {}),
@@ -316,8 +317,8 @@ export class SheetRolls {
 	 * stamps and toast as a single card — which is what `actionRuns` reads the run back from.
 	 *
 	 * The stamps are the load-bearing half: `at` is the identity an amendment matches on, and two
-	 * strikes made in the same millisecond shared it, so re-reading one rewrote both and only one line
-	 * on disk.
+	 * strikes stamped with the same millisecond would share it, so re-reading one would rewrite
+	 * both on screen and only one line on disk.
 	 */
 	rollAttacks = (
 		at: Attack,
@@ -445,18 +446,16 @@ export class SheetRolls {
 	}
 
 	/**
-	 * Savage Attacker: reroll the pending WEAPON damage and keep the higher, rewriting the log entry
-	 * in place (truthful record) and spending the once-per-turn use.
+	 * Savage Attacker: reroll the pending WEAPON damage, keep the higher, and rewrite the log
+	 * entry in place, spending the once-per-turn use.
 	 *
-	 * RAW rerolls the weapon's OWN dice, so the reroll goes out with the part's `bonusDice` and its
-	 * flat modifier stripped: a Bless d4 riding the same part is not the weapon's die and keeps the
-	 * face it rolled. The two candidates are then compared as weapon dice against weapon dice — the
-	 * flat modifier is identical on both sides and would only flatten the difference — and the kept
-	 * set is re-assembled with the effect dice that never moved.
+	 * RAW rerolls the weapon's own dice, so the reroll goes out without the part's `bonusDice` and
+	 * flat modifier: a Bless d4 riding the same part keeps the face it rolled. The two candidates
+	 * are compared as weapon dice alone, and the kept set is put back together with the effect
+	 * dice that never moved.
 	 *
-	 * a CRIT's twin of a Bless die carries `DIE_ROLE.crit`, so the split below counts it with the
-	 * weapon's dice. Fixing it wants the twin to remember which role it doubled; nothing else
-	 * needs that, and the case is a crit and an effect die and this feat at once.
+	 * A known limit: a crit's twin of a Bless die carries `DIE_ROLE.crit`, so the split below
+	 * counts it with the weapon's dice. It takes a crit, an effect die and this feat at once.
 	 */
 	savageReroll = () => {
 		const p = this.savagePending;

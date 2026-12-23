@@ -2,9 +2,8 @@
  * Shared styling for the Build (character-creation) view, split across src/routes/build/blocks/*.
  * Every selector is confined under `.build-page` (set on the route's root <section>) so these
  * generic builder class names (.slot, .tag, .chips, .pick-chip, .subtext…) reach every block
- * component WITHOUT leaking onto other routes' scoped lookalikes — the css-hoist name-collision
- * foot-gun the combat split avoided by keeping scoped copies (`/dev/rolltoast` has its own `.slot`,
- * and cannot be reached from here). Block-LOCAL classes stay scoped inside their block.
+ * component WITHOUT leaking onto other routes' scoped lookalikes (`/dev/rolltoast` has its own
+ * `.slot`, and cannot be reached from here). Block-LOCAL classes stay scoped inside their block.
  *
  * Imported once (globally, unhashed) by build/+page.svelte; the `.build-page` ancestor does the
  * confining, not Svelte's per-component hash.

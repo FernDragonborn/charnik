@@ -473,8 +473,9 @@
 
 <div class="roller-line">
 	<div class="roller-stack">
-		<!-- the stripe stands beside the FIELD only. Stretched down the whole stack it also ran the
-		     length of an open menu, which is a long coloured rule saying nothing about the list. -->
+		<!-- the stripe stands beside the FIELD only. Stretched down the whole stack it would also
+		     run the length of an open menu, which is a long coloured rule saying nothing about the
+		     list. -->
 		<div class="roller-row">
 			<span class="roller-stripe" class:damage={!isTest}></span>
 			<!-- a drop target for a pill dragged from the other line, not a control of its own -->
@@ -626,9 +627,10 @@
 		display: flex;
 		flex-direction: column;
 	}
-	/* the field draws NO box at rest. What a line is, is said by its stripe and by the pills standing
-	   in it; a permanent frame around them only nested a third rectangle between the panel and the
-	   number. The border is kept in place as transparent so appearing on focus shifts nothing. */
+	/* the field draws NO box at rest. What a line is, is said by its stripe and by the pills
+	   standing in it; a permanent frame around them would only nest a third rectangle between the
+	   panel and the number. The border is kept in place as transparent so appearing on focus
+	   shifts nothing. */
 	.roller-field {
 		flex: 1;
 		min-width: 0;
@@ -781,9 +783,10 @@
 	   at the far end of a full-width input. `size` is the fallback where `field-sizing` isn't known. */
 	.roller-input {
 		field-sizing: content;
-		/* 1ch, not 2: the floor is only there so an EMPTY field still shows a caret to click into. At 2
-		   it stayed wider than one or two typed letters, and the grey completion — which starts where
-		   the field ends — drifted a space off the word it was completing as you deleted back. */
+		/* 1ch, not 2: the floor is only there so an EMPTY field still shows a caret to click into.
+		   At 2 it would stay wider than one or two typed letters, and the grey completion — which
+		   starts where the field ends — would drift a space off the word it completes as you
+		   delete back. */
 		min-width: 1ch;
 		padding: 0;
 		border: 0;

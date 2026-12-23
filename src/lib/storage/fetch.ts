@@ -3,8 +3,8 @@
  * served as static assets (see tools/build-static-content.mjs); this reads them. Since HTTP
  * has no directory listing, `list()` consults the generated `content/manifest.json`.
  *
- * Read-only: characters/homebrew on the web live in a separate writable store (IndexedDB/
- * OPFS). Writes here throw. `watch` is a no-op (static assets don't change at runtime).
+ * Read-only: characters/homebrew on the web live in a separate writable store (IndexedDB). Writes
+ * here throw. `watch` is a no-op (static assets don't change at runtime).
  */
 import type { Storage, FileEntry } from './types';
 import { sandboxRelative } from './path';

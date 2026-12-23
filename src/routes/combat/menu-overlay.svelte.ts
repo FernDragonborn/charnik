@@ -116,7 +116,7 @@ export class MenuOverlay {
 		this.openMenu('dice', e);
 	};
 
-	/** Open a menu with NO anchor event — a centered dropdown near the top. Used by the D8 tray seam,
+	/** Open a menu with NO anchor event — a centered dropdown near the top. Used by the tray seam,
 	 *  where a request arrives from a generic RollButton that doesn't hand us its DOM node. */
 	openMenuCentered = (kind: MenuKind) => {
 		if (typeof window === 'undefined') return;
@@ -128,10 +128,11 @@ export class MenuOverlay {
 		};
 	};
 
-	/** D8: the ONE dice-tray seam, implemented by the rich combat tray. Registered on mount (see
-	 *  +page), so a generic `openDiceTray({label, formula})` anywhere in combat opens THIS tray (pool,
-	 *  advantage, attack→damage chain) instead of the instant-roll fallback. A caller may pass a
-	 *  pre-split `pool`/`mod`; otherwise the formula↔pool adapter (`parseDamageParts`) fills the tray. */
+	/** The ONE dice-tray seam, implemented by the rich combat tray. Registered on mount (see
+	 *  +page), so a generic `openDiceTray({label, formula})` anywhere in combat opens THIS tray
+	 *  (pool, advantage, attack→damage chain) instead of the instant-roll fallback. A caller may
+	 *  pass a pre-split `pool`/`mod`; otherwise the formula↔pool adapter (`parseDamageParts`) fills
+	 *  the tray. */
 	handleTrayRequest = (req: DiceTrayRequest) => {
 		const [parsed] = req.pool ? [] : parseDamageParts(req.formula);
 		const pool = req.pool ?? parsed?.pool ?? {};

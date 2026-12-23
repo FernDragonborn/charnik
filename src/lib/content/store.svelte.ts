@@ -2,8 +2,8 @@
  * Reactive content-graph store. Everything that derives from content (compendium lists, the search
  * indexes) reads `content.graph` and keys its recompute on `content.guid`. The guid is a fresh
  * GUID per graph state — NOT a local counter — because content is shared/imported between
- * standalone instances, where a per-instance counter would collide. Future triggers (file-watcher,
- * homebrew write, manual refresh) call `reloadContent()`; that's the whole rebuild mechanism.
+ * standalone instances, where a per-instance counter would collide. Every trigger (file watcher,
+ * homebrew write, manual refresh) calls `reloadContent()`; that's the whole rebuild mechanism.
  */
 import { getContentGraph, resetContentGraph } from './provider';
 import { resetUserStorage } from '#lib/storage/provider.ts';
@@ -14,7 +14,7 @@ import type { ContentGraph } from './loader';
 class ContentStore {
 	/** Raw: a graph is never edited in place, only replaced by the next load. A deep `$state` would
 	 *  hand out every row and its columns as proxies, and each read of a column in a pass over all
-	 *  the rows would make a signal — most of what the first load of a page took. */
+	 *  the rows would make a signal — most of the cost of a page's first load. */
 	graph = $state.raw<ContentGraph | null>(null);
 	guid = $state('');
 	/** A load failure is recorded here (not thrown) so the loading screen can SHOW it instead of

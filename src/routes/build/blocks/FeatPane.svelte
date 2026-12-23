@@ -26,8 +26,8 @@
 
 <!-- Reading and taking are separate controls here too (ui.md, §11): the card body highlights the
      option so the diff below says what +2 would do, and the ✓ on its left commits it — the same pair
-     the sectioned picker's rows carry. A single click that committed made this the one thing in the
-     pane that decided for you. -->
+     the sectioned picker's rows carry. A single click that commits would make this the one thing in
+     the pane that decides for you. -->
 {#if offersAsi}
 	<div class="asi-card" class:is-active={ins.previewId === ASI} class:is-taken={chosen === ASI}>
 		<button

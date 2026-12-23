@@ -299,18 +299,16 @@ export class AbilityAllocation {
 		const add = (m: Partial<Record<Ability, number>>) => addBoosts(out, m);
 		const slots = this.slotBoosts;
 		const edit = this.host().edit;
-		// A loaded character's flat boosts already CONTAIN what its slots granted, and those slots come
-		// back restored and re-derive their own — so only the residue is carried (species / background,
-		// and an old save that stored no slots at all, where nothing subtracts).
-		//
-		// What is subtracted is what the SAVE's own picks granted, never what the live ones grant:
-		// against the live picks, moving a pick to another ability leaves the ability it left with
-		// nothing to cancel against, so the old boost survives as residue while the new one is added on
-		// top — and the inflated total is written back, compounding on every move.
-		//
-		// The subtraction lives here rather than in `hydrate` because it walks the slot list, which
-		// needs the content graph for the class's ASI levels: a hydrate racing the graph load sees NO
-		// slots, subtracts nothing, and every carried boost is applied a second time when it lands.
+		// What of a loaded character's flat boosts is still to be carried. They already contain
+		// what its slots granted, and those slots come back restored and grant it again, so only
+		// the residue is kept: species and background, and everything in an old save that stored
+		// no slots.
+		// What is subtracted is what the SAVE's own picks granted, never what the live ones grant.
+		// Against the live picks, moving a pick to another ability would leave the old boost
+		// behind as residue beside the new one, and every further move would add another.
+		// It is worked out here rather than in `hydrate` because the slot list needs the content
+		// graph for the class's ASI levels: a hydrate that ran before the graph landed would see
+		// no slots, subtract nothing, and apply every boost twice.
 		const granted = edit ? this.boostsFromSlots(edit.loaded) : {};
 		addBoosts(
 			out,

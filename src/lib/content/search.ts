@@ -1,6 +1,5 @@
 /*
- * Global fuzzy search over the content graph. Two Fuse indexes with different rebuild
- * triggers (see the plan):
+ * Global fuzzy search over the content graph. Two Fuse indexes with different rebuild triggers:
  *  - nameIndex: over every locale's name (cross-language), rebuilt only on content change.
  *  - textIndex: over the active-locale-or-EN article text, rebuilt on content OR locale
  *    change. Edition is never part of an index — it's a cheap post-filter on results, so

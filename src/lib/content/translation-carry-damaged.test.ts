@@ -22,7 +22,7 @@ describe('a pack file that arrives malformed, over one that holds translations',
 
 		// the file lands as the bytes it arrived as — that half is deliberate…
 		expect(new TextDecoder().decode(written)).toBe(incoming);
-		// …but two translated rows went with the file it replaces, and nothing keeps them or says so
+		// …and the two translated rows that go with the file it replaces are kept aside and counted
 		expect(await storage.exists(`${run.backupDir}/srd-2024/spells_srd.csv`)).toBe(true);
 		expect(orphanedIn(run)).toBe(2);
 	});

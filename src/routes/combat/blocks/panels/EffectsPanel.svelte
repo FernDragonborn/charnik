@@ -213,9 +213,9 @@
 				<!-- the NAME is the "use one" action, the resource analogue of casting a spell row;
 				     the pips beside it set the count manually (restore / arbitrary) and the ✕ drops
 				     the pool. Three real buttons side by side rather than one row-button with spans
-				     inside it: interactive content nested in a `<button>` is invalid, and it is why
-				     the row swallowed the tab stops of everything it contained — so a resource-borne
-				     effect could be added and not removed without a mouse. -->
+				     inside it: interactive content nested in a `<button>` is invalid, and such a row
+				     swallows the tab stops of everything it contains — a resource-borne effect could
+				     then be added and not removed without a mouse. -->
 				<div class="resource-row">
 					<button
 						class="resource-use"
@@ -277,9 +277,8 @@
 			<div class="section-head">{$_('combat.effects.fromItems')}</div>
 			{#each derivedEffects.groups as g (g.source)}
 				<div class="derived-effect-row">
-					<!-- the same `.effect-name` a player-added state wears: an item's contribution and a
-					     spell's are the same kind of thing on this panel, and only one of them was set in
-					     the display face -->
+					<!-- the same `.effect-name` a player-added state wears: an item's contribution
+					     and a spell's are the same kind of thing on this panel -->
 					<span class="row-name effect-name">{g.source}</span>
 					<span class="derived-tags">
 						{#each g.tags as tag, i (i)}<span class="effect-tag">{tag}</span>{/each}

@@ -159,8 +159,8 @@ describe('resolveActiveEffects · same-name dedupe (A11, D&D "Combining Game Eff
 	});
 
 	it('ranks a DEBUFF by how much it takes off, not by the signed number', () => {
-		// "most potent" is magnitude: the harsher Bane is the one to keep, and signed arithmetic would
-		// have called it the weaker of the two
+		// "most potent" is magnitude: the harsher Bane is the one to keep, and signed arithmetic
+		// would call it the weaker of the two
 		const bane = (penalty: number): ActiveEffect => ({
 			source: 'Bane',
 			layer: 'condition',

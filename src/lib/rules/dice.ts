@@ -41,8 +41,7 @@ export const flatTotal = (parts: FlatPart[]): number => parts.reduce((n, p) => n
 
 /** How a roll's d20 were read. An INTERPRETATION of dice already on the table, freely switchable —
  *  which is the whole point: the dice are a fact, the mode is not, so changing it must never draw.
- *  A named member, and the one place this fact lives (it used to be spelled three ways: a ±1 `mode`
- *  on the pair, a ±1 `advantageMode` on the toast line, and implied by `kept` vs `dropped`). */
+ *  A named member, and the one place this fact lives. */
 export const ADVANTAGE_MODE = {
 	neither: 'neither',
 	advantage: 'advantage',
@@ -53,7 +52,7 @@ export type AdvantageMode = (typeof ADVANTAGE_MODE)[keyof typeof ADVANTAGE_MODE]
 /** Mode → the shape that says it: the modifier suffix of the shared `.advantage-cue` class
  *  (`styles/components.css`). Up-triangle, down-triangle, diamond — one glyph, drawn the same
  *  wherever a mode is shown (the roller's toggle, a completed roll's d20, the suggestion menu).
- *  Here beside the mode because it was being re-derived by hand at every one of those. */
+ *  Here beside the mode, so none of those works it out by hand. */
 export const ADVANTAGE_CUE: Record<AdvantageMode, 'up' | 'down' | 'neither'> = {
 	[ADVANTAGE_MODE.advantage]: 'up',
 	[ADVANTAGE_MODE.disadvantage]: 'down',
@@ -190,7 +189,7 @@ export function keptD20(roll: Pick<Rolled, 'd20s' | 'advantage'>): RolledDie | u
 	);
 }
 
-/** The d20 that were rolled and did not count — rendered struck through beside the one that did. */
+/** The d20 that were rolled and did not count — rendered dimmed beside the one that did. */
 export const droppedD20s = (roll: Pick<Rolled, 'd20s' | 'advantage'>): RolledDie[] => {
 	const kept = keptD20(roll);
 	return roll.d20s.filter((d) => d !== kept);
@@ -288,15 +287,14 @@ const SIGNED_NUMBER = /([+\-−])\s*(\d+)/g;
 
 /**
  * The flat modifier of a formula or damage segment: EVERY signed term that is not part of a die,
- * summed. The dice come out first, so a die's count can never be misread as a modifier ("2d6+10d4"
- * → 0) and a modifier counts wherever it sits. Reading only the TAIL is what made `1d6+3+1d4` roll
- * three short — reachable from content, since a homebrew `heal:1d8+2+1d4` goes through here.
- * Handles the unicode minus `signed()` writes as well as ASCII.
+ * summed. The dice come out first, so a die's count is never read as a modifier ("2d6+10d4" → 0)
+ * and a modifier counts wherever it sits (`1d6+3+1d4`). The unicode minus `signed()` writes counts
+ * the same as the ASCII one.
  *
- * An UNSIGNED number counts only as a leading value in a segment with no dice at all — Heal's "70",
- * a fixed "1 bludgeoning" weapon. With dice present it is ignored, because that is the statblock
- * average-damage form the shipped monsters use ("12 (2d6 + 5)" must roll 2d6+5, not 2d6+17), and
- * because damage strings carry prose ("1d20 vs AC 15"). A missing number beats a wrong one.
+ * An UNSIGNED number counts only as the leading value of a segment with no dice at all: Heal's
+ * "70", a fixed "1 bludgeoning" weapon. Beside dice it is ignored, because there it is a stat
+ * block's average ("12 (2d6 + 5)" rolls 2d6+5, not 2d6+17) or prose ("1d20 vs AC 15"). A missing
+ * number beats a wrong one.
  */
 export function parseFlatModifier(s: string): number {
 	// the dice come out WITH the sign that binds them, so a subtracted die's minus can never be read as
@@ -484,8 +482,8 @@ export interface RollPoolOptions extends RollOptions {
 }
 
 /**
- * Roll a dice pool + flat mod. `advantage` applies to the FIRST d20 in the pool: roll two, keep the
- * winner, expose the loser as `advantageRoll`. `opts` also takes the rng (seeded in tests) and the
+ * Roll a dice pool + flat mod. `advantage` applies to the FIRST d20 in the pool: roll two, count
+ * the winner, keep both in `d20s`. `opts` also takes the rng (seeded in tests) and the
  * `reroll`/`min_die` effect facts — a bare `Rng` is accepted, which is the whole of what most
  * callers pass. Deterministic under a seeded rng.
  */
@@ -542,16 +540,13 @@ export const totalOf = (roll: Pick<Rolled, 'dice' | 'd20s' | 'advantage' | 'mod'
 	roll.dice.reduce((n, d) => n + d.sign * d.value, 0) + (keptD20(roll)?.value ?? 0) + roll.mod;
 
 /**
- * Read an `expr` back into dice + the trailing flat modifier. **LEGACY ONLY.** An old `log.jsonl`
- * line, written without `Rolled.dice`, carries the dice nowhere else — this is how those lines are
- * still readable, and it is the only reason it survives (docs/internals/roller.md: a formatted
- * string is never the record). Nothing that rolls today should call it; go through `rehydrateRoll`
- * at the point a stored roll is read.
+ * Read an `expr` back into dice and the trailing flat modifier. **LEGACY ONLY**: a `log.jsonl`
+ * line without `Rolled.dice` carries its dice nowhere else. Nothing that rolls should call it; a
+ * stored roll is read through `rehydrateRoll` (docs/internals/roller.md).
  *
- * What it can and cannot recover: a floored die ("3→10") gives back both its face and its value; a
- * rerolled one ("1↻4") only the value it kept, since the discarded face is not the natural either
- * way. A positive bonus die is indistinguishable from a pool die in this format, so everything
- * unsigned comes back as `pool` — the sign is the only role marker the old string ever had.
+ * A floored die ("3→10") gives back both its face and its value; a rerolled one ("1↻4") only the
+ * value it kept. A positive bonus die looks like a pool die in this format, so everything unsigned
+ * comes back as `pool`.
  */
 export function parseLegacyExpr(expr: string): { dice: RolledDie[]; mod: number } {
 	const dice: RolledDie[] = [];
@@ -676,25 +671,19 @@ export function rehydrateRoll(roll: StoredRoll): Rolled {
 }
 
 /**
- * Read a roll that ALREADY happened at a different advantage.
+ * Read a roll that already happened at a different advantage. "Roll a second d20 and take the
+ * higher" means the same whether the second die is thrown with the first or after it, and tables
+ * do remember advantage once the die is down.
  *
- * RAW-exact rather than a fudge — the rule is "roll a second d20 and take the higher", and rolling it
- * after the first is on the table changes nothing mechanically. It also matches how tables actually
- * play: the DM says "that has advantage" once the die is already down.
+ * **Only the first switch away from `neither` draws.** The second die then stays on the roll, and
+ * every later switch, back to `neither` included, re-reads dice already on the table. Were it
+ * deleted on the way back, a player could keep cycling until they liked the result.
  *
- * **Only the FIRST switch away from `neither` draws.** The second die stays on the roll forever
- * after, so every later switch — including back to `neither` and out again — re-reads dice already
- * on the table. That is what the d20 pill promises: were the pair deleted on the way back to
- * neutral, the next tap would draw a fresh second die and a player who kept cycling could keep
- * drawing until they liked the result. The dice must survive a state change.
+ * The dice are compared by what they contribute, not by their faces: a die floored by `min_die`
+ * (Reliable Talent's 3 → 10) counts as 10, and the new die is floored the same way.
  *
- * The dice are compared by what they CONTRIBUTE, not by their raw faces. A die floored by `min_die`
- * (Reliable Talent's 3→10) contributed 10, and RAW would floor the new die the same way — so the
- * higher contribution is the right outcome either way, and the roll doesn't have to carry its effect
- * facts for this to be correct.
- *
- * Null when the roll can't take the mode: no d20 decided it, or — for `neither` — the entry is an old
- * pair whose draw order was never recorded, where "the die that stood first" would be a guess.
+ * Null when the roll cannot take the mode: no d20 decided it, or, for `neither`, the entry is an
+ * old pair whose draw order is unknown.
  */
 export function setAdvantage<T extends Rolled>(
 	roll: T,

@@ -628,9 +628,9 @@
 	.roster-menu summary {
 		cursor: pointer;
 	}
-	/* both menus open from their end edge, toward the page: the sort sits at the end of the toolbar's
-	   line (on a phone the toolbar wraps it onto its own), so a menu hung from its start ran past
-	   the screen */
+	/* both menus open from their end edge, toward the page: the sort sits at the end of the
+	   toolbar's line (on a phone the toolbar wraps it onto its own), so a menu hung from its start
+	   would run past the screen */
 	.roster-menu .dropdown-menu,
 	.roster-sort .dropdown-menu {
 		inset-inline: auto 0;

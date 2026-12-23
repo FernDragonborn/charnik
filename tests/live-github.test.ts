@@ -62,7 +62,7 @@ describe.runIf(process.env.CHARNIK_LIVE_NETWORK)('the live GitHub path', () => {
 	}, 30_000);
 
 	it("the tree's blob SHA really is the SHA of the bytes raw serves", async () => {
-		// if this ever stopped holding, every diff would be wrong in the most expensive direction:
+		// if this ever stops holding, every diff would be wrong in the most expensive direction:
 		// files reported as changed forever, or as unchanged when they are not
 		const repo = parseGithubRepo(REPO);
 		expect(repo).not.toBeNull();

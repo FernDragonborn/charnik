@@ -14,10 +14,8 @@
 
 :root {
 	/* ---- spacing scale (4px base) ----
-	 * The half-steps are not decoration: a sheet row packs a label, a number and two controls onto one
-	 * line, and 4→8→12 is too coarse to space that — which is why hundreds of raw px literals grew
-	 * between them. They are DERIVED from the values already in use, so adopting one moves nothing,
-	 * and a theme can now reach the gaps it could not before. */
+	 * The half-steps are not decoration: a sheet row packs a label, a number and two controls onto
+	 * one line, and 4→8→12 is too coarse to space that. As tokens, a theme reaches these gaps too. */
 	--space-0: 0;
 	--space-0-5: 0.125rem; /* 2px */
 	--space-1: 0.25rem;
@@ -70,9 +68,9 @@
 	/* ---- typography ---- */
 	--font-display: 'Onest Variable', system-ui, -apple-system, 'Segoe UI', sans-serif;
 	--font-body: 'Inter Variable', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
-	/* `--font-mono` labels/readouts looked jarring in Cyrillic (monospace Cyrillic reads badly), so
-	 * the "mono" token now renders in the same sans family — one consistent typeface across locales.
-	 * A true monospace needs a face with Cyrillic in it. */
+	/* Monospace Cyrillic reads badly in labels and readouts, so the "mono" token renders in the
+	 * same sans family — one consistent typeface across locales. A true monospace needs a face
+	 * with Cyrillic in it. */
 	--font-mono: 'Inter Variable', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
 	/* the player's text size (`util/text-size.ts`): every font-size token is drawn at this multiple */
 	--text-scale: 1;

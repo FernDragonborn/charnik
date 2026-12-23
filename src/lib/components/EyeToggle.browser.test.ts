@@ -2,8 +2,8 @@ import { describe, it, expect, vi } from 'vitest';
 import { render } from 'vitest-browser-svelte';
 import EyeToggle from './EyeToggle.svelte';
 
-// First real component test — mounts the component in headless Chromium and asserts rendered DOM +
-// a click, which the node/logic tests can't reach. One render per test (they share the page).
+// Mounts the component in a real browser and asserts rendered DOM + a click, which the node/logic
+// tests can't reach. One render per test (they share the page).
 describe('EyeToggle (browser)', () => {
 	it('is aria-pressed=true when on', async () => {
 		const screen = await render(EyeToggle, { on: true, title: 'Show on sheet' });

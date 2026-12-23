@@ -35,13 +35,9 @@ const editionRank = (r: LoadedRow): number =>
 /**
  * Comparator for a BROWSE list: by displayed name, newest edition first within an article's pair.
  *
- * A list view must apply this itself. `groupRows` only sorts stably on one key, so a list that
- * skips it renders raw graph order — which is file order, and that looks alphabetical only by
- * accident of how the SRD CSVs happen to be written; a homebrew file (rows appended as authored)
- * or any content pack ordered differently renders unsorted. Newest-edition-first must not depend
- * on the order the content roots happen to load in; it is said out loud here instead, in the layer
- * that cares. Sort the whole pool BEFORE any cap, so the visible window is the first N by name,
- * not a slice of an arbitrary order.
+ * A list view must apply this itself. `groupRows` only sorts stably on one key, so without it a
+ * list keeps file order, which looks alphabetical in the SRD files and is not in a homebrew file.
+ * Sort the whole pool BEFORE any cap, so the visible window is the first N by name.
  */
 export const byDisplayName =
 	(nameOf: (row: LoadedRow) => string, locale?: string) =>

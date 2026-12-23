@@ -48,7 +48,7 @@
 {/if}
 
 <style>
-	/* ONE row, always. `auto-fit` wrapped a caster's seven tiles onto a second row that was mostly
+	/* ONE row, always. `auto-fit` would wrap a caster's seven tiles onto a second row of mostly
 	   empty air; these are the headline numbers and they read as a strip, so they share the width
 	   instead of claiming a minimum and spilling. */
 	.vitals {

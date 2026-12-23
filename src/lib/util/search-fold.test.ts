@@ -11,7 +11,7 @@ describe('foldForSearch', () => {
 		expect(foldForSearch(text)).toHaveLength(text.length);
 	});
 
-	/* `İ` lower-cases to two characters, and every highlight after it drifted */
+	/* `İ` lower-cases to two characters, and every highlight after it would drift */
 	it('keeps the length across a letter that lower-cases to two', () => {
 		const text = 'İstanbul Ward';
 		const folded = foldForSearch(text);

@@ -135,10 +135,11 @@ export class RollJournal {
 	 * Sinks to the persistent `log.jsonl`, injected by CombatVM so this module stays
 	 * storage-agnostic (both no-ops when unset — tests, previews).
 	 *
-	 * `persist` appends a completed roll. `persistRevision` REPLACES the line a roll already wrote:
-	 * an amendment (advantage applied after the fact, a Savage Attacker reroll) is not a new roll, it
-	 * changes what that roll was decided as — and without this the correction lived only until the
-	 * page reloaded, while the pill happily offered to amend the rehydrated one again.
+	 * `persist` appends a completed roll. `persistRevision` REPLACES the line a roll already
+	 * wrote: an amendment (advantage applied after the fact, a Savage Attacker reroll) is not a
+	 * new roll, it changes what that roll was decided as — and without this the correction would
+	 * live only until the page reloads, while the pill would offer to amend the rehydrated one
+	 * again.
 	 */
 	constructor(
 		private readonly persist?: (entry: RollLogEntry) => void,
@@ -350,17 +351,13 @@ export class RollJournal {
 	};
 
 	/**
-	 * Change how a roll that already landed was rolled. First tap rolls one more d20 and keeps the
-	 * better; every tap after that switches between advantage and disadvantage, which only picks
-	 * the OTHER die of the pair already on the table — so the toggle can never manufacture a
-	 * better result, and a mis-tap is one tap from corrected.
+	 * Change how a roll that already landed was rolled. The first tap rolls one more d20 and keeps
+	 * the better; every later tap only picks the other die of the pair already on the table, so
+	 * tapping can never improve a result, and a mis-tap is one tap from corrected. Why adding the
+	 * die afterwards is RAW: `rules/dice.ts` ▸ `setAdvantage`.
 	 *
-	 * The player rolls first and amends only if the roll turns out to have been advantaged, which is
-	 * how tables actually play ("that has advantage" once the die is down) and is RAW-exact rather
-	 * than a fudge. Whether they were ENTITLED to it is table trust, not ours to police.
-	 *
-	 * The record stays truthful: the amended entry says it was changed after the fact and names the
-	 * die that lost, the same shape the Savage Attacker reroll writes.
+	 * Whether the player was ENTITLED to it is the table's to say. The entry records that it was
+	 * changed after the fact and names the die that lost.
 	 */
 	/** Re-read a landed roll's d20. With no `mode` it CYCLES (the d20 pill's one tap); with one it
 	 *  sets that mode outright, which is what spending 2014 Inspiration for advantage does — the

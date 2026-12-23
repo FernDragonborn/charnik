@@ -1,6 +1,6 @@
 /*
- * The plugin-host fixtures the three PLG suites each hand-rolled: a `PluginCtx` at a fixed level and
- * ability spread, and an effect carrying one token. Kept out of `fixtures.ts` so nothing outside the
+ * The plugin-host fixtures the plugin suites share: a `PluginCtx` at a fixed level and ability
+ * spread, and an effect carrying one token. Kept out of `fixtures.ts` so nothing outside the
  * effects tests imports the effects module by accident — the engine is removable by design.
  */
 import type { PluginCtx } from '#lib/effects/plugin-registry.ts';

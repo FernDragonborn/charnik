@@ -215,7 +215,7 @@ describe('rollPool · roll-manipulation (L1 reroll / min_die facts)', () => {
 	});
 
 	// the boundary itself: the rule is "≤ the threshold", so a die landing exactly ON it rerolls.
-	// Without this the `<=` could be a `<` and nothing would notice (a mutation proved it).
+	// Without this the `<=` could be a `<` and nothing would notice.
 	it('rerolls a die that lands exactly ON the threshold', () => {
 		const r = rollPool({ 6: 1 }, { rng: rngSequence(0.2, 0.7), reroll: 2 }); // d6 → 2 (=2) → 5
 		expect(r.total).toBe(5);
@@ -289,8 +289,9 @@ describe('rollFormula', () => {
 	});
 
 	it('SUBTRACTS a subtracted dice term instead of adding it', () => {
-		// the tray's own parser always read `-1d4` as a penalty die; the formula path added it, so the
-		// same string came to two different numbers — and `issues` reported nothing either way
+		// the tray's own parser reads `-1d4` as a penalty die; were the formula path to add it, the
+		// same string would come to two different numbers — and `issues` would report nothing
+		// either way
 		expect(rollFormula('2d6-1d4', rngSequence(0.99, 0.99, 0.99)).total).toBe(8); // 12 − 4
 		const parsed = parseFormula('2d6-1d4');
 		expect(parsed).toEqual({
@@ -349,10 +350,10 @@ describe('parseLegacyExpr (reading a roll off disk that predates `dice`)', () =>
 });
 
 /*
- * The record is the DICE now, not the string. What matters is that a roll answers with what happened
- * at all, that the string it still emits is a faithful rendering of that, and that a
- * roll read back off disk arrives in the same shape as one just rolled — no caller should ever have
- * to know which of the two it is holding.
+ * The record is the DICE, not the string. What matters is that a roll answers with what happened
+ * at all, that the string it still emits is a faithful rendering of that, and that a roll read
+ * back off disk arrives in the same shape as one just rolled — no caller should ever have to know
+ * which of the two it is holding.
  */
 describe('Rolled.dice — the record, with `expr` as its rendering', () => {
 	it('records every die with what it showed, what it counted for, and what drew it', () => {
@@ -360,7 +361,7 @@ describe('Rolled.dice — the record, with `expr` as its rendering', () => {
 			{ 20: 1 },
 			{ rng: rngSequence(0.1, 0.5), minDie: 10, bonusDice: [{ sides: 4, count: 1, sign: -1 }] },
 		);
-		// floored: it showed 3, it counted 10 — the two numbers the old string had to encode
+		// floored: it showed 3, it counted 10 — the two numbers a string has to encode
 		expect(r.d20s).toEqual([
 			{ sides: 20, value: 10, face: 3, sign: 1, detail: '3→10', role: DIE_ROLE.pool },
 		]);
@@ -425,8 +426,8 @@ describe('parseLegacyExpr · advantage-only pool', () => {
  * mode, and — the point of the whole model — that only the first switch ever draws a die.
  */
 describe('setAdvantage', () => {
-	/** A d20 roll as it comes back off DISK — an entry written before `Rolled` carried its dice, so
-	 *  the amend path is exercised against exactly the shape the legacy reader hands it. */
+	/** A d20 roll as it comes back off DISK — an entry without its dice, so the amend path is
+	 *  exercised against exactly the shape the legacy reader hands it. */
 	const rolled = (expr: string, total: number, natural?: number): Rolled =>
 		rehydrateRoll({ expr, total, ...(natural !== undefined ? { natural } : {}) });
 	const adv = (r: Rolled, rng?: Rng) => setAdvantage(r, ADVANTAGE_MODE.advantage, rng);
@@ -528,8 +529,8 @@ describe('cycleAdvantage', () => {
 		expect(none?.expr).toBe(start.expr);
 	});
 
-	// the bug this model exists to kill: neutral keeps the second die: deleted, the next tap would
-	// draw a fresh one and a player could keep lapping until they liked the result
+	// neutral keeps the second die: deleted, the next tap would draw a fresh one and a player could
+	// keep lapping until they liked the result
 	it('never draws a second time — a full lap keeps the same two dice', () => {
 		let r: Rolled | null = plain('d20(7) +4', 11);
 		r = cycleAdvantage(r, () => 0.9); // the one draw: 19
@@ -628,7 +629,7 @@ describe('rollPool · crits', () => {
 
 /*
  * Properties, not examples. These four pin what must be true of EVERY roll, whatever it drew, and
- * they are the ones the design argued from rather than a coverage exercise.
+ * they are the rules the design rests on rather than a coverage exercise.
  */
 describe('rollPool · properties', () => {
 	/** A pool of 1–4 groups over the real die sizes, so a property covers shapes an example can't. */

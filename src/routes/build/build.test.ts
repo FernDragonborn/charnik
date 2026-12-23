@@ -142,7 +142,7 @@ async function graphOf(): Promise<ContentGraph> {
 		'species_srd.csv': [
 			'id,systems,source,name_en,effects,size,speed,creature_type,skill_choice,feat_choice',
 			`hardy,5.5e,${S},Hardy,flat_bonus:con+2,medium,30,humanoid,,`,
-			// the shape PLAYTEST-SPECIES-GRANTS exists for: a species whose grant is a CHOICE
+			// a species whose grant is a CHOICE
 			`gifted_kin,5.5e,${S},Gifted Kin,,medium,30,humanoid,1,"alert,tough"`,
 			`open_kin,5.5e,${S},Open Kin,,medium,30,humanoid,,any`,
 		].join('\n'),
@@ -244,8 +244,8 @@ describe('BuildVM · hydrate → assemble round-trip (behavioral)', () => {
 	});
 
 	it('a round trip with NOTHING clicked changes no play-side decision the save recorded', () => {
-		// the guard the dropped-field family needed: `attuned`, then `base` (which weapon a template
-		// magic item IS), then every prepared flag were each lost by a mapper that copies field by field
+		// a mapper that copies field by field loses whichever it does not name: `attuned`, `base`
+		// (which weapon a template magic item IS), a prepared flag
 		const saved = savedCharacter();
 		saved.build.inventory = [
 			inventoryRow({
@@ -427,7 +427,7 @@ describe('BuildVM · hydrate → assemble round-trip (behavioral)', () => {
 	it('a level-up that lands before the content graph does not double the carried boost (B1)', () => {
 		build.draft.name = 'Asi';
 		// level 6 is a Fighter-only ASI level: the fallback the builder uses with no graph does not
-		// know about it, which is what made the timing matter
+		// know about it, which is what makes the timing matter
 		build.draft.classes = [
 			{ ...newClassRow(), classId: `class:${S}:fighter`, subclassId: null, level: 6 },
 		];
@@ -614,8 +614,8 @@ describe('BuildVM · hydrate → assemble round-trip (behavioral)', () => {
 	});
 
 	it('a level set before the class does NOT lock that class out at 20', () => {
-		// `totalLevel`'s `|| 1` is a display floor; when it entered the arithmetic, taking the first
-		// class was computed as level + 1 — so a blank row walked to 20 could never be filled
+		// `totalLevel`'s `|| 1` is a display floor; in the arithmetic, it would compute taking the
+		// first class as level + 1 — so a blank row walked to 20 could never be filled
 		build.draft.classes = [{ ...newClassRow(), classId: null, subclassId: null, level: 20 }];
 		build.classRows.setClass(0, `class:${S}:fighter`);
 		expect(build.draft.classes[0]?.classId).toBe(`class:${S}:fighter`);
@@ -676,8 +676,8 @@ describe('BuildVM · hydrate → assemble round-trip (behavioral)', () => {
 			guid: 'older-draft',
 			savedAt: new Date().toISOString(),
 			summary: { name: 'Old', classes: '', level: 1, system: '5.5e' },
-			// no slotFeatSkills and no inventory (fields that did not exist yet), a level nothing can
-			// hold, and a generation method that was never one
+			// no slotFeatSkills and no inventory (an older draft has neither), a level nothing can
+			// hold, and a generation method that is not one
 			draft: {
 				name: 'Old',
 				classes: [{ ...newClassRow(), classId: `class:${S}:wizard`, subclassId: null, level: 99 }],
@@ -1140,9 +1140,8 @@ describe('BuildVM · hydrate → assemble round-trip (behavioral)', () => {
 	});
 
 	/*
-	 * PLAYTEST-SPECIES-GRANTS. A species that grants an ability boost and nothing else was the whole
-	 * of what the content could say; these are the other two grants, and both are a CHOICE — a fixed
-	 * grant is what `effects` has always been for.
+	 * The two species grants besides an ability boost, and both are a CHOICE — a fixed grant is
+	 * what `effects` is for.
 	 */
 	it('a species that grants a skill asks for it on a count of its OWN, not the class one', () => {
 		build.draft.speciesId = `species:${S}:gifted_kin`;

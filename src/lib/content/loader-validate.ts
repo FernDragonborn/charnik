@@ -1,9 +1,9 @@
 /*
  * The loader's cross-row checks: what can only be judged once every file is in — a join that
- * resolves to nothing, a class that asks for a subclass its edition does not ship, a tag whose value
- * stopped being a number when the column folded into `tags`, and prose translated halfway.
+ * resolves to nothing, a class that asks for a subclass its edition does not ship, a tag whose
+ * value has to be a number and is not, and prose translated halfway.
  *
- * Split from `loader.ts` because none of it is loading: the loader hands over the indexed rows and
+ * Apart from `loader.ts` because none of it is loading: the loader hands over the indexed rows and
  * gets issues back. Same contract as everything else here — a defect is an ISSUE, never a throw.
  */
 import { PROSE_BASES, type ContentType } from './schemas';

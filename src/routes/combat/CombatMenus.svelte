@@ -54,19 +54,16 @@
 	const MIN_MENU_HEIGHT = 240;
 
 	/**
-	 * Where the dropdown sits, in viewport coordinates: under its button, re-measured from it. A menu
-	 * opened with NO button (the tray seam's centered one) keeps the placement it was given.
+	 * Where the dropdown sits, in viewport coordinates: under its button, re-measured from it. A
+	 * menu opened with NO button (the tray seam's centered one) keeps the placement it was given.
 	 *
-	 * `clamp` is for PLACING it — a menu opened near the bottom edge is pulled up so it fits. It is
-	 * deliberately off while following a scroll: clamping there would pin the menu to the top of the
-	 * screen while the button it belongs to scrolled away underneath, which is a menu pointing at
-	 * nothing. It scrolls off with its button instead.
+	 * `clamp` is for placing it: a menu opened near the bottom edge is pulled up so it fits. It is
+	 * off while following a scroll, where it would pin the menu to the screen while its button
+	 * scrolls away.
 	 *
-	 * The HEIGHT is capped in BOTH modes, which is a different job from the clamp and the reason a
-	 * menu could still end up cut off at the bottom: hiding a row shortens the panel behind it,
-	 * which moves the anchor without the menu's own size changing, so neither the resize observer
-	 * nor the open-time clamp fires — only the scroll follow. Capping the height instead of the
-	 * top cannot pin the menu anywhere: it just stops it being taller than the room it has.
+	 * The HEIGHT is capped in both modes. A press inside the menu can shorten the panel behind it,
+	 * which moves the anchor without resizing the menu, so only the scroll follow notices; without
+	 * the cap the menu would then run off the bottom.
 	 */
 	function place(clamp: boolean): void {
 		if (!overlay || !popEl || drawer) return;
@@ -125,9 +122,10 @@
 			spendDismissingPress(e);
 			combat.overlay = null;
 		};
-		// The first place() measures a menu whose body has not laid out yet, so the clamp above ran
-		// against a height of nothing and a tall menu still hung off the bottom. The same observer
-		// covers a menu that RESIZES while open — the add-effect list shortens as its filter narrows.
+		// The first place() measures a menu whose body has not laid out yet, so the clamp above
+		// runs against a height of nothing and a tall menu would still hang off the bottom. The
+		// same observer covers a menu that RESIZES while open — the add-effect list shortens as its
+		// filter narrows.
 		const refit = new ResizeObserver(reflow);
 		refit.observe(popEl);
 		// and what is in it: a box at its height cap does not change size when its content grows
@@ -280,10 +278,10 @@
 		box-shadow: 0 18px 40px var(--color-overlay);
 		padding-bottom: var(--space-1-5);
 	}
-	/* the roll log's row does not fit the menu width — at 300px the d20 pair wrapped, which drew as a
-	   two-line blob. The row is the fixed thing here (it is the same RollRow everywhere); the menu is
-	   what gives, and it gives more since a roll became two labelled boxes: at 360px a crit's pool
-	   started folding into a four-wide column of dice. */
+	/* the roll log's row does not fit the menu width — at 300px the d20 pair would wrap into a
+	   two-line blob. The row is the fixed thing here (it is the same RollRow everywhere); the menu
+	   is what gives, and a roll is two labelled boxes: even at 360px a crit's pool would fold into
+	   a four-wide column of dice. */
 	.popup.wide {
 		width: min(440px, calc(100vw - 1.5rem));
 	}

@@ -2,8 +2,8 @@
  * The rarity BAND a picker is showing, as a filter the panes share.
  *
  * "No rarity" is a rung of the ladder rather than a separate switch: mundane is what a row with an
- * empty `rarity` IS in the data (`content.md`), and it is where a starting character shops — the SRD
- * ships 234 magic rows against 149 priced mundane ones, so an unfiltered list buries the basics.
+ * empty `rarity` IS in the data (`content.md`), and it is where a starting character shops — the
+ * SRD ships more magic rows than priced mundane ones, so an unfiltered list buries the basics.
  */
 import { ITEM_CATEGORIES, RARITIES } from '#lib/content/schemas.ts';
 import { itemRarities } from '#lib/content/options.ts';

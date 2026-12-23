@@ -1,7 +1,7 @@
 <script lang="ts">
 	// DEV-ONLY preview of the content-metadata review modal. Not linked from the app; open
-	// /dev/meta to see it live. Drives the modal with issues derived the same way the loader will —
-	// from underfilled CSV headers. Remove once the modal is wired into the real load flow.
+	// /dev/meta to see it live. Drives the modal with issues derived the way the loader derives
+	// them — from underfilled CSV headers.
 	import ContentMetaModal from '#lib/components/ContentMetaModal.svelte';
 	import { parseContentDirectives, checkFileMeta } from '#lib/content/meta.ts';
 

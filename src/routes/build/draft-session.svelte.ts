@@ -1,9 +1,8 @@
 /*
  * The unfinished build as a thing that outlives the tab.
  *
- * Split from BuildVM because it is the only part of the builder that touches storage, and because
- * the view-model is at its line budget. The host is declared structurally (like InspectorHost next
- * door) so the two modules stay acyclic.
+ * Apart from BuildVM because it is the only part of the builder that touches storage. The host is
+ * declared structurally (like InspectorHost next door) so the two modules stay acyclic.
  */
 import { toast } from '#lib/toast/toast.ts';
 import { t } from '#lib/i18n/index.ts';
@@ -60,8 +59,8 @@ export class DraftSession {
 	private bodyOf = (host: DraftSessionHost): string =>
 		JSON.stringify([$state.snapshot(host.draft), [...host.classPicks]]);
 
-	/** The write in flight, so `discard` can wait for it: a write that started before Create and
-	 *  landed after the delete put the finished build back as a draft. */
+	/** The write in flight, so `discard` can wait for it: a write that starts before Create and
+	 *  lands after the delete would put the finished build back as a draft. */
 	private landing: Promise<void> = Promise.resolve();
 
 	/** Write the draft, or remove it once there is nothing left worth keeping. Safe to call at any

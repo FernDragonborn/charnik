@@ -9,8 +9,8 @@ import { characterSchema, newCharacter, type Character, classRow } from './schem
 import { loadPacks } from '../../test-support/real-content';
 
 /*
- * End-to-end spellcasting derive (data → access → rules → per-class profile). Locks the L1 slot
- * branch (single vs multiclass), L2 (warlock pact separate), and L11 (a DC PER caster class).
+ * End-to-end spellcasting derive (data → access → rules → per-class profile). Locks the slot
+ * branch (single vs multiclass), the warlock's separate pact slots, and a DC PER caster class.
  */
 const CLASS = 'id,systems,source,name_en,hit_die,saves,caster,spell_ability';
 const cls = (id: string, caster: string, ab: string) =>
@@ -421,7 +421,7 @@ describe.each([
 				row('cleric,SYS,SRC,cleric,d8,"wis,cha",full,wis,prepared,'),
 				row('sorcerer,SYS,SRC,sorcerer,d6,"con,cha",full,cha,,'),
 				row('warlock,SYS,SRC,warlock,d8,"wis,cha",pact,cha,,'),
-				// a homebrew class written before the column existed: the boolean still means something
+				// a homebrew class without the column: the boolean still means something
 				row('skald,SYS,SRC,skald,d8,"dex,cha",full,cha,,true'),
 			].join('\n'),
 		);

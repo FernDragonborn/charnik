@@ -149,9 +149,9 @@ describe('PickerReading — the walk from an option that holds focus', () => {
 
 	it('…including on a host that HAS an onenter — the languages pane, where it mattered', () => {
 		// a language has no article to read, so `LanguagesPane` supplies `onenter` for the walk
-		// from the search box. Passed through to `fromOptions` it cancelled the focused chip's own
-		// click and toggled the HIGHLIGHTED language instead — ui.md, "Enter is identical to a left
-		// click"
+		// from the search box. Passed through to `fromOptions` it would cancel the focused chip's
+		// own click and toggle the HIGHLIGHTED language instead — ui.md, "Enter is identical to a
+		// left click"
 		const toggled: string[] = [];
 		const { state, reading } = picker({ onenter: (id) => toggled.push(id) });
 		state.previewId = IDS[0] ?? null;

@@ -1,8 +1,8 @@
 /*
  * Row lookups and the two slot sentinels the build view-model and its subsystems both need.
  *
- * A LEAF on purpose (§7.4b): the view-model imports `feat-slots`, which needs these, so holding them
- * in the view-model makes the two import each other. It re-exports everything here, so importing
+ * A LEAF on purpose: the view-model imports `feat-slots`, which needs these, so holding them in
+ * the view-model makes the two import each other. It re-exports everything here, so importing
  * either module works.
  */
 import { foldForSearch } from '#lib/util/search-fold.ts';
@@ -69,9 +69,9 @@ export function filterByName<T extends LoadedRow>(rows: T[], query: string): T[]
 /**
  * The article model for a row, in the locale the UI is being read in.
  *
- * `buildDetail` takes a locale because the compendium and the translator pass their own; everything
- * in the builder means "the one the user is reading", and four places said so a character at a time.
- * An item's article explains its property words from the loaded content, like the compendium's.
+ * `buildDetail` takes a locale because the compendium and the translator pass their own;
+ * everything in the builder means "the one the user is reading". An item's article explains its
+ * property words from the loaded content, like the compendium's.
  */
 export const rowDetail = (row: LoadedRow | undefined, type: ContentType): DetailModel | null =>
 	row

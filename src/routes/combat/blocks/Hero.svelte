@@ -149,8 +149,8 @@
 		color: var(--color-resource);
 		font-weight: 600;
 	}
-	/* it reads as the text it replaced — the line says the same words — and marks itself as a control
-	   the way every other inline one here does: on hover, and under the keyboard's focus ring */
+	/* it reads as the line's own words, and marks itself as a control the way every other inline
+	   one here does: on hover, and under the keyboard's focus ring */
 	.levelup {
 		padding: 0;
 		border: 0;

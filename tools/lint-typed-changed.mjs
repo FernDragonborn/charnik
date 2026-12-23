@@ -1,10 +1,11 @@
 /*
  * The type-aware lint pass, scoped to what you touched.
  *
- * `pnpm lint:typed` takes ~9m30 over the whole repo, and almost all of it is per-file work: building
- * the TypeScript program costs ~11 s and then every file is linted with type information. Measured
- * here, one changed file and eight changed files both finish in ~11 s — so the scoped pass is the
- * same check at 1/50 the wait, which is the difference between running it and not.
+ * `pnpm lint:typed` takes over eleven minutes over the whole repo, and almost all of it is
+ * per-file work: building the TypeScript program costs ~11 s and then every file is linted with
+ * type information. Measured here, one changed file and eight changed files both finish in ~11 s —
+ * so the scoped pass is the same check at a fraction of the wait, which is the difference between
+ * running it and not.
  *
  * It does NOT replace the full pass. A type-aware rule can fire in a file you did not edit: widen a
  * return type to `Promise<T>` and the floating promise appears in its callers. The full

@@ -254,7 +254,7 @@ export class SpellPicks {
 	 * The charge follows `casterForSpell` — the one attribution rule the play sheet and the
 	 * picker's own tally already share. Refusing on "any class whose list holds it" instead is a
 	 * different rule from the one that counts: a Cleric 5 / Wizard 5 who is full on cleric picks
-	 * was refused *Cure Wounds* as a Wizard, even though nothing would ever have charged it to the
+	 * would be refused *Cure Wounds* as a Wizard, even though nothing would ever charge it to the
 	 * cleric.
 	 */
 	private blockedByCap(ref: string): boolean {

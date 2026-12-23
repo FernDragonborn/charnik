@@ -92,9 +92,9 @@ export type ArmorCategory = ArmorWeight | 'shield';
 export const ARMOR_CATEGORIES: readonly ArmorCategory[] = [...ARMOR_WEIGHTS, 'shield'];
 export const WEAPON_CATEGORIES: readonly WeaponCategory[] = ['simple', 'martial'];
 
-/** Tags whose value must be a whole number. Folding a column into a list costs zod's validation of
- *  it — `ac: optInt` rejected `"eleven"` by column name, `ac:eleven` inside a list is just a string —
- *  so these are re-checked at load and a bad one becomes a content-health issue, never a silent 0. */
+/** Tags whose value must be a whole number. A tag is part of one string to zod, which lets
+ *  `ac:eleven` through, so these are checked at load and a bad one becomes a content-health issue,
+ *  never a silent 0. */
 export const NUMERIC_TAGS: readonly string[] = [ITEM_TAG.ac, ITEM_TAG.dexCap, ITEM_TAG.strMin];
 
 /** What a tag is CALLED. The name is an id (`two_handed`) and the catalog holds the word for it, so

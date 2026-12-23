@@ -78,8 +78,8 @@ export function rollerSources(
 	system: string | undefined,
 	active: ActiveRollSource[],
 ): NamedRollSource[] {
-	// conditions and runtime effects are ONE type now (CONDEFF), so the roller's vocabulary is one
-	// list rather than two joined here — which is the shape that made Poisoned typeable at all
+	// conditions and runtime effects are ONE type, so the roller's vocabulary is one list, and
+	// Poisoned is typeable like Bless
 	const rows = graph && system ? graph.list('effect', { system }) : [];
 	const locales = graph ? localesOf(graph) : ['en'];
 	const byName = new Map<string, NamedRollSource>();

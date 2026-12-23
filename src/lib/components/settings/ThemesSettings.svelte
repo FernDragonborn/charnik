@@ -50,7 +50,8 @@
 	const persist = (theme: CustomTheme) =>
 		sayIfFails($_('settings.themes.saveFailed'), writeThemeFile(getUserStorage(), theme));
 	// edits (typing a hex) debounce their file write; the live preview is instant regardless. One
-	// timer PER theme: a shared one let an edit to a second theme cancel the first one's save.
+	// timer PER theme: a shared one would let an edit to a second theme cancel the first one's
+	// save.
 	const saveTimers = new Map<string, ReturnType<typeof setTimeout>>();
 	function scheduleSave(id: string) {
 		clearTimeout(saveTimers.get(id));

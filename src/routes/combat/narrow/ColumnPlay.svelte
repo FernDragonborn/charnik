@@ -357,9 +357,9 @@
 		font-weight: 600;
 		border-bottom-color: var(--color-accent);
 	}
-	/* positioned, so a `.visually-hidden` label (absolute) scrolls inside the column it belongs to; left
-	   to the document, those labels stretched it 800px past the window, and anything that scrolls a row
-	   into view scrolled the whole screen away from the last roll */
+	/* positioned, so a `.visually-hidden` label (absolute) scrolls inside the column it belongs
+	   to; left to the document, those labels would stretch it past the window, and anything that
+	   scrolls a row into view would scroll the whole screen away from the last roll */
 	.pane-body {
 		position: relative;
 		flex: 1;

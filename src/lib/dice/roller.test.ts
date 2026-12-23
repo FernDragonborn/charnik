@@ -320,8 +320,8 @@ describe('issues', () => {
 	});
 
 	it('blocks on a name the vocabulary knows TWICE, even on a damage line', () => {
-		// the resolver answers with an ambiguous raw pill; a plain unknown word would become a damage
-		// type here, which is how an ambiguous Bless typed the damage and dropped its +1d4
+		// the resolver answers with an ambiguous raw pill; a plain unknown word would become a
+		// damage type here, which is how an ambiguous Bless would type the damage and drop its +1d4
 		const ambiguous: RollerResolver = () =>
 			pill({ kind: PILL_KIND.raw, text: 'ray', ambiguous: true });
 		const line = addToken(emptyLine(ROLLER_ROLE.damage), 'ray', ambiguous);

@@ -155,7 +155,7 @@ export const readsOf = (
 };
 
 /** Tarjan SCCs, with an explicit stack: content decides the node count, and a chain of a few
- *  thousand resource tokens overflowed the call stack of the recursive form.
+ *  thousand resource tokens would overflow the call stack of a recursive form.
  *  Components are emitted sinks-first (reverse topological order of the condensation). */
 export function stronglyConnected(n: number, adj: ReadonlyArray<ReadonlySet<number>>): number[][] {
 	const index = new Array<number>(n).fill(-1);

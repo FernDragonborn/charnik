@@ -101,8 +101,8 @@
 	}
 
 	onMount(combat.load);
-	// D8: expose the rich combat tray through the DiceTrayRequest seam while this route is mounted,
-	// so a generic RollButton in a panel opens the real tray (not the instant-roll fallback).
+	// Expose the rich combat tray through the DiceTrayRequest seam while this route is mounted, so
+	// a generic RollButton in a panel opens the real tray (not the instant-roll fallback).
 	onMount(combat.registerTray);
 
 	// A sheet can change with no action at all — content reloaded, a source or a plugin switched —
@@ -113,7 +113,7 @@
 	});
 
 	// A conditional ability's window opening is a thing that HAPPENS, and the sheet is where it is
-	// noticed — the panel already greys a closed one, but nothing said when it stopped being closed.
+	// noticed — the panel greys a closed one, which says nothing at the moment it opens.
 	$effect(() => {
 		combat.resources.noticeOpenedWindows();
 	});
@@ -139,8 +139,8 @@
 		if (!c) return;
 		// deep-track play AND ui AND build — combat mutates all three (togglePin/panelColumns →
 		// c.ui, togglePrepared → c.build.spells), and saveCharacterToStore writes the whole
-		// character. Tracking only c.play meant pin/prepared/layout edits never scheduled a save →
-		// lost on restart.
+		// character. Tracking only c.play would leave pin/prepared/layout edits with no save
+		// scheduled → lost on restart.
 		JSON.stringify(c.play);
 		JSON.stringify(c.ui);
 		JSON.stringify(c.build);
@@ -172,8 +172,8 @@
 	);
 
 	// Publish this character's derive-time issues to content-health. It must NOT clear on unmount:
-	// the health panel lives in Settings — a different route — so wiping on leave meant these
-	// issues could never actually be read. The next derive overwrites them, and the panel labels
+	// the health panel lives in Settings — a different route — so wiping on leave would mean these
+	// issues can never actually be read. The next derive overwrites them, and the panel labels
 	// whose character they belong to; only "no character at all" clears.
 	$effect(() => {
 		const c = combat.character;

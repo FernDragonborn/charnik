@@ -388,12 +388,12 @@ export class SpellCasting {
 	// tap a spell's prep dot to prepare/unprepare it (always-prepared can't be unset)
 	togglePrepared = (r: SpellRow) => {
 		if (!this.host.character) return;
-		// by the REF, which is what a spell IS (`type:source:id`): matching on the bare id made two
-		// same-id spells from two packs one spell, and the first entry always won — so tapping the prep
-		// dot on one flipped the other and read as a no-op
+		// by the REF, which is what a spell IS (`type:source:id`): matching on the bare id would
+		// make two same-id spells from two packs one spell, the first entry always winning — so
+		// tapping the prep dot on one would flip the other and read as a no-op
 		const spells = spellEntries(this.host.character, this.host.sheet);
 		const sp = spells.find((s) => s.spell === r.ref);
-		// A18-tail: per-class cap gate via the ONE shared seam (identical in the spellbook)
+		// Per-class cap gate via the ONE shared seam (identical in the spellbook)
 		const res = canTogglePreparedFor({
 			spells,
 			sheet: this.host.sheet,

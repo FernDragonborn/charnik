@@ -209,11 +209,11 @@
 				<span class="roll-face {tone(c)}" class:d20={c.sides === 20}>{face(c)}</span>
 			{/each}
 			{#if a.dropped !== undefined}
-				<!-- the die the rule threw away is a FACT about the roll, but not one of its answers: it
-				     stays collapsed until the card is hovered or focused, then slides out dimmed beside the
-				     die that won. Struck-through was the old treatment and lost: at this size the line
-				     turns a digit into a blob. Where there is no hover (touch, or reduced motion) it is
-				     simply always out — a state you cannot reach is a state that does not exist. -->
+				<!-- the die the rule threw away is a FACT about the roll, but not one of its
+				     answers: it stays collapsed until the card is hovered or focused, then slides
+				     out dimmed beside the die that won. Never struck through: at this size the line
+				     turns a digit into a blob. Where there is no hover (touch, or reduced motion) it
+				     is simply always out — a state you cannot reach is a state that does not exist. -->
 				<span class="roll-dropped">
 					<span class="roll-die-divider"></span>
 					<span class="roll-face dropped-die">{a.dropped}</span>
@@ -442,9 +442,9 @@
 		</div>
 	{/if}
 	<!-- the note is a RECORD (an upcast's provenance, an amendment) and records belong in the log,
-	     which is one tap away and renders it in full. On a one-line strip it is permanent space for a
-	     few seconds of value, and for an amendment it is redundant besides: the cue in the d20 and the
-	     struck-through die already say the roll was changed. Kept as the strip's tooltip. -->
+	     which is one tap away and renders it in full. On a one-line strip it is permanent space for
+	     a few seconds of value, and for an amendment it is redundant besides: the cue in the d20 and
+	     the dropped die already say the roll was changed. Kept as the strip's tooltip. -->
 	{#if model.note && !strip && !attackLog}<span class="roll-note" class:said={model.kind}>
 			{#if !model.kind}<Icon name="arrow-up" size={11} />{/if}
 			{model.note}
@@ -610,8 +610,8 @@
 		padding: 0 var(--space-4) var(--space-3);
 	}
 	/* NOT `flex-wrap: wrap`: the toast sizes itself with `width: max-content`, and a wrapping flex
-	   container reports its largest ITEM as that — so the two halves stacked on a card with room for
-	   both. They share the line and shrink; the phone case is the media query at the end. */
+	   container reports its largest ITEM as that — so the two halves would stack on a card with
+	   room for both. They share the line and shrink; the phone case is the media query at the end. */
 	.roll-lane {
 		display: flex;
 		align-items: stretch;
@@ -619,12 +619,13 @@
 	}
 	/* Each box is as wide as ITS content, not half the card: a to-hit box holds one bracket and a
 	   modifier, a damage box can hold three types with their dice, and splitting the width evenly
-	   left the first with slack while the second ran into the card's edge. They shrink (min-width: 0)
-	   only where the card itself is capped. */
+	   would leave the first with slack while the second runs into the card's edge. They shrink
+	   (min-width: 0) only where the card itself is capped. */
 	.roll-box {
 		flex: 0 1 auto;
-		/* …down to a floor, so the two halves stay a PAIR. A miss puts one word in the damage box and
-		   content-sizing alone shrank it to that word, leaving a card of two mismatched stubs. */
+		/* …down to a floor, so the two halves stay a PAIR. A miss puts one word in the damage box
+		   and content-sizing alone would shrink it to that word, leaving a card of two mismatched
+		   stubs. */
 		min-width: 5.5rem;
 		display: flex;
 		flex-direction: column;
@@ -705,7 +706,7 @@
 		font-size: var(--font-size-micro);
 	}
 	/* A damage part is ONE bracket and normally short, so it is laid out as an unbreakable run —
-	   but a crit on a big pool is sixteen dice in that one bracket, and unbreakable meant it ran
+	   but a crit on a big pool is sixteen dice in that one bracket, and unbreakable it would run
 	   straight out of the card. Inside a card's formula a DAMAGE part may wrap and its bracket
 	   with it. Deliberately not the test's bracket (`.roll-to-hit` above stays `nowrap`): that one
 	   grows by a few pixels when the dropped die slides out, and in a toast — narrower than the
@@ -715,9 +716,10 @@
 	.roll-formula .roll-dice-group {
 		flex-wrap: wrap;
 		white-space: normal;
-		/* and both must be ALLOWED to be narrower than their content, or wrapping never gets the chance:
-		   a damage part is `flex: none` everywhere else (a strip's parts must not squeeze each other),
-		   which kept it at its max-content width and ran a 20-die pool straight off the card. */
+		/* and both must be ALLOWED to be narrower than their content, or wrapping never gets the
+		   chance: a damage part is `flex: none` everywhere else (a strip's parts must not squeeze
+		   each other), which would keep it at its max-content width and run a 20-die pool straight
+		   off the card. */
 		flex: 0 1 auto;
 		min-width: 0;
 	}
@@ -858,15 +860,16 @@
 		max-width: 0;
 		opacity: 0;
 		overflow: hidden;
-		/* a zero-width flex item still takes the group's GAP, so the collapsed state held 4px of nothing
-		   and pushed the closing bracket out — `[15 ]` where a one-die roll reads `[15]`. The negative
-		   margin eats exactly that gap, in BOTH states, so the trade above stays exact. */
+		/* a zero-width flex item still takes the group's GAP, so the collapsed state would hold
+		   4px of nothing and push the closing bracket out — `[15 ]` where a one-die roll reads
+		   `[15]`. The negative margin eats exactly that gap, in BOTH states, so the trade above
+		   stays exact. */
 		margin-inline-start: calc(-1 * var(--space-1));
-		/* the margin travels WITH the width: left instant, it snapped the whole bracket 4px right at the
-		   first frame of the reveal. And the cap is 3ch, not a roomy 6 — max-width stops moving the
-		   moment it passes the die's own width, so a cap far above it spent most of the duration
-		   animating nothing while the fade ran on, which is what read as the slide ending early and the
-		   rest catching up afterwards. */
+		/* the margin travels WITH the width: left instant, it would snap the whole bracket 4px
+		   right at the first frame of the reveal. And the cap is 3ch, not a roomy 6 — max-width
+		   stops moving the moment it passes the die's own width, so a cap far above it would spend
+		   most of the duration animating nothing while the fade runs on, and the slide would read
+		   as ending early. */
 		transition:
 			max-width 140ms ease,
 			opacity 140ms ease;

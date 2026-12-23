@@ -138,18 +138,13 @@ export async function recoverInterruptedApplies(
 }
 
 /**
- * The registry describes what is INSTALLED, and a folder can leave without asking it: deleting the
- * pack in a file manager is a supported way to do anything here. An entry with no folder behind it
- * would list a pack that isn't there, offer to check it for updates, and — for a bundled one — show
- * it twice, once as installed and once as deleted-but-restorable.
+ * Drop the registry entry of a pack whose folder is gone: deleting a pack in a file manager is a
+ * supported way to do it. Left in place, the entry would list a pack that is not there, check it
+ * for updates and, for a bundled one, show it twice, as installed and as restorable.
  *
- * Forgetting is safe because it is self-healing: a bundled pack re-registers itself the moment its
- * files are back (`adoptShippedPacks`, right below), and a third-party one is re-registered by the
- * install that brings it back — WHICH IS WHY the in-flight guard is here rather than at the caller.
- * A pack being applied, renamed, rolled back or uninstalled has no folder for a moment
- * (`isPackWriteInFlight`), and a listing taken then says "uninstalled" about a pack that is merely
- * between two renames. Self-healing does not reach it: only a BUNDLED pack re-adopts itself, so a
- * third-party pack loses its repo URL and its pin with nothing left that knows where they came from.
+ * It stands back while a pack is being written (`isPackWriteInFlight`), when a folder is absent
+ * for a moment without having been deleted. A bundled pack would register itself again
+ * (`adoptShippedPacks`), but a third-party one would lose its repo URL and its pin for good.
  */
 export function forgetUninstalledPacks(installed: string[]): void {
 	if (isPackWriteInFlight()) return;
@@ -260,9 +255,8 @@ export async function seedShippedContent(
 		// refreshed where it is, never seeded again beside itself as a second copy of every row
 		const renamed = firstRun ? new Map<string, string>() : await pathsByContentId(to, root);
 		// RECURSIVE, because a pack may carry plugins in `plugins/<ns>/` (plugins.md §2) and a
-		// one-level listing dropped their code silently — while the pack DIFFER walked the same
-		// folder in full, so the two halves of "what is in this pack" disagreed about a bundled
-		// one.
+		// one-level listing would drop their code silently, while the pack DIFFER walks the same
+		// folder in full.
 		for (const shipped of await listFilesRecursive(from, root)) {
 			const bytes = await from.readBytes(shipped);
 			const path = (await to.exists(shipped))

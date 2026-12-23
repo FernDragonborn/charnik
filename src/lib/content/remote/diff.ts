@@ -1,16 +1,14 @@
 /*
  * What an update WOULD do, computed before anything is written.
  *
- * Two rules from the plan land here, and both are about not surprising the user:
- * - **A hand-edited file is never overwritten.** That rule already exists and is unit-tested for
- *   the shipped-content re-seed, so this reuses that rule (`isProtectedText`, the same one behind
- *   `isProtectedFromOverwrite`) rather than inventing a merge strategy: a file whose body no
- *   longer matches its own `#content-hash` was edited by the user, and their version wins.
- *  - **Removals are listed BEFORE applying, with what they would break.** Additions can't hurt
- *    anyone; a removed row can orphan a reference inside a character that is mid-campaign.
+ * - **A hand-edited file is never overwritten.** The rule is the shipped re-seed's own
+ *   (`isProtectedText`, which is also behind `isProtectedFromOverwrite`): a file whose body does
+ *   not match its `#content-hash` was edited by the user, and their version wins.
+ * - **Removals are listed BEFORE applying, with what they would break.** A removed row can orphan
+ *   a reference inside a character mid-campaign.
  *
- * Comparison is by GIT BLOB SHA, because that is what a repo tree listing gives us — so "did this
- * file change?" is answered without downloading a single byte.
+ * Files are compared by GIT BLOB SHA, which a repo tree listing states, so "did this file change?"
+ * is answered without downloading a byte.
  */
 import type { Storage } from '#lib/storage/types.ts';
 import { parseCsvTable } from '../csv-table';
@@ -105,9 +103,10 @@ export async function diffPack(
 			changes.push({ path: file.path, kind: FILE_CHANGE.added, sha: file.sha, expectLocal: null });
 			continue;
 		}
-		// ONE read, two questions: the blob SHA the remote is compared against, and whether the body
-		// still matches its own `#content-hash`. Asking the second one through the Storage seam read
-		// every file of every pack a second time, on every check and at every launch.
+		// ONE read, two questions: the blob SHA the remote is compared against, and whether the
+		// body still matches its own `#content-hash`. Asking the second one through the Storage
+		// seam would read every file of every pack a second time, on every check and at every
+		// launch.
 		const bytes = await storage.readBytes(path);
 		const expectLocal = await gitBlobSha(bytes);
 		const text = decoder.decode(bytes);
@@ -166,16 +165,14 @@ export function sourcesIn(csv: string): string[] {
 }
 
 /**
- * The source tags this pack currently claims ON DISK — the identity half of `source:id`.
+ * The source tags this pack claims ON DISK, the identity half of `source:id`.
  *
- * **Why this exists:** a pack that changes its `#content-source` is a NEW pack, never an update.
- * Identity is `source:id`, so a re-tag re-namespaces every row at once and breaks every character
- * reference that points at them — silently, since the files would otherwise look like ordinary
- * changed bytes. Comparing tags is the only thing standing between an upstream typo and a save
- * whose class, species and spells all resolve to nothing.
+ * A pack that changes its `#content-source` is a NEW pack, never an update: a new tag renames
+ * every row at once, and every character reference to them would resolve to nothing, while the
+ * files look like ordinary changed bytes. Comparing tags is what catches it.
  *
- * All of them, headers and rows: a pack may hold more than one, and only a source it does not hold yet
- * is a change. The first is the one its first file declares, which is what a refusal names.
+ * All of them, headers and rows: a pack may hold more than one, and only a source it does not hold
+ * yet is a change. The first is the one its first file declares, which is what a refusal names.
  */
 export async function localPackSources(storage: Storage, pack: string): Promise<string[]> {
 	const entries = (await storage.list(localPath(pack)).catch(() => []))

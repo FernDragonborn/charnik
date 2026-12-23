@@ -106,7 +106,7 @@ export class Inspector {
 	 * against the draft as it stands.
 	 *
 	 * `null` means nothing is being previewed, which is NOT the same as an option that moves no
-	 * number — and an empty array said both. The consumer falls back to "what the last take did"
+	 * number; an empty array would say both. The consumer falls back to "what the last take did"
 	 * when there is no preview, so conflating them would print the last take's rows beside an
 	 * option that changes nothing.
 	 */

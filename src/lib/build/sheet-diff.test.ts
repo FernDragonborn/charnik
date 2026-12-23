@@ -73,7 +73,7 @@ describe('diffSheets', () => {
 		const before = deriveSheet(duo, g);
 
 		// row 0 becomes a Fighter: the CLERIC loses spellcasting, the wizard is untouched — read
-		// positionally this said the wizard's DC got worse and never mentioned the cleric at all
+		// positionally this would say the wizard's DC got worse and never mention the cleric at all
 		const swapped = fighter();
 		swapped.build.classes = [
 			classRow({ class: `class:${S}:fighter`, level: 5 }),

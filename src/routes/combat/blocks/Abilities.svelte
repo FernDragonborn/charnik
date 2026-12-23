@@ -138,7 +138,7 @@
 	}
 	/* the ability cards are panels like every other block on the sheet, so they sit on
 	   --color-surface with their inner controls on --color-surface-2 (the HpPanel relationship),
-	   not the other way round — the inverted pair read as a different, darker kind of block. */
+	   not the other way round — inverted, the pair reads as a different, darker kind of block. */
 	.ability {
 		background: var(--color-surface);
 		border: var(--border-thin) solid var(--color-border);

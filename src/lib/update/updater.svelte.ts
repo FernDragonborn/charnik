@@ -13,8 +13,8 @@ export type UpdateStatus = 'idle' | 'available' | 'downloading' | 'installing' |
 const PROGRESS_EVENT = 'app-update-progress';
 const INSTALLING_EVENT = 'app-update-installing';
 
-// Dev-only preview flag: when set, `installUpdate` fakes the download instead of touching a real
-// (absent) handle. Guarded everywhere by import.meta.env.DEV so it tree-shakes out of production.
+// Dev-only preview flag: when set, `installUpdate` fakes the download instead of asking Rust for a
+// real one. Guarded everywhere by import.meta.env.DEV so it tree-shakes out of production.
 let fakeUpdate = false;
 
 /** The reactive updater state the chip reads. ANNOTATED rather than asserted per field: without a
@@ -60,7 +60,7 @@ export function simulateUpdateAvailable(): void {
 	updater.status = 'available';
 }
 
-// Dev-only: walk the reactive fields through download → install without a real handle or relaunch.
+// Dev-only: walk the reactive fields through download → install without a real release or relaunch.
 async function runFakeInstall(): Promise<void> {
 	updater.status = 'downloading';
 	for (let p = 0; p <= 100; p += 10) {

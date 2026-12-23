@@ -17,7 +17,7 @@ describe('characters as a file the player keeps', () => {
 		const roster = await listCharacters(storage);
 		expect(roster.map((r) => r.name)).toEqual(['Hero', 'Hero']);
 		expect(new Set(roster.map((r) => r.id)).size).toBe(2);
-		// an import kept the file's uid, the same character to anything keyed by it
+		// an import that kept the file's uid would be the same character to anything keyed by it
 		const uids = await Promise.all(
 			roster.map(async (r) => (await loadCharacter(storage, r.id)).character?.uid),
 		);

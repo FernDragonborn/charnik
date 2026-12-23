@@ -1,4 +1,4 @@
-/* a number past the save's range was stored, and every later save was refused */
+/* a number past the save's range, once stored, would have every later save refused */
 import { describe, expect, it } from 'vitest';
 import { characterSchema, newCharacter } from '#lib/character/schema.ts';
 import { setCoin } from './inventory';

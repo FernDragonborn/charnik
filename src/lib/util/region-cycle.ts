@@ -32,7 +32,7 @@ export function cycleRegion(event: KeyboardEvent): boolean {
 	if (!region) return false;
 	event.preventDefault();
 	// the first control that TAKES the focus: one inside a closed <details> is laid out in Chromium
-	// and so passes every geometry test, yet refuses focus — and the walk stood still on it
+	// and so passes every geometry test, yet refuses focus — and the walk would stand still on it
 	const took = [...region.querySelectorAll<HTMLElement>(FOCUSABLE)]
 		.filter(isShown)
 		.some((control) => {

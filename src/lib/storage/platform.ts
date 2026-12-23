@@ -5,9 +5,9 @@
  */
 
 /**
- * The one runtime environment the app can be executing in. This single enum replaces the two
- * scattered booleans (`browser` + `isTauri()`) that together encoded the same one fact — "where am
- * I running" — so every platform decision reads from one typed source with one detection point.
+ * The one runtime environment the app can be executing in. One enum rather than two booleans
+ * (`browser` + `isTauri()`) that together say one fact, so every platform decision reads from one
+ * typed source with one detection point.
  */
 export enum Platform {
 	/** Tauri desktop/mobile webview → real filesystem (TauriStorage) + seed content onto disk. */

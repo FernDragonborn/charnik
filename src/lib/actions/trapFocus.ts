@@ -7,19 +7,15 @@ export const FOCUSABLE =
 	'a[href], summary, button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
 
 /**
- * Trap keyboard focus inside a modal dialog — the accessibility half the `.dialog` shell leaves
- * open: backdrop-click + Escape close it, but Tab would still walk out into the page behind.
- * Applied to the dialog root, so the trap lives exactly as long as the dialog is open.
+ * Keeps the keyboard's focus inside a modal dialog. Applied to the dialog root, so the trap lives
+ * exactly as long as the dialog is open; `dismissOnEscape` on the same node is the way out.
  *
- * On mount it moves focus to the first answer in the dialog's footer (else the first focusable
- * child, else the panel itself), so keyboard users start inside and on the choice that declines;
- * Tab / Shift+Tab wrap at the ends instead of escaping; on destroy it restores focus to whatever was
- * focused before the dialog opened (so the trigger regains focus). Pairs with `dismissOnEscape` on
- * the same node.
+ * On mount the focus goes to the first answer in the dialog's footer, the choice that declines;
+ * failing that to the first focusable child, failing that to the panel itself. Tab and Shift+Tab
+ * wrap at the ends. On destroy the focus returns to whatever held it before the dialog opened.
  *
- * Pass an element to start focus THERE instead of on the first control — a dialog whose first button
- * isn't the one to land on (the data-move dialogs open on the safe choice, not the merging one).
- * Declaring it here beats a separate `$effect(() => btn.focus())` racing the action for the focus.
+ * Pass an element to start the focus there instead: the data-move dialogs open on the safe choice,
+ * not the merging one. A separate `$effect(() => btn.focus())` would race this action.
  */
 export const trapFocus: Action<HTMLElement, HTMLElement | null | undefined> = (node, initial) => {
 	const previouslyFocused = document.activeElement as HTMLElement | null;

@@ -236,16 +236,16 @@
 								{#if group.mixed}<span class="combat-row-marker">{qualifierOf(f)}</span>{/if}
 								{#if f.at !== undefined}<span class="combat-row-hint">{f.at}</span>{/if}
 								<!-- the pin is a real button beside the name, not inside the
-								     summary's click: a control nested in a control is what cost the
-								     keyboard its walk before. A pinned feature keeps its star
-								     outside Arrange, as a pinned spell does. -->
+								     summary's click: a control nested in a control costs the
+								     keyboard its walk. A pinned feature keeps its star outside
+								     Arrange, as a pinned spell does. -->
 								<MinePin kind={MINE_KIND.feature} {id} name={nameOf(f)} offered={layoutControls} />
 							</span>
 						</summary>
 						<!-- ArticleProse, not a plain <p>: a feature's text is Markdown in
-						     user-owned CSV, and printing it stripped collapsed every blank line into
-						     one wall of a paragraph. The EffectsPanel's ⓘ already reuses it for the
-						     same reason. -->
+						     user-owned CSV, and printing it stripped would collapse every blank line
+						     into one wall of a paragraph. The EffectsPanel's ⓘ already reuses it for
+						     the same reason. -->
 						<!-- the same rewrite control the compendium article carries, and BEFORE the prose so its
 			     floated pencil lands at the text's top-right. This is where a feature is actually READ
 			     — mid-session, on the panel — so a table's own wording has to be reachable from here

@@ -160,8 +160,9 @@ describe('editing pills', () => {
 	});
 
 	it('keeps a penalty die a penalty when its count is nudged', () => {
-		// the pill's TEXT is what an unfold puts back in the draft, so a nudge that dropped the sign made
-		// a double-click turn a Bane die into a bonus — an 8-point swing with nothing on screen to say so
+		// the pill's TEXT is what an unfold puts back in the draft, so a nudge that drops the sign
+		// would make a double-click turn a Bane die into a bonus — an 8-point swing with nothing on
+		// screen to say so
 		diceTray.prefill({
 			label: 'Save',
 			test: {
@@ -186,8 +187,8 @@ describe('editing pills', () => {
 	});
 
 	it('taking a pill out leaves a never-moved caret AT the end, not one token short of it', () => {
-		// the guard read `caretAt`, which clamps the AT_END sentinel to the line's length — so an
-		// untouched caret reported "in front of the last pill" and was materialised one place left
+		// `caretAt` clamps the AT_END sentinel to the line's length — a guard reading it would take
+		// an untouched caret for "in front of the last pill" and materialise it one place left
 		typeInto(0, '1d20 +3 +5 ');
 		diceTray.removePill(0, 0);
 		typeInto(0, '+9 ');
@@ -195,8 +196,8 @@ describe('editing pills', () => {
 	});
 
 	it('…and a bound still lands on the die it was typed for', () => {
-		// `addToken` binds the last die LEFT of the caret, so the same slip turned a Reliable Talent
-		// floor into an unaccounted fragment that blocked the roll
+		// `addToken` binds the last die LEFT of the caret, so the same slip would turn a Reliable
+		// Talent floor into an unaccounted fragment that blocks the roll
 		diceTray.addDamageLine();
 		typeInto(0, '1d6 1d20 ');
 		diceTray.removePill(0, 0);

@@ -36,8 +36,7 @@ const COMMON = new Set([
 	'instance_name',
 ]);
 
-/** Tags that keep a cell of their own, so folding eight item columns into one did not cost the
- *  detail view its vocabulary — an armour still says "STR min 15", not a word buried in a list.
+/** Tags that get a cell of their own: an armour says "STR min 15", not a word buried in a list.
  *  Everything else joins one "Properties" cell. The words come from `itemTag`, the one catalog that
  *  names a tag (`content/item-tags.ts`). */
 const CELL_TAGS = new Set([
@@ -51,7 +50,7 @@ const CELL_TAGS = new Set([
 	'stealth_disadvantage',
 	'attunement',
 ]);
-/** What a labelled tag with no value says, where plain "Yes" would be less than the column said. */
+/** What a labelled tag with no value says, where a plain "Yes" would say too little. */
 const BARE_TAG_VALUE: Record<string, string> = {
 	stealth_disadvantage: 'contentValue.disadvantage',
 	attunement: 'contentValue.required',

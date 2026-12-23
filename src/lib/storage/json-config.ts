@@ -39,18 +39,14 @@ const chains = new Map<string, Promise<void>>();
 const dirty = new Map<string, Map<string, unknown>>();
 
 /**
- * Replace one section, preserving every other key in the file. Fire-and-forget (queued); a write
- * failure never crashes the session or surfaces as an unhandled rejection — the change simply
- * isn't saved, which is the same posture the rest of the config layer takes.
+ * Replace one section, keeping every other key in the file. Fire-and-forget: a failed write is not
+ * saved, and never crashes the session.
  *
- * **Calls made before the queued flush starts COALESCE into it.** The natural way to call this is
- * once per changed thing, and the callers do exactly that: reconciling the pack registry against
- * the disk forgets each uninstalled pack and adopts each bundled one, so a content load would
- * otherwise read-merge-write `charnik.config.json` a dozen times over to persist one final state.
- * The value is read at EXECUTION time, so all of those writes were already producing identical
- * bytes — collapsing them changes nothing but the number of times the file is rewritten. Different
- * sections written in the same tick merge into the one write too, which is the case the per-file
- * chain existed for.
+ * **Calls made before the queued flush starts merge into it.** Callers write once per changed
+ * thing: a content load forgets each uninstalled pack and adopts each bundled one, which would
+ * otherwise rewrite `charnik.config.json` a dozen times. The value is read when the write runs, so
+ * every merged call persists the same final state. Different sections written in the same tick
+ * share the one write too.
  */
 export function writeConfigSection(
 	file: string,

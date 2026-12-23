@@ -1,6 +1,6 @@
 /*
- * Phase C of live reload: watch the content folder on disk and live-refresh the app when a CSV is
- * edited EXTERNALLY (in Excel, an editor, git…). Desktop-only (the web build has no such folder).
+ * Watch the content folder on disk and live-refresh the app when a CSV is edited EXTERNALLY (in
+ * Excel, an editor, git…). Desktop-only (the web build has no such folder).
  *
  * Safe by construction:
  *  - Debounced (300 ms) so a burst of events (editors write temp→rename; a save emits several) and a
@@ -18,21 +18,16 @@ let stop: (() => void) | null = null;
 let timer: ReturnType<typeof setTimeout> | undefined;
 
 /**
- * Is this path worth a rebuild? (measured.)
+ * Is this path worth a rebuild? A reload of every pack takes about a tenth of a second, so the
+ * whole graph is rebuilt rather than patched file by file: articles, the id index, locale
+ * discovery and ref resolution all span files. What is filtered is the path, because an editor's
+ * temp and lock files (`~$…`, `.goutputstream-…`, `spells.csv~`, vim's `4913`) would each cost a
+ * rebuild, several per save.
  *
- * A full reload of both shipped packs — read, hash, parse, validate, index, resolve — is **~90 ms
- * for 2866 rows**, so reparsing only the changed FILE would save under a tenth of a second on an
- * action a human performs by hand, in exchange for rebuilding `articles`, `byEffectiveId`, locale
- * discovery and `resolveRefs` incrementally — every one of which spans files. That trade is not
- * worth it.
- *
- * What is worth filtering is the PATH: an editor's temp and lock files (`~$…`, `.goutputstream-…`,
- * `spells.csv~`, vim's `4913`) would each cost a full rebuild plus a full re-render, several times
- * per save. The test is the ONE that already decides what a pack ships (`isPackFile`), so the
- * watcher and the pack differ can never disagree about what counts as content.
- *
- * Anything with no extension passes: on some platforms removing a folder emits only the folder's own
- * path, and a hand-deleted pack must not stay on screen until the next launch.
+ * The test is `isPackFile`, the one that decides what a pack ships, so the watcher and the pack
+ * diff agree on what counts as content. A path with no extension passes: on some platforms
+ * removing a folder reports only the folder's own path, and a pack deleted by hand must leave the
+ * screen.
  */
 export const affectsContent = (path: string): boolean =>
 	isPackFile(path) || !/\.[^./\\]+$/.test(path.replace(/[/\\]+$/, ''));

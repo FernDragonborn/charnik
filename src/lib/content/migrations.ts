@@ -170,7 +170,7 @@ export const CONTENT_MIGRATIONS: Partial<
 };
 
 /**
- * v2 → v3 (CONDEFF): the `negative` boolean becomes the `valence` open enum.
+ * v2 → v3: the `negative` boolean becomes the `valence` open enum.
  *
  * The rename is the whole of it, because the merge kept both files' names and both kinds' columns —
  * but the VALUE has to move, or a debuff written before the merge reads as `neutral` and renders as

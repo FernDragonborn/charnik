@@ -133,8 +133,8 @@
 </div>
 
 <style>
-	/* one slot per row: this card now sits in the narrower half of the pair, and a 280px minimum
-	   forced it to overflow rather than reflow. */
+	/* one slot per row: this card sits in the narrower half of the pair, where a 280px minimum
+	   would overflow rather than reflow. */
 	.slots {
 		display: grid;
 		grid-template-columns: minmax(0, 1fr);

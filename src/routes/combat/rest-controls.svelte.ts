@@ -197,8 +197,8 @@ export class RestControls {
 		const room = this.hdRecoverBudget - this.hdRecoverCount + now;
 		this.hdRecover = { ...this.hdRecover, [die]: Math.max(0, Math.min(spent, room, now + delta)) };
 	};
-	/** Press "Long": where the rest returns only SOME of the spent Hit Dice and they differ in size,
-	 *  ask which — pre-filled largest-first, so confirming at once is the rest it always was.
+	/** Press "Long": where the rest returns only SOME of the spent Hit Dice and they differ in
+	 *  size, ask which — pre-filled largest-first, so confirming at once is the default rest.
 	 *  Everywhere else there is nothing to ask and the rest is taken on the press. */
 	startLongRest = (e: Event) => {
 		if (!this.longRestAsksWhich && !this.optionGroups('long').length && !this.cantripChoice)

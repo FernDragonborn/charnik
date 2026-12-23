@@ -25,8 +25,8 @@
 	   the grip would be left hanging off the edge. */
 	flex-wrap: wrap;
 }
-/* the gap is between the head and the panel's body: a collapsed card has no body, and a margin left
-   under its head made the card 10px deeper at the bottom than at the top */
+/* the gap is between the head and the panel's body: a collapsed card has no body, and a margin
+   left under its head would make the card 10px deeper at the bottom than at the top */
 .panel-head:last-child {
 	margin-bottom: 0;
 }
@@ -55,9 +55,10 @@
 	font-size: var(--font-size-micro);
 	margin-inline-end: var(--space-1);
 }
-/* The grip is a SPAN with a button role, not a <button>: `svelte-dnd-action` discards a press whose
-   target has a `value` property, and every <button> has one — so a real button here silently ate the
-   drag (see PanelCard). The span carries the role, the tab stop and the key handler instead. */
+/* The grip is a SPAN with a button role, not a <button>: `svelte-dnd-action` discards a press
+   whose target has a `value` property, and every <button> has one — so a real button here would
+   silently eat the drag (see PanelCard). The span carries the role, the tab stop and the key
+   handler instead. */
 .drag-handle {
 	/* inline-FLEX, so the drawn glyph centres in the target: the mark is an `<Icon>`, never a
 	   typed character, and has no text baseline to sit on. */
@@ -98,8 +99,8 @@
 }
 /* A clone of the whole panel is as tall as the panel, and the tallest of them is taller than the
    window — impossible to aim, because the entire block has to come into view first. Hiding
-   everything but the head fixed the aim and cost the answer to "what am I carrying": a bare title
-   bar. So the clone is CAPPED instead, and faded where it is cut — enough of the panel to
+   everything but the head would fix the aim and cost the answer to "what am I carrying": a bare
+   title bar. So the clone is CAPPED instead, and faded where it is cut — enough of the panel to
    recognise it, never more than a hand can carry. The placeholder left behind still holds the
    panel's full height, so nothing jumps. */
 @keyframes drag-lift {
@@ -227,10 +228,11 @@ button.turn-pip {
 	flex-direction: column;
 	gap: var(--space-1);
 }
-/* the type picker is every damage type there is — a dozen-odd rows. Two columns because the list is
-   a CHOICE, not a search result: nothing is ranked, so height is all the single column was buying.
-   Filled column-FIRST (`grid-auto-flow: column` over an explicit row count), because the arrow keys
-   walk the list by index: row-major columns made ↓ jump sideways before it ever went down. */
+/* the type picker is every damage type there is — a dozen-odd rows. Two columns because the list
+   is a CHOICE, not a search result: nothing is ranked, so height is all a single column would buy.
+   Filled column-FIRST (`grid-auto-flow: column` over an explicit row count), because the arrow
+   keys walk the list by index: row-major columns would make ↓ jump sideways before it ever goes
+   down. */
 .roller-menu.types .roller-menu-rows {
 	display: grid;
 	grid-auto-flow: column;
@@ -503,7 +505,7 @@ button.turn-pip {
 /* --- drawn icons (Icon.svelte / Lucide, plus our two hand-drawn ones — DiceIcon, EyeIcon) —
    global because the svg belongs to the icon component, so no consumer's scoped style can reach
    it. Sitting a hair below the baseline is what makes a glyph look typeset next to its label
-   instead of floating. The hand-drawn pair is here because it was NOT: an eye beside "Show / hide"
+   instead of floating. The hand-drawn pair is here too: without this, an eye beside "Show / hide"
    would sit on the baseline and so float above its own label, while every lucide glyph in the same
    row is nudged down. --- */
 svg.lucide,
@@ -700,8 +702,8 @@ svg.hand-drawn {
 
 /* --- combat bar: the horizontal surface strip above the panel grid (Turnbar, ResourceBar, TimeSkip
    all shared this identical container; each keeps only its own inner controls as scoped styles) --- */
-/* NEVER wraps: a status strip that grew a second row moved every control below it and read as two
-   unrelated bars. Each bar instead narrows its own controls (see Turnbar's container queries). */
+/* NEVER wraps: a status strip that grows a second row moves every control below it and reads as
+   two unrelated bars. Each bar instead narrows its own controls (see Turnbar's container queries). */
 .combat-bar {
 	display: flex;
 	flex-wrap: nowrap;
@@ -716,8 +718,9 @@ svg.hand-drawn {
 	min-height: 56px;
 	margin-bottom: var(--space-3);
 }
-/* nowrap on the flex line only stops the CONTROLS from dropping to a second row — the text inside a
-   squeezed pill still breaks, which grew the bar exactly the same way ("Next turn" over two lines) */
+/* nowrap on the flex line only stops the CONTROLS from dropping to a second row — the text inside
+   a squeezed pill still breaks, which grows the bar exactly the same way ("Next turn" over two
+   lines) */
 .combat-bar > * {
 	white-space: nowrap;
 }
@@ -1108,8 +1111,7 @@ select.text-field {
 	color: var(--color-text);
 	border-color: var(--color-border-strong);
 }
-/* the SELECTED chip. It lived here nowhere, so every chip-like control wrote its own copy of the
-   same accent triple — `css-dups.mjs` counted six. A chip that is on is the same chip everywhere. */
+/* the SELECTED chip. Said once here, because a chip that is on is the same chip everywhere. */
 .chip.on {
 	background: var(--color-accent-soft);
 	border-color: var(--color-accent);
@@ -1263,10 +1265,10 @@ select.text-field {
 	cursor: help;
 }
 
-/* --- a reorderable list of combat rows: the zone, and one row beside its grip ---
-   A combat row IS a button, so its grip cannot live inside it (a control nested in a control is what
-   cost the keyboard its walk once already) — the wrap puts the two side by side. Shared, because the
-   attacks and actions panels are the same shape and a copy in each drifts. */
+/* --- a reorderable list of combat rows: the zone, and one row beside its grip --- A combat row IS
+   a button, so its grip cannot live inside it (a control nested in a control breaks the keyboard's
+   walk) — the wrap puts the two side by side. Shared, because the attacks and actions panels are
+   the same shape and a copy in each drifts. */
 .dnd-rows {
 	display: flex;
 	flex-direction: column;

@@ -144,7 +144,7 @@ export interface DriftItem {
 
 /**
  * The three states a file's `#content-hash` can be in. THREE, not two: the two consumers want
- * opposite defaults for the missing case, and a boolean forced one of them to be wrong.
+ * opposite defaults for the missing case, and a boolean would force one of them to be wrong.
  *
  * The drift detector wants "no hash yet" to be quiet — it is an unstamped file, auto-filled without
  * a word (see `checkFileMeta`), not data that changed. The overwrite guard wants the opposite: it

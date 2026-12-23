@@ -143,8 +143,8 @@
 		border-color: var(--color-border-strong);
 	}
 	/* the effect beside the cells while both fit, the cells under it where they do not (a 320px
-	   phone): a fixed two-column grid pushed the pair 35px past the card there. The cells take nearly
-	   all of the spare room; the effect only takes the row when it is alone on it. */
+	   phone): a fixed two-column grid would push the pair past the card there. The cells take
+	   nearly all of the spare room; the effect only takes the row when it is alone on it. */
 	.strip {
 		display: flex;
 		flex-wrap: wrap;
@@ -228,9 +228,9 @@
 		margin-inline-start: 1px;
 	}
 	@container article (max-width: 560px) {
-		/* Stacked, the effect tile stops being a 168px column and becomes a ROW. Centring one die and
-		   two buttons inside a full-width 116px box put the head's loudest element in a band of empty
-		   space — the same "mostly nothing" the list rows had. */
+		/* Stacked, the effect tile stops being a 168px column and becomes a ROW. Centring one die
+		   and two buttons inside a full-width 116px box would put the head's loudest element in a
+		   band of empty space. */
 		.spell-effect {
 			min-height: 0;
 			flex-direction: row;

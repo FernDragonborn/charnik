@@ -2,8 +2,8 @@
 	// The always-visible "last roll" strip + the way into the roll log. Reads the `combat` view-model
 	// singleton (the log lives on the dice tray).
 	//
-	// `label + expr + total` alone would LOSE the roll: on an advantage roll the d20 is not in
-	// `expr` (it rides `advantageRoll`), and `damage` is not there at all. It mounts the same
+	// `label + expr + total` alone would LOSE the roll: on an advantage roll the d20 that lost is
+	// not in `expr` (it stands in `d20s`), and `damage` is not there at all. It mounts the same
 	// `RollRow` the toast does, so the last roll reads identically wherever you look at it.
 	//
 	// The row is NOT wrapped in a button: the log cue is its own control. That keeps the roll's own

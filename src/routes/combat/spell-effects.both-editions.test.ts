@@ -166,7 +166,7 @@ for (const { system, pack, source } of EDITIONS) {
 			const c = await caster();
 			const spells = combat.graph?.list('spell', { system }) ?? [];
 			const carrying = spells.filter((row) => tokensOf(row).length > 0);
-			// the three the pack already had, and the ones whose text states an effect on its target
+			// every row whose text states an effect on its target
 			expect(carrying.length).toBe(system === '5.5e' ? 25 : 24);
 			c.play.effects = carrying.map((row, i) => ({
 				iid: String(i),

@@ -1,7 +1,7 @@
 /*
- * CH10 verification — the roster CRUD store, driven over the real repository + a (fake) IndexedDB.
- * Asserts the observable behaviour of the shared `characters` store: save/open/remove keep the
- * roster + active + guid consistent. Behavioural, not shape-coupled.
+ * The roster CRUD store, driven over the real repository + a (fake) IndexedDB. Asserts the
+ * observable behaviour of the shared `characters` store: save/open/remove keep the roster + active
+ * + guid consistent. Behavioural, not shape-coupled.
  */
 import 'fake-indexeddb/auto';
 import { describe, it, expect, beforeEach } from 'vitest';
@@ -89,7 +89,8 @@ describe('character store · demo seed-once lifecycle', () => {
 		const s = getUserStorage();
 		await s.remove(DEMO_SEEDED_MARKER).catch(() => {});
 		for (const e of [...characters.roster]) await removeCharacter(e.id);
-		// the first page asks for both together; a second save of a fresh demo was refused as a conflict
+		// the first page asks for both together; a second save of a fresh demo would be refused as
+		// a conflict
 		await Promise.all([loadRoster(), ensureActiveCharacter()]);
 		expect(characters.roster.map((e) => e.id)).toContain(DEMO_ID);
 		expect(characters.active?.id).toBe(DEMO_ID);
@@ -100,7 +101,7 @@ describe('character store · demo seed-once lifecycle', () => {
 		const demo = await recreateDemoCharacter();
 		await saveCharacterToStore({ ...demo, build: { ...demo.build, name: 'Played' } });
 		await s.remove(DEMO_SEEDED_MARKER);
-		await loadRoster(); // a fresh rev-0 demo here was a CharacterConflictError
+		await loadRoster(); // a fresh rev-0 demo here would be a CharacterConflictError
 		const loaded = await loadCharacter(s, DEMO_ID);
 		expect(loaded.ok && loaded.character?.build.name).toBe('Played');
 		expect(await s.exists(DEMO_SEEDED_MARKER)).toBe(true);

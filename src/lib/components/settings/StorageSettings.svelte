@@ -1,9 +1,10 @@
 <script lang="ts">
-	// Where Charnik keeps your data (characters + content). Shows the active folder and lets you move
-	// it: pick a new location and Charnik copies everything across, verifies the copy, then removes the
-	// old folder — never deleting until the copy is proven complete. If the chosen folder already has
-	// files, the move is handed to the conflict dialog instead of touching anything (Stage 3).
-	// Desktop-only: on the web build the browser owns storage, so this just explains that.
+	// Where Charnik keeps your data (characters + content). Shows the active folder and lets you
+	// move it: pick a new location and Charnik copies everything across, verifies the copy, then
+	// removes the old folder — never deleting until the copy is proven complete. If the chosen
+	// folder already has files, the move is handed to the conflict dialog instead of touching
+	// anything. Desktop-only: on the web build the browser owns storage, so this just explains
+	// that.
 	import { onMount } from 'svelte';
 	import { detectPlatform, Platform } from '#lib/storage/provider.ts';
 	import {
@@ -59,7 +60,7 @@
 	}
 
 	/*
-	 * Snapshots — the READER for the two rotating rings `repository.ts` has always written.
+	 * Snapshots — the READER for the two rotating rings `repository.ts` writes.
 	 *
 	 * Listed per character because that is how they are taken and how they are wanted back ("Bevan's
 	 * sheet is wrong"), and lazily, on the disclosure's first open: a roster of twenty would otherwise

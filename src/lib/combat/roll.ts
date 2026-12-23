@@ -334,17 +334,13 @@ export type RollAmendment =
 	| { kind: typeof AMENDMENT_KIND.d20Reroll; source: Said; from: number; to: number };
 
 /** The amendments a roll carries once it has been re-read at a different advantage. The advantage
- *  amendment is REPLACED rather than stacked — a roll was decided one way however many times the
- *  control was tapped — and `from` stays the mode the roll was ORIGINALLY made at, so a whole lap
- *  round the cycle cannot drift. Every other kind is kept untouched.
+ *  amendment is REPLACED rather than stacked, because a roll was decided one way however many times
+ *  the control was tapped; every other kind is kept.
  *
- *  `original` is the roll as it stands BEFORE this amendment, which is the only place that mode can
- *  come from: a roll made under Bless starts at `advantage`, and defaulting to `neither` would both
- *  record a false `from` and then drop the amendment entirely the moment the player cycled back to
- *  the mode it never had.
- *
- *  Nothing is recorded when the roll is back at the mode it was made at: the second d20 is still in
- *  `d20s` and still drawn struck through, which says everything a sentence would. */
+ *  `original` is the roll as it stands BEFORE this amendment, and `from` is the mode it was first
+ *  made at. A roll made under Bless starts at `advantage`, so defaulting `from` to `neither` would
+ *  record a mode it never had. Nothing is recorded once the roll is back at the mode it was made
+ *  at: the second d20 is still in `d20s`, drawn struck through, and says it already. */
 export function amendedAdvantage(
 	original: Pick<RollLogEntry, 'advantage' | 'amendments'>,
 	revised: Rolled,

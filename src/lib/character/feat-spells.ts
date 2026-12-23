@@ -28,17 +28,17 @@ export function featSpellGrants(spec: string | undefined): FeatSpellGrant[] {
 }
 
 /**
- * The caster profiles a character's SPELL-GRANTING FEATS are, one per taken instance (Magic Initiate
- * is repeatable, and each instance is its own list, its own ability and its own two cantrips).
+ * The caster profiles a character's spell-granting feats are, one per taken instance: Magic
+ * Initiate is repeatable, and each instance has its own list, its own ability and its own two
+ * cantrips.
  *
- * A feat that teaches spells IS a caster profile RAW — it names the ability its spells are cast with,
- * which is the whole of what a profile decides. Modelled as one rather than as a fourth kind of spell
- * grant, the ordinary machinery does the rest for free: the builder's picker gets a section with the
- * feat's own caps, `casterForSpell` attributes the picks to it, and the sheet shows their DC and
- * attack off the chosen ability instead of off whichever class happened to be first.
+ * Such a feat names the ability its spells are cast with, which is what a profile is. As a profile
+ * it needs nothing of its own elsewhere: the builder's picker gets a section with the feat's caps,
+ * `casterForSpell` attributes the picks to it, and the sheet shows their DC and attack off the
+ * chosen ability.
  *
- * It carries no slots and no share of the caster level — the free cast a feat grants is a
- * `grant_resource` pool in its own row, and RAW a feat never advances spellcasting.
+ * It carries no slots and no share of the caster level, since RAW a feat never advances
+ * spellcasting. Its free cast is a `grant_resource` pool in its own row.
  */
 interface FeatCasterInput {
 	character: Character;

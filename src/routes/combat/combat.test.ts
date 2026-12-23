@@ -1,7 +1,6 @@
 /*
  * Behavioral tests for the Combat view-model, driving the real rune VM through stable boundaries
- * (set character + graph, call an action, read the derived). Guards the concentration + condition
- * fixes (CVM-bug1/2). Asserts behavior, not internal shape.
+ * (set character + graph, call an action, read the derived). Asserts behavior, not internal shape.
  */
 import { makeTempContentRoot } from '../../test-support/fixtures';
 import 'fake-indexeddb/auto'; // the VM's saveCharacterToStore hits IndexedDB (rest/level-up) — provide it
@@ -73,10 +72,9 @@ const noModifiers = { shiftKey: false } as unknown as Event;
 const wantsTray = { shiftKey: true } as unknown as Event;
 
 // the cast layer composes its roll NAMES and its upcast preview through the catalog, so a node test
-// with no locale would see keys instead of the composition it is asserting on
-// The roll log is a rolling window of the last hundred lines, and the VM is one shared instance:
-// a test that counts what it added must start from an empty log, or the window drops the lines it
-// is counting.
+// with no locale would see keys instead of the composition it is asserting on. The roll log is a
+// rolling window of the last hundred lines, and the VM is one shared instance: a test that counts
+// what it added must start from an empty log, or the window drops the lines it is counting.
 beforeEach(() => {
 	combat.journal.log = [];
 });
@@ -614,7 +612,7 @@ describe('CombatVM · structured upcast folds into the cast roll (UPCAST slice 1
 	});
 
 	it('SCOPED-BONUS: a bonus naming ONE spell reaches that spell and no other', () => {
-		// what Agonizing Blast needs and L1 could not say: +N on this spell's damage, nothing else's
+		// what Agonizing Blast needs: +N on this spell's damage, nothing else's
 		character.play.effects = [
 			{
 				iid: 'agonizing',
@@ -846,7 +844,7 @@ describe('CombatVM · effect lifecycle (EFX-4)', () => {
 			},
 		];
 		combat.resources.rest('short');
-		// pre-fix both survived (compared totals > 600); now only the still-running one does
+		// compared by totals (> 600) both would survive; only the still-running one does
 		expect(character.play.effects.map((e) => e.iid)).toEqual(['fresh-long']);
 	});
 
@@ -1538,7 +1536,7 @@ describe('CombatVM · S2 split net', () => {
 		expect(combat.savageLabel).toBeNull();
 	});
 
-	// the effects panel controls the user asked for: choose duration on add, edit/remove on the panel
+	// the effects panel controls: choose duration on add, edit/remove on the panel
 	it('addEffect applies the chosen newEffectDuration; 0 = indefinite (no duration field)', () => {
 		combat.effects.newEffectDuration = 4;
 		combat.effects.addEffect({ label: 'Haste', tokens: ['flat_bonus:ac+2'], positive: true });
@@ -2492,7 +2490,7 @@ describe('CombatVM · an action that attacks (UBUG-11)', () => {
 		expect(rolls()[0]?.label).toMatch(/1\/2$/);
 		expect(rolls()[1]?.label).toMatch(/2\/2$/);
 		// one action, so one group — and each strike keeps an identity of its own, which is what an
-		// amendment matches on: sharing a millisecond made re-reading one rewrite both
+		// amendment matches on: sharing a millisecond would make re-reading one rewrite both
 		const [a, b] = rolls();
 		expect(a?.group).toBeTruthy();
 		expect(b?.group).toBe(a?.group);

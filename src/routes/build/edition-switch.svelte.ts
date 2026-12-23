@@ -47,10 +47,10 @@ export class EditionSwitch {
 	/**
 	 * Change the edition, taking the picks the new one has no row for with it.
 	 *
-	 * Leaving them in place is what made a 5e Half-Elf keep applying its +1/+1 after a flip to 5.5e:
-	 * the species still RESOLVED by id, so the boost was still allocated, while the chips that let
-	 * you see or clear it were gone with the edition that offered them. A pick the current edition
-	 * cannot show is a pick nobody can undo.
+	 * Left in place, a 5e Half-Elf would keep applying its +1/+1 after a flip to 5.5e: the species
+	 * still RESOLVES by id, so the boost is still allocated, while the chips that let you see or
+	 * clear it are gone with the edition that offered them. A pick the current edition cannot show
+	 * is a pick nobody can undo.
 	 */
 	switchSystem = (system: SystemId) => {
 		const { draft, origin, feats, classRows, classPicks } = this.host();

@@ -19,7 +19,7 @@ import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 
 const TS_LIMIT = 400;
-/** No eslint rule governs component script size; this is the review threshold §2.6 describes. */
+/** No eslint rule governs component script size; this is the review threshold. */
 const SVELTE_SCRIPT_LIMIT = 150;
 
 /** Non-blank, non-comment lines. Block comments are tracked across lines; a `//` only counts as a

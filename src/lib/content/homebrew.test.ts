@@ -227,8 +227,8 @@ describe('fresh save (append a new row)', () => {
 		expect((await readRows(s, file)).map((r) => r.id)).toEqual(['dazed']);
 	});
 
-	// regression: a NEW row must keep columns the schema doesn't declare (localized prose), the same as
-	// an edited row does — otherwise a fresh homebrew entry with a translation silently loses it.
+	// a NEW row must keep columns the schema doesn't declare (localized prose), the same as an
+	// edited row does — otherwise a fresh homebrew entry with a translation silently loses it.
 	it('preserves columns beyond the schema (localized prose) on a fresh save', async () => {
 		const s = new MemoryStorage();
 		await saveHomebrewRow(

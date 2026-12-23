@@ -18,8 +18,8 @@ import type { System } from '../rules/pipeline';
 /** One state row — the merged `effect` type, of either kind. */
 export type StateRow = LoadedRowByType<'effect'>;
 
-/** A row the RULES name, as opposed to one the player adds. Blank reads as an effect: the merged
- *  type keeps `effects_*.csv` exactly as it was, and those rows never carried a kind. */
+/** A row the RULES name, as opposed to one the player adds. Blank reads as an effect: the rows of
+ *  `effects_*.csv` carry no kind. */
 export const isConditionRow = (row: StateRow): boolean => row.data.kind === ROW_KIND.condition;
 
 /** Every condition of this edition. */

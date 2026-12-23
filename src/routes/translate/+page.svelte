@@ -68,8 +68,8 @@
 			(locale) => locale !== sourceLocale,
 		) ?? sourceLocale;
 	let targetLocale = $state(savedT.targetLocale ?? firstTarget());
-	// PROSE, not "article": a resource pool's name and a spend-option's label are shown on the sheet
-	// and were untranslatable purely because neither type is browsable
+	// PROSE, not "article": a resource pool's name and a spend-option's label are shown on the
+	// sheet and neither type is browsable
 	const types = $derived(graph ? [...graph.byType.keys()].filter(hasProse).sort() : []);
 	let selectedType = $state<ContentType>((savedT.selectedType as ContentType) ?? 'spell');
 	let query = $state('');
@@ -555,7 +555,7 @@
 		color: var(--color-text-muted);
 		padding: var(--space-4-5) 0;
 	}
-	/* only the Enter-saves boundary (ui.md ▸ rule 19): the pane lays out its children as before */
+	/* only the Enter-saves boundary (ui.md ▸ rule 19): the pane lays out its children itself */
 	.target-edit {
 		display: contents;
 	}

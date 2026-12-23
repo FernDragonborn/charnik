@@ -1,7 +1,7 @@
 /*
  * The Strict spell cap, on the one shape that has two right answers: a multiclass caster picking a
  * spell that sits on both class lists. The cap that blocks and the tally that counts must be the
- * same rule, or a class with room refuses a pick nothing would have charged to the full one.
+ * same rule, or a class with room refuses a pick nothing would charge to the full one.
  */
 import { makeTempContentRoot } from '../../test-support/fixtures';
 import { loadPacks } from '../../test-support/real-content';

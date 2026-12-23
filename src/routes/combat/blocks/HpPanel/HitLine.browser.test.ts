@@ -14,8 +14,8 @@ beforeAll(async () => {
 	combat.character = newCharacter('hit', 'Hit', '5e');
 });
 
-/* The menu closes when the focus leaves the line, and WebKit focuses no pressed button: a press that
-   let the field blur closed the menu and its own click opened it again. */
+/* The menu closes when the focus leaves the line, and WebKit focuses no pressed button: a press
+   that lets the field blur would close the menu and its own click open it again. */
 it('opens and closes the damage types from their own button', async () => {
 	await render(HitLine);
 	const button = document.querySelector('.hit-type') as Element;

@@ -1,8 +1,7 @@
 /*
- * The ONE localStorage read/write boilerplate. Every persisted store repeated the same SSR guard +
- * try/catch + JSON parse/stringify around its own default/merge logic; this factors out just that
- * boilerplate. Callers still own their defaults, validation and shape — `readStored` returns the
- * raw parsed value (or null on miss/error) and they merge it over their defaults.
+ * The ONE localStorage read/write: the SSR guard, the try/catch and the JSON parse/stringify every
+ * persisted store needs. Callers own their defaults, validation and shape — `readStored` returns
+ * the raw parsed value (or null on miss/error) and they merge it over their defaults.
  */
 
 /** Read + JSON-parse a localStorage key. SSR-safe (no `localStorage` → null) and swallows parse

@@ -3,8 +3,8 @@
 	// The sheet's masthead: who this is, and the table's rules behind one button. Scrolling the sheet
 	// under it folds it to one line, which keeps the name, the level and what is in force.
 	//
-	// There is deliberately no "guided vs full sheet" switch: only the full sheet exists. A guided
-	// flow becomes a second entry point onto this view-model.
+	// There is deliberately no "guided vs full sheet" switch: the guided walk is a second way into
+	// this same sheet.
 	import Icon from '#lib/components/Icon.svelte';
 	import Portrait from '#lib/components/Portrait.svelte';
 	import { toast } from '#lib/toast/toast.ts';

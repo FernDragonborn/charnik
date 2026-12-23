@@ -32,9 +32,9 @@ type DraftHost = Pick<
 /**
  * A spell the character ALREADY had keeps the flags it had: unpreparing one is the player's
  * decision and an always-prepared domain spell is the class's, and recomputing both from the level
- * re-prepared what they put away and demoted what they never chose — which also moved the prepared
- * tally against `preparedCap`. The default is for a NEWLY picked spell only: cantrips are always-
- * prepared, leveled spells start prepared (tweak in the Spellbook).
+ * would re-prepare what they put away and demote what they never chose — which also moves the
+ * prepared tally against `preparedCap`. The default is for a NEWLY picked spell only: cantrips are
+ * always-prepared, leveled spells start prepared (tweak in the Spellbook).
  */
 const spellsOfDraft = (
 	host: Pick<DraftHost, 'draft' | 'edit' | 'graph'>,

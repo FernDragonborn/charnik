@@ -33,7 +33,7 @@ describe('the journal', () => {
 			},
 			{ heading: 'Session 2', at: 5, lines: [{ at: 6, text: 'Ilva took us over the Gray Run.' }] },
 		]);
-		// notes written before the journal existed are one session with no heading
+		// notes with no heading are one session without one
 		expect(journalSessions('one\ntwo')).toEqual([
 			{
 				heading: null,

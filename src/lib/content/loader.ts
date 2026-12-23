@@ -52,9 +52,9 @@ interface LoadedRowCommon {
 	source: string;
 	/** Local slug. */
 	id: string;
-	/** Effective identity `type:source:id` — unique across the whole graph. (Slugs are
-	 *  unique per TYPE, not globally: e.g. "shield" is both a spell and an item, so the
-	 *  type must scope the identity — refines the docs' original `source:id`.) */
+	/** Effective identity `type:source:id` — unique across the whole graph. (Slugs are unique per
+	 *  TYPE, not globally: e.g. "shield" is both a spell and an item, so the type must scope the
+	 *  identity.) */
 	effectiveId: string;
 	systems: string[];
 	/** The file's `#content-license` (CC-BY-4.0 for shipped SRD, the user's choice for homebrew), or
@@ -511,7 +511,7 @@ export async function loadContent(
 
 	const sources: ContentSource[] = [...roots.map((root) => ({ storage, root })), ...extra];
 	// overlap the per-file READS (I/O) but keep ACCUMULATION sequential in list order — the dedup /
-	// source:id merge is order-sensitive, so processing order must stay identical to before.
+	// source:id merge is order-sensitive, so files are processed in the order they are listed.
 	const files: FileRef[] = [];
 	for (const { storage: st, root } of sources)
 		for (const entry of await listPackEntries(st, root)) files.push({ st, root, entry });

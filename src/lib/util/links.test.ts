@@ -33,8 +33,8 @@ describe('links that leave the app', () => {
 	});
 });
 
-/* WebKitGTK before 2.46 has no URL.parse, and a throwing listener let the click
- * through to navigate the app window */
+/* WebKitGTK before 2.46 has no URL.parse, and a throwing listener would let the click through to
+ * navigate the app window */
 describe('without URL.parse', () => {
 	it('still finds an outside link and cancels it', () => {
 		const parse = URL.parse;

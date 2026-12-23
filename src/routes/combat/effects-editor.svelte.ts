@@ -191,12 +191,13 @@ export class EffectsEditor {
 	 * Every row is a SWITCH, because every row is a state you are in or are not.
 	 *
 	 * That is not a house preference: the SRD draws exactly one distinction here — a binary state
-	 * versus a ladder, and it names the single ladder (Exhaustion) as cumulative in its own text. The
-	 * ladder is `max_level > 1` and never reaches this list, so everything that does is binary. A "+"
-	 * offering a second instance offered what `dedupeRuntimeEffects` then takes away.
+	 * versus a ladder, and it names the single ladder (Exhaustion) as cumulative in its own text.
+	 * The ladder is `max_level > 1` and never reaches this list, so everything that does is
+	 * binary. A "+" offering a second instance would offer what `dedupeRuntimeEffects` then takes
+	 * away.
 	 *
-	 * Off removes EVERY instance, not one: a save written while the "+" existed can hold two, and a
-	 * switch that took one away would still read "on" after the click.
+	 * Off removes EVERY instance, not one: a save can hold two, and a switch that took one away
+	 * would still read "on" after the click.
 	 */
 	toggleState = (choice: StateChoice) => {
 		const { owned, foreign } = this.presenceOf(choice);

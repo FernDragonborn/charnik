@@ -112,8 +112,8 @@ function scalarNumber(name: string, build: BuildVars, play?: PlayVars): number |
 
 /**
  * Build the `ExprContext` the evaluator reads. `play` is optional: without it, every guard
- * variable simply resolves to its absent default (0 / false / no enum match)(values compute;
- * conditions are all "off", there being no play state to read).
+ * variable simply resolves to its absent default (0 / false / no enum match): values compute,
+ * conditions are all "off".
  */
 export function makeExprContext(build: BuildVars, play?: PlayVars): ExprContext {
 	return {

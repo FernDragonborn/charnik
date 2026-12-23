@@ -27,8 +27,8 @@ export class GrantedActions {
 		openDiceTray({ label: r.label, formula: r.formula });
 	};
 
-	/** Piece 3: spend-options on granted resources (Ki → Flurry of Blows…), shown in the actions
-	 *  block with a cost chip. `left` is the pool remaining so the UI can disable an unaffordable one. */
+	/** Spend-options on granted resources (Ki → Flurry of Blows…), shown in the actions block with
+	 *  a cost chip. `left` is the pool remaining so the UI can disable an unaffordable one. */
 	resourceOptions = $derived.by(() => {
 		const { character, sheet } = this.host();
 		return (sheet?.resourceOptions ?? []).map((o) => ({

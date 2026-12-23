@@ -130,20 +130,15 @@ function zeroAbilities(): Record<Ability, number> {
 }
 
 /**
- * How potent one instance is, for RAW's "the most potent effect — such as the highest bonus". The sum
- * of the MAGNITUDES of the literal amounts its tokens declare, and nothing cleverer: two castings of
- * one spell are the same row at two numbers, so the sum orders them exactly as the rule intends.
+ * How potent one instance is, for RAW's "the most potent effect — such as the highest bonus": the
+ * sum of the magnitudes of the literal amounts its tokens declare. Two castings of one spell are
+ * the same row at two numbers, so the sum orders them. Magnitude and not the signed value, because
+ * the more potent Bane is the one that takes more off.
  *
- * Magnitude rather than the signed value, because a debuff cast twice asks the same question: the
- * more potent Bane is the one that takes MORE off, and signed arithmetic would rank it as the weaker.
- *
- * A value that is not a literal — an L2 expression, a die — is not a number yet at this stage (the
- * fold has not run, and `resolveEffectValue` needs a ctx that does not exist until it has), so it
- * counts 0 and the instances tie, falling through to the recency rule below. That is the right answer
- * for the case that motivates the whole rule: Bless is `flat_bonus:saves+1d4` in both editions, and
- * two Clerics casting it ARE equally potent. It is also the stated LIMIT — two same-named effects
- * differing only in their DIE (`+1d4` against `+1d6`) tie where RAW would rank them, and no shipped
- * row produces that pair.
+ * An expression or a die has no value yet at this stage, so it counts 0 and the instances tie,
+ * falling to the recency rule. That is right for two Clerics casting Bless. Its limit: two
+ * same-named effects that differ only in their die (`+1d4` against `+1d6`) tie where RAW would
+ * rank them.
  */
 function potencyOf(eff: ActiveEffect): number {
 	return eff.tokens.reduce(
@@ -153,20 +148,16 @@ function potencyOf(eff: ActiveEffect): number {
 }
 
 /**
- * The same named runtime effect applied twice applies once — RAW, and both our editions state it:
- * SRD 5.1 ▸ Spellcasting ▸ Casting a Spell ("Combining Magical Effects") and SRD 5.2.1 ▸ Casting
- * Spells, whose own example is two Clerics casting Bless for one benefit rather than two bonus dice.
- * (The DMG's broader same-NAME rule is a different, non-SRD statement; this is not it.)
+ * The same named runtime effect applied twice applies once: SRD 5.1 ▸ Combining Magical Effects,
+ * and SRD 5.2.1 ▸ Casting Spells, whose example is two Clerics casting Bless.
  *
- * The key is the NAME alone, and among the instances wearing it the MOST POTENT applies — keying on
- * the tokens too would let two castings at different potencies both apply, which is the case the rule
- * exists to stop. At equal potency the MOST RECENT wins, which is 5.2.1's own tiebreaker: later in
- * `play.effects` is later applied (the array is appended to), so topping an effect up before it lapses
- * carries its fresh duration instead of doing nothing.
+ * The key is the name alone, and the most potent instance wearing it applies: with the tokens in
+ * the key, two castings at different potencies would both apply. At equal potency the most recent
+ * wins, which is 5.2.1's own tiebreaker and means topping an effect up renews its duration. Later
+ * in `play.effects` is later applied.
  *
- * Dedupe on the 'condition' layer only — build-time layers stay per-instance, because a repeatable
- * feat legitimately applies each time. A CONDITION needs none of this: it applies or it does not,
- * and the one the SRD calls cumulative (Exhaustion) is a ladder carrying its own `max_level`.
+ * Only the 'condition' layer is deduplicated: build layers stay per instance, because a repeatable
+ * feat applies each time.
  */
 function dedupeRuntimeEffects(active: ActiveEffect[]): ActiveEffect[] {
 	/** name → the instance holding it, and how potent that one is. */
@@ -185,8 +176,7 @@ function dedupeRuntimeEffects(active: ActiveEffect[]): ActiveEffect[] {
 /**
  * The dependency resolver: the shared resolve state lives in FIELDS and each pipeline stage is a
  * small method (gather instances → order value nodes → condemn cycles → fold nodes in dependency
- * order → decide plain-token guards → assemble). Was one closure-heavy function; the fields simply
- * replace what were closure captures, so every method reads/writes the one live state.
+ * order → decide plain-token guards → assemble). Every method reads/writes the one live state.
  */
 class Resolver {
 	private readonly issues: EffectIssue[] = [];
@@ -418,9 +408,8 @@ class Resolver {
 		}
 		const isSet = w.parsed.kind === EFFECT_KIND.setOverride;
 		// a set_override's mode slot chooses floor/cap (Headband INT ≥ 19 resolves HERE — the
-		// ability DAG, not applyEffects). D12: honor the carried layer for sets too (only the
-		// condId → 'condition' refinement remains), so a floor lands at the item layer it belongs
-		// to.
+		// ability DAG, not applyEffects). The carried layer holds for sets too (a condition's own
+		// child is always 'condition'), so a floor lands at the item layer it belongs to.
 		const op =
 			w.parsed.kind === EFFECT_KIND.setBase ? 'base' : isSet ? (w.parsed.setMode ?? 'set') : 'add';
 		return {

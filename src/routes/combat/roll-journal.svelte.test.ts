@@ -33,7 +33,7 @@ describe('prefill', () => {
 		const lines = journal.diceTray.lines;
 		expect(lines.map((l) => l.role)).toEqual([ROLLER_ROLE.test, ROLLER_ROLE.damage]);
 		expect(lines[0]?.advantage).toBe(ADVANTAGE_MODE.disadvantage);
-		// a die added to the damage line goes to the DAMAGE, which is the whole of the bug
+		// a die added to the damage line goes to the DAMAGE
 		journal.diceTray.focus = 1;
 		journal.diceTray.addDie(6);
 		expect(testRoll(lines[0]!).dice).toEqual({ 20: 1 });
@@ -201,9 +201,9 @@ describe('recordRolls', () => {
 });
 
 /*
- * CRIT-THRESHOLD. The roll RECORDS what face was as good as a 20 when it was thrown, so a log line
- * re-read after the Champion levels up still says what happened — and so the view has one fact to
- * read instead of a rule to re-derive.
+ * The roll RECORDS what face was as good as a 20 when it was thrown, so a log line re-read after
+ * the Champion levels up still says what happened — and so the view has one fact to read instead
+ * of a rule to re-derive.
  */
 describe('crit threshold', () => {
 	/** A d20 that landed on `face`, with damage when it was an attack. */

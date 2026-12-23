@@ -290,7 +290,8 @@ describe('classFeatureLines', () => {
 		feature({ id: 'older_edition_only', level: 1 }, '5e'),
 	];
 	// the subclass gate matches the feature's bare `subclass_id` against the chosen row's own `id`,
-	// never against the ref the draft holds — the drift that made every subclass feature miss
+	// never against the ref the draft holds — comparing the two would make every subclass feature
+	// miss
 	const graph = {
 		get: (id: string) =>
 			id === 'cleric'

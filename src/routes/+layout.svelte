@@ -227,11 +227,10 @@
 	/**
 	 * A link OUT of the app opens in the OS browser, never in the app's own window.
 	 *
-	 * security.md has stated this as a control for a long time and nothing implemented it. It
-	 * matters because content prose is rendered HTML from CSVs a stranger may have written:
-	 * DOMPurify strips anything executable and correctly keeps `<a href>`, so one click on a spell
-	 * description replaced the whole app with a remote page — in a window with no address bar, no
-	 * back button and nothing to say what happened.
+	 * It is a control security.md states: content prose is rendered HTML from CSVs a stranger may
+	 * have written: DOMPurify strips anything executable and correctly keeps `<a href>`, so one
+	 * click on a spell description would replace the whole app with a remote page — in a window
+	 * with no address bar, no back button and nothing to say what happened.
 	 *
 	 * ONE listener in the layout rather than a handler per renderer: this has to hold for every link
 	 * the app ever shows — content prose, a translated UI string (a catalog is meant to be droppable),
@@ -541,10 +540,11 @@
 		>
 			<Icon name="rotate-cw" />
 		</button>
-		<!-- Content packs with an update waiting. "Check and notify" has to NOTIFY somewhere the user
-		     actually is: the panel that knows about it lives three clicks deep in Settings, so without
-		     this the mode only worked for someone who happened to open that tab. Rules data, unlike an
-		     app build, is what a session runs on — hence its own chip rather than a shared one. -->
+		<!-- Content packs with an update waiting. "Check and notify" has to NOTIFY somewhere the
+		     user actually is: the panel that knows about it lives three clicks deep in Settings, so
+		     without this the mode would only work for someone who happens to open that tab. Rules
+		     data, unlike an app build, is what a session runs on — hence its own chip rather than a
+		     shared one. -->
 		{#if pendingPacks > 0}
 			<a
 				class="chip chip-packs"
@@ -740,7 +740,8 @@
 	.nav-glyph {
 		display: none;
 	}
-	/* a finger on the header: the four glyph links and the chips beside them were 27px wide */
+	/* a finger on the header: the four glyph links and the chips beside them are 27px wide on
+	   their own */
 	@media (--finger) {
 		.nav a,
 		.chip {
@@ -817,7 +818,7 @@
 		align-items: center;
 		gap: var(--space-1);
 	}
-	/* :global — the svg now belongs to Icon.svelte, so a scoped selector can't reach it */
+	/* :global — the svg belongs to Icon.svelte, so a scoped selector can't reach it */
 	.search-chip :global(svg) {
 		opacity: 0.85;
 	}
@@ -866,12 +867,11 @@
 		padding-inline: var(--space-5);
 	}
 	/* A narrow window — a phone, or a desktop window dragged small. The topbar is the one piece of
-	   chrome that cannot shrink on its own: its five groups on a single row measure 763px against a
-	   393px viewport, which scrolls the whole DOCUMENT sideways on every route. So it wraps —
-	   identity and controls keep the first row, the nav takes a scrollable second one — and the two
-	   labelled controls collapse to their icon. Both carry an aria-label, because the bug chip is the
-	   ONLY way into the diagnostics bundle: it may shrink, never disappear. The threshold is
-	   NARROW_WINDOW_QUERY's, as --narrow-window. */
+	   chrome that cannot shrink on its own: its five groups side by side are twice a phone's
+	   width, which would scroll the whole DOCUMENT sideways on every route. So the nav scrolls
+	   inside its own row, the search collapses to its icon and the rest waits behind ⋯. The bug
+	   chip is the ONLY way into the diagnostics bundle: it may move there, never disappear. The
+	   threshold is NARROW_WINDOW_QUERY's, as --narrow-window. */
 	@media (--narrow-window) {
 		/* ONE row, as the narrow desktop mock draws it: the navigation slides sideways if it must, and
 		   every control but the search waits behind ⋯ */

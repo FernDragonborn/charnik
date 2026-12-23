@@ -243,8 +243,8 @@
 		);
 
 		// --- 6. uninstall takes the staging folders with it -----------------------------------------
-		// `uninstallPack` itself refuses a reserved name (this probe pack starts with a dot), so what is
-		// under test is the helper it calls. Leaving a `.prev` behind is what made an uninstall
+		// `uninstallPack` itself refuses a reserved name (this probe pack starts with a dot), so
+		// what is under test is the helper it calls. A `.prev` left behind would make an uninstall
 		// un-uninstall itself at the next launch, via the recovery above.
 		await cleanup();
 		await seedPack('id\nlive');

@@ -1,8 +1,9 @@
 <script lang="ts">
-	// The two big pickers — spells (658) and items (773). Their grouping key (spell level, item
-	// category) is STRUCTURE, not a filter (ui.md): collapsible sticky sections, every header
-	// always visible with its counts, everything collapsed by default. A filter that hides the rest
-	// reads as being cut off from the list; a section does not, because nothing went anywhere.
+	// The two big pickers — spells and items, hundreds of rows each. Their grouping key (spell
+	// level, item category) is STRUCTURE, not a filter (ui.md): collapsible sticky sections, every
+	// header always visible with its counts, everything collapsed by default. A filter that hides
+	// the rest reads as being cut off from the list; a section does not, because nothing went
+	// anywhere.
 	//
 	// Reading and taking are separate controls (§6): the toggle on the left takes the row — the same
 	// slot, and the same gold, as the spellbook's prepared switch and SkillRows' proficiency dot — and
