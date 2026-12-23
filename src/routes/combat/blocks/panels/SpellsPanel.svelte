@@ -390,7 +390,7 @@
 						{#if !isPreparing}
 							{@const said = castMark(r)}
 							<button
-								class="cast-press {r.resolution}"
+								class="row-press cast-press {r.resolution}"
 								data-row-tray
 								aria-label={[
 									$_('combat.spells.castName', { values: { name: r.name } }),
@@ -599,39 +599,6 @@
 		text-align: end;
 		overflow: hidden;
 		text-overflow: ellipsis;
-	}
-	/* the one filled thing on the row, so it is what looks pressed: the colour is how the spell
-	   resolves, the glyph a die where the caster rolls */
-	.cast-press {
-		--cast: var(--color-text);
-		display: inline-flex;
-		align-items: center;
-		justify-content: center;
-		gap: var(--space-1);
-		min-height: var(--size-7);
-		padding: 0 var(--space-1);
-		border: var(--border-thin) solid color-mix(in srgb, var(--cast) 60%, transparent);
-		border-radius: var(--radius);
-		background: color-mix(in srgb, var(--cast) 14%, transparent);
-		color: var(--cast);
-		font-family: var(--font-display);
-		font-weight: 600;
-		font-size: var(--font-size-xs);
-		white-space: nowrap;
-		cursor: pointer;
-	}
-	.cast-press.hit {
-		--cast: var(--color-resource);
-	}
-	.cast-press.save {
-		--cast: var(--color-accent-bright);
-	}
-	.cast-press.auto,
-	.cast-press.temp {
-		--cast: var(--color-good);
-	}
-	.cast-press:hover {
-		background: color-mix(in srgb, var(--cast) 26%, transparent);
 	}
 	.spell-row .spell-level {
 		font-family: var(--font-mono);

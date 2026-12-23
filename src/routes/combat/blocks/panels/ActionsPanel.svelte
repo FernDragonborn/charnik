@@ -8,6 +8,9 @@
 	import { rowGrid } from '#lib/actions/rowGrid.ts';
 	import DialogShell from '#lib/components/DialogShell.svelte';
 	import { _ } from '#lib/i18n/index.ts';
+	import DiceIcon from '#lib/components/DiceIcon.svelte';
+	import RowSheet from './RowSheet.svelte';
+	import type { RowReading } from './row-reading.ts';
 	import { app } from '#lib/stores/app.svelte.ts';
 	import { combat } from '../../combat-view-model.svelte';
 	import { dndzone } from 'svelte-dnd-action';
@@ -202,6 +205,56 @@
 		combat.menus.openRowMenu({ ...spec, pin: combat.mine.pinFor(MINE_KIND.action, row.id) }, event);
 	}
 
+	let reading = $state<RowReading | null>(null);
+	/** What a row's press does, said by its name: an action is used, a die is rolled. */
+	const pressLabel = (row: ActionRow) => {
+		const rolls = row.kind === ROW_KIND.roll || (row.kind === ROW_KIND.action && !!row.a.roll);
+		return $_(rolls ? 'combat.actions.rollPress' : 'combat.actions.usePress', {
+			values: { name: nameOf(row) },
+		});
+	};
+	/** Why a spend-option cannot be used now; empty when it can, and for the rows nothing blocks. */
+	const refusalOf = (row: ActionRow): string => {
+		if (row.kind !== ROW_KIND.spend) return '';
+		if (!row.o.available) return $_('combat.actions.unavailable');
+		return row.o.cost !== 'x' && row.o.left < row.o.cost
+			? $_('combat.actions.cantAfford', { values: { resource: row.o.resourceName } })
+			: '';
+	};
+	const perform = (row: ActionRow, event: MouseEvent): void => {
+		if (row.kind === ROW_KIND.action) combat.actionClick(row.a, event);
+		else if (row.kind === ROW_KIND.roll) combat.rollFeature(row.r);
+		else combat.activateResourceOption(row.o);
+	};
+	/** What a row costs the turn. A granted roll says no cost of its own: the hit or the turn it rides on
+	 *  has paid for it. */
+	const costOf = (row: ActionRow) =>
+		row.kind === ROW_KIND.action
+			? row.a.cost
+			: row.kind === ROW_KIND.spend
+				? row.o.actionType
+				: null;
+	const textOf = (row: ActionRow): string => {
+		if (row.kind === ROW_KIND.roll) return [row.r.formula, row.r.source].join('\n');
+		if (row.kind === ROW_KIND.spend) return row.o.description;
+		const check = row.a.skill ? combat.sheet?.skills[row.a.skill] : undefined;
+		return [$_(row.a.descKey), check ? why(check, $_) : ''].filter(Boolean).join('\n');
+	};
+	/** The Attack action is made from an attack's own row, so its row only reads. */
+	const acts = (row: ActionRow) => row.id !== ATTACK_ACTION_ID;
+	function read(row: ActionRow, event: MouseEvent): void {
+		if (!(event.currentTarget instanceof HTMLElement)) return;
+		reading = {
+			title: nameOf(row),
+			text: textOf(row),
+			refusal: refusalOf(row),
+			...(acts(row)
+				? { act: { label: pressLabel(row), run: (press: MouseEvent) => perform(row, press) } }
+				: {}),
+			anchor: event.currentTarget,
+		};
+	}
+
 	function applyOrder(order: string[], group: PhoneGroup | null): void {
 		if (group === null) {
 			combat.layout.setRowOrder(ROW_PANEL.actions, order);
@@ -313,10 +366,23 @@
 	{@render actionRows(rows, null)}
 {/if}
 
+{#snippet cost(row: ActionRow)}
+	{@const type = costOf(row)}
+	{#if type}
+		{@const slot = ACTION_TYPE_SLOT[type]}
+		<!-- a closed vocabulary reads from the catalog; `bonus_action` is not the word every
+		     language uses, and it is not even the word English uses on the rest of this sheet -->
+		<span class="combat-row-marker action-cost">
+			{#if slot}<span class="turn-pip pip-{slot}" aria-hidden="true"></span>{/if}
+			{$_(`combat.actionType.${type}`)}
+		</span>
+	{/if}
+{/snippet}
+
 {#snippet actionRows(list: ActionRow[], group: PhoneGroup | null)}
 	{@const items = dragging?.group === group ? dragging.items : list}
 	<div
-		class="dnd-rows"
+		class="dnd-rows reading-rows"
 		use:dragMotion={layoutControls}
 		use:dndzone={{
 			dragDisabled: !layoutControls || !!only,
@@ -340,6 +406,8 @@
 		}}
 	>
 		{#each items as row (row.id)}
+			{@const refusal = refusalOf(row)}
+			{@const used = row.kind === ROW_KIND.roll && combat.economy.isRollUsed(row.r.id)}
 			<div
 				class="row-wrap"
 				use:contextAct={{ open: (e) => actionMenu(row, e), touch: !layoutControls }}
@@ -360,114 +428,109 @@
 							)}
 					/>
 				{/if}
-				{#if row.kind === ROW_KIND.action}
-					{@const a = row.a}
-					<button class="combat-row action-description" onclick={(e) => combat.actionClick(a, e)}>
-						<span class="row-name">{$_(a.nameKey)}</span><span class="combat-row-hint">
-							{a.hint || '—'}
-						</span>
-						<span class="combat-row-desc">{$_(a.descKey)}</span><span class="combat-row-marker">
-							{$_(a.markerKey)}
-						</span>
-					</button>
-					<!-- EFX-ROLL: feature-granted rollables (Sneak Attack Nd6, Bardic Inspiration die). The expr
-				     is already resolved to a formula in derive; tap opens the dice tray via the seam. -->
-				{:else if row.kind === ROW_KIND.roll}
-					{@const r = row.r}
-					{@const used = combat.economy.isRollUsed(r.id)}
-					<div class="combat-row feature-roll" class:is-blocked={used}>
-						<button class="roll-part" onclick={() => combat.rollFeature(r)}>
-							<span class="row-name">{r.label}</span><span class="combat-row-hint">
-								{r.formula}
-							</span>
-							<span class="combat-row-desc">{r.source}</span>
-						</button>
-						<!-- "used this turn" sets itself only for a roll whose row SAYS it is once per turn (Sneak
-					     Attack), where the roll lands; for every other it is the player's mark, and it is theirs
-					     to lift either way. Shown only while a turn is being tracked, because that is what
-					     clears it. -->
-						{#if combat.character?.play.inCombat}
-							<button
-								class="used-mark"
-								class:on={used}
-								aria-pressed={used}
-								use:provenance={$_('combat.panel.usedThisTurn')}
-								onclick={() => combat.economy.toggleRollUsed(r.id)}
-							>
-								{$_('combat.panel.usedThisTurn')}
-							</button>
-						{:else}
-							<span class="combat-row-marker">
-								{$_('combat.panel.roll')}
-								<Icon name="chevron-right" size={11} />
-							</span>
-						{/if}
-					</div>
-					<!-- a resource spend-option (Ki → Flurry of Blows…) with a cost chip; blocked when the pool
-				     cannot pay. Tap = afford-check + spend + surface the action. -->
-				{:else}
-					{@const o = row.o}
-					{@const broke = o.cost !== 'x' && o.left < o.cost}
-					{@const blocked = !o.available || broke}
-					<!-- blocked with `aria-disabled`, never `disabled`: the row's whole job when it can't be used
-				     is to say WHY, and a disabled control takes neither hover nor focus, so its reason is
-				     unreadable (ui.md ▸ rule 10). The click still lands — the executor refuses it with the
-				     same sentence. -->
-					<button
-						class="combat-row action-description"
-						class:is-blocked={blocked}
-						aria-disabled={blocked}
-						use:provenance={!o.available
-							? $_('combat.actions.unavailable')
-							: broke
-								? $_('combat.actions.cantAfford', { values: { resource: o.resourceName } })
-								: // the row already says what the option does; the hover is only for why it can't
-									undefined}
-						onclick={() => combat.activateResourceOption(o)}
-					>
-						<span class="row-name">{o.name}</span>
-						<span class="combat-row-hint">
-							{#if o.cost === 'x' || o.cost > 0}
+				<button
+					class="combat-row reads action-description"
+					class:is-blocked={!!refusal || used}
+					aria-haspopup="dialog"
+					onclick={(event) => read(row, event)}
+				>
+					<span class="row-name">{nameOf(row)}</span>
+					{#if row.kind === ROW_KIND.action}
+						<span class="combat-row-desc">{$_(row.a.descKey)}</span>
+						{@render cost(row)}
+					{:else if row.kind === ROW_KIND.roll}
+						<!-- EFX-ROLL: feature-granted rollables (Sneak Attack Nd6, Bardic Inspiration die). The expr
+						     is already resolved to a formula in derive; the press opens the dice tray via the seam. -->
+						<span class="combat-row-desc">{row.r.source}</span>
+					{:else}
+						{@const o = row.o}
+						<!-- a resource spend-option (Ki → Flurry of Blows…) with a cost chip -->
+						{#if o.cost === 'x' || o.cost > 0}
+							<span class="combat-row-hint">
 								<span class="cost-chip">
 									{`${o.cost === 'x' ? 'X' : o.cost} ${o.resourceName}`}
 								</span>
-							{:else if o.action.split(';').includes(OPTION_SPENDS_SLOT)}
+							</span>
+						{:else if o.action.split(';').includes(OPTION_SPENDS_SLOT)}
+							<span class="combat-row-hint">
 								<span class="cost-chip">{$_('combat.actions.costSlot')}</span>
-							{/if}
-						</span>
+							</span>
+						{/if}
 						<span class="combat-row-desc">{o.description}</span>
-						<!-- a closed vocabulary reads from the catalog; `bonus_action` is not the word every
-					     language uses, and it is not even the word English uses on the rest of this sheet -->
-						<span class="combat-row-marker">{$_(`combat.actionType.${o.actionType}`)}</span>
+						{@render cost(row)}
+					{/if}
+				</button>
+				<!-- "used this turn" sets itself only for a roll whose row SAYS it is once per turn (Sneak
+				     Attack), where the roll lands; for every other it is the player's mark, and it is theirs
+				     to lift either way. Shown only while a turn is being tracked, because that is what
+				     clears it. -->
+				{#if row.kind === ROW_KIND.roll && combat.character?.play.inCombat}
+					<button
+						class="used-mark"
+						class:on={used}
+						aria-pressed={used}
+						use:provenance={$_('combat.panel.usedThisTurn')}
+						onclick={() => combat.economy.toggleRollUsed(row.r.id)}
+					>
+						{$_('combat.panel.usedThisTurn')}
 					</button>
 				{/if}
 				<MinePin kind={MINE_KIND.action} id={row.id} name={nameOf(row)} />
+				{#if acts(row)}
+					{@const formula =
+						row.kind === ROW_KIND.roll
+							? row.r.formula
+							: row.kind === ROW_KIND.action
+								? row.a.hint
+								: ''}
+					<!-- blocked with `aria-disabled`, never `disabled`: it has to say WHY, and a disabled control
+					     takes neither hover nor focus (ui.md ▸ rule 10). The click still lands, and the executor
+					     refuses it with the same sentence. -->
+					<button
+						type="button"
+						class="row-press"
+						class:hit={!!formula}
+						aria-disabled={!!refusal || undefined}
+						aria-label={[pressLabel(row), formula].filter(Boolean).join(' · ')}
+						use:provenance={refusal || pressLabel(row)}
+						onclick={(event) => perform(row, event)}
+					>
+						{#if formula}<DiceIcon size={14} /><b>{formula}</b>{:else}{$_(
+								'combat.actions.use',
+							)}{/if}
+					</button>
+				{:else}
+					<span class="made-elsewhere">{$_('combat.action.markerAttacks')}</span>
+				{/if}
 			</div>
 		{/each}
 	</div>
 {/snippet}
 
+{#if reading}<RowSheet {reading} onclose={() => (reading = null)} />{/if}
+
 <style>
-	/* a granted roll: the row is a press that rolls, with the turn's mark beside it as its own press */
-	.feature-roll {
-		display: flex;
-		align-items: center;
+	.row-wrap {
 		gap: var(--space-2);
 	}
-	.roll-part {
-		display: grid;
-		grid-template-columns: 1fr auto;
-		gap: 1px var(--space-2-5);
-		flex: 1;
-		min-width: 0;
-		background: transparent;
-		border: 0;
-		padding: 0;
-		color: inherit;
-		text-align: start;
-		cursor: pointer;
+	.action-cost {
+		display: inline-flex;
+		align-items: center;
+		gap: var(--space-1);
+		white-space: nowrap;
+	}
+	/* stands where the other rows have their press, and is not one */
+	.made-elsewhere {
+		flex: none;
+		align-self: center;
+		min-width: 5rem;
+		text-align: center;
+		font-size: var(--font-size-xs);
+		color: var(--color-text-muted);
 	}
 	.used-mark {
+		flex: none;
+		align-self: center;
 		font-family: var(--font-mono);
 		font-size: var(--font-size-micro);
 		text-transform: uppercase;
@@ -483,11 +546,12 @@
 		border-color: var(--color-resource);
 		color: var(--color-resource);
 	}
-	@media (width <= 1023px) {
-		.action-description .combat-row-marker {
+	/* a cost stands beside the name, so a long description takes the whole line under both */
+	@container (300px < width <= 500px) {
+		.action-description:has(.combat-row-hint) .combat-row-marker {
 			grid-area: 2 / 2;
 		}
-		.action-description .combat-row-desc {
+		.action-description:has(.combat-row-hint) .combat-row-desc {
 			grid-column: 1 / -1;
 			grid-row: 3;
 		}

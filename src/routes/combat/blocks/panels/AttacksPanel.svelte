@@ -20,6 +20,9 @@
 	import { contextAct } from '#lib/actions/contextAct.ts';
 	import { articleHref } from '#lib/combat/row-menu.ts';
 	import { describedRules } from '#lib/content/overrides.svelte.ts';
+	import DiceIcon from '#lib/components/DiceIcon.svelte';
+	import RowSheet from './RowSheet.svelte';
+	import type { RowReading } from './row-reading.ts';
 	import { app } from '#lib/stores/app.svelte.ts';
 	import { dndzone } from 'svelte-dnd-action';
 	import { dragMotion, touchHoldMs, NO_LIBRARY_TAB_STOPS } from '#lib/actions/dragMotion.ts';
@@ -92,6 +95,31 @@
 			e,
 		);
 
+	let reading = $state<RowReading | null>(null);
+	const pressLabel = (name: string) => $_('combat.attacks.press', { values: { name } });
+	/** What a row opens: the same words its menu says, and its press at the foot. */
+	const read = (at: Attack, event: MouseEvent, extra?: ExtraAttackRow): void => {
+		if (!(event.currentTarget instanceof HTMLElement)) return;
+		const made = !!extra && combat.economy.isRollUsed(extraAttackMark(at, extra));
+		const title = extra?.name ?? attackName(at, $_);
+		reading = {
+			title,
+			text: extra
+				? [made ? '' : extraSummary(extra, false), describedRules(extra.rows, app.activeLocale)]
+						.filter(Boolean)
+						.join('\n')
+				: rowExplanation(at),
+			refusal: extra && made ? extraSummary(extra, true) : '',
+			act: {
+				label: pressLabel(title),
+				run: (press) =>
+					extra ? combat.extraAttackRoll(at, extra, press) : combat.attackRoll(at, press),
+			},
+			compendium: at.weaponRef ? articleHref(at.weaponRef) : undefined,
+			anchor: event.currentTarget,
+		};
+	};
+
 	/* The order of these rows is the player's — the list itself is derived from what they wield, so
 	   the order lives on `ui.rowOrder` and is reconciled against the live rows on every read. The
 	   zone's own list stands in mid-drag; the drop is what the character hears about. */
@@ -114,7 +142,7 @@
 {/if}
 
 <div
-	class="dnd-rows"
+	class="dnd-rows reading-rows"
 	use:dragMotion={layoutControls}
 	use:dndzone={{
 		dragDisabled: !layoutControls || !!only,
@@ -163,14 +191,12 @@
 				>
 					<!-- D9: the notes explain a magic weapon's own +X (already folded into toHit/damage) on hover -->
 					<button
-						class="combat-row"
-						data-row-tray
+						class="combat-row reads"
+						aria-haspopup="dialog"
 						use:provenance={attackNotes(at, $_)}
-						onclick={(e) => combat.attackRoll(at, e)}
+						onclick={(e) => read(at, e)}
 					>
-						<span class="row-name">{attackName(at, $_)}</span><span class="combat-row-hint">
-							{signed(at.toHit)}
-						</span>
+						<span class="row-name">{attackName(at, $_)}</span>
 						<span class="combat-row-desc">{formatDamageParts(at.damageParts, $_)}</span><span
 							class="combat-row-marker"
 						>
@@ -205,6 +231,16 @@
 							</span>
 						</button>
 					{/if}
+					<button
+						type="button"
+						class="row-press hit"
+						data-row-tray
+						aria-label={`${pressLabel(attackName(at, $_))} · ${signed(at.toHit)}`}
+						use:provenance={pressLabel(attackName(at, $_))}
+						onclick={(e) => combat.attackRoll(at, e)}
+					>
+						<DiceIcon size={14} /><b>{signed(at.toHit)}</b>
+					</button>
 				</div>
 				<!-- EXTRA ATTACKS: one more swing the weapon's own properties allow this turn — Light's with
 				     a second Light weapon in hand, Cleave's after a hit. A row of its OWN under the weapon:
@@ -213,34 +249,50 @@
 				     reachable and says why it will not fire again (ui.md ▸ rule 10). -->
 				{#each at.extras ?? [] as extra (extra.property)}
 					{@const made = combat.economy.isRollUsed(extraAttackMark(at, extra))}
-					<button
-						class="extra-attack"
-						data-row-tray
+					<div
+						class="extra-line"
 						use:contextAct={{ open: (e) => attackMenu(at, e, extra), touch: !layoutControls }}
-						class:is-blocked={made}
-						aria-disabled={made ? true : undefined}
-						aria-label={$_('combat.attacks.extraAttack', {
-							values: { name: extra.name, weapon: attackName(at, $_) },
-						})}
-						use:provenance={extraSummary(extra, made)}
-						onclick={(e) => combat.extraAttackRoll(at, extra, e)}
 					>
-						<Icon name="corner-down-right" size={13} />
-						<span class="extra-name">{extra.name}</span>
-						<span class="extra-cost">
-							{$_(
-								extra.cost === EXTRA_ATTACK_WORD.bonus
-									? 'combat.attacks.extraCostBonus'
-									: 'combat.attacks.extraCostFree',
-							)}
-						</span>
-						<span class="extra-damage">{formatDamageParts(extra.damageParts, $_)}</span>
-					</button>
+						<button
+							class="extra-attack"
+							aria-haspopup="dialog"
+							class:is-blocked={made}
+							aria-label={$_('combat.attacks.extraAttack', {
+								values: { name: extra.name, weapon: attackName(at, $_) },
+							})}
+							use:provenance={extraSummary(extra, made)}
+							onclick={(e) => read(at, e, extra)}
+						>
+							<Icon name="corner-down-right" size={13} />
+							<span class="extra-name">{extra.name}</span>
+							<span class="extra-cost">
+								{$_(
+									extra.cost === EXTRA_ATTACK_WORD.bonus
+										? 'combat.attacks.extraCostBonus'
+										: 'combat.attacks.extraCostFree',
+								)}
+							</span>
+							<span class="extra-damage">{formatDamageParts(extra.damageParts, $_)}</span>
+						</button>
+						<button
+							type="button"
+							class="row-press hit"
+							data-row-tray
+							aria-disabled={made ? true : undefined}
+							aria-label={`${pressLabel(extra.name)} · ${signed(at.toHit)}`}
+							use:provenance={extraSummary(extra, made)}
+							onclick={(e) => combat.extraAttackRoll(at, extra, e)}
+						>
+							<DiceIcon size={14} /><b>{signed(at.toHit)}</b>
+						</button>
+					</div>
 				{/each}
 			</div>
 		{/if}
 	{/each}
 </div>
+
+{#if reading}<RowSheet {reading} onclose={() => (reading = null)} />{/if}
 
 <style>
 	/* A finesse weapon's grip: quiet next to the number it changes, and never mistakable for the
@@ -276,6 +328,12 @@
 		min-width: 0;
 		display: flex;
 		align-items: stretch;
+		gap: var(--space-2);
+	}
+	.extra-line {
+		display: flex;
+		align-items: center;
+		gap: var(--space-2);
 	}
 	/* a weapon with an extra attack is two lines: its own, and the attack under it */
 	.row-wrap.has-extras {
@@ -286,6 +344,8 @@
 	   sheet wears — the cost sits beside it in the meta voice, and the damage stands where the
 	   weapon's own does. */
 	.extra-attack {
+		flex: 1;
+		min-width: 0;
 		display: flex;
 		align-items: center;
 		gap: var(--space-2);
@@ -298,6 +358,16 @@
 		font-size: var(--font-size-xs);
 		text-align: start;
 		cursor: pointer;
+	}
+	@container (max-width: 300px) {
+		.extra-attack {
+			flex-wrap: wrap;
+			gap: var(--space-0-5) var(--space-1);
+			padding-inline-start: var(--space-2);
+		}
+		.extra-damage {
+			margin-inline-start: 0;
+		}
 	}
 	.extra-attack:hover,
 	.extra-attack:focus-visible {

@@ -8,7 +8,7 @@ BEFORE writing a CSS class or a TS helper, so existing ones get reused instead o
 Regenerate with `pnpm surface`. Covers `src/lib` only (routes/tests excluded),
 EXCEPT the duplicate-suspects section, which scans all of `src`.
 
-## Duplicate suspects (170)
+## Duplicate suspects (171)
 
 Review list, NOT a gate: same names / identical bodies / identical literal arrays in
 2+ files. Before adding to it, check whether the shared home already exists; before
@@ -30,6 +30,7 @@ reused for genuinely different things) — judge, then either merge or leave.
 - `pick` ×6 — src/routes/combat/blocks/EffectDurationMenu.svelte · src/routes/combat/blocks/HpPanel/HitLine.svelte · src/routes/combat/blocks/panels/SpellSlotCells.svelte · src/routes/compendium/[...entry]/+page.svelte · src/routes/table/AskComposer.svelte · src/routes/table/CharacterPicker.svelte
 - `take` ×6 — src/lib/stores/flash.ts · src/lib/stores/theme-on-screen.svelte.ts · src/routes/build/blocks/MasteriesPane.svelte · src/routes/build/blocks/SectionedPicker.svelte · src/routes/build/feat-slots.svelte.ts · src/routes/combat/blocks/HpPanel/HitLine.svelte
 - `label` ×5 — src/lib/components/settings/ThemesSettings.svelte · src/lib/content/grouping.ts · src/lib/content/homebrew-fields.ts · src/routes/build/blocks/RarityRange.svelte · src/routes/build/rows.ts
+- `read` ×5 — src/lib/play/delta.ts · src/routes/build/blocks/ChangeList.svelte · src/routes/combat/blocks/panels/ActionsPanel.svelte · src/routes/combat/blocks/panels/AttacksPanel.svelte · src/routes/combat/blocks/panels/SpellsPanel.svelte
 - `says` ×5 — src/lib/character/derive-gather.ts · src/lib/combat/attack-properties.ts · src/routes/combat/blocks/panels/SpellsPanel.svelte · src/routes/combat/sheet-rolls.svelte.ts · src/routes/settings/settings-search.ts
 - `SKILLS` ×5 — src/lib/content/column-reading.ts · src/routes/build/blocks/FeatSubChoices.svelte · src/routes/build/blocks/SkillRows.svelte · src/routes/build/blocks/SkillsPane.svelte · src/routes/combat/narrow/PhonePlay.svelte
 - `toggle` ×5 — src/lib/components/ClassPicker.svelte · src/lib/components/settings/PluginsSettings.svelte · src/routes/build/blocks/LevelUpPane.svelte · src/routes/combat/narrow/NarrowHead.svelte · src/routes/table/RosterTables.svelte
@@ -45,6 +46,7 @@ reused for genuinely different things) — judge, then either merge or leave.
 - `rowName` ×4 — src/lib/components/OrphanDialog.svelte · src/lib/content/loader.ts · src/routes/build/rows.ts · src/routes/combat/delta-text.ts
 - `save` ×4 — src/lib/components/ContentMetaModal.svelte · src/lib/components/EditContentForm.svelte · src/lib/components/OwnWords.svelte · src/routes/translate/+page.svelte
 - `show` ×4 — src/lib/actions/focusHalo.ts · src/lib/actions/provenance.ts · src/routes/dev/storage/+page.svelte · src/routes/table/CharacterPicker.svelte
+- `act` ×3 — src/lib/components/settings/InstalledPack.svelte · src/lib/components/settings/PackUpdatesSettings.svelte · src/routes/combat/blocks/panels/RowSheet.svelte
 - `ask` ×3 — src/lib/components/settings/BrowserStorageKeeping.svelte · src/lib/table-link/web.ts · src/routes/dev/plugin-consent/+page.svelte
 - `cleanup` ×3 — src/routes/dev/characters-write/+page.svelte · src/routes/dev/packs-write/+page.svelte · src/routes/dev/storage-edges/+page.svelte
 - `countOf` ×3 — src/lib/components/settings/DataConflictDialog.svelte · src/lib/content/markdown.ts · src/routes/combat/delta-text.ts
@@ -55,7 +57,6 @@ reused for genuinely different things) — judge, then either merge or leave.
 - `isTaken` ×3 — src/routes/build/blocks/OptionGrid.svelte · src/routes/build/blocks/SectionedPicker.svelte · src/routes/build/blocks/StartingEquipmentPane.svelte
 - `key` ×3 — src/lib/content/issue-text.ts · src/routes/build/blocks/PickerCard.svelte · src/routes/dev/table-question/+page.svelte
 - `load` ×3 — src/lib/stores/app.svelte.ts · src/lib/table-link/web-seat.worker.ts · src/routes/+layout.ts
-- `MARKER` ×3 — src/lib/combat/actions.ts · src/routes/dev/data-dir-kind/+page.svelte · src/routes/dev/locked-seed/+page.svelte
 - `measure` ×3 — src/lib/actions/countClipped.ts · src/lib/actions/markTight.ts · src/routes/build/blocks/SectionedPicker.svelte
 - `name` ×3 — src/lib/content/item-tags.ts · src/lib/storage/browser.ts · src/lib/styles/themeFiles.ts
 - `norm` ×3 — src/lib/storage/browser.ts · src/lib/storage/migrate.ts · src/routes/+layout.svelte
@@ -66,7 +67,6 @@ reused for genuinely different things) — judge, then either merge or leave.
 - `onTouchStart` ×3 — src/lib/actions/contextAct.ts · src/lib/actions/dragMotion.ts · src/lib/actions/takeByHold.ts
 - `rank` ×3 — src/routes/combat/blocks/panels/SpellSlotCells.svelte · src/routes/roster-order.ts · src/routes/table/sit-as-order.ts
 - `rather` ×3 — src/lib/dice/roll-lines.ts · src/lib/play/outcome.ts · src/lib/rules/proficiency.ts
-- `read` ×3 — src/lib/play/delta.ts · src/routes/build/blocks/ChangeList.svelte · src/routes/combat/blocks/panels/SpellsPanel.svelte
 - `refusal` ×3 — src/lib/play/cast.ts · src/lib/play/option-activation.ts · src/lib/play/turn.ts
 - `refused` ×3 — src/routes/dev/page-reach/+page.svelte · src/routes/dev/self-update/+page.svelte · src/routes/dev/table-link/+page.svelte
 - `release` ×3 — src/lib/actions/provenance.ts · src/lib/actions/spendDismissingPress.ts · src/lib/toast/notice-anchor.svelte.ts
@@ -76,7 +76,6 @@ reused for genuinely different things) — judge, then either merge or leave.
 - `settle` ×3 — src/lib/actions/rowGrid.ts · src/lib/components/CharacterConflictDialog.svelte · src/routes/combat/blocks/panels/CoinPad.svelte
 - `when` ×3 — src/lib/components/settings/DataConflictDialog.svelte · src/lib/components/settings/PackTranslationBackups.svelte · src/routes/compendium/[...entry]/ArticleHistory.svelte
 - `wordsOf` ×3 — src/lib/dice/roll-toast.ts · src/lib/drafts/orphan-view.ts · src/routes/dev/table-question/+page.svelte
-- `act` ×2 — src/lib/components/settings/InstalledPack.svelte · src/lib/components/settings/PackUpdatesSettings.svelte
 - `adoptCharacter` ×2 — src/lib/character/repository.ts · src/lib/play/outcome.ts
 - `AMOUNT_MAX` ×2 — src/lib/table-link/wire-schema.ts · src/routes/table/AskComposer.svelte
 - `answer` ×2 — src/lib/table-link/web-seat.worker.ts · src/service-worker/index.ts
@@ -131,6 +130,7 @@ reused for genuinely different things) — judge, then either merge or leave.
 - `listOf` ×2 — src/lib/content/column-reading.ts · src/test-support/touch.ts
 - `localizedName` ×2 — src/lib/content/detail.ts · src/lib/content/names.ts
 - `MARGIN` ×2 — src/lib/actions/anchored.ts · src/routes/build/card-placement.ts
+- `MARKER` ×2 — src/routes/dev/data-dir-kind/+page.svelte · src/routes/dev/locked-seed/+page.svelte
 - `MAX_MAIN_JS_BYTES` ×2 — src/lib/effects/plugin-host.ts · src/lib/effects/plugin-sandbox.ts
 - `MIDDLE_BUTTON` ×2 — src/routes/+layout.svelte · src/routes/dev/page-reach/+page.svelte
 - `MODES` ×2 — src/lib/components/settings/TableSettings.svelte · src/lib/dice/roller-sources.ts
@@ -149,6 +149,7 @@ reused for genuinely different things) — judge, then either merge or leave.
 - `picks` ×2 — src/routes/build/form-picks.svelte.ts · src/routes/build/option-picks.svelte.ts
 - `PIP_CAP` ×2 — src/routes/combat/blocks/ResourceChip.svelte · src/routes/combat/blocks/panels/EffectsPanel.svelte
 - `playerSeat` ×2 — src/lib/table-link/tauri.ts · src/lib/table-link/web.ts
+- `pressLabel` ×2 — src/routes/combat/blocks/panels/ActionsPanel.svelte · src/routes/combat/blocks/panels/AttacksPanel.svelte
 - `reask` ×2 — src/routes/build/blocks/SheetInventory.svelte · src/routes/combat/blocks/panels/InventoryPanel.svelte
 - `record` ×2 — src/lib/diag/logger.ts · src/lib/effects/plugin-store.svelte.ts
 - `reflow` ×2 — src/lib/actions/anchored.ts · src/routes/combat/CombatMenus.svelte
@@ -236,7 +237,7 @@ Style **only** through these — never hardcode a color/size. Names are semantic
 
 **the light a moving surface catches: a spark, a shaft, a bright edge** — `--color-overlay`, `--color-accent`, `--color-accent-bright`, `--color-accent-deep`, `--color-accent-soft`, `--color-resource`, `--color-good`, `--color-good-line`, `--color-resource-line`, `--color-warning-text`, `--color-danger-soft`, `--color-death`, `--color-glint`
 
-## Global CSS classes (126)
+## Global CSS classes (132)
 
 A shared class lives in exactly ONE place. Reuse before making a scoped lookalike.
 
@@ -255,8 +256,8 @@ A shared class lives in exactly ONE place. Reuse before making a scoped lookalik
 | `.chevron` | components.css |  |
 | `.chip` | components.css | A plain grey chip is easy to miss in a dialog corner — give the language switcher a teal outline so it reads as an of… |
 | `.combat-bar` | components.css | NEVER wraps: a status strip that grew a second row moved every control below it and read as two unrelated bars. |
-| `.combat-row` | components.css |  |
-| `.combat-row-desc` | components.css |  |
+| `.combat-row` | components.css | a row that reads: with its number on the press beside it, the name has the first line to itself |
+| `.combat-row-desc` | components.css | a row that reads: with its number on the press beside it, the name has the first line to itself |
 | `.combat-row-hint` | components.css |  |
 | `.combat-row-marker` | components.css |  |
 | `.count-pill` | components.css | The "N of M" counter beside a title — the GM's request prompt still carries one. |
@@ -296,6 +297,7 @@ A shared class lives in exactly ONE place. Reuse before making a scoped lookalik
 | `.hand-drawn` | components.css |  |
 | `.has-provenance` | components.css | a plain value that explains itself says so; a CONTROL that also explains itself keeps the cursor its click deserves, … |
 | `.hb-btn` | components.css | the manage button an article footer offers (delete, move to drafts, add a linked row) — shared by the compendium page… |
+| `.hit` | components.css |  |
 | `.htoggle` | components.css |  |
 | `.icon-button` | components.css | --- ghost icon button (remove / close) --- |
 | `.icon-toggle` | components.css | --- icon-toggle: square 26×24 icon button that flips on/off (EyeToggle show-on-sheet, Pin quick-bar). |
@@ -328,6 +330,8 @@ A shared class lives in exactly ONE place. Reuse before making a scoped lookalik
 | `.prose-table-scroll` | ArticleProse.svelte :global |  |
 | `.provenance-description` | components.css | the same text as an accessible description. |
 | `.provenance-popover` | components.css | --- the provenance popover: how an auto-calculated value explains itself (ui.md ▸ rule 3). |
+| `.reading-rows` | components.css |  |
+| `.reads` | components.css | a row that reads: with its number on the press beside it, the name has the first line to itself |
 | `.roll-toast` | RollToast.svelte :global |  |
 | `.roller-menu` | components.css | the type picker is every damage type there is — a dozen-odd rows. |
 | `.roller-menu-glyph` | components.css | a damage type wears its glyph where an effect writes its number. |
@@ -337,8 +341,10 @@ A shared class lives in exactly ONE place. Reuse before making a scoped lookalik
 | `.roller-menu-rows` | components.css | the type picker is every damage type there is — a dozen-odd rows. |
 | `.roller-pill` | components.css | every pill is the SAME surface — the number's colour carries the meaning |
 | `.row-grip` | components.css | A drag affordance names the AXIS its thing travels on, and does it with a SYSTEM cursor, so the whole app keeps whate… |
-| `.row-name` | components.css |  |
+| `.row-name` | components.css | a row that reads: with its number on the press beside it, the name has the first line to itself |
+| `.row-press` | components.css | What a row DOES, beside the row that reads: the one filled thing on it, so it is what looks pressed. |
 | `.row-wrap` | components.css | positioning context for the row's drag handle, which hangs in the card's padding (RowGrip) |
+| `.save` | components.css |  |
 | `.sec-head` | components.css | --- settings-tab section chrome (shared by every Settings panel: Content-health / Sources / Collisions) — one heading… |
 | `.sec-note` | components.css |  |
 | `.sectlab` | components.css | section label (with trailing rule) |
@@ -358,6 +364,7 @@ A shared class lives in exactly ONE place. Reuse before making a scoped lookalik
 | `.table-row-spacer` | components.css |  |
 | `.table-rows` | components.css |  |
 | `.table-section` | components.css | --- the Table screen: a section's heading, and the rows of what was asked or rolled at the table, shared by the scree… |
+| `.temp` | components.css |  |
 | `.text-field` | components.css | text-input / textarea field base (edit forms, inline editors). |
 | `.title-line` | components.css | an article's title with what stands beside it — the edition switch |
 | `.toggle-track` | components.css | --- toggle-track: the pill on/off switch knob (Switch component, combat menus) --- |
@@ -3345,4 +3352,4 @@ A shared class lives in exactly ONE place. Reuse before making a scoped lookalik
 - `function offerWebUpdates` — Offer the waiting version now and whenever one finishes installing; ask for one on every return.
 
 ---
-_69 tokens · 126 global classes · 76 components · 1992 exports across 298 modules · 170 duplicate suspects._
+_69 tokens · 132 global classes · 76 components · 1992 exports across 298 modules · 171 duplicate suspects._

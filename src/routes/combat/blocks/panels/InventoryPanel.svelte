@@ -194,11 +194,15 @@
 			<!-- which coins stand here and whether they weigh: the wide panel's header asks it in words -->
 			<button
 				class="add-item"
-				aria-label={$_('combat.panel.coins')}
-				use:provenance={$_('combat.panel.coins')}
-				onclick={(e) => combat.openMenu('coins', e)}
+				aria-label={$_('combat.panel.changeWhat', {
+					values: { what: $_('combat.panel.inventory') },
+				})}
+				use:provenance={$_('combat.panel.changeWhat', {
+					values: { what: $_('combat.panel.inventory') },
+				})}
+				onclick={(e) => combat.openMenu('inventoryview', e)}
 			>
-				<Icon name="coins" size={14} />
+				<Icon name="pencil" size={14} />
 			</button>
 		{/if}
 		{@render addButton()}
@@ -263,9 +267,13 @@
 			<!-- which coins stand here: on a wider screen the panel's own header asks it -->
 			<button
 				class="coins-pick"
-				aria-label={$_('combat.panel.coins')}
-				use:provenance={$_('combat.panel.coins')}
-				onclick={(e) => combat.openMenu('coins', e)}
+				aria-label={$_('combat.panel.changeWhat', {
+					values: { what: $_('combat.panel.inventory') },
+				})}
+				use:provenance={$_('combat.panel.changeWhat', {
+					values: { what: $_('combat.panel.inventory') },
+				})}
+				onclick={(e) => combat.openMenu('inventoryview', e)}
 			>
 				<Icon name="chevron-right" size={14} />
 			</button>

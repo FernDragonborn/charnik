@@ -102,7 +102,7 @@ describe.each(SYSTEMS)('attack, action and feature menus · %s', (system) => {
 		}
 	});
 
-	it('uses a tap for the attack and consumes a hold without rolling', async () => {
+	it('rolls on the press beside the row, reads on the row, and consumes a hold without rolling', async () => {
 		await render(AttacksPanel, { layoutControls: false });
 		await render(CombatMenus);
 		const row = document.querySelector<HTMLButtonElement>('.row-line .combat-row');
@@ -116,6 +116,12 @@ describe.each(SYSTEMS)('attack, action and feature menus · %s', (system) => {
 			expect(combat.overlay).toBeNull();
 			expect(sendTouch(row, 'touchend', [])).toBe(true);
 			row.click();
+			await tick();
+			expect(combat.journal.log[0]).toBe(journalEntry);
+			expect(document.querySelector('.row-sheet h2')?.textContent).toBe('Unarmed Strike');
+			pressKey(document.activeElement, 'Escape');
+			await tick();
+			document.querySelector<HTMLButtonElement>('.row-line .row-press')?.click();
 			const tapEntry = combat.journal.log[0];
 			expect(tapEntry).not.toBe(journalEntry);
 			expect(tapEntry?.damage?.length).toBeGreaterThan(0);

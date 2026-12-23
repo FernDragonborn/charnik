@@ -800,6 +800,77 @@ svg.hand-drawn {
 	text-align: end;
 }
 
+/* a row that reads: with its number on the press beside it, the name has the first line to itself */
+.combat-row.reads .row-name:has(+ .combat-row-desc) {
+	grid-column: 1 / -1;
+}
+.combat-row.reads {
+	margin-inline-end: 0;
+}
+.reading-rows {
+	container-type: inline-size;
+}
+/* a narrow column: the row's second words go under its first instead of beside them */
+@container (max-width: 300px) {
+	.combat-row.reads {
+		grid-template-columns: minmax(0, 1fr);
+	}
+	.combat-row.reads > * {
+		grid-area: auto / 1;
+		justify-self: start;
+		text-align: start;
+	}
+	.row-press {
+		min-width: 3.5rem;
+	}
+}
+/* What a row DOES, beside the row that reads: the one filled thing on it, so it is what looks pressed.
+   The colour is how it resolves, the mark a die where the player rolls. One width, so the presses of
+   a list stand in a column. */
+.row-press {
+	--press: var(--color-text);
+	flex: none;
+	align-self: center;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	gap: var(--space-1);
+	min-width: 5rem;
+	min-height: var(--size-7);
+	padding: 0 var(--space-1);
+	border: var(--border-thin) solid color-mix(in srgb, var(--press) 60%, transparent);
+	border-radius: var(--radius);
+	background: color-mix(in srgb, var(--press) 14%, transparent);
+	color: var(--press);
+	font-family: var(--font-display);
+	font-weight: 600;
+	font-size: var(--font-size-xs);
+	white-space: nowrap;
+	cursor: pointer;
+}
+.row-press.hit {
+	--press: var(--color-resource);
+}
+.row-press.save {
+	--press: var(--color-accent-bright);
+}
+.row-press.auto,
+.row-press.temp {
+	--press: var(--color-good);
+}
+.row-press:hover {
+	background: color-mix(in srgb, var(--press) 26%, transparent);
+}
+.row-press[aria-disabled='true'] {
+	opacity: 0.45;
+	cursor: not-allowed;
+}
+@media (--finger) {
+	.row-press {
+		min-height: var(--size-touch);
+	}
+}
+
 /* --- dialog shell: full-screen dark-backdrop modal (content-review pop-ups) ---
    (only the `.dialog` container's WIDTH is set per-modal — a scoped `.dialog { width }` in the
    component overrides this; everything else is shared) */
