@@ -80,6 +80,10 @@ const MAX_BLOCK_EMPHASIS = 600;
  *  close) stays about a second below it. The longest SRD article is a quarter of it. */
 const MAX_PROSE_LENGTH = 32 * 1024;
 const EMBEDDED_IMAGE = /data:image\/[\w+.-]+;base64,[\w+/=]+/g;
+/** What stands for an embedded image while `marked` reads: WebKit takes seconds over the image's own
+ *  hundreds of thousands of characters, which say nothing to a parser. */
+const IMAGE_STAND_IN = 'data:image/embedded-';
+const STAND_INS = new RegExp(`${IMAGE_STAND_IN}(\\d+)`, 'g');
 const MAX_BLOCK_CELLS = 20_000;
 
 const countOf = (text: string, chars: string): number => {
@@ -131,13 +135,13 @@ const asPlainText = (md: string): string =>
 /** Run `marked` on prose it can be trusted with, else show it as plain text. A throw is caught too:
  *  one row's prose must not take the article down with it. */
 function parseBounded(md: string, parse: (md: string) => string): string {
-	const tooLong =
-		md.length > MAX_PROSE_LENGTH && md.replace(EMBEDDED_IMAGE, '').length > MAX_PROSE_LENGTH;
-	if (tooLong || nestsTooDeep(md)) return asPlainText(md);
-	const calm = md.replace(longEmphasisRun, literalRun);
+	const images: string[] = [];
+	const text = md.replace(EMBEDDED_IMAGE, (image) => `${IMAGE_STAND_IN}${images.push(image) - 1}`);
+	if (text.length > MAX_PROSE_LENGTH || nestsTooDeep(text)) return asPlainText(md);
+	const calm = text.replace(longEmphasisRun, literalRun);
 	if (isTooDense(calm)) return asPlainText(md);
 	try {
-		return parse(calm);
+		return parse(calm).replace(STAND_INS, (standIn, at) => images[Number(at)] ?? standIn);
 	} catch {
 		return asPlainText(md);
 	}

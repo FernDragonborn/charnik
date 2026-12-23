@@ -189,6 +189,14 @@ describe('prose the renderer cannot be trusted with', () => {
 		const html = fast(() => renderContentMarkdown(`**A map**\n\n![map](${image})`));
 		expect(html).toContain('<strong>A map</strong>');
 		expect(html).toContain('<img');
+		expect(html).toContain(image);
+	});
+
+	it('every embedded image comes back in its own place', () => {
+		const [first, second] = ['Zmlyc3Q=', 'c2Vjb25k'].map((data) => `data:image/png;base64,${data}`);
+		const html = renderContentMarkdown(`![one](${first}) and <img alt="two" src="${second}">`);
+		expect(html).toMatch(new RegExp(`${first}.*and.*${second}`));
+		expect(html).not.toContain('embedded-');
 	});
 
 	it('a long article of ordinary density still renders as Markdown', () => {
