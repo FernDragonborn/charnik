@@ -121,11 +121,11 @@ export class SpellCasting {
 		return sheet ? upcastAt(sheet, r, slotLevel) : [];
 	}
 
-	/** The summed FLAT upcast value for one magnitude kind at a cast slot: the extra hit-point-max /
-	 *  temp-HP a spell grants per slot above its base (Aid, False Life — a `delta` kind), or the whole
-	 *  `enhancement` bonus a magic-weapon buff confers at this slot (Magic Weapon +1/+2/+3 — an
-	 *  `absolute` kind, so the formula already gives the full value). Broken tokens degrade (toast),
-	 *  never a wrong number (H11). */
+	/** The summed FLAT upcast value for one magnitude kind at a cast slot: the extra hit-point-max
+	 *  / temp-HP a spell grants per slot above its base (Aid, False Life — a `delta` kind), or the
+	 *  whole `enhancement` bonus a magic-weapon buff confers at this slot (Magic Weapon +1/+2/+3 —
+	 *  an `absolute` kind, so the formula already gives the full value). Broken tokens degrade
+	 *  (toast), never a wrong number. */
 	upcastFlatDelta(r: SpellRow, slotLevel: number, kind: UpcastFlatKind): number {
 		let acc = 0;
 		for (const res of this.evalUpcastAt(r, slotLevel)) {
@@ -139,13 +139,14 @@ export class SpellCasting {
 		return acc;
 	}
 
-	/** The damage/heal upcast deltas as typed parts for a cast from `slotLevel` (item 2): evaluate the
-	 *  spell's `upcast` cell against the ephemeral cast ctx (post-derive snapshot + {slot, spell_level})
-	 *  and keep each damage/heal delta with its own type (`damage:cold:…` → a cold-typed delta the roll
-	 *  path routes to the cold part). Empty when there's no `upcast` or the slot equals the base level
-	 *  (castCtx is always present — upcast isn't gated on auto-calc). count/area/duration are handled
-	 *  elsewhere. A zero delta (base slot) is dropped so it adds no phantom part. A broken formula
-	 *  degrades (toast + base only, H11), never silently-wrong dice. */
+	/** The damage/heal upcast deltas as typed parts for a cast from `slotLevel` (item 2): evaluate
+	 *  the spell's `upcast` cell against the ephemeral cast ctx (post-derive snapshot + {slot,
+	 *  spell_level}) and keep each damage/heal delta with its own type (`damage:cold:…` → a
+	 *  cold-typed delta the roll path routes to the cold part). Empty when there's no `upcast` or
+	 *  the slot equals the base level (castCtx is always present — upcast isn't gated on
+	 *  auto-calc). count/area/duration are handled elsewhere. A zero delta (base slot) is dropped
+	 *  so it adds no phantom part. A broken formula degrades (toast + base only), never
+	 *  silently-wrong dice. */
 	upcastDamageParts(r: SpellRow, slotLevel: number): DamagePart[] {
 		const results = this.evalUpcastAt(r, slotLevel);
 		for (const res of results)
@@ -206,8 +207,8 @@ export class SpellCasting {
 					this.host.character?.play.spellSlotsSpent ?? {},
 				);
 
-	/** Why a cast of this row would be refused for want of a slot, said before the tap (P24, D15);
-	 *  null when it can be paid — a cantrip, a pool that covers it, a slot left. */
+	/** Why a cast of this row would be refused for want of a slot, said before the tap; null when
+	 *  it can be paid — a cantrip, a pool that covers it, a slot left. */
 	slotRefusal = (r: SpellRow): SaidText | null => {
 		if (r.level === 0 || this.blockedReason || !this.allowsSlots(r)) return null;
 		if (this.castablePools(r).length) return null;
@@ -393,7 +394,7 @@ export class SpellCasting {
 		// dot on one flipped the other and read as a no-op
 		const spells = spellEntries(this.host.character, this.host.sheet);
 		const sp = spells.find((s) => s.spell === r.ref);
-		// A18-tail: per-class cap gate via the ONE shared seam (identical in the spellbook, D13)
+		// A18-tail: per-class cap gate via the ONE shared seam (identical in the spellbook)
 		const res = canTogglePreparedFor({
 			spells,
 			sheet: this.host.sheet,

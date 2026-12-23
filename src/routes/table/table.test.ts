@@ -505,7 +505,7 @@ describe("a GM's seat", () => {
 		expect(table.asking.asked).toEqual([]);
 	});
 
-	/* audit-nov-17 T10: the page's own code could send a player away with no question asked */
+	/* the page's own code could send a player away with no question asked */
 	it('keeps the player when the GM says no in the question window', async () => {
 		const { table, heard } = await hosting();
 		heard.dismissAnswer = false;

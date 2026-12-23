@@ -395,8 +395,8 @@ describe('buildSpellPicker', () => {
 	});
 
 	it('charges a spell on two class lists to ONE class, the same one the play sheet does', () => {
-		// RV1/B11: Cure Wounds is on both lists; `casterForSpell` gives it to the higher save DC, and
-		// the other class's tally must not count it a second time
+		// Cure Wounds is on both lists; `casterForSpell` gives it to the higher save DC, and the
+		// other class's tally must not count it a second time
 		const picker = buildSpellPicker({
 			allSpells,
 			sheet: sheetOf(

@@ -54,9 +54,9 @@ export const pickerConditionId = (row: StateRow): string | null =>
 /** Every state the "+" picker offers — conditions and catalog entries in ONE list.
  *
  *  Two rows are kept out. A LEVELLED condition (exhaustion, `max_level > 1`) is a stepper with a
- *  block of its own, and an entry that could only ever say "on" would double-count with it (D19).
- *  And a condition an APPLIER already stands for drops in favour of the applier, which is the row
- *  that carries the default duration and the ref the instance resolves through. */
+ *  block of its own, and an entry that could only ever say "on" would double-count with it. And a
+ *  condition an APPLIER already stands for drops in favour of the applier, which is the row that
+ *  carries the default duration and the ref the instance resolves through. */
 export const addableStateRows = (graph: ContentGraph, system: System): StateRow[] => {
 	const rows = graph.list('effect', { system }).filter((r) => Number(r.data.max_level ?? 1) <= 1);
 	const applied = new Set(

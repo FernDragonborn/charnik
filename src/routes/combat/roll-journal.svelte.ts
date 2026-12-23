@@ -134,7 +134,7 @@ export class RollJournal {
 	onRecorded: ((entries: readonly RollLogEntry[]) => void) | undefined = undefined;
 
 	/**
-	 * Sinks to the persistent `log.jsonl` (B4), injected by CombatVM so this module stays
+	 * Sinks to the persistent `log.jsonl`, injected by CombatVM so this module stays
 	 * storage-agnostic (both no-ops when unset — tests, previews).
 	 *
 	 * `persist` appends a completed roll. `persistRevision` REPLACES the line a roll already wrote:

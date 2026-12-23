@@ -4,7 +4,7 @@
 	// everywhere a roll is shown: the toast, the Playbar's last-roll chip, the roll log, the dice
 	// tray. Those four used to print the roller's internal `expr` in four different shapes, so one
 	// roll read four ways and the log — the surface you go to precisely to re-read a roll — was the
-	// worst of them (UBUG-20).
+	// worst of them.
 	//
 	// Everything a surface does AROUND the roll is chrome and stays outside: the toast's dismiss
 	// button and follow-up action bar, the log's per-row affordances, the Playbar's log cue. There is

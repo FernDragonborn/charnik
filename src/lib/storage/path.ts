@@ -5,8 +5,8 @@
  *
  * Backslashes are normalized to `/` BEFORE splitting — otherwise a Windows-style `..\x` stays a
  * single segment under a `/`-only split, hides its `..`, and `join`/`resolve` then escapes the
- * root (audit S1). The Tauri fs-scope capability is a second line of defence, but the seam's own
- * validation is what the node/in-memory impls rely on entirely, so it must be correct here.
+ * root. The Tauri fs-scope capability is a second line of defence, but the seam's own validation
+ * is what the node/in-memory impls rely on entirely, so it must be correct here.
  */
 export function sandboxRelative(path: string): string {
 	const parts = path

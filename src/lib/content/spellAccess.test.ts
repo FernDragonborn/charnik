@@ -40,8 +40,8 @@ async function seed() {
 		'hb/spell_lists_hb.csv',
 		[LIST_HEAD, 'artificer_fireball,5.5e,Homebrew,artificer,fireball'].join('\n'),
 	);
-	// a PHB-shaped casting subclass (B25): a Fighter subclass casting off the WIZARD list, plus one
-	// that names no list at all. Neither ships in the SRD — this is the engine seam a homebrew/PHB
+	// a PHB-shaped casting subclass: a Fighter subclass casting off the WIZARD list, plus one that
+	// names no list at all. Neither ships in the SRD — this is the engine seam a homebrew/PHB
 	// author fills in, so it lives in the fixture.
 	await s.write(
 		'hb/subclasses_hb.csv',

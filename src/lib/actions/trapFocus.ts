@@ -7,8 +7,8 @@ export const FOCUSABLE =
 	'a[href], summary, button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
 
 /**
- * Trap keyboard focus inside a modal dialog (AUDIT F8) — the accessibility half the `.dialog` shell
- * was missing: backdrop-click + Escape already close it, but Tab could still walk out into the page
+ * Trap keyboard focus inside a modal dialog — the accessibility half the `.dialog` shell was
+ * missing: backdrop-click + Escape already close it, but Tab could still walk out into the page
  * behind. Applied to the dialog root, so the trap lives exactly as long as the dialog is open.
  *
  * On mount it moves focus to the first answer in the dialog's footer (else the first focusable

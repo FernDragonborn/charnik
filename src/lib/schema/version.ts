@@ -239,7 +239,7 @@ export const CONTENT_SCHEMA_VERSION = 3;
 // words are the common variety's (`options_srd.csv` gains `cost` and `weight_lb`). An install left
 // at v97 lists the potion twice.
 export const CONTENT_SEED_VERSION = 98;
-// v2 (E3): content ids migrated kebab→snake, so saved character refs are rewritten forward.
+// v2: content ids migrated kebab→snake, so saved character refs are rewritten forward.
 // v3: the same snaking re-run — the v2-SEEDED demo character still carried kebab refs.
 // v4: a character has a `uid`, and its inventory and class rows an id of their own — a class row
 // saved while slot picks were keyed by its index takes those keys onto its id.

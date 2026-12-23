@@ -35,8 +35,8 @@ export interface GatherInput {
 type ClassFeatureRow = ReturnType<ContentGraph['featuresForClass']>[number];
 /** Per-class context a feature's gates read (bundled so `considerFeature` stays small). */
 type ClassCtx = { level: number; classId: string; subclassId: string };
-/** What the row an effect came from still has to say about it after its tokens are read: which class
- *  carries it (so `spellcasting_mod` reads THAT class's mod, SPEC4), and the two answers a carried
+/** What the row an effect came from still has to say about it after its tokens are read: which
+ *  class carries it (so `spellcasting_mod` reads THAT class's mod), and the two answers a carried
  *  item's row asked its owner for. Absent fields mean "this row asked nothing". */
 /** Where a row's effect came from. `name` is what the trace calls it when that is not the row's own
  *  name — a carried +N item is "Shield +2", never the book's "Shield, +1, +2, or +3" — and `origin`
@@ -153,7 +153,7 @@ class EffectGatherer {
 		});
 	}
 
-	/** B15: a row whose file/source is disabled, or which lost a collision, is treated exactly like a
+	/** A row whose file/source is disabled, or which lost a collision, is treated exactly like a
 	 *  missing ref — flagged as unresolved, never silently applied and never a crash. */
 	private resolve(ref: string | undefined): LoadedRow | undefined {
 		if (!ref) return undefined;
@@ -169,8 +169,8 @@ class EffectGatherer {
 	 * A row's tokens as the GLOBAL facts should see them.
 	 *
 	 * Everything a row carries is global except one case: a weapon-like item's own attack/damage
-	 * bonus (D9). Letting a `+1` sword's `flat_bonus:attack+1` ride here put its bonus on every
-	 * attack its owner made — fists included, and on the sword itself twice, since the roll adds this
+	 * bonus. Letting a `+1` sword's `flat_bonus:attack+1` ride here put its bonus on every attack
+	 * its owner made — fists included, and on the sword itself twice, since the roll adds this
 	 * fold on top of a row `computeAttacks` had already folded it into — and it did so while the
 	 * weapon was merely attuned in the pack. The rest of what a weapon grants while carried stays.
 	 */
@@ -220,10 +220,10 @@ class EffectGatherer {
 		return effect;
 	}
 
-	// class + subclass: the class row's own tokens, its base features up to the class level, the chosen
-	// subclass row, and that subclass's features. Features come from the ONE query owner
-	// (graph.featuresForClass — D18) matching on class_id + edition, NOT source, so a user's PHB/homebrew
-	// feature for an SRD class attaches (B26); the per-character gates are layered in `considerFeature`.
+	// class + subclass: the class row's own tokens, its base features up to the class level, the
+	// chosen subclass row, and that subclass's features. Features come from the ONE query owner
+	// (graph.featuresForClass) matching on class_id + edition, NOT source, so a user's PHB/homebrew
+	// feature for an SRD class attaches; the per-character gates are layered in `considerFeature`.
 	private gatherClass(entry: Character['build']['classes'][number]): void {
 		const classRow = this.resolve(entry.class);
 		// one origin for both rows: a subclass's tokens read the CLASS's casting mod, and a class row
@@ -233,7 +233,7 @@ class EffectGatherer {
 		const subclassRow = this.resolve(entry.subclass);
 		this.pushRow(subclassRow, 'feature', from);
 		if (!classRow) return;
-		const seen = new Set<string>(); // RV2: fold each (level, id, subclass) feature ONCE
+		const seen = new Set<string>(); // fold each (level, id, subclass) feature ONCE
 		const ctx: ClassCtx = {
 			level: entry.level,
 			classId: classRow.id,
@@ -243,12 +243,12 @@ class EffectGatherer {
 	}
 
 	/** Apply one class feature if it passes the per-character gates (level ≤, exact system, active,
-	 *  chosen subclass) and isn't a cross-source (level,id,subclass) duplicate (RV2 — first wins, rest
+	 *  chosen subclass) and isn't a cross-source (level,id,subclass) duplicate (first wins, rest
 	 *  flagged; the collision is separately resolvable in Settings). */
 	private considerFeature(f: ClassFeatureRow, ctx: ClassCtx, seen: Set<string>): void {
 		if (Number(f.data.level) > ctx.level) return;
 		if (!f.systems.includes(this.character.system)) return;
-		if (!this.isActive(f)) return; // B15: a disabled/collision-lost feature row doesn't apply
+		if (!this.isActive(f)) return; // a disabled/collision-lost feature row doesn't apply
 		// base feature (no subclass_id) always applies; a subclass feature only for the chosen one
 		const forSubclass = f.data.subclass_id;
 		if (forSubclass && forSubclass !== ctx.subclassId) return;
@@ -286,10 +286,11 @@ class EffectGatherer {
 
 	private gatherRuntimeEffects(): void {
 		for (const eff of this.character.play.effects) {
-			// B17: prefer the LIVE catalog row when the instance carries a ref (`source`) — so a fix to the
-			// catalog row PROPAGATES and the name re-localizes. Fall back to the baked `effects`/`label` for
-			// a catalog-less custom effect OR an orphaned ref (deleted/disabled); an orphan is flagged like
-			// any missing ref (still applied from the bake, never silently dropped).
+			// prefer the LIVE catalog row when the instance carries a ref (`source`) — so a fix to
+			// the catalog row PROPAGATES and the name re-localizes. Fall back to the baked
+			// `effects`/`label` for a catalog-less custom effect OR an orphaned ref
+			// (deleted/disabled); an orphan is flagged like any missing ref (still applied from the
+			// bake, never silently dropped).
 			// Only a CATALOG entry's tokens are read live. A cast's carrier names its SPELL as the source,
 			// and what the cast baked — an upcast's extra `hp_max`, the weapon a Magic Weapon touched — is
 			// not in the spell row at all, so reading the row would drop exactly what the slot bought.

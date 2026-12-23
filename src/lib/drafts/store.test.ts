@@ -103,8 +103,8 @@ describe('draft store', () => {
 		expect(draftRowIds({ kind: 'add', type: 'spell', addGuid: 'g' })).toEqual([]);
 	});
 
-	/* audit-dec-18 M1: a condition's row is `condition:…`, scoped by its kind, and a draft that keyed
-	 * it as `effect:…` read as an orphan — and either answer of the orphan dialog deleted it */
+	/* a condition's row is `condition:…`, scoped by its kind, and a draft that keyed it as
+	 * `effect:…` read as an orphan — and either answer of the orphan dialog deleted it */
 	it("a condition's draft points at the condition, and one saved without its scope still finds it", async () => {
 		const scoped: DraftTarget = {
 			kind: 'editor',

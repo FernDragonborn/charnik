@@ -81,7 +81,7 @@ export function applyPluginPrePass(o: PluginPrePassInputs): void {
 		},
 	};
 	// scope = character id: the fail-closed counter is per (plugin, character), so one character's
-	// ctx can't disable a plugin for another (PLG-3).
+	// ctx can't disable a plugin for another.
 	const expansion = expandPluginEffects(resolvedEffects, pluginCtx, o.issues, character.id);
 	if (!expansion) return;
 	const condsBefore = new Set(facts.conditions);

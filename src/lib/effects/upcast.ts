@@ -3,14 +3,15 @@
  *
  * A spell's `upcast` column is a `;`-list of `kind[:type]:formula` tokens (`damage:per_slot(1d6)`,
  * `count:slot+1`, `damage:bludgeoning:per_slot(1d8)`). Each formula is an L2 value expression that
- * reads the CAST-EPHEMERAL `slot` / `spell_level` vars (via `withCastSlot`), so upcasting is computed
- * at cast time — never in the persistent derive (B1). This module is pure: parse a cell, evaluate its
- * tokens against a cast ctx, and hand back per-kind contributions the cast layer folds.
+ * reads the CAST-EPHEMERAL `slot` / `spell_level` vars (via `withCastSlot`), so upcasting is
+ * computed at cast time — never in the persistent derive. This module is pure: parse a cell,
+ * evaluate its tokens against a cast ctx, and hand back per-kind contributions the cast layer
+ * folds.
  *
- * Reuses the existing grammar discipline (N1): `splitGuard` peels an optional `guard ?` prefix, then
+ * Reuses the existing grammar discipline: `splitGuard` peels an optional `guard ?` prefix, then
  * `:` splits cleanly (an L2 expression is colon-free — no `?:` ternary, `if()` is comma-form). A
- * malformed / unknown / failing token degrades to an `error` result the caller surfaces as the prose
- * `higher_level` fallback + a content-health flag (H11) — never silently-wrong dice.
+ * malformed / unknown / failing token degrades to an `error` result the caller surfaces as the
+ * prose `higher_level` fallback + a content-health flag — never silently-wrong dice.
  */
 import { evalExpression, type ExprContext, type ExprValue } from './expression-evaluator';
 import { splitGuard } from './token-parser';
@@ -40,8 +41,8 @@ const DELTA_KINDS: ReadonlySet<UpcastKind> = new Set<UpcastKind>([
 	'temp_hp',
 ]);
 
-/** Kinds that carry an optional `:type` sub-slot (the typed-damage grammar, H5/N4): a damage/heal
- *  token may name its own damage type when the base can't supply one (`damage:bludgeoning:...`). */
+/** Kinds that carry an optional `:type` sub-slot (the typed-damage grammar): a damage/heal token
+ *  may name its own damage type when the base can't supply one (`damage:bludgeoning:...`). */
 const TYPED_KINDS: ReadonlySet<UpcastKind> = new Set<UpcastKind>(['damage', 'heal']);
 
 /** One parsed upcast token — grammar only, not yet evaluated. `error` marks a token that failed to
@@ -59,7 +60,7 @@ export interface ParsedUpcastToken {
 	raw: string;
 }
 
-/** A parse failure for one token (surfaced as prose fallback + content-health, H11). */
+/** A parse failure for one token (surfaced as prose fallback + content-health). */
 export interface UpcastParseError {
 	error: string;
 	raw: string;
@@ -164,7 +165,7 @@ export function evalUpcast(
 		}
 		const r = evalExpression(tok.formula, ctx);
 		if (!r.ok) return { error: r.error, raw: tok.raw };
-		// `inf` is legal ONLY as a duration total; anywhere else it would poison arithmetic (N3).
+		// `inf` is legal ONLY as a duration total; anywhere else it would poison arithmetic.
 		if (r.value.type === 'number' && !Number.isFinite(r.value.value)) {
 			if (tok.kind === 'duration')
 				return {

@@ -187,7 +187,8 @@
 					class="row-line"
 					use:contextAct={{ open: (e) => attackMenu(at, e), touch: !layoutControls }}
 				>
-					<!-- D9: the notes explain a magic weapon's own +X (already folded into toHit/damage) on hover -->
+					<!-- the notes explain a magic weapon's own +X (already folded into toHit/damage)
+					     on hover -->
 					<button
 						class="combat-row reads"
 						aria-haspopup="dialog"

@@ -1,7 +1,7 @@
 <script lang="ts">
 	// The wide desktop's rail (`internals/ui.md` ▸ Panels): the character's head and Mine over the
-	// roll log, beside a body that scrolls on its own. Neither part leaves the screen when the panels
-	// scroll; the border between Mine and the log is the player's to move (M2).
+	// roll log, beside a body that scrolls on its own. Neither part leaves the screen when the
+	// panels scroll; the border between Mine and the log is the player's to move.
 	import type { Character } from '#lib/character/schema.ts';
 	import type { CharacterSheet } from '#lib/character/derive.ts';
 	import { _ } from '#lib/i18n/index.ts';

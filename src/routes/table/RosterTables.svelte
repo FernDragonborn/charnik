@@ -1,7 +1,8 @@
 <script lang="ts">
-	// The Roster's Tables (`internals/table-link.md` ▸ The screen, T2): a table is sat at AS a character,
-	// so the way to one stands under the characters. Join and Host open in place; the seat this app
-	// holds is a row with Open and Leave; the tables sat at before are rows with Return.
+	// The Roster's Tables (`internals/table-link.md` ▸ The screen): a table is sat at AS a
+	// character, so the way to one stands under the characters. Join and Host open in place; the
+	// seat this app holds is a row with Open and Leave; the tables sat at before are rows with
+	// Return.
 	import { onMount } from 'svelte';
 	import { resolve } from '$app/paths';
 	import { provenance } from '#lib/actions/provenance.ts';

@@ -186,7 +186,7 @@ fn served_from(url: &tauri::Url) -> (String, Option<String>, Option<u16>) {
 mod tests {
     use super::*;
 
-    /* audit-dec-18 T5: the guard compared only the path */
+    /* the guard compared only the path */
     #[test]
     fn the_question_page_is_the_app_s_own_only_where_the_app_is_served() {
         let at = |text: &str| served_from(&tauri::Url::parse(text).expect("a url"));

@@ -131,7 +131,7 @@ export function characterOfDraft(host: DraftHost): Character {
 		// ability boost flows through abilityBoosts instead, and an option taken instead of a feat
 		// is an option). Every slot, not the class levels': a granted feat is as taken as one bought.
 		feats: [...new Set([...carriedFeats, ...host.feats.slotFeatRefs])],
-		// persist the per-slot picks so a later level-up restores filled slots (UBUG-13)
+		// persist the per-slot picks so a later level-up restores filled slots
 		slotPicks: {
 			feats: { ...host.draft.slotFeats },
 			asi: { ...host.draft.slotAsi },

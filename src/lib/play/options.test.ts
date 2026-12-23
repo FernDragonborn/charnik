@@ -503,8 +503,8 @@ describe.each(['5e', '5.5e'] as const)('option actions · %s', (system) => {
 		expect(missing.notices[0]?.text).toMatchObject({ key: 'combat.notice.effectMissing' });
 	});
 
-	/* audit-dec-18 M3: the refresh matched only the row it picked, so the same state from another
-	   source stacked on top of it */
+	/* the refresh matched only the row it picked, so the same state from another source stacked on
+	   top of it */
 	it('a named state refreshes whichever source put it on', () => {
 		const c = build('barbarian', 3, (x) => {
 			x.play.effects = [

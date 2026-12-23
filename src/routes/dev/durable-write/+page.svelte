@@ -1,5 +1,5 @@
 <script lang="ts">
-	// DEV-ONLY LIVE PROBE (audit-dec-18 N2) — durable writes on the real filesystem.
+	// DEV-ONLY LIVE PROBE — durable writes on the real filesystem.
 	//
 	// Every write of the data folder goes through Rust's `write_file_durable`, which flushes a temp
 	// sibling before renaming it in; the folder pointer and `plugins.json` go the same way. A fake

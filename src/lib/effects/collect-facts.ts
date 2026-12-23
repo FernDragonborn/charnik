@@ -28,10 +28,10 @@ import type {
 } from './facts';
 
 /**
- * Builds the typed-facts object (D7) in ONE pass over the resolved effect list. State (the facts +
- * the dedup pools/sets) lives in fields so each effect KIND is a small handler — was one
- * complexity-76 for/for/switch. Numeric values (incl. L2 expressions) resolve HERE, once — a
- * resolution failure becomes an `error` fact + an `issues` entry (SPEC10), never a silent drop.
+ * Builds the typed-facts object in ONE pass over the resolved effect list. State (the facts + the
+ * dedup pools/sets) lives in fields so each effect KIND is a small handler — was one complexity-76
+ * for/for/switch. Numeric values (incl. L2 expressions) resolve HERE, once — a resolution failure
+ * becomes an `error` fact + an `issues` entry, never a silent drop.
  */
 class FactsCollector {
 	private readonly facts = emptyFacts();
@@ -93,7 +93,7 @@ class FactsCollector {
 				return true;
 			case EFFECT_KIND.halve:
 			case EFFECT_KIND.double:
-				// G4: ×½ or ×2 on the finished value, through the pipeline's `mult` op (`fold`)
+				// ×½ or ×2 on the finished value, through the pipeline's `mult` op (`fold`)
 				if (p.target && !this.rejectTarget(p.kind, p.target.trim(), eff.source, token))
 					this.facts.numeric.push({
 						target: p.target.trim(),
@@ -306,8 +306,8 @@ class FactsCollector {
 	}
 
 	private pushRoll(p: ParsedEffect, eff: ActiveEffect, token: string): void {
-		// resolve the expr to a dice formula (or a flat number = a constant roll) for a rollable chip;
-		// dedupe by (id, source) like A11. An unresolvable expr → an issue (SPEC10), skipped.
+		// resolve the expr to a dice formula (or a flat number = a constant roll) for a rollable
+		// chip; dedupe by (id, source) like A11. An unresolvable expr → an issue, skipped.
 		if (!p.target || !p.valueExpr) return;
 		const rv = resolveEffectValue(p, ctxOf(this.ctx, eff));
 		const formula = rv.diceFormula ?? (rv.amount !== undefined ? String(rv.amount) : undefined);
@@ -347,10 +347,10 @@ class FactsCollector {
 }
 
 /**
- * One pass over the RESOLVED effect list → the typed-facts object (D7). Numeric values (incl. L2
+ * One pass over the RESOLVED effect list → the typed-facts object. Numeric values (incl. L2
  * expressions) are resolved HERE, once — resolution failures become `error` facts + `issues`
- * entries (SPEC10), never silent drops. Resource pools follow the largest-max-wins rule; condition
- * and resource ids are deduped (the same condition arriving twice applies once — AUDIT A11).
+ * entries, never silent drops. Resource pools follow the largest-max-wins rule; condition and
+ * resource ids are deduped (the same condition arriving twice applies once).
  */
 export function collectFacts(
 	effects: ActiveEffect[],

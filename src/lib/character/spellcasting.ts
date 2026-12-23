@@ -54,9 +54,9 @@ export interface Spellcasting {
 	/** Does ANY of the classes above cast rituals — what the builder's summary says. Whether one
 	 *  spell may be cast as one is `canCastAsRitual`, asked of the class that spell is cast as. */
 	ritualCasting: boolean;
-	/** B9: set when the character wears armor they lack proficiency with — RAW you can't cast
-	 *  spells while doing so. The UI shows this as a rule-based block (the PLAN's canonical
-	 *  "why is casting blocked" hover). Absent = not blocked. */
+	/** Set when the character wears armor they lack proficiency with — RAW you can't cast spells
+	 *  while doing so. The UI shows this as a rule-based block (the PLAN's canonical "why is
+	 *  casting blocked" hover). Absent = not blocked. */
 	/** The worn armor and its WEIGHT class — the sentence about it is the view's to say. */
 	armorBlock?: { source: string; category: ArmorCategory };
 	/** Set while the character is in a form that cannot cast (Wild Shape, before Beast Spells): the
@@ -260,7 +260,7 @@ export function deriveSpellcasting({
 	const systems = [character.system];
 	const totalLevel = character.build.classes.reduce((n, c) => n + c.level, 0) || 1;
 
-	// each build class → its caster profile (class row, or a casting subclass — B25); drop non-casters,
+	// each build class → its caster profile (class row, or a casting subclass); drop non-casters,
 	// and a caster class whose own table gives nothing yet at its level — a 2014 Paladin 1 has no
 	// Spellcasting feature, so it neither casts nor joins a multiclass ("once you have the
 	// Spellcasting feature from more than one class")

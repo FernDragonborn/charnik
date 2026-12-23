@@ -2,10 +2,11 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 import type { ContentGraph } from './loader';
 
 /*
- * T1: the content-store load/reload error-capture paths — the one place a regression strands users on
+ * the content-store load/reload error-capture paths — the one place a regression strands users on
  * an endless "Loading content…". We mock the provider so getContentGraph can succeed OR throw, and
- * assert: a failure is RECORDED on content.error (never thrown) and drops the rejected cache, a later
- * success CLEARS the error (recovery), reload rotates the guid, and remount also resets user storage.
+ * assert: a failure is RECORDED on content.error (never thrown) and drops the rejected cache, a
+ * later success CLEARS the error (recovery), reload rotates the guid, and remount also resets user
+ * storage.
  */
 const getContentGraph = vi.fn<() => Promise<ContentGraph>>();
 const resetContentGraph = vi.fn();

@@ -464,7 +464,7 @@ describe('shipped Monk resource + spend-options (piece 3)', () => {
 					.map((o) => o.id)
 					.sort(),
 			).toEqual(['flurry_of_blows', 'patient_defense', 'step_of_the_wind']);
-			// UBUG-11: the option MAKES the two strikes through the ordinary attack path. A `note:` here
+			// the option MAKES the two strikes through the ordinary attack path. A `note:` here
 			// would be the shipped row describing what the app can do rather than doing it.
 			expect(opts.find((o) => o.id === 'flurry_of_blows')?.action).toBe('attack:unarmed_strike:2');
 		},
@@ -500,7 +500,7 @@ describe('shipped 2024 Exhaustion ladder (EFX-EXH)', () => {
 		expect(at(1).speed.value).toBe(base.speed.value); // halve is L2, not yet
 		// L2: speed halved (30 → 15)
 		expect(at(2).speed.value).toBe(Math.floor(base.speed.value / 2));
-		// L5: speed reduced to 0 (set_override beats the L2 halve)
+		// speed reduced to 0 (set_override beats the L2 halve)
 		expect(at(5).speed.value).toBe(0);
 	});
 });

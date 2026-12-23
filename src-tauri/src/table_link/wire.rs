@@ -674,8 +674,8 @@ mod tests {
     fn a_name_is_printed_without_what_could_reword_a_dialog() {
         assert_eq!(plain_text("  Lira\n\u{202E}evil\u{0007} "), "Liraevil");
         assert_eq!(plain_text(&"a".repeat(100)).chars().count(), NAME_MAX_CHARS);
-        // audit-dec-18 T5: fullwidth and corner quotes, fillers and tag characters go too; an
-        // apostrophe in a name stays
+        // fullwidth and corner quotes, fillers and tag characters go too; an apostrophe in a name
+        // stays
         assert_eq!(
             plain_text("Bo＂「x」\u{3164}\u{FFA0}\u{2800}\u{E0041}"),
             "Box"

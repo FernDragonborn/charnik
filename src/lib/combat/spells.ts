@@ -46,7 +46,7 @@ export interface SpellRow {
 	/** The content ref (effectiveId) — used to set play.concentration when cast. */
 	ref: string;
 	name: string;
-	/** Spell level (0 = cantrip). Drives which spell slot a cast spends (AUDIT A17). */
+	/** Spell level (0 = cantrip). Drives which spell slot a cast spends. */
 	level: number;
 	/** Ritual-taggable — only these can be cast as a ritual (no slot). Not all spells qualify (SRD). */
 	ritual: boolean;
@@ -69,10 +69,11 @@ export interface SpellRow {
 	levelTagKey: string;
 	levelTagValues?: Record<string, number>;
 	castTimeIcon: '' | 'react' | 'bonus'; // casting time → icon before the level
-	/** The spell's base damage/healing as typed parts (`parseDamageParts` of the `damage` column) — one
-	 *  per damage type so a multi-type spell (Ice Knife's piercing + cold) keeps its types through the
-	 *  cast (item 2). Each part carries its own dice pool, flat mod (Magic Missile's "+1", Heal's flat
-	 *  70 — so upcast/effect flats fold onto it, not over it, N2), and type. Empty = no damage. */
+	/** The spell's base damage/healing as typed parts (`parseDamageParts` of the `damage` column) —
+	 *  one per damage type so a multi-type spell (Ice Knife's piercing + cold) keeps its types
+	 *  through the cast (item 2). Each part carries its own dice pool, flat mod (Magic Missile's
+	 *  "+1", Heal's flat 70 — so upcast/effect flats fold onto it, not over it), and type. Empty =
+	 *  no damage. */
 	damageParts: DamagePart[];
 	/** The raw structured `upcast` cell (`kind[:type]:formula;…`), evaluated at cast time against the
 	 *  ephemeral slot ctx — NOT here (the slot isn't known until cast). Empty when the spell doesn't
@@ -153,11 +154,11 @@ export function preparedTalliesByClass(
 
 /** The prepared-toggle attempt for ONE spell, gated against the cap of the class that GRANTS it
  *  (per-class — A18-tail). The single seam the combat sheet AND the spellbook call, so their
- *  attribution + cap + count wiring can't drift apart (D13): resolve the spell's class, read that
- *  class's tally (count vs cap), and defer the actual rule to `canTogglePrepared`. `entry` is the
- *  spell's play-state row (its prepared flags); a missing/always-prepared/cantrip entry is refused
- *  inside `canTogglePrepared`. Falls back to the primary class + total count for a spell no class
- *  claims (mirrors casterForSpell's own fallback). */
+ *  attribution + cap + count wiring can't drift apart: resolve the spell's class, read that class's
+ *  tally (count vs cap), and defer the actual rule to `canTogglePrepared`. `entry` is the spell's
+ *  play-state row (its prepared flags); a missing/always-prepared/cantrip entry is refused inside
+ *  `canTogglePrepared`. Falls back to the primary class + total count for a spell no class claims
+ *  (mirrors casterForSpell's own fallback). */
 export interface PrepareToggleInput {
 	spells: readonly { spell: string; prepared: boolean; alwaysPrepared: boolean }[];
 	sheet: CharacterSheet | null;
@@ -373,8 +374,8 @@ function castingDice(d: RowData<'spell'>, charLevel: number): string {
 }
 
 /** Build a spell row from the content graph (or null if the ref is missing). `charLevel` scales
- *  cantrip damage dice (the 5/11/17 steps, both editions — AUDIT A15): Fire Bolt is 2d10 at
- *  character level 5, shown AND rolled that way. */
+ *  cantrip damage dice (the 5/11/17 steps, both editions): Fire Bolt is 2d10 at character level 5,
+ *  shown AND rolled that way. */
 export function spellRow(
 	graph: ContentGraph,
 	ref: string,
@@ -401,7 +402,7 @@ export function spellRow(
 	return {
 		id: d.id,
 		ref,
-		// the ONE localized-name reader (F9), as the attacks and features panels already use — the same
+		// the ONE localized-name reader, as the attacks and features panels already use — the same
 		// spell was two different words on one screen
 		name: localizedName(row, locale),
 		level: lvl,

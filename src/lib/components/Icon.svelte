@@ -3,11 +3,12 @@
 	// touches an import per glyph — and so a name that comes from DATA (a dialog's `badge`, a draft's
 	// kind, a translate status) can pick an icon the same way a literal does.
 	//
-	// Why icons are DRAWN and never typed as a font character (UBUG-19): a glyph is at the mercy of
-	// whatever font resolves it. Three failure modes hit for real here — a small filled glyph with no
+	// Why icons are DRAWN and never typed as a font character: a glyph is at the mercy of whatever
+	// font resolves it. Three failure modes hit for real here — a small filled glyph with no
 	// vertical stem rasterises to a blob (`◆` at cue size), a glyph missing from the app's fonts is
-	// substituted by the OS (so the same button is a line drawing on one machine and a colour emoji on
-	// another), and a substituted glyph brings its own metrics, so it sits off the text baseline.
+	// substituted by the OS (so the same button is a line drawing on one machine and a colour emoji
+	// on another), and a substituted glyph brings its own metrics, so it sits off the text
+	// baseline.
 	//
 	// Keep the keys spelled as Lucide spells them: one name per fact, and the icon is then findable at
 	// lucide.dev without a translation table. THREE glyphs stay hand-drawn and are NOT here, because

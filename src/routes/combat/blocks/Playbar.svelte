@@ -3,10 +3,10 @@
 	// singleton (the log lives on the dice tray).
 	//
 	// It used to print `label + expr + total`, which LOST the roll: on an advantage roll the d20 is
-	// not in `expr` (it rides `advantageRoll`), so the chip read "Last · Greataxe +6 = 9" with the die
-	// that decided the attack simply absent, and `damage` was ignored entirely — for an attack it
-	// showed the to-hit and never the number the player wanted (UBUG-20). It now mounts the same
-	// `RollRow` the toast does, so the last roll reads identically wherever you look at it.
+	// not in `expr` (it rides `advantageRoll`), so the chip read "Last · Greataxe +6 = 9" with the
+	// die that decided the attack simply absent, and `damage` was ignored entirely — for an attack
+	// it showed the to-hit and never the number the player wanted. It now mounts the same `RollRow`
+	// the toast does, so the last roll reads identically wherever you look at it.
 	//
 	// The row is NOT wrapped in a button: the log cue is its own control. That keeps the roll's own
 	// pills free to become controls (UX-3's retroactive advantage) without nesting a button in a
@@ -100,7 +100,7 @@
 	const narrow = new MediaQuery(NARROW_WINDOW_QUERY);
 	/** The narrow desktop's columns hold the request in a band over the line, at any width they run. */
 	const banded = $derived(!phone && playLayout.current === PLAY_LAYOUT.columns);
-	// a phone holds it in this strip on every tab, under the thumb (P11): its count opens the queue
+	// a phone holds it in this strip on every tab, under the thumb: its count opens the queue
 	const holds = $derived(!narrow.current || banded || phone);
 	$effect(() => {
 		table.asks.playbarHolds = holds;
@@ -192,8 +192,9 @@
 				/>{/if}
 		</span>
 		{#if pending && banded}
-			<!-- the narrow desktop asks in a band over the line, so the last roll and the tray stay in
-		     sight while the request waits (internals/table-link.md ▸ A request waits beside the sheet, N2) -->
+			<!-- the narrow desktop asks in a band over the line, so the last roll and the tray stay
+			     in sight while the request waits (internals/table-link.md ▸ A request waits beside
+			     the sheet) -->
 			<div class="request-band" use:playFromStart>{@render requestFace(pending)}</div>
 		{/if}
 		<div
@@ -207,7 +208,8 @@
 				{@render requestFace(pending)}
 			{:else if combat.initiative.shown && combat.sheet}
 				{@const initiative = combat.sheet.initiative.value}
-				<!-- P30: combat began here and nothing is rolled yet — the strip's own initiative roll, offered -->
+				<!-- combat began here and nothing is rolled yet — the strip's own initiative roll,
+				     offered -->
 				<div class="initiative-offer" role="group" aria-labelledby="playbar-initiative">
 					<span class="offer-said" id="playbar-initiative">
 						<b>{$_('combat.initiativeOffer.started')}</b> · {$_('combat.roll.initiative')}

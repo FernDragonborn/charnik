@@ -290,10 +290,10 @@ const SIGNED_NUMBER = /([+\-−])\s*(\d+)/g;
 
 /**
  * The flat modifier of a formula or damage segment: EVERY signed term that is not part of a die,
- * summed. The dice come out first, so a die's count can never be misread as a modifier
- * ("2d6+10d4" → 0) and a modifier counts wherever it sits. Reading only the TAIL is what made
- * `1d6+3+1d4` roll three short (UBUG-22) — reachable from content, since a homebrew
- * `heal:1d8+2+1d4` goes through here. Handles the unicode minus `signed()` writes as well as ASCII.
+ * summed. The dice come out first, so a die's count can never be misread as a modifier ("2d6+10d4"
+ * → 0) and a modifier counts wherever it sits. Reading only the TAIL is what made `1d6+3+1d4` roll
+ * three short — reachable from content, since a homebrew `heal:1d8+2+1d4` goes through here.
+ * Handles the unicode minus `signed()` writes as well as ASCII.
  *
  * An UNSIGNED number counts only as a leading value in a segment with no dice at all — Heal's "70",
  * a fixed "1 bludgeoning" weapon. With dice present it is ignored, because that is the statblock
@@ -740,9 +740,9 @@ export function cycleAdvantage<T extends Rolled>(r: T, rng: Rng = Math.random): 
 	);
 }
 
-/** Roll a dice formula string ("16d12 + 80", "8d6", "2d6+1d4-1"): parse the pool + the flat mod, then
- *  `rollPool`. Rolls EVERY dice group (the old compendium roller only did the first) and counts every
- *  flat term, wherever it sits (UBUG-22 — it used to read only the tail).
+/** Roll a dice formula string ("16d12 + 80", "8d6", "2d6+1d4-1"): parse the pool + the flat mod,
+ *  then `rollPool`. Rolls EVERY dice group (the old compendium roller only did the first) and
+ *  counts every flat term, wherever it sits (it used to read only the tail).
  *
  *  Sugar over `parseFormula`, and it DROPS that parse's issues: a site that has somewhere to surface
  *  them calls `parseFormula` itself and rolls the pool it answers with. */

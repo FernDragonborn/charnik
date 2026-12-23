@@ -13,8 +13,8 @@ describe('sandboxRelative (storage sandbox guard)', () => {
 		expect(() => sandboxRelative('content/../../etc/passwd')).toThrow(/escapes storage root/);
 	});
 
-	// audit S1: a Windows-style `..\x` used to survive a `/`-only split (one segment `..\x`), so the
-	// `..` never matched — normalizing `\`→`/` first is what closes it.
+	// a Windows-style `..\x` used to survive a `/`-only split (one segment `..\x`), so the `..`
+	// never matched — normalizing `\`→`/` first is what closes it.
 	it('rejects backslash traversal (Windows) — the S1 fix', () => {
 		expect(() => sandboxRelative('..\\secret')).toThrow(/escapes storage root/);
 		expect(() => sandboxRelative('content\\..\\..\\secret')).toThrow(/escapes storage root/);

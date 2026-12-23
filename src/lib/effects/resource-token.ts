@@ -8,7 +8,7 @@ export function parseGrantResource(rest: string, raw: string, kind: EffectKind):
 	// `grant_resource:<id>` (bare flag) or `grant_resource:<id>:<max>:<recharge>` where <max> is a
 	// literal OR an L2 expression (`class_level.monk`). The recharge keyword anchors the end, so
 	// the middle (max) can hold expression characters (`*`, `(`, `,`) unambiguously.
-	// Id is snake-only (E3): a kebab pool id would be unreadable from `resource.<id>` expressions.
+	// Id is snake-only: a kebab pool id would be unreadable from `resource.<id>` expressions.
 	const m =
 		/^([a-z0-9][a-z0-9_]*)(?::([^:]+):([a-z_]+(?:\([^:]*\))?)(?::spell:([a-z0-9][a-z0-9_]*(?:@[1-9])?(?:,[a-z0-9][a-z0-9_]*(?:@[1-9])?)*))?)?$/i.exec(
 			rest.trim(),

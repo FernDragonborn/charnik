@@ -43,7 +43,7 @@ import {
 export const num = (v: unknown, d = 0): number => (typeof v === 'number' ? v : Number(v) || d);
 
 export interface AbilityBlock {
-	/** The effective score — traced + clamped through the pipeline (A10), explainable on hover. */
+	/** The effective score — traced + clamped through the pipeline, explainable on hover. */
 	score: Computed;
 	baseScore: number;
 	/** The raw ability modifier — what damage, a spell DC and a weapon's to-hit are built from. NOT
@@ -151,8 +151,8 @@ export function toolCheck(abilityCheck: Computed, proficiencyBonus: number): Com
 }
 
 /** Save-proficient abilities: build.saves + effect-granted + the STARTING class's saves. Multiclass
- *  RAW grants saves from the FIRST class ONLY (A8); the loop still resolves each class row so a
- *  missing ref is flagged, but only classes[0] adds saves. */
+ *  RAW grants saves from the FIRST class ONLY; the loop still resolves each class row so a missing
+ *  ref is flagged, but only classes[0] adds saves. */
 export function resolveClassSaves(
 	build: Character['build'],
 	graph: ContentGraph,

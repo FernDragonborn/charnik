@@ -158,7 +158,7 @@ export interface ContentGraph {
 }
 
 /** A BCP-47-ish locale code (guardrail vs phantom locales): a 2–3 letter base + optional subtags
- *  (`pt-BR`). The ONE grammar every locale-column regex is built from (AUDIT F11). */
+ *  (`pt-BR`). The ONE grammar every locale-column regex is built from. */
 export const LOCALE_TAG = '[a-z]{2,3}(?:-[A-Za-z0-9]+)*';
 
 /** Locale column grammar: name_/text_ + a locale code. */
@@ -338,11 +338,11 @@ function buildLoadedRow(
 	return row as LoadedRow;
 }
 
-/** B11: byte cap per CSV, checked BEFORE `Papa.parse` (the freeze/OOM step — parse builds an object
+/** Byte cap per CSV, checked BEFORE `Papa.parse` (the freeze/OOM step — parse builds an object
  *  graph, read is a flat buffer). A char-length proxy for a row cap: rows only exist post-parse, so
- *  we can't count them without running the parse we're guarding. Generous — a DoS backstop against a
- *  corrupt/hostile file, not a functional limit (our whole SRD is ~2.7k rows; homebrew may be large).
- *  Over cap → skip the file with a visible content-health error, never a silent truncate. */
+ *  we can't count them without running the parse we're guarding. Generous — a DoS backstop against
+ *  a corrupt/hostile file, not a functional limit (our whole SRD is ~2.7k rows; homebrew may be
+ *  large). Over cap → skip the file with a visible content-health error, never a silent truncate. */
 const MAX_CSV_BYTES = 20 * 1024 * 1024;
 
 /** Read + parse one CSV file, resolving its type/meta/header and folding every valid row + any
@@ -444,10 +444,10 @@ interface ContentIndices {
 	uniqueRows: LoadedRow[];
 }
 
-/** Build the id / type / article indices from the loaded rows. An EXACT source:id duplicate is a real
- *  error AND must not APPLY twice: drop it from every collection the derive scans read (rows / byType /
- *  articles), keeping only the first — else the class-feature scan + condition expansion (which iterate
- *  `graph.rows`) fold its tokens ×2 while `get()` sees one row (B22). */
+/** Build the id / type / article indices from the loaded rows. An EXACT source:id duplicate is a
+ *  real error AND must not APPLY twice: drop it from every collection the derive scans read (rows /
+ *  byType / articles), keeping only the first — else the class-feature scan + condition expansion
+ *  (which iterate `graph.rows`) fold its tokens ×2 while `get()` sees one row. */
 function buildIndices(rows: LoadedRow[], issues: ContentIssue[]): ContentIndices {
 	const byType = new Map<ContentType, LoadedRow[]>();
 	const byEffectiveId = new Map<string, LoadedRow>();
@@ -560,11 +560,12 @@ export async function loadContent(
 			return articles.get(`${type}:${id}`) ?? [];
 		},
 		featuresForClass(classRow) {
-			// The ONE "which class_feature rows belong to this class row" query (D18) — derive's gather
-			// AND tests read it. Matches on class_id + edition OVERLAP, NOT on source: a homebrew/PHB
-			// feature a user adds for an SRD class carries its OWN source tag, and must still attach
-			// (B26 — "users add non-SRD content themselves"). Callers layer the per-character gates
-			// (exact system, level ≤ class level, isRowActive, the chosen subclass) on top.
+			// The ONE "which class_feature rows belong to this class row" query — derive's gather
+			// AND tests read it. Matches on class_id + edition OVERLAP, NOT on source: a
+			// homebrew/PHB feature a user adds for an SRD class carries its OWN source tag, and
+			// must still attach ("users add non-SRD content themselves"). Callers layer the
+			// per-character gates (exact system, level ≤ class level, isRowActive, the chosen
+			// subclass) on top.
 			return (byType.get('class_feature') ?? []).filter(
 				(f): f is LoadedRowByType<'class_feature'> =>
 					f.type === 'class_feature' &&

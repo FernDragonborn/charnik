@@ -27,9 +27,10 @@ export function castsAtItsLevel(graph: ContentGraph, p: CasterProfile, systems: 
 }
 
 /** A build class normalized into "what casts, and how" — so the slot/DC/prepared pipeline is
- *  source-agnostic. The caster columns come from the CLASS row for a caster class, or from the chosen
- *  SUBCLASS row for a casting subclass (Eldritch Knight / Arcane Trickster; B25). `level` is always the
- *  class level (it drives slots + the effective caster level regardless of which row casts). */
+ *  source-agnostic. The caster columns come from the CLASS row for a caster class, or from the
+ *  chosen SUBCLASS row for a casting subclass (Eldritch Knight / Arcane Trickster). `level` is
+ *  always the class level (it drives slots + the effective caster level regardless of which row
+ *  casts). */
 export interface CasterProfile {
 	entry: Character['build']['classes'][number];
 	level: number;
@@ -111,10 +112,11 @@ export function casterProfileFor(
 		accessRef = entry.class;
 		ownerId = classRow.id;
 	} else {
-		// else a casting SUBCLASS whose caster columns are filled + which is online at its grant level.
-		// `class_casting`/`slot_table`/spell-list access all key off the SUBCLASS id (a homebrew author
-		// adds them there). Which LIST it draws is the subclass row's `spell_list` column — RAW an EK
-		// casts off the Wizard list, and the access index resolves that (B25, spellAccess.ts).
+		// else a casting SUBCLASS whose caster columns are filled + which is online at its grant
+		// level. `class_casting`/`slot_table`/spell-list access all key off the SUBCLASS id (a
+		// homebrew author adds them there). Which LIST it draws is the subclass row's `spell_list`
+		// column — RAW an EK casts off the Wizard list, and the access index resolves that
+		// (spellAccess.ts).
 		if (
 			chosenSubclass?.data.caster == null ||
 			entry.level < (chosenSubclass.data.caster_from_level ?? 1)

@@ -25,7 +25,7 @@
 		only,
 	}: {
 		s: CharacterSheet;
-		/** A phone's Skills tab (P4): three across, the numbers smaller, no fold — the tab is the fold. */
+		/** A phone's Skills tab: three across, the numbers smaller, no fold — the tab is the fold. */
 		compact?: boolean;
 		only?: { kind: RollKind; ids: readonly string[] };
 	} = $props();
@@ -136,9 +136,9 @@
 		gap: var(--space-2-5);
 		margin-bottom: var(--space-4-75);
 	}
-	/* UBUG-18: the ability cards are panels like every other block on the sheet, so they sit on
-	   --color-surface with their inner controls on --color-surface-2 (the HpPanel relationship), not
-	   the other way round — the inverted pair read as a different, darker kind of block. */
+	/* the ability cards are panels like every other block on the sheet, so they sit on
+	   --color-surface with their inner controls on --color-surface-2 (the HpPanel relationship),
+	   not the other way round — the inverted pair read as a different, darker kind of block. */
 	.ability {
 		background: var(--color-surface);
 		border: var(--border-thin) solid var(--color-border);

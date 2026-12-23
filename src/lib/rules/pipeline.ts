@@ -8,8 +8,8 @@
  * item/feature/condition/override layers via `applyEffects` WITHOUT this file importing it —
  * the `{value, trace, notes}` shape is identical whether effects are on, off, or deleted.
  */
-/** The two supported rule systems — the ONE owner (AUDIT F7/D2). character/content schemas and the
- *  app store all derive their system union from here, so there's a single source of truth. */
+/** The two supported rule systems — the ONE owner. character/content schemas and the app store all
+ *  derive their system union from here, so there's a single source of truth. */
 export const SYSTEMS = ['5e', '5.5e'] as const;
 export type System = (typeof SYSTEMS)[number];
 
@@ -53,10 +53,11 @@ export const LAYERS = [
 ] as const;
 export type Layer = (typeof LAYERS)[number];
 
-// `floor`/`cap` = RAW's per-effect set directions (A9): `floor` = "value becomes N unless already
-// higher" (Headband of Intellect → INT ≥ 19); `cap` = "unless already lower". `set` = plain absolute.
-// `base` = another way to work out the stat's BASE ("your base Armor Class equals 10 + DEX + CON"):
-// it competes with the base the core computed, and everything after the base still adds to it.
+// `floor`/`cap` = RAW's per-effect set directions: `floor` = "value becomes N unless already
+// higher" (Headband of Intellect → INT ≥ 19); `cap` = "unless already lower". `set` = plain
+// absolute. `base` = another way to work out the stat's BASE ("your base Armor Class equals 10 +
+// DEX + CON"): it competes with the base the core computed, and everything after the base still
+// adds to it.
 export const OPS = ['add', 'set', 'mult', 'floor', 'cap', 'base'] as const;
 export type Op = (typeof OPS)[number];
 
@@ -95,7 +96,7 @@ export interface Contribution {
  * "already ≥ 19". `text` is the English fallback / content string and is ALWAYS present, so every
  * pure and core path reads `.text` unchanged (the on/off/deleted `{value, trace, notes}` shape is
  * identical). System (engine-generated) notes ALSO carry `{key, params}` so the UI can localize
- * them at render (B18); free-text / content notes carry only `text`. Localize via `formatNote`.
+ * them at render; free-text / content notes carry only `text`. Localize via `formatNote`.
  */
 export interface Note {
 	text: string;
@@ -224,15 +225,14 @@ const LAYER_SEQUENCE: Layer[] = [
  * contributions were gathered — so two effects that both `set` the same key (two items, or two
  * community plugins) can never get a different result from file-scan / namespace-sort luck.
  *
- * Within a layer the ops fold in a fixed sub-order — set → floor → add (A9):
- * `set` takes the most potent, i.e. HIGHEST, of the sets competing for one TARGET (identical in 5e
- * and 5.5e). That is our reading, not a quoted rule: RAW states how two castings of the same SPELL
- * combine (`effects.md` ▸ Two of the same thing) and says nothing general about two differently
- * named sources setting one stat, so the loser is surfaced as a note rather than silently stomped.
- * `floor` raises the running value to at
- * least its amount ("INT is 19 unless already higher" — Headband, fold = max); `add` accumulates.
- * Across layers the fixed base→…→override order still holds, so an override-layer `set` beats an
- * item-layer one.
+ * Within a layer the ops fold in a fixed sub-order — set → floor → add: `set` takes the most
+ * potent, i.e. HIGHEST, of the sets competing for one TARGET (identical in 5e and 5.5e). That is
+ * our reading, not a quoted rule: RAW states how two castings of the same SPELL combine
+ * (`effects.md` ▸ Two of the same thing) and says nothing general about two differently named
+ * sources setting one stat, so the loser is surfaced as a note rather than silently stomped.
+ * `floor` raises the running value to at least its amount ("INT is 19 unless already higher" —
+ * Headband, fold = max); `add` accumulates. Across layers the fixed base→…→override order still
+ * holds, so an override-layer `set` beats an item-layer one.
  *
  * `mult` folds AFTER every layer, as one product floored once, and before the caps. The rules say
  * what a doubling or a halving is OF — "the target's speed is doubled" (Haste), "speed halved" (2014

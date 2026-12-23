@@ -37,9 +37,9 @@
 	{#each SLOTS as slot (slot)}
 		{@const label = slotLabel(slot)}
 		{@const max = combat.economy.slotMax[slot]}
-		<!-- UBUG-17: the WHOLE pill is the hit area ("spend one {label}"), not just the 12px dot: the
-		     spend button is stretched over the pill, and the pips sit above it as buttons of their
-		     own that set the count exactly (click a spent one to restore). Siblings rather than one
+		<!-- the WHOLE pill is the hit area ("spend one {label}"), not just the 12px dot: the spend
+		     button is stretched over the pill, and the pips sit above it as buttons of their own
+		     that set the count exactly (click a spent one to restore). Siblings rather than one
 		     button inside another, which no assistive technology can operate. By keyboard you spend
 		     via the pill and refresh with "Next turn"; the pips stay out of the tab order. -->
 		<div class="turn-slot">

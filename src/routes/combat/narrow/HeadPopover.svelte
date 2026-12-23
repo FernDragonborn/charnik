@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { focusBack } from '#lib/stores/input-modality.svelte.ts';
 	// What a number or the name in the narrow top block opens (`internals/ui.md` ▸ A narrow window,
-	// D5, D10, D11): a surface beside it, floated into the body so no column clips it, closed by a press
+	// D5, D10): a surface beside it, floated into the body so no column clips it, closed by a press
 	// anywhere else or by Escape — which hands the focus back to what opened it.
 	import { untrack, type Snippet } from 'svelte';
 	import { anchored } from '#lib/actions/anchored.ts';

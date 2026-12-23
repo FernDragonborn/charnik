@@ -7,9 +7,9 @@
  * it to the view-model to carry out. What stays is what only a screen has: the amount being typed,
  * the type picked for it, and the concentration saves hits have left owed.
  *
- * `hpMax` is the EFFECTIVE max, so it stays the answer to "how much HP" for everything above:
- * the view-model re-exposes it (A14 — a manual max still has `hp_max` effects folded onto it), and
- * the action executor and the short rest read it from there rather than recomputing.
+ * `hpMax` is the EFFECTIVE max, so it stays the answer to "how much HP" for everything above: the
+ * view-model re-exposes it (a manual max still has `hp_max` effects folded onto it), and the
+ * action executor and the short rest read it from there rather than recomputing.
  */
 import { naturalOf } from '#lib/rules/dice.ts';
 import type { SensitivityBucket } from '#lib/combat/helpers.ts';
@@ -122,7 +122,7 @@ export class HitPoints {
 	get concentrationSaveMod(): number {
 		return this.host().sheet?.abilities.con.save.value ?? 0;
 	}
-	/** Selected damage type for the next Damage press (B20). Null = untyped (no resist/vuln math). */
+	/** Selected damage type for the next Damage press. Null = untyped (no resist/vuln math). */
 	damageType = $state<string | null>(null);
 	get hpMax(): number {
 		const { character, sheet } = this.host();
@@ -244,7 +244,7 @@ export class HitPoints {
 	get hpBar(): { cur: number; tmp: number } {
 		const c = this.host().character;
 		if (!c || !this.host().sheet) return { cur: 0, tmp: 0 };
-		// `|| 1` guards a 0 max (unset HP) so the bar math can't divide → NaN/Infinity (D19)
+		// `|| 1` guards a 0 max (unset HP) so the bar math can't divide → NaN/Infinity
 		const max = this.hpMax || 1;
 		return {
 			cur: Math.max(0, Math.min(100, (c.play.hp.current / max) * 100)),

@@ -4,7 +4,7 @@
 import type { ContentType } from '#lib/content/schemas.ts';
 import type { DraftState } from './draft';
 
-/** RV3: the refs the draft currently holds for a content type. A picker keeps these even when their
+/** The refs the draft currently holds for a content type. A picker keeps these even when their
  *  source is disabled, so a selection made BEFORE turning a source off never vanishes from its own
  *  picker (and stays re-pickable) — mirroring how the spellbook keeps the character's own spells
  *  regardless of the source filter. Refs are stored as `effectiveId` (the picker option values). */

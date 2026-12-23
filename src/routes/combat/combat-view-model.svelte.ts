@@ -75,8 +75,8 @@ import { PlayOutcomes } from './play-outcomes';
  */
 
 export class CombatVM {
-	/** The roll RECORD: the log, its revisions, and the dice tray a roll is built in. Each completed
-	 *  roll is also persisted to the active character's `log.jsonl` (B4). */
+	/** The roll RECORD: the log, its revisions, and the dice tray a roll is built in. Each
+	 *  completed roll is also persisted to the active character's `log.jsonl`. */
 	journal = new RollJournal(
 		(e) => keepRoll(this.character?.id, e),
 		(e) => keepRevision(this.character?.id, e),
@@ -105,7 +105,7 @@ export class CombatVM {
 		() => this.character,
 		() => this.features,
 	);
-	/** What is carried, and the play-time verbs on it (equip, attune, qty, use) — N1. */
+	/** What is carried, and the play-time verbs on it (equip, attune, qty, use). */
 	inventory = new InventoryTracker(() => this, {
 		// an action that makes attacks has no trigger to hang the menu under
 		open: (kind, e) => (e ? this.openMenu(kind, e) : this.menus.openMenuCentered(kind)),
@@ -303,12 +303,12 @@ export class CombatVM {
 			this.noCharacter = true;
 			return;
 		}
-		// once-per-session snapshot of this character for the rolling backup ring (B3)
+		// once-per-session snapshot of this character for the rolling backup ring
 		void snapshotCharacterOnLaunch(getUserStorage(), c.id);
 		// restore this character's saved panel layout (falls back to the default columns)
 		this.layout.restore(c.ui.panelColumns);
 		this.layout.restoreCollapsed(c.ui.panelsCollapsed);
-		// restore the persisted roll history so the log isn't empty after a reload (B4)
+		// restore the persisted roll history so the log isn't empty after a reload
 		this.journal.seed(await pastRolls(c.id));
 	};
 

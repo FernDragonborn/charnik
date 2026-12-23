@@ -11,8 +11,8 @@ beforeAll(async () => {
 	await waitLocale();
 });
 
-/* audit-nov-17 T10: the prompt named a state by the first row of its id in the graph, while
- * Accept puts on the row of the character's own edition and sources. */
+/* the prompt named a state by the first row of its id in the graph, while Accept puts on the row
+ * of the character's own edition and sources. */
 describe('TableRequestLine (browser)', () => {
 	it('names a requested state as the open sheet would put it on', async () => {
 		await render(TableRequestLine, {

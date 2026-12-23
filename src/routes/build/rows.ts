@@ -38,7 +38,7 @@ export function rowOfType<T extends ContentType>(
 }
 
 /** Localised display name for a content row (falls back to EN). Thin wrapper over the shared
- *  `localizedName` (AUDIT F9) that adds the undefined-row guard + the active-locale default. */
+ *  `localizedName` that adds the undefined-row guard + the active-locale default. */
 export function rowName(row: LoadedRow | undefined, locale = app.activeLocale): string {
 	return row ? localizedName(row, locale) : '';
 }

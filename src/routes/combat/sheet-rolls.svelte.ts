@@ -81,12 +81,13 @@ export class SheetRolls {
 	   property is assigned (same shape as the other subsystems). */
 	constructor(private host: () => SheetRollsHost) {}
 
-	// Savage Attacker (N2, `damage_reroll` fact): the last weapon-damage roll the player MAY reroll,
-	// keeping the higher weapon-dice total — once per turn (2024). Held until used or superseded by the
-	// next attack. The per-turn gate is `savageUsedRound` vs `round`: `round` advances on Next turn, so
-	// the use auto-frees each turn with no reset hook. Whether it's OFFERED is fully data-driven — only
-	// when a feature contributes a `damage_reroll` fact, and the button is labelled from that feature's
-	// own name (see the `damage_reroll` token in token-parser.ts; no feat id/string is hardcoded here).
+	// Savage Attacker (`damage_reroll` fact): the last weapon-damage roll the player MAY reroll,
+	// keeping the higher weapon-dice total — once per turn (2024). Held until used or superseded by
+	// the next attack. The per-turn gate is `savageUsedRound` vs `round`: `round` advances on Next
+	// turn, so the use auto-frees each turn with no reset hook. Whether it's OFFERED is fully
+	// data-driven — only when a feature contributes a `damage_reroll` fact, and the button is
+	// labelled from that feature's own name (see the `damage_reroll` token in token-parser.ts; no
+	// feat id/string is hardcoded here).
 	/** The pending reroll names its roll by `at`, the roll's own identity, NOT by holding the entry
 	 *  object: an amendment REPLACES that object in the log, so a held reference dangles the moment
 	 *  the player re-reads the d20 — and both surfaces that draw the offer match it by identity, so
@@ -117,8 +118,8 @@ export class SheetRolls {
 	}
 
 	/** Advantage/disadvantage + flat + bonus dice + reroll/min_die a roll picks up from active
-	 *  effects (gated on the effects-auto toggle). Reads the sheet's typed-facts object (D7: guards
-	 *  evaluated, conditions expanded, expression values resolved — B21), not raw `play.effects`. */
+	 *  effects (gated on the effects-auto toggle). Reads the sheet's typed-facts object (guards
+	 *  evaluated, conditions expanded, expression values resolved), not raw `play.effects`. */
 	effectsFor(key: string, scopes?: Set<string>, cast?: ExprContext): RollEffects {
 		const c = this.host().character;
 		const sheet = this.host().sheet;
@@ -301,8 +302,8 @@ export class SheetRolls {
 	}
 
 	/**
-	 * Roll one attack instantly, charging NOTHING: no turn slot, no tray. What an action that makes
-	 * attacks calls (UBUG-11) — a Flurry of Blows already paid one bonus action for the pair, so each
+	 * Roll one attack instantly, charging NOTHING: no turn slot, no tray. What an action that
+	 * makes attacks calls — a Flurry of Blows already paid one bonus action for the pair, so each
 	 * strike inside it must not try to pay again. `name` distinguishes the strikes in the log.
 	 */
 	rollAttackNow = (at: Attack, name: RollName = attackRollName(at, t)) => {

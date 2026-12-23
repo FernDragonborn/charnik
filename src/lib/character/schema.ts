@@ -18,8 +18,8 @@ import { ENFORCEMENT, RULE_SECTIONS } from './rule-enforcement';
 import { z } from 'zod';
 import { CHARACTER_SCHEMA_VERSION } from '../schema/version';
 
-// single owners re-exported (half the app imports these here): systems from rules/pipeline (F7/D2),
-// ability ids from rules/core (F3).
+// single owners re-exported (half the app imports these here): systems from rules/pipeline, ability
+// ids from rules/core.
 import { SYSTEMS } from '../rules/pipeline';
 export { SYSTEMS };
 export { ABILITY_IDS as ABILITIES } from '../rules/core';
@@ -36,8 +36,8 @@ const mintedId = z
 	.string()
 	.min(1)
 	.default(() => crypto.randomUUID());
-// underscore REQUIRED: `slugify` emits snake_case (E3) — without `_` here every multi-word
-// character name failed validation and refused to save; hyphens stay accepted for pre-E3 saves
+// underscore REQUIRED: `slugify` emits snake_case — without `_` here every multi-word character
+// name failed validation and refused to save; hyphens stay accepted for pre-E3 saves
 const slug = z
 	.string()
 	.regex(/^[a-z0-9][a-z0-9_-]*$/, 'slug: lowercase, digits, underscores/hyphens');
@@ -113,8 +113,8 @@ const featSpellChoice = z.object({
 
 /** Per-slot ASI/feat picks, keyed by slot key (`"<classIndex>:<level>"`, plus `"origin"` for the
  *  background feat's skill grant). Mirrors the builder's draft maps so a level-up can RESTORE the
- *  slots it already filled (shown filled, applied once) instead of re-offering + double-applying them
- *  (UBUG-13). Absent on pre-UBUG-13 saves → slots open blank and boosts stay carried flat (old path). */
+ *  slots it already filled (shown filled, applied once) instead of re-offering + double-applying
+ *  them. Absent on pre-UBUG-13 saves → slots open blank and boosts stay carried flat (old path). */
 const slotPicksSchema = z.object({
 	/** slot key → feat ref, or the `__asi__` sentinel for a plain ASI. */
 	feats: z.record(z.string(), z.string()).default({}),
@@ -198,7 +198,7 @@ const buildSchema = z.object({
 	/** Chosen saving-throw proficiencies (usually from class; stored explicitly). */
 	saves: z.array(z.enum(ABILITIES)).default([]),
 	feats: z.array(ref).default([]),
-	/** Per-slot ASI/feat picks so level-up restores filled slots (UBUG-13); see `slotPicksSchema`. */
+	/** Per-slot ASI/feat picks so level-up restores filled slots; see `slotPicksSchema`. */
 	slotPicks: slotPicksSchema.default({
 		feats: {},
 		asi: {},
@@ -374,9 +374,9 @@ const playSchema = z.object({
 		.nullable()
 		.default(null),
 	/** Exhaustion level. The real ceiling is DATA (the exhaustion condition row's `max_level`, 6 in
-	 *  both editions) and the stepper clamps to it; this is only a generous sanity bound so a homebrew
-	 *  ladder taller than 6 still validates (D19). The stepper clamps to `EXHAUSTION_MAX` as well —
-	 *  above it a character validates nowhere and every later save throws, silently. */
+	 *  both editions) and the stepper clamps to it; this is only a generous sanity bound so a
+	 *  homebrew ladder taller than 6 still validates. The stepper clamps to `EXHAUSTION_MAX` as
+	 *  well — above it a character validates nowhere and every later save throws, silently. */
 	exhaustion: z.number().int().min(0).max(EXHAUSTION_MAX).default(0),
 	/** Whether the action-economy is being tracked. Off → no turnbar, no action/bonus/reaction
 	 *  enforcement (rolls always go through); on → attacks/spells spend their slot and are blocked
@@ -497,9 +497,9 @@ const uiSchema = z
 		/** Spells the user hid from the combat sheet via the spellbook's eye toggle (effectiveIds,
 		 *  `source:id`). Additive: absent → shown. The combat spell list filters these out. */
 		spellsHidden: z.array(z.string()).default([]),
-		/** Spells pinned to the top of the combat spell list, by full ref (`spell:source:id`) — the same
-		 *  identity `spellsHidden` uses, so the star and the eye agree about what a spell is (D3). A save
-		 *  written with bare ids simply pins nothing until the star is tapped again. */
+		/** Spells pinned to the top of the combat spell list, by full ref (`spell:source:id`) — the
+		 *  same identity `spellsHidden` uses, so the star and the eye agree about what a spell is.
+		 *  A save written with bare ids simply pins nothing until the star is tapped again. */
 		spellsPinned: z.array(z.string()).default([]),
 		/** Descriptions this character reads in the PLAYER's own words, keyed `type:source:id` → locale
 		 *  → prose. A cache over the content, never an edit of it: the CSV is untouched and clearing an

@@ -1,8 +1,8 @@
 <script lang="ts">
 	// The play screen under a finger (`internals/ui.md` ▸ A narrow window,
-	// `design-preview/narrow-combat-variants.html`): the character in one block on top, the controls
-	// under it, one tab's content between, the last roll above the tab bar, and the tab bar under the
-	// thumb. A tab with nothing in it is not drawn (P8).
+	// `design-preview/narrow-combat-variants.html`): the character in one block on top, the
+	// controls under it, one tab's content between, the last roll above the tab bar, and the tab
+	// bar under the thumb. A tab with nothing in it is not drawn.
 	import type { Character } from '#lib/character/schema.ts';
 	import type { CharacterSheet } from '#lib/character/derive.ts';
 	import { _ } from '#lib/i18n/index.ts';
@@ -75,8 +75,8 @@
 		if (left === 0) ui.topbarPulled = false;
 	}
 
-	/** The tabs, in the mock's order, and the panels each one shows. Mine is the character's own set:
-	 *  the six abilities over whatever they pinned (P1). */
+	/** The tabs, in the mock's order, and the panels each one shows. Mine is the character's own
+	 *  set: the six abilities over whatever they pinned. */
 	const MINE = 'mine';
 	const SPELLS = 'spells';
 	const SKILLS = 'skills';
@@ -181,7 +181,7 @@
 			{#if arranging && on && on.id !== MINE}
 				<ArrangeTab layout={PLAY_LAYOUT.phone} id={on.id} name={tabName(on.id)} />
 			{/if}
-			<!-- P4: the six abilities, their skills under them, and what is looked up last at the foot -->
+			<!-- the six abilities, their skills under them, and what is looked up last at the foot -->
 			{#if on?.id === SKILLS || (on?.id === MINE && !arranging)}<Abilities {s} compact />{/if}
 			{#each panelsShown as pid (pid)}
 				<div class="phone-panel"><PanelCard {pid} {c} {s} asTab phone /></div>
@@ -255,8 +255,8 @@
 		isolation: isolate;
 		padding-inline: var(--space-3);
 	}
-	/* the effects stay one line, as the mock draws them: they slide sideways, and the count of what
-	   is out of sight and the way in stay at the end (P27) */
+	/* the effects stay one line, as the mock draws them: they slide sideways, and the count of
+	   what is out of sight and the way in stay at the end */
 	.phone-play :global(.narrow-head .chips) {
 		flex-wrap: nowrap;
 	}
@@ -294,9 +294,9 @@
 		border-top: var(--border-thin) solid var(--color-border);
 		background: var(--color-surface);
 	}
-	/* the bar is the character's tabs, each a finger's width at least (P8), its glyph over its name. The
-	   free space is shared out over the words' own widths rather than in equal cells, so a long word
-	   such as "Предмети" keeps a gap to its neighbour at 320 */
+	/* the bar is the character's tabs, each a finger's width at least, its glyph over its name.
+	   The free space is shared out over the words' own widths rather than in equal cells, so a
+	   long word such as "Предмети" keeps a gap to its neighbour at 320 */
 	.phone-tab {
 		display: flex;
 		flex-direction: column;

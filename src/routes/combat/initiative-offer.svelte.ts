@@ -1,6 +1,6 @@
 /*
- * Starting combat offers the initiative roll (P30, `internals/characters.md` ▸ A tracker surfaces,
- * it never decides): the app starts round 1 and asks nothing, so the last-roll line says "Combat
+ * Starting combat offers the initiative roll (`internals/characters.md` ▸ A tracker surfaces, it
+ * never decides): the app starts round 1 and asks nothing, so the last-roll line says "Combat
  * started · Initiative · Roll +4". Ignoring it changes nothing.
  *
  * The view-model notes the log's newest line when combat is entered HERE. The offer stands while the

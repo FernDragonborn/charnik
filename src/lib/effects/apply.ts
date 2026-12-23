@@ -21,7 +21,7 @@ export type { EffectFacts, NumericFact, TargetCheck, ResourceDef } from './facts
  * `Computed` with the matching numeric contributions folded in and non-numeric effects as
  * notes. With no effects, the value/trace are unchanged (the on/off invariant).
  *
- * Preferred input is the derive's ONE `EffectFacts` (built once via `collectFacts` — D7); a raw
+ * Preferred input is the derive's ONE `EffectFacts` (built once via `collectFacts`); a raw
  * `ActiveEffect[]` is also accepted (tests / one-off folds) and converted on the spot.
  */
 /** The accumulator a single `applyEffects` fold writes into: the target being folded + the growing
@@ -115,7 +115,7 @@ export function applyEffects(
 	pushFlagNotes(facts.disadvantage, 'disadvantage', NOTE_KEY.disadvantage, acc);
 	pushFlagNotes(facts.autoFail, 'auto-fail', NOTE_KEY.autoFail, acc);
 	pushFlagNotes(facts.autoSucceed, 'auto-succeed', NOTE_KEY.autoSucceed, acc);
-	// BUG-3: re-fold under the base's OWN clamp — a clamped base (speed `{min:0}`, maxHp `{min:1}`)
-	// must keep its floor even when zero effects fold, or the on/off/deleted invariant breaks.
+	// re-fold under the base's OWN clamp — a clamped base (speed `{min:0}`, maxHp `{min:1}`) must
+	// keep its floor even when zero effects fold, or the on/off/deleted invariant breaks.
 	return computed(acc.contribs, base.clamp, acc.notes.length ? acc.notes : undefined);
 }

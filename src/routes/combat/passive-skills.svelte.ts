@@ -14,8 +14,8 @@ const DEFAULT_PASSIVE_SKILLS: SkillId[] = ['perception', 'investigation', 'insig
 export class PassiveSkills {
 	constructor(private host: () => PassiveSkillsHost) {}
 
-	// which skills show in the passive-senses row — PERSISTED per character in ui.passiveSkills
-	// (D19/D3), falling back to the default trio; toggling saves.
+	// which skills show in the passive-senses row — PERSISTED per character in ui.passiveSkills,
+	// falling back to the default trio; toggling saves.
 	get passiveSkills(): SkillId[] {
 		return (
 			(this.host().character?.ui.passiveSkills as SkillId[] | undefined) ?? DEFAULT_PASSIVE_SKILLS

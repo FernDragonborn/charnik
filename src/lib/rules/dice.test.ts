@@ -263,7 +263,7 @@ describe('rollFormula', () => {
 		expect(r.total).toBe(16 * 7 + 80); // d12 at 0.5 → 7
 	});
 
-	// UBUG-22: the modifier used to be read by a TAIL regex, so any +N with dice after it was lost —
+	// the modifier used to be read by a TAIL regex, so any +N with dice after it was lost —
 	// silently, and reachable from content (a homebrew `heal:1d8+2+1d4`) and from the plugin API.
 	it('counts a flat modifier that is not at the end (UBUG-22)', () => {
 		// maximal dice: 0.99 on a d6 → 6, on a d4 → 4

@@ -45,7 +45,7 @@ export interface RosterEntry {
 	error?: string;
 }
 
-// --- rotating backups (B3) -----------------------------------------------------
+// --- rotating backups -----------------------------------------------------
 // No DB → recover a clobbered/corrupted save from a sibling snapshot. Two rings, keyed by the
 // snapshot's epoch-ms IN THE FILENAME (so throttle/prune need no mtime, and it's testable on the
 // in-memory Storage). `save` = a checkpoint of the PREVIOUS saved state, throttled so a busy session
@@ -176,7 +176,7 @@ export async function restoreCharacterBackup(
 /** Character ids already launch-snapshotted this session — one snapshot per app run, not per open. */
 const launchSnapshotted = new Set<string>();
 
-/** Take the once-per-session launch snapshot of a character (B3). No-op after the first call per id. */
+/** Take the once-per-session launch snapshot of a character. No-op after the first call per id. */
 export async function snapshotCharacterOnLaunch(storage: Storage, id: string): Promise<void> {
 	if (launchSnapshotted.has(id)) return;
 	launchSnapshotted.add(id);
@@ -290,8 +290,8 @@ function mergeBuildOver(onDisk: Character, built: Character): Character {
 
 /**
  * Write a character (validates first; refuses to persist an invalid one), in its turn on the
- * character's queue. Checkpoints the PREVIOUS saved state into the rotating `save` backup ring first
- * (throttled — B3).
+ * character's queue. Checkpoints the PREVIOUS saved state into the rotating `save` backup ring
+ * first (throttled).
  *
  * Every write carries the next `rev`, and the copy handed in is told which one it now is. A
  * `checked` write is refused with `CharacterConflictError` when the file states another `rev` than
@@ -423,9 +423,9 @@ export function characterSlugOfPath(path: string): string | null {
 		: null;
 }
 
-/** A collision-free character id: the readable slug plus a short random suffix (`hero-a3f9`), retried
- *  against storage so two same-named characters never silently overwrite each other (D14). Existing
- *  saves are untouched — only a newly-created character gets a suffix. */
+/** A collision-free character id: the readable slug plus a short random suffix (`hero-a3f9`),
+ *  retried against storage so two same-named characters never silently overwrite each other.
+ *  Existing saves are untouched — only a newly-created character gets a suffix. */
 export async function uniqueCharacterId(storage: Storage, base: string): Promise<string> {
 	const stem = base || 'hero';
 	for (let attempt = 0; attempt < 50; attempt++) {

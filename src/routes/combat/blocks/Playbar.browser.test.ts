@@ -11,9 +11,9 @@ import CombatMenus from '../CombatMenus.svelte';
 import Playbar from './Playbar.svelte';
 
 /*
- * A GM's request on a phone (P11, P12): it waits in the last-roll strip, under the thumb, with its
- * accept and the count of what waits; the count opens the queue, where every request has every
- * answer. No dialog is raised over the sheet.
+ * A GM's request on a phone: it waits in the last-roll strip, under the thumb, with its accept and
+ * the count of what waits; the count opens the queue, where every request has every answer. No
+ * dialog is raised over the sheet.
  */
 beforeAll(async () => {
 	await startI18n('en');

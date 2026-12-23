@@ -203,10 +203,11 @@ export class ActionExecutor {
 	nextTurn = () => this.run((c, ctx) => startNextTurn(c, { effectRounds: this.effectRounds }, ctx));
 
 	/**
-	 * `attack:<weapon id>[:<count>]` — UBUG-11. A class feature that says "make two Unarmed Strikes"
-	 * MAKES them: each strike goes through the ordinary attack path, so it picks up the same
-	 * proficiency, magic bonus, Rage damage and scoped effects a tap on the Attacks panel would. It
-	 * charges no turn slot of its own — the option's `action_type` already paid for the whole thing.
+	 * `attack:<weapon id>[:<count>]`. A class feature that says "make two Unarmed Strikes" MAKES
+	 * them: each strike goes through the ordinary attack path, so it picks up the same
+	 * proficiency, magic bonus, Rage damage and scoped effects a tap on the Attacks panel would.
+	 * It charges no turn slot of its own — the option's `action_type` already paid for the whole
+	 * thing.
 	 *
 	 * The weapon is named by its BARE content id, never its display name, so the token survives a
 	 * translated sheet. An id the character isn't carrying is SURFACED: an action that silently rolls

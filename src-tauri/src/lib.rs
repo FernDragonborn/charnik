@@ -22,8 +22,8 @@ mod self_update;
 mod table_link;
 
 /// The set of directories the USER has chosen this session (via the native folder picker) or that we
-/// re-granted from our own persisted pointer at startup — the ONLY paths the fs scope may be extended
-/// to. The renderer never hands us a path to grant directly (audit S2): granting flows only from a
+/// re-granted from our own persisted pointer at startup — the ONLY paths the fs scope may be
+/// extended to. The renderer never hands us a path to grant directly: granting flows only from a
 /// real OS dialog pick (`pick_data_dir`) or our Rust-owned pointer (`apply_saved_data_dir`), and
 /// `set_data_dir` refuses to persist anything not already in this set. So malicious page JS can no
 /// longer widen the sandbox to an arbitrary directory.
@@ -115,7 +115,7 @@ fn proposed_data_dir(app: tauri::AppHandle) -> Result<String, String> {
 const DATA_DIR_NAME: &str = "charnik";
 
 /// Make `dir` a folder, or find it already one. A file, or anything else that is not a directory,
-/// standing at that path is refused: it would be handed to the OS opener as the data folder (N1).
+/// standing at that path is refused: it would be handed to the OS opener as the data folder.
 fn ensure_data_folder(dir: &std::path::Path) -> Result<(), String> {
     std::fs::create_dir_all(dir).map_err(|e| e.to_string())?;
     if std::fs::metadata(dir).map_err(|e| e.to_string())?.is_dir() {
@@ -127,8 +127,8 @@ fn ensure_data_folder(dir: &std::path::Path) -> Result<(), String> {
 
 /// Open the native folder picker and make `<picked>/charnik`, the move's target; grant + record only
 /// that and return its path (None on cancel). The picked folder itself is never granted: it may be
-/// the home folder, and a recursive grant on it would hand page script everything in it (N3). The
-/// dialog runs in Rust so the returned path is a genuine user choice, not renderer-supplied.
+/// the home folder, and a recursive grant on it would hand page script everything in it. The dialog
+/// runs in Rust so the returned path is a genuine user choice, not renderer-supplied.
 #[tauri::command]
 fn pick_data_dir(app: tauri::AppHandle) -> Result<Option<String>, String> {
     let Some(picked) = app.dialog().file().blocking_pick_folder() else {
@@ -210,7 +210,7 @@ fn write_file_durable(
     if !granted.iter().any(|root| path.starts_with(root)) {
         return Err("path is outside the data folder".into());
     }
-    // compared where the write really lands, links resolved, as the fs plugin does for its own (N2)
+    // compared where the write really lands, links resolved, as the fs plugin does for its own
     let real = durable::resolve_for_write(&path).map_err(|e| e.to_string())?;
     let inside = |root: &PathBuf| {
         std::fs::canonicalize(root).is_ok_and(|root| real.starts_with(&root) && real != root)
@@ -347,7 +347,7 @@ fn open_app_dir(app: tauri::AppHandle, which: String) -> Result<(), String> {
         "logs" => app.path().app_log_dir().map_err(|e| e.to_string())?,
         _ => return Err("unknown app folder".into()),
     };
-    // the OS opener RUNS a file it is handed; only a folder is shown (N1)
+    // the OS opener RUNS a file it is handed; only a folder is shown
     if !dir.is_dir() {
         return Err("the app folder is not a folder".into());
     }
@@ -410,7 +410,7 @@ fn open_main_window(app: &tauri::AppHandle) -> Result<(), Box<dyn std::error::Er
         .flatten();
     let window = tauri::WebviewWindowBuilder::from_config(app, &config)?
         // the page's click handler is the first guard against an outside link replacing the app;
-        // this is the one that does not depend on the page's script running at all (S15)
+        // this is the one that does not depend on the page's script running at all
         .on_navigation(move |url| {
             let own = is_app_url(url) || dev_origin.as_ref() == Some(&url.origin());
             if !own && matches!(url.scheme(), "http" | "https") {
@@ -613,7 +613,7 @@ mod tests {
     use super::*;
     use tauri::ipc::InvokeBody;
 
-    /* audit-dec-18 N5: `tauri.localhost` was the app's own on any scheme and port */
+    /* `tauri.localhost` was the app's own on any scheme and port */
     #[test]
     fn only_the_app_s_own_pages_are_its_own() {
         let own = |text: &str| is_app_url(&tauri::Url::parse(text).expect("a url"));

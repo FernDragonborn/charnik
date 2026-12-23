@@ -199,7 +199,7 @@ export function upsertHomebrewRow(
 	target: UpsertTarget = { file: homebrewFile(type), mode: UPSERT_MODE.edit },
 ): Promise<SaveResult> {
 	// read, change, write back whole: two saves into one file at once each read the same rows, and
-	// the later write erased the earlier save's row (audit-dec-18 M6)
+	// the later write erased the earlier save's row
 	return withFileLock(target.file, () => upsertHomebrewRowNow(storage, type, draft, target));
 }
 

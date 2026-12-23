@@ -735,7 +735,7 @@ A shared class lives in exactly ONE place. Reuse before making a scoped lookalik
 
 ### `src/lib/actions/dismissOnEscape.ts`
 
-- `const dismissOnEscape` — * Call `onEscape` when the Escape key is pressed while the node is mounted (AUDIT F8) — the one home * for the `<svel…
+- `const dismissOnEscape` — * Call `onEscape` when the Escape key is pressed while the node is mounted — the one home for the * `<svelte:window o…
 
 ### `src/lib/actions/dragMotion.ts`
 
@@ -841,7 +841,7 @@ A shared class lives in exactly ONE place. Reuse before making a scoped lookalik
 ### `src/lib/actions/trapFocus.ts`
 
 - `const FOCUSABLE` — Elements that can hold keyboard focus — the tab ring a trapped dialog cycles within, and the * question `provenance` …
-- `const trapFocus` — * Trap keyboard focus inside a modal dialog (AUDIT F8) — the accessibility half the `.dialog` shell * was missing: ba…
+- `const trapFocus` — * Trap keyboard focus inside a modal dialog — the accessibility half the `.dialog` shell was * missing: backdrop-clic…
 
 ### `src/lib/actions/wheelSideways.ts`
 
@@ -856,7 +856,7 @@ A shared class lives in exactly ONE place. Reuse before making a scoped lookalik
 ### `src/lib/build/derive.ts`
 
 - `function halfFeatAbilities` — The abilities a half-feat's +1 may be assigned to, from its `ability_choice` column: `any` → all * six (Epic Boons), …
-- `function expertiseBudget` — N4a: how many skill-expertise choices the drafted character has unlocked — the sum of each class's * active features'…
+- `function expertiseBudget` — How many skill-expertise choices the drafted character has unlocked — the sum of each class's * active features' `exp…
 - `function featureSkillSlots` — An empty list is an unrestricted slot.
 - `function skillsFitSlots` — Assign each pick to its own eligible slot, reassigning earlier picks if they can switch.
 - `function masteryBudget` — MASTERY-HALF: how many WEAPON KINDS the drafted character may use the mastery property of — the * same sum over `mast…
@@ -1024,7 +1024,7 @@ A shared class lives in exactly ONE place. Reuse before making a scoped lookalik
 - `re-export SKILL_ABILITY`
 - `re-export type SkillId`
 - `interface CharacterSheet`
-- `function deriveSheet` — A4: armor with the stealth-disadvantage flag synthesizes a `disadvantage:skill.stealth` FACT so * it reaches BOTH the…
+- `function deriveSheet` — Armor with the stealth-disadvantage flag synthesizes a `disadvantage:skill.stealth` FACT so it * reaches BOTH the hov…
 
 ### `src/lib/character/draft-repository.ts`
 
@@ -1185,7 +1185,7 @@ A shared class lives in exactly ONE place. Reuse before making a scoped lookalik
 - `interface CharacterBackup` — One snapshot the rings hold, as the restore UI needs it.
 - `function listCharacterBackups` — * Every snapshot of one character, both rings merged, newest first — the READER the two writers * never had.
 - `function restoreCharacterBackup` — * Put one snapshot back as the live save.
-- `function snapshotCharacterOnLaunch` — Take the once-per-session launch snapshot of a character (B3).
+- `function snapshotCharacterOnLaunch` — Take the once-per-session launch snapshot of a character.
 - `function enqueue`
 - `function characterWritesSettled` — Every character's queue drained, a task queued while waiting included: what a folder move waits for.
 - `const wasDeleted`
@@ -1197,7 +1197,7 @@ A shared class lives in exactly ONE place. Reuse before making a scoped lookalik
 - `function characterChangedOutside` — Has `character.json` stopped being the text this app holds?
 - `function isWhatThisAppHolds` — * Is `character` the state this app last wrote or adopted for its file?
 - `function characterSlugOfPath` — The slug a path under the data folder names, when that path is a character's own save.
-- `function uniqueCharacterId` — A collision-free character id: the readable slug plus a short random suffix (`hero-a3f9`), retried * against storage …
+- `function uniqueCharacterId` — A collision-free character id: the readable slug plus a short random suffix (`hero-a3f9`), * retried against storage …
 - `function loadCharacter` — Load one character: parse → migrate → validate.
 - `function readSavedCharacter` — The same parse → migrate → validate over bytes already in hand, so a SNAPSHOT — or a file a * player brings in — is p…
 - `function readCharacterFiles` — * Every saved character as RAW json, keyed by slug.
@@ -1327,7 +1327,7 @@ A shared class lives in exactly ONE place. Reuse before making a scoped lookalik
 - `function attackNotes` — An attack row's notes as one line, in the reader's language.
 - `interface Attack` — A weapon/unarmed attack row.
 - `const attackName` — What to print for an attack.
-- `function weaponBonus` — D9: fold a weapon's own `effects` tokens into a per-weapon attack/damage bonus.
+- `function weaponBonus` — Fold a weapon's own `effects` tokens into a per-weapon attack/damage bonus.
 - `type ExtraAttackRow` — An extra attack as its row offers it: what it is, and what it rolls for damage.
 - `const attackPropertyRows` — The rows behind an attack's properties — the plain ones in the weapon's own order, then its * mastery.
 - `function attackMeta` — An attack row's sub-line, in the reader's language.
@@ -1342,7 +1342,7 @@ A shared class lives in exactly ONE place. Reuse before making a scoped lookalik
 
 - `type MenuKind` — The anchored dropdown menus the Combat view can open (overlay.kind).
 - `const DEATH_CAUSE_LABEL` — Why the character died — the dead banner's subtitle, one key per `play.death.cause`.
-- `const ABIL` — Re-export of the ONE ability-id list (AUDIT F3) — importers keep using `ABIL`.
+- `const ABIL` — Re-export of the ONE ability-id list — importers keep using `ABIL`.
 - `const MOD_TARGETS` — Targets a custom "+N" modifier can point at, grouped for a native <select> with optgroups.
 - `function modTargetKey` — The catalog key naming ONE modifier target.
 - `function modTargetLabel` — What a custom modifier is called when the player names it nothing: "+1 to AC", "+1 до КБ".
@@ -1361,7 +1361,7 @@ A shared class lives in exactly ONE place. Reuse before making a scoped lookalik
 
 - `interface DamageSensitivities` — The sheet's damage defenses (from `damage_sensitivity` effects) — the three buckets by damage type.
 - `type SensitivityBucket` — Which bucket, if any, a damage type hits.
-- `function applyDamageSensitivity` — * Apply resist/immune/vulnerable to a raw damage amount given its type (B20).
+- `function applyDamageSensitivity` — * Apply resist/immune/vulnerable to a raw damage amount given its type.
 
 ### `src/lib/combat/effect-duration.ts`
 
@@ -1377,8 +1377,8 @@ A shared class lives in exactly ONE place. Reuse before making a scoped lookalik
 - `function effectTag` — A bounded-vocab effect token → a short readable tag for the effects panel: * flat_bonus → "AC +2" / "saves +1d4"; set…
 - `function effectTagResolved` — Panel tag for a token, preferring the DERIVE-RESOLVED value when the token's value is an L2 * EXPRESSION — `effectTag…
 - `function effectsCaption` — * What a row's effect tokens DO, as one short line — the caption of a spell that rolls no damage * ("AC = 15", "Fly s…
-- `interface DerivedEffectGroup` — One source's derived contributions, as short display tags (B14).
-- `function describeDerivedEffects` — * B14: the effects panel's read-only "from items & features" view.
+- `interface DerivedEffectGroup` — One source's derived contributions, as short display tags.
+- `function describeDerivedEffects` — * The effects panel's read-only "from items & features" view.
 
 ### `src/lib/combat/effect-words.ts`
 
@@ -1633,7 +1633,7 @@ A shared class lives in exactly ONE place. Reuse before making a scoped lookalik
 
 ### `src/lib/content/detail.ts`
 
-- `const localizedName` — A content row's display NAME in `locale`, falling back to EN then the id (AUDIT F9 — the one * localized-name reader).
+- `const localizedName` — A content row's display NAME in `locale`, falling back to EN then the id (the one localized-name * reader).
 - `function compendiumEntryPath` — Deep-link path to a compendium entry.
 - `function sourceLabel`
 - `function editionLabel` — Format a row's `systems` array as a short edition label.
@@ -2370,7 +2370,7 @@ A shared class lives in exactly ONE place. Reuse before making a scoped lookalik
 
 ### `src/lib/effects/collect-facts.ts`
 
-- `function collectFacts` — * One pass over the RESOLVED effect list → the typed-facts object (D7).
+- `function collectFacts` — * One pass over the RESOLVED effect list → the typed-facts object.
 
 ### `src/lib/effects/context.ts`
 
@@ -2378,7 +2378,7 @@ A shared class lives in exactly ONE place. Reuse before making a scoped lookalik
 - `interface BuildVars` — Build-lifetime numbers (always available; the EXPR-2 subset of the ctx).
 - `interface PlayVars` — Play-lifetime state (the EXPR-3 half; optional so EXPR-2 can omit it entirely).
 - `function makeExprContext` — * Build the `ExprContext` the evaluator reads.
-- `function withCastSlot` — Wrap a sheet ctx with the CAST-EPHEMERAL upcast vars (UPCAST §4): the `slot` a spell is cast from * and its own `spel…
+- `function withCastSlot` — Wrap a sheet ctx with the CAST-EPHEMERAL upcast vars: the `slot` a spell is cast from and its * own `spell_level`.
 - `const NO_VARS` — A ctx that answers nothing — the base for a caller that has exactly one variable to supply * and no character state a…
 - `function withItemBonus` — The same ctx with `item_bonus` pointed at ONE carried item's answer — the `+1/+2/+3` rows, whose * number is the play…
 - `function withWalkingSpeed` — The same ctx with `speed` answered — the walking speed after effects, which only the assemble * stage knows.
@@ -2430,8 +2430,8 @@ A shared class lives in exactly ONE place. Reuse before making a scoped lookalik
 ### `src/lib/effects/facts.ts`
 
 - `function matchesTarget` — Does an effect target apply to this stat key?
-- `interface TargetCheck` — Result of the derive's target check (B13): whether a consumer reads this (kind, target), plus an * optional "did you …
-- `type TargetValidator` — Predicate the derive supplies (B13): does a consumer actually read this (kind, target) pair?
+- `interface TargetCheck` — Result of the derive's target check: whether a consumer reads this (kind, target), plus an * optional "did you mean X…
+- `type TargetValidator` — Predicate the derive supplies: does a consumer actually read this (kind, target) pair?
 - `interface RollMod` — A roll-manipulation fact for the roll path: `{target, value}` where value is the reroll * threshold (`reroll`) or the…
 - `interface WeaponRule` — One `weapon_rule` statement: what an attack its scope names may do.
 - `interface ExtraAttackRule`
@@ -2445,7 +2445,7 @@ A shared class lives in exactly ONE place. Reuse before making a scoped lookalik
 - `const poolIdOfKey` — The authored id a stored pool key names — what a pool no longer granted is called by.
 - `const resourceGrantWins`
 - `const resourcesForChoices`
-- `interface EffectFacts` — * The ONE typed-facts object (AUDIT D7): every token of the resolved effect list, parsed once and * value-resolved on…
+- `interface EffectFacts` — * The ONE typed-facts object: every token of the resolved effect list, parsed once and * value-resolved once per derive.
 - `const emptyFacts`
 - `function mergeFacts` — * Merge a SECOND `collectFacts` result into `base` (in place) — the plugin pre-pass path: returned * tokens become sy…
 
@@ -2549,7 +2549,7 @@ A shared class lives in exactly ONE place. Reuse before making a scoped lookalik
 - `const ctxOf`
 - `interface GuardedToken` — A token split into its optional condition GUARD and the effect part.
 - `function splitGuard`
-- `const isWeaponOwnBonus` — * Does this token name the WEAPON's own attack/damage bonus (D9), rather than something the item * grants whoever car…
+- `const isWeaponOwnBonus` — * Does this token name the WEAPON's own attack/damage bonus, rather than something the item grants * whoever carries it?
 - `re-export ISSUE_KEY`
 - `re-export type EffectIssue`
 
@@ -2576,7 +2576,7 @@ A shared class lives in exactly ONE place. Reuse before making a scoped lookalik
 
 - `const UPCAST_KINDS` — The upcast kinds (§8).
 - `interface ParsedUpcastToken` — One parsed upcast token — grammar only, not yet evaluated.
-- `interface UpcastParseError` — A parse failure for one token (surfaced as prose fallback + content-health, H11).
+- `interface UpcastParseError` — A parse failure for one token (surfaced as prose fallback + content-health).
 - `function parseUpcast` — Parse a whole `upcast` cell into its tokens (`;`-separated).
 - `interface UpcastResult` — An evaluated upcast contribution for ONE kind.
 - `function evalUpcast` — * Evaluate an `upcast` cell against a CAST ctx (must already carry `slot`/`spell_level` — build it * with `withCastSl…
@@ -2719,7 +2719,7 @@ A shared class lives in exactly ONE place. Reuse before making a scoped lookalik
 - `interface DamagePart` — One typed part of a hit as it is dealt.
 - `interface ResolvedDamagePart` — The same part against the character's defenses.
 - `function resolveDamagePart` — One part of a hit against a set of defenses: what was dealt, what it takes.
-- `const hitPointMaximum` — The EFFECTIVE hit-point maximum: a manual max still has `hp_max` effects folded onto it (A14).
+- `const hitPointMaximum` — The EFFECTIVE hit-point maximum: a manual max still has `hp_max` effects folded onto it.
 - `function takeDamage` — * Take a hit of one type.
 - `function oneBlow` — * "That was one blow": the hit that dropped the character to 0 and the hit after it were two damage * types of ONE at…
 - `function refusedWhileDead` — A dead character neither heals nor rests: those would fill the hit points while `death` stays set, * and the way back…
@@ -2870,7 +2870,7 @@ A shared class lives in exactly ONE place. Reuse before making a scoped lookalik
 
 ### `src/lib/rules/core.ts`
 
-- `const ABILITY_IDS` — The six ability ids — the ONE owning list (AUDIT F3); derive, don't re-declare.
+- `const ABILITY_IDS` — The six ability ids — the ONE owning list; derive, don't re-declare.
 - `type Ability`
 - `const SIZES` — Creature sizes, smallest→largest (an ORDERED ladder — L2 `size` compares by ordinal).
 - `type Size`
@@ -2951,7 +2951,7 @@ A shared class lives in exactly ONE place. Reuse before making a scoped lookalik
 - `function rehydrateRoll` — * A stored roll → a roll in the shape the roller produces today: per-die record, d20 candidates, * advantage as a mode.
 - `function setAdvantage` — * Read a roll that ALREADY happened at a different advantage.
 - `function cycleAdvantage` — * One tap on the d20, cycling **advantage → disadvantage → neither**.
-- `function rollFormula` — Roll a dice formula string ("16d12 + 80", "8d6", "2d6+1d4-1"): parse the pool + the flat mod, then * `rollPool`.
+- `function rollFormula` — Roll a dice formula string ("16d12 + 80", "8d6", "2d6+1d4-1"): parse the pool + the flat mod, * then `rollPool`.
 
 ### `src/lib/rules/multiclass.ts`
 
@@ -2962,7 +2962,7 @@ A shared class lives in exactly ONE place. Reuse before making a scoped lookalik
 
 ### `src/lib/rules/pipeline.ts`
 
-- `const SYSTEMS` — The two supported rule systems — the ONE owner (AUDIT F7/D2).
+- `const SYSTEMS` — The two supported rule systems — the ONE owner.
 - `type System`
 - `const SYSTEM_LABELS` — What a system is CALLED to a user — never the raw id in prose (AGENTS.md ▸ A small glossary (source)).
 - `const SYSTEM_SHORT_LABELS` — The same name where the full one will not fit — a roster badge, a segmented switch.
@@ -2970,7 +2970,7 @@ A shared class lives in exactly ONE place. Reuse before making a scoped lookalik
 - `const DEFAULT_SYSTEM` — The system a NEW character/draft starts in when nothing says otherwise.
 - `const LAYERS` — Where a stat's math comes from, in pipeline order.
 - `type Layer`
-- `const OPS` — `floor`/`cap` = RAW's per-effect set directions (A9): `floor` = "value becomes N unless already higher" (Headband of …
+- `const OPS` — `floor`/`cap` = RAW's per-effect set directions: `floor` = "value becomes N unless already higher" (Headband of Intel…
 - `type Op`
 - `interface Contribution`
 - `interface Note` — * A rule note / block attached to a `Computed` (not numeric), e.g.
@@ -3041,7 +3041,7 @@ A shared class lives in exactly ONE place. Reuse before making a scoped lookalik
 
 - `const CONTENT_SCHEMA_VERSION` — v2 (ITEM-TAGS): eight sparse item columns fold into `tags`, and `base_item_id` replaces the prose parenthetical `item…
 - `const CONTENT_SEED_VERSION` — Desktop content SEED version — bump whenever the shipped SRD CSVs change (data, ids, headers).
-- `const CHARACTER_SCHEMA_VERSION` — v2 (E3): content ids migrated kebab→snake, so saved character refs are rewritten forward.
+- `const CHARACTER_SCHEMA_VERSION` — v2: content ids migrated kebab→snake, so saved character refs are rewritten forward.
 - `interface Versioned`
 - `type Migration` — A single forward step.
 - `function migrate` — * Run registered migrations until `data.schemaVersion` reaches `target`.

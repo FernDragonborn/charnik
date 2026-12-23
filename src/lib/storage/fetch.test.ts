@@ -2,10 +2,11 @@ import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { FetchStorage } from './fetch';
 
 /*
- * T2: FetchStorage — the ENTIRE web-build content path. It's a read-only Storage over `fetch`, so we
- * drive it with a mocked global fetch and assert the four behaviours that matter: read/readBytes error
- * mapping, manifest-backed list/exists (with a network HEAD fallback), the read-only write guards, and
- * URL/base-prefix joining. `manifest` is cached, so a second list() must not re-fetch it.
+ * FetchStorage — the ENTIRE web-build content path. It's a read-only Storage over `fetch`, so we
+ * drive it with a mocked global fetch and assert the four behaviours that matter: read/readBytes
+ * error mapping, manifest-backed list/exists (with a network HEAD fallback), the read-only write
+ * guards, and URL/base-prefix joining. `manifest` is cached, so a second list() must not re-fetch
+ * it.
  */
 type FakeResponse = {
 	ok: boolean;

@@ -22,7 +22,7 @@
 		row?: boolean;
 	} = $props();
 	// Above this many pips a row is a wall of dots (and a garbage homebrew `max` could OOM the
-	// render) — past the cap we show a numeric counter instead of pips (B10).
+	// render) — past the cap we show a numeric counter instead of pips.
 	const PIP_CAP = 20;
 	const spent = $derived(combat.resources.resourceSpent(r.id));
 	const menu = (event: Event) =>
@@ -36,13 +36,12 @@
 		);
 </script>
 
-<!-- the chip's NAME is the "use one" action (UBUG-8): when the pool has exactly ONE
-	     action-option it RUNS it (Second Wind heals, Rage enters the state — cost + turn
-	     slot included, UBUG-16); with several or none it decrements the pool. The pips
-	     beside it set the count manually, and they are real buttons for the same reason
-	     the slot pips in the Spells panel are: a pip nested in the chip's `<button>` is
-	     invalid content that the chip then swallows the tab stop of, leaving a keyboard
-	     able to SPEND a use and never to restore one. -->
+<!-- the chip's NAME is the "use one" action: when the pool has exactly ONE action-option it RUNS it
+     (Second Wind heals, Rage enters the state — cost + turn slot included); with several or none it
+     decrements the pool. The pips beside it set the count manually, and they are real buttons for
+     the same reason the slot pips in the Spells panel are: a pip nested in the chip's `<button>` is
+     invalid content that the chip then swallows the tab stop of, leaving a keyboard able to SPEND a
+     use and never to restore one. -->
 <span class="resource" class:as-row={row} use:contextAct={{ touch: true, open: menu }}>
 	<button
 		type="button"
@@ -80,7 +79,7 @@
 		</span>
 		<small>{r.max - spent}/{r.max}</small>
 	{:else if Number.isFinite(r.max)}
-		<!-- too many to draw as pips (B10): numeric counter only -->
+		<!-- too many to draw as pips: numeric counter only -->
 		<small>{r.max - spent}/{r.max}</small>
 	{:else}
 		<!-- an unlimited pool (`inf` max — 5e Rage at 20): count uses since recharge -->
@@ -89,7 +88,7 @@
 </span>
 
 <style>
-	/* the chip's NAME is the "use one" button (UBUG-8) and fills it, so the chip still reads as one
+	/* the chip's NAME is the "use one" button and fills it, so the chip still reads as one
 	   clickable thing and highlights on hover */
 	.resource {
 		display: inline-flex;

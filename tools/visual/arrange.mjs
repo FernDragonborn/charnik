@@ -130,8 +130,8 @@ for (const p of PROFILES) {
 	await page.waitForTimeout(300);
 	check('Alt+ArrowUp puts it back', JSON.stringify(await rowNames()) === JSON.stringify(order0));
 
-	// a pinned feature keeps its star outside Arrange (P23), and one press unpins it. The features
-	// are a tab of the Character panel, which is the phone's Bio
+	// a pinned feature keeps its star outside Arrange, and one press unpins it. The features are a
+	// tab of the Character panel, which is the phone's Bio
 	await press(
 		page
 			.getByRole('tab', { name: p.tablist === '.phone-tabs' ? 'Bio' : 'Character', exact: true })

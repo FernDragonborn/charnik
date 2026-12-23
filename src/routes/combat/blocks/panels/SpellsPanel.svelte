@@ -351,7 +351,8 @@
 									<span class="name-main">{r.name}</span>
 								</button>
 							{/if}
-							<!-- a pinned spell keeps its star outside Arrange, so one press unpins it (P23) -->
+							<!-- a pinned spell keeps its star outside Arrange, so one press unpins
+							     it -->
 							<MinePin kind={MINE_KIND.spell} id={r.ref} name={r.name} offered={layoutControls} />
 							{#each combat.ownUses(r) as own (own.pool.id)}
 								<!-- the spell's own uses, before any slot: a cast spends one of these first -->
@@ -367,8 +368,9 @@
 								</span>
 							{/each}
 							{#if r.ritualCast && !isPreparing}
-								<!-- ritual cast: no spell slot (A17). Offered when the class this spell is cast as
-								     may cast it as a ritual as things stand. The name casts normally. -->
+								<!-- ritual cast: no spell slot. Offered when the class this spell is
+								     cast as may cast it as a ritual as things stand. The name casts
+								     normally. -->
 								<button
 									class="ritual-cast"
 									aria-label={$_('combat.spells.castRitualName', { values: { name: r.name } })}
@@ -680,7 +682,7 @@
 			inset-block: calc((var(--size-4-5) - var(--size-touch)) / 2);
 		}
 	}
-	/* B9: worn non-proficient armor blocks spellcasting (RAW rule-block) */
+	/* worn non-proficient armor blocks spellcasting (RAW rule-block) */
 	.armor-block {
 		margin: var(--space-1) 0 var(--space-1-5);
 		padding: var(--space-1) var(--space-2);

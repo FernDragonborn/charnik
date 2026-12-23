@@ -1,5 +1,5 @@
-/** The game clock only runs forward: entering a fight does not make a timed effect younger (R4), and
- *  a rest passes its hours on it (R7). */
+/** The game clock only runs forward: entering a fight does not make a timed effect younger, and a
+ *  rest passes its hours on it. */
 import { beforeAll, describe, expect, it } from 'vitest';
 import { loadPacks } from '../../test-support/real-content';
 import { newCharacter, type Character } from '#lib/character/schema.ts';

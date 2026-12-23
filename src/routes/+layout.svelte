@@ -303,7 +303,7 @@
 			void overrides.load(getUserStorage()); // the descriptions the player rewrote for everyone
 			return;
 		}
-		// a debounced autosave still waiting when the window closes lands before it goes (D13)
+		// a debounced autosave still waiting when the window closes lands before it goes
 		void onWindowCloseRequested(holdCloseForPendingWrites).then(
 			(stop) => (stopHoldingClose = stop),
 		);
@@ -677,7 +677,7 @@
 </div>
 
 <!-- in a narrow window the top is the hit points: a notice takes the log's strip over the tab bar
-     instead (P37) — unless a pane holds the notices at its head (`anchorNotices`) -->
+     instead — unless a pane holds the notices at its head (`anchorNotices`) -->
 <Toaster
 	position={narrowBar.current && !noticeAnchor.held ? 'bottom-center' : 'top-center'}
 	mobileOffset={{ bottom: 'var(--space-8)' }}

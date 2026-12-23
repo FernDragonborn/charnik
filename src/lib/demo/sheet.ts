@@ -68,7 +68,7 @@ const DEMO_EFFECTS: Character['play']['effects'] = [
 
 export function demoCharacter(): Character {
 	const c = newCharacter(DEMO_ID, 'Karroth the Red', '5.5e');
-	// ids are snake_case (E3) and must match the SHIPPED SRD 5.2.1 content ids exactly; the demo is
+	// ids are snake_case and must match the SHIPPED SRD 5.2.1 content ids exactly; the demo is
 	// built fresh at the current schemaVersion, so the v1→v2 ref migration never rewrites it.
 	c.build.species = `species:${S}:tiefling`;
 	c.build.speciesOption = `species_option:${S}:tiefling_infernal`; // Fiendish Legacy: Infernal

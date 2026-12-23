@@ -1,9 +1,9 @@
 /*
- * The ONE resolve stage, in DEPENDENCY order (closes AUDIT A10 + the DAG deferred from EXPR-3):
- * gather → order value-WRITING tokens by what other tokens' guards/values READ (the graph +
- * ordering live in ./dependency-graph) → evaluate guards against the progressively-resolved state →
- * expand `apply_condition` (nested to a fixpoint, guard-checked) → emit the guard-stripped effect list every
- * consumer reads, plus the ability scores as traced, clamped `Computed`s (A10: through the same
+ * The ONE resolve stage, in DEPENDENCY order (closes A10 + the DAG deferred from EXPR-3): gather →
+ * order value-WRITING tokens by what other tokens' guards/values READ (the graph + ordering live
+ * in ./dependency-graph) → evaluate guards against the progressively-resolved state → expand
+ * `apply_condition` (nested to a fixpoint, guard-checked) → emit the guard-stripped effect list
+ * every consumer reads, plus the ability scores as traced, clamped `Computed`s (through the same
  * fold/clamp pipeline as every other stat).
  *
  * A genuine CYCLE (an effect whose condition depends on its own output — "+10 max HP while below
@@ -42,7 +42,7 @@ import {
 } from './dependency-graph';
 
 /** An `apply_condition` expansion: the condition row's label + its token instances + every applier
- *  instance (A11: ONE child set per condition id, applies iff any live applier survives). */
+ *  instance (ONE child set per condition id, applies iff any live applier survives). */
 type Expansion = { label: string; children: Inst[]; appliers: Inst[] };
 
 /** One token occurrence → an Inst (guard split + parse + its graph reads/write). Pure. */
@@ -87,7 +87,7 @@ function keptTokens(list: Inst[]): string[] {
 }
 
 /** The resolved effect list (base effects first, expansions after — the B21 contract; ONE expansion
- *  per condition id, attributed to the first applier that survived — A11). */
+ *  per condition id, attributed to the first applier that survived). */
 function assembleResolved(
 	active: ActiveEffect[],
 	insts: Inst[],
@@ -249,8 +249,9 @@ class Resolver {
 		return typeof this.ctx === 'function' ? this.ctx(eff) : this.ctx;
 	}
 
-	/** Get (or first-time build + register) the expansion child set for a condition id — the makeInst
-	 *  of the condition row's tokens happens ONCE per id (A11), appending the children to `insts`. */
+	/** Get (or first-time build + register) the expansion child set for a condition id — the
+	 *  makeInst of the condition row's tokens happens ONCE per id, appending the children to
+	 *  `insts`. */
 	private ensureExpansion(eff: ActiveEffect, id: string): Expansion | undefined {
 		const existing = this.expansions.get(id);
 		if (existing) return existing;
@@ -274,7 +275,7 @@ class Resolver {
 		this.ensureExpansion(inst.eff, inst.parsed.target.trim())?.appliers.push(inst);
 	}
 
-	/** Token instances + their condition expansions (ONE child set per condition id — A11). */
+	/** Token instances + their condition expansions (ONE child set per condition id). */
 	private gatherInstances(): void {
 		for (const eff of this.active) {
 			for (const raw of eff.tokens) {
@@ -416,9 +417,10 @@ class Resolver {
 			return undefined;
 		}
 		const isSet = w.parsed.kind === EFFECT_KIND.setOverride;
-		// A9: a set_override's mode slot chooses floor/cap (Headband INT ≥ 19 resolves HERE — the
+		// a set_override's mode slot chooses floor/cap (Headband INT ≥ 19 resolves HERE — the
 		// ability DAG, not applyEffects). D12: honor the carried layer for sets too (only the
-		// condId → 'condition' refinement remains), so a floor lands at the item layer it belongs to.
+		// condId → 'condition' refinement remains), so a floor lands at the item layer it belongs
+		// to.
 		const op =
 			w.parsed.kind === EFFECT_KIND.setBase ? 'base' : isSet ? (w.parsed.setMode ?? 'set') : 'add';
 		return {

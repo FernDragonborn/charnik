@@ -1,5 +1,5 @@
 /*
- * Wild Shape, against the shipped packs (N2b). Every number asserted here is the SRD's own:
+ * Wild Shape, against the shipped packs. Every number asserted here is the SRD's own:
  *
  * SRD 5.1 ▸ Druid ▸ Wild Shape — "You can use this feature twice. You regain expended uses when you
  * finish a short or long rest"; the Beast Shapes table (2nd: CR 1/4, no flying or swimming speed ·

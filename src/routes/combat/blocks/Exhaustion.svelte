@@ -1,10 +1,11 @@
 <script lang="ts">
-	// D19: exhaustion is a LEVELED state (not a binary condition), so it lives in its OWN block to the
-	// RIGHT of the HP panel (read HP first, exhaustion second). The gauge tracks match the HP bar (a
-	// neutral track + solid fill, no coloured outline): discrete pips when the ladder is small
-	// (max_level ≤ 6), a smooth rectangular scale when it's larger (a homebrew 20-rung ladder). Both
-	// clamp to the row's max_level and carry a −/+ stepper; pips are also click-to-set. Hidden when no
-	// exhaustion content is loaded (exhaustionMax === 0). Reads the shared `combat` view-model.
+	// exhaustion is a LEVELED state (not a binary condition), so it lives in its OWN block to the
+	// RIGHT of the HP panel (read HP first, exhaustion second). The gauge tracks match the HP bar
+	// (a neutral track + solid fill, no coloured outline): discrete pips when the ladder is small
+	// (max_level ≤ 6), a smooth rectangular scale when it's larger (a homebrew 20-rung ladder).
+	// Both clamp to the row's max_level and carry a −/+ stepper; pips are also click-to-set. Hidden
+	// when no exhaustion content is loaded (exhaustionMax === 0). Reads the shared `combat`
+	// view-model.
 	import Icon from '#lib/components/Icon.svelte';
 	import type { Character } from '#lib/character/schema.ts';
 	import { combat } from '../combat-view-model.svelte';

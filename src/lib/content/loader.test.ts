@@ -58,7 +58,7 @@ describe('loader — logic (in-memory)', () => {
 		expect(
 			g.issues.some((i) => i.level === 'error' && !!i.detail?.includes('spell:SRD 5.2.1:fireball')),
 		).toBe(true);
-		// B22: the dup is dropped from every scanned collection so its tokens can't apply twice
+		// the dup is dropped from every scanned collection so its tokens can't apply twice
 		expect(g.list('spell').filter((r) => r.id === 'fireball')).toHaveLength(1);
 		expect(g.rows.filter((r) => r.effectiveId === 'spell:SRD 5.2.1:fireball')).toHaveLength(1);
 	});
@@ -227,7 +227,7 @@ describe('loader — real content', () => {
 			// 5.1 = 201 chapter + 116 appendix; each edition + 1 for the Avatar of Death, the stat block
 			// its SRD prints inside the Deck of Many Things
 			expect(g.list('monster').length).toBe(331 + 318);
-			// E1: 5.5e languages exist now (SRD 5.2.1: 10 Standard + 9 Rare) alongside 2014's 16 — and
+			// 5.5e languages exist now (SRD 5.2.1: 10 Standard + 9 Rare) alongside 2014's 16 — and
 			// the two its classes teach and its table does not list, Druidic and Thieves' Cant
 			expect(g.list('language').length).toBe(19 + 18);
 			expect(g.list('language', { system: '5.5e' }).length).toBe(19);
