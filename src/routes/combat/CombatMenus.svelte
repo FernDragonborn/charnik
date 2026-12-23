@@ -805,7 +805,7 @@
 					</button>
 				{/each}
 			{/if}
-		{:else if overlay.kind === 'coins'}
+		{:else if overlay.kind === 'inventoryview'}
 			<div class="popup-heading eyebrow" style="border: 0">{$_('combat.menu.coinsTitle')}</div>
 			{#each COINS as coin (coin.id)}
 				<button class="menu-row" onclick={() => combat.inventory.toggleCoin(coin.id)}>
@@ -824,6 +824,7 @@
 				<span class="main">{$_('combat.menu.coinWeight')}</span>
 			</div>
 			<p class="note" style="padding: 2px 13px 6px">{$_('combat.menu.coinWeightNote')}</p>
+			<div class="popup-heading eyebrow">{$_('combat.menu.ammunitionTitle')}</div>
 			<div class="coin-weight">
 				<Switch
 					on={combat.inventory.tracksAmmunition}
@@ -1051,6 +1052,7 @@
 	}
 	/* the coin-weight switch sits in the same row shape the menu's buttons use, minus the button */
 	.coin-weight {
+		font-size: var(--font-size-sm);
 		display: flex;
 		align-items: center;
 		gap: var(--space-2);

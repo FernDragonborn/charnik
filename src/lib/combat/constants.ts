@@ -24,7 +24,7 @@ export type MenuKind =
 	| 'ammo'
 	| 'restshort'
 	| 'restlong'
-	| 'coins'
+	| 'inventoryview'
 	| 'experience'
 	/** A row's own menu (`row-menu.ts`). */
 	| 'row';

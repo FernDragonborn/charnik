@@ -9,7 +9,7 @@
 	import { tick } from 'svelte';
 	import { provenance } from '#lib/actions/provenance.ts';
 	import Icon from '#lib/components/Icon.svelte';
-	import EyeIcon from '#lib/components/EyeIcon.svelte';
+	import ChangeButton from './ChangeButton.svelte';
 	import { resolve } from '$app/paths';
 	import type { Character } from '#lib/character/schema.ts';
 	import type { CharacterSheet } from '#lib/character/derive.ts';
@@ -99,10 +99,7 @@
 		</button>
 	{/if}
 	{#if pid === 'actions' && layoutControls}
-		<button class="pill-btn" onclick={(e) => openMenu('showhide', e)}>
-			<EyeIcon on={true} />
-			{$_('combat.panel.showHide')}
-		</button>
+		<ChangeButton what={$_('combat.panel.actions')} onclick={(e) => openMenu('showhide', e)} />
 	{:else if pid === 'effects'}
 		<span class="head-btns">
 			<!-- ONE button: a condition and a buff are the same content type and the same act, so two
@@ -130,10 +127,10 @@
 	{:else if pid === CHARACTER_PANEL}
 		<span class="head-btns">
 			{#if characterTab === CHARACTER_TAB.features && layoutControls}
-				<button class="pill-btn" onclick={(e) => openMenu('featuresview', e)}>
-					<EyeIcon on={true} />
-					{$_('combat.panel.showHide')}
-				</button>
+				<ChangeButton
+					what={$_('combat.bio.features')}
+					onclick={(e) => openMenu('featuresview', e)}
+				/>
 			{/if}
 			{#if !asTab}
 				<SegmentTabs
@@ -148,22 +145,19 @@
 			{/if}
 		</span>
 	{:else if pid === 'inventory' && !phone && !column}
-		<button class="pill-btn" onclick={(e) => openMenu('coins', e)}>
-			<Icon name="coins" size={13} />
-			{$_('combat.panel.coins')}
-		</button>
+		<ChangeButton
+			what={$_('combat.panel.inventory')}
+			onclick={(e) => openMenu('inventoryview', e)}
+		/>
 	{:else if pid === 'spells' && s.spellcasting.classes.length}
 		<span class="prepared-count"><PreparedCaps tallies={combat.preparedTallies} /></span>
 
 		{#if combat.spellGroups.some((group) => group.rows.some((row) => row.level > 0))}
-			<button
-				class="pill-btn"
-				class:accent={combat.casting.isPreparing}
-				aria-pressed={combat.casting.isPreparing}
+			<ChangeButton
+				what={$_('combat.panel.spells')}
+				choosing={combat.casting.isPreparing}
 				onclick={() => (combat.casting.isPreparing = !combat.casting.isPreparing)}
-			>
-				{$_(combat.casting.isPreparing ? 'combat.panel.prepareDone' : 'combat.panel.prepare')}
-			</button>
+			/>
 		{/if}
 
 		<button

@@ -741,11 +741,7 @@
 			"hideRoll": "Hide (Stealth)",
 			"cry": "Cry",
 			"cryDesc": "It's a free action.",
-			"markerFree": "free",
-			"markerAction": "action",
 			"markerAttacks": "→ Attacks",
-			"markerContest": "contest",
-			"markerRoll": "→ roll",
 			"ready": "Ready",
 			"readyDesc": "prepare a trigger",
 			"search": "Search",
@@ -777,7 +773,10 @@
 			"emptyGroup": "Nothing on this sheet uses one",
 			"spentGroup": "{label} is spent this turn",
 			"other": "Other actions",
-			"bonus": "Bonus action"
+			"bonus": "Bonus action",
+			"usePress": "Use: {name}",
+			"rollPress": "Roll: {name}",
+			"use": "Use"
 		},
 		"attacks": {
 			"extraAttack": "{name}: an extra attack with {weapon}",
@@ -796,7 +795,8 @@
 			"noteNotProficient": "Not proficient — no proficiency bonus",
 			"noteScopedAttack": "{amount} attack ({source})",
 			"noteScopedDamage": "{amount} damage ({source})",
-			"unarmedStrike": "Unarmed Strike"
+			"unarmedStrike": "Unarmed Strike",
+			"press": "Attack: {name}"
 		},
 		"attacksPerAction": "{count, plural, one {# attack} other {# attacks}} per Attack action",
 		"controls": {
@@ -1145,7 +1145,8 @@
 				"classFeatures": "Class features"
 			},
 			"whichActions": "Which actions appear",
-			"whichFeatures": "Which features show"
+			"whichFeatures": "Which features show",
+			"ammunitionTitle": "Ammunition"
 		},
 		"modTarget": {
 			"ac": "AC",
@@ -1251,11 +1252,8 @@
 			"effects": "Effects & conditions",
 			"features": "Features",
 			"inventory": "Inventory",
-			"roll": "roll",
-			"showHide": "Show / hide",
 			"skills": "Skills",
 			"spells": "Spells",
-			"coins": "Coins",
 			"usedThisTurn": "used this turn",
 			"moveHandle": "Move the {panel} panel — drag it, or use the arrow keys",
 			"autoCalc": "Auto-calc",
@@ -1263,8 +1261,10 @@
 			"notes": "Notes",
 			"mine": "Mine",
 			"character": "Character",
-			"prepare": "Change",
-			"prepareDone": "Done"
+			"change": "Change",
+			"done": "Done",
+			"changeWhat": "Change: {what}",
+			"changeDone": "Done: {what}"
 		},
 		"playEvent": {
 			"turn_start": "turn start"
@@ -1325,7 +1325,6 @@
 			"sensitivities": "Defenses",
 			"nonePinned": "none pinned",
 			"passiveSenses": "Passive senses",
-			"pinSkills": "Pin skills",
 			"resources": "Resources",
 			"save": "SAVE",
 			"speed": "Speed"

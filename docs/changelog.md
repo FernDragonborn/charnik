@@ -113,6 +113,8 @@ that were still text, and a pass over every screen for what a player could not r
 - **Attunement is a switch like equipping**, and every panel's grip stays in its top corner.
 - **A spell's name and its damage are not cut short** on a desktop panel.
 - **The turn's row is always one line** beside the panels, whatever the window's width.
+- **An attack or an action is read by pressing its row and made by the button beside it**, as spells are.
+- **One “Change” button** chooses what a block shows: spells, actions, features, inventory, passive skills.
 - **Nothing shifts when a scrollbar appears**: its place is kept, and the bar is thinner.
 - **Death saves have room**: the wings and skulls stand apart, larger, over the roll.
 - **A concentration save is asked right under the hit points** the damage was taken from, with its DC and the

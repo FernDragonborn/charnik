@@ -23,8 +23,6 @@ export interface StandardAction {
 	nameWord: { catalog: string; id: string };
 	hint: string;
 	descKey: string;
-	/** Short right-side tag: action / contest / → roll / → Attacks. */
-	markerKey: string;
 	/** `[roll-name key, modifier]` for the actions that make a check. */
 	roll?: [string, number];
 	/** The skill that check IS, so the roll picks up the same effects the skills panel's own row does
@@ -46,20 +44,13 @@ export type ActionCost = (typeof ACTION_COST)[keyof typeof ACTION_COST];
 export const ACTION_DEFAULT = { shown: 'shown', hidden: 'hidden' } as const;
 export type ActionDefault = (typeof ACTION_DEFAULT)[keyof typeof ACTION_DEFAULT];
 
-const MARKER = {
-	free: 'combat.action.markerFree',
-	action: 'combat.action.markerAction',
-	contest: 'combat.action.markerContest',
-	roll: 'combat.action.markerRoll',
-	attacks: 'combat.action.markerAttacks',
-} as const;
-
 /** The rows themselves: what an action IS. Its name, description and roll-name keys are derived from
  *  the id (`combat.action.<id>`, `…Desc`, `…Roll`), so an action is spelled in exactly one place —
  *  the catalog — and a new one is a line here plus its entries there. */
 const ROWS: {
 	id: string;
-	marker: keyof typeof MARKER;
+	/** What it costs the turn; an action unless it says otherwise. */
+	cost?: ActionCost;
 	/** The skill its check rolls, when it makes one. */
 	skill?: SkillId;
 	/** Only in this system — Study is a 2024 action. */
@@ -67,20 +58,20 @@ const ROWS: {
 	verbs?: string;
 	byDefault?: ActionDefault;
 }[] = [
-	{ id: ATTACK_ACTION_ID, marker: 'attacks' },
-	{ id: 'dash', marker: 'action' },
-	{ id: 'disengage', marker: 'action' },
-	{ id: 'dodge', marker: 'action', verbs: 'apply_effect:dodging' },
-	{ id: 'hide', marker: 'roll', skill: 'stealth' },
-	{ id: 'search', marker: 'roll', skill: 'perception' },
-	{ id: 'study', marker: 'roll', skill: 'arcana', system: '5.5e' },
-	{ id: 'grapple', marker: 'contest', skill: 'athletics' },
-	{ id: 'shove', marker: 'contest', skill: 'athletics' },
-	{ id: 'help', marker: 'action' },
-	{ id: 'ready', marker: 'action' },
-	{ id: 'utilize', marker: 'action' },
+	{ id: ATTACK_ACTION_ID },
+	{ id: 'dash' },
+	{ id: 'disengage' },
+	{ id: 'dodge', verbs: 'apply_effect:dodging' },
+	{ id: 'hide', skill: 'stealth' },
+	{ id: 'search', skill: 'perception' },
+	{ id: 'study', skill: 'arcana', system: '5.5e' },
+	{ id: 'grapple', skill: 'athletics' },
+	{ id: 'shove', skill: 'athletics' },
+	{ id: 'help' },
+	{ id: 'ready' },
+	{ id: 'utilize' },
 	// not a rule: the one row the panel keeps for the player who goes looking under the eyes
-	{ id: 'cry', marker: 'free', byDefault: ACTION_DEFAULT.hidden },
+	{ id: 'cry', cost: ACTION_COST.free, byDefault: ACTION_DEFAULT.hidden },
 ];
 
 /** The standard combat actions (Dash, Hide, Grapple…); roll ones reference live skills. Pure. */
@@ -94,8 +85,7 @@ export function standardActions(sheet: CharacterSheet | null, system: System): S
 		nameWord: { catalog: ACTION_CATALOG, id: nameIdOf(r.id) },
 		hint: r.skill ? signed(sk(r.skill)) : '',
 		descKey: `combat.action.${r.id}Desc`,
-		markerKey: MARKER[r.marker],
-		cost: r.marker === 'free' ? ACTION_COST.free : ACTION_COST.action,
+		cost: r.cost ?? ACTION_COST.action,
 		byDefault: r.byDefault ?? ACTION_DEFAULT.shown,
 		...(r.verbs ? { verbs: r.verbs } : {}),
 		...(r.skill

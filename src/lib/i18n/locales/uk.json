@@ -741,11 +741,7 @@
 			"hideRoll": "Сховатися (Непомітність)",
 			"cry": "Плакати",
 			"cryDesc": "Це вільна дія.",
-			"markerFree": "вільна",
-			"markerAction": "дія",
 			"markerAttacks": "→ Атаки",
-			"markerContest": "змагання",
-			"markerRoll": "→ кидок",
 			"ready": "Підготовка",
 			"readyDesc": "підготувати умову",
 			"search": "Пошук",
@@ -777,7 +773,10 @@
 			"emptyGroup": "Персонаж не має дій цього типу",
 			"spentGroup": "«{label}» витрачено цього ходу",
 			"other": "Інші дії",
-			"bonus": "Бонусна дія"
+			"bonus": "Бонусна дія",
+			"usePress": "Виконати: {name}",
+			"rollPress": "Кинути: {name}",
+			"use": "Виконати"
 		},
 		"attacks": {
 			"extraAttack": "{name}: додаткова атака — {weapon}",
@@ -796,7 +795,8 @@
 			"noteNotProficient": "Немає володіння — бонус майстерності не додається",
 			"noteScopedAttack": "{amount} до атаки ({source})",
 			"noteScopedDamage": "{amount} до шкоди ({source})",
-			"unarmedStrike": "Удар без зброї"
+			"unarmedStrike": "Удар без зброї",
+			"press": "Атакувати: {name}"
 		},
 		"attacksPerAction": "{count, plural, one {# атака} few {# атаки} many {# атак} other {# атак}} за дію «Атака»",
 		"controls": {
@@ -1145,7 +1145,8 @@
 				"classFeatures": "Класові вміння"
 			},
 			"whichActions": "Які дії показувати",
-			"whichFeatures": "Які вміння показувати"
+			"whichFeatures": "Які вміння показувати",
+			"ammunitionTitle": "Боєприпаси"
 		},
 		"modTarget": {
 			"ac": "КБ",
@@ -1251,11 +1252,8 @@
 			"effects": "Ефекти та стани",
 			"features": "Вміння",
 			"inventory": "Спорядження",
-			"roll": "кидок",
-			"showHide": "Показати / сховати",
 			"skills": "Навички",
 			"spells": "Закляття",
-			"coins": "Монети",
 			"usedThisTurn": "використано цього ходу",
 			"moveHandle": "Перемістити панель «{panel}» — перетягніть її або скористайтеся стрілками",
 			"autoCalc": "Автообчислення",
@@ -1263,8 +1261,10 @@
 			"notes": "Нотатки",
 			"mine": "Моє",
 			"character": "Персонаж",
-			"prepare": "Змінити",
-			"prepareDone": "Готово"
+			"change": "Змінити",
+			"done": "Готово",
+			"changeWhat": "Змінити: {what}",
+			"changeDone": "Готово: {what}"
 		},
 		"playEvent": {
 			"turn_start": "початок ходу"
@@ -1325,7 +1325,6 @@
 			"sensitivities": "Захисти",
 			"nonePinned": "нічого не закріплено",
 			"passiveSenses": "Пасивні чуття",
-			"pinSkills": "Закріпити навички",
 			"resources": "Ресурси",
 			"save": "РК",
 			"speed": "Швидкість"

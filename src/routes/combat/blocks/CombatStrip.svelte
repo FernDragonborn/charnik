@@ -4,6 +4,7 @@
 	// (spanning both rows). Resources are just counters, so they live here in the sheet's stat grid
 	// rather than a full-width bar of their own; the chips wrap to fill the block (1 or 12, it scales).
 	// Reads the `combat` view-model; the derived sheet comes in as a prop.
+	import ChangeButton from './ChangeButton.svelte';
 	import Icon from '#lib/components/Icon.svelte';
 	import { _ } from '#lib/i18n/index.ts';
 	import { abilityShortLabel } from '#lib/util/format.ts';
@@ -150,10 +151,12 @@
 			{:else}
 				<span class="ability-save"><i>{$_('combat.section.nonePinned')}</i></span>
 			{/each}
-			<button class="edit" onclick={(e) => openMenu('pinskills', e)}>
-				<Icon name="pencil" size={13} />
-				{$_('combat.section.pinSkills')}
-			</button>
+			<span class="edit">
+				<ChangeButton
+					what={$_('combat.menu.passiveSenses')}
+					onclick={(e) => openMenu('pinskills', e)}
+				/>
+			</span>
 		</div>
 
 		{#if system && hasDefenseChips(s)}
@@ -336,20 +339,6 @@
 	}
 	.senses-strip .edit {
 		margin-inline-start: auto;
-		font-family: var(--font-body);
-		font-size: var(--font-size-xs);
-		color: var(--color-text-muted);
-		background: transparent;
-		border: var(--border-thin) solid transparent;
-		border-radius: var(--radius-sm);
-		padding: var(--space-1) var(--space-2);
-		cursor: pointer;
-		align-self: center;
-	}
-	.senses-strip .edit:hover {
-		color: var(--color-text);
-		border-color: var(--color-border-strong);
-		background: var(--color-surface-2);
 	}
 	/* the box `DefenseStrip` measures its one-group-per-line rule against; below that width the heading
 	   takes a line of its own, so the label column starts at the box's edge rather than after it */
