@@ -600,6 +600,12 @@
 		inset: -14px;
 		border-radius: 50%;
 	}
+	/* as tall as a finger needs; no wider, since the name beside it casts */
+	@media (--finger) {
+		.prep::before {
+			inset-block: calc((8px - var(--size-touch)) / 2);
+		}
+	}
 	/* hover halo (~2.5× the dot), painted behind it, showing you're on the prep target */
 	.prep:hover {
 		box-shadow: 0 0 0 6px var(--color-border-strong);
@@ -634,6 +640,11 @@
 		position: absolute;
 		inset: calc(-1 * var(--space-1-5));
 		border-radius: 50%;
+	}
+	@media (--finger) {
+		.pin-star::before {
+			inset-block: calc((var(--size-4-5) - var(--size-touch)) / 2);
+		}
 	}
 	/* hover = a FILLED disc behind the star (bg + halo of the same colour, so it's a solid circle, not
 	   a donut). The icon itself never changes colour — a pinned (filled) star stays gold, an unpinned one stays

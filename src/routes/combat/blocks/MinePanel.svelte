@@ -26,6 +26,7 @@
 	import { combat } from '../combat-view-model.svelte';
 	import AttacksPanel from './panels/AttacksPanel.svelte';
 	import ActionsPanel from './panels/ActionsPanel.svelte';
+	import SpellSlotCells from './panels/SpellSlotCells.svelte';
 	import SpellsPanel from './panels/SpellsPanel.svelte';
 	import FeaturesPanel from './panels/FeaturesPanel.svelte';
 	import SkillsPanel from './panels/SkillsPanel.svelte';
@@ -48,6 +49,7 @@
 	} = $props();
 
 	const mine = $derived(combat.mine);
+	const firstSpellRun = $derived(mine.runs.findIndex((run) => run.kind === MINE_KIND.spell));
 	const arranging = $derived(combat.layout.arranging || ordering);
 	const grouped = $derived(mine.order === MINE_ORDER.kind);
 
@@ -87,12 +89,17 @@
 		}
 	}
 
+	const spellRows = $derived(combat.spellGroups.flatMap((g) => g.rows));
+	/** Pools a spell's own row already counts: a second row for one would say the same number twice. */
+	const countedOnSpells = $derived(
+		new Set(spellRows.flatMap((row) => combat.ownUses(row).map(({ pool }) => pool.id))),
+	);
 	const starter = $derived(
 		mine.offersStarter
 			? starterEntries({
-					attackIds: combat.attacks.map((a) => a.id),
-					spells: combat.spellGroups.flatMap((g) => g.rows),
-					resourceIds: s.resources.map((r) => r.id),
+					attacks: combat.attacks,
+					spells: spellRows,
+					resourceIds: s.resources.map((r) => r.id).filter((id) => !countedOnSpells.has(id)),
 				})
 			: [],
 	);
@@ -172,6 +179,8 @@
 			{:else if run.kind === MINE_KIND.action}
 				<ActionsPanel layoutControls={false} only={run.ids} />
 			{:else if run.kind === MINE_KIND.spell}
+				<!-- on the phone Mine is the screen a fight is played on, so the slots stand over the spells -->
+				{#if phone && index === firstSpellRun}<SpellSlotCells />{/if}
 				<SpellsPanel {s} layoutControls={false} only={run.ids} />
 			{:else if run.kind === MINE_KIND.feature}
 				<FeaturesPanel layoutControls={false} only={run.ids} />

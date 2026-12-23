@@ -99,7 +99,7 @@
 
 <section>
 	<header class="sec-head">
-		<h2>{$_('settings.sources.title')}</h2>
+		<h2 data-setting="settings.sources.title">{$_('settings.sources.title')}</h2>
 		<p class="sec-note">{$_('settings.sources.blurb')}</p>
 	</header>
 

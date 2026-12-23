@@ -71,7 +71,7 @@
 </script>
 
 <section class="sec-head">
-	<h2>{$_('settings.plugins.title')}</h2>
+	<h2 data-setting="settings.plugins.title">{$_('settings.plugins.title')}</h2>
 	<p class="sec-note">{$_('settings.plugins.desc')}</p>
 </section>
 

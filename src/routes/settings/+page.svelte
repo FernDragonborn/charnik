@@ -2,6 +2,7 @@
 	// Settings in four sections (`sections.ts`). A wide window shows them as a row over the open one; a
 	// narrow one lists them, and each opens as a screen of its own that Back leaves.
 	import { onMount, tick } from 'svelte';
+	import { goto } from '$app/navigation';
 	import { page } from '$app/state';
 	import { resolve } from '$app/paths';
 	import { loadContentStore, content } from '#lib/content/store.svelte.ts';
@@ -30,6 +31,12 @@
 		settingsPlace,
 		type SettingsSection,
 	} from './sections';
+	import {
+		searchSettings,
+		sectionOfPlace,
+		SETTING_ENTRIES,
+		type SettingEntry,
+	} from './settings-search';
 
 	// the open section is in the address, so a link, a reload and Back all land where they should
 	const place = $derived(settingsPlace(page.url.searchParams.get('tab')));
@@ -48,6 +55,33 @@
 		);
 	});
 
+	let query = $state('');
+	// what this build or this moment does not show is not offered
+	const results = $derived(
+		searchSettings(
+			query,
+			SETTING_ENTRIES.filter(
+				({ place: at }) =>
+					(at !== 'collisions' || collisions.length > 0) &&
+					(at !== 'table' || (table.available && table.hosts)),
+			),
+			$_,
+		),
+	);
+	/** Open the setting's section and stand its row in the middle of the window, lit. */
+	async function openSetting({ nameKey, place: at }: SettingEntry): Promise<void> {
+		query = '';
+		await goto(resolve(`settings?tab=${at}`));
+		await tick();
+		for (const lit of document.querySelectorAll('.setting-found'))
+			lit.classList.remove('setting-found');
+		const row = document.querySelector(`[data-setting="${nameKey}"]`);
+		const folded = row?.closest('details');
+		if (folded) folded.open = true;
+		row?.classList.add('setting-found');
+		row?.scrollIntoView({ block: 'center' });
+	}
+
 	const issueCount = $derived(
 		(graph ? playersProblemCount(graph) : 0) + deriveHealth.issues.length,
 	);
@@ -63,8 +97,38 @@
 
 <svelte:head><title>{$_('nav.settings')} — Charnik</title></svelte:head>
 
-<div class="settings" class:section-open={place !== null}>
+<div class="settings" class:section-open={place !== null} class:searching={query.trim() !== ''}>
 	<h1>{$_('nav.settings')}</h1>
+	<div class="find" role="search">
+		<Icon name="search" size={13} />
+		<input
+			type="search"
+			placeholder={$_('settings.search.placeholder')}
+			aria-label={$_('settings.search.placeholder')}
+			autocomplete="off"
+			bind:value={query}
+			onkeydown={(event) => {
+				const first = results[0];
+				if (event.code === 'Enter' && first) void openSetting(first);
+				if (event.code === 'Escape') query = '';
+			}}
+		/>
+	</div>
+	{#if query.trim()}
+		<ul class="results" aria-label={$_('settings.search.results')}>
+			{#each results as entry (entry.nameKey)}
+				{@const at = sectionOfPlace(entry.place)}
+				<li>
+					<button class="result" onclick={() => openSetting(entry)}>
+						<b>{$_(entry.nameKey)}</b>
+						{#if at}<small>{$_(`settings.section.${at}`)}</small>{/if}
+					</button>
+				</li>
+			{:else}
+				<li class="none" role="status">{$_('settings.search.none')}</li>
+			{/each}
+		</ul>
+	{/if}
 	<nav class="sections" aria-label={$_('nav.settings')}>
 		{#each SETTINGS_SECTION_IDS as id (id)}
 			{@const count = badge[id] ?? 0}
@@ -96,7 +160,7 @@
 		{:else if section === 'books'}
 			<div id={settingsPanelId('sources')}><SourceManager /></div>
 			<details id={settingsPanelId('updates')} class="packs" open={packsHaveNews}>
-				<summary>{$_('settings.packs.title')}</summary>
+				<summary data-setting="settings.packs.title">{$_('settings.packs.title')}</summary>
 				<PackUpdatesSettings />
 			</details>
 			<!-- a question only while two books answer for one entry -->
@@ -145,6 +209,73 @@
 		font-weight: 700;
 		font-size: var(--font-size-h4);
 		margin: 0 0 var(--space-4);
+	}
+	.find {
+		display: flex;
+		align-items: center;
+		gap: var(--space-2);
+		max-inline-size: 420px;
+		margin-bottom: var(--space-3);
+		padding-inline: var(--space-3);
+		border: var(--border-thin) solid var(--color-border);
+		border-radius: var(--radius);
+		background: var(--color-surface-2);
+		color: var(--color-text-muted);
+	}
+	.find:focus-within {
+		border-color: var(--color-accent);
+	}
+	.find input {
+		flex: 1;
+		min-inline-size: 0;
+		min-block-size: var(--size-9);
+		border: 0;
+		outline: 0;
+		background: transparent;
+		color: var(--color-text);
+		font: inherit;
+		font-size: var(--font-size-sm);
+	}
+	.results {
+		list-style: none;
+		margin: 0;
+		padding: 0;
+	}
+	.result {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: var(--space-3);
+		inline-size: 100%;
+		min-block-size: var(--size-touch);
+		border: 0;
+		border-bottom: var(--border-thin) solid var(--color-border);
+		background: transparent;
+		color: var(--color-text);
+		font: inherit;
+		text-align: start;
+		cursor: pointer;
+	}
+	.result:hover {
+		background: var(--color-surface-2);
+	}
+	.result:focus-visible {
+		outline: var(--focus-ring);
+		outline-offset: var(--focus-offset);
+	}
+	.result small,
+	.none {
+		color: var(--color-text-muted);
+		font-size: var(--font-size-sm);
+	}
+	.searching .sections,
+	.searching .panel {
+		display: none;
+	}
+	.panel :global(.setting-found) {
+		border-radius: var(--radius-sm);
+		box-shadow: 0 0 0 var(--space-1) var(--color-accent-soft);
+		background: var(--color-accent-soft);
 	}
 	.sections {
 		display: flex;
@@ -213,6 +344,7 @@
 		}
 		.section-open .sections,
 		.section-open h1,
+		.section-open .find,
 		.settings:not(.section-open) .panel {
 			display: none;
 		}

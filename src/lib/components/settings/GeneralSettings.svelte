@@ -63,7 +63,7 @@
 </section>
 
 <div class="setting-row">
-	<span class="setting-label">{$_('settings.language')}</span>
+	<span class="setting-label" data-setting="settings.language">{$_('settings.language')}</span>
 	<div class="setting-options">
 		{#each installedLocales as l (l.id)}
 			<button
@@ -130,7 +130,9 @@
 {/if}
 
 <div class="setting-row">
-	<span class="setting-label">{$_('settings.general.reduceMotion')}</span>
+	<span class="setting-label" data-setting="settings.general.reduceMotion">
+		{$_('settings.general.reduceMotion')}
+	</span>
 	<div class="setting-options">
 		<SegmentedChoice
 			label={$_('settings.general.reduceMotion')}
@@ -145,8 +147,10 @@
 </div>
 <p class="sec-note row-note">{$_('settings.general.reduceMotionNote')}</p>
 
-<div class="setting-row text-size-row">
-	<span class="setting-label">{$_('settings.general.textSize')}</span>
+<div class="setting-row">
+	<span class="setting-label" data-setting="settings.general.textSize">
+		{$_('settings.general.textSize')}
+	</span>
 	<div class="setting-options">
 		<SegmentedChoice
 			label={$_('settings.general.textSize')}
@@ -159,9 +163,12 @@
 		/>
 	</div>
 </div>
+<p class="sec-note row-note">{$_('settings.general.textSizeNote')}</p>
 
 <div class="setting-row">
-	<span class="setting-label">{$_('settings.general.touchHold')}</span>
+	<span class="setting-label" data-setting="settings.general.touchHold">
+		{$_('settings.general.touchHold')}
+	</span>
 	<div class="setting-options">
 		<SegmentedChoice
 			label={$_('settings.general.touchHold')}
@@ -180,11 +187,5 @@
 	/* rows use the global .setting-row / .setting-label / .setting-options (components.css) */
 	.row-note {
 		margin-top: var(--space-1-5);
-	}
-	/* under a finger the system's text size is the one that applies (`util/text-size.ts`) */
-	@media (--finger) {
-		.text-size-row {
-			display: none;
-		}
 	}
 </style>

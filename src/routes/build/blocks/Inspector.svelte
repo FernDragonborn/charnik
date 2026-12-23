@@ -32,7 +32,7 @@
 	import { provenance } from '#lib/actions/provenance.ts';
 	import { why } from '#lib/combat/effects-view.ts';
 	import { toast } from '#lib/toast/toast.ts';
-	import { chapterOf, stepId, stepOnTarget } from '../guide-steps';
+	import { chapterNameKey, chapterOf, stepId, stepOnTarget } from '../guide-steps';
 	import { rulesOfTarget, specFor, targetForTodo } from '../inspector-specs';
 	import { untrack, type Component } from 'svelte';
 	const b = build;
@@ -152,7 +152,7 @@
 	const nextLabel = $derived.by(() => {
 		if (!step || !nextStep) return '';
 		if (chapterOf(nextStep) !== chapterOf(step))
-			return $_(`build.guide.chapter.${chapterOf(nextStep)}`);
+			return $_(chapterNameKey(chapterOf(nextStep), !!b.edit));
 		const target = targetForTodo(nextStep);
 		const title = target && specFor(target, b);
 		return title ? $_(`build.spec.${title.titleKey}`, { values: title.values }) : '';
@@ -498,6 +498,13 @@
 	}
 	.waits {
 		color: var(--color-text-muted);
+	}
+	/* what is missing is the whole point of a Next that waits, so a phone wraps it rather than cuts it */
+	@media (max-width: 640px) {
+		.foot .waits {
+			white-space: normal;
+			text-align: start;
+		}
 	}
 	.hint {
 		position: absolute;

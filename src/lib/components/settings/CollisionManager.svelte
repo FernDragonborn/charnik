@@ -23,7 +23,7 @@
 
 <section>
 	<header class="sec-head">
-		<h2>{$_('settings.collisions.title')}</h2>
+		<h2 data-setting="settings.collisions.title">{$_('settings.collisions.title')}</h2>
 		<p class="sec-note">{$_('settings.collisions.blurb')}</p>
 	</header>
 

@@ -66,8 +66,11 @@ or, with Group by kind off, in the player's own order across kinds (`ui.mineOrde
 by drag or Alt+↑/↓. It stands as the phone's first tab under the six abilities, the narrow desktop's
 first tab of its first column, and the wide rail between the head and the log, where its own
 Arrange button stands in for the Arrange mode that screen has not got. An empty Mine says how to pin,
-and until the player takes it or declines it, it offers a starter set — the character's attacks, its
-prepared spells and its resources, named in the offer — with "Rearrange or unpin anything later".
+and until the player takes it or declines it, it offers a starter set, named in the offer, with "Rearrange or
+unpin anything later". The set is a turn's worth (`starterEntries`): two weapons, one attack cantrip, the four
+prepared spells a turn is most often spent on (one that rolls and is quick, then one that rolls, then one
+that is quick, higher levels first) and three resources, leaving out a pool a spell's own row already counts, the same amount at level 1 and level 20. On the phone
+Mine is the screen a fight is played on, so the spell slots stand over its first spells.
 Taking it pins the set on every screen; either answer is kept (`ui.mineStarter`), so the offer is made
 once per character.
 
@@ -490,11 +493,14 @@ the article it led to until the reader returns or opens a fresh one from the lis
   in `components.css`), so when it runs out of room it scrolls sideways. Settings is
   not a strip on a phone: its four sections (`settings/sections.ts`) are a list, each opens as a screen,
   and Back returns to the list. `?tab=` names a section or a panel inside one, and a panel is scrolled to.
+  **Settings are searched by name, then by what the text beside them says** (`settings-search.ts`): a new setting
+  gets a line there and `data-setting` on its row, which is where the result lands and what the test compares.
 - **A pack is acted on where it is listed** (`InstalledPack`): its actions behind ⋯ on its row in the list of books,
   and under the row whatever waits for an answer. The panel below only adds packs and sets how they are checked.
 - **A list is narrowed by `FacetMenu` and `FacetChips`** (`content/grouping.ts` ▸ `filtersFor`): any value inside
   a facet, every facet together; the menu's button says how many entries are left, and the picks stand over
-  the list. A new list of articles takes the pair, not filters of its own.
+  the list. The compendium's menu also holds its books (`BookSwitches`), the very switches of Settings, in
+  place of a source facet: a book in the way is put aside where it is in the way. A new list of articles takes the pair, not filters of its own.
 - **A state is a switch with one name** (`EquipSwitch`): a label that swaps to the opposite action reads as the
   state to half its readers.
 - **The shape says how many.** One of several is `SegmentedChoice`, several at once are checkboxes, and an
@@ -793,7 +799,8 @@ the article the other (`data-article-dock`, `card-placement.ts`), so two options
 closing one. At rest there is no inspector, and the review bar under the sheet carries the todos. On a
 phone (640px and under) one picker or one article is in view at a time; the review bar sticks to the
 bottom of the screen, its todos one line that scrolls sideways, so what is owed and Create are always in
-reach. After a finger's press the picker's search box does not take the focus on entry, since a
+reach. Once the sheet is scrolled the bar folds with the head to one line, what is owed and Create, and a
+press on what is owed opens it. After a finger's press the picker's search box does not take the focus on entry, since a
 focused box throws the keyboard over the list; search is one tap away.
 
 **The head folds to one line once the sheet scrolls under it** — the name, the level, undo and the rules —
@@ -825,7 +832,8 @@ lists, spells and items, in place of the sentence under the title too.
 **Next waits for the step's answer**: until there is one it is muted and says what is missing in the todo's
 own words, and pressing it shows how to take an option; it is not disabled, since the press does something.
 Skip for now is the way past. Closing the inspector ends the walk, and a step that was done and is owed again
-is said in a notice. The last chapter is the walk's own: the name, what is still owed, and Create. While
+is said in a notice. The last chapter is the walk's own: the name, what is still owed, and Create; for a character that
+has its name it is called Save. While
 the walk is on, the sheet scrolls to the place the step is about (`show-inspected.svelte.ts`) and lights
 it: a place marks itself with `data-inspected`. A spell step opens the one section it asks from. Point buy
 and the standard array are one scores step, whichever method is on.
@@ -853,7 +861,7 @@ shortcut is not a way in for someone who never learns it. A step is a snapshot o
 take back rather than one per keystroke. Nothing there knows what a class is, which is why a new field
 on the draft is undoable the moment it exists — and it is what makes the fast gestures safe to offer.
 
-**Level-up reuses this page** (`?levelup=<slug>`), and opens on the one question it is for: the
+**Level-up reuses this page** (`?levelup=<slug>`), and opens as the walk, on the one question it is for: the
 inspector asks which class gains the new level (`level-up-pick.svelte.ts`, `LevelUpPane`), a blocking
 todo until a class has it, so Save waits on the answer and nothing is chosen for the player. One line
 per class says its next level and what that level is named for; a press gives the level, moving it
@@ -1250,10 +1258,12 @@ stop describing.
 The player's text size (`app.textSize`, Settings ▸ Appearance: standard, large, larger) is written on
 the root as `data-text-size` — by `static/theme-first-paint.js` before the first paint and by the
 root layout after — and `tokens.css` turns it into `--text-scale`, which every `--font-size-*`
-token is multiplied by. Only the type grows: spacing and control sizes stay, so a layout keeps its
-widths and the header's navigation slides sideways rather than pushing the page. It is a mouse's
-setting: under a finger the system's own text size reaches the page (`app.html` ▸ text-scale), so
-the steps apply under `(pointer: fine)` only and the row is not offered to a finger.
+token is multiplied by. Spacing stays, so a layout keeps its widths and the header's navigation slides
+sideways rather than pushing the page. Under a mouse only the type grows. Under a finger the two larger
+steps also draw every control at `--size-touch`, and at the standard step the two smallest sizes are a
+pixel larger than a mouse's, while a control of the phone's play screen is pressed in the 44px around it
+and drawn at its own height (`components.css`). The system's own text size reaches a phone's page
+(`app.html` ▸ text-scale) and multiplies with the step.
 
 ## Reduce motion is one switch
 

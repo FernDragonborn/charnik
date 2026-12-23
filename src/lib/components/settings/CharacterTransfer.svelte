@@ -4,7 +4,7 @@
 </script>
 
 <section class="sec-head">
-	<h2>{$_('settings.transfer.title')}</h2>
+	<h2 data-setting="settings.transfer.title">{$_('settings.transfer.title')}</h2>
 	<p class="sec-note">{$_('settings.transfer.blurb')}</p>
 </section>
 <div class="setting-row">

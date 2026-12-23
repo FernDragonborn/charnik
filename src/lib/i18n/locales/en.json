@@ -607,7 +607,8 @@
 				"skills": "Skills",
 				"spells": "Spells",
 				"equipment": "Equipment",
-				"name": "Name"
+				"name": "Name",
+				"save": "Save"
 			},
 			"state": {
 				"now": "you are here",
@@ -1553,7 +1554,7 @@
 		"mine": {
 			"unpinRow": "Unpin {name} from Mine",
 			"pinned": "In Mine",
-			"starterTitle": "Pin your attacks, prepared spells and resources here?",
+			"starterTitle": "Pin what a fight most often needs?",
 			"starterLater": "Rearrange or unpin anything later.",
 			"starterTake": "Pin these",
 			"starterDecline": "No thanks",
@@ -1705,7 +1706,10 @@
 		},
 		"itemActs": "Act",
 		"facetTraits": "Traits",
-		"showFiltered": "Show {count}"
+		"showFiltered": "Show {count}",
+		"books": "Books",
+		"toggleBook": "Show {book}",
+		"booksNote": "A book switched off leaves character creation too, until you switch it on here or in Settings."
 	},
 	"contentDrift": {
 		"title": "Content files changed outside Charnik",
@@ -2525,7 +2529,8 @@
 			"critExample": {
 				"classic": "A hit for 1d8 + 3: roll 2d8 and add 3.",
 				"loyal": "A hit for 1d8 + 3: roll 1d8, add 8, then add 3."
-			}
+			},
+			"textSizeNote": "Every text in the app. On a touch screen the buttons grow with it."
 		},
 		"health": {
 			"allClear": "All loaded content is healthy — no problems found.",
@@ -2954,6 +2959,11 @@
 		},
 		"rules": {
 			"blurb": "What your table plays by. Saved on this device."
+		},
+		"search": {
+			"placeholder": "Search settings",
+			"results": "Settings found",
+			"none": "No setting is called that. Try another word."
 		}
 	},
 	"skillName": {

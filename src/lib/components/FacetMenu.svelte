@@ -1,6 +1,7 @@
 <script lang="ts">
 	// The filters of one kind of article behind one press: every facet the list can be narrowed by,
 	// and the way back to the list, which says how many it now holds.
+	import BookSwitches from './BookSwitches.svelte';
 	import Chip from './Chip.svelte';
 	import { detailsMenu } from '#lib/actions/detailsMenu.ts';
 	import {
@@ -14,6 +15,7 @@
 	} from '#lib/content/grouping.ts';
 	import type { ContentGraph, LoadedRow } from '#lib/content/loader.ts';
 	import type { ContentType } from '#lib/content/schemas.ts';
+	import { sourceConfig } from '#lib/content/sources.svelte.ts';
 	import { _ } from '#lib/i18n/index.ts';
 
 	let {
@@ -22,6 +24,7 @@
 		graph,
 		picks = $bindable(),
 		shown,
+		books = [],
 		onshow,
 	}: {
 		type: ContentType;
@@ -31,14 +34,23 @@
 		picks: FacetPicks;
 		/** how many entries the list holds under these picks */
 		shown: number;
+		/** the books this list draws from, switched on or off here; none where the list has no such say */
+		books?: readonly string[];
 		/** the way back to the list, where the menu stands inside something else that covers it */
 		onshow?: () => void;
 	} = $props();
 
 	let open = $state(false);
+	const booksOff = $derived(
+		books.filter((book) => sourceConfig.disabledSources.includes(book)).length,
+	);
+	// one book, and it is on: there is nothing to put aside
+	const switchesBooks = $derived(books.length > 1 || booksOff > 0);
 	// a facet every row answers alike narrows nothing, so it is not offered
 	const facets = $derived(
 		filtersFor(type)
+			// the switches below name the same books, so the facet would ask one question twice
+			.filter((facet) => !(switchesBooks && facet.key === 'source'))
 			.map((facet) => ({ ...facet, values: distinctValues(pool, facet.key, graph) }))
 			.filter(
 				(facet) =>
@@ -47,10 +59,10 @@
 					pool.some((row) => !matchesPicks(row, { [facet.key]: facet.values }, graph)),
 			),
 	);
-	const count = $derived(pickedCount(picks));
+	const count = $derived(pickedCount(picks) + booksOff);
 </script>
 
-{#if facets.length}
+{#if facets.length || switchesBooks}
 	<details class="disclosure" bind:open use:detailsMenu>
 		<summary class="pill-btn">{$_('compendium.filter')}{count ? ` · ${count}` : ''}</summary>
 		<div class="dropdown-menu wide">
@@ -68,6 +80,7 @@
 						{/each}
 					</div>
 				{/each}
+				{#if switchesBooks}<BookSwitches {books} />{/if}
 			</div>
 			<div class="facet-foot">
 				<button
@@ -79,7 +92,7 @@
 				>
 					{$_('compendium.showFiltered', { values: { count: shown } })}
 				</button>
-				{#if count}
+				{#if pickedCount(picks)}
 					<button class="btn ghost" onclick={() => (picks = {})}>
 						{$_('compendium.clearFilters')}
 					</button>

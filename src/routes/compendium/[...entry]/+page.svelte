@@ -323,6 +323,17 @@
 					.filter((r) => isRowActive(r))
 			: [],
 	);
+	/** The books that hold this kind of article, the switched-off ones too: that is the way back. */
+	const books = $derived(
+		[
+			...new Set(
+				graph
+					?.list(selectedType)
+					.filter(inEdition)
+					.map((r) => r.source),
+			),
+		].sort(),
+	);
 	const groupings = $derived(groupingsFor(selectedType));
 	const searchNames = $derived(graph ? foldedNames(graph) : new Map<string, string[]>());
 	const nameHas = (r: LoadedRow, q: string) =>
@@ -645,6 +656,7 @@
 				type={selectedType}
 				{pool}
 				{graph}
+				{books}
 				bind:picks
 				shown={folded.length}
 				onshow={() => (optionsOpen = false)}

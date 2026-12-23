@@ -208,7 +208,7 @@
 				</div>
 				<SheetInventory />
 				<SheetStory />
-				<ReviewBar create={create} discard={discardEdit} />
+				<ReviewBar create={create} discard={discardEdit} {isFolded} />
 			</div>
 
 			<aside

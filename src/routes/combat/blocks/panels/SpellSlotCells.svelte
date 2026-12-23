@@ -36,35 +36,40 @@
 </script>
 
 {#if active}
-	<div class="spell-slot-cells" role="tablist" aria-label={$_('combat.spells.slotCells')}>
-		{#each slots as slot (slot.key)}
-			{@const name =
-				slot.key === PACT_SLOT_KEY
-					? $_('combat.spells.pactMagic', { values: { level: slot.level } })
-					: rank(slot.level)}
-			<button
-				id={cellId(slot.key)}
-				type="button"
-				role="tab"
-				aria-controls="spell-slot-line"
-				aria-selected={active.key === slot.key}
-				tabindex={active.key === slot.key ? 0 : -1}
-				aria-label={$_('combat.spells.slotReading', {
-					values: { name, left: slot.left, full: slot.full },
-				})}
-				onclick={() => (picked = slot.key)}
-				onkeydown={(event) => walkCells(event, slot.key)}
-			>
-				<span>{slot.key === PACT_SLOT_KEY ? $_('combat.spells.pactRank') : rank(slot.level)}</span>
-				<b>{slot.left}</b>
-			</button>
-		{/each}
-	</div>
+	<!-- one kind of slot has nothing to choose between: its line says it all -->
+	{#if slots.length > 1}
+		<div class="spell-slot-cells" role="tablist" aria-label={$_('combat.spells.slotCells')}>
+			{#each slots as slot (slot.key)}
+				{@const name =
+					slot.key === PACT_SLOT_KEY
+						? $_('combat.spells.pactMagic', { values: { level: slot.level } })
+						: rank(slot.level)}
+				<button
+					id={cellId(slot.key)}
+					type="button"
+					role="tab"
+					aria-controls="spell-slot-line"
+					aria-selected={active.key === slot.key}
+					tabindex={active.key === slot.key ? 0 : -1}
+					aria-label={$_('combat.spells.slotReading', {
+						values: { name, left: slot.left, full: slot.full },
+					})}
+					onclick={() => (picked = slot.key)}
+					onkeydown={(event) => walkCells(event, slot.key)}
+				>
+					<span>
+						{slot.key === PACT_SLOT_KEY ? $_('combat.spells.pactRank') : rank(slot.level)}
+					</span>
+					<b>{slot.left}</b>
+				</button>
+			{/each}
+		</div>
+	{/if}
 	<div
 		class="spell-slot-line"
 		id="spell-slot-line"
-		role="tabpanel"
-		aria-labelledby={cellId(active.key)}
+		role={slots.length > 1 ? 'tabpanel' : 'group'}
+		aria-label={activeName}
 		use:rowGrid={'.spell-slot-pips'}
 	>
 		<span class="eyebrow">{activeName}</span>

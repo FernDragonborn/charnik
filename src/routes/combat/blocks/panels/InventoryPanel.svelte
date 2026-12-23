@@ -768,6 +768,7 @@
 
 	.load {
 		display: flex;
+		flex-wrap: wrap;
 		align-items: baseline;
 		gap: var(--space-2);
 		margin-bottom: var(--space-1-5);
@@ -1168,6 +1169,15 @@
 	}
 	.item-line:hover {
 		background: var(--color-surface-2);
+	}
+	/* drawn large, a name and its switch do not fit one line: the switch goes under the name */
+	@media (--finger) {
+		:global(:root:is([data-text-size='large'], [data-text-size='larger'])) .inv-row.phone-item {
+			flex-wrap: wrap;
+		}
+		:global(:root:is([data-text-size='large'], [data-text-size='larger'])) .phone-item .item-line {
+			flex-basis: 100%;
+		}
 	}
 	.item-line .nm {
 		overflow: hidden;

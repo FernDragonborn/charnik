@@ -213,6 +213,12 @@
 		color: var(--color-text);
 		text-align: start;
 	}
+	@media (--finger) {
+		.skill-row {
+			min-block-size: var(--size-9);
+		}
+	}
+
 	.skill-row:hover {
 		background: var(--color-surface-2);
 	}

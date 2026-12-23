@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { Arrangement } from '#lib/character/arrangement.ts';
+import { UNARMED_STRIKE_ID } from './attacks.ts';
 import {
 	isPinned,
 	MINE_KIND,
@@ -78,27 +79,72 @@ describe('Mine', () => {
 		expect(mineEntries(a, MINE_ORDER.kind).map(mineKey)).toEqual(['resource|rage']);
 	});
 
-	it('offers attacks, each prepared spell once and resources, and pins only what is not pinned', () => {
-		const starter = starterEntries({
-			attackIds: ['greataxe'],
-			spells: [
-				{ ref: 'spell:SRD:hex', prepState: 'on' },
-				{ ref: 'spell:SRD:hex', prepState: 'on' },
-				{ ref: 'spell:SRD:light', prepState: 'always' },
-				{ ref: 'spell:SRD:fly', prepState: '' },
-			],
-			resourceIds: ['rage'],
-		});
-		expect(starter.map(mineKey)).toEqual([
+	const weapon = (id: string) => ({
+		id,
+		damageParts: [{ pool: { 8: 1 }, mod: 3, type: 'slashing' }],
+	});
+	const fists = { id: UNARMED_STRIKE_ID, damageParts: [{ pool: {}, mod: 4, type: 'bludgeoning' }] };
+	const spell = (
+		ref: string,
+		level: number,
+		resolution: '' | 'hit' | 'save' = '',
+		castTimeIcon: '' | 'react' | 'bonus' = '',
+		prepState: '' | 'on' | 'always' = 'on',
+	) => ({ id: ref, ref, level, resolution, castTimeIcon, prepState });
+	const offered = (rows: Parameters<typeof starterEntries>[0]) => starterEntries(rows).map(mineKey);
+
+	it('offers a turn’s worth, however many spells are prepared', () => {
+		expect(
+			offered({
+				attacks: [fists, weapon('greataxe'), weapon('handaxe'), weapon('javelin')],
+				spells: [
+					spell('light', 0),
+					spell('fire-bolt', 0, 'hit'),
+					spell('eldritch-blast', 0, 'hit'),
+					spell('detect-magic', 1),
+					spell('burning-hands', 1, 'save'),
+					spell('rebuke', 1, 'save', 'react'),
+					spell('rebuke', 1, 'save', 'react'),
+					spell('misty-step', 2, '', 'bonus'),
+					spell('scorching-ray', 2, 'hit'),
+					spell('fireball', 3, 'save'),
+					spell('unprepared', 5, 'save', '', ''),
+				],
+				resourceIds: ['rage', 'focus', 'surge', 'wind'],
+			}),
+		).toEqual([
 			'attack|greataxe',
-			'spell|spell:SRD:hex',
-			'spell|spell:SRD:light',
+			'attack|handaxe',
+			'spell|fire-bolt',
+			'spell|rebuke',
+			'spell|fireball',
+			'spell|scorching-ray',
+			'spell|burning-hands',
 			'resource|rage',
+			'resource|focus',
+			'resource|surge',
 		]);
+	});
+
+	it('offers bare fists to who has no weapon, and to who fights with them', () => {
+		const alone = { spells: [], resourceIds: [] };
+		expect(offered({ attacks: [fists], ...alone })).toEqual([`attack|${UNARMED_STRIKE_ID}`]);
+		const monk = { ...fists, damageParts: weapon('').damageParts };
+		expect(offered({ attacks: [weapon('staff'), monk], ...alone })).toEqual([
+			'attack|staff',
+			`attack|${UNARMED_STRIKE_ID}`,
+		]);
+	});
+
+	it('pins only what is not pinned', () => {
 		const a = empty();
 		togglePinned(a, { kind: MINE_KIND.resource, id: 'rage' });
-		pinAll(a, starter);
-		expect(a.spellsPinned).toEqual(['spell:SRD:hex', 'spell:SRD:light']);
+		pinAll(a, [
+			{ kind: MINE_KIND.attack, id: 'greataxe' },
+			{ kind: MINE_KIND.spell, id: 'hex' },
+			{ kind: MINE_KIND.resource, id: 'rage' },
+		]);
+		expect(a.spellsPinned).toEqual(['hex']);
 		expect(a.rowsPinned).toEqual(['resource|rage', 'attack|greataxe']);
 	});
 

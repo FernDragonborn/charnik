@@ -2,16 +2,18 @@
 
 > Tracker. Screens, the builder, accessibility and UI copy. The contracts are
 > [`../internals/ui.md`](../internals/ui.md); the ORDER is [`plan.md`](../plan.md) ▸ Implementation order.
-> Every open item gates 0.9.0, except ONBOARD, NAME-RANDOMIZER, NUMBERS-IN-WORDS, TRANSLATE-PHONE and
+> Every open item gates 0.9.0, except ONBOARD, NAME-RANDOMIZER, NUMBERS-IN-WORDS, SPELL-SETS, TRANSLATE-PHONE and
 > COMPENDIUM-REDESIGN, which are the 0.10.0 release's; RTL-READING and
 > PICK-CONTROL-STUDY, which no release waits for; and UI-STUDY, whose entries are placed as they are picked.
 
 - [ ] **UI-STUDY · where the interface stands in a player's way.** The study is
   `design-preview/ui-study.html` (Ukrainian, every entry with its marked screenshot, its fix, its price
-  and its source). The open choices are rendered in
-  `design-preview/combat-variants.html`; a variant is picked there before it is built. **Left:** the entries below, the first group first.
+  and its source). The first round of variants is
+  `design-preview/archive/combat-variants.html`; a choice still open is picked from a rendered variant before it
+  is built. **Left:** the entries below, the first group first.
   - **The phone's play screen:** a way to the compendium, search and other characters; words under the tabs'
-    icons; a roll line that says hit and damage; the spell's text in the held sheet; larger targets and text.
+    icons; a roll line that says hit and damage, one attack read left to right; the spell's text in the held
+    sheet; the prepared spells apart from all of them in the list itself.
   - **The hit-point and rest block:** redrawn, with plus and minus apart and room for five owed saves.
   Three fixes change what `internals/ui.md` settles, and each says so in the study: the way out of the
   play screen, the tab labels, and the builder's review bar.
@@ -28,6 +30,11 @@
   right as Back; an article's head that says what a player asks first, the technical line under it; authoring
   homebrew no harder to find than now, and shorter to do. `design-preview/compendium-phone-variants.html`
   holds three live variants of the phone.
+
+- [ ] **SPELL-SETS · named sets of prepared spells — 0.10.0.** “Road”, “Dungeon”: a caster keeps several and puts one
+  on in a press. **Left:** where a set lives on the character and what it does when the class's limit or the known
+  spells change under it; RAW a prepared caster changes the list only on a Long Rest, so when a set may be put
+  on, and what Free allows; a way to make a set out of what is prepared now; shown only to who prepares.
 
 - [ ] **NAME-RANDOMIZER · a button that offers a character a name — 0.10.0.** **Left:** where the names
   come from (a licence that lets them ship, as data in a pack, never a list in code), how a name follows
