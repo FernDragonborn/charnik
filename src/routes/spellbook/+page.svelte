@@ -4,6 +4,9 @@
 	// edits the ACTIVE character through the Combat view-model, so a pin, a prepared spell and a cast
 	// here are the ones Combat shows: prepared on the spellEntry, hidden in ui.spellsHidden, pinned
 	// in ui.spellsPinned, and Cast is Combat's own cast — a slot spent, the dice rolled.
+	import FacetMenu from '#lib/components/FacetMenu.svelte';
+	import FacetChips from '#lib/components/FacetChips.svelte';
+	import { matchesPicks, type FacetPicks } from '#lib/content/grouping.ts';
 	import { foldForSearch } from '#lib/util/search-fold.ts';
 	import { onMount } from 'svelte';
 	import DiceIcon from '#lib/components/DiceIcon.svelte';
@@ -118,6 +121,7 @@
 
 	function startCopy(caster: string | null) {
 		copyFor = caster;
+		picks = {};
 		query = '';
 		selected = null;
 	}
@@ -166,9 +170,11 @@
 		else current.build.spells.splice(index, 0, entry);
 	}
 
-	const groups = $derived.by(() => {
+	let picks = $state<FacetPicks>({});
+	const pool = $derived(copyBook ? copyable : resolved.map(({ row }) => row));
+	const rows = $derived.by(() => {
 		const q = foldForSearch(query.trim());
-		const rows = copyBook
+		const found = copyBook
 			? copyable.filter((row) => !q || foldForSearch(rowName(row)).includes(q))
 			: resolved
 					.filter(({ entry, row }) => {
@@ -178,8 +184,9 @@
 						return true;
 					})
 					.map((x) => x.row);
-		return toEntryGroups(groupEntries(rows, 'spell', $_), (r) => rowName(r), $_);
+		return found.filter((row) => matchesPicks(row, picks, graph));
 	});
+	const groups = $derived(toEntryGroups(groupEntries(rows, 'spell', $_), (r) => rowName(r), $_));
 
 	const detail = $derived(
 		selected ? buildDetail(selected, 'spell', { locale: app.activeLocale }) : null,
@@ -313,6 +320,8 @@
 						{$_('spellbook.filterPinned')}
 					</Chip>
 				{/if}
+				<FacetMenu type="spell" {pool} {graph} bind:picks shown={rows.length} />
+				<FacetChips type="spell" {graph} bind:picks />
 			{/snippet}
 			{#snippet leading(e)}
 				{#if !copyBook}

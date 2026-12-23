@@ -28,10 +28,10 @@ reused for genuinely different things) — judge, then either merge or leave.
 - `label` ×6 — src/lib/components/settings/ThemesSettings.svelte · src/lib/content/grouping.ts · src/lib/content/homebrew-fields.ts · src/routes/build/blocks/GuideSteps.svelte · src/routes/build/blocks/RarityRange.svelte · src/routes/build/rows.ts
 - `onKeydown` ×6 — src/lib/actions/contextAct.ts · src/lib/actions/dismissOnEscape.ts · src/lib/actions/rowGrid.ts · src/lib/actions/submitOnEnter.ts · src/lib/actions/trapFocus.ts · src/lib/components/RollerLine.svelte
 - `pick` ×6 — src/routes/combat/blocks/EffectDurationMenu.svelte · src/routes/combat/blocks/HpPanel/HitLine.svelte · src/routes/combat/blocks/panels/SpellSlotCells.svelte · src/routes/compendium/[...entry]/+page.svelte · src/routes/table/AskComposer.svelte · src/routes/table/CharacterPicker.svelte
-- `toggle` ×6 — src/lib/components/ClassPicker.svelte · src/lib/components/settings/PluginsSettings.svelte · src/routes/build/blocks/LevelUpPane.svelte · src/routes/combat/narrow/NarrowHead.svelte · src/routes/compendium/[...entry]/+page.svelte · src/routes/table/RosterTables.svelte
 - `onKey` ×5 — src/lib/actions/detailsMenu.ts · src/lib/actions/toolbarKeys.ts · src/lib/stores/input-modality.svelte.ts · src/routes/build/+page.svelte · src/routes/combat/blocks/HpPanel/HitLine.svelte
 - `SKILLS` ×5 — src/lib/content/column-reading.ts · src/routes/build/blocks/FeatSubChoices.svelte · src/routes/build/blocks/SkillRows.svelte · src/routes/build/blocks/SkillsPane.svelte · src/routes/combat/narrow/PhonePlay.svelte
 - `take` ×5 — src/lib/stores/flash.ts · src/lib/stores/theme-on-screen.svelte.ts · src/routes/build/blocks/MasteriesPane.svelte · src/routes/build/blocks/SectionedPicker.svelte · src/routes/build/feat-slots.svelte.ts
+- `toggle` ×5 — src/lib/components/ClassPicker.svelte · src/lib/components/settings/PluginsSettings.svelte · src/routes/build/blocks/LevelUpPane.svelte · src/routes/combat/narrow/NarrowHead.svelte · src/routes/table/RosterTables.svelte
 - `cell` ×4 — src/lib/components/UpcastBuilder.svelte · src/lib/content/edition-pairs.ts · src/lib/content/locale-merge.ts · src/lib/content/migrations.ts
 - `closeMenu` ×4 — src/lib/components/settings/ThemePicker.svelte · src/routes/+page.svelte · src/routes/combat/CombatMenus.svelte · src/routes/combat/blocks/HpPanel/HitLine.svelte
 - `fileOf` ×4 — src/lib/character/draft-repository.ts · src/lib/character/repository.ts · src/lib/i18n/dropped-locales.svelte.ts · src/lib/styles/themeFiles.ts
@@ -362,7 +362,7 @@ A shared class lives in exactly ONE place. Reuse before making a scoped lookalik
 | `.visually-hidden` | app.css | Screen-reader-only content (labels, live regions). |
 | `.vulnerable` | components.css |  |
 
-## Shared components (70)
+## Shared components (72)
 
 | Component | Props | Purpose |
 | --- | --- | --- |
@@ -397,6 +397,8 @@ A shared class lives in exactly ONE place. Reuse before making a scoped lookalik
 | **EntryList** | `groups`, `selectedId`, `onselect`, `searchValue`, `searchPlaceholder`, `showEdition`, `emptyHint`, `filters`, `leading`, `trailing` | Left-pane list (d-spellmgr design): search + optional filter chips + grouped rows. |
 | **EyeIcon** | `on` | The open/closed eye glyph, in `currentColor` — shared by EyeToggle (the spellbook show-on-sheet |
 | **EyeToggle** | `on`, `title`, `onclick` | Show-on-sheet toggle (d-spellmgr `.ic.eye`): open eye = on the sheet, closed = hidden. |
+| **FacetChips** | `type`, `graph`, `picks` | What the list is narrowed by, over the list itself: each one a press from gone. |
+| **FacetMenu** | `type`, `pool`, `graph`, `picks`, `shown`, `onshow` | The filters of one kind of article behind one press: every facet the list can be narrowed by, |
 | **FileCompare** | `left`, `right`, `groups`, `keepsLabel`, `toggleLabel` | One side of a compared file: when it was written, and anything else worth a glance. |
 | **GeneralSettings** | — |  |
 | **GenericHead** | `detail`, `editable`, `draft`, `titleAside` |  |
@@ -1484,7 +1486,7 @@ A shared class lives in exactly ONE place. Reuse before making a scoped lookalik
 
 ### `src/lib/config/demo.ts`
 
-- `function isDemo` — Show the demo banner: the hosted preview, a `PUBLIC_DEMO=true` build, OR dev (so it can be * previewed while developi…
+- `function isDemo` — Show the demo note: the hosted preview, a `PUBLIC_DEMO=true` build, OR dev (so it can be * previewed while developing).
 
 ### `src/lib/config/narrow-window.ts`
 
@@ -1569,6 +1571,7 @@ A shared class lives in exactly ONE place. Reuse before making a scoped lookalik
 - `interface Entry` — A row in the left-pane list (name + meta sub-line + the underlying content row).
 - `const RARITY_JOIN` — Between the rarities one entry is found at.
 - `const contentLabel` — * A content enum value as a person reads it — a school, a rarity, an item kind, a feat category.
+- `const damageWords` — A `damage` cell ("1d6 acid") with its type in the reader's words: the die stays, the type * is the catalog's.
 - `function entryMeta` — The small sub-line under an entry's name in the list.
 - `function toEntryGroups` — Project grouped rows into the EntryList model: each group's rows become display Entries (id, name * via `nameOf`, met…
 - `function groupEntries` — Group entries for the list — spells by level, everything else as one flat group.
@@ -1577,8 +1580,12 @@ A shared class lives in exactly ONE place. Reuse before making a scoped lookalik
 
 - `const byDisplayName` — * Comparator for a BROWSE list: by displayed name, newest edition first within an article's pair.
 - `interface Grouping`
+- `const filtersFor`
+- `type FacetPicks` — The picked values by facet key.
+- `function togglePick`
+- `const pickedCount`
+- `const matchesPicks` — Any of the values picked in one facet, and that in every facet with a pick: "Wizard or Sorcerer, * of level 3".
 - `function groupingsFor`
-- `function facetFor`
 - `function valueLabel` — * A grouping or facet value as the reader sees it: a source by its friendly label, a class by its * row's name, a voc…
 - `function fieldValues` — * Every value a row has for a grouping or facet key — one, except where the row is several things * at the table.
 - `function distinctValues` — Distinct non-empty values of a field across rows (for filter chips), sorted.
@@ -2452,6 +2459,7 @@ A shared class lives in exactly ONE place. Reuse before making a scoped lookalik
 - `interface LocaleMeta`
 - `const FALLBACK_LOCALE`
 - `const LOCALES` — Bundled catalogs.
+- `function firstLocale` — The language a first launch opens in: the first of the system's own that Charnik speaks.
 - `function dirFor` — Text direction for a locale id (independent of svelte-i18n, which doesn't track it).
 - `function startI18n` — * Initialize the catalogs.
 - `const t` — as literals in `combat ` and `build `.
@@ -3285,4 +3293,4 @@ A shared class lives in exactly ONE place. Reuse before making a scoped lookalik
 - `function offerWebUpdates` — Offer the waiting version now and whenever one finishes installing; ask for one on every return.
 
 ---
-_69 tokens · 123 global classes · 70 components · 1960 exports across 293 modules · 166 duplicate suspects._
+_69 tokens · 123 global classes · 72 components · 1966 exports across 293 modules · 166 duplicate suspects._

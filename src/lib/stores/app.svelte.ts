@@ -7,6 +7,7 @@
 // reload / app restart. Loaded synchronously at module init so the very first paint (and
 // startI18n in +layout.ts) already uses the saved locale/theme.
 
+import { firstLocale } from '#lib/i18n/index.ts';
 import { SYSTEMS } from '#lib/content/schemas.ts';
 import { CRIT_METHOD, type CritMethod } from '#lib/rules/dice.ts';
 import { readStored, writeStored } from '#lib/util/persist.ts';
@@ -80,7 +81,7 @@ const STORAGE_KEY = 'charnik:app';
 function defaults(): AppState {
 	return {
 		activeEditions: [...SYSTEMS],
-		activeLocale: 'en',
+		activeLocale: firstLocale(typeof window === 'undefined' ? [] : window.navigator.languages),
 		...DEFAULT_THEME_CHOICE,
 		customThemes: [],
 		seededBundledIds: [],

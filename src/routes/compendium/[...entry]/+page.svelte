@@ -21,7 +21,6 @@
 	import { hasProse, type ContentType } from '#lib/content/schemas.ts';
 	import {
 		buildDetail,
-		sourceLabel,
 		compendiumEntryPath,
 		localizedName,
 		editionLabel,
@@ -32,13 +31,14 @@
 	import { weaponPropertyRowsFor } from '#lib/content/weapon-properties.ts';
 	import {
 		groupingsFor,
-		facetFor,
 		groupRows,
-		distinctValues,
-		fieldValues,
 		byDisplayName,
-		valueLabel,
+		matchesPicks,
+		pickedCount,
+		type FacetPicks,
 	} from '#lib/content/grouping.ts';
+	import FacetMenu from '#lib/components/FacetMenu.svelte';
+	import FacetChips from '#lib/components/FacetChips.svelte';
 	import EntryList from '#lib/components/EntryList.svelte';
 	import WikiDetail from '#lib/components/WikiDetail.svelte';
 	import Loading from '#lib/components/Loading.svelte';
@@ -104,8 +104,7 @@
 	let displayedArticle = '';
 	let groupBy = $state('level');
 	let groupOpen = $state(false);
-	let sourceFilter = $state<Set<string>>(new Set()); // empty = all sources
-	let facetFilter = $state<Set<string>>(new Set()); // empty = all facet values
+	let picks = $state<FacetPicks>({});
 	let adding = $state(false); // right pane shows the homebrew authoring form (new entry)
 	let editRow = $state<LoadedRow | null>(null); // right pane edits THIS existing row (editor mode)
 	let showDrafts = $state(false); // right pane shows the pending-drafts list
@@ -297,8 +296,7 @@
 			if (selectedType !== t && !fromList && !(trailDepth && (selected || browsePosition))) {
 				selectedType = t as ContentType;
 				groupBy = groupingsFor(selectedType)[0]?.key ?? groupBy;
-				sourceFilter = new Set();
-				facetFilter = new Set();
+				picks = {};
 			}
 			const rows = g.list(t as ContentType);
 
@@ -326,10 +324,6 @@
 			: [],
 	);
 	const groupings = $derived(groupingsFor(selectedType));
-	const facet = $derived(facetFor(selectedType));
-	const sources = $derived([...new Set(pool.map((r) => r.source))].sort());
-	const facetValues = $derived(facet ? distinctValues(pool, facet.key, graph) : []);
-
 	const searchNames = $derived(graph ? foldedNames(graph) : new Map<string, string[]>());
 	const nameHas = (r: LoadedRow, q: string) =>
 		searchNames.get(r.effectiveId)?.some((name) => name.includes(q)) ?? false;
@@ -337,11 +331,7 @@
 		const q = foldForSearch(query.trim());
 		return pool
 			.filter((r) => {
-				if (sourceFilter.size && !sourceFilter.has(r.source)) return false;
-				if (facet && facetFilter.size) {
-					// every value the row has: a `+1/+2/+3` weapon is found under each of its rarities
-					if (!fieldValues(r, facet.key, graph).some((v) => facetFilter.has(v))) return false;
-				}
+				if (!matchesPicks(r, picks, graph)) return false;
 				return !q || nameHas(r, q);
 			})
 			.sort(byDisplayName(localName, contentLocale));
@@ -529,7 +519,6 @@
 		resumeAdd = undefined;
 	}
 	const groupLabel = $derived(groupings.find((g) => g.key === groupBy)?.labelKey ?? '');
-	const activeFilters = $derived(sourceFilter.size + facetFilter.size);
 
 	function pick(type: ContentType) {
 		selectedType = type;
@@ -540,8 +529,7 @@
 		resumeAdd = undefined;
 		query = '';
 		groupBy = groupingsFor(type)[0]?.key ?? groupBy;
-		sourceFilter = new Set();
-		facetFilter = new Set();
+		picks = {};
 		// the phone reads one pane at a time, so a type picked there is a return to the list
 		if (entryParam && phone.current)
 			void goto(resolve('compendium'), { replace: true, reset: false });
@@ -569,13 +557,6 @@
 		pick(type);
 		resumeAdd = { guid: crypto.randomUUID(), data: prefill };
 		adding = true;
-	}
-
-	function toggle(set: Set<string>, v: string) {
-		const next = new Set(set);
-		if (next.has(v)) next.delete(v);
-		else next.add(v);
-		return next;
 	}
 </script>
 
@@ -608,7 +589,7 @@
 					aria-controls="compendium-types compendium-toolbar"
 					onclick={() => (optionsOpen = !optionsOpen)}
 				>
-					{$_('compendium.browseOptions')}{activeFilters ? ` · ${activeFilters}` : ''}
+					{$_('compendium.browseOptions')}{pickedCount(picks) ? ` · ${pickedCount(picks)}` : ''}
 				</button>
 			</div>
 		{/if}
@@ -660,52 +641,14 @@
 				</div>
 			</details>
 
-			{#if sources.length > 1 || facetValues.length}
-				<details class="disclosure" use:detailsMenu>
-					<summary class="pill-btn">
-						{$_('compendium.filter')}{activeFilters ? ` · ${activeFilters}` : ''}
-					</summary>
-					<div class="dropdown-menu wide">
-						{#if sources.length > 1}
-							<div class="dropdown-section eyebrow">{$_('contentField.source')}</div>
-							<div class="ddchips">
-								{#each sources as s (s)}
-									<Chip
-										active={sourceFilter.has(s)}
-										onclick={() => (sourceFilter = toggle(sourceFilter, s))}
-									>
-										{sourceLabel(s)}
-									</Chip>
-								{/each}
-							</div>
-						{/if}
-						{#if facet && facetValues.length}
-							<div class="dropdown-section eyebrow">{$_(facet.labelKey)}</div>
-							<div class="ddchips scroll">
-								{#each facetValues as v (v)}
-									<Chip
-										active={facetFilter.has(v)}
-										onclick={() => (facetFilter = toggle(facetFilter, v))}
-									>
-										{valueLabel(v, facet.key, { type: selectedType, t: $_, graph })}
-									</Chip>
-								{/each}
-							</div>
-						{/if}
-						{#if activeFilters}
-							<button
-								class="ddclear"
-								onclick={() => {
-									sourceFilter = new Set();
-									facetFilter = new Set();
-								}}
-							>
-								{$_('compendium.clearFilters')}
-							</button>
-						{/if}
-					</div>
-				</details>
-			{/if}
+			<FacetMenu
+				type={selectedType}
+				{pool}
+				{graph}
+				bind:picks
+				shown={folded.length}
+				onshow={() => (optionsOpen = false)}
+			/>
 
 			{#if contentLocales.length > 1}
 				<label class="lang-control">
@@ -792,6 +735,9 @@
 			{/if}
 		</div>
 		<div class="two-column">
+			{#snippet pickedFilters()}
+				<FacetChips type={selectedType} {graph} bind:picks />
+			{/snippet}
 			<div class="results-pane" bind:this={resultsPane}>
 				<EntryList
 					{groups}
@@ -802,6 +748,7 @@
 						values: { type: $_(`contentType.${selectedType}`) },
 					})}
 					selectedId={selected?.effectiveId ?? null}
+					{...Object.keys(picks).length ? { filters: pickedFilters } : {}}
 					onselect={(e) => {
 						openedFromList = e.row.effectiveId;
 						openEntry(e.row);
@@ -1022,24 +969,6 @@
 		gap: var(--space-2);
 		margin-bottom: var(--space-3);
 	}
-	.dropdown-menu.wide {
-		width: max(320px, 100%);
-		max-width: 460px;
-	}
-	.dropdown-section {
-		font-size: var(--font-size-micro);
-		margin: var(--space-1-5) var(--space-1) var(--space-1);
-	}
-	.ddchips {
-		display: flex;
-		flex-wrap: wrap;
-		gap: var(--space-1);
-		padding: 0 var(--space-1);
-	}
-	.ddchips.scroll {
-		max-height: 168px;
-		overflow: auto;
-	}
 	/* On a narrow window a 320px menu opened by a button that sits half-way across the row runs off the
 	   right edge. Anchoring to the controls ROW instead of to the button drops it straight down the
 	   width of the row, which is the only width guaranteed to fit. */
@@ -1050,19 +979,6 @@
 		.disclosure {
 			position: static;
 		}
-		.dropdown-menu.wide {
-			width: auto;
-			inset-inline: 0;
-		}
-	}
-	.ddclear {
-		margin: var(--space-2) var(--space-1) var(--space-0-5);
-		background: transparent;
-		border: 0;
-		color: var(--color-accent-bright);
-		font-family: var(--font-mono);
-		font-size: var(--font-size-xs);
-		cursor: pointer;
 	}
 	.homebrew-actions {
 		display: flex;

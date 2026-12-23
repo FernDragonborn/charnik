@@ -2,25 +2,37 @@
 
 > Tracker. Screens, the builder, accessibility and UI copy. The contracts are
 > [`../internals/ui.md`](../internals/ui.md); the ORDER is [`plan.md`](../plan.md) ▸ Implementation order.
-> Every open item gates 0.9.0, except ONBOARD and NAME-RANDOMIZER, which are the 0.10.0 release's; RTL-READING and
+> Every open item gates 0.9.0, except ONBOARD, NAME-RANDOMIZER, NUMBERS-IN-WORDS, TRANSLATE-PHONE and
+> COMPENDIUM-REDESIGN, which are the 0.10.0 release's; RTL-READING and
 > PICK-CONTROL-STUDY, which no release waits for; and UI-STUDY, whose entries are placed as they are picked.
 
 - [ ] **UI-STUDY · where the interface stands in a player's way.** The study is
   `design-preview/ui-study.html` (Ukrainian, every entry with its marked screenshot, its fix, its price
-  and its source); `design-preview/compendium-phone-variants.html` holds three live variants of the
-  compendium on a phone. **Left:** pick what goes into 0.9.0, then the entries below, the first group first.
-  - **A path started and not finished:** the guided build's Next drops the option being read; `/translate` on a phone shows no text to translate.
-  - **Search and the compendium:** spells filtered by class and level; five sections in a player's
-    words; the phone's list and article at full width.
-  - **The phone's play screen:** a way to the compendium, search and other characters; words on the tabs;
-    a roll line that says hit and damage; the spell's text in the held sheet.
-  - **Everywhere:** one Ukrainian glossary, held by a test; explanations of numbers without token text;
-    the system's language on the first launch.
-  - **The builder and Settings:** background before skills; steps named after chapters; the short-rest rule
-    out of the head and starting from the book; a pack's own actions (pin, check, delete) in a ⋯ menu on
-    its row in the list of books.
+  and its source). **Left:** the entries below, the first group first.
+  - **A path started and not finished:** the guided build's Next drops the option being read.
+  - **The phone's play screen:** a way to the compendium, search and other characters; words under the tabs'
+    icons; a roll line that says hit and damage; the spell's text in the held sheet; larger targets and text.
+  - **The hit-point and rest block:** redrawn, with plus and minus apart and room for five owed saves.
+  - **Everywhere:** one Ukrainian glossary, held by a test.
+  - **The builder and Settings:** choosing apart from reading; the table's rules in one place, overridable one
+    by one; background before skills; steps that keep their names and number; a guided build that fits a narrow
+    window; themes in rows with a light and a dark column; a pack's own actions (pin, check, delete) in a ⋯ menu
+    on its row in the list of books.
   Three fixes change what `internals/ui.md` settles, and each says so in the study: the way out of the
   play screen, the tab labels, and the builder's fixed head and review bar.
+
+- [ ] **NUMBERS-IN-WORDS · an explanation without effect tokens — 0.10.0.** A number's trace reads in a player's
+  words. **Left:** a phrase for every contribution the trace can carry, and the token text shown only in
+  content-editing mode.
+
+- [ ] **TRANSLATE-PHONE · the translate page on a phone — 0.10.0.** A press on an article shows nothing: the
+  original and the translation stand past the list's edge. **Left:** one pane at a time, as the compendium.
+
+- [ ] **COMPENDIUM-REDESIGN · the compendium drawn again — 0.10.0.** **Left:** sections in a player's words, the
+  tables behind the rules apart from what is read; the phone's list and article at full width, a swipe to the
+  right as Back; an article's head that says what a player asks first, the technical line under it; authoring
+  homebrew no harder to find than now, and shorter to do. `design-preview/compendium-phone-variants.html`
+  holds three live variants of the phone.
 
 - [ ] **NAME-RANDOMIZER · a button that offers a character a name — 0.10.0.** **Left:** where the names
   come from (a licence that lets them ship, as data in a pack, never a list in code), how a name follows

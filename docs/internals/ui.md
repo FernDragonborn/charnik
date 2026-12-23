@@ -487,6 +487,11 @@ the article it led to until the reader returns or opens a fresh one from the lis
   in `components.css`), so when it runs out of room it scrolls sideways. Settings is
   not a strip on a phone: its four sections (`settings/sections.ts`) are a list, each opens as a screen,
   and Back returns to the list. `?tab=` names a section or a panel inside one, and a panel is scrolled to.
+- **A list is narrowed by `FacetMenu` and `FacetChips`** (`content/grouping.ts` ▸ `filtersFor`): any value inside
+  a facet, every facet together; the menu's button says how many entries are left, and the picks stand over
+  the list. A new list of articles takes the pair, not filters of its own.
+- **A state is a switch with one name** (`EquipSwitch`): a label that swaps to the opposite action reads as the
+  state to half its readers.
 - **The shape says how many.** One of several is `SegmentedChoice`, several at once are checkboxes, and an
   action is a button on a line of its own, never the last segment.
 - **A problem in a pack Charnik ships is not the player's to mend** (`content/problem-owner.ts`): the Settings

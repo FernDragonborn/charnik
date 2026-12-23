@@ -176,6 +176,7 @@
 		color: var(--color-text-muted);
 	}
 	.lfilter {
+		position: relative;
 		display: flex;
 		flex-wrap: wrap;
 		gap: var(--space-1-5);

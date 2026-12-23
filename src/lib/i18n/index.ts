@@ -47,6 +47,19 @@ for (const { id } of LOCALES) {
 	register(id, () => import(`./locales/${id}.json`));
 }
 
+/** The language a first launch opens in: the first of the system's own that Charnik speaks. A region
+ *  falls back to its language, so `uk-UA` opens Ukrainian. */
+export function firstLocale(preferred: readonly string[]): string {
+	for (const tag of preferred) {
+		const wanted = tag.toLowerCase();
+		const found = LOCALES.find(
+			({ id }) => id.toLowerCase() === wanted || id.toLowerCase() === wanted.split('-')[0],
+		);
+		if (found) return found.id;
+	}
+	return FALLBACK_LOCALE;
+}
+
 /** Text direction for a locale id (independent of svelte-i18n, which doesn't track it). */
 export function dirFor(localeId: string): Dir {
 	const base = localeId.toLowerCase().split('-')[0] ?? '';

@@ -1,4 +1,5 @@
 <script lang="ts">
+	import EquipSwitch from './EquipSwitch.svelte';
 	import { contextAct } from '#lib/actions/contextAct.ts';
 	import { articleHref } from '#lib/combat/row-menu.ts';
 	// N1: what the character is carrying, at play time. The builder decides WHAT is owned; this panel
@@ -383,13 +384,11 @@
 								{$_('combat.inventory.use')}
 							</button>
 						{:else if row.equippable}
-							<button
-								type="button"
-								class="pill-btn item-quick"
-								onclick={() => quickToggle(row, inv.equip)}
-							>
-								{$_(row.entry.equipped ? 'combat.inventory.unequip' : 'combat.inventory.equip')}
-							</button>
+							<EquipSwitch
+								on={row.entry.equipped}
+								name={row.name}
+								onflip={() => quickToggle(row, inv.equip)}
+							/>
 						{:else if row.entry.attuned}
 							<button
 								type="button"
@@ -619,22 +618,11 @@
 			<button class="pill-btn" onclick={() => consume(row)}>{$_('combat.inventory.use')}</button>
 		{/if}
 		{#if row.equippable && !column}
-			<button
-				class="pill-btn"
-				class:accent={row.entry.equipped}
-				onclick={() => inv.equip(row.entry.iid)}
-				use:provenance={$_(
-					row.entry.equipped ? 'combat.inventory.unequipHint' : 'combat.inventory.equipHint',
-				)}
-			>
-				{$_(
-					row.entry.equipped
-						? phone
-							? 'combat.inventory.unequip'
-							: 'combat.inventory.equipped'
-						: 'combat.inventory.equip',
-				)}
-			</button>
+			<EquipSwitch
+				on={row.entry.equipped}
+				name={row.name}
+				onflip={() => inv.equip(row.entry.iid)}
+			/>
 		{/if}
 		<!-- In a form whose rules say so, what is carried works only where the form WEARS it.
 					     Which pieces a wolf can wear is the player's and the GM's to say, so each is
@@ -1132,9 +1120,9 @@
 		color: var(--color-text);
 	}
 	.wear-switch.on {
-		border-color: var(--color-accent);
-		background: var(--color-accent-soft);
-		color: var(--color-accent-bright);
+		border-color: var(--color-good);
+		background: var(--color-good-soft);
+		color: var(--color-good);
 	}
 	/* it opens in place, the rows under it sliding (ui.md ▸ A change of height never jumps) */
 	.item-more {

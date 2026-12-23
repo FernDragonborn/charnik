@@ -306,7 +306,8 @@ position and are given per wave, because most of them were learned the hard way.
 
 - **0.10.0 · the GM's screen redesigned whole** (TABLE-LINK-GM-SCREEN), **and onboarding begun**
   (ONBOARD), a piece at a time, the dice tray first. A character's name offered at random
-  (NAME-RANDOMIZER).
+  (NAME-RANDOMIZER). The compendium drawn again (COMPENDIUM-REDESIGN), numbers explained without tokens
+  (NUMBERS-IN-WORDS), and translating on a phone (TRANSLATE-PHONE).
   The SRD converted whole by a producer sibling (SRD-CONVERTER), with the facts the packs still hold
   only as prose — a monster's two sizes, an Armor Class's note, a 5e Dragonborn's ancestry.
 - **Levels 5–10, after 0.9.0 — a wave of its own.** It opens with ITEM-AT-THE-TABLE, picked and

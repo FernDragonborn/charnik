@@ -7,7 +7,7 @@
 import { describe, it, expect } from 'vitest';
 import en from './locales/en.json';
 import uk from './locales/uk.json';
-import { LOCALES } from './index';
+import { firstLocale, LOCALES } from './index';
 
 type Catalog = { [key: string]: string | Catalog };
 
@@ -101,5 +101,17 @@ describe('translator — the live catalog handed to a pure formatter', () => {
 		expect(t('abilityShort.str')).toBe('STR');
 		await locale.set('uk');
 		expect(t('abilityShort.str')).toBe('СИЛ');
+	});
+});
+
+describe('the language of a first launch', () => {
+	it('is the first of the system’s own that the app speaks, whatever its region', () => {
+		expect(firstLocale(['uk-UA', 'en-US'])).toBe('uk');
+		expect(firstLocale(['de-DE', 'uk'])).toBe('uk');
+		expect(firstLocale(['en-GB', 'uk'])).toBe('en');
+	});
+	it('is English when the app speaks none of them', () => {
+		expect(firstLocale(['de-DE', 'pl'])).toBe('en');
+		expect(firstLocale([])).toBe('en');
 	});
 });

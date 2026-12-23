@@ -932,7 +932,6 @@
 			"baseItemNone": "Choose one…",
 			"choiceNone": "Type not set",
 			"empty": "Nothing carried yet. Equipment is added in the builder.",
-			"equip": "Equip",
 			"equipHint": "Wear or wield it",
 			"equipped": "Equipped",
 			"exchange": "1 gp = 10 sp = 100 cp · 1 ep = 5 sp · 1 pp = 10 gp",
@@ -964,7 +963,6 @@
 			"quantity": "Quantity",
 			"damage": "Damage",
 			"weightValue": "Weight · value",
-			"unequip": "Unequip",
 			"unattune": "Unattune",
 			"coinPad": {
 				"holds": "{name}: {count} held",
@@ -1663,7 +1661,9 @@
 			"youHaveOne": "You have your own version of this.",
 			"openYours": "Open yours"
 		},
-		"itemActs": "Act"
+		"itemActs": "Act",
+		"facetTraits": "Traits",
+		"showFiltered": "Show {count}"
 	},
 	"contentDrift": {
 		"title": "Content files changed outside Charnik",
@@ -1915,10 +1915,10 @@
 		"dismiss": "Got it"
 	},
 	"demo": {
-		"badge": "Demo · in active development",
-		"title": "Heads up — this demo only ships the free SRD content",
+		"title": "This is a demo: it carries only the free SRD rules.",
 		"body": "Charnik is in active development. We can only include the <b>SRD</b> — the part of the rules its publisher released for free under CC-BY. The rest belongs to the publisher, not us, so a lot of it legally can't be here out of the box: <b>Artificer</b>, <b>Aasimar</b>, the <b>Beholder</b>, most <b>subclasses</b>, and loads of <b>spells & monsters</b>. But nothing holds you back — make your own <b>homebrew</b> and, with the flexible spreadsheet system, add whatever you want: from species and classes to spells. You can also download the desktop app — it keeps your data as plain files on your computer that you can open, back up and edit.",
-		"download": "⬇ Download the desktop app"
+		"download": "⬇ Download the desktop app",
+		"more": "More"
 	},
 	"drafts": {
 		"agoDays": "{count} d ago",
@@ -2962,6 +2962,10 @@
 		"illusion": "Illusion",
 		"necromancy": "Necromancy",
 		"transmutation": "Transmutation"
+	},
+	"spellTrait": {
+		"concentration": "Concentration",
+		"ritual": "Ritual"
 	},
 	"spellbook": {
 		"alwaysPrepared": "always prepared",
