@@ -97,6 +97,9 @@ in `charnik-content-srd` yourself, never a question and never something you leav
 find. Pushing is the one git action that needs explicit permission in the current turn, and a single
 "push" authorizes that turn only.
 
+**Killing by a name.** Never `pkill -f` or kill a PID found by matching a name or a path: other servers and
+other agents run here. Kill what you started, by the PID you kept or the owner of your port.
+
 **Skipping a re-stamp.** After hand-editing a content CSV, run `pnpm restamp <file>`. The
 `#content-hash` is not decoration: a file whose body no longer matches its stamp is treated as the
 user's own, so seeding and every pack update skip it forever. A missed stamp freezes that file on disk.
@@ -267,8 +270,8 @@ rejected, it moves to `design-preview/archive/`. When a design choice is open, o
 - **Fix the docs in the change that proves them wrong.** Finishing, renaming, or deleting something is
   not done until the docs describing it are updated in the same commit. A plan that lies is worse
   than no plan.
-- **Every line of prose carries information.** No text written to look thorough, in docs, commits, or
-  comments. One reason, in one place.
+- **Every line of prose carries information.** One reason, in one place. Before adding a paragraph to a doc,
+  ask what a maintainer would get wrong without it; if the code answers that, leave it out.
 - **Do not keep dead code in active development** without checking whether it is scaffolding for
   planned work — but do not keep it unmarked either.
 

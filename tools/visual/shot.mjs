@@ -297,18 +297,31 @@ function compare(name, buf) {
 	return n;
 }
 
+/** Does this server serve the `/dev/` pages? A built app hides them, and waiting for each to appear is
+ *  fifteen seconds a state. Vite's own client script is what only a dev server has. */
+async function servesDevPages() {
+	const answer = await fetch(`${BASE}/@vite/client`).catch(() => null);
+	return answer?.headers.get('content-type')?.includes('javascript') ?? false;
+}
+
 async function run() {
+	const devPages = await servesDevPages();
+	if (!devPages) console.log('! not a dev server: the /dev/ states are skipped');
+	const routes = devPages ? ROUTES : ROUTES.filter(({ path }) => !path.startsWith('/dev/'));
 	const browser = await chromium.launch();
 	const drifted = []; // { name, px } for every state that changed — a summary beats a lone `worst`
 	let captured = 0;
 	try {
-		for (const profile of VIEWPORTS) {
+		// the widths share nothing, each has a context of its own, so they run side by side
+		const passes = VIEWPORTS.map(async (profile) => {
 			const height = profile.width === 1280 ? 1400 : 850;
 			const context = await browser.newContext(viewportOptions(profile, height));
 			context.setDefaultTimeout(5000);
-			captured += await capturePass(await context.newPage(), profile, drifted);
+			const count = await capturePass(await context.newPage(), profile, routes, drifted);
 			await context.close();
-		}
+			return count;
+		});
+		captured = (await Promise.all(passes)).reduce((sum, count) => sum + count, 0);
 	} finally {
 		await browser.close();
 	}
@@ -316,12 +329,12 @@ async function run() {
 }
 
 /** One full pass over every route/state at one viewport. Returns how many states it captured. */
-async function capturePass(page, vp, drifted) {
+async function capturePass(page, vp, routes, drifted) {
 	let captured = 0;
 	// One fresh page load PER state, so an interaction (an open menu, a toggled combat mode) can never
 	// leak into the next state's capture. A few extra reloads buy full isolation — worth it for a
 	// baseline that must be stable to the pixel.
-	for (const route of ROUTES) {
+	for (const route of routes) {
 		for (const st of route.states) {
 			if (FILTER && !st.name.includes(FILTER)) continue;
 			const name = vp.width === 1280 ? st.name : `${st.name}@${vp.width}`;

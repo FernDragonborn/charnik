@@ -58,7 +58,8 @@ them against a saved baseline. Use it for **every** CSS or layout change.
   servers take it and Vite lands on 5174 or 5175. Read `pnpm dev`'s output, or every route "did not
   load (skipped)".
 
-The capture widths are 1280px, 768px and 512px with a mouse, and 393px with touch. The compact
+The capture widths are 1280px, 768px and 512px with a mouse, and 393px with touch, all four at once.
+Against `pnpm preview` the `/dev/` states are skipped, since a built app has none. The compact
 files carry an `@<width>` suffix. Each width has a separate browser context, and `--filter` selects
 across widths. The Combat landing state waits for the expected layout. The run reports any
 interaction whose controls or ready selector are unavailable at that width.
@@ -210,7 +211,9 @@ before the commit rather than after.
 
 ## Hooks
 
-The pre-commit hook runs `eslint .` alongside prettier and jscpd. Before that it was prettier and
+The pre-commit hook runs `eslint .` alongside prettier and jscpd. Both linters keep a cache in
+`node_modules/.cache`, so an unchanged file is not read twice; CI starts with none. After an upgrade of
+a linter's plugin, delete that folder: prettier's cache does not see a plugin's version. Before that it was prettier and
 jscpd only, and the gap was not theoretical — three splitting commits went in green over a red
 `pnpm lint`, leaving 35 unused imports behind, because nothing between the commit and pre-push ever
 looked. A gate you only meet at push time is one you meet with five commits already stacked on the
@@ -232,9 +235,9 @@ Completion detection is unreliable, so a finished command often keeps the turn b
 timeout expires: a 15-minute ceiling on a 15-second test run is 15 minutes someone sits through. The
 generous ceiling is not insurance, it is the cost.
 
-`pnpm test` ~50 s (run one project to pay one) · `pnpm check` ~20 s · `pnpm lint` ~45 s, of it
-`eslint .` ~21 s and prettier ~16 s · `pnpm build` ~12 s · a single `vitest run <file>` ~4 s ·
-`pnpm lint:typed:changed` ~15 s · `cargo test --features table-link` ~40 s after an edit · `shot.mjs` ~60 s for the full set (both widths) · **`pnpm lint:typed` ~11m30**.
+`pnpm test` ~50 s (run one project to pay one) · `pnpm check` ~20 s · `pnpm lint` ~11 s, ~45 s with
+no cache · `pnpm build` ~12 s · a single `vitest run <file>` ~4 s ·
+`pnpm lint:typed:changed` ~15 s · `cargo test --features table-link` ~40 s after an edit · `shot.mjs` ~50 s for the full set without the `/dev/` states · **`pnpm lint:typed` ~11m30**.
 For anything genuinely long or unknown, run it in the background instead of buying a big timeout.
 
 The whole gate is about two minutes, so it runs once per finished piece of work and the test files of

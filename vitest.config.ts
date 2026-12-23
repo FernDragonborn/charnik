@@ -32,6 +32,8 @@ export default defineConfig({
 	plugins: [svelte({ compilerOptions: { runes: true } })],
 	resolve: { alias },
 	test: {
+		// half the cores, so a run leaves the machine usable for whoever is at it; a CI runner has nobody
+		...(process.env.CI ? {} : { maxWorkers: '50%' }),
 		projects: [
 			{
 				extends: true,
