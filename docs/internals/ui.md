@@ -58,8 +58,9 @@ inside them scrolls with them instead of lengthening the page.
 **Mine is the rows a player pinned, from every panel, on one surface** (`combat/mine.ts`,
 `MinePanel.svelte`). Attacks, spells, actions, features, resources, skills, ability checks, saving
 throws and items pin from their row's menu (Pin to Mine), and an item from its phone detail as well.
-Checks and saves pin independently, with stars on their buttons in the ability tiles. Other pinned
-rows stand on top of their panel. Unpinning from the panel or Mine clears the same pin. Each run of
+Checks and saves pin independently, with stars on their buttons in the ability tiles. A pinned
+row keeps its own place in its panel and carries a star there, so it is still found where its kind is sorted.
+Unpinning from the panel or Mine clears the same pin. Each run of
 one kind in Mine is drawn by that kind's own panel given only its
 rows (`only`), so the row in Mine is the row the panel shows, with its roll, its menu and its pips.
 Mine orders by kind — attacks, spells, actions, features, resources, skills, checks, saves, items —
@@ -130,7 +131,7 @@ there too, so the builder and the play sheet share one gate instead of two that 
 **It opens on the newest, folded.** Class features run from the highest class level down
 (`FeatureView.newestFirst`; `characterFeatures` itself keeps the order they were gained in), an order
 the player dragged stands over that, and a feature gained after it goes first. A long list shows its
-first rows and every pinned one; the next row fades under the press that opens the rest. It is cut by
+first rows; the next row fades under the press that opens the rest. It is cut by
 rows, never by height, so an opened text is whole. Whether it is unfolded lasts for the session and one
 character. The hidden rows stay in the document, inert: the search sends a row `REVEAL_ROW` before
 focusing it, and the list unfolds.

@@ -8,7 +8,7 @@ BEFORE writing a CSS class or a TS helper, so existing ones get reused instead o
 Regenerate with `pnpm surface`. Covers `src/lib` only (routes/tests excluded),
 EXCEPT the duplicate-suspects section, which scans all of `src`.
 
-## Duplicate suspects (172)
+## Duplicate suspects (173)
 
 Review list, NOT a gate: same names / identical bodies / identical literal arrays in
 2+ files. Before adding to it, check whether the shared home already exists; before
@@ -134,6 +134,7 @@ reused for genuinely different things) — judge, then either merge or leave.
 - `MARKER` ×2 — src/routes/dev/data-dir-kind/+page.svelte · src/routes/dev/locked-seed/+page.svelte
 - `MAX_MAIN_JS_BYTES` ×2 — src/lib/effects/plugin-host.ts · src/lib/effects/plugin-sandbox.ts
 - `MIDDLE_BUTTON` ×2 — src/routes/+layout.svelte · src/routes/dev/page-reach/+page.svelte
+- `MINE_ONLY` ×2 — src/routes/combat/blocks/panels/FeaturesPanel.svelte · src/routes/combat/blocks/panels/SpellsPanel.svelte
 - `MODES` ×2 — src/lib/components/settings/TableSettings.svelte · src/lib/dice/roller-sources.ts
 - `moved` ×2 — src/lib/components/OrphanDialog.svelte · src/lib/storage/memory.ts
 - `NOT_MODIFIED` ×2 — src/lib/content/remote/browser-fetch.ts · src/lib/content/remote/tauri-fetch.ts
@@ -436,7 +437,7 @@ A shared class lives in exactly ONE place. Reuse before making a scoped lookalik
 | **PackTranslationBackups** | `pack`, `backups`, `onRestored` | The way back out of `content-backups/`, under the pack whose files a run copied aside before it |
 | **PackUndoDialog** | `pack`, `onChoose`, `onCancel` | "Undo this update" asks what becomes of what the player changed in the pack since the update: |
 | **PackUpdatesSettings** | — | Settings ▸ Updates — content packs (docs/plan.md · REL-4). |
-| **Pin** | `on`, `title`, `onclick` | Pin toggle: a filled star is pinned to the quick bar, an outline one is not. |
+| **Pin** | `on`, `title`, `onclick` | Pin toggle: a filled star is in Mine, an outline one is not. |
 | **PluginConsentDialog** | `plugin`, `codeChanged`, `neededFor`, `onAccept`, `onCancel` | Plugin consent: asked before a plugin is FIRST enabled, and again whenever its code hash changed |
 | **PluginNeeds** | `issues` | The plugins a sheet counts on and is not getting, said where the sheet is read. |
 | **PluginsSettings** | — | Settings ▸ Plugins — the L3 sandbox lifecycle UI (docs/internals/plugins.md §6): discovered plugin list |
@@ -1461,7 +1462,6 @@ A shared class lives in exactly ONE place. Reuse before making a scoped lookalik
 - `function movedOrder` — The order after moving one row a step — `-1` up, `1` down.
 - `function reorderRowSubset` — Replace a category's positions in the full order without moving its neighbours.
 - `function uniqueRowKeys` — * One key per row for a list whose ids may repeat — an attack is named for its weapon, and the same * weapon can stan…
-- `const pinnedFirst` — A panel's pinned rows stand on top of it, each part keeping its own order (`combat/mine.ts`).
 
 ### `src/lib/combat/sheet-roll-specs.ts`
 
@@ -3353,4 +3353,4 @@ A shared class lives in exactly ONE place. Reuse before making a scoped lookalik
 - `function offerWebUpdates` — Offer the waiting version now and whenever one finishes installing; ask for one on every return.
 
 ---
-_69 tokens · 132 global classes · 76 components · 1992 exports across 298 modules · 172 duplicate suspects._
+_69 tokens · 132 global classes · 76 components · 1991 exports across 298 modules · 173 duplicate suspects._

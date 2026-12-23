@@ -118,6 +118,8 @@ that were still text, and a pass over every screen for what a player could not r
 - **One “Change” button** chooses what a block shows: spells, actions, features, inventory, passive skills.
 - **Cantrips no longer take a prepared spell's place**, a double press prepares once, and a spell that is always
   prepared says why it cannot be changed.
+- **A star means one thing: the row is in Mine.** It keeps its own place in its panel, so a spell is always found at
+  its level.
 - **Item counts and switches stand in columns.**
 - **Nothing shifts when a scrollbar appears**: its place is kept, and the bar is thinner.
 - **Death saves have room**: the wings and skulls stand apart, larger, over the roll.

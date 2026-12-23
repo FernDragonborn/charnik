@@ -471,7 +471,7 @@ describe.each([
 	/** What the play sheet's row says: may it be cast as a ritual right now? */
 	const offered = (c: Character): boolean => {
 		const sheet = deriveSheet(c, g);
-		const rows = buildSpellGroups({ character: c, sheet, graph: g, groupBy: 'level', pinned: {} });
+		const rows = buildSpellGroups({ character: c, sheet, graph: g, groupBy: 'level' });
 		return rows.flatMap((group) => group.rows).some((r) => r.ritualCast);
 	};
 
@@ -482,7 +482,6 @@ describe.each([
 			sheet: deriveSheet(c, g),
 			graph: g,
 			groupBy: 'level',
-			pinned: {},
 		});
 		expect(groups.find((group) => group.key === '1')?.slots).toBeNull();
 	});

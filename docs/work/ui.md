@@ -2,7 +2,7 @@
 
 > Tracker. Screens, the builder, accessibility and UI copy. The contracts are
 > [`../internals/ui.md`](../internals/ui.md); the ORDER is [`plan.md`](../plan.md) ▸ Implementation order.
-> Every open item gates 0.9.0, except ONBOARD, NAME-RANDOMIZER, NUMBERS-IN-WORDS, SLOT-MARK, SPELL-SETS, TRANSLATE-PHONE and
+> Every open item gates 0.9.0, except ONBOARD, NAME-RANDOMIZER, MINE-SORT, NUMBERS-IN-WORDS, SLOT-MARK, SPELL-SETS, TRANSLATE-PHONE and
 > COMPENDIUM-REDESIGN, which are the 0.10.0 release's, and RTL-READING and
 > PICK-CONTROL-STUDY, which no release waits for.
 
@@ -13,6 +13,11 @@
 - [ ] **SLOT-MARK · a spell slot and the main action told apart — 0.10.0.** Both are a filled teal circle, so a
   slot reads as an action to spend. **Left:** a shape of its own for one of the two, on every surface that draws it
   (the turn bar, the action groups, the slot rows, the phone's cells), offered as rendered variants first.
+
+- [ ] **MINE-SORT · sorting inside Mine — 0.10.0.** Mine goes by kind or by the player's own order; Spells
+  can also be read by level, by what is prepared and by school. **Left:** which orders help on a surface that
+  mixes kinds (by what a row costs the turn, by level inside the spells), where the control stands on the phone's
+  tab, the narrow column and the wide rail, and what it does to an order set by hand. Rendered variants first.
 
 - [ ] **TRANSLATE-PHONE · the translate page on a phone — 0.10.0.** A press on an article shows nothing: the
   original and the translation stand past the list's edge. **Left:** one pane at a time, as the compendium.

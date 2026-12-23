@@ -32,7 +32,7 @@
 	import { describedProse, describedRules } from '#lib/content/overrides.svelte.ts';
 	import { app } from '#lib/stores/app.svelte.ts';
 	import { playFromStart } from '#lib/actions/playFromStart.ts';
-	import { movedOrder, pinnedFirst, reorderRowSubset } from '#lib/combat/row-order.ts';
+	import { movedOrder, reorderRowSubset } from '#lib/combat/row-order.ts';
 	import { MINE_KIND } from '#lib/combat/mine.ts';
 	import MinePin from '../MinePin.svelte';
 
@@ -73,10 +73,9 @@
 	let dragging = $state<{ group: Group | null; items: Item[] } | null>(null);
 	/* the item carries its ROW — see `AttacksPanel` for what a lookup by id cost the shadow item */
 	const items = $derived(
-		(only
-			? only.flatMap((iid) => rows.find((row) => row.entry.iid === iid) ?? [])
-			: pinnedFirst(rows, (row) => combat.mine.isPinned(MINE_KIND.item, row.entry.iid))
-		).map((row) => ({ id: row.entry.iid, row })),
+		(only ? only.flatMap((iid) => rows.find((row) => row.entry.iid === iid) ?? []) : rows).map(
+			(row) => ({ id: row.entry.iid, row }),
+		),
 	);
 	const groups = $derived(
 		Object.values(INVENTORY_GROUP).map((group) => ({

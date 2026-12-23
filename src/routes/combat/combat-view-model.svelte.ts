@@ -591,7 +591,6 @@ class CombatVM {
 					sheet: this.sheet,
 					graph: this.graph,
 					groupBy: this.spellGroupBy,
-					pinned: this.pinned,
 					hidden: this.character.ui.spellsHidden,
 					locale: app.activeLocale,
 				})
