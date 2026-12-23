@@ -330,6 +330,7 @@
 					<p class="hint" class:shown={isHinting} aria-live="polite">
 						{#if isHinting}{$_(ins.pick ? 'build.guide.howToPick' : 'build.guide.howToAnswer')}{/if}
 					</p>
+					{#if waitsFor}<p class="changeable subtext">{$_('build.guide.changeable')}</p>{/if}
 				{/if}
 			</footer>
 		{/if}
@@ -520,6 +521,12 @@
 	}
 	.hint:not(.shown) {
 		visibility: hidden;
+	}
+	.changeable {
+		flex-basis: 100%;
+		order: 1;
+		margin: 0;
+		text-align: end;
 	}
 	.guide-start {
 		align-self: flex-start;

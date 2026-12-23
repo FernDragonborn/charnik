@@ -263,6 +263,20 @@ export interface SpellGroupsInput {
 	hidden?: readonly string[];
 }
 
+/** What the play list shows while nothing is being prepared: what can be cast as things stand, and what
+ *  the player pinned. A character with nothing prepared sees every spell, or the list would be empty
+ *  and not say why. */
+export const atHand = (
+	row: Pick<SpellRow, 'level' | 'prepState' | 'ritualCast' | 'ref'>,
+	all: readonly Pick<SpellRow, 'level' | 'prepState'>[],
+	pinned: Readonly<Record<string, boolean>>,
+): boolean =>
+	row.level === 0 ||
+	!!row.prepState ||
+	row.ritualCast ||
+	!!pinned[row.ref] ||
+	!all.some((other) => other.level > 0 && other.prepState);
+
 /** A build entry's prepared state: always-prepared wins, since the toggle cannot unset it. */
 export function prepState(sp: {
 	prepared: boolean;

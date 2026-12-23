@@ -7,6 +7,7 @@
 // reload / app restart. Loaded synchronously at module init so the very first paint (and
 // startI18n in +layout.ts) already uses the saved locale/theme.
 
+import { PLAY_MENU, TAB_NAMES, type PlayMenu, type TabNames } from '#lib/util/phone-screen.ts';
 import { firstLocale } from '#lib/i18n/index.ts';
 import { SYSTEMS } from '#lib/content/schemas.ts';
 import { CRIT_METHOD, type CritMethod } from '#lib/rules/dice.ts';
@@ -56,6 +57,10 @@ interface AppState extends ThemeChoice {
 	touchHold: TouchHold;
 	/** How large the type is drawn on this device (`util/text-size.ts`). */
 	textSize: TextSize;
+	/** Whether a tab of the phone's play screen says its name, and whether the app's top bar stays in
+	 *  sight there (`util/phone-screen.ts`). */
+	tabNames: TabNames;
+	playMenu: PlayMenu;
 	/** Which relay servers a table THIS app opens is reached through (`table-link/types.ts`). A
 	 *  GM's choice: a player's app follows the invitation it was handed. */
 	tableRelay: RelaySetting;
@@ -90,6 +95,8 @@ function defaults(): AppState {
 		reduceMotion: REDUCE_MOTION.system,
 		touchHold: TOUCH_HOLD.standard,
 		textSize: TEXT_SIZE.standard,
+		tabNames: TAB_NAMES.shown,
+		playMenu: PLAY_MENU.tucked,
 		tableRelay: { mode: RELAY_MODE.n0 },
 		tableRelayConfirmed: false,
 		tablePlayerRollsTo: AUDIENCE.table,
@@ -142,6 +149,8 @@ function persist(): void {
 		reduceMotion: app.reduceMotion,
 		touchHold: app.touchHold,
 		textSize: app.textSize,
+		tabNames: app.tabNames,
+		playMenu: app.playMenu,
 		tableRelay: app.tableRelay,
 		tableRelayConfirmed: app.tableRelayConfirmed,
 		tablePlayerRollsTo: app.tablePlayerRollsTo,

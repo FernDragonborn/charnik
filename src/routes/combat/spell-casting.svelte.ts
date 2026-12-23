@@ -101,6 +101,9 @@ export class SpellCasting {
 		this.rolls = new SpellCastRolls(host, this);
 	}
 
+	/** The Spells panel is choosing what is prepared: its rows prepare instead of casting. */
+	isPreparing = $state(false);
+
 	/** The rolls of a spell an item cast (`cast:` in an item's act): at the level it was cast at, and
 	 *  under the item's own save DC when it states one. */
 	rollItemCast = (ask: { spell: string; slotLevel: number; dc?: number }): void => {

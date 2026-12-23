@@ -620,7 +620,8 @@
 			"partOf": "{part} of {total} here",
 			"open": "Go there",
 			"howToPick": "Press an option twice to choose it, or use Take in its article.",
-			"howToAnswer": "Finish this choice above, or skip it for now."
+			"howToAnswer": "Finish this choice above, or skip it for now.",
+			"changeable": "You can change this later."
 		},
 		"levelUp": {
 			"newClass": "New class",
@@ -632,7 +633,7 @@
 		},
 		"rules": {
 			"title": "Table rules",
-			"rulesetHint": "Which books the character is built by. Every list and number follows it.",
+			"rulesetHint": "Which books the character is built by. Every list and number follows it. A finished character stays in its edition.",
 			"perSection": "A section can have its own rule: press Strict or Free in its heading.",
 			"sectionLabel": "{section}: {rule}. Change for this section",
 			"sectionStrict": "{section} follows the rules. Press to lift them for this section only.",
@@ -1264,7 +1265,9 @@
 			"autoCalcHint": "Auto-calculate derived stats from effects (off → base values only)",
 			"notes": "Notes",
 			"mine": "Mine",
-			"character": "Character"
+			"character": "Character",
+			"prepare": "Change",
+			"prepareDone": "Done"
 		},
 		"playEvent": {
 			"turn_start": "turn start"
@@ -1397,12 +1400,12 @@
 				"prepared": "Prepared",
 				"school": "By school"
 			},
-			"notPrepared": "Not prepared",
+			"notPrepared": "not prepared",
 			"otherSchool": "Other",
 			"pactMagic": "Pact Magic · {level, selectordinal, one {#st} two {#nd} few {#rd} other {#th}}",
 			"pinToTop": "pin to top",
 			"pinned": "★ Pinned",
-			"prepared": "Prepared",
+			"prepared": "prepared",
 			"prepared_count": "Prepared",
 			"reaction": "reaction",
 			"saveDc": "Save DC",
@@ -1411,7 +1414,6 @@
 			"slotReading": "{name}: {left} of {full} slots left",
 			"slotPip": "tap to spend / restore",
 			"tempHp": "temp HP",
-			"togglePrepared": "tap to prepare / unprepare",
 			"ownUses": "Cast from {resource} first, without a spell slot — {left} of {max} left",
 			"ownUsesSpent": "{resource} is spent — a cast now takes a spell slot"
 		},
@@ -2214,7 +2216,8 @@
 		"skipToContent": "Skip to content",
 		"openCommandPalette": "Open command palette",
 		"primary": "Primary",
-		"table": "Table"
+		"table": "Table",
+		"search": "Search"
 	},
 	"noCharacter": {
 		"title": "No character here yet",
@@ -2530,7 +2533,19 @@
 				"classic": "A hit for 1d8 + 3: roll 2d8 and add 3.",
 				"loyal": "A hit for 1d8 + 3: roll 1d8, add 8, then add 3."
 			},
-			"textSizeNote": "Every text in the app. On a touch screen the buttons grow with it."
+			"textSizeNote": "Every text in the app. On a touch screen the buttons grow with it.",
+			"tabNames": "Tab names on a phone",
+			"tabNamesName": {
+				"shown": "Shown",
+				"hidden": "Icons only"
+			},
+			"tabNamesNote": "The words under the icons at the bottom of the play screen.",
+			"playMenu": "Menu on the play screen",
+			"playMenuName": {
+				"tucked": "Hidden",
+				"pinned": "Pinned"
+			},
+			"playMenuNote": "On a phone. Hidden, it is pulled down over the sheet, and its links are also under the character’s name."
 		},
 		"health": {
 			"allClear": "All loaded content is healthy — no problems found.",
@@ -3253,7 +3268,9 @@
 			"closeBody": "Every player is disconnected. Playing again needs a new table and a new invitation.",
 			"empty": "Nobody is seated yet. Send the invitation: when a player joins, Charnik asks you to let them in and shows their code.",
 			"tableCode": "Your table's code — a player compares it when joining",
-			"players": "At the table"
+			"players": "At the table",
+			"mixedEditions": "The players use different rules editions",
+			"mixedEditionsWhy": "Conditions and spells of the same name may work differently."
 		},
 		"seat": {
 			"away": "connection lost — their app is dialling again",

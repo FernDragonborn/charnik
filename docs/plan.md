@@ -270,6 +270,7 @@ position and are given per wave, because most of them were learned the hard way.
   ones included: the playtest's reports close before the release.
   1. **SAVE-RESULTS**, which waits for the player's own word.
   2. **APPIMAGE-UPDATE-INFO** and **CATALOG-SCREENSHOT**, which the AppImage catalog requires.
+  3. **UI-STUDY**, the play screen's entries.
 
   **The maintainer's checks** — what no harness reaches, collected so a session does not wait on
   them: COMBAT-RAIL's border dragged with a mouse and the rail's look on an installed build; the

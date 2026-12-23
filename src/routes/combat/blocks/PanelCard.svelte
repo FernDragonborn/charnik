@@ -155,6 +155,17 @@
 	{:else if pid === 'spells' && s.spellcasting.classes.length}
 		<span class="prepared-count"><PreparedCaps tallies={combat.preparedTallies} /></span>
 
+		{#if combat.spellGroups.some((group) => group.rows.some((row) => row.level > 0))}
+			<button
+				class="pill-btn"
+				class:accent={combat.casting.isPreparing}
+				aria-pressed={combat.casting.isPreparing}
+				onclick={() => (combat.casting.isPreparing = !combat.casting.isPreparing)}
+			>
+				{$_(combat.casting.isPreparing ? 'combat.panel.prepareDone' : 'combat.panel.prepare')}
+			</button>
+		{/if}
+
 		<button
 			class="pill-btn"
 			onclick={cycleGroupBy}

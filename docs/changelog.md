@@ -7,6 +7,7 @@ that were still text, and a pass over every screen for what a player could not r
 
 ### A table across your own apps
 
+- **The GM is told when players use different rules editions**, and who plays which.
 - **Play at one table, each on your own Charnik.** A GM opens a table from the Roster and hands out
   an invitation; a player pastes it and picks who sits. Nobody sits until the GM lets them in, and
   every step that goes online is asked in a window of its own first.
@@ -96,6 +97,10 @@ that were still text, and a pass over every screen for what a player could not r
 
 ### The play screen at every width
 
+- **On a phone each tab says its name**, and search, the compendium, your other characters and Settings are under
+  the character's name. In Settings the names can be hidden and the menu pinned.
+- **Spells show what you can cast**; a Change button turns the list to choosing what is prepared, so a stray
+  tap in a fight changes nothing.
 - **Mine starts with a turn's worth**: your weapons, the spells a fight most often needs and your resources, about
   ten rows instead of everything prepared. On a phone the spell slots stand above them.
 - **On a phone small text is larger and buttons are easier to hit.**

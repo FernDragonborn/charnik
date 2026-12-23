@@ -8,16 +8,16 @@
 
 - [ ] **UI-STUDY · where the interface stands in a player's way.** The study is
   `design-preview/ui-study.html` (Ukrainian, every entry with its marked screenshot, its fix, its price
-  and its source). The first round of variants is
-  `design-preview/archive/combat-variants.html`; a choice still open is picked from a rendered variant before it
-  is built. **Left:** the entries below, the first group first.
-  - **The phone's play screen:** a way to the compendium, search and other characters; words under the tabs'
-    icons; a roll line that says hit and damage, one attack read left to right; the spell's text in the held
-    sheet; the prepared spells apart from all of them in the list itself.
-  - **The hit-point and rest block:** redrawn, with plus and minus apart and room for five owed saves.
-  Three fixes change what `internals/ui.md` settles, and each says so in the study: the way out of the
-  play screen, the tab labels, and the builder's review bar.
-
+  and its source). The open choices are rendered in
+  `design-preview/combat-third-round.html`, the rounds before it in `design-preview/archive/`
+  (`combat-variants.html`, `combat-second-round.html`); a variant is picked before it is built. **Left:** the entries below, the first group first.
+  - **The hit-point block:** redrawn, one press for a hit, no type asked of healing.
+  - **The roll line:** one attack read left to right, what hit and what it dealt.
+  - **A spell's text before it is cast:** the name reads and a press beside it casts, and that press has to look
+    like one.
+  - **Fewer presses in a fight:** the last roll again from its line; a concentration save offered where the
+    damage was taken; what a reaction can be spent on when the turn is over.
+  
 - [ ] **NUMBERS-IN-WORDS · an explanation without effect tokens — 0.10.0.** A number's trace reads in a player's
   words. **Left:** a phrase for every contribution the trace can carry, and the token text shown only in
   content-editing mode.
@@ -32,9 +32,10 @@
   holds three live variants of the phone.
 
 - [ ] **SPELL-SETS · named sets of prepared spells — 0.10.0.** “Road”, “Dungeon”: a caster keeps several and puts one
-  on in a press. **Left:** where a set lives on the character and what it does when the class's limit or the known
-  spells change under it; RAW a prepared caster changes the list only on a Long Rest, so when a set may be put
-  on, and what Free allows; a way to make a set out of what is prepared now; shown only to who prepares.
+  on in a press. Under Strict a set is offered in the Long Rest, where RAW changes the list; under Free it is put on
+  at any time. A set larger than the limit is put on whole and says by how many it is over; nothing is
+  dropped in silence. **Left:** where a set lives on the character, and what it does when a spell in it is no
+  longer known; a way to make one out of what is prepared now; shown only to who prepares.
 
 - [ ] **NAME-RANDOMIZER · a button that offers a character a name — 0.10.0.** **Left:** where the names
   come from (a licence that lets them ship, as data in a pack, never a list in code), how a name follows

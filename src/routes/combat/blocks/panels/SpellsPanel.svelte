@@ -17,7 +17,7 @@
 	import { provenance } from '#lib/actions/provenance.ts';
 	import { ISSUE_KEY } from '#lib/effects/token-parser.ts';
 	import { spellcastingBlock } from '#lib/play/cast.ts';
-	import type { SpellGroup } from '#lib/combat/spells.ts';
+	import { atHand, type SpellGroup } from '#lib/combat/spells.ts';
 	import { sayText } from '#lib/util/say.ts';
 	import { playLayout } from '../../play-layout.svelte.ts';
 	import PoolStepper from '../PoolStepper.svelte';
@@ -34,10 +34,26 @@
 		/** Mine's spells, in Mine's order: those rows alone, with no list around them. */
 		only?: readonly string[];
 	} = $props();
+	const pinned = $derived(combat.pinned);
+	/** Choosing what is prepared, behind the panel's own button: at play a row's mark only says what is
+	 *  prepared, so a hand on the list does not change it. Leaving the panel ends it. */
+	const isPreparing = $derived(!only && combat.casting.isPreparing);
+	$effect(() => {
+		if (only) return;
+		return () => (combat.casting.isPreparing = false);
+	});
 	/** The one group a Mine run draws, its rows in Mine's order. */
 	const MINE_ONLY = 'mine';
 	const spellGroups = $derived(combat.spellGroups);
 	const allRows = $derived(spellGroups.flatMap((group) => group.rows));
+	const listed = $derived(
+		isPreparing
+			? spellGroups
+			: spellGroups.map((group) => ({
+					...group,
+					rows: group.rows.filter((row) => atHand(row, allRows, pinned)),
+				})),
+	);
 	const groups = $derived(
 		only
 			? [
@@ -49,10 +65,9 @@
 					} satisfies SpellGroup,
 				]
 			: compact
-				? spellGroups.filter((group) => group.key !== PACT_SLOT_KEY)
-				: spellGroups,
+				? listed.filter((group) => group.key !== PACT_SLOT_KEY)
+				: listed,
 	);
-	const pinned = $derived(combat.pinned);
 	const castingBlock = $derived(spellcastingBlock(s));
 	const blockedReason = $derived(castingBlock ? sayText(castingBlock, $_) : '');
 	/** Why each row would decline a cast. The row carries its own reason. */
@@ -90,7 +105,13 @@
 			: says(r);
 	};
 	const prepLabel = (state: Row['prepState']): string =>
-		$_(state === 'always' ? 'combat.spells.alwaysPrepared' : 'combat.spells.togglePrepared');
+		$_(
+			state === 'always'
+				? 'combat.spells.alwaysPrepared'
+				: state
+					? 'combat.spells.prepared'
+					: 'combat.spells.notPrepared',
+		);
 	const resolutionLabel = (r: Row): string =>
 		r.resolutionLabelKey
 			? $_(
@@ -213,7 +234,11 @@
 		{/if}
 		{#if compact}<SpellSlotCells />{/if}
 	{/if}
-	<div class="spell-rows" class:casting-blocked={compact && !!blockedReason}>
+	<div
+		class="spell-rows"
+		class:preparing={isPreparing}
+		class:casting-blocked={compact && !!blockedReason}
+	>
 		{#each only ? [] : featSpellGaps as gap, index (index)}
 			<div class="armor-block">
 				<Icon name="triangle-alert" size={13} />
@@ -227,7 +252,7 @@
 			</div>
 		{/each}
 		{#each groups as g (g.key)}
-			<div class="spgroup">
+			<div class="spgroup" hidden={!g.rows.length && !g.slots}>
 				<div class="spell-category eyebrow" class:star={g.key === 'pinned'} hidden={!!only}>
 					{groupName(g)}
 					{#if !compact && g.slots && playLayout.fingerScreen}{@const sl = g.slots}<PoolStepper
@@ -258,24 +283,37 @@
 						use:contextAct={{ open: (e) => spellMenu(r, e), touch: !layoutControls }}
 					>
 						<span class="row-name">
-							<button
+							<span
 								class="prep"
 								class:on={r.prepState === 'on'}
 								class:always={r.prepState === 'always'}
-								use:provenance={prepLabel(r.prepState)}
+								class:pickable={isPreparing}
+								role="img"
 								aria-label={prepLabel(r.prepState)}
-								aria-pressed={r.prepState === 'on' || r.prepState === 'always'}
-								onclick={() => togglePrepared(r)}
-							></button>
-							<button
-								class="name-cast"
-								data-row-tray
-								aria-disabled={!!blockedReason || !!refusal}
-								use:provenance={blockedReason || (refusal ? sayText(refusal, $_) : '')}
-								onclick={(e) => cast(r, e)}
+								use:provenance={prepLabel(r.prepState)}
 							>
-								<span class="name-main">{r.name}</span>
-							</button>
+								{#if isPreparing && r.prepState}<Icon name="check" size={12} />{/if}
+							</span>
+							{#if isPreparing}
+								<button
+									class="name-cast"
+									aria-pressed={!!r.prepState}
+									aria-disabled={r.level === 0 || r.prepState === 'always'}
+									onclick={() => togglePrepared(r)}
+								>
+									<span class="name-main">{r.name}</span>
+								</button>
+							{:else}
+								<button
+									class="name-cast"
+									data-row-tray
+									aria-disabled={!!blockedReason || !!refusal}
+									use:provenance={blockedReason || (refusal ? sayText(refusal, $_) : '')}
+									onclick={(e) => cast(r, e)}
+								>
+									<span class="name-main">{r.name}</span>
+								</button>
+							{/if}
 							<!-- a pinned spell keeps its star outside Arrange, so one press unpins it (P23) -->
 							{#if layoutControls || pinned[r.ref]}
 								<button
@@ -302,7 +340,7 @@
 									{own.left}/{own.pool.max}
 								</span>
 							{/each}
-							{#if r.ritualCast}
+							{#if r.ritualCast && !isPreparing}
 								<!-- ritual cast: no spell slot (A17). Offered when the class this spell is cast as
 								     may cast it as a ritual as things stand. The name casts normally. -->
 								<button
@@ -478,7 +516,6 @@
 		inset: 0;
 		z-index: 0;
 	}
-	.spell-row .prep,
 	.spell-row .pin-star,
 	.spell-row .ritual-cast,
 	.spell-row .spell-level .cast-icon,
@@ -590,28 +627,15 @@
 		background: transparent;
 		margin-inline-end: var(--space-2);
 		vertical-align: middle;
-		cursor: pointer;
 		flex: none;
 	}
-	/* big invisible click target so the tiny dot is easy to hit */
-	.prep::before {
-		content: '';
-		position: absolute;
-		inset: -14px;
-		border-radius: 50%;
-	}
-	/* as tall as a finger needs; no wider, since the name beside it casts */
-	@media (--finger) {
-		.prep::before {
-			inset-block: calc((8px - var(--size-touch)) / 2);
-		}
-	}
-	/* hover halo (~2.5× the dot), painted behind it, showing you're on the prep target */
-	.prep:hover {
-		box-shadow: 0 0 0 6px var(--color-border-strong);
-	}
-	.prep.always {
-		cursor: default;
+	/* choosing: the mark is drawn at a size that reads as something to tick, and the row takes the press */
+	.prep.pickable {
+		display: inline-grid;
+		place-items: center;
+		width: var(--size-5);
+		height: var(--size-5);
+		color: var(--color-bg);
 	}
 	.prep.on,
 	.prep.always {
@@ -703,6 +727,9 @@
 			grid-row: 2;
 			text-align: start;
 			padding-inline-start: calc(2 * var(--space-2) + var(--space-1-5));
+		}
+		.preparing .spell-row .spell-summary {
+			padding-inline-start: calc(var(--size-5) + var(--space-2) + var(--space-1-5));
 		}
 		.spell-row .resolution-tag {
 			grid-column: 2;

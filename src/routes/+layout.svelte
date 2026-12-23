@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { offerWebUpdates } from '#lib/web/web-update.ts';
+	import { primaryNav } from './primary-nav.ts';
 	import { historyStepOf } from '#lib/actions/history-keys.ts';
 	import { commandChord, onMac } from '#lib/util/key-chord.ts';
 	import { cycleRegion } from '#lib/util/region-cycle.ts';
@@ -100,7 +101,7 @@
 	} from '#lib/update/updater.svelte.ts';
 	import { initDiag, captureGlobalErrors, logger } from '#lib/diag/logger.ts';
 	import DiagnosticsModal from '#lib/components/DiagnosticsModal.svelte';
-	import { TABLE_ROLE, table } from './table/table-view-model.svelte';
+	import { table } from './table/table-view-model.svelte';
 	import TableRequestDialog from './table/TableRequestDialog.svelte';
 
 	let { children } = $props();
@@ -183,17 +184,7 @@
 	}
 
 	// the table is reached from the Roster; the bar names it only while this app holds a seat there
-	// every internal link goes through `resolve`, which carries the base path the web demo is served
-	// under (GitHub Pages serves it at /<repo>) and is empty on the desktop
-	const nav = $derived([
-		{ href: resolve(''), key: 'nav.roster', compactIcon: 'user-round' as const },
-		{ href: resolve('combat'), key: 'nav.combat', compactIcon: 'swords' as const },
-		{ href: resolve('compendium'), key: 'nav.compendium', compactIcon: 'book-open' as const },
-		...(table.role !== TABLE_ROLE.none
-			? [{ href: resolve('table'), key: 'nav.table', compactIcon: 'users' as const }]
-			: []),
-		{ href: resolve('settings'), key: 'nav.settings', compactIcon: 'settings' as const },
-	]);
+	const nav = $derived(primaryNav());
 
 	const norm = (p: string) => p.replace(/\/$/, '') || '/';
 	const isCurrent = (href: string) => norm(page.url.pathname) === norm(href);
@@ -489,7 +480,7 @@
 				aria-current={isCurrent(item.href) ? 'page' : undefined}
 				aria-label={$_(item.key)}
 			>
-				<span class="nav-glyph"><Icon name={item.compactIcon} /></span>
+				<span class="nav-glyph"><Icon name={item.icon} /></span>
 				<span class="nav-label">{$_(item.key)}</span>
 			</a>
 		{/each}
