@@ -74,6 +74,10 @@ change: round- and turn-dependent chips drift on their own, and a dev server tha
 rename serves a stale HMR graph. Re-run, and restart `pnpm dev` after renaming modules, before
 believing a drift report.
 
+Each dev server costs its boot, leaves a process behind and takes a new port, so reuse the one that
+runs. The same for chromium: put every state you want to look at into ONE script rather than launching
+per question, and read `allInnerTexts` or `getAttribute` where the question is what the page says.
+
 For a state the harness does not cover, write a one-off Playwright script **inside the repo** (e.g.
 `tools/visual/_verify.mjs`) so `import { chromium } from 'playwright'` resolves `node_modules` — a
 script in a temp directory throws module-not-found. Drive to the state, screenshot, look at the PNG,

@@ -129,48 +129,26 @@ else. Before calling something done, walk this list and say which entries applie
 
 ## The content lives in another repo
 
-The shipped SRD content is its own repository, `charnik-content-srd`, so rules data can be corrected
-and released without shipping an app build. Clone the two as siblings and everything resolves with no
-configuration:
+The shipped SRD content is its own repository, `charnik-content-srd`, cloned as a sibling of this one
+(`README.md`; another location goes in `charnik.dev.json` or `$CHARNIK_CONTENT`). Content edits are
+commits there, app code is commits here. **`tools/content-repo.mjs` is the one seam that knows where the
+content is**: never hardcode a content path. `docs/internals/content.md` ▸ The content repo has the rest.
 
-```
-some-folder/
-├─ charnik/               ← this repo (the app)
-└─ charnik-content-srd/   ← the content (srd-2014/ + srd-2024/)
-```
+**Charnik is more than these two repositories.** Every one is a sibling directory named
+`charnik-<role>`: `charnik-content-<name>` is a content pack, any other is tooling that PRODUCES or
+maintains content. **Scan the parent directory for `charnik-*` before assuming this repo is the whole
+project.**
 
-Another location goes in `charnik.dev.json` (gitignored) or `$CHARNIK_CONTENT`.
-
-**Charnik is more than one repository, and they are named so you can find them without a list.**
-Every one of them is a sibling directory named `charnik-<role>`: `charnik-content-<name>` is a content
-pack (`charnik-content-srd` is the one the app requires and the only one a release carries), and any
-other `charnik-<role>` is tooling that PRODUCES or maintains content rather than shipping inside the
-app. So **scan the parent directory for `charnik-*` before assuming this repo is the whole project** —
-a sibling you did not expect is the normal case. This file does not enumerate them; what a sibling
-may do is settled by the rule below.
-
-**What may cross into `charnik-content-srd` is only SRD-derived content.** `ATTRIBUTION.md` and the
-CC-BY licence in that repo assert the provenance of every row in it, and both are public, so a row
-from anywhere else does not merely sit oddly — it makes two shipped files untrue. A producer sibling
-may output whatever its owner needs; the channel into the shipped pack stays SRD-only, and anything
-else is a user's own homebrew folder, which the app already loads as a content root.
+**What may cross into `charnik-content-srd` is only SRD-derived content.** Its `ATTRIBUTION.md` and
+CC-BY licence assert the provenance of every row, and both are public, so a row from anywhere else makes
+two shipped files untrue. Anything else is a user's own homebrew folder, which the app already loads.
 
 **Name only two repositories anywhere in this one: `charnik` and `charnik-content-srd`.** Every other
-sibling is referred to by its ROLE and never by its name, its contents, its origin, or what it reads —
-"a producer sibling", "another `charnik-*` repository", and no more than that. **This repository is
-public and git history is permanent**: a name written here stays published even after a later commit
-removes it. When you cannot describe something without naming it, describe less.
-
-The rule covers **everything that lands on disk here** — docs, code, comments, commit messages, test
-fixtures, config, TODOs, branch names — and it holds for the content repo too. Work notes about a
-sibling belong in that sibling.
-
-**`tools/content-repo.mjs` is the one seam that knows where the content is** — the vendoring step, the
-converters, and the content tests all resolve through it. Never hardcode a content path; add it there.
-Missing content fails loudly at `pnpm dev` and `pnpm build`, so no build ships with no rules in it.
-
-Content edits are commits in the content repo. App code is commits here. A build vendors content into
-`static/content/`, which is what makes a release carry it as a floor.
+sibling is "a producer sibling" or "another `charnik-*` repository": never its name, its contents, its
+origin, or what it reads. **This repository is public and git history is permanent.** When you cannot
+describe something without naming it, describe less. The rule covers everything that lands on disk here
+— docs, code, comments, commit messages, fixtures, config, branch names — and in the content repo too.
+Work notes about a sibling belong in that sibling.
 
 ## Where code lives
 
@@ -198,10 +176,9 @@ Content edits are commits in the content repo. App code is commits here. A build
 Full tool notes: `docs/internals/tooling.md`.
 
 **Reuse before you write.** Before writing any code in `src/`, regenerate `docs/surface.md`
-(`node tools/surface.mjs`, well under a second) and grep for the concept — a class name, a formatter,
-a helper. The things most often re-created here are CSS classes and functions of every kind, not only
-obvious utilities. A shared class lives in exactly one place; a shared control is one component. If
-something close exists, extend it rather than forking a scoped lookalike.
+(`node tools/surface.mjs`, well under a second) and grep for the concept — a CSS class, a formatter, a
+helper. A shared class lives in exactly one place; a shared control is one component. If something close
+exists, extend it rather than forking a scoped lookalike.
 
 **While you work, run only the test files that cover the change** (`pnpm vitest run <file>`); the
 machine is in use by someone else at the same time. `pnpm test:webkit <file>` joins it for focus,
@@ -213,55 +190,37 @@ verified tree need one run, and an edit to a comment or a doc after it needs `pn
 commit code on a subset: `pnpm check` is the only one that type-checks, `pnpm build` the only one that
 catches a build or prerender failure.
 
-**If you would WAIT for it, run it in the BACKGROUND.** No command is exempt; there is always the
-next file to read while it runs. Two rules make that safe: never edit a file while a run that reads it
-is in flight (vitest and eslint read as they go, so a mid-run edit is a result about nothing), and
-never commit on a run you have not read.
+**If you would WAIT for it, run it in the BACKGROUND.** Never edit a file while a run that reads it is in
+flight, and never commit on a run you have not read.
 
-The type-aware rules are the one gate too slow to run whole. Run **`pnpm lint:typed:changed`** (~15 s,
-same rules, only the files you touched) as you work, and full `pnpm lint:typed` before a release —
-over eleven minutes. The scoped pass cannot replace it: widen a return type to `Promise<T>` and the
-floating promise lands in a caller you did not edit.
+Run **`pnpm lint:typed:changed`** (~15 s) as you work too, and full `pnpm lint:typed` (over eleven
+minutes) only before a release: it alone sees a floating promise in a caller you did not edit.
 
 ## Verifying
 
-**Render it and look.** Visual work is verified by a screenshot, never by describing it. Never punt a
-CSS task as unverifiable — the harness is here and chromium is installed.
+**Render it and look.** Visual work is verified by a screenshot, never by describing it, and is never
+unverifiable: the harness is here. `tools/visual/shot.mjs` pixel-diffs the covered states; for any other,
+write a one-off Playwright script inside the repo, look at the PNG, delete the script. One red run is not evidence: re-run first.
 
-`tools/visual/shot.mjs` captures and pixel-diffs the covered states: `--update` for the baseline
-before your change, a bare run to compare. The dev server is often not on 5173, so read the port and
-pass `BASE`. One red run is not evidence: round-dependent chips drift on their own and a dev server
-that lived through a file rename serves a stale graph — re-run before believing it. For a state the
-harness does not cover, write a one-off Playwright script *inside the repo* so `playwright` resolves,
-drive to the state, screenshot, look at the PNG, delete the script.
-
-**Do not MULTIPLY dev servers, and prefer text to pixels.** Reuse the `pnpm dev` that is already
-running instead of starting another: each one costs its boot, leaves a process behind, and takes a NEW
-PORT (vite walks 5173→5174→5175 past whatever is bound), which is how a screenshot ends up taken
-against a server that is not the one you changed. Check for one before starting one, and pass its port
-as `BASE`. Same for chromium: put every state you want to look at into ONE script rather than
-launching per question, and read the answer as TEXT (`allInnerTexts`, `getAttribute`) whenever the
-question is "what does it say" — a screenshot is for a question about LOOK, and every PNG you open
-stays in the context you pay for afterwards. 
+**Reuse the `pnpm dev` that is already running**: another one takes a new port, and the screenshot is
+then of a server that is not the one you changed. `docs/internals/tooling.md` ▸ Visual regression has the
+flags, the ports and the traps.
 
 **Filesystem and network work is verified on the real desktop app.** A `MemoryStorage` test proves
-nothing: fakes overwrite happily, while Windows refuses to rename a directory onto an existing one,
-and designs here depend on that. Write a `/dev/<name>` probe that asserts on mount and writes a report
-into the data dir, open the app on it (`docs/internals/tooling.md` has the command), read the report.
+nothing: fakes overwrite happily, while Windows refuses to rename a directory onto an existing one. Write
+a `/dev/<name>` probe that asserts on mount and writes a report into the data dir, open the app on it,
+read the report (`docs/internals/tooling.md` ▸ Verifying on the real desktop app).
 
-**Who signs the work off.** The four methods above — a node test, `shot.mjs`, a one-off Playwright
-drive, a `/dev/` probe on the real app — are yours to run and yours to CONCLUDE from: evidence from
-any of them closes the item without waiting for us. Stopping to ask for confirmation you could have
-produced is the expensive failure, not the careless one. What stays ours is what no harness can
-reach: a drag, hover timing, IME and input-method behaviour, and the final look on a real install.
+**Who signs the work off.** A node test, `shot.mjs`, a Playwright drive and a `/dev/` probe are yours to
+run and yours to CONCLUDE from: evidence from any of them closes the item without waiting for us. What
+stays ours is what no harness can reach: a drag, hover timing, input methods, and the final look on a
+real install. A keyboard path is not one of them — drive it.
 
-**Screenshots go in `design-preview/`.** Never the repo root, never a temp folder. That folder also
-holds the iterated `*.html` design mocks: when a view has one, **bake it faithfully** and wire live
-data onto it, rather than building a simplified version from scratch. The mocks are tracked and
-public, so a path or a name in one is a placeholder (`C:\Users\player`), never a real one; renders
-and scratch scripts beside them stay untracked. **A mock is never deleted**: once it is built or
-rejected it moves to `design-preview/archive/`. When a design choice is open, offer two or three
-**rendered** variants — they are picked from seeing them, not from names.
+**Screenshots go in `design-preview/`**, never the repo root or a temp folder. It also holds the
+`*.html` design mocks: when a view has one, **bake it faithfully** and wire live data onto it. The mocks
+are tracked and public, so a path or a name in one is a placeholder. **A mock is never deleted**: built or
+rejected, it moves to `design-preview/archive/`. When a design choice is open, offer two or three
+**rendered** variants.
 
 ## Taste
 
@@ -275,14 +234,14 @@ rejected it moves to `design-preview/archive/`. When a design choice is open, of
   (`work-artifacts.md`, `rules-core.md`) — the only exceptions are the root files an ecosystem
   already spells for us: `README`, `CHANGELOG`, `LICENSE`, `COPYING`, `AGENTS`, `CLAUDE`.
 - One name per fact everywhere. Only the case convention may differ (`is_bloodied` ↔ `isBloodied`).
-- Everything is typed, and the linter bans the escape hatches — `any`, `!`, `@ts-ignore`, unsafe casts.
-  If a value can be absent, model that deliberately rather than reaching for `T | undefined`.
+- Everything is typed, with no escape hatch. If a value can be absent, model that deliberately rather
+  than reaching for `T | undefined`.
 - Compare against named constants, not bare string literals, and replace one the moment you touch it.
 - Related state is one typed object, not a spray of fields. Five positional parameters means a type.
 - A data column expressing a policy or kind is an open enum, never a boolean. Rules grow a third case.
 - Errors are handled or surfaced, never swallowed. A deliberate best-effort swallow says why.
 - `$derived` is pure; anything that acts belongs in `$effect`.
-- Small local duplicates are worth extracting. They accumulate into a fifth of a codebase.
+- Small local duplicates are worth extracting.
 - Discover by scanning a folder; let each artefact describe itself. No manifest sidecars.
 - Identify anything shareable with a GUID, not a local counter.
 - Shortcuts match the physical key (`e.code`), and every internal link goes through `resolve()`.
@@ -312,40 +271,22 @@ rejected it moves to `design-preview/archive/`. When a design choice is open, of
   comments. One reason, in one place.
 - **Do not keep dead code in active development** without checking whether it is scaffolding for
   planned work — but do not keep it unmarked either.
-- A drag, a hover and an input method are ours to confirm in the running app. A keyboard path is
-  not — drive it in Playwright and look, rather than calling it done because it compiles.
 
 ## The docs
 
 **A session with no task named starts at the plan's queue.** `docs/plan.md` ▸ Implementation order
-numbers the open work; take the first entry not done, open its item, work its **Left:**. Do not
-pick by what looks interesting or what the last session touched.
+numbers the open work; take the first entry not done, open its item in `docs/work/`, work its **Left:**.
+Do not pick by what looks interesting or what the last session touched.
 
 **Read `docs/README.md` before anything else in a session.** It is the full map, one line per file
-saying what that file rules on, and the tree moves — a doc you did not know exists is a decision you
-are about to re-take or contradict.
+saying what that file rules on — a doc you did not know exists is a decision you are about to re-take or
+contradict.
 
-**Touching a subsystem means opening its doc FIRST — before the recommendation, not just before the
-code.** These files hold what is already settled, so the cost of skipping one is not a missed detail,
-it is re-opening a closed question and spending a maintainer's attention on it. The trigger is the
-TOPIC, never the size of the change: a one-sentence answer about a CSV column is `content.md`'s
-jurisdiction as much as a rewrite is. Surveying a plan is not an exemption — a plan says what is left
-to do, the internals doc says what it is allowed to be.
+**Touching a subsystem means opening its doc in `docs/internals/` FIRST — before the recommendation, not
+just before the code.** These files hold what is already settled, so skipping one re-opens a closed
+question and spends a maintainer's attention on it. The trigger is the TOPIC, never the size of the
+change: a one-sentence answer about a CSV column is `content.md`'s jurisdiction as much as a rewrite is.
 
-What you will reach for most:
-
-- **`docs/plan.md`** — the product spec, and the ORDER the open work is done in. When a decision
-  there proves wrong, fix it in the same change.
-- **`docs/work/*.md`** — the open items, one file per subject (`roller`, `ui`, `play-layout`, `mechanics`,
-  `content`, `authoring`, `code-quality`, `release`, `mac`). An item lives in exactly one of them, and a
-  wave in the plan names items, never files.
-- **`docs/internals/`** — how the software works, in the present tense, one file per subsystem:
-  `overview` (the seams and the path a number takes) · `rules-core` · `content` · `packs` ·
-  `characters` · `ui` (the UX pattern contract lives here) · `tooling` (the repo's own tools and
-  their traps) · `work-artifacts` (where planned work lives, how the plan is pruned).
-- **`docs/internals/effects.md`** — the normative effects spec, with `plugins.md` and `actions.md` as
-  its companions. `testing.md` and `security.md` sit beside them.
-- **`docs/internals/compatibility.md`** — the chokepoints where a 5e-only assumption would block
-  another game system later. Read it before touching the fold pipeline, the effect grammar, or the
-  schemas.
-- **`docs/surface.md`** — generated catalog of everything reusable. Never hand-edit it.
+**This file is read in every session, so it stays under 20 KB** (`tests/agents-md.test.ts`). Only what any
+task needs belongs here; the rest lives in the subsystem's doc. A new rule replaces an old one or
+shortens it.
