@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.9.1
+
+- **On a phone, the folded head marks effects with the effects icon**, not with the one the Spells tab wears.
+
 ## 0.9.0
 
 **Play at one table, each on your own Charnik**: a GM invites, sees every sheet live and asks for rolls.

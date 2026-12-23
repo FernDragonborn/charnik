@@ -362,7 +362,7 @@
 					})}
 					onclick={(e) => toggle(OPEN.effects, e)}
 				>
-					<Icon name="sparkles" size={13} /><b>{c.play.effects.length}</b>
+					<Icon name="activity" size={13} /><b>{c.play.effects.length}</b>
 				</button>
 			{/if}
 			<span class="slim-bar" aria-hidden="true">
