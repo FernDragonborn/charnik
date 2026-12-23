@@ -422,6 +422,8 @@
 			"lore": "Lore"
 		},
 		"spec": {
+			"finishTitle": "Name and finish",
+			"finishBlurb": "What this character is called, and the button that makes them.",
 			"speciesTitle": "Species",
 			"speciesBlurb": "What your character is. Sets size, speed, senses, and a handful of traits that follow you at every level.",
 			"speciesOptionBlurb": "The branch of {species} you belong to — it layers its own traits on top.",
@@ -519,6 +521,7 @@
 		"titleLevelUp": "Level up",
 		"titleNew": "New character",
 		"todo": {
+			"finish": "Name and finish",
 			"name": "Name your character.",
 			"species": "Choose a species.",
 			"speciesOption": "Choose which branch of your species you belong to.",
@@ -584,7 +587,7 @@
 			"back": "Back",
 			"skip": "Skip for now",
 			"next": "Next · {step}",
-			"finish": "Finish"
+			"reopened": "A finished step is open again"
 		},
 		"levelUp": {
 			"newClass": "New class",
@@ -1137,6 +1140,7 @@
 			"castingBonus": "bonus action",
 			"actionUsed": "{name} — action used",
 			"concentrationEnded": "Concentration ended — {spell}",
+			"concentrationMoved": "Concentration moved from {lost} to {spell}",
 			"concentrationHeld": "Concentration held — {total} ≥ DC {dc}",
 			"concentrationFailed": "Concentration save failed — {total} < DC {dc}",
 			"concentrationFailedBody": "The spell ends.",

@@ -134,6 +134,7 @@
 				<button
 					class="pill-btn"
 					class:accent={b.inspector.isOpen({ id: 'languages' })}
+					data-inspected={b.inspector.isOpen({ id: 'languages' }) || undefined}
 					onclick={() => b.inspector.toggle({ id: 'languages' })}
 					>{$_('build.defenses.editLanguages')}</button
 				>

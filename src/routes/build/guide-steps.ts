@@ -27,6 +27,14 @@ export function stepId(todo: BuildTodo): string {
 	].join('|');
 }
 
+/** The walk ends on the name and the Create button, whatever else it asks: neither opens a choice, so
+ *  neither is a todo's own step, and a walk without them ends on a character that is not made. */
+export const FINISH_STEP: BuildTodo = { kind: 'finish', key: 'finish', required: false };
+
+/** Every step of a walk over `todos`, the finish last; none when nothing at all is owed. */
+export const walkSteps = (todos: readonly BuildTodo[]): BuildTodo[] =>
+	todos.length ? [...walkable(todos), FINISH_STEP] : [];
+
 /** Only a todo that opens a choice is a step: the name is typed on the sheet, not walked to. */
 export const walkable = (todos: readonly BuildTodo[]): BuildTodo[] =>
 	todos.filter((todo) => targetForTodo(todo) !== null);
@@ -44,11 +52,14 @@ export function mergeSteps(
 	const known = new Set(steps.map(stepId));
 	const fresh = walkable(todos).filter((todo) => !known.has(stepId(todo)));
 	if (!fresh.length) return [...steps];
-	const at = Math.min(current + 1, steps.length);
+	// never past the finish: whatever is raised while the name is typed is asked before it
+	const finish = steps.findIndex((step) => step.kind === 'finish');
+	const at = Math.min(current + 1, finish < 0 ? steps.length : finish);
 	return [...steps.slice(0, at), ...fresh, ...steps.slice(at)];
 }
 
 export const isStepDone = (step: BuildTodo, todos: readonly BuildTodo[]): boolean => {
+	if (step.kind === 'finish') return !todos.some((todo) => todo.required);
 	const id = stepId(step);
 	return !todos.some((todo) => stepId(todo) === id);
 };
@@ -64,14 +75,14 @@ export function bringReopenedAhead(
 	todos: readonly BuildTodo[],
 	current: number,
 	doneBefore: ReadonlySet<string>,
-): { steps: BuildTodo[]; current: number } {
+): { steps: BuildTodo[]; current: number; reopened: BuildTodo[] } {
 	const reopened = steps.filter(
 		(step, index) => index < current && doneBefore.has(stepId(step)) && !isStepDone(step, todos),
 	);
-	if (!reopened.length) return { steps: [...steps], current };
+	if (!reopened.length) return { steps: [...steps], current, reopened };
 	const kept = steps.filter((step) => !reopened.includes(step));
 	const at = current - reopened.length;
-	return { steps: [...kept.slice(0, at + 1), ...reopened, ...kept.slice(at + 1)], current: at };
+	return { steps: [...kept.slice(0, at + 1), ...reopened, ...kept.slice(at + 1)], current: at, reopened };
 }
 
 /**

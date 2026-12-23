@@ -38,6 +38,11 @@
 	import { casterForSpell } from '#lib/character/spellcasting.ts';
 	import { PACT_SLOT_KEY, spellbookCopyCost } from '#lib/rules/spellcasting.ts';
 	import { provenance } from '#lib/actions/provenance.ts';
+	import { backCloses } from '#lib/actions/back-closes.ts';
+	import DialogShell from '#lib/components/DialogShell.svelte';
+	import { NARROW_WINDOW_QUERY } from '#lib/config/narrow-window.ts';
+	import { MediaQuery } from 'svelte/reactivity';
+	import { untrack } from 'svelte';
 
 	type SpellEntry = Character['build']['spells'][number];
 
@@ -46,6 +51,15 @@
 	let query = $state('');
 	let selected = $state<LoadedRow | null>(null);
 	let filter = $state<'all' | 'prepared' | 'pinned'>('all');
+	// a narrow window has no room for the article beside the list: a pressed row opens it over the list,
+	// which keeps its place, and the system Back closes it
+	const narrow = new MediaQuery(NARROW_WINDOW_QUERY);
+	let reading = $state(false);
+	const readingOver = $derived(narrow.current && reading && !!selected);
+	const stopReading = () => (reading = false);
+	$effect(() => {
+		if (readingOver) return untrack(() => backCloses(stopReading));
+	});
 	let copyFor = $state<string | null>(null);
 	let savingCopy = $state(false);
 	// true once onMount resolves — lets the markup tell "still loading" apart from "loaded, no
@@ -280,7 +294,10 @@
 			bind:searchValue={query}
 			searchPlaceholder={$_(copyBook ? 'spellbook.searchCopy' : 'spellbook.search')}
 			selectedId={selected?.effectiveId ?? null}
-			onselect={(e) => (selected = e.row)}
+			onselect={(e) => {
+				selected = e.row;
+				reading = true;
+			}}
 		>
 			{#snippet filters()}
 				{#if !copyBook}
@@ -320,62 +337,77 @@
 			{/snippet}
 		</EntryList>
 
-		<WikiDetail {detail}>
-			{#snippet actions()}
-				{#if copyBook}
-					<button class="cta" onclick={copySpell}>{$_('spellbook.copy')}</button>
-					{#if selected?.type === 'spell'}
-						{@const school = selected.data.school}
-						{@const rate = copyBook.spellbook?.copyRates.find((rate) => rate.school === school)}
-						{@const source = rate ? graph.get(rate.source) : undefined}
-						<span class="subtext" use:provenance={source ? rowName(source) : ''}>
-							{$_('spellbook.copyCost', {
-								values: spellbookCopyCost(selected.data.level, rate?.percent),
-							})}
-						</span>
-					{/if}
-				{:else}
-					{@const caster = selected ? casterForSpell(sheet, selected.effectiveId) : undefined}
-					{@const bookUnprepared =
-						!!caster?.spellbook &&
-						selected?.type === 'spell' &&
-						selected.data.level > 0 &&
-						(!selEntry || !isPrepared(selEntry))}
-					{@const ritual = selected?.type === 'spell' && selected.data.ritual}
-					<button class="cta" disabled={bookUnprepared && !ritual} onclick={cast}>
-						<DiceIcon size={14} />
-						{$_(bookUnprepared && ritual ? 'spellbook.castRitual' : 'spellbook.cast')}
-					</button>
-					<span class="detail-toggle">
-						{$_('spellbook.detailPrepared')}
-						<Switch
-							on={selEntry ? isPrepared(selEntry) : false}
-							lock={selEntry?.alwaysPrepared ?? false}
-							onclick={() => selected && togglePrepare(selected.effectiveId)}
-						/>
-					</span>
-					<span class="detail-toggle">
-						{$_('spellbook.showOnSheet')}
-						<Switch
-							on={selected ? !isHidden(selected.effectiveId) : false}
-							onclick={() => selected && toggleHidden(selected.effectiveId)}
-						/>
-					</span>
-					<span class="detail-toggle">
-						{$_('spellbook.filterPinned')}
-						<Switch
-							on={selected ? isPinned(selected.effectiveId) : false}
-							onclick={() => selected && togglePin(selected.effectiveId)}
-						/>
-					</span>
-					{#if selEntry?.spellbook?.copied}
-						<button class="pill-btn" onclick={removeCopy}>{$_('spellbook.removeCopy')}</button>
-					{/if}
-				{/if}
-			{/snippet}
-		</WikiDetail>
+		{#if !narrow.current}{@render article()}{/if}
 	</div>
+	{#if readingOver && selected}
+		<DialogShell
+			titleId="spellbook-article"
+			title={rowName(selected)}
+			width="100%"
+			bottom
+			onDismiss={stopReading}
+		>
+			<div class="dialog-body over-list">{@render article()}</div>
+		</DialogShell>
+	{/if}
 {/if}
+
+{#snippet article()}
+	<WikiDetail {detail}>
+		{#snippet actions()}
+			{#if copyBook}
+				<button class="cta" onclick={copySpell}>{$_('spellbook.copy')}</button>
+				{#if selected?.type === 'spell'}
+					{@const school = selected.data.school}
+					{@const rate = copyBook.spellbook?.copyRates.find((rate) => rate.school === school)}
+					{@const source = rate ? graph?.get(rate.source) : undefined}
+					<span class="subtext" use:provenance={source ? rowName(source) : ''}>
+						{$_('spellbook.copyCost', {
+							values: spellbookCopyCost(selected.data.level, rate?.percent),
+						})}
+					</span>
+				{/if}
+			{:else}
+				{@const caster = selected ? casterForSpell(sheet, selected.effectiveId) : undefined}
+				{@const bookUnprepared =
+					!!caster?.spellbook &&
+					selected?.type === 'spell' &&
+					selected.data.level > 0 &&
+					(!selEntry || !isPrepared(selEntry))}
+				{@const ritual = selected?.type === 'spell' && selected.data.ritual}
+				<button class="cta" disabled={bookUnprepared && !ritual} onclick={cast}>
+					<DiceIcon size={14} />
+					{$_(bookUnprepared && ritual ? 'spellbook.castRitual' : 'spellbook.cast')}
+				</button>
+				<span class="detail-toggle">
+					{$_('spellbook.detailPrepared')}
+					<Switch
+						on={selEntry ? isPrepared(selEntry) : false}
+						lock={selEntry?.alwaysPrepared ?? false}
+						onclick={() => selected && togglePrepare(selected.effectiveId)}
+					/>
+				</span>
+				<span class="detail-toggle">
+					{$_('spellbook.showOnSheet')}
+					<Switch
+						on={selected ? !isHidden(selected.effectiveId) : false}
+						onclick={() => selected && toggleHidden(selected.effectiveId)}
+					/>
+				</span>
+				<span class="detail-toggle">
+					{$_('spellbook.filterPinned')}
+					<Switch
+						on={selected ? isPinned(selected.effectiveId) : false}
+						onclick={() => selected && togglePin(selected.effectiveId)}
+					/>
+				</span>
+				{#if selEntry?.spellbook?.copied}
+					<button class="pill-btn" onclick={removeCopy}>{$_('spellbook.removeCopy')}</button>
+				{/if}
+			{/if}
+		{/snippet}
+	</WikiDetail>
+{/snippet}
 
 <style>
 	.mgrhead {
@@ -427,6 +459,13 @@
 		overflow: hidden;
 		height: calc(100vh - 175px);
 		min-height: 560px;
+	}
+	/* the dialog's own head names the spell, and its body brings the room around it */
+	.over-list :global(.detail-body) {
+		padding: 0;
+	}
+	.over-list :global(.detail-body h1) {
+		display: none;
 	}
 	.detail-toggle {
 		display: flex;

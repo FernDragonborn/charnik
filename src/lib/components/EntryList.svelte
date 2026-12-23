@@ -48,6 +48,8 @@
 	const rowId = (id: string) => optionDomId(uid, id);
 	const entryOf = (id: string) => groups.flatMap((g) => g.entries).find((e) => e.id === id);
 
+	const keepFromRow = (event: MouseEvent) => event.stopPropagation();
+
 	function onSearchKeydown(event: KeyboardEvent): void {
 		walkOptions(event, {
 			ids,
@@ -96,7 +98,10 @@
 					aria-selected={e.id === selectedId}
 					onclick={() => onselect(e)}
 				>
-					{#if leading}<span class="acts">{@render leading(e)}</span>{/if}
+					<!-- a press among the row's own buttons is theirs, near misses too: it never opens the row -->
+					{#if leading}<span class="acts" onclick={keepFromRow} role="presentation">
+							{@render leading(e)}
+						</span>{/if}
 					<span class="entry-name">
 						<b>{e.name}</b>{#if e.meta}<small>{e.meta}</small>{/if}
 					</span>
@@ -111,7 +116,9 @@
 								</span>{/each}
 						</span>
 					{:else if showEdition && e.edition}<span class="edition-tag">{e.edition}</span>{/if}
-					{#if trailing}{@render trailing(e)}{/if}
+					{#if trailing}<span class="acts" onclick={keepFromRow} role="presentation">
+							{@render trailing(e)}
+						</span>{/if}
 				</div>
 			{:else}
 				<div class="section eyebrow" role="presentation"><span>{$_('app.noMatches')}</span></div>
@@ -193,8 +200,31 @@
 	}
 	.acts {
 		display: flex;
+		align-items: center;
 		gap: var(--space-1);
 		flex: none;
+	}
+	/* a finger's button is as tall as the row and a touch wide, and what it shows keeps its size */
+	@media (--finger) {
+		.entry-row {
+			min-height: var(--size-touch);
+			padding-block: 0;
+		}
+		.acts {
+			align-self: stretch;
+			gap: 0;
+		}
+		.acts :global(button) {
+			position: relative;
+			margin-inline: var(--space-2-5);
+		}
+		/* `::before`: a switch draws its knob with `::after` */
+		.acts :global(button)::before {
+			content: '';
+			position: absolute;
+			inset-block: calc((100% - var(--size-touch)) / 2);
+			inset-inline: calc(-1 * var(--space-2-5));
+		}
 	}
 	.edition-chips {
 		flex: none;

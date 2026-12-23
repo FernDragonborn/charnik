@@ -45,6 +45,7 @@
 					class="slot featrow"
 					class:empty={!chosen}
 					class:active={b.inspector.isOpen({ id: 'feat', slotKey: SPECIES_SLOT_KEY, level: 1 })}
+					data-inspected={b.inspector.isOpen({ id: 'feat', slotKey: SPECIES_SLOT_KEY, level: 1 }) || undefined}
 					onclick={() =>
 						b.inspector.toggle({ id: 'feat', slotKey: SPECIES_SLOT_KEY, level: 1 })}
 				>
@@ -69,6 +70,7 @@
 					class:is-taken={owed === 0}
 					class:empty={owed > 0}
 					class:active={b.inspector.isOpen({ id: 'originFeat' })}
+					data-inspected={b.inspector.isOpen({ id: 'originFeat' }) || undefined}
 					onclick={() => b.inspector.toggle({ id: 'originFeat' })}
 				>
 					<span class="lvl">{$_('build.feats.origin')}</span>
@@ -92,6 +94,7 @@
 					class="slot featrow"
 					class:empty={!chosen}
 					class:active={b.inspector.isOpen({ id: 'feat', slotKey: slot.key, level: slot.level })}
+					data-inspected={b.inspector.isOpen({ id: 'feat', slotKey: slot.key, level: slot.level }) || undefined}
 					onclick={() => b.inspector.toggle({ id: 'feat', slotKey: slot.key, level: slot.level })}
 				>
 					<span class="lvl" class:done={!!chosen}

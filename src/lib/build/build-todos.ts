@@ -24,7 +24,9 @@ type TodoKind =
 	| 'forms'
 	| 'options'
 	| 'originFeat'
-	| 'startingEquipment';
+	| 'startingEquipment'
+	/** The walk's own last step, never a line of this list (`guide-steps.ts`). */
+	| 'finish';
 
 export interface BuildTodo {
 	kind: TodoKind;

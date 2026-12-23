@@ -53,6 +53,16 @@
 		].filter((section) => section.rows.length),
 	);
 
+	/** The section the walk's step asks from: the cantrips, or the highest level the list reaches. */
+	const askedKey = $derived.by(() => {
+		const step = b.guide.steps[b.guide.current];
+		if (step?.kind !== 'spells') return null;
+		const levels = (b.spellPicks.active?.groups ?? []).map((group) => group.level);
+		if (step.key.startsWith('cantrips')) return levels.includes(0) ? '0' : null;
+		const highest = Math.max(0, ...levels);
+		return highest ? String(highest) : null;
+	});
+
 	function passesFacets(row: LoadedRow): boolean {
 		if (row.type !== 'spell') return true;
 		if (preparing && !bookRefs.has(row.effectiveId)) return false;
@@ -159,6 +169,7 @@
 	<SectionedPicker
 		{...book ? { beside: bookSwitch } : {}}
 		initiallyOpen={[OUTSIDE_RULES_KEY]}
+		{askedKey}
 		{sections}
 		bind:query
 		{previewId}

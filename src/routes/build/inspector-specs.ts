@@ -108,6 +108,8 @@ export const EDIT_PANES = {
 		ownsScroll: false,
 	},
 	notes: { titleKey: 'notesTitle', blurbKey: 'notesBlurb', ownsScroll: false },
+	// the walk's last step: the name and the button that makes the character
+	finish: { titleKey: 'finishTitle', blurbKey: 'finishBlurb', ownsScroll: false },
 } as const satisfies Record<string, { titleKey: string; blurbKey: string; ownsScroll: boolean }>;
 
 /** The `edit` targets, as the pane names them — read off the table, so a pane cannot exist in the

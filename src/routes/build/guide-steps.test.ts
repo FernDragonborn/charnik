@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { BuildTodo } from '#lib/build/build-todos.ts';
-import { bringReopenedAhead, isStepDone, mergeSteps, stepId, stepOnTarget, walkable } from './guide-steps';
+import { FINISH_STEP, bringReopenedAhead, isStepDone, mergeSteps, stepId, stepOnTarget, walkSteps, walkable } from './guide-steps';
 import { targetForTodo } from './inspector-specs';
 
 const todo = (kind: BuildTodo['kind'], key: string = kind): BuildTodo => ({ kind, key, required: true });
@@ -12,6 +12,15 @@ describe('guided build steps', () => {
 
 	it('walks only the todos that open a choice', () => {
 		expect(walkable([todo('name'), species]).map((t) => t.kind)).toEqual(['species']);
+	});
+
+	it('ends on the name and Create, and asks whatever is raised late before it', () => {
+		expect(walkSteps([])).toEqual([]);
+		const steps = walkSteps([todo('name'), species]);
+		expect(steps.map((t) => t.kind)).toEqual(['species', 'finish']);
+		expect(mergeSteps(steps, [lineage], 1).map((t) => t.kind)).toEqual(['species', 'speciesOption', 'finish']);
+		expect(isStepDone(FINISH_STEP, [todo('name')])).toBe(false);
+		expect(isStepDone(FINISH_STEP, [{ ...todo('languages'), required: false }])).toBe(true);
 	});
 
 	it('keeps a done step in its place, and puts a todo the pick raised right after it', () => {
@@ -32,6 +41,7 @@ describe('guided build steps', () => {
 		// species was skipped, never done: it stays; equipment was done and is owed again: it moves
 		expect(ahead.steps.map((t) => t.kind)).toEqual(['species', 'background', 'languages', 'abilities', 'startingEquipment']);
 		expect(ahead.current).toBe(3);
+		expect(ahead.reopened).toEqual([equipment]);
 		expect(bringReopenedAhead(steps, todos, 4, new Set()).steps).toEqual(steps);
 	});
 

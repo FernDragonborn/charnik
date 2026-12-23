@@ -8,7 +8,7 @@ BEFORE writing a CSS class or a TS helper, so existing ones get reused instead o
 Regenerate with `pnpm surface`. Covers `src/lib` only (routes/tests excluded),
 EXCEPT the duplicate-suspects section, which scans all of `src`.
 
-## Duplicate suspects (165)
+## Duplicate suspects (166)
 
 Review list, NOT a gate: same names / identical bodies / identical literal arrays in
 2+ files. Before adding to it, check whether the shared home already exists; before
@@ -118,6 +118,7 @@ reused for genuinely different things) — judge, then either merge or leave.
 - `kindLabel` ×2 — src/routes/combat/blocks/CharacterCards.svelte · src/routes/combat/blocks/NoteCardGrid.svelte
 - `KINDS` ×2 — src/routes/dev/table-question/+page.svelte · src/routes/table/AskComposer.svelte
 - `left` ×2 — src/lib/play/last-charge.ts · src/routes/dev/durable-write/+page.svelte
+- `levels` ×2 — src/routes/build/blocks/SpellsPane.svelte · src/routes/combat/spell-casting.svelte.ts
 - `line` ×2 — src/lib/styles/theme-mapping.ts · src/routes/dev/roller/+page.svelte
 - `LINE_PX` ×2 — src/lib/actions/scrollUnderToast.ts · src/lib/actions/wheelSideways.ts
 - `listDrafts` ×2 — src/lib/character/draft-repository.ts · src/lib/drafts/store.ts
@@ -3273,4 +3274,4 @@ A shared class lives in exactly ONE place. Reuse before making a scoped lookalik
 - `function offerWebUpdates` — Offer the waiting version now and whenever one finishes installing; ask for one on every return.
 
 ---
-_69 tokens · 123 global classes · 68 components · 1954 exports across 292 modules · 165 duplicate suspects._
+_69 tokens · 123 global classes · 68 components · 1954 exports across 292 modules · 166 duplicate suspects._

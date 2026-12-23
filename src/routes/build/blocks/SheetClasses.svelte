@@ -73,6 +73,7 @@
 			<button
 				class="pill-btn"
 				class:accent={b.inspector.isOpen({ id: 'forms' })}
+				data-inspected={b.inspector.isOpen({ id: 'forms' }) || undefined}
 				onclick={() => b.inspector.toggle({ id: 'forms' })}
 				>{$_('build.forms.picks', {
 					values: { chosen: b.formPicks.chosen, cap: b.formPicks.cap }
@@ -85,6 +86,7 @@
 			<button
 				class="pill-btn"
 				class:accent={b.inspector.isOpen({ id: 'options' })}
+				data-inspected={b.inspector.isOpen({ id: 'options' }) || undefined}
 				onclick={() => b.inspector.toggle({ id: 'options' })}
 				>{$_('build.options.picks', {
 					values: { chosen: b.optionPicks.chosen, cap: b.optionPicks.cap }
@@ -112,6 +114,7 @@
 				class="slot pickbtn"
 				class:empty={!clsRow}
 				class:active={b.inspector.isOpen({ id: 'class', index: i })}
+				data-inspected={b.inspector.isOpen({ id: 'class', index: i }) || undefined}
 				onclick={() => b.inspector.toggle({ id: 'class', index: i })}
 			>
 				<b
@@ -136,6 +139,7 @@
 					class="slot pickbtn sub"
 					class:empty={!subRow && subDue > 0 && cls.level >= subDue}
 					class:active={b.inspector.isOpen({ id: 'subclass', index: i })}
+					data-inspected={b.inspector.isOpen({ id: 'subclass', index: i }) || undefined}
 					onclick={() => b.inspector.toggle({ id: 'subclass', index: i })}
 				>
 					<b>{subRow ? rowName(subRow) : $_('build.classes.subclass')}</b>
