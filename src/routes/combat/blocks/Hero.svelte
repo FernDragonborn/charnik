@@ -12,6 +12,7 @@
 	import { signed } from '#lib/combat/helpers.ts';
 	import { systemShortLabel } from '#lib/rules/pipeline.ts';
 	import HpPanel from './HpPanel/HpPanel.svelte';
+	import OwedSave from './OwedSave.svelte';
 	import Exhaustion from './Exhaustion.svelte';
 	import { app } from '#lib/stores/app.svelte.ts';
 
@@ -76,7 +77,11 @@
 		</div>
 	</div>
 
-	<div class="hp-col"><HpPanel {c} {s} /> <Exhaustion {c} /></div>
+	<div class="hp-col">
+		<HpPanel {c} {s} />
+		<Exhaustion {c} />
+		<div class="owed-line"><OwedSave /></div>
+	</div>
 </section>
 
 <style>
@@ -108,6 +113,13 @@
 		flex-wrap: wrap;
 		gap: var(--space-3);
 		align-items: stretch;
+	}
+	/* a line of its own right under the hit points, and no gap while nothing is owed */
+	.owed-line {
+		flex: 1 1 100%;
+	}
+	.owed-line:empty {
+		display: none;
 	}
 	.who {
 		display: flex;

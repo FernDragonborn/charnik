@@ -197,7 +197,8 @@
 
 <style>
 	/* ---- the geometry every motion stands on ----
-	   A side shows `--a + 0.32 × k × (the block's width)`: a third of its 32% of the line per save,
+	   A side shows `--a + share × k × (the block's width)`: a third of its share of the line per save
+	   (`--side-share`, as wide as the saves stand in `HpDown`),
 	   and a lean's worth past the last glyph once it has one. The window and the front are wider
 	   than the block by that lean, so their own width is what a percentage in a transform means. */
 	.side {
@@ -209,10 +210,13 @@
 		--k: calc(var(--earned) / 3);
 		--m: min(1, var(--earned));
 		--a: calc(0.36 * var(--k) * var(--pad) + var(--lean) * var(--m));
-		--shift: calc(var(--a) - 0.32 * var(--k) * var(--lean) + (0.32 * var(--k) - 1) * 100%);
+		--shift: calc(
+			var(--a) - var(--side-share) * var(--k) * var(--lean) + (var(--side-share) * var(--k) - 1) *
+				100%
+		);
 		/* the same length for a child laid out INSIDE the window or the front, where a percentage is
 		   that parent's width */
-		--shown: calc(var(--a) + 0.32 * var(--k) * (100% - var(--lean)));
+		--shown: calc(var(--a) + var(--side-share) * var(--k) * (100% - var(--lean)));
 		/* the lean of the front: how far in its top and its bottom stand */
 		--top-in: 0px;
 		--bottom-in: var(--lean);

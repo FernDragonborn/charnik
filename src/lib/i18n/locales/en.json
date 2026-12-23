@@ -822,11 +822,8 @@
 			"diceTray": "Dice tray",
 			"on": "ON",
 			"off": "OFF",
-			"concentrationOwedHint": "Roll the owed concentration save — DC {dc}, d20 {mod}.{count, plural, one {} other { # saves are owed; this is the oldest.}}",
-			"concentrationDc": "DC {dc}",
 			"concentrationOneHit": "One hit",
-			"concentrationOneHitHint": "These were one hit of several damage types: one save is owed, at the DC of the total damage.",
-			"concentrationSkip": "Skip"
+			"concentrationOneHitHint": "These were one hit of several damage types: one save is owed, at the DC of the total damage."
 		},
 		"death": {
 			"trayStilled": "A dead character rolls nothing. I was revived, under the hit points, is the way back.",
@@ -933,7 +930,6 @@
 			"healOrTemp": "Heal · Temp HP",
 			"hitField": "Damage: the amount, then its type",
 			"noSuchType": "No damage type by that name",
-			"hitPointsAt": "Hit points {current} / {max}",
 			"dead": "Dead",
 			"stable": "Stabilized",
 			"oneBlow": "Same blow",
@@ -957,7 +953,9 @@
 			"pad": {
 				"takes": "→ takes {final}",
 				"damage": "Damage {amount}"
-			}
+			},
+			"damage": "Damage",
+			"actBack": "Back"
 		},
 		"inventory": {
 			"formMerged": "Merged",
@@ -1415,7 +1413,8 @@
 			"slotPip": "tap to spend / restore",
 			"tempHp": "temp HP",
 			"ownUses": "Cast from {resource} first, without a spell slot — {left} of {max} left",
-			"ownUsesSpent": "{resource} is spent — a cast now takes a spell slot"
+			"ownUsesSpent": "{resource} is spent — a cast now takes a spell slot",
+			"castName": "Cast {name}"
 		},
 		"tag": {
 			"blocksSpellcasting": "blocks spellcasting",
@@ -1530,10 +1529,9 @@
 		},
 		"conc": {
 			"keep": "Keep {spell}?",
-			"saveDc": "CON save DC {dc}",
-			"drop": "Drop it",
 			"roll": "Roll {mod}",
-			"saveOwed": "{spell} · save owed"
+			"saveOwed": "{spell} · save owed",
+			"dc": "DC"
 		},
 		"bio": {
 			"about": "About",

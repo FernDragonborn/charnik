@@ -310,7 +310,7 @@
 		<div class="strips phone-strips">
 			{#each VOLLEYS as volley, i (i)}
 				<div class="strip">
-					<RollRow model={rollToastModel(volley, $_)} layout={ROLL_LAYOUT.boxes} />
+					<RollRow model={rollToastModel(volley, $_)} layout={ROLL_LAYOUT.strip} />
 				</div>
 			{/each}
 		</div>

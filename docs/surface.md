@@ -23,15 +23,15 @@ reused for genuinely different things) — judge, then either merge or leave.
 - `REPORT` ×12 — src/routes/dev/characters-write/+page.svelte · src/routes/dev/data-dir-kind/+page.svelte · src/routes/dev/durable-write/+page.svelte · src/routes/dev/locked-seed/+page.svelte · src/routes/dev/packs-live/+page.svelte · src/routes/dev/packs-write/+page.svelte · src/routes/dev/page-reach/+page.svelte · src/routes/dev/plugin-consent/+page.svelte · src/routes/dev/self-update/+page.svelte · src/routes/dev/storage-edges/+page.svelte · src/routes/dev/table-link/+page.svelte · src/routes/dev/table-live/+page.svelte
 - `open` ×10 — src/lib/actions/provenance.ts · src/lib/components/OwnWords.svelte · src/lib/effects/dependency-graph.ts · src/lib/storage/tab-sync.ts · src/routes/+page.svelte · src/routes/build/blocks/GuideSteps.svelte · src/routes/build/blocks/SheetAbilities.svelte · src/routes/build/blocks/SheetOrigin.svelte · src/routes/build/blocks/SheetSpells.svelte · src/routes/combat/blocks/panels/CoinPad.svelte
 - `place` ×8 — src/lib/actions/provenance.ts · src/lib/components/CommandPalette.svelte · src/lib/toast/notice-anchor.svelte.ts · src/routes/build/blocks/PickerCard.svelte · src/routes/build/blocks/PickerPeek.svelte · src/routes/build/blocks/RarityRange.svelte · src/routes/combat/CombatMenus.svelte · src/routes/dev/storage-edges/+page.svelte
+- `close` ×7 — src/lib/actions/provenance.ts · src/lib/components/OwnWords.svelte · src/lib/dice/roller.ts · src/routes/combat/blocks/HpPanel/HpActs.svelte · src/routes/combat/blocks/NoteCardGrid.svelte · src/routes/combat/narrow/NarrowHead.svelte · src/routes/table/CharacterPicker.svelte
 - `add` ×6 — src/lib/components/UpcastBuilder.svelte · src/routes/build/ability-allocation.svelte.ts · src/routes/build/blocks/ItemInstanceAsk.svelte · src/routes/build/blocks/OwnEntries.svelte · src/routes/combat/blocks/CharacterJournal.svelte · src/routes/combat/blocks/NoteCardGrid.svelte
-- `close` ×6 — src/lib/actions/provenance.ts · src/lib/components/OwnWords.svelte · src/lib/dice/roller.ts · src/routes/combat/blocks/NoteCardGrid.svelte · src/routes/combat/narrow/NarrowHead.svelte · src/routes/table/CharacterPicker.svelte
+- `onKey` ×6 — src/lib/actions/detailsMenu.ts · src/lib/actions/toolbarKeys.ts · src/lib/stores/input-modality.svelte.ts · src/routes/build/+page.svelte · src/routes/combat/blocks/HpPanel/HitLine.svelte · src/routes/combat/blocks/HpPanel/HpActs.svelte
 - `onKeydown` ×6 — src/lib/actions/contextAct.ts · src/lib/actions/dismissOnEscape.ts · src/lib/actions/rowGrid.ts · src/lib/actions/submitOnEnter.ts · src/lib/actions/trapFocus.ts · src/lib/components/RollerLine.svelte
 - `pick` ×6 — src/routes/combat/blocks/EffectDurationMenu.svelte · src/routes/combat/blocks/HpPanel/HitLine.svelte · src/routes/combat/blocks/panels/SpellSlotCells.svelte · src/routes/compendium/[...entry]/+page.svelte · src/routes/table/AskComposer.svelte · src/routes/table/CharacterPicker.svelte
+- `take` ×6 — src/lib/stores/flash.ts · src/lib/stores/theme-on-screen.svelte.ts · src/routes/build/blocks/MasteriesPane.svelte · src/routes/build/blocks/SectionedPicker.svelte · src/routes/build/feat-slots.svelte.ts · src/routes/combat/blocks/HpPanel/HitLine.svelte
 - `label` ×5 — src/lib/components/settings/ThemesSettings.svelte · src/lib/content/grouping.ts · src/lib/content/homebrew-fields.ts · src/routes/build/blocks/RarityRange.svelte · src/routes/build/rows.ts
-- `onKey` ×5 — src/lib/actions/detailsMenu.ts · src/lib/actions/toolbarKeys.ts · src/lib/stores/input-modality.svelte.ts · src/routes/build/+page.svelte · src/routes/combat/blocks/HpPanel/HitLine.svelte
 - `says` ×5 — src/lib/character/derive-gather.ts · src/lib/combat/attack-properties.ts · src/routes/combat/blocks/panels/SpellsPanel.svelte · src/routes/combat/sheet-rolls.svelte.ts · src/routes/settings/settings-search.ts
 - `SKILLS` ×5 — src/lib/content/column-reading.ts · src/routes/build/blocks/FeatSubChoices.svelte · src/routes/build/blocks/SkillRows.svelte · src/routes/build/blocks/SkillsPane.svelte · src/routes/combat/narrow/PhonePlay.svelte
-- `take` ×5 — src/lib/stores/flash.ts · src/lib/stores/theme-on-screen.svelte.ts · src/routes/build/blocks/MasteriesPane.svelte · src/routes/build/blocks/SectionedPicker.svelte · src/routes/build/feat-slots.svelte.ts
 - `toggle` ×5 — src/lib/components/ClassPicker.svelte · src/lib/components/settings/PluginsSettings.svelte · src/routes/build/blocks/LevelUpPane.svelte · src/routes/combat/narrow/NarrowHead.svelte · src/routes/table/RosterTables.svelte
 - `cell` ×4 — src/lib/components/UpcastBuilder.svelte · src/lib/content/edition-pairs.ts · src/lib/content/locale-merge.ts · src/lib/content/migrations.ts
 - `choose` ×4 — src/lib/components/LanguagePicker.svelte · src/lib/components/settings/InstalledPack.svelte · src/lib/components/settings/TableSettings.svelte · src/lib/components/settings/ThemePicker.svelte
@@ -66,11 +66,13 @@ reused for genuinely different things) — judge, then either merge or leave.
 - `onTouchStart` ×3 — src/lib/actions/contextAct.ts · src/lib/actions/dragMotion.ts · src/lib/actions/takeByHold.ts
 - `rank` ×3 — src/routes/combat/blocks/panels/SpellSlotCells.svelte · src/routes/roster-order.ts · src/routes/table/sit-as-order.ts
 - `rather` ×3 — src/lib/dice/roll-lines.ts · src/lib/play/outcome.ts · src/lib/rules/proficiency.ts
+- `read` ×3 — src/lib/play/delta.ts · src/routes/build/blocks/ChangeList.svelte · src/routes/combat/blocks/panels/SpellsPanel.svelte
 - `refusal` ×3 — src/lib/play/cast.ts · src/lib/play/option-activation.ts · src/lib/play/turn.ts
 - `refused` ×3 — src/routes/dev/page-reach/+page.svelte · src/routes/dev/self-update/+page.svelte · src/routes/dev/table-link/+page.svelte
 - `release` ×3 — src/lib/actions/provenance.ts · src/lib/actions/spendDismissingPress.ts · src/lib/toast/notice-anchor.svelte.ts
 - `remove` ×3 — src/lib/components/DraftsPane.svelte · src/lib/components/settings/ThemesSettings.svelte · src/routes/combat/blocks/NoteCardGrid.svelte
 - `REPO` ×3 — src/routes/dev/packs-live/+page.svelte · src/routes/dev/packs-write/+page.svelte · src/routes/dev/packs/+page.svelte
+- `restore` ×3 — src/lib/components/MissingContentModal.svelte · src/lib/components/settings/PackTranslationBackups.svelte · src/routes/combat/blocks/HpPanel/HpActs.svelte
 - `settle` ×3 — src/lib/actions/rowGrid.ts · src/lib/components/CharacterConflictDialog.svelte · src/routes/combat/blocks/panels/CoinPad.svelte
 - `when` ×3 — src/lib/components/settings/DataConflictDialog.svelte · src/lib/components/settings/PackTranslationBackups.svelte · src/routes/compendium/[...entry]/ArticleHistory.svelte
 - `wordsOf` ×3 — src/lib/dice/roll-toast.ts · src/lib/drafts/orphan-view.ts · src/routes/dev/table-question/+page.svelte
@@ -147,13 +149,11 @@ reused for genuinely different things) — judge, then either merge or leave.
 - `picks` ×2 — src/routes/build/form-picks.svelte.ts · src/routes/build/option-picks.svelte.ts
 - `PIP_CAP` ×2 — src/routes/combat/blocks/ResourceChip.svelte · src/routes/combat/blocks/panels/EffectsPanel.svelte
 - `playerSeat` ×2 — src/lib/table-link/tauri.ts · src/lib/table-link/web.ts
-- `read` ×2 — src/lib/play/delta.ts · src/routes/build/blocks/ChangeList.svelte
 - `reask` ×2 — src/routes/build/blocks/SheetInventory.svelte · src/routes/combat/blocks/panels/InventoryPanel.svelte
 - `record` ×2 — src/lib/diag/logger.ts · src/lib/effects/plugin-store.svelte.ts
 - `reflow` ×2 — src/lib/actions/anchored.ts · src/routes/combat/CombatMenus.svelte
 - `reorder` ×2 — src/routes/combat/blocks/panels/FeaturesPanel.svelte · src/routes/combat/blocks/panels/InventoryPanel.svelte
 - `resolutionLabel` ×2 — src/lib/content/detail.ts · src/routes/combat/blocks/panels/SpellsPanel.svelte
-- `restore` ×2 — src/lib/components/MissingContentModal.svelte · src/lib/components/settings/PackTranslationBackups.svelte
 - `restoreDemo` ×2 — src/lib/components/NoCharacter.svelte · src/lib/components/settings/StorageSettings.svelte
 - `root` ×2 — src/lib/components/LanguagePicker.svelte · src/routes/table/CharacterPicker.svelte
 - `ROOT` ×2 — src/routes/dev/locked-seed/+page.svelte · src/routes/dev/packs-write/+page.svelte

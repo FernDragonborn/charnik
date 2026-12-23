@@ -43,12 +43,11 @@ beforeAll(async () => {
 });
 
 describe('a volley on the last-roll strip', () => {
-	it('is a die per attack in the phone layout, each part of the damage under it with its glyph', async () => {
-		const screen = await render(RollRow, { model: volley, layout: ROLL_LAYOUT.boxes });
+	it('is a column per attack, each part of the damage under it with its glyph', async () => {
+		const screen = await render(RollRow, { model: volley, layout: ROLL_LAYOUT.strip });
 		await expect.element(screen.getByText('Attack 1')).toBeInTheDocument();
 		await expect.element(screen.getByText('to hit · d20 14 + 5')).toBeInTheDocument();
 		await expect.element(screen.getByText('19', { exact: true })).toBeVisible();
-		await expect.element(screen.getByText('2 attacks')).toBeVisible();
 		const dice = screen.container.querySelectorAll('.volley-die');
 		expect(dice).toHaveLength(2);
 		// force and necrotic: each part carries its glyph, and nothing sums them
@@ -56,7 +55,7 @@ describe('a volley on the last-roll strip', () => {
 		expect(screen.container.textContent).not.toContain('17');
 	});
 
-	it('says one damage type once, on the name line, and the parts go bare', async () => {
+	it('says one damage type once, after the dice, and the parts go bare', async () => {
 		const forceOnly = (a: RollToastAttack): RollToastAttack => ({
 			...a,
 			damage: a.damage.slice(0, 1),
@@ -66,31 +65,44 @@ describe('a volley on the last-roll strip', () => {
 			attacks: volley.attacks.map(forceOnly),
 			byType: [{ type: 'force', total: 11 }],
 		};
-		const screen = await render(RollRow, { model, layout: ROLL_LAYOUT.boxes });
+		const screen = await render(RollRow, { model, layout: ROLL_LAYOUT.strip });
 		expect(screen.container.querySelectorAll('.volley-part svg')).toHaveLength(0);
 		expect(screen.container.querySelectorAll('.volley-types svg')).toHaveLength(1);
 	});
 
 	it('a natural 1 says miss in place of its damage', async () => {
 		const model = { ...volley, attacks: [beam(1, 7, 4), beam(12, 3, 2)] };
-		const screen = await render(RollRow, { model, layout: ROLL_LAYOUT.boxes });
+		const screen = await render(RollRow, { model, layout: ROLL_LAYOUT.strip });
 		const fumble = screen.container.querySelector('.volley-die.nat-1');
 		expect(fumble?.textContent).toContain('miss');
 		expect(fumble?.querySelector('.volley-part')).toBeNull();
 	});
 
-	it('stays a one-line summary in the strip layout', async () => {
-		const screen = await render(RollRow, { model: volley, layout: ROLL_LAYOUT.strip });
+	it('says one attack as what hit and what it dealt, the dice under each', async () => {
+		const single = { ...volley, attacks: [beam(14, 7, 4)], total: 11 };
+		const screen = await render(RollRow, { model: single, layout: ROLL_LAYOUT.strip });
 		await expect.element(screen.getByText('Attack 1')).not.toBeInTheDocument();
-		await expect.element(screen.getByText('2 attacks')).toBeVisible();
-		await expect.element(screen.getByText('17', { exact: true })).toBeVisible();
+		const answers = [...screen.container.querySelectorAll('.strip-answer')];
+		expect(answers.map((answer) => answer.querySelector('.strip-sum')?.textContent.trim())).toEqual(
+			['19', '11'],
+		);
+		// two types under one sum: each part says its own
+		expect(answers[1]?.querySelectorAll('.strip-dice .roll-damage-part')).toHaveLength(2);
 	});
 
-	it('is the strip in the phone layout when it is one attack', async () => {
-		const single = { ...volley, attacks: [beam(14, 7, 4)], total: 11 };
-		const screen = await render(RollRow, { model: single, layout: ROLL_LAYOUT.boxes });
-		await expect.element(screen.getByText('Attack 1')).not.toBeInTheDocument();
-		await expect.element(screen.getByText('2 attacks')).not.toBeInTheDocument();
+	it('names a big pool instead of drawing its dice', async () => {
+		const pool = Array.from({ length: 8 }, () => die(6, 3));
+		const fireball: RollToastAttack = {
+			chips: [],
+			mod: 0,
+			subtotal: 0,
+			damage: [{ type: 'fire', chips: pool, mod: 0, total: 24 }],
+			damageTotal: 24,
+		};
+		const model = { ...volley, attacks: [fireball], tested: false, byType: [], total: 24 };
+		const screen = await render(RollRow, { model, layout: ROLL_LAYOUT.strip });
+		await expect.element(screen.getByText('8d6')).toBeVisible();
+		expect(screen.container.querySelectorAll('.strip-answer')).toHaveLength(1);
 	});
 });
 

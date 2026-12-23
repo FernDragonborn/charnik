@@ -7,25 +7,17 @@
 	// Auto-calc is NOT here. It is the escape hatch for a number the engine got wrong, pressed almost
 	// never, and it lives on the Effects panel head — beside the layers it drops.
 	import Icon from '#lib/components/Icon.svelte';
-	import { submitOnEnter } from '#lib/actions/submitOnEnter.ts';
 	import type { Character } from '#lib/character/schema.ts';
 	import { combat } from '../combat-view-model.svelte';
 	import { _ } from '#lib/i18n/index.ts';
 	import DiceIcon from '#lib/components/DiceIcon.svelte';
 	import { provenance } from '#lib/actions/provenance.ts';
-	import { signed } from '#lib/util/format.ts';
 
 	// compact: the narrow layouts' strip (internals/ui.md ▸ A narrow window). Concentration already
-	// stands among the top block's chips there, so this chip appears only while a save is owed, and the
+	// stands among the top block's chips there, so this chip stays away, and the
 	// dice tray sits with the last roll at the bottom instead.
-	// phone: the last-roll line under the thumb asks for an owed save there, so this chip stays away
-	let {
-		c,
-		compact = false,
-		phone = false,
-	}: { c: Character; compact?: boolean; phone?: boolean } = $props();
+	let { c, compact = false }: { c: Character; compact?: boolean } = $props();
 	const conc = $derived(combat.conc);
-	const owed = $derived(combat.hp.owedConcentrationSaves);
 	const shield = $derived(combat.inventory.shield);
 	const form = $derived(combat.forms.current);
 	const { openDice } = combat;
@@ -59,67 +51,22 @@
 			<span class="toggle-state">{state(shield.entry.equipped)}</span>
 		</button>
 	{/if}
-	<!-- The chip ROLLS the save; ending the spell on purpose is the ✕ that drops out of it. The two are
+	<!-- A save a hit owes is asked under the hit points (`OwedSave`). The chip ROLLS the save the table asks for; ending the spell on purpose is the ✕ that drops out of it. The two are
 	     one press apart on purpose: a miss ends concentration, so the roll is the common act and the
 	     deliberate end is the rare one, and it used to be the other way round — a single stray press on
 	     this chip killed the spell with nothing to confirm it. -->
-	{#if conc && (!compact || (owed.length > 0 && !phone))}
+	{#if conc && !compact}
 		<span class="conc-chip">
 			<button
 				class="toggle concentration on"
 				onclick={combat.rollConcentrationSave}
-				use:provenance={owed.length
-					? $_('combat.controls.concentrationOwedHint', {
-							values: {
-								dc: owed[0]?.dc,
-								mod: signed(combat.concentrationSaveMod),
-								count: owed.length,
-							},
-						})
-					: $_('combat.controls.concentrationHint')}
+				use:provenance={$_('combat.controls.concentrationHint')}
 			>
 				<Icon name="target" />
 				{$_('combat.controls.concentration')}
 				<span class="toggle-state">{conc.label}</span>
-				<!-- one mark per save owed, oldest first: two hits before a roll are two saves -->
-				{#each owed as save, index (index)}
-					<span class="toggle-state owed">
-						{$_('combat.controls.concentrationDc', { values: { dc: save.dc } })}
-					</span>
-				{/each}
 			</button>
-			<span
-				class="conc-drop"
-				use:submitOnEnter={owed[0] ? combat.rollConcentrationSave : undefined}
-			>
-				{#if owed[0]}
-					<!-- suggested, and the table's to overrule -->
-					<input
-						class="conc-dc"
-						type="number"
-						min="1"
-						bind:value={owed[0].dc}
-						aria-label={$_('combat.hp.concentrationDc')}
-					/>
-					<!-- Skip before One hit: One hit goes when one save is left, and what goes must be to the
-					     RIGHT of the button being pressed again, or the next press lands on the wrong one -->
-					<button
-						class="conc-act"
-						onclick={combat.dismissConcentrationSave}
-						use:provenance={$_('combat.hp.keepConcentrating')}
-					>
-						{$_('combat.controls.concentrationSkip')}
-					</button>
-					{#if owed.length > 1}
-						<button
-							class="conc-act"
-							onclick={combat.hp.mergeOwedConcentrationSaves}
-							use:provenance={$_('combat.controls.concentrationOneHitHint')}
-						>
-							{$_('combat.controls.concentrationOneHit')}
-						</button>
-					{/if}
-				{/if}
+			<span class="conc-drop">
 				<button
 					class="conc-end"
 					onclick={(event) => {
@@ -310,39 +257,6 @@
 	.toggle.concentration.on .toggle-state {
 		border-color: var(--color-accent);
 		color: var(--color-accent-bright);
-	}
-	/* an owed save is the one FILLED mark on the chip: it is what the next press answers */
-	.toggle.concentration.on .toggle-state.owed {
-		background: var(--color-accent);
-		color: var(--color-accent-text);
-	}
-	.conc-dc {
-		width: calc(1.5 * var(--space-8));
-		text-align: center;
-		font-family: var(--font-mono);
-		font-size: var(--font-size-xs);
-		background: var(--color-surface-2);
-		border: var(--border-thin) solid var(--color-border-strong);
-		border-radius: var(--radius-sm);
-		color: var(--color-text);
-		padding: var(--space-1);
-	}
-	.conc-act {
-		font-family: var(--font-display);
-		font-weight: 600;
-		font-size: var(--font-size-xs);
-		white-space: nowrap;
-		padding: var(--space-1) var(--space-2);
-		border-radius: var(--radius-full);
-		cursor: pointer;
-		background: var(--color-surface-2);
-		border: var(--border-thin) solid var(--color-border-strong);
-		color: var(--color-text-muted);
-	}
-	.conc-act:hover,
-	.conc-act:focus-visible {
-		color: var(--color-text);
-		border-color: var(--color-text-muted);
 	}
 	/* a chip that is not a button: it states the form, and the control hangs under it */
 	.toggle.form {

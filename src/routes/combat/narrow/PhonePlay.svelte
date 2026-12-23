@@ -7,6 +7,7 @@
 	import type { CharacterSheet } from '#lib/character/derive.ts';
 	import { _ } from '#lib/i18n/index.ts';
 	import NarrowHead from './NarrowHead.svelte';
+	import OwedSave from '../blocks/OwedSave.svelte';
 	import PlayStrip from './PlayStrip.svelte';
 	import Playbar from '../blocks/Playbar.svelte';
 	import { CHARACTER_PANEL } from '../character-panel';
@@ -163,6 +164,7 @@
 					onexpand={() => body?.scrollTo({ top: 0 })}
 				/>
 			</div>
+			<div class="phone-owed"><OwedSave /></div>
 			<!-- out of a fight the strip waits behind the head's rest button; in one it is the turn -->
 			{#if !arranging && c.play.inCombat}<div class="phone-strip"><PlayStrip {c} phone /></div>{/if}
 		</div>
@@ -225,6 +227,10 @@
 		gap: var(--space-2);
 		height: 100%;
 		min-height: 24rem;
+	}
+	.phone-owed:not(:empty) {
+		padding: var(--space-1-5) var(--space-2);
+		background: var(--color-surface);
 	}
 	.phone-scroller {
 		flex: 1;

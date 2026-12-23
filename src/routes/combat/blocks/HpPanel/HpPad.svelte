@@ -4,6 +4,7 @@
 	// defense marked on it, the number pad, and Damage, Heal and Temp HP. One amount serves all three,
 	// and the press says which it is — the sheet's field keeps the hit apart from the healing, but
 	// here the three presses stand together and name themselves.
+	import { untrack } from 'svelte';
 	import DamageIcon from '#lib/components/DamageIcon.svelte';
 	import NumberPad from '#lib/components/NumberPad.svelte';
 	import { padAmount } from '#lib/components/number-pad.ts';
@@ -11,11 +12,14 @@
 	import { _ } from '#lib/i18n/index.ts';
 	import { combat } from '../../combat-view-model.svelte';
 	import { DEFENCE_MARK } from './hit-line';
+	import { HP_ACT, type HpAct } from './hp-act';
 
-	let { ondone }: { ondone: () => void } = $props();
+	// act: the sheet's block has already asked what happened (`HpActs`), so the pad offers that alone
+	let { ondone, act }: { ondone: () => void; act?: HpAct } = $props();
+	const offers = (one: HpAct) => !act || act === one;
 
 	const hp = combat.hp;
-	let typed = $state(String(hp.hpAmount));
+	let typed = $state(String(untrack(() => (offers(HP_ACT.damage) ? hp.hpAmount : hp.healAmount))));
 	const amount = $derived(padAmount(typed));
 	const type = $derived(hp.damageType);
 	const preview = $derived(hp.previewOf({ amount, type }));
@@ -41,7 +45,7 @@
 <div class="hp-pad">
 	<p class="pad-readout" aria-live="polite">
 		<b class="pad-amount">{amount}</b>
-		{#if type}
+		{#if type && offers(HP_ACT.damage)}
 			<span class="pad-said">
 				<DamageIcon {type} size={16} />
 				{damageTypeLabel(type, $_)}{#if preview}
@@ -50,35 +54,51 @@
 			</span>
 		{/if}
 	</p>
-	<div class="pad-types" role="group" aria-label={$_('combat.hp.damageTypeLabel')}>
-		{#each hp.damageTypeOptions as option (option)}
-			{@const defence = hp.defenceAgainst(option)}
-			{@const mark = defence ? DEFENCE_MARK[defence] : ''}
-			<button
-				type="button"
-				class="pad-type"
-				class:on={type === option}
-				aria-pressed={type === option}
-				aria-label={mark ? `${damageTypeLabel(option, $_)} ${mark}` : damageTypeLabel(option, $_)}
-				onclick={() => (hp.damageType = type === option ? null : option)}
-			>
-				<DamageIcon type={option} size={20} />{#if defence}<b
-						class="defence-mark pad-type-mark {defence}"
-					>
-						{mark}
-					</b>{/if}
-			</button>
-		{/each}
-	</div>
+	{#if offers(HP_ACT.damage)}<div
+			class="pad-types"
+			role="group"
+			aria-label={$_('combat.hp.damageTypeLabel')}
+		>
+			{#each hp.damageTypeOptions as option (option)}
+				{@const defence = hp.defenceAgainst(option)}
+				{@const mark = defence ? DEFENCE_MARK[defence] : ''}
+				<button
+					type="button"
+					class="pad-type"
+					class:on={type === option}
+					aria-pressed={type === option}
+					aria-label={mark ? `${damageTypeLabel(option, $_)} ${mark}` : damageTypeLabel(option, $_)}
+					onclick={() => (hp.damageType = type === option ? null : option)}
+				>
+					<DamageIcon type={option} size={20} />{#if defence}<b
+							class="defence-mark pad-type-mark {defence}"
+						>
+							{mark}
+						</b>{/if}
+				</button>
+			{/each}
+		</div>{/if}
 	<NumberPad bind:typed />
 	<div class="pad-presses">
-		<button type="button" class="btn pad-damage" disabled={amount <= 0} onclick={damage}>
-			{$_('combat.hp.pad.damage', { values: { amount: takes } })}
-		</button>
-		<button type="button" class="btn pad-heal" disabled={amount <= 0} onclick={heal}>
-			{$_('combat.hp.heal')}
-		</button>
-		<button type="button" class="btn pad-temp" onclick={tempHp}>{$_('combat.hp.tempHp')}</button>
+		{#if offers(HP_ACT.damage)}<button
+				type="button"
+				class="btn pad-damage"
+				disabled={amount <= 0}
+				onclick={damage}
+			>
+				{$_('combat.hp.pad.damage', { values: { amount: takes } })}
+			</button>{/if}
+		{#if offers(HP_ACT.heal)}<button
+				type="button"
+				class="btn pad-heal"
+				disabled={amount <= 0}
+				onclick={heal}
+			>
+				{$_('combat.hp.heal')}
+			</button>{/if}
+		{#if offers(HP_ACT.temp)}<button type="button" class="btn pad-temp" onclick={tempHp}>
+				{$_('combat.hp.tempHp')}
+			</button>{/if}
 	</div>
 </div>
 
@@ -136,7 +156,8 @@
 	}
 	.pad-presses {
 		display: grid;
-		grid-template-columns: repeat(3, 1fr);
+		grid-auto-flow: column;
+		grid-auto-columns: 1fr;
 		gap: var(--space-1-5);
 	}
 	.pad-presses .btn {

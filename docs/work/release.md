@@ -277,6 +277,11 @@
   Beside them, what other tools give a table and this one does not yet: initiative entered by the
   player and broadcast (D&D Beyond since June 2026), and a GM's manual entry for a player without
   Charnik (`../research/adoption-friction.md`).
+- **TABLE-LINK-TURNS · whose turn it is, told by the table — with the GM's screen, 0.10.0.** A sheet knows
+  its own turn and its end; between the two stands a third state, somebody else's turn, which only a table
+  can tell it. **Left:** the state carried over the link from the GM's order, and what a sheet does in it:
+  the rows keep their places, what is not a reaction dims, and a reaction already spent dims too
+  (`design-preview/archive/combat-third-round.html`, entry 6).
 - **TABLE-LINK-PHONE · a player joins from a phone or a tablet.** After the engine carries the
   SRD through level 20 (`../plan.md` ▸ Levels 11–20). What reading could settle is in the design
   review ▸ 7 and 11: iroh on Android and iOS, the iOS local-network prompt, backgrounding, key

@@ -214,6 +214,11 @@
 	.hp-block.fingered :global(.hp-face) {
 		height: 6.5rem;
 	}
+	@container hp-block (max-width: 26rem) {
+		.hp-block.fingered :global(.hp-face) {
+			height: 7.25rem;
+		}
+	}
 
 	/* ---- the way back up: the face just left, wiped away from rescue's edge. At rest these
 	   wrappers are plain boxes around the face; the wipe is put on them. Every moving layer is then

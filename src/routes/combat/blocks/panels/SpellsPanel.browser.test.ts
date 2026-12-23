@@ -57,7 +57,7 @@ describe.each(SYSTEMS)('spell panel with repeatable feat profiles · %s', (syste
 		if (!sheet) throw new Error('The character must have a sheet');
 		await render(SpellsPanel, { s: sheet });
 		expect(document.querySelectorAll('.cast-class')).toHaveLength(2);
-		expect(document.querySelectorAll('.name-cast')).toHaveLength(1);
+		expect(document.querySelectorAll('.name-press')).toHaveLength(1);
 	});
 
 	it('keeps blocked spells readable and focusable with their casting reason', async () => {
@@ -74,10 +74,10 @@ describe.each(SYSTEMS)('spell panel with repeatable feat profiles · %s', (syste
 		const sheet = combat.sheet;
 		if (!sheet) throw new Error('The character must have a sheet');
 		await render(SpellsPanel, { s: sheet });
-		const castButton = document.querySelector<HTMLButtonElement>('.name-cast');
+		const castButton = document.querySelector<HTMLButtonElement>('.cast-press');
 		expect(castButton?.getAttribute('aria-disabled')).toBe('true');
 		expect(castButton?.disabled).toBe(false);
-		expect(castButton?.textContent).toContain('Test spell');
+		expect(castButton?.getAttribute('aria-label')).toContain('Test spell');
 		expect(document.querySelector('.armor-block')?.textContent).toContain('Casting block');
 	});
 
@@ -90,13 +90,27 @@ describe.each(SYSTEMS)('spell panel with repeatable feat profiles · %s', (syste
 		const s = combat.sheet;
 		if (!s) throw new Error('The character must have a sheet');
 		await render(SpellsPanel, { s });
-		const spell = () => document.querySelector(`[data-ref="${SLOT_SPELL}"] .name-cast`);
-		expect(spell()?.textContent).toContain('Slot spell');
+		const spell = () => document.querySelector(`[data-ref="${SLOT_SPELL}"] .cast-press`);
+		expect(spell()?.getAttribute('aria-label')).toContain('Slot spell');
 		expect(spell()?.getAttribute('aria-disabled')).toBe('true');
 		expect(document.querySelector('.armor-block')).toBeNull();
 		character.play.spellSlotsSpent = {};
 		await tick();
 		expect(spell()?.getAttribute('aria-disabled')).toBe('false');
+	});
+
+	it('reads a spell from its name without casting it, and casts it from there', async () => {
+		const sheet = combat.sheet;
+		if (!sheet) throw new Error('The character must have a sheet');
+		const panel = await render(SpellsPanel, { s: sheet });
+		const said = combat.journal.log.length;
+		await panel.getByRole('button', { name: 'Test spell', exact: true }).click();
+		const dialog = panel.getByRole('dialog', { name: 'Test spell' });
+		await expect.element(dialog).toBeVisible();
+		expect(combat.journal.log).toHaveLength(said);
+		await dialog.getByRole('button', { name: 'Cast Test spell' }).click();
+		await expect.element(dialog).not.toBeInTheDocument();
+		expect(combat.journal.log.length).toBeGreaterThan(said);
 	});
 
 	it('opens the spell and its casting profile in the row menu', async () => {

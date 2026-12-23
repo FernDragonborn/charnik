@@ -101,6 +101,15 @@ that were still text, and a pass over every screen for what a player could not r
   the character's name. In Settings the names can be hidden and the menu pinned.
 - **Spells show what you can cast**; a Change button turns the list to choosing what is prepared, so a stray
   tap in a fight changes nothing.
+- **Hit points ask what happened first**: Damage, Heal or Temp HP, then the number in the same place. Only
+  damage asks for a type.
+- **Death saves have room**: the wings and skulls stand apart, larger, over the roll.
+- **A concentration save is asked right under the hit points** the damage was taken from, with its DC and the
+  roll.
+- **The last roll reads left to right**: what it hit with, what it dealt, and the dice under each. Every
+  attack of a volley is a column, so five fit one line.
+- **A spell's name opens its text, and the button beside it casts it**, with the attack bonus or the save's DC
+  on it.
 - **Mine starts with a turn's worth**: your weapons, the spells a fight most often needs and your resources, about
   ten rows instead of everything prepared. On a phone the spell slots stand above them.
 - **On a phone small text is larger and buttons are easier to hit.**
@@ -131,13 +140,12 @@ that were still text, and a pass over every screen for what a player could not r
   finger's size, and every save and the take-back arrow easy to hit. The line under it says which
   concentration the fall broke, and exhaustion is raised or lowered from its own chip.
 
-- **A phone asks for the concentration save under your thumb**: "Keep Hex? · CON save DC 11", with
-  Drop it and Roll. On a narrow desktop a GM's request waits in an amber band over the last roll,
+- **A GM's request on a narrow desktop does not cover the last roll.** It waits in an amber band over the last roll,
   which stays in sight with the dice tray.
 
 - **A volley shows every attack.** The last-roll line used to show only a volley's last beam; it now
-  says the whole action, and on a phone each attack is its d20 with its damage under it — a natural
-  20 gold, a natural 1 red with "miss". No total: only the DM knows which hit.
+  says the whole action: a natural 20 gold, a natural 1 red with "miss". No total: only the DM knows
+  which hit.
 
 - **A phone is a finger's screen.** A tap no longer leaves a button lit as if a mouse hovered it, and
   the "Skip to content" link no longer drops in under a finger. The "Mobile is in deep alpha" warning
@@ -173,7 +181,7 @@ that were still text, and a pass over every screen for what a player could not r
 - **Under a finger the play screen shows one tab at a time**, with the tab bar under the thumb and
   actions and items grouped as on the wide sheet. Arrange works in both compact layouts.
 - **The narrow top block carries the effects as chips** — concentration first, with its way out —
-  and its hit points open as one line, healing on its own.
+  and its hit points are changed from the block itself.
 - **In a fight on a narrow screen the turn has a line of its own**, with Next under the thumb at
   320–768px; what does not fit the strip takes a second line.
 - **The top bar of a narrow window is one row**: the navigation, the search, and ⋯ for the rest.

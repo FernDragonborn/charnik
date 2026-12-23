@@ -90,9 +90,6 @@
 	const lineNotice = $derived(
 		lostConcentration ?? (phone && log[0]?.labelKey === USED_ITEM_NOTICE ? log[0] : undefined),
 	);
-	// a phone's head has no room for the concentration chip's roll, so the save owed is asked here,
-	// under the thumb, until it is rolled or the spell is let go
-	const owedSave = $derived(phone && combat.conc ? combat.hp.owedConcentrationSaves[0] : undefined);
 
 	// The live controls on this roll (UX-3). They exist HERE and in the log, never in the toast: a
 	// toast expires mid-decision and click-anywhere dismisses it, so it announces and these two act.
@@ -208,32 +205,16 @@
 				{@render phoneRequestFace(pending)}
 			{:else if pending && !banded}
 				{@render requestFace(pending)}
-			{:else if owedSave && combat.conc}
-				<div class="owed-save" use:playFromStart role="group" aria-labelledby="playbar-owed-save">
-					<Icon name="target" size={16} />
-					<span class="owed-said" id="playbar-owed-save">
-						<b>{$_('combat.conc.keep', { values: { spell: combat.conc.label } })}</b>
-						· {$_('combat.conc.saveDc', { values: { dc: owedSave.dc } })}
-					</span>
-					<button type="button" class="owed-drop" onclick={combat.endConcentrationByHand}>
-						{$_('combat.conc.drop')}
-					</button>
-					<button type="button" class="owed-roll" onclick={combat.rollConcentrationSave}>
-						{$_('combat.conc.roll', {
-							values: { mod: signed(combat.concentrationSaveMod) },
-						})}
-					</button>
-				</div>
 			{:else if combat.initiative.shown && combat.sheet}
 				{@const initiative = combat.sheet.initiative.value}
 				<!-- P30: combat began here and nothing is rolled yet — the strip's own initiative roll, offered -->
 				<div class="initiative-offer" role="group" aria-labelledby="playbar-initiative">
-					<span class="owed-said" id="playbar-initiative">
+					<span class="offer-said" id="playbar-initiative">
 						<b>{$_('combat.initiativeOffer.started')}</b> · {$_('combat.roll.initiative')}
 					</span>
 					<button
 						type="button"
-						class="owed-roll"
+						class="offer-roll"
 						onclick={(e) =>
 							combat.roll(
 								{ text: 'Initiative', key: 'combat.roll.initiative' },
@@ -275,7 +256,7 @@
 						? undefined
 						: () => combat.journal.amendAdvantage(last)}
 					{rerollDamage}
-					layout={phone ? ROLL_LAYOUT.boxes : ROLL_LAYOUT.strip}
+					layout={ROLL_LAYOUT.strip}
 				/>
 			{:else}
 				<span class="no-roll">{$_(playLayout.noRollsKey)}</span>
@@ -418,32 +399,6 @@
 	}
 	/* the strip turns amber and asks; it grows from the foot of the screen (ui.md ▸ A change of
 	   height never jumps) */
-	.owed-save {
-		flex: 1;
-		min-width: 0;
-		display: flex;
-		/* the question keeps a line of its own; the two answers share the one under it */
-		flex-wrap: wrap;
-		align-items: center;
-		gap: var(--space-2);
-		padding: var(--space-2) var(--space-3);
-		border-top: var(--border-thin) solid var(--color-warning);
-		background: color-mix(in srgb, var(--color-warning) 12%, transparent);
-		color: var(--color-warning);
-		animation: owed-rises 160ms ease-out;
-	}
-	@keyframes owed-rises {
-		from {
-			opacity: 0;
-			translate: 0 var(--space-3);
-		}
-	}
-	.owed-save .owed-said {
-		flex: 1 1 calc(100% - var(--size-8));
-	}
-	.owed-save button {
-		flex: 1;
-	}
 	.initiative-offer {
 		flex: 1;
 		min-width: 0;
@@ -468,14 +423,13 @@
 		min-block-size: var(--size-touch);
 		cursor: pointer;
 	}
-	.owed-said {
+	.offer-said {
 		flex: 1;
 		min-width: 0;
 		font-size: var(--font-size-sm);
 		color: var(--color-text);
 	}
-	.owed-drop,
-	.owed-roll {
+	.offer-roll {
 		flex: none;
 		min-height: var(--size-touch);
 		padding: 0 var(--space-3);
@@ -484,13 +438,6 @@
 		font-size: var(--font-size-sm);
 		font-weight: 600;
 		cursor: pointer;
-	}
-	.owed-drop {
-		border: var(--border-thin) solid var(--color-border-strong);
-		background: transparent;
-		color: var(--color-text-muted);
-	}
-	.owed-roll {
 		border: var(--border-thin) solid var(--color-accent);
 		background: var(--color-accent);
 		color: var(--color-accent-text);
@@ -534,19 +481,6 @@
 	/* a phone gives the strip one line: the hint is cut rather than wrapped, the tray is its glyph */
 	.phone .last-roll {
 		min-height: 0;
-	}
-	/* the roll's name is a line of its own over the numbers: beside them it had a few letters left */
-	.phone :global(.roll-row.strip) {
-		flex-wrap: wrap;
-	}
-	.phone :global(.strip .roll-label) {
-		flex-basis: 100%;
-		padding-block-end: 0;
-	}
-	/* the modifier is inside the sum beside it, and the log one tap away spells it out; at 320 it was
-	   the part that wrapped under the dice */
-	.phone :global(.strip .roll-to-hit .roll-modifier) {
-		display: none;
 	}
 	.phone .no-roll {
 		flex: 1;
