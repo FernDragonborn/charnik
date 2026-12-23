@@ -151,25 +151,6 @@
 		<a class="new-btn" href={resolve('build')}>{$_('roster.newCharacter')}</a>
 	</div>
 
-	{#if demo}
-		<aside class="demobanner">
-			<div class="db-badge">{$_('demo.badge')}</div>
-			<h2 class="db-title">{$_('demo.title')}</h2>
-			<!-- i18n string carries <b> emphasis; sanitized anyway, so markup in a catalog is never
-			     trusted on the strength of where it was built. -->
-			<!-- eslint-disable-next-line svelte/no-at-html-tags -- sanitizeHtml on the same value -->
-			<p class="db-body">{@html sanitizeHtml($_('demo.body'))}</p>
-			<a
-				class="db-download"
-				href="https://github.com/FernDragonborn/charnik/releases"
-				target="_blank"
-				rel="noopener noreferrer"
-			>
-				{$_('demo.download')}
-			</a>
-		</aside>
-	{/if}
-
 	{#if loading}
 		<p class="muted">{$_('roster.loading')}</p>
 	{:else if error}
@@ -389,6 +370,28 @@
 
 	{#if table.available}<RosterTables />{/if}
 
+	{#if demo}
+		<!-- after the characters: what the demo lacks is worth a line, not the first screen -->
+		<details class="demo-note">
+			<summary>
+				<span>{$_('demo.title')}</span>
+				<span class="demo-more">{$_('demo.more')}</span>
+			</summary>
+			<!-- i18n string carries <b> emphasis; sanitized anyway, so markup in a catalog is never
+			     trusted on the strength of where it was built. -->
+			<!-- eslint-disable-next-line svelte/no-at-html-tags -- sanitizeHtml on the same value -->
+			<p>{@html sanitizeHtml($_('demo.body'))}</p>
+			<a
+				class="btn ghost"
+				href="https://github.com/FernDragonborn/charnik/releases"
+				target="_blank"
+				rel="noopener noreferrer"
+			>
+				{$_('demo.download')}
+			</a>
+		</details>
+	{/if}
+
 	{#if confirming}
 		<ConfirmDialog
 			ask={confirming.ask}
@@ -423,56 +426,28 @@
 		margin-inline-end: auto;
 		font-size: var(--font-size-sm);
 	}
-	.demobanner {
-		display: block;
-		margin: var(--space-1) 0 var(--space-4-75);
-		padding: var(--space-4-25) var(--space-4-75);
-		border: var(--border-thin) solid var(--color-accent);
-		border-inline-start-width: 5px;
-		border-radius: var(--radius-md);
-		background: var(--color-accent-soft, var(--color-surface));
-	}
-	.db-badge {
-		display: inline-block;
-		font-family: var(--font-mono);
-		text-transform: uppercase;
-		letter-spacing: var(--tracking-label);
-		font-size: var(--font-size-xs);
-		font-weight: 700;
-		color: var(--color-accent-bright);
-		border: var(--border-thin) solid var(--color-accent);
-		border-radius: var(--radius-full);
-		padding: var(--space-1) var(--space-2-5);
-		margin-bottom: var(--space-2-5);
-	}
-	.db-title {
-		font-family: var(--font-display);
-		font-weight: 700;
-		font-size: var(--font-size-h5);
-		margin: 0 0 var(--space-1-5);
-		color: var(--color-text);
-	}
-	.db-body {
-		margin: 0;
-		font-size: var(--font-size-body);
-		line-height: 1.55;
+	.demo-note {
+		margin-top: var(--space-5);
+		padding-top: var(--space-3);
+		border-top: var(--border-thin) solid var(--color-border);
+		font-size: var(--font-size-sm);
 		color: var(--color-text-muted);
 	}
-	.db-download {
-		display: inline-block;
-		margin-top: var(--space-3-5);
-		font-family: var(--font-display);
-		font-weight: 700;
-		font-size: var(--font-size-body);
-		text-decoration: none;
-		color: var(--color-accent-text);
-		background: var(--color-accent-deep);
-		border: var(--border-thin) solid var(--color-accent-deep);
-		border-radius: var(--radius);
-		padding: var(--space-2) var(--space-4);
+	.demo-note summary {
+		display: flex;
+		flex-wrap: wrap;
+		gap: var(--space-2);
+		align-items: center;
+		min-height: var(--size-8);
+		cursor: pointer;
 	}
-	.db-download:hover {
-		filter: brightness(1.08);
+	.demo-more {
+		color: var(--color-text);
+		text-decoration: underline;
+	}
+	.demo-note p {
+		max-width: 70ch;
+		line-height: 1.55;
 	}
 	.head {
 		display: flex;

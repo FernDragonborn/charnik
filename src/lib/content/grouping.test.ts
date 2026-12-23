@@ -1,5 +1,14 @@
 import { describe, it, expect } from 'vitest';
-import { groupingsFor, facetFor, distinctValues, groupRows, valueLabel } from './grouping';
+import {
+	distinctValues,
+	filtersFor,
+	groupingsFor,
+	groupRows,
+	matchesPicks,
+	togglePick,
+	valueLabel,
+} from './grouping';
+import { loadPacks } from '../../test-support/real-content';
 import { row } from './test-utils';
 
 describe('groupingsFor', () => {
@@ -9,10 +18,51 @@ describe('groupingsFor', () => {
 	});
 });
 
-describe('facetFor', () => {
-	it('returns the primary facet or null', () => {
-		expect(facetFor('spell')).toEqual({ key: 'school', labelKey: 'contentField.school' });
-		expect(facetFor('language')).toBeNull();
+describe('filtersFor', () => {
+	it('asks a spell its class and level first, and every type its source last', () => {
+		expect(filtersFor('spell').map((f) => f.key)).toEqual([
+			'spell_class',
+			'level',
+			'spell_trait',
+			'school',
+			'source',
+		]);
+		expect(filtersFor('background').map((f) => f.key)).toEqual(['source']);
+	});
+});
+
+describe('picks', () => {
+	const spell = (level: string, traits: { concentration?: boolean; ritual?: boolean } = {}) =>
+		row({ level, school: 'evocation', ...traits });
+	it('takes any value of one facet and all the facets together', () => {
+		const picks = { level: ['1', '3'], school: ['evocation'] };
+		expect(matchesPicks(spell('3'), picks)).toBe(true);
+		expect(matchesPicks(spell('2'), picks)).toBe(false);
+		expect(matchesPicks(spell('3'), { ...picks, school: ['abjuration'] })).toBe(false);
+		expect(matchesPicks(spell('2'), {})).toBe(true);
+	});
+	it('asks for a spell with both traits when both are picked', () => {
+		const both = { spell_trait: ['concentration', 'ritual'] };
+		expect(matchesPicks(spell('1', { concentration: true }), both)).toBe(false);
+		expect(matchesPicks(spell('1', { concentration: true, ritual: true }), both)).toBe(true);
+	});
+	it('takes a value on and off, and forgets an emptied facet', () => {
+		const one = togglePick({}, 'level', '1');
+		expect(togglePick(one, 'level', '2')).toEqual({ level: ['1', '2'] });
+		expect(togglePick(one, 'level', '1')).toEqual({});
+	});
+	it('orders challenge ratings as numbers', () => {
+		const rated = ['10', '1/4', '1', '1/8'].map((cr) => row({ cr }));
+		expect(distinctValues(rated, 'cr')).toEqual(['1/8', '1/4', '1', '10']);
+	});
+	it('finds the spells of a class through the shipped lists', async () => {
+		const graph = await loadPacks('srd-2024');
+		const wizard = graph
+			.list('spell')
+			.filter((r) => matchesPicks(r, { spell_class: ['wizard'], level: ['3'] }, graph))
+			.map((r) => r.id);
+		expect(wizard).toContain('fireball');
+		expect(wizard).not.toContain('revivify');
 	});
 });
 

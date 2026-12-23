@@ -38,6 +38,17 @@ that were still text, and a pass over every screen for what a player could not r
 - **`Ctrl+K` puts the entry called exactly that at the top.**
 - **An empty result says what to try**: the English name, where the books are not translated.
 
+### Filters
+
+- **Spells filter by class, level, concentration and ritual**, monsters by challenge rating, items by kind,
+  beside what was there. The button says how many it leaves, and each pick stands over the list, one press
+  from gone. The spellbook has the same filter.
+
+### The first launch
+
+- **Charnik opens in the system's language**, where it speaks it.
+- **The web demo starts with the characters**; what the demo lacks is one line under them.
+
 ### Themes
 
 - **Themes stand in two galleries, dark and light**, each card drawn in its own colours. You pick one of
@@ -60,6 +71,8 @@ that were still text, and a pass over every screen for what a player could not r
 
 ### The play screen at every width
 
+- **Equipped is a switch at every width**, never a button that turns into its opposite; an item's kind, damage
+  and Armor Class read in the app's language.
 - **A spell that takes your concentration names the one it ended**, and the cast can be taken back
   whole: the slot and the old spell return.
 - **A phone's bonus action and reaction list the spells that use them**, beside the class's own

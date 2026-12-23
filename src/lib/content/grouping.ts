@@ -6,6 +6,7 @@
  */
 import { rowName, type ContentGraph, type LoadedRow } from './loader';
 import { itemRarities } from './options';
+import { getSpellAccess } from './spellAccess';
 import { titleCase } from '#lib/util/format.ts';
 import type { Translate } from '#lib/i18n/index.ts';
 import { SYSTEMS, type ContentType } from './schemas';
@@ -81,14 +82,69 @@ const GROUPINGS: Partial<Record<ContentType, Grouping[]>> = {
 	option: [{ key: 'option_of', labelKey: 'contentField.option_of' }],
 };
 
-/** The primary filter facet for a type (Source is always offered on top of this). */
-const FACET: Partial<Record<ContentType, Grouping>> = {
-	spell: { key: 'school', labelKey: 'contentField.school' },
-	monster: { key: 'creature_type', labelKey: 'compendium.groupByType' },
-	item: { key: 'rarity', labelKey: 'contentField.rarity' },
-	feat: { key: 'category', labelKey: 'contentField.category' },
-	class_feature: { key: 'class_id', labelKey: 'contentField.class_id' },
+/** What a spell is asked by that is not one column: the classes that may take it, from the access
+ *  index, and the two flags a caster plans around. */
+const SPELL_CLASS = 'spell_class';
+const SPELL_TRAIT = 'spell_trait';
+const SPELL_TRAITS = ['concentration', 'ritual'] as const;
+
+/** What a type's list can be narrowed by, the question asked most often first. The source is offered
+ *  last for every type. */
+const FACETS: Partial<Record<ContentType, Grouping[]>> = {
+	spell: [
+		{ key: SPELL_CLASS, labelKey: 'contentField.class_id' },
+		{ key: 'level', labelKey: 'contentField.level' },
+		{ key: SPELL_TRAIT, labelKey: 'compendium.facetTraits' },
+		{ key: 'school', labelKey: 'contentField.school' },
+	],
+	monster: [
+		{ key: 'cr', labelKey: 'contentField.cr' },
+		{ key: 'creature_type', labelKey: 'compendium.groupByType' },
+	],
+	item: [
+		{ key: 'category', labelKey: 'compendium.groupByType' },
+		{ key: 'rarity', labelKey: 'contentField.rarity' },
+	],
+	feat: [{ key: 'category', labelKey: 'contentField.category' }],
+	class_feature: [
+		{ key: 'class_id', labelKey: 'contentField.class_id' },
+		{ key: 'level', labelKey: 'contentField.level' },
+	],
+	species_option: [{ key: 'species_id', labelKey: 'compendium.groupBySpecies' }],
+	language: [{ key: 'category', labelKey: 'contentField.category' }],
 };
+
+export const filtersFor = (type: ContentType): Grouping[] => [
+	...(FACETS[type] ?? []),
+	{ key: 'source', labelKey: 'contentField.source' },
+];
+
+/** The picked values by facet key. A facet with none picked is absent. */
+export type FacetPicks = Record<string, string[]>;
+
+export function togglePick(picks: FacetPicks, key: string, value: string): FacetPicks {
+	const held = picks[key] ?? [];
+	const values = held.includes(value) ? held.filter((v) => v !== value) : [...held, value];
+	const { [key]: _replaced, ...rest } = picks;
+	return values.length ? { ...rest, [key]: values } : rest;
+}
+
+export const pickedCount = (picks: FacetPicks): number =>
+	Object.values(picks).reduce((sum, values) => sum + values.length, 0);
+
+/** Any of the values picked in one facet, and that in every facet with a pick: "Wizard or Sorcerer,
+ *  of level 3". A spell's two traits are the exception: picking both asks for a spell that has both. */
+export const matchesPicks = (
+	row: LoadedRow,
+	picks: FacetPicks,
+	graph?: ContentGraph | null,
+): boolean =>
+	Object.entries(picks).every(([key, wanted]) => {
+		const has = fieldValues(row, key, graph);
+		return key === SPELL_TRAIT
+			? wanted.every((value) => has.includes(value))
+			: wanted.some((value) => has.includes(value));
+	});
 
 const cap = (s: string) => titleCase(s);
 
@@ -101,10 +157,6 @@ export function groupingsFor(type: ContentType): Grouping[] {
 	return out;
 }
 
-export function facetFor(type: ContentType): Grouping | null {
-	return FACET[type] ?? null;
-}
-
 /** The app's own word for a value of a column, where it has one: a school, a rarity, a category is
  *  the app's vocabulary and reads in the reader's language. */
 const VALUE_CATALOG: Readonly<Record<string, string>> = {
@@ -112,6 +164,7 @@ const VALUE_CATALOG: Readonly<Record<string, string>> = {
 	'item.rarity': 'itemRarity',
 	'item.category': 'itemCategory',
 	'feat.category': 'featCategory',
+	[`spell.${SPELL_TRAIT}`]: 'spellTrait',
 };
 
 /**
@@ -125,7 +178,11 @@ export function valueLabel(
 	{ type, t, graph }: { type: ContentType; t: Translate; graph?: ContentGraph | null | undefined },
 ): string {
 	if (key === 'source') return sourceLabel(value);
-	if (key === 'class_id') {
+	if (key === 'level')
+		return value === '0' && type === 'spell'
+			? t('spellLevel.cantrips')
+			: t('spellLevel.group', { values: { level: Number(value) } });
+	if (key === 'class_id' || key === SPELL_CLASS) {
 		const row = graph?.list('class').find((r) => r.id === value);
 		if (row) return rowName(row);
 	}
@@ -148,7 +205,7 @@ const RARITY_KEY = 'rarity';
 
 /**
  * Every value a row has for a grouping or facet key — one, except where the row is several things
- * at the table. Never empty: a row with no value still has to land in a bucket.
+ * at the table. A grouping key never answers empty: a row with no value still has to land in a bucket.
  */
 export function fieldValues(r: LoadedRow, key: string, graph?: ContentGraph | null): string[] {
 	if (key === 'source') return [r.source];
@@ -156,6 +213,18 @@ export function fieldValues(r: LoadedRow, key: string, graph?: ContentGraph | nu
 		const rarities = itemRarities(r, graph);
 		if (rarities.length) return rarities;
 	}
+	if (r.type === 'spell' && key === SPELL_CLASS)
+		return graph
+			? [
+					...new Set(
+						getSpellAccess(graph)
+							.classesForSpell(r.effectiveId)
+							.map((c) => c.classId),
+					),
+				]
+			: [];
+	if (r.type === 'spell' && key === SPELL_TRAIT)
+		return SPELL_TRAITS.filter((trait) => r.data[trait]);
 	return [fieldVal(r, key)];
 }
 
@@ -167,7 +236,11 @@ export function distinctValues(
 ): string[] {
 	const set = new Set<string>();
 	for (const r of rows) for (const v of fieldValues(r, key, graph)) if (v) set.add(v);
-	return [...set].sort((a, b) => a.localeCompare(b, undefined, { numeric: true }));
+	const byValue =
+		key === 'cr'
+			? (a: string, b: string) => crValue(a) - crValue(b)
+			: (a: string, b: string) => a.localeCompare(b, undefined, { numeric: true });
+	return [...set].sort(byValue);
 }
 
 /** CR sorts numerically (with 1/8 < 1/4 < 1/2 < 1); spell levels ascending; else A–Z. */
@@ -201,10 +274,6 @@ export function groupRows(
 	else keys.sort((a, b) => a.localeCompare(b, undefined, { numeric: true }));
 
 	const label = (k: string) => {
-		if (type === 'spell' && key === 'level')
-			return k === '0'
-				? t('spellLevel.cantrips')
-				: t('spellLevel.group', { values: { level: Number(k) } });
 		if (type === 'monster' && key === 'cr') return t('compendium.groupCR', { values: { cr: k } });
 		return valueLabel(k, key, { type, t, graph });
 	};

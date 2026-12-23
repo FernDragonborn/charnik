@@ -9,6 +9,7 @@
  * panel renders, and firing a shot — which stack it spends, asked when there are several.
  */
 import { translator } from '#lib/i18n/index.ts';
+import { contentLabel, damageWords } from '#lib/content/entry-list.ts';
 import {
 	ATTUNEMENT_CAP,
 	attunedCount,
@@ -159,7 +160,7 @@ export class InventoryTracker {
 			const item =
 				entry.base || entry.choice ? this.resolve(entry.item, entry.base, entry.choice) : bare;
 			const ac = item ? tagInt(item.tags, ITEM_TAG.ac) : null;
-			const damage = item?.damage ?? '';
+			const damage = damageWords(item?.damage, translator());
 			const questions =
 				scope && bare ? instanceQuestions(scope, bare.row) : { bases: [], rungs: [], choices: [] };
 			const value = say(costSaid(item?.cost), translator());
@@ -171,9 +172,9 @@ export class InventoryTracker {
 				value,
 				stat: ac === null ? damage : `${translator()('combat.narrow.ac')} ${ac}`,
 				meta: [
-					item?.row.data.category ?? '',
+					contentLabel('itemCategory', item?.row.data.category, translator()),
 					damage,
-					ac === null ? '' : `AC ${ac}`,
+					ac === null ? '' : `${translator()('combat.narrow.ac')} ${ac}`,
 					// what it is worth, for the half of the game that is spending and selling. Magic items
 					// carry no price in either SRD, so the cell is simply absent for them rather than zero.
 					value,
