@@ -87,8 +87,9 @@ export function buildDiagnostics(input: DiagnosticsInput): DiagnosticsBundle {
 /** The parts of a logged path that name a person: the account a home folder is named after, and a
  *  character's folder, which is a slug of the character's name. */
 const PERSONAL_PATH_PARTS: readonly [RegExp, string][] = [
-	[/([\\/](?:Users|home)[\\/])[^\\/\s"']+/gi, '$1<user>'],
-	[/(characters[\\/])[^\\/\s"']+/gi, '$1<character>'],
+	// up to the next separator first: an account's folder may have spaces in its name
+	[/([\\/](?:Users|home)[\\/])(?:[^\\/"'\r\n]+(?=[\\/])|[^\\/\s"']+)/gi, '$1<user>'],
+	[/(characters[\\/])(?:[^\\/"'\r\n]+(?=[\\/])|[^\\/\s"']+)/gi, '$1<character>'],
 ];
 
 /** A log line with the personal parts of every path in it replaced. */

@@ -69,6 +69,12 @@ describe.each(['5e', '5.5e'] as const)('turn actions · %s', (system) => {
 		expect(spendTurnSlot(resting, { slot: 'bonus' }, ctx).character).toBe(resting);
 	});
 
+	/* audit-dec-23: a character's file could ask for a billion buttons */
+	it('a turn holds a bounded number of each, whatever a file or an effect asks for', () => {
+		const greedy = fighter((x) => (x.play.turn.grantedActions = 2 ** 32));
+		expect(turnSlotMax(greedy, derive(greedy)).action).toBe(20);
+	});
+
 	it('incapacitated has no slots at all, and says so in its own words', () => {
 		const stunned = fighter((x) => {
 			x.play.effects = [

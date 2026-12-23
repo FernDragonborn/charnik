@@ -306,6 +306,66 @@ describe('budgets (PLG-SEC 9) — hostile code is contained, then the context re
 	});
 
 	/* audit-dec-18 PL2: the reboot after a trip was charged to nothing */
+	it('native work asked for by syntax, a copy or a codec is a limit trip too', async () => {
+		const hundredThousand = 'const a = []; for (let i = 0; i < 1e5; i++) a[i] = 1;';
+		const megabyte = "let s = 'a%20'; while (s.length < 1e6) s += s;";
+		const routes = {
+			slice: `${hundredThousand} for (let i = 0; i < 9000; i++) a.slice(0);`,
+			spread: `${hundredThousand} for (let i = 0; i < 9000; i++) [...a];`,
+			map: `${hundredThousand} for (let i = 0; i < 9000; i++) a.map(Boolean);`,
+			codec: `${megabyte} for (let i = 0; i < 9000; i++) decodeURIComponent(s);`,
+		};
+		for (const [name, body] of Object.entries(routes)) {
+			const ev = await evaluatorFor(
+				'ns1',
+				`globalThis.handlers = { h: { passive() { ${body} return {}; } } };`,
+			);
+			const started = performance.now();
+			const out = callOn(ev, 'plugin:ns1:h');
+			expect(out.ok, name).toBe(false);
+			// each ran for seconds before its work was charged
+			expect(performance.now() - started, name).toBeLessThan(1500);
+		}
+	});
+
+	it('no way to make a big integer is left, written out or compiled from text', async () => {
+		for (const literal of ['3n ** 600000n', '0xffn', '1_000n']) {
+			const ev = await evaluatorFor(
+				'ns1',
+				`globalThis.handlers = { h: { passive() { return { notes: [String(${literal})] }; } } };`,
+			);
+			expect(ev.has('ns1', 'h'), literal).toBe(false);
+			expect(ev.loadError?.('ns1'), literal).toMatch(/big integers/);
+		}
+		const ev = await evaluatorFor(
+			'ns1',
+			`globalThis.handlers = { h: { passive() { return { notes: [
+				typeof BigInt, typeof BigInt64Array, typeof BigUint64Array, typeof Function,
+				typeof DataView.prototype.getBigInt64, typeof (() => {}).constructor,
+				typeof (async () => {}).constructor, typeof (function* () {}).constructor,
+				typeof (async function* () {}).constructor, typeof Object.constructor,
+			] }; } } };`,
+		);
+		const out = callOn(ev, 'plugin:ns1:h');
+		if (!out.ok) throw new Error(out.reason);
+		const { notes } = JSON.parse(out.resultJson) as { notes: string[] };
+		expect(new Set(notes)).toEqual(new Set(['undefined']));
+	});
+
+	it('a call that held the app too long is a limit trip, whatever it counted', async () => {
+		const ev = await evaluatorFor(
+			'ns1',
+			`globalThis.handlers = { h: { passive() { return { notes: ['done'] }; } } };`,
+		);
+		// the clock jumps five seconds between the call's start and its end
+		const clock = vi.spyOn(performance, 'now');
+		let at = 0;
+		clock.mockImplementation(() => (at += 5000));
+		const out = callOn(ev, 'plugin:ns1:h');
+		clock.mockRestore();
+		expect(out).toMatchObject({ ok: false, reason: OVER_BUDGET });
+	});
+
 	it('the reboot after a limit trip is charged to the call that pays for it', async () => {
 		const ev = await evaluatorFor(
 			'ns1',

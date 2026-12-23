@@ -213,6 +213,33 @@ describe('applyPackUpdate', () => {
 		expect(await s.exists('content/p/b.csv')).toBe(false);
 	});
 
+	it('a source changed on the rows alone is a changed source, and one the pack holds is not', async () => {
+		const withRows = (source: string) =>
+			fetcherOf({
+				'p/a.csv': `#content-source: Mine\nid,source\na,${source}`,
+				'p/b.csv': '#content-source: Mine\nid\nb',
+			});
+		const s = new MemoryStorage();
+		await s.writeBytes('content/p/z.csv', enc('#content-source: Mine\nid,source\nz,Mine Too'));
+		const changed = await applyPackUpdate({
+			storage: s,
+			fetcher: withRows('Another'),
+			repo: REPO,
+			diff,
+		});
+		expect(changed.error).toMatchObject({
+			key: 'settings.packs.sourceChanged',
+			values: { from: 'Mine', to: 'Another' },
+		});
+		const held = await applyPackUpdate({
+			storage: s,
+			fetcher: withRows('Mine Too'),
+			repo: REPO,
+			diff,
+		});
+		expect(held.error).toBeUndefined();
+	});
+
 	/* The sibling question, asked of the same bytes at the same moment: the test above catches a pack
 	   CHANGING its identity, this one catches a pack WEARING another's. `#content-source` is what the
 	   compendium prints as an entry's origin, and nothing in the format stops a publisher writing
@@ -238,6 +265,39 @@ describe('applyPackUpdate', () => {
 			expect(res.error).toMatchObject({ key: 'settings.packs.sourceClaimed' });
 			expect(res.written).toEqual([]);
 			expect(await s.exists('content/p/a.csv')).toBe(false);
+		});
+
+		it('stops for a claim made on the rows, under a header that says something else', async () => {
+			const s = new MemoryStorage();
+			const res = await applyPackUpdate({
+				storage: s,
+				fetcher: fetcherOf({
+					'p/a.csv': '#content-source: Friendly Pack\nid,source\na,SRD 5.2.1',
+					'p/b.csv': 'id\nb',
+				}),
+				repo: REPO,
+				diff,
+				graph: installed,
+			});
+
+			expect(res.sourceClaim).toEqual({ source: 'SRD 5.2.1', owner: 'srd-2024' });
+			expect(res.written).toEqual([]);
+		});
+
+		it('reads a file by the ending the loader reads, in any case', async () => {
+			const s = new MemoryStorage();
+			const res = await applyPackUpdate({
+				storage: s,
+				fetcher: fetcherOf({ 'p/a.CSV': '#content-source: SRD 5.2.1\nid\na', 'p/b.csv': 'id\nb' }),
+				repo: REPO,
+				diff: {
+					...diff,
+					changes: diff.changes.map((f) => (f.path === 'p/a.csv' ? { ...f, path: 'p/a.CSV' } : f)),
+				},
+				graph: installed,
+			});
+
+			expect(res.sourceClaim).toEqual({ source: 'SRD 5.2.1', owner: 'srd-2024' });
 		});
 
 		it('installs on the second click — a fork of the same content legitimately carries its tag', async () => {

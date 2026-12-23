@@ -37,9 +37,10 @@ import {
 	FILE_CHANGE,
 	localPath,
 	localPathIn,
-	localPackSource,
+	localPackSources,
 	rowsDroppedFromFile,
-	sourceOf,
+	isContentCsv,
+	sourcesIn,
 	translatedRowsDropped,
 	withinPack,
 	type FileChange,
@@ -241,7 +242,7 @@ async function rowChangesOfUpdate(
 	const out: { key: string; change: RowChange }[] = [];
 	for (const file of files) {
 		const path = localPathIn(localPack, file.path);
-		if (!path.endsWith('.csv') || !(await storage.exists(path))) continue;
+		if (!isContentCsv(path) || !(await storage.exists(path))) continue;
 		const rows = graph.rows.filter((row) => `${row.root}/${row.file}` === path);
 		const changes = rowChangesInFile(await storage.read(path), decoder.decode(file.bytes));
 		for (const [id, cells] of changes)
@@ -604,12 +605,14 @@ async function sourceClash(
 	pack: string,
 	staged: StagedFile[],
 ): Promise<UpdateError | null> {
-	const local = await localPackSource(storage, pack);
-	if (local === null) return null;
+	const held = await localPackSources(storage, pack);
+	const [local] = held;
+	if (local === undefined) return null;
 	const decoder = new TextDecoder();
 	for (const file of staged) {
-		const incoming = sourceOf(decoder.decode(file.bytes));
-		if (incoming !== null && incoming !== local)
+		if (!isContentCsv(file.path)) continue;
+		const incoming = sourcesIn(decoder.decode(file.bytes)).find((source) => !held.includes(source));
+		if (incoming !== undefined)
 			return {
 				kind: 'i18n',
 				key: 'settings.packs.sourceChanged',
@@ -645,9 +648,11 @@ function sourceClaimedElsewhere(
 	}
 	const decoder = new TextDecoder();
 	for (const file of staged) {
-		const incoming = sourceOf(decoder.decode(file.bytes));
-		const owner = incoming === null ? undefined : owners.get(incoming);
-		if (incoming !== null && owner !== undefined) return { source: incoming, owner };
+		if (!isContentCsv(file.path)) continue;
+		for (const source of sourcesIn(decoder.decode(file.bytes))) {
+			const owner = owners.get(source);
+			if (owner !== undefined) return { source, owner };
+		}
 	}
 	return null;
 }

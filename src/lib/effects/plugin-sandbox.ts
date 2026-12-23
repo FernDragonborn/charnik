@@ -49,6 +49,11 @@ const LOAD_STEP_BUDGET = 500;
  *  builtin mid-way needs a thread the host can kill, and derive is synchronous. */
 const CALL_BACKSTOP_MS = 50;
 const LOAD_BACKSTOP_MS = 250;
+/** One evaluation that took longer than this is a limit trip, whatever it counted and returned: the
+ *  last line behind both, for native work nobody listed (an object spread in a loop charges nothing).
+ *  It cannot shorten the stall, only stop it from coming back, since three trips disable a handler.
+ *  Twenty backstops, so a busy machine does not fail an honest handler that ends in milliseconds. */
+const STALL_MS = 1000;
 /** Characters or elements a builtin may read or return per step it is charged. A step is about ten
  *  thousand branches of plugin code; a builtin walks sixteen thousand characters in far less, so the
  *  charge is generous to honest work, and the host's own parse of a ctx below that size costs none. */
@@ -80,7 +85,11 @@ let pending = 0;
 // once the host has refused a charge, every guarded builtin refuses BEFORE it runs: a handler that
 // catches the throw must not get the work done anyway, one throw later each time
 let exhausted = false;
-const sizeOf = (v) => (v !== null && v !== undefined && typeof v.length === "number" ? v.length : 0);
+const sizeOf = (v) => {
+	if (v === null || v === undefined) return 0;
+	if (typeof v.length === "number") return v.length;
+	return typeof v.size === "number" ? v.size : 0;
+};
 const charge = (units) => {
 	pending += units;
 	if (pending < PER_STEP) return;
@@ -115,12 +124,22 @@ const guard = (owner, names) => {
 guard(String.prototype, ["repeat", "padStart", "padEnd", "split", "replace", "replaceAll", "concat",
 	"normalize", "toLowerCase", "toUpperCase", "toLocaleLowerCase", "toLocaleUpperCase", "trim",
 	"trimStart", "trimEnd", "indexOf", "lastIndexOf", "includes", "match", "matchAll", "search",
-	"localeCompare", "toWellFormed", "isWellFormed"]);
+	"localeCompare", "toWellFormed", "isWellFormed", "slice", "substring", "substr", Symbol.iterator]);
 guard(Array.prototype, ["join", "toString", "toLocaleString", "sort", "toSorted", "reverse",
 	"toReversed", "fill", "splice", "toSpliced", "concat", "flat", "indexOf", "lastIndexOf",
-	"includes", "copyWithin", "with"]);
+	"includes", "copyWithin", "with", "slice", "map", "filter", "forEach", "some", "every", "reduce",
+	"reduceRight", "find", "findIndex", "findLast", "findLastIndex", "flatMap", "push", "unshift",
+	"shift", Symbol.iterator]);
 guard(Object.getPrototypeOf(Uint8Array.prototype), ["fill", "set", "sort", "toSorted",
-	"join", "indexOf", "lastIndexOf", "includes", "reverse", "toReversed", "copyWithin", "with"]);
+	"join", "indexOf", "lastIndexOf", "includes", "reverse", "toReversed", "copyWithin", "with",
+	"slice", "map", "filter", "forEach", "some", "every", "reduce", "reduceRight", "find",
+	"findIndex", "findLast", "findLastIndex", Symbol.iterator]);
+// a spread of a collection asks for its iterator, so the iterator is what is charged
+guard(Map.prototype, ["forEach", "entries", "keys", "values", Symbol.iterator]);
+guard(Set.prototype, ["forEach", "entries", "keys", "values", "union", "intersection", "difference",
+	"symmetricDifference", "isSubsetOf", "isSupersetOf", "isDisjointFrom", Symbol.iterator]);
+guard(globalThis, ["encodeURI", "encodeURIComponent", "decodeURI", "decodeURIComponent", "escape",
+	"unescape", "parseInt", "parseFloat"]);
 guard(RegExp.prototype, ["exec", "test"]);
 guard(JSON, ["parse", "stringify"]);
 guard(Object, ["keys", "values", "entries", "assign", "fromEntries", "getOwnPropertyNames"]);
@@ -139,7 +158,23 @@ globalThis.WeakRef = undefined;
 globalThis.FinalizationRegistry = undefined;
 globalThis.performance = undefined;
 globalThis.eval = undefined;
+// arithmetic on a big integer is native work of any length behind one operator, which nothing here can
+// charge: no way to make one is left. A literal is refused before main.js runs (BIGINT_LITERAL), so the
+// constructors that would compile a new one from text go too.
+for (const name of ["BigInt", "BigInt64Array", "BigUint64Array"]) delete globalThis[name];
+delete DataView.prototype.getBigInt64;
+delete DataView.prototype.getBigUint64;
+for (const made of [function () {}, async function () {}, function* () {}, async function* () {}])
+	defineProperty(Object.getPrototypeOf(made), "constructor",
+		{ value: undefined, writable: false, configurable: false });
+delete globalThis.Function;
 `;
+
+/** A big integer written out (`10n`, `0xffn`). Read over the whole text, a string or a comment included:
+ *  a refusal by mistake says what to change, a literal let through could hold the app for minutes. */
+const BIGINT_LITERAL = /(?<![\w$])(?:0[xob][\da-f_]+|\d[\d_]*)n(?![\w$])/i;
+const BIGINT_REFUSED =
+	'big integers (a number written with n after it) are not available to plugins';
 
 /** What the interrupt handler counts against during one `evalCode` — re-armed before each. */
 interface StepBudget {
@@ -224,6 +259,7 @@ const now = (): number => (typeof performance !== 'undefined' ? performance.now(
  *  Returns an error string instead of throwing (the caller degrades). */
 function bootPlugin(mod: QuickJSWASMModule, p: LoadedPlugin): string | null {
 	disposePlugin(p);
+	if (BIGINT_LITERAL.test(p.code)) return `main.js failed to load: ${BIGINT_REFUSED}`;
 	const runtime = mod.newRuntime();
 	runtime.setMemoryLimit(MEMORY_LIMIT);
 	runtime.setMaxStackSize(STACK_LIMIT);
@@ -261,9 +297,10 @@ function bootPlugin(mod: QuickJSWASMModule, p: LoadedPlugin): string | null {
 	}
 	setup.value.dispose();
 
+	const mainStarted = now();
 	const main = context.evalCode(p.code, 'main.js');
 	p.bootSteps += p.budget.used;
-	if (!main.error && overran(p.budget)) {
+	if (!main.error && (overran(p.budget) || now() - mainStarted > STALL_MS)) {
 		main.value.dispose();
 		disposePlugin(p);
 		return `main.js failed to load: ${OVER_BUDGET}`;
@@ -358,11 +395,13 @@ function callPlugin(
 	})()`;
 
 	armBudget(p.budget, CALL_STEP_BUDGET, CALL_BACKSTOP_MS);
+	const started = now();
 	const res = context.evalCode(code, 'charnik-call.js');
+	const stalled = now() - started > STALL_MS;
 	const steps = rebootSteps + p.budget.used;
 	// a handler that caught the over-budget throw still tripped the limit: what it returned is not
 	// believed
-	if (!res.error && overran(p.budget)) {
+	if (!res.error && (stalled || overran(p.budget))) {
 		res.value.dispose();
 		disposePlugin(p);
 		return { ok: false, reason: OVER_BUDGET, steps };

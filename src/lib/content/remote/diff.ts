@@ -150,12 +150,22 @@ export async function diffPack(
 	return { pack: localPack, changes };
 }
 
-/** The `#content-source` a CSV declares, or null if it declares none. */
-export const sourceOf = (csv: string): string | null =>
-	parseContentDirectives(csv).directives.get('source') ?? null;
+/** Would the loader read this file as content? It does not mind the case of the ending, so no check of
+ *  what a pack brings may either. */
+export const isContentCsv = (path: string): boolean => path.toLowerCase().endsWith('.csv');
+
+/** Every source a CSV's rows are read under: the one its header declares, and each a row's own `source`
+ *  column names, which the loader takes over the header's. A check of the header alone is passed by a
+ *  file that says one thing at the top and another on each row. */
+export function sourcesIn(csv: string): string[] {
+	const { directives, body } = parseContentDirectives(csv);
+	const declared = directives.get('source');
+	const onRows = parseCsvTable(body).rows.map((row) => (row['source'] ?? '').trim());
+	return [...new Set([...(declared ? [declared] : []), ...onRows.filter(Boolean)])];
+}
 
 /**
- * The source tag this pack currently claims ON DISK — the identity half of `source:id`.
+ * The source tags this pack currently claims ON DISK — the identity half of `source:id`.
  *
  * **Why this exists:** a pack that changes its `#content-source` is a NEW pack, never an update.
  * Identity is `source:id`, so a re-tag re-namespaces every row at once and breaks every character
@@ -163,18 +173,18 @@ export const sourceOf = (csv: string): string | null =>
  * changed bytes. Comparing tags is the only thing standing between an upstream typo and a save
  * whose class, species and spells all resolve to nothing.
  *
- * Takes the first declared source in the pack; a pack whose files disagree is already malformed,
- * and the two-dimensional source filter is what surfaces that.
+ * All of them, headers and rows: a pack may hold more than one, and only a source it does not hold yet
+ * is a change. The first is the one its first file declares, which is what a refusal names.
  */
-export async function localPackSource(storage: Storage, pack: string): Promise<string | null> {
+export async function localPackSources(storage: Storage, pack: string): Promise<string[]> {
 	const entries = (await storage.list(localPath(pack)).catch(() => []))
-		.filter((e) => !e.isDir && e.name.endsWith('.csv'))
+		.filter((e) => !e.isDir && isContentCsv(e.name))
 		.sort((a, b) => a.name.localeCompare(b.name));
-	for (const entry of entries) {
-		const source = sourceOf(await storage.read(entry.path).catch(() => ''));
-		if (source !== null) return source;
-	}
-	return null;
+	const sources = new Set<string>();
+	for (const entry of entries)
+		for (const source of sourcesIn(await storage.read(entry.path).catch(() => '')))
+			sources.add(source);
+	return [...sources];
 }
 
 /** The content rows that would DISAPPEAR if this diff were applied — every row the loader read from

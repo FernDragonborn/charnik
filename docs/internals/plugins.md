@@ -323,7 +323,10 @@ down with it.
   syntactically but no module loader is registered and its promise can never settle (the job
   queue is never drained) — it loads nothing; the `eval` BINDING is removed (`typeof eval` is
   `undefined`) while the engine's eval intrinsic stays on internally, because the host boundary
-  itself is an eval call.
+  itself is an eval call. `Function` and every function's `constructor` are gone with it.
+- **No big integers.** `10n`, `BigInt` and the `BigInt64` arrays are not available: one operator on
+  them is native work of any length, which no budget can see. A `main.js` with such a literal
+  anywhere in it, a string or a comment included, is refused at load and says so.
 - **The boundary is a single JSON string.** Your handler's return value is `JSON.stringify`-d
   inside the sandbox and the host parses ONE string (size-capped before parse) — the host never
   walks live sandbox objects (no getter runs host-side during extraction). Return plain JSON;
@@ -342,9 +345,10 @@ down with it.
   infinite loop spends its 100 in about 5 ms. Behind the counts sit wall-clock backstops (50 ms a
   call, 100 ms a computation) for what a step cannot see. A native builtin runs between two
   checks, so every builtin whose work grows with its input — `repeat`, `join`, `JSON.stringify`,
-  `split`, `sort` and the rest — charges a step per 16 Ki characters or elements it reads and
+  `split`, `sort`, `slice`, `map`, a spread and the rest — charges a step per 16 Ki characters or elements it reads and
   returns, and throws once the budget is spent. A call that ends over its budget is a limit trip
-  whatever it returned, catching that throw included; so is a `main.js` that does at load. Stay well under; a handler is arithmetic, not a simulation. The engine's check counter runs on across calls, so the same call
+  whatever it returned, catching that throw included; so is a `main.js` that does at load, and any single run
+  that took over a second. Stay well under; a handler is arithmetic, not a simulation. The engine's check counter runs on across calls, so the same call
   can land one step either side of where it landed last time: a handler near 100 steps passes in
   one session and fails in the next. Keep a margin — that boundary is the only place the count
   is not exact.

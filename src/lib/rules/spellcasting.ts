@@ -287,6 +287,10 @@ export function spellbookCopyCost(level: number, percent = 100): { hours: number
 	return { hours: (2 * level * percent) / 100, gp: (50 * level * percent) / 100 };
 }
 
+/** The most slots of one level a sheet holds. Each is a pip to draw, and the count comes from a
+ *  character's file or a class table: far past any table, and short of what hangs the page. */
+const MAX_SLOTS_PER_LEVEL = 50;
+
 /**
  * The table's slot counts plus the slots a feature gave on top of them (`play.spellSlotsGained`).
  * A gained slot is a slot of that level and nothing less: it is spent, upcast into and shown like
@@ -297,12 +301,12 @@ export function withGainedSlots(
 	counts: readonly number[],
 	gained: Readonly<Record<string, number>>,
 ): number[] {
-	const out = [...counts];
+	const out = counts.map((count) => Math.min(count, MAX_SLOTS_PER_LEVEL));
 	for (let level = 1; level <= MAX_SLOT_LEVEL; level++) {
 		const extra = gained[String(level)] ?? 0;
 		if (extra <= 0) continue;
 		while (out.length < level) out.push(0);
-		out[level - 1] = (out[level - 1] ?? 0) + extra;
+		out[level - 1] = Math.min((out[level - 1] ?? 0) + extra, MAX_SLOTS_PER_LEVEL);
 	}
 	return out;
 }

@@ -24,6 +24,9 @@ describe('the log tail in a report', () => {
 		expect(redactText('write failed path=C:\\Users\\fern\\Documents\\charnik\\x')).toBe(
 			'write failed path=C:\\Users\\<user>\\Documents\\charnik\\x',
 		);
+		expect(redactText('copy C:\\Users\\Jo Van Dorn\\charnik\\x failed')).toBe(
+			'copy C:\\Users\\<user>\\charnik\\x failed',
+		);
 		expect(redactText('/home/fern/charnik/characters/karroth-the-red/character.json')).toBe(
 			'/home/<user>/charnik/characters/<character>/character.json',
 		);

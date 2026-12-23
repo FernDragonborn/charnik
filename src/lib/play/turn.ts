@@ -30,6 +30,10 @@ const withTurn = (character: Character, turn: Partial<CharacterPlay['turn']>): C
 	play: { ...character.play, turn: { ...character.play.turn, ...turn } },
 });
 
+/** The most of one kind a turn can hold. Each is a button on the turn bar, and the number comes from a
+ *  character's file or a content effect: without a cap a million of them hang the sheet that opens. */
+const MAX_TURN_SLOTS = 20;
+
 /**
  * How many pips each slot has this turn: one, plus what standing effects add (Haste → +1 action, a
  * `flat_bonus:<slot>+N` fact) and what was granted for this turn only (Action Surge — play-state, so
@@ -45,6 +49,8 @@ export function turnSlotMax(
 		for (const fact of sheet.facts.numeric)
 			if (fact.op === 'add' && fact.amount !== undefined && Object.hasOwn(max, fact.target))
 				max[fact.target as keyof typeof max] += fact.amount;
+	for (const slot of Object.keys(max) as ActionSlot[])
+		max[slot] = Math.min(max[slot], MAX_TURN_SLOTS);
 	return max;
 }
 
