@@ -723,6 +723,9 @@ good", so they are pinned here and every component follows them.
     toaster at its head (`anchorNotices`, `#lib/toast/notice-anchor`): the builder's inspector puts
     every card under its title, at the pane's width — as a column, as a drawer and on the phone.
     While no such pane is on screen, the card keeps the toaster's own place.
+    **A card never stops the list under it**: a finger drawn up or down on it and a wheel turned over
+    it scroll what lies beneath (`scrollUnderToast`), and a swipe sideways puts the card away. A press
+    stays the card's own, or it would cast the row that happens to lie there.
 21. **A dashed border means optional capacity: something can go here.** It is neutral, not a
     required-choice warning. Empty builder slots, an optional portrait or custom class, and the
     roller's additive controls use the strong muted border token. Required choices are named in the

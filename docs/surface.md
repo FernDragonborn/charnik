@@ -8,7 +8,7 @@ BEFORE writing a CSS class or a TS helper, so existing ones get reused instead o
 Regenerate with `pnpm surface`. Covers `src/lib` only (routes/tests excluded),
 EXCEPT the duplicate-suspects section, which scans all of `src`.
 
-## Duplicate suspects (163)
+## Duplicate suspects (164)
 
 Review list, NOT a gate: same names / identical bodies / identical literal arrays in
 2+ files. Before adding to it, check whether the shared home already exists; before
@@ -120,6 +120,7 @@ reused for genuinely different things) — judge, then either merge or leave.
 - `KINDS` ×2 — src/routes/dev/table-question/+page.svelte · src/routes/table/AskComposer.svelte
 - `left` ×2 — src/lib/play/last-charge.ts · src/routes/dev/durable-write/+page.svelte
 - `line` ×2 — src/lib/styles/theme-mapping.ts · src/routes/dev/roller/+page.svelte
+- `LINE_PX` ×2 — src/lib/actions/scrollUnderToast.ts · src/lib/actions/wheelSideways.ts
 - `listDrafts` ×2 — src/lib/character/draft-repository.ts · src/lib/drafts/store.ts
 - `listOf` ×2 — src/lib/content/column-reading.ts · src/test-support/touch.ts
 - `localizedName` ×2 — src/lib/content/detail.ts · src/lib/content/names.ts
@@ -671,7 +672,7 @@ A shared class lives in exactly ONE place. Reuse before making a scoped lookalik
 - `function simulateUpdateAvailable` — Dev-only: light the update chip without a published release, to preview its styling/states.
 - `function installUpdate` — Download + install the update the last check found, reporting progress; Rust restarts into the * new version when it …
 
-## Library functions & types (270 modules)
+## Library functions & types (271 modules)
 
 ### `src/lib/actions/anchored.ts`
 
@@ -769,6 +770,10 @@ A shared class lives in exactly ONE place. Reuse before making a scoped lookalik
 ### `src/lib/actions/rowGrid.ts`
 
 - `const rowGrid`
+
+### `src/lib/actions/scrollUnderToast.ts`
+
+- `function scrollUnderToast`
 
 ### `src/lib/actions/spendDismissingPress.ts`
 
@@ -3263,4 +3268,4 @@ A shared class lives in exactly ONE place. Reuse before making a scoped lookalik
 - `function offerWebUpdates` — Offer the waiting version now and whenever one finishes installing; ask for one on every return.
 
 ---
-_69 tokens · 123 global classes · 66 components · 1951 exports across 291 modules · 163 duplicate suspects._
+_69 tokens · 123 global classes · 66 components · 1952 exports across 292 modules · 164 duplicate suspects._

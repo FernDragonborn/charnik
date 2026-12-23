@@ -2,7 +2,8 @@
 
 > Tracker. Screens, the builder, accessibility and UI copy. The contracts are
 > [`../internals/ui.md`](../internals/ui.md); the ORDER is [`plan.md`](../plan.md) ▸ Implementation order.
-> Every open item gates 0.9.0, except ONBOARD, which is the 0.10.0 release's.
+> Every open item gates 0.9.0, except ONBOARD, which is the 0.10.0 release's, and RTL-READING and
+> PICK-CONTROL-STUDY, which no release waits for.
 
 - [ ] **UKRAINIAN-TYPE · the Ukrainian text feels set in another type than the English.** A
   report: the Ukrainian reads differently from the English, and in some places — not yet named — the
@@ -13,15 +14,6 @@
   locales side by side; pick a display face with Cyrillic (or one face for both) and ship the font files
   with the app so every machine draws the same type; then ask where the text looked unformatted and
   drive those screens in Ukrainian.
-
-- [ ] **SPELL-LIST-SCROLL · the spell list sometimes stops scrolling.** A player's report: the list
-  of spells stops scrolling now and then, with no pattern they could see. Which screen, which input
-  and which width are not known yet. One cause is found and gone: the rows of chips above the
-  builder's list (schools, and the jump between sections) took every wheel turn once they
-  overflowed, even with nothing left to move, so the wheel was dead wherever the pointer rested on
-  them — which happened only at some widths and with some schools present. **Left:** a finger
-  reproduction — the play screen's Spells and the spellbook, after a menu or a drawer was opened and closed — then the
-  cause; a container left with `overflow` or a scroll lock not released is where to look first.
 
 - [ ] **RTL-READING · the app read right to left, once its interface is settled.** The interface
   is still moving, so mirroring it now is work the next layout change undoes — the maintainer's

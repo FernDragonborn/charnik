@@ -66,6 +66,7 @@
 	import { externalLinkToOpen, shouldCancelNavigation } from '#lib/util/links.ts';
 	import { onMount, onDestroy } from 'svelte';
 	import { keepFocusOnPage } from '#lib/actions/keepFocusOnPage.ts';
+	import { scrollUnderToast } from '#lib/actions/scrollUnderToast.ts';
 	import { watchInputModality } from '#lib/stores/input-modality.svelte.ts';
 	import {
 		detectPlatform,
@@ -621,7 +622,11 @@
 
 <!-- Translate + the compendium editor (3-column views) need the full viewport width; other routes stay
      centred to 1040px. A view flips `ui.fullBleed` while it needs the width. -->
-<svelte:document {@attach () => keepFocusOnPage()} {@attach () => watchInputModality()} />
+<svelte:document
+	{@attach () => keepFocusOnPage()}
+	{@attach () => watchInputModality()}
+	{@attach () => scrollUnderToast()}
+/>
 
 <main
 	id="main"
@@ -689,6 +694,7 @@
 	richColors
 	closeButton
 	toastOptions={{ duration: 6000 }}
+	swipeDirections={['left', 'right']}
 />
 
 <style>
