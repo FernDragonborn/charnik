@@ -16,6 +16,12 @@
 	// and do not repeat below — a row in two places is two answers to where it is. Everything else
 	// keeps its section, because a section IS the grouping; what a player may now override is the
 	// order INSIDE one.
+	//
+	// The list opens FOLDED to its first rows, since a high-level sheet's features run for screens. It
+	// is cut by rows and not by height, so the text of an opened row is never cut; the next row shows
+	// through a fade, and a press there opens the rest.
+	import { tick } from 'svelte';
+	import { REVEAL_ROW } from '#lib/combat/reveal-row.ts';
 	import { provenance } from '#lib/actions/provenance.ts';
 	import { _ } from '#lib/i18n/index.ts';
 	import { app } from '#lib/stores/app.svelte.ts';
@@ -104,6 +110,47 @@
 			: sectioned,
 	);
 
+	/** How many rows a folded list shows, and how many more it must hide to be worth folding. */
+	const FOLDED_ROWS = 8;
+	const WORTH_FOLDING = 3;
+	const total = $derived(groups.reduce((sum, g) => sum + g.items.length, 0));
+	/** Every pinned row stays in sight, however many there are. */
+	const shownWhenFolded = $derived(
+		Math.max(FOLDED_ROWS, groups.find((g) => g.key === PINNED)?.items.length ?? 0),
+	);
+	const foldable = $derived(!only && total >= shownWhenFolded + WORTH_FOLDING);
+	const folded = $derived(foldable && !combat.featureView.unfolded);
+	/** Where each group's first row stands in the whole list. */
+	const startOf = $derived(
+		new Map(
+			groups.map((g, at) => [
+				g.key,
+				groups.slice(0, at).reduce((sum, before) => sum + before.items.length, 0),
+			]),
+		),
+	);
+	const positionOf = (key: string, at: number) => (startOf.get(key) ?? 0) + at;
+	let list = $state<HTMLElement | null>(null);
+	let foldPress = $state<HTMLElement | null>(null);
+
+	async function toggleFold() {
+		const opening = folded;
+		combat.featureView.setUnfolded(opening);
+		await tick();
+		// reading goes on from the first row that was hidden; folding keeps the press in sight
+		if (opening)
+			list
+				?.querySelectorAll<HTMLElement>('summary')
+				[shownWhenFolded]?.focus({ preventScroll: true });
+		else foldPress?.scrollIntoView({ block: 'nearest' });
+	}
+	/** The search opens a feature by its row, and the row may be under the fold. */
+	$effect(() => {
+		const reveal = () => combat.featureView.setUnfolded(true);
+		list?.addEventListener(REVEAL_ROW, reveal);
+		return () => list?.removeEventListener(REVEAL_ROW, reveal);
+	});
+
 	/** A drag rewrites ONE group; the saved order is the flat concatenation of every group after it,
 	 *  so one array keeps serving all of them. */
 	function reorder(groupKey: string, ids: string[]) {
@@ -118,144 +165,204 @@
 		dragging?.key === g.key ? dragging.items : g.items.map((f) => ({ id: idOf(f), f }));
 </script>
 
-{#each groups as group (group.key)}
-	{#if !only}<div class="feature-section eyebrow">{$_(`combat.features.${group.key}`)}</div>{/if}
-	<div
-		class="dnd-rows"
-		use:dragMotion={layoutControls}
-		use:dndzone={{
-			dragDisabled: !layoutControls || !!only,
-			items: itemsFor(group),
-			// one dnd type PER GROUP, so a row cannot be dropped into a section it does not belong to. A
-			// shared type let it: the target zone accepted the row, the next derive put it back where its
-			// section says it lives, and the library — no longer owning that element — never lifted the
-			// `visibility: hidden` it drags with, leaving the feature invisible until a reload.
-			type: `feature-row-${group.key}`,
-			// on a finger a drag is TAKEN, not started: hold still and the row becomes yours to move.
-			// The wait is shown by `dragMotion`'s ring and must stay its two halves added up.
-			delayTouchStart: touchHoldMs(),
-			flipDurationMs: 150,
-			dropTargetStyle: {},
-			...NO_LIBRARY_TAB_STOPS,
-			morphDisabled: true,
-		}}
-		onconsider={(e) => (dragging = { key: group.key, items: e.detail.items })}
-		onfinalize={(e) => {
-			dragging = null;
-			reorder(
-				group.key,
-				e.detail.items.map((i) => i.id),
-			);
-		}}
-	>
-		{#each itemsFor(group) as item (item.id)}
-			{@const f = item.f}
-			{@const prose = describedProse(f.row, app.activeLocale)}
-			{@const id = idOf(f)}
-			<div
-				class="row-wrap"
-				data-ref={f.row.effectiveId}
-				use:contextAct={{
-					touch: !layoutControls,
-					open: (e) =>
-						combat.menus.openRowMenu(
-							{
-								title: nameOf(f),
-								pin: {
-									on: combat.featureView.isPinned(id),
-									toggle: () => combat.featureView.togglePinned(id),
-								},
-								compendium: articleHref(f.row.effectiveId),
-								words: { rowId: id, original: localizedProse(f.row, 'text', app.activeLocale) },
-							},
-							e,
-						),
-				}}
+<div class="feature-list" bind:this={list}>
+	{#each groups as group (group.key)}
+		{#if !only}<div
+				class="feature-section eyebrow"
+				class:under-fold={folded && positionOf(group.key, 0) >= shownWhenFolded}
 			>
-				<details class="feature-item">
-					<!-- the same row a panel uses everywhere else (`.combat-row` in components.css): name on
+				{$_(`combat.features.${group.key}`)}
+			</div>{/if}
+		<div
+			class="dnd-rows"
+			use:dragMotion={layoutControls}
+			use:dndzone={{
+				dragDisabled: !layoutControls || !!only,
+				items: itemsFor(group),
+				// one dnd type PER GROUP, so a row cannot be dropped into a section it does not belong to. A
+				// shared type let it: the target zone accepted the row, the next derive put it back where its
+				// section says it lives, and the library — no longer owning that element — never lifted the
+				// `visibility: hidden` it drags with, leaving the feature invisible until a reload.
+				type: `feature-row-${group.key}`,
+				// on a finger a drag is TAKEN, not started: hold still and the row becomes yours to move.
+				// The wait is shown by `dragMotion`'s ring and must stay its two halves added up.
+				delayTouchStart: touchHoldMs(),
+				flipDurationMs: 150,
+				dropTargetStyle: {},
+				...NO_LIBRARY_TAB_STOPS,
+				morphDisabled: true,
+			}}
+			onconsider={(e) => (dragging = { key: group.key, items: e.detail.items })}
+			onfinalize={(e) => {
+				dragging = null;
+				reorder(
+					group.key,
+					e.detail.items.map((i) => i.id),
+				);
+			}}
+		>
+			{#each itemsFor(group) as item, at (item.id)}
+				{@const position = positionOf(group.key, at)}
+				{@const f = item.f}
+				{@const prose = describedProse(f.row, app.activeLocale)}
+				{@const id = idOf(f)}
+				<div
+					class="row-wrap"
+					class:peek={folded && position === shownWhenFolded}
+					class:under-fold={folded && position > shownWhenFolded}
+					inert={folded && position >= shownWhenFolded}
+					data-ref={f.row.effectiveId}
+					use:contextAct={{
+						touch: !layoutControls,
+						open: (e) =>
+							combat.menus.openRowMenu(
+								{
+									title: nameOf(f),
+									pin: {
+										on: combat.featureView.isPinned(id),
+										toggle: () => combat.featureView.togglePinned(id),
+									},
+									compendium: articleHref(f.row.effectiveId),
+									words: { rowId: id, original: localizedProse(f.row, 'text', app.activeLocale) },
+								},
+								e,
+							),
+					}}
+				>
+					<details class="feature-item">
+						<!-- the same row a panel uses everywhere else (`.combat-row` in components.css): name on
 					     the left, its figures on the right. A feature carries no second line, so the grid's
 					     lower cells simply stay empty rather than the row growing its own look. -->
-					<summary class="combat-row">
-						<!-- INSIDE the summary, unlike every other panel's: this row opens, and a handle
+						<summary class="combat-row">
+							<!-- INSIDE the summary, unlike every other panel's: this row opens, and a handle
 						     anchored to the whole <details> would run the height of the expanded prose. The
 						     pin beside it already sets the precedent that a summary hosts real controls. -->
-						{#if layoutControls}
-							<RowGrip
-								panel={ROW_PANEL.features}
-								{id}
-								name={nameOf(f)}
-								onmove={(by) =>
-									combat.layout.moveRow(ROW_PANEL.features, group.items.map(idOf), id, by)}
-							/>
-						{/if}
-						<span class="row-name">{nameOf(f)}</span>
-						<span class="feature-meta">
-							<!-- what tells this row apart inside its group, and the class level it arrived at. A
+							{#if layoutControls}
+								<RowGrip
+									panel={ROW_PANEL.features}
+									{id}
+									name={nameOf(f)}
+									onmove={(by) =>
+										combat.layout.moveRow(ROW_PANEL.features, group.items.map(idOf), id, by)}
+								/>
+							{/if}
+							<span class="row-name">{nameOf(f)}</span>
+							<span class="feature-meta">
+								<!-- what tells this row apart inside its group, and the class level it arrived at. A
 							     trait or a feat has no level and shows none. -->
-							{#if group.mixed}<span class="combat-row-marker">{qualifierOf(f)}</span>{/if}
-							{#if f.at !== undefined}<span class="combat-row-hint">{f.at}</span>{/if}
-							<!-- the pin is a real button beside the name, not inside the summary's click: a
+								{#if group.mixed}<span class="combat-row-marker">{qualifierOf(f)}</span>{/if}
+								{#if f.at !== undefined}<span class="combat-row-hint">{f.at}</span>{/if}
+								<!-- the pin is a real button beside the name, not inside the summary's click: a
 							     control nested in a control is what cost the keyboard its walk before. A pinned
 							     feature keeps its star outside Arrange, as a pinned spell does (P23). -->
-							{#if layoutControls || combat.featureView.isPinned(id)}
-								<button
-									class="feature-pin"
-									class:on={combat.featureView.isPinned(id)}
-									aria-pressed={combat.featureView.isPinned(id)}
-									use:provenance={$_(
-										combat.featureView.isPinned(id)
-											? 'combat.features.unpin'
-											: 'combat.features.pin',
-									)}
-									aria-label={$_(
-										combat.featureView.isPinned(id)
-											? 'combat.features.unpin'
-											: 'combat.features.pin',
-									)}
-									onclick={(e) => {
-										e.preventDefault();
-										combat.featureView.togglePinned(id);
-									}}
-								>
-									<Icon
-										name="star"
-										size={12}
-										{...combat.featureView.isPinned(id) ? { fill: 'currentColor' } : {}}
-									/>
-								</button>
-							{/if}
-						</span>
-					</summary>
-					<!-- ArticleProse, not a plain <p>: a feature's text is Markdown in user-owned CSV, and
+								{#if layoutControls || combat.featureView.isPinned(id)}
+									<button
+										class="feature-pin"
+										class:on={combat.featureView.isPinned(id)}
+										aria-pressed={combat.featureView.isPinned(id)}
+										use:provenance={$_(
+											combat.featureView.isPinned(id)
+												? 'combat.features.unpin'
+												: 'combat.features.pin',
+										)}
+										aria-label={$_(
+											combat.featureView.isPinned(id)
+												? 'combat.features.unpin'
+												: 'combat.features.pin',
+										)}
+										onclick={(e) => {
+											e.preventDefault();
+											combat.featureView.togglePinned(id);
+										}}
+									>
+										<Icon
+											name="star"
+											size={12}
+											{...combat.featureView.isPinned(id) ? { fill: 'currentColor' } : {}}
+										/>
+									</button>
+								{/if}
+							</span>
+						</summary>
+						<!-- ArticleProse, not a plain <p>: a feature's text is Markdown in user-owned CSV, and
 			     printing it stripped collapsed every blank line into one wall of a paragraph. The
 			     EffectsPanel's ⓘ already reuses it for the same reason (UBUG-7). -->
-					<!-- the same rewrite control the compendium article carries, and BEFORE the prose so its
+						<!-- the same rewrite control the compendium article carries, and BEFORE the prose so its
 			     floated pencil lands at the text's top-right. This is where a feature is actually READ
 			     — mid-session, on the panel — so a table's own wording has to be reachable from here
 			     and not only from the browsing view. `original` is the SHIPPED prose, never `prose`:
 			     that one is already the override. -->
-					<div class="feature-prose">
-						<OwnWords
-							rowId={id}
-							original={localizedProse(f.row, 'text', app.activeLocale)}
-							bind:rewriting={() => rewriting[id] ?? false, (open) => (rewriting[id] = open)}
-						/>
-						{#if !rewriting[id]}
-							{#if prose}<ArticleProse bodyMarkdown={prose} />{:else}<p class="feature-none">
-									{$_('combat.features.noText')}
-								</p>{/if}
-						{/if}
-					</div>
-				</details>
-			</div>
-		{/each}
-	</div>
-{:else}
-	<p class="feature-empty">{$_('combat.features.empty')}</p>
-{/each}
+						<div class="feature-prose">
+							<OwnWords
+								rowId={id}
+								original={localizedProse(f.row, 'text', app.activeLocale)}
+								bind:rewriting={() => rewriting[id] ?? false, (open) => (rewriting[id] = open)}
+							/>
+							{#if !rewriting[id]}
+								{#if prose}<ArticleProse bodyMarkdown={prose} />{:else}<p class="feature-none">
+										{$_('combat.features.noText')}
+									</p>{/if}
+							{/if}
+						</div>
+					</details>
+				</div>
+			{/each}
+		</div>
+	{:else}
+		<p class="feature-empty">{$_('combat.features.empty')}</p>
+	{/each}
+</div>
+{#if foldable}
+	<button
+		class="fold-press"
+		class:over-peek={folded}
+		aria-expanded={!folded}
+		bind:this={foldPress}
+		onclick={toggleFold}
+	>
+		<span class="fold-word">
+			{folded
+				? $_('combat.features.showAll', { values: { count: total } })
+				: $_('combat.features.fold')}
+			<Icon name={folded ? 'chevron-down' : 'chevron-up'} size={14} />
+		</span>
+	</button>
+{/if}
 
 <style>
+	.under-fold {
+		display: none;
+	}
+	.peek {
+		mask-image: linear-gradient(to bottom, black, transparent 90%);
+	}
+	/* folded, the press lies over the fading row as well: the fade itself is what opens the list */
+	.fold-press {
+		position: relative;
+		display: flex;
+		align-items: flex-end;
+		justify-content: center;
+		width: 100%;
+		min-height: var(--size-touch);
+		padding: 0 0 var(--space-1);
+		border: 0;
+		background: none;
+		color: var(--color-text-muted);
+		font: inherit;
+		font-size: var(--font-size-xs);
+		cursor: pointer;
+	}
+	.fold-press.over-peek {
+		margin-top: calc(-1 * var(--space-6));
+	}
+	.fold-press:hover {
+		color: var(--color-text);
+	}
+	.fold-word {
+		display: inline-flex;
+		align-items: center;
+		gap: var(--space-1);
+	}
 	.feature-section {
 		font-size: var(--font-size-micro);
 		color: var(--color-text-muted);

@@ -886,7 +886,9 @@
 			"pin": "Pin above the rest",
 			"pinned": "Pinned",
 			"speciesTraits": "Species traits",
-			"unpin": "Unpin"
+			"unpin": "Unpin",
+			"showAll": "All {count}",
+			"fold": "Fold"
 		},
 		"forms": {
 			"choose": "Choose the form to assume. Nothing is spent until you take one.",

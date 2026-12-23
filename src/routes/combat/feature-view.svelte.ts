@@ -41,6 +41,9 @@ export class FeatureView {
 	pinned = $derived(
 		new Set<string>(this.ui ? arrangementOf(this.ui, playLayout.screen).featuresPinned : []),
 	);
+	/** The highest class level first: what a player looks up is what they gained lately. What no level
+	 *  granted follows, in the order it was gathered. */
+	newestFirst = $derived(this.features.toSorted((a, b) => (b.at ?? 0) - (a.at ?? 0)));
 	isHidden = (id: string): boolean => this.hidden.has(id);
 	isPinned = (id: string): boolean => this.pinned.has(id);
 
@@ -91,5 +94,14 @@ export class FeatureView {
 
 	/** What the panel renders: everything the player has not hidden. Pinning is a GROUPING and stays
 	 *  the panel's own job — this says what exists, not where it sits. */
-	visible = $derived(this.features.filter((f) => !this.hidden.has(featureKey(f))));
+	visible = $derived(this.newestFirst.filter((f) => !this.hidden.has(featureKey(f))));
+
+	/** Whose list stands unfolded — a character, so opening another one starts folded again. */
+	private unfoldedFor = $state<string | null>(null);
+	get unfolded(): boolean {
+		return this.unfoldedFor !== null && this.unfoldedFor === this.getCharacter()?.id;
+	}
+	setUnfolded = (open: boolean) => {
+		this.unfoldedFor = open ? (this.getCharacter()?.id ?? null) : null;
+	};
 }

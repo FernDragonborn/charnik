@@ -5,7 +5,7 @@
  * constructor callbacks — the column order round-trips onto the character's `ui.panelColumns` and
  * the collapsed ids onto `ui.panelsCollapsed`, because the arrangement is per character.
  */
-import { movedOrder, orderRows } from '#lib/combat/row-order.ts';
+import { movedOrder, orderRows, ROW_PANEL, UNNAMED_ROWS } from '#lib/combat/row-order.ts';
 import type { CharacterUi } from '#lib/character/schema.ts';
 import { arrangementOf, editableArrangementOf } from '#lib/character/arrangement.ts';
 import { playLayout } from './play-layout.svelte.ts';
@@ -166,7 +166,13 @@ export class PanelLayout {
 	/** Apply this panel's saved order to the rows it has right now — the one call a panel's list
 	 *  makes, so no view-model has to remember both halves of the reconciliation. */
 	ordered = <T>(panel: string, rows: readonly T[], idOf: (row: T) => string): T[] =>
-		orderRows(rows, idOf, this.rowOrder(panel));
+		orderRows(
+			rows,
+			idOf,
+			this.rowOrder(panel),
+			// a feature just gained stands first, never under the fold of a list arranged before it
+			panel === ROW_PANEL.features ? UNNAMED_ROWS.first : UNNAMED_ROWS.last,
+		);
 	setRowOrder = (panel: string, ids: string[]) => {
 		const ui = this.ui();
 		if (ui) editableArrangementOf(ui, playLayout.screen).rowOrder[panel] = ids;

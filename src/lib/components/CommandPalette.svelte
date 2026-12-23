@@ -1,4 +1,6 @@
 <script lang="ts">
+	import { REVEAL_ROW } from '#lib/combat/reveal-row.ts';
+	import { tick } from 'svelte';
 	import { focusBack } from '#lib/stores/input-modality.svelte.ts';
 	// Ctrl/Cmd+K command + global content search. Pages navigate via the router; content is
 	// fuzzy-searched (name + article text) over the reactive content store and opens the entry
@@ -224,6 +226,9 @@
 		for (let tries = 0; tries < 40; tries++) {
 			const row = document.querySelector<HTMLElement>(selector);
 			if (row) {
+				// a list folded over this row opens for it
+				row.dispatchEvent(new CustomEvent(REVEAL_ROW, { bubbles: true }));
+				await tick();
 				row.scrollIntoView({ block: 'center' });
 				(row.querySelector<HTMLElement>(FOCUSABLE) ?? row).focus({ preventScroll: true });
 				return true;

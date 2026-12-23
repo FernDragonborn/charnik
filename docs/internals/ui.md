@@ -126,6 +126,14 @@ features, species traits, the background and feats are separate sections and nev
 row is a native `<details>`, which is everything a read-only list needs. `activeClassFeatures` lives
 there too, so the builder and the play sheet share one gate instead of two that drift.
 
+**It opens on the newest, folded.** Class features run from the highest class level down
+(`FeatureView.newestFirst`; `characterFeatures` itself keeps the order they were gained in), an order
+the player dragged stands over that, and a feature gained after it goes first. A long list shows its
+first rows and every pinned one; the next row fades under the press that opens the rest. It is cut by
+rows, never by height, so an opened text is whole. Whether it is unfolded lasts for the session and one
+character. The hidden rows stay in the document, inert: the search sends a row `REVEAL_ROW` before
+focusing it, and the list unfolds.
+
 **The inventory view is a card grid, not a list.** Items are cards in sections (equipped and attuned,
 weapons, consumables, gear, treasure), each with a category icon, the key stat, quantity, and its
 equipped or attuned badge — because an item is recognised by kind at a glance, where a spell is found
