@@ -66,6 +66,7 @@
 			<button
 				class="pill-btn"
 				class:accent={b.inspector.isOpen({ id: 'startingEquipment' })}
+				data-inspected={b.inspector.isOpen({ id: 'startingEquipment' }) || undefined}
 				onclick={() => b.inspector.toggle({ id: 'startingEquipment' })}
 			>
 				{$_('build.spec.startingEquipmentTitle')}
@@ -74,6 +75,7 @@
 		<button
 			class="pill-btn"
 			class:accent={b.inspector.isOpen({ id: 'inventory' })}
+			data-inspected={b.inspector.isOpen({ id: 'inventory' }) || undefined}
 			onclick={() => b.inspector.toggle({ id: 'inventory' })}
 		>
 			<Icon name="plus" size={12} /> {$_('build.inventory.add')}

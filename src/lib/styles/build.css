@@ -84,6 +84,14 @@
 	border-color: var(--color-accent);
 	background: var(--color-accent-soft);
 }
+/* In a walk the place the step is about is lit on the sheet: the slot itself, or the card whose small
+   button opened the step. Plain light, not the accent, which says "taken". */
+.build-page .guided [data-inspected]:not(.pill-btn),
+.build-page .guided .card:has(.pill-btn[data-inspected]) {
+	outline: var(--border-thick) solid color-mix(in srgb, var(--color-text) 55%, transparent);
+	outline-offset: 2px;
+	box-shadow: 0 0 18px color-mix(in srgb, var(--color-text) 16%, transparent);
+}
 /* An empty slot offers room for a choice; the todo list owns required-choice warnings. */
 .build-page .slot.empty {
 	border: var(--border-thin) dashed var(--color-border-strong);

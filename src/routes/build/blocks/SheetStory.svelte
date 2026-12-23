@@ -45,6 +45,7 @@
 		<button
 			class="slot notes"
 			class:active={b.inspector.isOpen({ id: 'notes' })}
+			data-inspected={b.inspector.isOpen({ id: 'notes' }) || undefined}
 			onclick={() => b.inspector.toggle({ id: 'notes' })}
 		>
 			<span class="eyebrow">{$_('build.story.heading')}</span>

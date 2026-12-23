@@ -136,6 +136,18 @@ describe.each(['5e', '5.5e'] as const)('cast actions · %s', (system) => {
 		expect(second.play.effects.map((effect) => effect.source)).toEqual([spell('shield_of_faith')]);
 	});
 
+	it('names the concentration a new spell replaces, and lets the cast be taken back', () => {
+		const first = castSpell(caster('cleric', 5), { spell: spell('bless') }, ctx);
+		expect(first.undoable).toBeUndefined();
+		expect(first.notices).toEqual([]);
+		const second = castSpell(first.character, { spell: spell('shield_of_faith') }, ctx);
+		expect(second.undoable).toBe(true);
+		expect(second.notices[0]?.rows).toEqual({
+			lost: spell('bless'),
+			spell: spell('shield_of_faith'),
+		});
+	});
+
 	it('re-casting Aid at full hit points keeps what the first cast gave', () => {
 		const c = caster('cleric', 5, (x) => (x.play.hp = { current: 30, temp: 0 }));
 		const max = derive(c).maxHp.value;

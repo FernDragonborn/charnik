@@ -382,7 +382,8 @@ on a phone, so arranging there never begins from nothing. Hidden tabs are kept p
 
 The two compact layouts share a fixed character block (`NarrowHead`), one line of controls and
 time or turn state (`PlayStrip`), and the last roll with the dice tray. The character block carries
-concentration, and the strip carries it while a save is owed. In a fight the strip becomes the turn: the turn takes
+concentration, and the strip carries it while a save is owed. A phone's bonus-action and reaction groups
+list the prepared spells cast with one, as Spells draws them. In a fight the strip becomes the turn: the turn takes
 a line of its own at full width with the round on it, and the rests leave the strip. The narrow
 desktop's Actions tab opens on the attacks (D1). The root layout uses 800px for its
 compact chrome. A component's own floor, such as 640px for the combat stat grid and settings tabs,
@@ -602,6 +603,7 @@ good", so they are pinned here and every component follows them.
 
 11. **A row's own state sits on the LEFT; a modifier on that state sits on the right.** The
     spellbook puts `EyeToggle`/`Pin` before the name and the "prepared" `Switch` after it;
+    a press among them, a near miss included, never opens the row (`EntryList`);
     `SkillRows` puts the proficiency dot before the name and `×2` expertise after it. "Taken" in a
     builder picker is the row's own state, so it goes left. Gold means taken/proficient/prepared
     everywhere, so a new control reuses it rather than inventing a colour.
@@ -788,7 +790,11 @@ that owes a lineage) becomes the next step. A step already passed that was done 
 background whose kit is a second line of starting equipment — moves to next as well, while a step the
 player skipped stays behind (`bringReopenedAhead`). Back, Skip for now and Next move the walk; Next moves
 on from an open step too, so a player who jumped ahead walks on from there. Any step can be opened from
-the list or from the sheet, the last Next finishes, and closing the inspector ends the walk. Point buy
+the list or from the sheet, and closing the inspector ends the walk. A step that was done and is owed again
+is said in a notice. The last step is the walk's own (`FINISH_STEP`): the name, what is still owed, and
+Create; no todo lands after it. While the walk is on, the sheet scrolls to the place the step is about
+(`show-inspected.svelte.ts`) and lights it: a place marks itself with `data-inspected`. A spell step opens
+the one section it asks from. Point buy
 and the standard array are one scores step, whichever method is on.
 
 **Nothing is picked blind, and that is the whole point of the page.** An option shows the reused

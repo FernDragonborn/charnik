@@ -12,6 +12,7 @@
 	import { page } from '$app/state';
 	import { resolve } from '$app/paths';
 	import { build } from './build-view-model.svelte';
+	import { scrollToInspected } from './show-inspected.svelte.ts';
 	import { loadCharacterBySlug } from '#lib/character/store.svelte.ts';
 	import { findDraftOf, loadDraft } from '#lib/character/draft-repository.ts';
 	import { getUserStorage } from '#lib/storage/provider.ts';
@@ -41,6 +42,14 @@
 	const INSPECTOR_TITLE = ['h2:not(.visually-hidden)', '.head'];
 
 	const b = build;
+
+	// in a walk the sheet shows the place the step is about, so it is never a hunt for what changed
+	let sheet = $state<HTMLElement | null>(null);
+	$effect(() => {
+		const target = b.inspector.target;
+		if (!b.guide.active || !target || !sheet) return;
+		return scrollToInspected(sheet);
+	});
 
 	// the sheet + inspector need the whole viewport width; hand it back on the way out (ARCH: a way
 	// in without a way out is a bug).
@@ -166,7 +175,7 @@
 		<BuildHead />
 
 		<div class="split">
-			<div class="sheet scrolly">
+			<div class="sheet scrolly" class:guided={b.guide.active} bind:this={sheet}>
 				<SheetOrigin />
 				<SheetAbilities />
 				<SheetVitals />
@@ -198,7 +207,7 @@
 				use:anchorNotices={{ title: INSPECTOR_TITLE }}
 				aria-label={$_('build.inspector.label')}
 			>
-				<Inspector />
+				<Inspector {create} />
 			</aside>
 		</div>
 	</section>
@@ -231,7 +240,9 @@
 		gap: var(--space-3-5);
 		overflow: auto;
 		min-height: 0;
-		padding-inline-end: var(--space-1);
+		/* room at both edges for an outline, which a scrolling box clips */
+		padding-inline: var(--space-1);
+		margin-inline-start: calc(-1 * var(--space-1));
 		/* the page ends at the window's bottom edge; the gap under the last card is the sheet's own */
 		padding-block-end: var(--space-5);
 	}

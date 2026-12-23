@@ -17,7 +17,7 @@
 	const active = $derived(b.inspector.isOpen({ id: 'abilities' }));
 </script>
 
-<div class="abilities">
+<div class="abilities" data-inspected={active || undefined}>
 	{#each ABILITIES as ab (ab)}
 		{@const block = b.sheet?.abilities[ab]}
 		{@const score = block?.score.value ?? b.draft.abilities[ab]}

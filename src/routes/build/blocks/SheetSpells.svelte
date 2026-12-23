@@ -58,7 +58,7 @@
 					})}</span
 				>
 			{/each}
-			<button class="pill-btn" class:accent={b.inspector.isOpen({ id: 'spells' })} onclick={open}>
+			<button class="pill-btn" class:accent={b.inspector.isOpen({ id: 'spells' })} data-inspected={b.inspector.isOpen({ id: 'spells' }) || undefined} onclick={open}>
 				{$_('build.spells.choose')}
 			</button>
 		</div>

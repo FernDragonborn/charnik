@@ -32,6 +32,7 @@
 		beside,
 		controls,
 		initiallyOpen = [],
+		askedKey = null,
 		playStack,
 	}: {
 		/** Pre-sorted; `key` is stable across a re-filter so an open section stays open. */
@@ -53,6 +54,9 @@
 		/** Sections that open expanded: everything starts collapsed (§4) except a short list worth
 		 *  seeing before anything is typed. */
 		initiallyOpen?: string[];
+		/** The one section a guided step is about: arriving at it opens that section and folds the
+		 *  rest, which the player may open again. */
+		askedKey?: string | null;
 		/** A playing inventory uses the row for adding and shows a reverse control for owned stacks. */
 		playStack?: { quantityOf: (id: string) => number; removeOne: (id: string) => void };
 	} = $props();
@@ -62,6 +66,9 @@
 	let list = $state<HTMLElement | null>(null);
 	// the opening state only: from here on the player opens and closes them
 	let openKeys = $state<string[]>(untrack(() => [...initiallyOpen]));
+	$effect(() => {
+		if (askedKey !== null) openKeys = [askedKey];
+	});
 	/** The row the pointer or focus is teasing. Stands down entirely while the card is open. */
 	let peeking = $state<string | null>(null);
 	/** Which section headers the rail should light, recomputed on scroll (scroll-spy). */

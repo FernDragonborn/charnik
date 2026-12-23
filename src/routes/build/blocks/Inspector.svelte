@@ -26,13 +26,15 @@
 	import StartingEquipmentPane from './StartingEquipmentPane.svelte';
 	import LevelUpPane from './LevelUpPane.svelte';
 	import GuideSteps from './GuideSteps.svelte';
-	import { isStepDone, stepOnTarget, walkable } from '../guide-steps';
+	import FinishPane from './FinishPane.svelte';
+	import { toast } from '#lib/toast/toast.ts';
+	import { isStepDone, stepOnTarget } from '../guide-steps';
 	import { untrack, type Component } from 'svelte';
 	const b = build;
 
 	/** Which component answers each edit target. A table keyed by the pane union, so a pane added to
 	 *  `EDIT_PANES` and forgotten here is a type error rather than a blank pane. */
-	const PANE_COMPONENT: Record<EditPane, Component> = {
+	const PANE_COMPONENT: Record<Exclude<EditPane, 'finish'>, Component> = {
 		levelUp: LevelUpPane,
 		abilities: AbilitiesPane,
 		originFeat: OriginFeatPane,
@@ -48,7 +50,14 @@
 	};
 	// defaults to the page's shared inspector; /dev/inspector passes its own so it can show every
 	// target at once, each previewing against the same draft.
-	let { inspector = build.inspector }: { inspector?: Inspector } = $props();
+	let {
+		inspector = build.inspector,
+		create = () => {},
+	}: {
+		inspector?: Inspector;
+		/** Makes the character: the page's, since it navigates. The walk's last step presses it. */
+		create?: () => void;
+	} = $props();
 	const ins = $derived(inspector);
 
 	const spec = $derived(ins.spec);
@@ -98,7 +107,14 @@
 	const guiding = $derived(ins === build.inspector && b.guide.active);
 	$effect(() => {
 		const todos = b.todos;
-		if (b.guide.active) untrack(() => b.guide.sync(todos));
+		if (!b.guide.active) return;
+		untrack(() => {
+			// said out loud: a ticked step that opens again on its own reads as the app losing the choice
+			for (const step of b.guide.sync(todos))
+				toast.warning($_('build.guide.reopened'), {
+					description: $_(`build.todo.${step.key}`, { values: step.values }),
+				});
+		});
 	});
 	// a target opened from the sheet that is one of the steps becomes the current step; closing the
 	// pane any way at all ends the walk, since there is no step left on screen to walk from
@@ -143,7 +159,7 @@
 		</div>
 		<h2>{$_('build.inspector.restingTitle')}</h2>
 		<p class="blurb">{$_('build.inspector.restingBody')}</p>
-		{#if ins === build.inspector && walkable(b.todos).length}
+		{#if ins === build.inspector && b.todos.length}
 			<button class="btn primary guide-start" onclick={b.startGuide}>{$_('build.guide.start')}</button>
 		{/if}
 		{#if b.blocking.length}
@@ -218,10 +234,12 @@
 			<div class="body scrolly" class:scrolls={ins.bodyScrolls}>
 				{#if target.id === 'feat'}
 					<FeatPane slotKey={target.slotKey} {ins} />
+				{:else if target.id === 'finish'}
+					<FinishPane {create} />
 				{:else if spec.kind === 'pick'}
 					<InspectorGrid {ins} />
 				{:else}
-					{@const Pane = PANE_COMPONENT[spec.pane]}
+					{@const Pane = spec.pane === 'finish' ? null : PANE_COMPONENT[spec.pane]}
 					<Pane />
 				{/if}
 			</div>
@@ -239,18 +257,18 @@
 					<button class="btn ghost" disabled={b.guide.current === 0} onclick={() => b.guideGo(-1)}
 						>{$_('build.guide.back')}</button
 					>
-					{#if !stepDone}
+					{#if !stepDone && nextStep}
 						<button class="btn ghost" onclick={() => b.guideGo(1)}>{$_('build.guide.skip')}</button>
 					{/if}
 					<!-- Next always moves on: a player who jumped ahead past an open step walks on from there,
 					     and the open step stays on the list to come back to -->
-					<button class="btn primary next" onclick={() => b.guideGo(1)}
-						>{nextStep
-							? $_('build.guide.next', {
-									values: { step: $_(`build.todo.${nextStep.key}`, { values: nextStep.values }) },
-								})
-							: $_('build.guide.finish')}</button
-					>
+					{#if nextStep}
+						<button class="btn primary next" onclick={() => b.guideGo(1)}
+							>{$_('build.guide.next', {
+								values: { step: $_(`build.todo.${nextStep.key}`, { values: nextStep.values }) },
+							})}</button
+						>
+					{/if}
 				{/if}
 			</footer>
 		{/if}

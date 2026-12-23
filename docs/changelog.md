@@ -28,8 +28,20 @@ that were still text, and a pass over every screen for what a player could not r
   each; under “Same as the system” the other waits for the system to turn. Editing, copying, exporting
   and deleting a theme are in its card's ⋯ menu.
 
+### The guided build
+
+- **It ends on the name and Create**, with whatever is still owed listed beside them.
+- **The sheet follows the step**: it scrolls to the place the step is about and lights it.
+- **A finished step that opens again says so**, and a spell step opens the list it asks from.
+
 ### The play screen at every width
 
+- **A spell that takes your concentration names the one it ended**, and the cast can be taken back
+  whole: the slot and the old spell return.
+- **A phone's bonus action and reaction list the spells that use them**, beside the class's own
+  options.
+- **The spellbook on a phone opens a spell over the list**, and Back returns to the same place. The
+  eye, the star and the switch take a finger's press, and never open the spell.
 - **A dead character's sheet is dimmed and cannot act**: no roll, no cast, no rest. The inventory,
   the effects and the character's own panel stay live, so belongings can still be handed on.
 - **A step of time just passed can be taken back**: beside +1 rd, +1 min, +10 min and +1 hr stands

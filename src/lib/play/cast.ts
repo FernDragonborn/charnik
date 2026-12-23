@@ -37,6 +37,7 @@ import {
 	type PlayOutcome,
 } from './outcome';
 import { resourceSpent, useResource } from './resources';
+import { LOG_KIND } from '#lib/character/log-kind.ts';
 import { settled } from './settle';
 import { spendTurnSlot } from './turn';
 
@@ -277,6 +278,8 @@ function payForCast(
 	return { paid, slot };
 }
 
+const isMoved = (notice: PlayNotice): boolean => notice.kind === LOG_KIND.concentration;
+
 /**
  * A concentration spell becomes the concentration, and the prior spell's effect goes down with it
  * (5e: one at a time) — unless a state forbids concentration (RAW: a Barbarian cannot maintain it
@@ -297,8 +300,16 @@ function takeConcentration(
 		return play;
 	}
 	const { ref } = spell.subject;
-	const free = play.concentration && play.concentration !== ref ? endConcentration(play) : play;
-	return { ...free, concentration: ref };
+	const lost = play.concentration;
+	if (!lost || lost === ref) return { ...play, concentration: ref };
+	// named, since all the screen shows is one chip in another's place, and the player has to know
+	// which spell to stop describing
+	notices.push({
+		text: { key: 'combat.notice.concentrationMoved' },
+		rows: { lost, spell: ref },
+		kind: LOG_KIND.concentration,
+	});
+	return { ...endConcentration(play), concentration: ref };
 }
 
 /** The carrier effect's length in rounds; 0 is no clock at all. A `duration` upcast is an ABSOLUTE
@@ -461,6 +472,8 @@ export function castSpell(character: Character, intent: CastIntent, ctx: PlayCon
 			...paid,
 			character: { ...caster, play },
 			notices: [...paid.notices, ...notices],
+			// the one cast that costs the player a spell already running: it can be taken back whole
+			...(notices.some(isMoved) ? { undoable: true as const } : {}),
 			asks: [
 				{
 					kind: PLAY_REQUEST.cast,

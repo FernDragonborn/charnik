@@ -14,6 +14,7 @@
 	import { dragMotion, touchHoldMs, NO_LIBRARY_TAB_STOPS } from '#lib/actions/dragMotion.ts';
 	import RowGrip from '../RowGrip.svelte';
 	import AttacksPanel from './AttacksPanel.svelte';
+	import SpellsPanel from './SpellsPanel.svelte';
 	import {
 		movedOrder,
 		orderRows,
@@ -149,6 +150,18 @@
 				? row.r.label
 				: row.o.name;
 
+	/** The spells a bonus action or a reaction casts, by their group: what the character can do with
+	 *  one is asked here, and a caster's answer is mostly spells. Unprepared ones stay in Spells. */
+	const spellsOf = $derived.by(() => {
+		const ready = combat.spellGroups
+			.flatMap((group) => group.rows)
+			.filter((row) => row.prepState || row.level === 0);
+		const refs = (icon: 'bonus' | 'react') => [
+			...new Set(ready.filter((row) => row.castTimeIcon === icon).map((row) => row.ref)),
+		];
+		return { [GROUP.bonus]: refs('bonus'), [GROUP.reaction]: refs('react') };
+	});
+
 	function actionMenu(row: ActionRow, event: Event, inStandardSheet = false): void {
 		const title = nameOf(row);
 		const use = $_('combat.rowMenu.useAction');
@@ -215,6 +228,8 @@
 		{#if group.id !== GROUP.other || group.rows.length}
 			{@const label = $_(group.label)}
 			{@const slot = group.id === GROUP.other ? null : group.id}
+			{@const spells =
+				group.id === GROUP.bonus || group.id === GROUP.reaction ? spellsOf[group.id] : []}
 			{@const character = combat.character}
 			{@const spent =
 				slot !== null &&
@@ -245,10 +260,13 @@
 							<span class="combat-row-desc">{standardSummary}</span>
 						</button>
 					{/if}
-				{:else if !group.rows.length}
+				{:else if !group.rows.length && !spells.length}
 					<p class="empty-action-group">{$_('combat.actions.emptyGroup')}</p>
 				{/if}
 				{@render actionRows(group.rows, group.id)}
+				{#if spells.length && combat.sheet}
+					<SpellsPanel s={combat.sheet} layoutControls={false} only={spells} />
+				{/if}
 			</details>
 		{/if}
 	{/each}

@@ -39,6 +39,7 @@
 			class="slot block"
 			class:empty={!species}
 			class:active={b.inspector.isOpen({ id: 'species' })}
+			data-inspected={b.inspector.isOpen({ id: 'species' }) || undefined}
 			onclick={() => open({ id: 'species' })}
 		>
 			<span class="eyebrow">{$_('build.origin.species')}</span>
@@ -65,6 +66,7 @@
 				class="slot block"
 				class:empty={!lineage}
 				class:active={b.inspector.isOpen({ id: 'speciesOption' })}
+				data-inspected={b.inspector.isOpen({ id: 'speciesOption' }) || undefined}
 				onclick={() => open({ id: 'speciesOption' })}
 			>
 				<span class="eyebrow">{b.speciesOptionLabel}</span>
@@ -81,6 +83,7 @@
 			class="slot block"
 			class:empty={!background}
 			class:active={b.inspector.isOpen({ id: 'background' })}
+			data-inspected={b.inspector.isOpen({ id: 'background' }) || undefined}
 			onclick={() => open({ id: 'background' })}
 		>
 			<span class="eyebrow">{$_('build.origin.background')}</span>

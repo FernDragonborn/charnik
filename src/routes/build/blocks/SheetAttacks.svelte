@@ -66,6 +66,7 @@
 			<button
 				class="pill-btn"
 				class:accent={b.inspector.isOpen({ id: 'masteries' })}
+				data-inspected={b.inspector.isOpen({ id: 'masteries' }) || undefined}
 				onclick={() => b.inspector.toggle({ id: 'masteries' })}
 				>{$_('build.masteries.picks', {
 					values: { chosen: b.masteryPicks.picks.length, cap: b.masteryPicks.cap }
