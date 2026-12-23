@@ -6,6 +6,7 @@
 	// thirty-five rows is a list, and a list the keyboard cannot reach is one ui.md §5 does not
 	// allow. Enter takes or drops the highlighted language, because here reading and taking are the
 	// same act — a language has nothing to read.
+	import { isStrictIn } from '#lib/character/rule-enforcement.ts';
 	import { _ } from '#lib/i18n/index.ts';
 	import { build, rowName } from '../build-view-model.svelte';
 	import { filterByName } from '../rows';
@@ -96,7 +97,7 @@
 		{@const grant = b.languagesGranted.granted.find((g) => g.row.id === row.id)}
 		{@const dropped = b.isLanguageDropped(row.effectiveId)}
 		{@const on = grant ? !dropped : b.draft.selectedLanguages.includes(row.effectiveId)}
-		{@const locked = !!grant && b.draft.strict}
+		{@const locked = !!grant && isStrictIn(b.draft, 'languages')}
 		{@const full = !on && !grant && b.languagesFull}
 		<!-- a language the rules give is locked on in Strict, the way a background's tool is, and the
 		     chip says where it came from; Free may take it off -->

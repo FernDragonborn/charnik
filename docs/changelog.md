@@ -63,18 +63,26 @@ that were still text, and a pass over every screen for what a player could not r
 
 ### Themes
 
-- **Themes stand in two galleries, dark and light**, each card drawn in its own colours. You pick one of
-  each; under “Same as the system” the other waits for the system to turn. Editing, copying, exporting
-  and deleting a theme are in its card's ⋯ menu.
+- **A theme's light and dark halves stand in one row**, each drawn in its own colours. You pick one of
+  each; under “Same as the system” the other waits for the system to turn. Your own themes pair up by the
+  name you give the pair. Editing, copying, exporting and deleting a theme are in its ⋯ menu.
 
 ### The guided build
 
+- **It is always eight steps**, species to name. A bar for each says what is done and what is still
+  owed; hover one to read about it and go there.
+- **Next waits for your answer** and says what is missing, so an option you were only reading is never lost.
 - **It ends on the name and Create**, with whatever is still owed listed beside them.
 - **The sheet follows the step**: it scrolls to the place the step is about and lights it.
 - **A finished step that opens again says so**, and a spell step opens the list it asks from.
 
 ### Building and levelling
 
+- **What you read and what you chose look different**: a white outline is open, red with ✓ “chosen” is yours.
+- **The table's rules are one button**: edition, Strict or Free, short rest, each explained. A section can
+  have its own: free skills no longer lift the limit on spells.
+- **In a narrow window the list and the article stand side by side**, with your numbers above them.
+- **The head folds as you scroll**, leaving the sheet more room.
 - **“Level up” is in a character's ⋯ menu in the Roster.**
 - **Languages follow the mode**: Strict stops at the number the rules give, Free takes any and can drop
   a given one, Common included.

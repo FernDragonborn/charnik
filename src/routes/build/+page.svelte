@@ -4,7 +4,7 @@
 	// changeable thing on the sheet is a click that opens its choice; nothing is picked blind, because
 	// the inspector shows what taking an option would do to the sheet before it is taken.
 	//
-	// A thin shell composing src/routes/build/blocks/*; each block reads the shared `build` view-model.
+	// A thin shell composing the pieces in `blocks/`; each block reads the shared `build` view-model.
 	// Shared builder CSS lives in #lib/styles/build.css (confined to `.build-page`); block-local CSS
 	// stays scoped inside its block.
 	import { goto, afterNavigate, beforeNavigate } from '$app/navigation';
@@ -45,6 +45,16 @@
 
 	// in a walk the sheet shows the place the step is about, so it is never a hunt for what changed
 	let sheet = $state<HTMLElement | null>(null);
+
+	/** The head folds once the sheet has gone under it and opens at the very top. Two lines apart, or the
+	 *  height it gives back would move the sheet across a single one and set it flickering. */
+	const FOLD_BELOW_PX = 64;
+	let isFolded = $state(false);
+	const foldHead = (scrolled: number) => {
+		if (scrolled > FOLD_BELOW_PX) isFolded = true;
+		else if (scrolled <= 0) isFolded = false;
+	};
+
 	$effect(() => {
 		const target = b.inspector.target;
 		if (!b.guide.active || !target || !sheet) return;
@@ -172,10 +182,15 @@
 	<Loading error={content.error} />
 {:else}
 	<section class="page build-page">
-		<BuildHead />
+		<BuildHead {isFolded} />
 
 		<div class="split">
-			<div class="sheet scrolly" class:guided={b.guide.active} bind:this={sheet}>
+			<div
+				class="sheet scrolly"
+				class:guided={b.guide.active}
+				bind:this={sheet}
+				onscroll={(event) => foldHead(event.currentTarget.scrollTop)}
+			>
 				<SheetOrigin />
 				<SheetAbilities />
 				<SheetVitals />
@@ -196,11 +211,6 @@
 				<ReviewBar create={create} discard={discardEdit} />
 			</div>
 
-			{#if b.inspector.target}
-				<!-- the drawer's scrim, shown only where the inspector is a drawer: a press on the sheet
-				     beside it closes it, as Escape does from inside -->
-				<div class="drawer-scrim" aria-hidden="true" onclick={() => b.inspector.close()}></div>
-			{/if}
 			<aside
 				class="inspector scrolly"
 				class:open={!!b.inspector.target}
@@ -274,35 +284,23 @@
 		padding-inline-start: var(--space-4);
 	}
 
-	.drawer-scrim {
-		display: none;
-	}
-	/* under ~1100px the sheet takes the whole width and a choice opens the inspector as a drawer from
-	   the end edge, over the sheet — on a phone the drawer is the whole screen, so one picker is in view
-	   at a time and closing it lands back on the sheet where the press was; at rest there is no drawer */
+	/* under ~1100px the sheet takes the whole width and a choice takes the whole window over it: a drawer
+	   left the sheet dimmed and useless and the article on top of its own list. Closing it lands back on
+	   the sheet where the press was; at rest there is no inspector */
 	@media (max-width: 1100px) {
 		.split {
 			grid-template-columns: minmax(0, 1fr);
 		}
 		.inspector {
 			position: fixed;
-			inset-block: 0;
-			inset-inline-end: 0;
+			inset: 0;
 			z-index: 40;
-			width: min(480px, 100vw);
 			padding: var(--space-4);
-			box-shadow: var(--shadow-2);
+			border: 0;
 			display: none;
 		}
 		.inspector.open {
 			display: block;
-		}
-		.drawer-scrim {
-			display: block;
-			position: fixed;
-			inset: 0;
-			z-index: 39;
-			background: var(--color-overlay);
 		}
 	}
 	@media (max-width: 640px) {

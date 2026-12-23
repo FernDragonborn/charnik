@@ -17,6 +17,7 @@
 	import type { DetailModel } from '#lib/content/detail.ts';
 	import { pickerMeta, rowName } from '../rows';
 	import { PickerReading } from '../picker-reading.svelte';
+	import Icon from '#lib/components/Icon.svelte';
 	import PickerSearch from './PickerSearch.svelte';
 	import PickerCard from './PickerCard.svelte';
 
@@ -121,7 +122,10 @@
 				}}
 			>
 				<span class="cname">{rowName(row)}</span>
-				{#if meta}<span class="cmeta">{meta}</span>{/if}
+				<!-- the word as well as the colour: an outline alone is lost on an eye that does not tell it -->
+				{#if isTaken(row.effectiveId)}
+					<span class="cmeta chosen"><Icon name="check" size={11} />{$_('build.picker.chosen')}</span>
+				{:else if meta}<span class="cmeta">{meta}</span>{/if}
 			</button>
 		{:else}
 			<p class="subtext nomatch">{$_('build.inspector.noMatch', { values: { query } })}</p>
@@ -214,19 +218,14 @@
 		font-size: var(--font-size-micro);
 		color: var(--color-text-muted);
 		line-height: 1.3;
+		text-wrap: balance;
 	}
-	/* the two state fills come from `.is-active` / `.is-taken` in build.css; what is the cell's own
-	   is how its NAME reads in each state */
-	.cell.is-active .cname {
+	/* the two state fills come from `.is-active` / `.is-taken` in build.css */
+	.chosen {
+		display: inline-flex;
+		align-items: center;
+		gap: var(--space-0-5);
 		color: var(--color-accent-bright);
-	}
-	.cell.is-taken .cname {
-		color: var(--color-resource);
-	}
-	/* gold fill wins the cell, because "this is the one you have" outranks "this is the one you are
-	   reading" — but the accent outline stays, so the card still points somewhere visible. */
-	.cell.is-taken.is-active {
-		border-color: var(--color-accent);
 	}
 	/* dimmed by the shared `.is-blocked` state in build.css; what is the cell's own is that it stops
 	   offering a hover it will not honour */

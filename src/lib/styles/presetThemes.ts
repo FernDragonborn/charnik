@@ -38,12 +38,18 @@ export const LIGHT_COUNTERPARTS = {
  *  (`scheme-palettes.ts`, where each source and licence is credited). */
 const MAPPED_THEMES: readonly CustomTheme[] = [
 	bundledTheme('dracula', 'Dracula', THEME_KIND.dark, { base16: DRACULA }),
-	bundledTheme('catppuccin-mocha', 'Catppuccin Mocha', THEME_KIND.dark, {
-		base16: CATPPUCCIN_MOCHA,
-	}),
-	bundledTheme('catppuccin-latte', 'Catppuccin Latte', THEME_KIND.light, {
-		base16: CATPPUCCIN_LATTE,
-	}),
+	{
+		...bundledTheme('catppuccin-mocha', 'Catppuccin Mocha', THEME_KIND.dark, {
+			base16: CATPPUCCIN_MOCHA,
+		}),
+		family: 'Catppuccin',
+	},
+	{
+		...bundledTheme('catppuccin-latte', 'Catppuccin Latte', THEME_KIND.light, {
+			base16: CATPPUCCIN_LATTE,
+		}),
+		family: 'Catppuccin',
+	},
 	bundledTheme('base16-default-dark', 'Base16 Default Dark', THEME_KIND.dark, {
 		base16: DEFAULT_DARK,
 	}),

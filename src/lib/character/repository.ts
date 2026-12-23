@@ -269,7 +269,7 @@ function revOf(raw: string): number | undefined {
 	}
 }
 
-/** What the builder owns of a character: the build, and the two authoring choices it folds into
+/** What the builder owns of a character: the build, and the authoring choices it folds into
  *  `ui`. Everything else is the file's, because the table kept playing while the builder was open. */
 function mergeBuildOver(onDisk: Character, built: Character): Character {
 	// a build is edition-specific through and through: written over a file of the other edition it
@@ -279,7 +279,12 @@ function mergeBuildOver(onDisk: Character, built: Character): Character {
 	return {
 		...onDisk,
 		build: built.build,
-		ui: { ...onDisk.ui, strict: built.ui.strict, shortRestMode: built.ui.shortRestMode },
+		ui: {
+			...onDisk.ui,
+			strict: built.ui.strict,
+			ruleOverrides: built.ui.ruleOverrides,
+			shortRestMode: built.ui.shortRestMode,
+		},
 	};
 }
 

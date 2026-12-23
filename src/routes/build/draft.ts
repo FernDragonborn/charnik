@@ -3,6 +3,7 @@
  * factories (blank / from-an-existing-character) and the small pick helpers. Split out of the reactive
  * BuildVM so the draft shape + its construction are unit-testable with no Svelte runtime.
  */
+import type { CharacterRules } from '#lib/character/rule-enforcement.ts';
 import { z } from 'zod';
 import type { SystemId } from '#lib/stores/app.svelte.ts';
 import type { Ability } from '#lib/rules/core.ts';
@@ -11,6 +12,7 @@ import {
 	abilityScores,
 	ABILITIES,
 	SHORT_REST_MODES,
+	ruleOverridesSchema,
 	SYSTEMS,
 	inventoryEntry,
 	type Character,
@@ -148,6 +150,8 @@ export interface DraftState {
 	system: SystemId;
 	/** Strict (rules-enforced) vs Free (lenient) authoring. */
 	strict: boolean;
+	/** Sections with a rule of their own (`character/rule-enforcement.ts`). */
+	ruleOverrides: CharacterRules['ruleOverrides'];
 	/** Short-rest healing model (rules variant): `dice` (RAW) or `half` (½ max HP). */
 	shortRestMode: ShortRestMode;
 	speciesId: string | null;
@@ -223,6 +227,7 @@ export function blankDraft(): DraftState {
 		// newest ruleset by default; the build page's edition switcher changes it before saving
 		system: DEFAULT_SYSTEM,
 		strict: true,
+		ruleOverrides: {},
 		// ½ max HP by default: most tables run the flat-heal variant, and spending Hit Dice is the
 		// opt-in the header switches to.
 		shortRestMode: 'half',
@@ -305,6 +310,7 @@ const draftStateSchema: z.ZodType<DraftState> = z.object({
 	photo: z.string().nullable().catch(null),
 	system: z.enum(SYSTEMS).catch(DEFAULT_SYSTEM),
 	strict: z.boolean().catch(true),
+	ruleOverrides: ruleOverridesSchema,
 	shortRestMode: z.enum(SHORT_REST_MODES).catch('half'),
 	speciesId: z.string().nullable().catch(null),
 	speciesOptionId: z.string().nullable().catch(null),
@@ -394,6 +400,7 @@ export function draftFromCharacter(char: Character): DraftState {
 		name: char.build.name,
 		system: char.system,
 		strict: char.ui.strict,
+		ruleOverrides: { ...char.ui.ruleOverrides },
 		shortRestMode: char.ui.shortRestMode,
 		speciesId: char.build.species ?? null,
 		speciesOptionId: char.build.speciesOption ?? null,

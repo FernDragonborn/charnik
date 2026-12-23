@@ -9,17 +9,12 @@
 - [ ] **UI-STUDY · where the interface stands in a player's way.** The study is
   `design-preview/ui-study.html` (Ukrainian, every entry with its marked screenshot, its fix, its price
   and its source). The open choices are rendered in
-  `design-preview/combat-variants.html` and `design-preview/builder-variants.html`; a variant is picked there
-  before it is built. **Left:** the entries below, the first group first.
-  - **A path started and not finished:** the guided build's Next drops the option being read.
+  `design-preview/combat-variants.html`; a variant is picked there before it is built. **Left:** the entries below, the first group first.
   - **The phone's play screen:** a way to the compendium, search and other characters; words under the tabs'
     icons; a roll line that says hit and damage; the spell's text in the held sheet; larger targets and text.
   - **The hit-point and rest block:** redrawn, with plus and minus apart and room for five owed saves.
-  - **The builder and Settings:** choosing apart from reading; the table's rules in one place, overridable one
-    by one; background before skills; steps that keep their names and number; a guided build that fits a narrow
-    window; themes in rows with a light and a dark column.
   Three fixes change what `internals/ui.md` settles, and each says so in the study: the way out of the
-  play screen, the tab labels, and the builder's fixed head and review bar.
+  play screen, the tab labels, and the builder's review bar.
 
 - [ ] **NUMBERS-IN-WORDS · an explanation without effect tokens — 0.10.0.** A number's trace reads in a player's
   words. **Left:** a phrase for every contribution the trace can carry, and the token text shown only in

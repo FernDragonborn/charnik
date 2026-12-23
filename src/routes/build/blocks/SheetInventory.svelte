@@ -2,6 +2,7 @@
 	// What the character carries, and whether they can carry it. Equipping is here rather than in the
 	// inspector because it is a one-click state on a row you are already looking at; ADDING an item is
 	// a search through hundreds of rows, which is what the inspector's equipment pane is for.
+	import SectionRules from './SectionRules.svelte';
 	import Icon from '#lib/components/Icon.svelte';
 	import { _ } from '#lib/i18n/index.ts';
 	import { build, rowName, rowOfType } from '../build-view-model.svelte';
@@ -60,6 +61,7 @@
 <div class="card">
 	<div class="card-head">
 		<span class="eyebrow">{$_('build.inventory.title')}</span>
+		<SectionRules section="equipment" />
 		<span class="spacer"></span>
 		<span class="trail">{$_('build.inventory.itemCount', { values: { count: b.draft.inventory.length } })}</span>
 		{#if b.kit.kits.length}

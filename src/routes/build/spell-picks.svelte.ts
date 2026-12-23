@@ -4,6 +4,7 @@
  * Strict shows only legally-pickable spells (the class's access map, cantrips always + leveled up to
  * its max spell level); Free lifts every gate, mirroring the skills toggle.
  */
+import { isStrictIn } from '#lib/character/rule-enforcement.ts';
 import { toast } from '#lib/toast/toast.ts';
 import { t } from '#lib/i18n/index.ts';
 import { buildSpellPicker } from '#lib/build/derive.ts';
@@ -43,7 +44,7 @@ export class SpellPicks {
 					allSpells: host.spellList,
 					sheet: host.sheet,
 					graph: host.graph,
-					strict: host.draft.strict,
+					strict: isStrictIn(host.draft, 'spells'),
 					selectedSpells: host.draft.selectedSpells,
 				})
 			: [];
@@ -112,14 +113,14 @@ export class SpellPicks {
 		if (selected.includes(ref)) {
 			if (
 				host.edit &&
-				host.draft.strict &&
+				isStrictIn(host.draft, 'spells') &&
 				host.edit.loaded.slotFeatSpells[feat.key]?.spells?.includes(ref)
 			) {
 				toast(t('build.notice.strictKnownSpell'));
 				return;
 			}
 		} else if (
-			host.draft.strict &&
+			isStrictIn(host.draft, 'spells') &&
 			this.active &&
 			this.atCap(
 				current.spells === undefined
@@ -148,7 +149,7 @@ export class SpellPicks {
 		const entry = book.entries.find((held) => held.spell === ref);
 		if (this.preparing) {
 			if (!entry || entry.alwaysPrepared) return;
-			if (!entry.prepared && draft.strict && active.leveledChosen >= profile.preparedCap) {
+			if (!entry.prepared && isStrictIn(draft, 'spells') && active.leveledChosen >= profile.preparedCap) {
 				toast(t('combat.notice.preparedFull', { cap: profile.preparedCap }));
 				return;
 			}
@@ -168,7 +169,7 @@ export class SpellPicks {
 			const row = rowOfType(this.host().graph?.get(id), 'spell');
 			return row ? [{ level: row.data.level, school: row.data.school ?? '' }] : [];
 		});
-		if (draft.strict && !spellsFitBookGrants(spells, book.grants)) {
+		if (isStrictIn(draft, 'spells') && !spellsFitBookGrants(spells, book.grants)) {
 			toast(t('build.notice.spellbookLevelFull', { level: this.levelOf(ref) }));
 			return;
 		}
@@ -185,7 +186,7 @@ export class SpellPicks {
 		}
 		if (
 			host.edit &&
-			host.draft.strict &&
+			isStrictIn(host.draft, 'spells') &&
 			(host.edit.spells.has(ref) ||
 				Object.values(host.edit.loaded.slotFeatSpells).some((choice) =>
 					choice.spells?.includes(ref),
@@ -218,14 +219,14 @@ export class SpellPicks {
 			return;
 		}
 		if (draft.selectedSpells.includes(ref)) {
-			if (this.host().edit && draft.strict && this.host().edit?.spells.has(ref)) {
+			if (this.host().edit && isStrictIn(draft, 'spells') && this.host().edit?.spells.has(ref)) {
 				toast(t('build.notice.strictKnownSpell'));
 				return;
 			}
 			draft.selectedSpells = draft.selectedSpells.filter((s) => s !== ref);
 			return;
 		}
-		if (draft.strict && this.blockedByCap(ref)) return;
+		if (isStrictIn(draft, 'spells') && this.blockedByCap(ref)) return;
 		this.sayIfHeldElsewhere(ref);
 		draft.selectedSpells = [...draft.selectedSpells, ref];
 	};

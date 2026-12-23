@@ -1,9 +1,10 @@
 /*
- * The guided build's steps: the todo list, kept in the order the walk started in, so a step that is
- * done stays on the list as done instead of vanishing from under the player's eye. Pure — the
- * runes live in `guide.svelte.ts`.
+ * The guided build's steps. The walk has eight chapters, the parts of a character, and their number and
+ * order never change; what a character owes is a step inside its chapter, so a choice that raises another
+ * lengthens a chapter and never the walk. Pure — the runes live in `guide.svelte.ts`.
  */
 import type { BuildTodo } from '#lib/build/build-todos.ts';
+import { SPECIES_SLOT_KEY } from './draft';
 import { sameTarget, targetForTodo, targetKey, type InspectorTarget } from './inspector-specs';
 
 /** Todos that are one ask worded per method: switching point buy to the standard array is still
@@ -31,32 +32,84 @@ export function stepId(todo: BuildTodo): string {
  *  neither is a todo's own step, and a walk without them ends on a character that is not made. */
 export const FINISH_STEP: BuildTodo = { kind: 'finish', key: 'finish', required: false };
 
-/** Every step of a walk over `todos`, the finish last; none when nothing at all is owed. */
-export const walkSteps = (todos: readonly BuildTodo[]): BuildTodo[] =>
-	todos.length ? [...walkable(todos), FINISH_STEP] : [];
+export const GUIDE_CHAPTERS = [
+	'species',
+	'background',
+	'class',
+	'abilities',
+	'skills',
+	'spells',
+	'equipment',
+	'name',
+] as const;
+export type GuideChapter = (typeof GUIDE_CHAPTERS)[number];
+
+const CHAPTER_OF_KIND: Readonly<Record<BuildTodo['kind'], GuideChapter>> = {
+	species: 'species',
+	speciesOption: 'species',
+	background: 'background',
+	originFeat: 'background',
+	languages: 'background',
+	class: 'class',
+	levelUp: 'class',
+	subclass: 'class',
+	masteries: 'class',
+	forms: 'class',
+	options: 'class',
+	tools: 'class',
+	feat: 'class',
+	abilities: 'abilities',
+	skills: 'skills',
+	spells: 'spells',
+	startingEquipment: 'equipment',
+	name: 'name',
+	finish: 'name',
+};
+
+export const chapterOf = (todo: BuildTodo): GuideChapter =>
+	todo.kind === 'feat' && todo.slotKey === SPECIES_SLOT_KEY ? 'species' : CHAPTER_OF_KIND[todo.kind];
+
+/** The step a chapter stands on while it owes nothing, so it can be opened and looked over. */
+const RESTING_STEP: Readonly<Record<GuideChapter, BuildTodo>> = {
+	species: { kind: 'species', key: 'species', required: false },
+	background: { kind: 'background', key: 'background', required: false },
+	class: { kind: 'class', key: 'class', required: false },
+	abilities: { kind: 'abilities', key: 'abilityPoints', required: false },
+	skills: { kind: 'skills', key: 'skills', required: false },
+	spells: { kind: 'spells', key: 'spells', required: false },
+	equipment: { kind: 'startingEquipment', key: 'startingEquipment', required: false },
+	name: FINISH_STEP,
+};
 
 /** Only a todo that opens a choice is a step: the name is typed on the sheet, not walked to. */
 export const walkable = (todos: readonly BuildTodo[]): BuildTodo[] =>
 	todos.filter((todo) => targetForTodo(todo) !== null);
 
 /**
- * The steps after the todo list moved. A todo that is gone is a step done and keeps its place; a todo
- * that is new (a species with lineages now owes one) goes right after the current step, since that
- * is the pick that raised it. A todo that comes back (a choice cleared) is a step owed again.
+ * The steps, chapter by chapter, after the todo list moved. A step that is done keeps its place; a todo
+ * that is new goes into its own chapter, right after the current step when that is the chapter the
+ * player is in, since that is the pick that raised it.
  */
 export function mergeSteps(
 	steps: readonly BuildTodo[],
 	todos: readonly BuildTodo[],
-	current: number,
+	current: BuildTodo | null = null,
 ): BuildTodo[] {
 	const known = new Set(steps.map(stepId));
-	const fresh = walkable(todos).filter((todo) => !known.has(stepId(todo)));
-	if (!fresh.length) return [...steps];
-	// never past the finish: whatever is raised while the name is typed is asked before it
-	const finish = steps.findIndex((step) => step.kind === 'finish');
-	const at = Math.min(current + 1, finish < 0 ? steps.length : finish);
-	return [...steps.slice(0, at), ...fresh, ...steps.slice(at)];
+	return GUIDE_CHAPTERS.flatMap((chapter) => {
+		const inChapter = (step: BuildTodo) => chapterOf(step) === chapter;
+		const kept = steps.filter(inChapter);
+		const fresh = walkable(todos).filter((todo) => inChapter(todo) && !known.has(stepId(todo)));
+		if (!fresh.length) return kept.length ? kept : [RESTING_STEP[chapter]];
+		const own = kept.filter((step) => step !== RESTING_STEP[chapter]);
+		const at = current ? own.indexOf(current) + 1 : 0;
+		return at ? [...own.slice(0, at), ...fresh, ...own.slice(at)] : [...own, ...fresh];
+	});
 }
+
+/** Every step of a walk over `todos`; none when nothing at all is owed. */
+export const walkSteps = (todos: readonly BuildTodo[]): BuildTodo[] =>
+	todos.length ? mergeSteps([], todos) : [];
 
 export const isStepDone = (step: BuildTodo, todos: readonly BuildTodo[]): boolean => {
 	if (step.kind === 'finish') return !todos.some((todo) => todo.required);
@@ -65,24 +118,64 @@ export const isStepDone = (step: BuildTodo, todos: readonly BuildTodo[]): boolea
 };
 
 /**
- * A step the walk has passed, that was done and is owed again — a background whose kit is a second
- * line of starting equipment — moves to right after the current step. Left behind, the walk would
- * finish with it open, and an optional todo is not on the review bar to say so. A step the player
- * skipped stays where it is: that was a choice.
+ * Where Next goes: the next step still owed, then one behind the player has not skipped — a chapter an
+ * answer opened again — and only then the finish, so the walk never ends with a question the player was
+ * not asked. -1 from the finish itself.
  */
-export function bringReopenedAhead(
+export function nextStepIndex(
 	steps: readonly BuildTodo[],
 	todos: readonly BuildTodo[],
 	current: number,
-	doneBefore: ReadonlySet<string>,
-): { steps: BuildTodo[]; current: number; reopened: BuildTodo[] } {
-	const reopened = steps.filter(
-		(step, index) => index < current && doneBefore.has(stepId(step)) && !isStepDone(step, todos),
+	skipped: ReadonlySet<string>,
+): number {
+	const isOwed = (step: BuildTodo) => step.kind !== 'finish' && !isStepDone(step, todos);
+	const ahead = steps.findIndex((step, index) => index > current && isOwed(step));
+	if (ahead >= 0) return ahead;
+	const behind = steps.findIndex(
+		(step, index) => index < current && isOwed(step) && !skipped.has(stepId(step)),
 	);
-	if (!reopened.length) return { steps: [...steps], current, reopened };
-	const kept = steps.filter((step) => !reopened.includes(step));
-	const at = current - reopened.length;
-	return { steps: [...kept.slice(0, at + 1), ...reopened, ...kept.slice(at + 1)], current: at, reopened };
+	if (behind >= 0) return behind;
+	return steps[current]?.kind === 'finish' ? -1 : steps.length - 1;
+}
+
+export const CHAPTER_STATE = {
+	now: 'now',
+	done: 'done',
+	owed: 'owed',
+	/** Nothing to choose here for this character: a Fighter's spells. */
+	notNeeded: 'notNeeded',
+	/** Nothing to choose here until the character has a class. */
+	waitsForClass: 'waitsForClass',
+} as const;
+export type ChapterState = (typeof CHAPTER_STATE)[keyof typeof CHAPTER_STATE];
+
+/** A chapter with nothing in it to open. */
+export type ClosedChapter = 'notNeeded' | 'waitsForClass';
+export const isClosed = (state: ChapterState): state is ClosedChapter =>
+	state === CHAPTER_STATE.notNeeded || state === CHAPTER_STATE.waitsForClass;
+
+export interface ChapterReading {
+	chapter: GuideChapter;
+	state: ChapterState;
+	/** What it still asks, as the todos say it now. */
+	owed: BuildTodo[];
+}
+
+export function readChapters(
+	todos: readonly BuildTodo[],
+	current: BuildTodo | null,
+	closedState: (chapter: GuideChapter) => ClosedChapter | null,
+): ChapterReading[] {
+	return GUIDE_CHAPTERS.map((chapter) => {
+		const owed = todos.filter((todo) => chapterOf(todo) === chapter);
+		const state =
+			current && chapterOf(current) === chapter
+				? CHAPTER_STATE.now
+				: owed.length
+					? CHAPTER_STATE.owed
+					: (closedState(chapter) ?? CHAPTER_STATE.done);
+		return { chapter, state, owed };
+	});
 }
 
 /**

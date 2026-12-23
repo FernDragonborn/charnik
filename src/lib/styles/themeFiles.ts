@@ -12,6 +12,7 @@ import type { Storage } from '#lib/storage/types.ts';
 import { sanitizeThemeTokens, isSafeThemeId, type CustomTheme } from './customThemes';
 
 const THEMES_DIR = 'themes';
+const FAMILY_LENGTH = 60;
 const fileOf = (id: string): string => `${THEMES_DIR}/${id}.json`;
 
 /** The on-disk shape (a tagged wrapper so a stray JSON isn't mistaken for a theme). */
@@ -20,6 +21,7 @@ interface ThemeFile {
 	version: 1;
 	name: string;
 	kind?: string;
+	family?: string;
 	tokens: Record<string, string>;
 }
 
@@ -55,6 +57,7 @@ export function serializeTheme(theme: CustomTheme): string {
 		version: 1,
 		name: theme.name,
 		...(theme.kind ? { kind: theme.kind } : {}),
+		...(theme.family ? { family: theme.family } : {}),
 		tokens: sanitizeThemeTokens(theme.tokens),
 	};
 	return JSON.stringify(file, null, 2);
@@ -75,7 +78,15 @@ export function themeFromJson(
 		(typeof obj.name === 'string' && obj.name.trim()) || fallbackName || 'Imported theme';
 	// the kind is a short word kept as written: it is compared, never injected into CSS
 	const kind = typeof obj.kind === 'string' && /^[a-z-]{1,20}$/.test(obj.kind) ? obj.kind : null;
-	return { id: uniqueThemeId(name, taken), name, ...(kind ? { kind } : {}), tokens };
+	// the family is text on a row and nothing else, so it is only kept short
+	const family = typeof obj.family === 'string' ? obj.family.trim().slice(0, FAMILY_LENGTH) : '';
+	return {
+		id: uniqueThemeId(name, taken),
+		name,
+		...(kind ? { kind } : {}),
+		...(family ? { family } : {}),
+		tokens,
+	};
 }
 
 /** Load every theme file from `themes/`, newest-first-agnostic. Bad/foreign files are skipped, never

@@ -77,8 +77,8 @@ The file states a **`rev`**, one higher on every write, and the copy that was sa
 one it now is. That is what tells a copy of an older file from the current one: a play-loop save
 whose `rev` is not the file's is **refused**, and nothing is written.
 
-**The builder writes `build` and nothing else** — its build, plus the two authoring choices it folds
-into `ui` (`strict`, `shortRestMode`), merged over the file as it is at the moment of the save. A
+**The builder writes `build` and nothing else** — its build, plus the authoring choices it folds
+into `ui` (`strict`, `ruleOverrides`, `shortRestMode`), merged over the file as it is at the moment of the save. A
 level-up in the middle of a session is the normal case, and the builder's own copy holds the `play`
 it opened with; written whole, it would put back hit points the table has since spent.
 

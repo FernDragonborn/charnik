@@ -1009,7 +1009,7 @@ describe('BuildVM · hydrate → assemble round-trip (behavioral)', () => {
 		saved.ui.strict = false;
 		build.hydrate(characterSchema.parse(saved));
 
-		expect(build.settledDraft).toBeNull();
+		expect(build.settledIn('classes')).toBeNull();
 		expect(build.classRows.canLowerLevel(0)).toBe(true);
 		build.classRows.bumpClassLevel(0, -1);
 		expect(build.draft.classes[0]?.level).toBe(2);
@@ -1019,7 +1019,7 @@ describe('BuildVM · hydrate → assemble round-trip (behavioral)', () => {
 	});
 
 	it('a new character settles nothing at all', () => {
-		expect(build.settledDraft).toBeNull();
+		expect(build.settledIn('classes')).toBeNull();
 		build.classRows.setClass(0, `class:${S}:wizard`);
 		build.classRows.bumpClassLevel(0, 1);
 		expect(build.classRows.canLowerLevel(0)).toBe(true);

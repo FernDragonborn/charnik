@@ -1,157 +1,188 @@
 <script lang="ts">
-	// The walk's steps over the picker: one line of where the walk is, which opens to the numbered
-	// list — the done ones ticked, any one openable. The picker under it needs the height.
+	// Where the walk is: the chapter in words and eight bars, one per chapter, which stay eight. A bar
+	// under the pointer or the focus says what its chapter is and what it still asks, with a button that
+	// opens it; a press on the bar opens it outright. A finger has no hover, so its first press reads.
 	import { _ } from '#lib/i18n/index.ts';
-	import Icon from '#lib/components/Icon.svelte';
 	import { build } from '../build-view-model.svelte';
-	import { isStepDone, stepId } from '../guide-steps';
+	import { CHAPTER_STATE, GUIDE_CHAPTERS, chapterOf, isClosed, type GuideChapter } from '../guide-steps';
 	const b = build;
 
-	const steps = $derived(b.guide.steps);
-	const done = $derived(b.guide.doneCount(b.todos));
-	// an open step reads what is still owed now, not the count the walk started with; a done one
-	// keeps the words it was taken with
-	const label = (index: number) => {
-		const step = steps[index];
-		if (!step) return '';
-		const live = b.todos.find((todo) => stepId(todo) === stepId(step)) ?? step;
-		return $_(`build.todo.${live.key}`, { values: live.values });
-	};
+	const now = $derived(b.guide.step ? chapterOf(b.guide.step) : null);
+	/** The steps of this chapter, said only when it has more than one. */
+	const inChapter = $derived(b.guide.steps.filter((step) => chapterOf(step) === now));
+	const chapterName = (chapter: GuideChapter) => $_(`build.guide.chapter.${chapter}`);
+
+	let told = $state<GuideChapter | null>(null);
+	const toldReading = $derived(b.guideChapters.find(({ chapter }) => chapter === told) ?? null);
+	/** The first press of a finger only reads: the same press must not also leave the step. */
+	let isReadingPress = false;
+
+	function open(chapter: GuideChapter): void {
+		told = null;
+		b.guideChapter(chapter);
+	}
 </script>
 
-<nav class="guide-steps" aria-label={$_('build.guide.steps')}>
-	<!-- folded to where the walk is: the list is for jumping, and open it took half the inspector -->
-	<details class="guide-fold">
-		<summary class="guide-progress">
-			<span class="guide-now"
-				>{$_('build.guide.stepOf', { values: { step: b.guide.current + 1, total: steps.length } })} · {label(
-					b.guide.current,
-				)}</span
-			><Icon name="chevron-down" size={12} />
-			<span class="guide-bar" role="presentation"
-				><i style:inline-size="{(done / Math.max(steps.length, 1)) * 100}%"></i></span
-			>
-		</summary>
-		<ol class="guide-list">
-			{#each steps as step, i (i)}
-				{@const isDone = isStepDone(step, b.todos)}
-				<li>
-					<button
-						class="guide-step"
-						class:done={isDone}
-						class:now={i === b.guide.current}
-						aria-current={i === b.guide.current ? 'step' : undefined}
-						onclick={(event) => {
-							event.currentTarget.closest('details')?.removeAttribute('open');
-							b.guideJump(i);
-						}}
-					>
-						<b aria-hidden="true">{isDone ? '✓' : i + 1}</b>{label(i)}
-					</button>
-				</li>
+<!-- svelte-ignore a11y_no_noninteractive_element_interactions -->
+<nav
+	class="guide-steps"
+	aria-label={$_('build.guide.steps')}
+	onpointerleave={(event) => event.pointerType === 'mouse' && (told = null)}
+	onfocusout={(event) => {
+		if (event.relatedTarget instanceof Node && !event.currentTarget.contains(event.relatedTarget))
+			told = null;
+	}}
+	onkeydown={(event) => {
+		if (event.code !== 'Escape' || !told) return;
+		event.stopPropagation();
+		told = null;
+	}}
+>
+	{#if now}
+		<p class="guide-now">
+			{$_('build.guide.stepOf', {
+				values: { step: GUIDE_CHAPTERS.indexOf(now) + 1, total: GUIDE_CHAPTERS.length },
+			})} · <b>{chapterName(now)}</b>
+			{#if inChapter.length > 1 && b.guide.step}
+				<span class="guide-part"
+					>{$_('build.guide.partOf', {
+						values: { part: inChapter.indexOf(b.guide.step) + 1, total: inChapter.length },
+					})}</span
+				>
+			{/if}
+		</p>
+	{/if}
+	<ol class="guide-bars">
+		{#each b.guideChapters as { chapter, state } (chapter)}
+			<li>
+				<button
+					class="guide-bar {state}"
+					aria-current={state === CHAPTER_STATE.now ? 'step' : undefined}
+					aria-label="{chapterName(chapter)}: {$_(`build.guide.state.${state}`)}"
+					onpointerenter={(event) => event.pointerType === 'mouse' && (told = chapter)}
+					onpointerdown={(event) =>
+						(isReadingPress = event.pointerType !== 'mouse' && told !== chapter)}
+					onfocus={(event) => event.currentTarget.matches(':focus-visible') && (told = chapter)}
+					onclick={() => {
+						// a chapter with nothing in it says why instead of opening an empty pane
+						if (isReadingPress || isClosed(state)) told = chapter;
+						else open(chapter);
+						isReadingPress = false;
+					}}><i></i></button
+				>
+			</li>
+		{/each}
+	</ol>
+	{#if toldReading}
+		{@const { chapter, state, owed } = toldReading}
+		{@const at = GUIDE_CHAPTERS.indexOf(chapter)}
+		<div
+			class="guide-card"
+			class:from-end={at >= GUIDE_CHAPTERS.length / 2}
+			style:--from-start="{(at / GUIDE_CHAPTERS.length) * 100}%"
+			style:--from-end="{((GUIDE_CHAPTERS.length - 1 - at) / GUIDE_CHAPTERS.length) * 100}%"
+		>
+			<b>{at + 1}. {chapterName(chapter)}</b>
+			<span class="guide-state">{$_(`build.guide.state.${state}`)}</span>
+			{#each owed as todo (todo.key + JSON.stringify(todo.values ?? {}))}
+				<span>{$_(`build.todo.${todo.key}`, { values: todo.values })}</span>
 			{/each}
-		</ol>
-	</details>
+			{#if state !== CHAPTER_STATE.now && !isClosed(state)}
+				<button class="btn ghost" onclick={() => open(chapter)}>{$_('build.guide.open')}</button>
+			{/if}
+		</div>
+	{/if}
 </nav>
 
 <style>
 	.guide-steps {
+		position: relative;
 		flex: 1;
 		min-width: 0;
 	}
-	.guide-list {
+	.guide-now {
+		margin: 0;
+		font-size: var(--font-size-sm);
+	}
+	.guide-part {
+		color: var(--color-text-muted);
+		font-size: var(--font-size-xs);
+	}
+	.guide-bars {
 		list-style: none;
 		margin: 0;
 		padding: 0;
 		display: flex;
-		flex-direction: column;
-		gap: var(--space-0-5);
 	}
-	.guide-step {
-		display: flex;
-		align-items: center;
-		gap: var(--space-2);
-		inline-size: 100%;
-		padding: var(--space-1) var(--space-2);
-		border: none;
-		border-radius: var(--radius-sm);
-		background: none;
-		color: var(--color-text-muted);
-		font: inherit;
-		font-size: var(--font-size-sm);
-		text-align: start;
-		cursor: pointer;
+	.guide-bars li {
+		flex: 1;
 	}
-	.guide-step:hover {
-		color: var(--color-text);
-	}
-	.guide-step b {
-		inline-size: var(--size-5);
-		block-size: var(--size-5);
-		flex: none;
-		display: grid;
-		place-items: center;
-		border: var(--border-thin) solid var(--color-border-strong);
-		border-radius: var(--radius-full);
-		font-size: var(--font-size-xs);
-	}
-	.guide-step.done {
-		color: var(--color-text);
-	}
-	.guide-step.done b {
-		background: var(--color-good);
-		border-color: var(--color-good);
-		color: var(--color-bg);
-	}
-	.guide-step.now {
-		color: var(--color-text);
-		background: var(--color-accent-soft);
-	}
-	.guide-step.now b {
-		border-color: var(--color-accent);
-		color: var(--color-accent);
-	}
-	.guide-progress {
-		display: block;
-		padding: var(--space-1) var(--space-2);
-		border-radius: var(--radius-sm);
-		font-size: var(--font-size-sm);
-		color: var(--color-text);
-		cursor: pointer;
-		list-style: none;
-	}
-	.guide-progress :global(svg) {
-		vertical-align: middle;
-		margin-inline-start: var(--space-1);
-		color: var(--color-text-muted);
-	}
-	.guide-fold[open] .guide-progress :global(svg) {
-		rotate: 180deg;
-	}
-	.guide-progress::-webkit-details-marker {
-		display: none;
-	}
-	.guide-progress:hover {
-		background: var(--color-surface-2);
-	}
-	.guide-progress:focus-visible {
-		outline: var(--focus-ring);
-		outline-offset: var(--focus-offset);
-	}
-	.guide-fold[open] .guide-list {
-		margin-block-start: var(--space-1);
-	}
+	/* the bar is thin and its target is not: the button is the row's height, the bar is drawn in it */
 	.guide-bar {
-		display: block;
-		block-size: var(--space-1);
-		margin-block-start: var(--space-1);
-		background: var(--color-surface-2);
-		border-radius: var(--radius-full);
-		overflow: hidden;
+		display: grid;
+		align-items: center;
+		inline-size: 100%;
+		block-size: var(--size-6);
+		padding: 0 var(--space-0-5);
+		border: none;
+		border-radius: var(--radius-xs);
+		background: none;
+		cursor: pointer;
 	}
 	.guide-bar i {
-		display: block;
-		block-size: 100%;
+		block-size: var(--space-1-5);
+		border-radius: var(--radius-full);
+		background: var(--color-border-strong);
+	}
+	.guide-bar:hover i {
+		background: var(--color-text-muted);
+	}
+	.guide-bar.done i {
+		background: var(--color-good);
+	}
+	.guide-bar.now i {
 		background: var(--color-accent);
+	}
+	/* nothing to choose there: an outline, so it is told from an open chapter without its colour */
+	.guide-bar.notNeeded i,
+	.guide-bar.waitsForClass i {
+		background: none;
+		border: var(--border-thin) dashed var(--color-border-strong);
+	}
+	.guide-bar:focus-visible {
+		outline: var(--focus-ring);
+	}
+	/* touches the bars, so the pointer never crosses a gap on its way to the button */
+	.guide-card {
+		position: absolute;
+		z-index: 20;
+		inset-block-start: 100%;
+		inset-inline-start: var(--from-start);
+		inline-size: max-content;
+		max-inline-size: 260px;
+		display: grid;
+		justify-items: start;
+		gap: var(--space-1);
+		padding: var(--space-2-5) var(--space-3);
+		border: var(--border-thin) solid var(--color-border-strong);
+		border-radius: var(--radius-md);
+		background: var(--color-surface);
+		box-shadow: var(--shadow-2);
+		font-size: var(--font-size-sm);
+	}
+	.guide-card.from-end {
+		inset-inline: auto var(--from-end);
+	}
+	.guide-state {
+		color: var(--color-text-muted);
+		font-size: var(--font-size-xs);
+	}
+	.guide-card .btn {
+		margin-block-start: var(--space-1);
+	}
+	@media (--finger) {
+		.guide-bar {
+			block-size: var(--size-9);
+		}
 	}
 </style>

@@ -2,6 +2,7 @@
 	// Skills, with the part the sheet can't show: which ones your class actually offers, how many
 	// picks are left, and where the ones you already have came from. The rows themselves are the same
 	// shared `SkillRows` the sheet uses — a skill is trained in exactly one control.
+	import { isStrictIn } from '#lib/character/rule-enforcement.ts';
 	import { _ } from '#lib/i18n/index.ts';
 	import { build, rowName } from '../build-view-model.svelte';
 	import { skillLabel } from '../rows';
@@ -23,7 +24,7 @@
 
 {#if b.skillPicks.classSkillCount > 0}
 	<p class="subtext">
-		{$_(b.draft.strict ? 'build.skills.classList' : 'build.skills.classListFree', {
+		{$_(isStrictIn(b.draft, 'skills') ? 'build.skills.classList' : 'build.skills.classListFree', {
 			values: { skills: b.skillPicks.classSkillOptions.map((s) => skillLabel(s, $_)).join(' · ') }
 		})}
 	</p>
@@ -51,7 +52,7 @@
 				{@const on = speciesPicks.includes(skill)}
 				<!-- blocked only by another source ALREADY granting it. Being at the cap is not a block:
 				     a click there replaces the oldest pick, so the grant is never a dead end. -->
-				{@const blocked = b.draft.strict && b.skillPicks.speciesSkillTakenElsewhere(skill) && !on}
+				{@const blocked = isStrictIn(b.draft, 'skills') && b.skillPicks.speciesSkillTakenElsewhere(skill) && !on}
 				<button
 					class="pick-chip"
 					class:on

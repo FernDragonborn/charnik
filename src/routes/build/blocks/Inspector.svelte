@@ -26,10 +26,14 @@
 	import OptionsPane from './OptionsPane.svelte';
 	import StartingEquipmentPane from './StartingEquipmentPane.svelte';
 	import LevelUpPane from './LevelUpPane.svelte';
+	import SectionRules from './SectionRules.svelte';
 	import GuideSteps from './GuideSteps.svelte';
 	import FinishPane from './FinishPane.svelte';
+	import { provenance } from '#lib/actions/provenance.ts';
+	import { why } from '#lib/combat/effects-view.ts';
 	import { toast } from '#lib/toast/toast.ts';
-	import { isStepDone, stepOnTarget } from '../guide-steps';
+	import { chapterOf, stepId, stepOnTarget } from '../guide-steps';
+	import { rulesOfTarget, specFor, targetForTodo } from '../inspector-specs';
 	import { untrack, type Component } from 'svelte';
 	const b = build;
 
@@ -64,6 +68,7 @@
 
 	const spec = $derived(ins.spec);
 	const target = $derived(ins.target);
+	const rules = $derived(target && rulesOfTarget(target, !!b.edit));
 
 	/**
 	 * A click on the pane's own background drops the highlight.
@@ -126,14 +131,40 @@
 		untrack(() => {
 			if (!target) return b.guide.stop();
 			const at = stepOnTarget(b.guide.steps, b.guide.current, target);
-			if (at >= 0 && at !== b.guide.current) b.guide.current = at;
+			if (at >= 0) b.guide.jump(at);
 		});
 	});
 	/** Spells and items: the pane is one list, and its height is what the player picks from. */
 	const longList = $derived(target?.id === 'spells' || target?.id === 'inventory');
-	const step = $derived(b.guide.steps[b.guide.current] ?? null);
-	const stepDone = $derived(step ? isStepDone(step, b.todos) : false);
-	const nextStep = $derived(b.guide.steps[b.guide.current + 1] ?? null);
+	/** Does the pane's list open articles? A narrow window keeps their place beside it. */
+	const readsArticles = $derived(
+		ins.pick !== null || longList || target?.id === 'masteries',
+	);
+	const step = $derived(b.guide.step);
+	/** What the current step still asks, in the words of now rather than of when the walk started. */
+	const owedNow = $derived(
+		step ? (b.todos.find((todo) => stepId(todo) === stepId(step)) ?? null) : null,
+	);
+	/** Next waits for a choice only where the character does; what is merely worth doing is passed. */
+	const waitsFor = $derived(owedNow?.required ? owedNow : null);
+	const nextStep = $derived(b.guide.next(b.todos));
+	/** Another chapter by its name; another question of this one by the question's own title. */
+	const nextLabel = $derived.by(() => {
+		if (!step || !nextStep) return '';
+		if (chapterOf(nextStep) !== chapterOf(step))
+			return $_(`build.guide.chapter.${chapterOf(nextStep)}`);
+		const target = targetForTodo(nextStep);
+		const title = target && specFor(target, b);
+		return title ? $_(`build.spec.${title.titleKey}`, { values: title.values }) : '';
+	});
+
+	/** A press on a Next that waits says how to answer, and goes when the step is answered or left. */
+	let isHinting = $state(false);
+	$effect(() => {
+		void step;
+		void waitsFor;
+		isHinting = false;
+	});
 
 	function escapeOneLayer(event: KeyboardEvent) {
 		if (event.code !== 'Escape' || event.defaultPrevented) return;
@@ -210,6 +241,20 @@
 			</div>
 		{/if}
 	{:else}
+		{#if ins === build.inspector}
+			<!-- a narrow window shows the choice alone, so what it answers to stands here in one line: who
+			     this is, the numbers it moves, and the way back to the whole sheet -->
+			<div class="character-line">
+				<b>{b.draft.name || $_('build.unnamed')}</b>
+				{#if b.sheet}
+					{#each [[$_('build.vitals.ac'), b.sheet.ac], [$_('build.vitals.maxHp'), b.sheet.maxHp]] as const as [name, value] (name)}
+						<span use:provenance={why(value, $_)}>{name} <b>{value.value}</b></span>
+					{/each}
+				{/if}
+				<span class="spacer"></span>
+				<button class="pill-btn" onclick={ins.close}>{$_('build.inspector.toSheet')}</button>
+			</div>
+		{/if}
 		<div class="head">
 			{#if guiding}
 				<GuideSteps />
@@ -217,6 +262,7 @@
 				<span class="eyebrow">{$_('build.inspector.label')}</span>
 				<span class="spacer"></span>
 			{/if}
+			{#if rules && ins === build.inspector}<SectionRules section={rules} />{/if}
 			<button class="icon-button" aria-label={$_('build.inspector.close')} onclick={ins.close}>
 				<Icon name="x" size={13} />
 			</button>
@@ -233,7 +279,15 @@
 		     card left open over the old option, or a search box still holding the old query, describes
 		     something the pane is not about. -->
 		{#key targetKey(target)}
-			<div class="body scrolly" class:scrolls={ins.bodyScrolls}>
+			<div
+				class="body scrolly"
+				class:scrolls={ins.bodyScrolls}
+				class:reads={readsArticles}
+				data-article-dock={readsArticles || undefined}
+			>
+				{#if readsArticles}
+					<p class="article-place subtext">{$_('build.inspector.articleHere')}</p>
+				{/if}
 				{#if target.id === 'feat'}
 					<FeatPane slotKey={target.slotKey} {ins} />
 				{:else if target.id === 'finish'}
@@ -256,21 +310,26 @@
 				{/if}
 				{#if guiding}
 					<span class="spacer"></span>
-					<button class="btn ghost" disabled={b.guide.current === 0} onclick={() => b.guideGo(-1)}
+					<button class="btn ghost" disabled={b.guide.current === 0} onclick={b.guideBack}
 						>{$_('build.guide.back')}</button
 					>
-					{#if !stepDone && nextStep}
-						<button class="btn ghost" onclick={() => b.guideGo(1)}>{$_('build.guide.skip')}</button>
-					{/if}
-					<!-- Next always moves on: a player who jumped ahead past an open step walks on from there,
-					     and the open step stays on the list to come back to -->
-					{#if nextStep}
-						<button class="btn primary next" onclick={() => b.guideGo(1)}
-							>{$_('build.guide.next', {
-								values: { step: $_(`build.todo.${nextStep.key}`, { values: nextStep.values }) },
-							})}</button
+					{#if waitsFor && nextStep}
+						<button class="btn ghost" onclick={b.guideNext}>{$_('build.guide.skip')}</button>
+						<!-- says what is missing in place of where it leads, and stays pressable: a disabled button
+						     could not say how to answer, nor be found by a keyboard -->
+						<button
+							class="btn ghost next waits"
+							onclick={() => (isHinting = true)}
+							>{$_(`build.todo.${waitsFor.key}`, { values: waitsFor.values })}</button
+						>
+					{:else if nextStep}
+						<button class="btn primary next" onclick={b.guideNext}
+							>{$_('build.guide.next', { values: { step: nextLabel } })}</button
 						>
 					{/if}
+					<p class="hint" class:shown={isHinting} aria-live="polite">
+						{#if isHinting}{$_(ins.pick ? 'build.guide.howToPick' : 'build.guide.howToAnswer')}{/if}
+					</p>
 				{/if}
 			</footer>
 		{/if}
@@ -318,6 +377,49 @@
 	   builds its own region and leaves this one alone. */
 	.body.scrolls {
 		overflow: auto;
+	}
+	.character-line,
+	.article-place {
+		display: none;
+	}
+	/* between a phone and a window that fits the sheet beside it, the choice has the window to itself:
+	   the list keeps one side and the article the other, so two options can be compared */
+	@media (min-width: 641px) and (max-width: 1100px) {
+		.character-line {
+			display: flex;
+			align-items: center;
+			gap: var(--space-3);
+			padding-block-end: var(--space-2);
+			border-block-end: var(--border-thin) solid var(--color-border);
+			font-size: var(--font-size-sm);
+		}
+		.character-line span {
+			color: var(--color-text-muted);
+		}
+		.character-line span b {
+			color: var(--color-text);
+		}
+		/* the line above already leads back to the sheet */
+		.character-line + .head > .icon-button {
+			display: none;
+		}
+		.body.reads {
+			--article-dock: beside;
+			position: relative;
+			padding-inline-end: 56%;
+		}
+		.article-place {
+			position: absolute;
+			inset-block: 0;
+			inset-inline: calc(44% + var(--space-3-5)) 0;
+			display: grid;
+			place-content: center;
+			margin: 0;
+			padding: var(--space-5);
+			border: var(--border-thin) dashed var(--color-border);
+			border-radius: var(--radius-lg);
+			text-align: center;
+		}
 	}
 	.resting {
 		min-height: 0;
@@ -374,6 +476,7 @@
 	/* the body takes every spare pixel, so the footer lands at the bottom on its own — nothing to be
 	   sticky against, since the pane itself does not scroll */
 	.foot {
+		position: relative;
 		display: flex;
 		align-items: center;
 		gap: var(--space-2);
@@ -392,6 +495,24 @@
 		overflow: hidden;
 		text-overflow: ellipsis;
 		white-space: nowrap;
+	}
+	.waits {
+		color: var(--color-text-muted);
+	}
+	.hint {
+		position: absolute;
+		inset-block-end: calc(100% + var(--space-1));
+		inset-inline-end: 0;
+		margin: 0;
+		max-inline-size: 100%;
+		padding: var(--space-2) var(--space-3);
+		border-radius: var(--radius);
+		background: var(--color-text);
+		color: var(--color-bg);
+		font-size: var(--font-size-sm);
+	}
+	.hint:not(.shown) {
+		visibility: hidden;
 	}
 	.guide-start {
 		align-self: flex-start;

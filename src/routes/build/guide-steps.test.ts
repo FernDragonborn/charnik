@@ -1,48 +1,75 @@
 import { describe, expect, it } from 'vitest';
 import type { BuildTodo } from '#lib/build/build-todos.ts';
-import { FINISH_STEP, bringReopenedAhead, isStepDone, mergeSteps, stepId, stepOnTarget, walkSteps, walkable } from './guide-steps';
+import { BuildGuide } from './guide.svelte';
+import {
+	CHAPTER_STATE,
+	FINISH_STEP,
+	GUIDE_CHAPTERS,
+	chapterOf,
+	isStepDone,
+	mergeSteps,
+	readChapters,
+	stepId,
+	stepOnTarget,
+	walkSteps,
+	walkable,
+} from './guide-steps';
 import { targetForTodo } from './inspector-specs';
 
 const todo = (kind: BuildTodo['kind'], key: string = kind): BuildTodo => ({ kind, key, required: true });
+const kinds = (steps: readonly BuildTodo[]) => steps.map((step) => step.kind);
+const ALL_OPEN = () => null;
+
+const name = todo('name');
+const species = todo('species');
+const lineage = todo('speciesOption');
+const background = todo('background');
+const classPick = todo('class');
+const skills = todo('skills');
+const equipment = todo('startingEquipment');
 
 describe('guided build steps', () => {
-	const species = todo('species');
-	const background = todo('background');
-	const lineage = todo('speciesOption');
-
 	it('walks only the todos that open a choice', () => {
-		expect(walkable([todo('name'), species]).map((t) => t.kind)).toEqual(['species']);
+		expect(kinds(walkable([name, species]))).toEqual(['species']);
 	});
 
-	it('ends on the name and Create, and asks whatever is raised late before it', () => {
+	it('has the same eight chapters whatever is owed, and ends on the name', () => {
 		expect(walkSteps([])).toEqual([]);
-		const steps = walkSteps([todo('name'), species]);
-		expect(steps.map((t) => t.kind)).toEqual(['species', 'finish']);
-		expect(mergeSteps(steps, [lineage], 1).map((t) => t.kind)).toEqual(['species', 'speciesOption', 'finish']);
-		expect(isStepDone(FINISH_STEP, [todo('name')])).toBe(false);
+		for (const owed of [[name, species], [skills], [classPick, todo('subclass'), todo('spells', 'cantrips')]]) {
+			const steps = walkSteps(owed);
+			expect([...new Set(steps.map(chapterOf))]).toEqual([...GUIDE_CHAPTERS]);
+			expect(steps.at(-1)).toBe(FINISH_STEP);
+		}
+		expect(isStepDone(FINISH_STEP, [name])).toBe(false);
 		expect(isStepDone(FINISH_STEP, [{ ...todo('languages'), required: false }])).toBe(true);
 	});
 
-	it('keeps a done step in its place, and puts a todo the pick raised right after it', () => {
-		const steps = [species, background];
-		expect(isStepDone(species, [background])).toBe(true);
-		const merged = mergeSteps(steps, [lineage, background], 0);
-		expect(merged.map((t) => t.kind)).toEqual(['species', 'speciesOption', 'background']);
+	it('puts what a pick raised into its own chapter, right after the pick', () => {
+		const steps = walkSteps([species, background]);
+		const merged = mergeSteps(steps, [lineage, background], species);
+		expect(kinds(merged).slice(0, 3)).toEqual(['species', 'speciesOption', 'background']);
+		expect(readChapters([lineage, background], species, ALL_OPEN)).toHaveLength(8);
 	});
 
-	it('brings a passed step that is owed again to right after the current one, and leaves a skipped one', () => {
-		const equipment = todo('startingEquipment');
-		const languages = todo('languages');
-		const abilities = todo('abilities');
-		const steps = [species, equipment, background, languages, abilities];
-		const todos = [species, equipment, abilities];
-		const done = new Set([equipment, background, languages].map(stepId));
-		const ahead = bringReopenedAhead(steps, todos, 4, done);
-		// species was skipped, never done: it stays; equipment was done and is owed again: it moves
-		expect(ahead.steps.map((t) => t.kind)).toEqual(['species', 'background', 'languages', 'abilities', 'startingEquipment']);
-		expect(ahead.current).toBe(3);
-		expect(ahead.reopened).toEqual([equipment]);
-		expect(bringReopenedAhead(steps, todos, 4, new Set()).steps).toEqual(steps);
+	it('puts a feat the species grants with the species, and a level’s with the class', () => {
+		expect(chapterOf({ ...todo('feat'), slotKey: 'species' })).toBe('species');
+		expect(chapterOf({ ...todo('feat'), slotKey: 'wizard:4' })).toBe('class');
+	});
+
+	it('says of each chapter whether it is done, owed or not needed', () => {
+		const states = readChapters([name, skills], skills, (chapter) =>
+			chapter === 'spells' ? CHAPTER_STATE.notNeeded : null,
+		);
+		expect(states.map(({ state }) => state)).toEqual([
+			CHAPTER_STATE.done,
+			CHAPTER_STATE.done,
+			CHAPTER_STATE.done,
+			CHAPTER_STATE.done,
+			CHAPTER_STATE.now,
+			CHAPTER_STATE.notNeeded,
+			CHAPTER_STATE.done,
+			CHAPTER_STATE.owed,
+		]);
 	});
 
 	it("tells one spell list's cantrips from its spells, and the background's boosts from the points", () => {
@@ -51,7 +78,11 @@ describe('guided build steps', () => {
 		expect(isStepDone(cantrips, [spells])).toBe(true);
 		const points = todo('abilities', 'abilityPoints');
 		const boosts = todo('abilities', 'backgroundBoosts');
-		expect(mergeSteps([points], [points, boosts], 0).map((t) => t.key)).toEqual(['abilityPoints', 'backgroundBoosts']);
+		expect(
+			mergeSteps(walkSteps([points]), [points, boosts], points)
+				.filter((step) => chapterOf(step) === 'abilities')
+				.map((step) => step.key),
+		).toEqual(['abilityPoints', 'backgroundBoosts']);
 		// the wording that names the list is the same ask: a second list arriving keeps the step
 		expect(stepId({ ...cantrips, key: 'cantrips' })).toBe(stepId(cantrips));
 	});
@@ -72,5 +103,53 @@ describe('guided build steps', () => {
 	it('keeps the scores one step when the point buy becomes the standard array', () => {
 		const points = todo('abilities', 'abilityPoints');
 		expect(isStepDone(points, [todo('abilities', 'arrayValues')])).toBe(false);
+	});
+});
+
+describe('the walk', () => {
+	it('starts on the first thing owed, and Next passes what is done', () => {
+		const guide = new BuildGuide();
+		expect(guide.start([name, background, skills])).toEqual(background);
+		expect(guide.goNext([name, skills])).toEqual(skills);
+		expect(guide.goNext([name])).toBe(FINISH_STEP);
+		expect(guide.next([name])).toBeNull();
+	});
+
+	it('comes back for a chapter an answer opened again, and says so, before the finish', () => {
+		const guide = new BuildGuide();
+		guide.start([species, background, skills]);
+		guide.sync([species, background, skills]);
+		guide.goNext([background, skills]);
+		guide.sync([background, skills]);
+		guide.goNext([skills]);
+		guide.sync([skills]);
+		// the background is cleared from the sheet while the skills are on screen
+		expect(guide.sync([background, skills])).toEqual([background]);
+		expect(guide.goNext([background])).toEqual(background);
+		expect(guide.goNext([])).toBe(FINISH_STEP);
+	});
+
+	it('does not come back for a step the player skipped', () => {
+		const guide = new BuildGuide();
+		guide.start([species, skills]);
+		expect(guide.goNext([species, skills])).toEqual(skills);
+		expect(guide.goNext([species])).toBe(FINISH_STEP);
+	});
+
+	it('gives a chapter that asked nothing the place of what it asks now', () => {
+		const guide = new BuildGuide();
+		guide.start([classPick]);
+		guide.openChapter('spells', [classPick]);
+		const cantrips: BuildTodo = { ...todo('spells', 'cantrips'), profileId: 'class:bard' };
+		guide.sync([cantrips]);
+		expect(guide.step).toEqual(cantrips);
+		expect(guide.steps.filter((step) => chapterOf(step) === 'spells')).toHaveLength(1);
+	});
+
+	it('goes back past a chapter this character does not need', () => {
+		const guide = new BuildGuide();
+		guide.start([skills, equipment]);
+		guide.goNext([equipment]);
+		expect(guide.goBack((chapter) => chapter === 'spells')).toEqual(skills);
 	});
 });

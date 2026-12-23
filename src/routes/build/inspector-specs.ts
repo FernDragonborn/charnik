@@ -12,6 +12,7 @@ import type { BuildTodo } from '#lib/build/build-todos.ts';
 import { rowName, rowOfType } from './rows';
 import type { Ability } from '#lib/rules/core.ts';
 import { unmetMulticlassPrereq } from '#lib/rules/multiclass.ts';
+import { isStrictIn, type RuleSection } from '#lib/character/rule-enforcement.ts';
 import type { BuildVM } from './build-view-model.svelte';
 
 /**
@@ -26,7 +27,7 @@ import type { BuildVM } from './build-view-model.svelte';
 export type InspectorHost = Pick<
 	BuildVM,
 	| 'draft'
-	| 'settledDraft'
+	| 'settledIn'
 	| 'sheet'
 	| 'previewSheet'
 	| 'row'
@@ -73,6 +74,25 @@ export function targetKey(t: InspectorTarget): string {
 			return t.id;
 	}
 }
+
+const RULES_OF_TARGET: Readonly<Partial<Record<InspectorTarget['id'], RuleSection>>> = {
+	abilities: 'abilities',
+	class: 'classes',
+	subclass: 'classes',
+	options: 'classes',
+	languages: 'languages',
+	spells: 'spells',
+	skills: 'skills',
+	feat: 'feats',
+	originFeat: 'feats',
+	startingEquipment: 'equipment',
+};
+const SETTLED_ORIGIN: readonly InspectorTarget['id'][] = ['species', 'speciesOption', 'background'];
+
+/** The section whose Strict or Free the pane answers to, or null where neither changes anything. The
+ *  origin is held only once the character has been played. */
+export const rulesOfTarget = (t: InspectorTarget, isEdit: boolean): RuleSection | null =>
+	SETTLED_ORIGIN.includes(t.id) ? (isEdit ? 'origin' : null) : (RULES_OF_TARGET[t.id] ?? null);
 
 /** Is the pane about this exact thing? `null` on either side is "no target", never a match. */
 export const sameTarget = (a: InspectorTarget | null, b: InspectorTarget | null): boolean =>
@@ -196,7 +216,7 @@ const SETTLED_KEY = 'build.strictSettled';
  *
  * Every other option is shown, dimmed and explained rather than dropped — the same statement a feat
  * spent elsewhere makes — and Clear stops offering to unmake a decision the character has played
- * with. The way out is the Free toggle, not a per-control override.
+ * with. The way out is Free, on the section or on the whole character.
  */
 function settledPick(isSettled: boolean, currentId: string | null) {
 	return {
@@ -233,7 +253,7 @@ function classPickSpec(b: InspectorHost, index: number): PickSpec {
 	const held = b.draft.classes[index]?.classId ?? null;
 	const rowId = b.draft.classes[index]?.rowId;
 	const settled = settledPick(
-		!!b.settledDraft?.classes.find((c) => c.rowId === rowId)?.classId,
+		!!b.settledIn('classes')?.classes.find((c) => c.rowId === rowId)?.classId,
 		held,
 	);
 	const shortOf = (id: string) => multiclassShortfall(b, index, id);
@@ -251,7 +271,7 @@ function classPickSpec(b: InspectorHost, index: number): PickSpec {
 		apply: (host, id) => host.classRows.setClass(index, id),
 		// Strict is "rules only": a class the scores do not open is shown, said, and not taken
 		blockedKey: (id) =>
-			settled.blocked(id) ?? (b.draft.strict && shortOf(id) ? PREREQ_KEY : null),
+			settled.blocked(id) ?? (isStrictIn(b.draft, 'classes') && shortOf(id) ? PREREQ_KEY : null),
 		shortOfScores: shortOf,
 		clearable: settled.clearable,
 	};
@@ -278,7 +298,7 @@ function multiclassShortfall(b: InspectorHost, index: number, id: string): Abili
 }
 
 function speciesPickSpec(b: InspectorHost): PickSpec {
-	const lock = settledPick(!!b.settledDraft?.speciesId, b.draft.speciesId);
+	const lock = settledPick(!!b.settledIn('origin')?.speciesId, b.draft.speciesId);
 	return {
 		kind: 'pick',
 		titleKey: 'speciesTitle',
@@ -293,7 +313,7 @@ function speciesPickSpec(b: InspectorHost): PickSpec {
 }
 
 function speciesOptionPickSpec(b: InspectorHost): PickSpec {
-	const lock = settledPick(!!b.settledDraft?.speciesOptionId, b.draft.speciesOptionId);
+	const lock = settledPick(!!b.settledIn('origin')?.speciesOptionId, b.draft.speciesOptionId);
 	return {
 		kind: 'pick',
 		// the label is the CONTENT's own word for this choice ("Subrace" / "Lineage"), which no UI
@@ -311,7 +331,7 @@ function speciesOptionPickSpec(b: InspectorHost): PickSpec {
 }
 
 function backgroundPickSpec(b: InspectorHost): PickSpec {
-	const lock = settledPick(!!b.settledDraft?.backgroundId, b.draft.backgroundId);
+	const lock = settledPick(!!b.settledIn('origin')?.backgroundId, b.draft.backgroundId);
 	return {
 		kind: 'pick',
 		titleKey: 'backgroundTitle',
@@ -327,7 +347,7 @@ function backgroundPickSpec(b: InspectorHost): PickSpec {
 
 function subclassPickSpec(b: InspectorHost, index: number): PickSpec {
 	const cls = b.draft.classes[index];
-	const settledRow = b.settledDraft?.classes.find((c) => c.rowId === cls?.rowId);
+	const settledRow = b.settledIn('classes')?.classes.find((c) => c.rowId === cls?.rowId);
 	const lock = settledPick(!!settledRow?.subclassId, cls?.subclassId ?? null);
 	return {
 		kind: 'pick',
@@ -345,7 +365,7 @@ function subclassPickSpec(b: InspectorHost, index: number): PickSpec {
 
 function featPickSpec(b: InspectorHost, slotKey: string, level: number): PickSpec {
 	const held = b.draft.slotFeats[slotKey] ?? null;
-	const lock = settledPick(!!b.settledDraft?.slotFeats[slotKey], held);
+	const lock = settledPick(!!b.settledIn('feats')?.slotFeats[slotKey], held);
 	// a species' or a feature's slot asks a narrower question — which of the feats IT offers — so it
 	// says so and offers only those. Everything else about a filled slot is identical.
 	const fromSpecies = b.feats.slotIsSpecies(slotKey);
@@ -367,6 +387,10 @@ function featPickSpec(b: InspectorHost, slotKey: string, level: number): PickSpe
 		clearable: lock.clearable,
 	};
 }
+
+/** What a target is, whichever of the two shapes it has. */
+export const specFor = (t: InspectorTarget, b: InspectorHost): Spec | null =>
+	editSpecFor(t, b) ?? pickSpecFor(t, b);
 
 /** How each `pick` target behaves — one descriptor per target, so this stays a dispatch rather than
  *  a place specs grow in. Separate from the class so it is a plain function of (target, draft). */

@@ -39,9 +39,15 @@ describe('the theme picker', () => {
 		await page.getByRole('radio', { name: 'Mocha' }).click();
 		expect([app.darkTheme, app.lightTheme, app.themeMode]).toEqual(['mocha', 'light', 'dark']);
 
-		await userEvent.keyboard('{ArrowLeft}');
+		await userEvent.keyboard('{ArrowUp}');
 		expect(app.darkTheme).toBe('dark');
 		expect(app.lightTheme).toBe('light');
+	});
+
+	it('says which half a family does not have', async () => {
+		app.customThemes = [mocha];
+		await render(ThemePicker, acts);
+		await expect.element(page.getByText('dark only')).toBeVisible();
 	});
 
 	it('a theme’s acts are in its menu, not on the card', async () => {

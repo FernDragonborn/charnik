@@ -11,6 +11,7 @@
  * Everything reading the host is a getter, never `$derived`: a field initialiser runs before the
  * constructor assigns `host`.
  */
+import { isStrictIn } from '#lib/character/rule-enforcement.ts';
 import { toast } from '#lib/toast/toast.ts';
 import { t } from '#lib/i18n/index.ts';
 import { ABILITIES } from '#lib/character/schema.ts';
@@ -99,7 +100,7 @@ export class AbilityAllocation {
 	/** A played character's scores are settled in Strict: a method switch would reset them to its
 	 *  floor, the same reason the steppers refuse. */
 	get methodLocked(): boolean {
-		return !!this.host().edit && this.host().draft.strict;
+		return !!this.host().edit && isStrictIn(this.host().draft, 'abilities');
 	}
 
 	setMethod = (m: StatMethod) => {
@@ -121,7 +122,7 @@ export class AbilityAllocation {
 	bumpAbility = (ab: Ability, dir: 1 | -1) => {
 		// editing an existing character in Strict: base scores are locked (you don't re-roll them at
 		// level-up — increases come only from ASI slots). Free lets you edit anything.
-		if (this.host().edit && this.host().draft.strict) {
+		if (this.host().edit && isStrictIn(this.host().draft, 'abilities')) {
 			toast(t('build.strictSettled'));
 			return;
 		}
@@ -147,7 +148,7 @@ export class AbilityAllocation {
 				return;
 			}
 		} else {
-			const bounds = MANUAL_SCORE_BOUNDS[this.host().draft.strict ? 'strict' : 'free'];
+			const bounds = MANUAL_SCORE_BOUNDS[isStrictIn(this.host().draft, 'abilities') ? 'strict' : 'free'];
 			if (cur + dir < bounds.min || cur + dir > bounds.max) {
 				toast(t('build.abilities.scoreBounds', bounds));
 				return;

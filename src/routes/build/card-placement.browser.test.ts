@@ -38,7 +38,7 @@ function scene({
 	const entry = box({ left: `${pickerLeft}px`, top: `${entryTop}px`, width: '80px', height: '20px' });
 	entry.dataset.entry = ENTRY_REF;
 	picker.append(entry);
-	const card = box({ width: `${CARD_WIDTH}px`, height: '100px' });
+	const card = box({ minWidth: `${CARD_WIDTH}px`, minHeight: '100px' });
 	document.body.append(picker, card);
 	return { picker, entry, card };
 }
@@ -89,6 +89,26 @@ describe('placeCard', () => {
 		const { picker, entry, card } = scene({ pickerLeft: 140 });
 		placeCard(card, entry, picker);
 		expect(card.style.maxHeight).toBe(`${window.innerHeight - MARGIN * 2}px`);
+	});
+});
+
+describe('a picker that keeps a place for the article', () => {
+	it.each([false, true])('fills it, beside the list and never over it (rtl %s)', (rtl) => {
+		document.body.innerHTML = '';
+		const { picker, entry, card } = scene({ pickerLeft: rtl ? 260 : 20, rtl });
+		const LIST_AND_PLACE = 360;
+		const dock = document.createElement('div');
+		dock.dataset.articleDock = '';
+		Object.assign(dock.style, { position: 'fixed', left: '20px', top: '90px', width: `${LIST_AND_PLACE}px`, height: '300px', boxSizing: 'border-box', paddingInlineEnd: `${LIST_AND_PLACE - PICKER_WIDTH}px`, direction: rtl ? 'rtl' : 'ltr' });
+		dock.style.setProperty('--article-dock', 'beside');
+		document.body.append(dock);
+		dock.append(picker);
+		placeCard(card, entry, picker);
+		const [at, list, room] = [card, picker, dock].map((el) => el.getBoundingClientRect());
+		if (!at || !list || !room) throw new Error('all three are on the page');
+		expect(rtl ? at.right : at.left).toBe(rtl ? list.left - GAP : list.right + GAP);
+		expect(rtl ? at.left : at.right).toBe(rtl ? room.left : room.right);
+		expect([at.top, at.height]).toEqual([room.top, room.height]);
 	});
 });
 

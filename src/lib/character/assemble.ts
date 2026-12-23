@@ -21,6 +21,8 @@ export interface AssembleWrapper {
 	system: SystemId;
 	/** Free/Strict authoring mode — folded into `ui.strict`. */
 	strict: boolean;
+	/** Sections with a rule of their own — folded into `ui.ruleOverrides`. */
+	ruleOverrides?: CharacterUi['ruleOverrides'];
 	/** Short-rest healing model — folded into `ui.shortRestMode`. */
 	shortRestMode: ShortRestMode;
 	/** Existing play-state to preserve when editing (null = a fresh, blank play-state). */
@@ -48,7 +50,12 @@ export function assembleCharacter(build: BuildInput, w: AssembleWrapper): Charac
 		// editing keeps the original play-state; creating starts blank
 		play: w.play ?? { hp: { current: 0, temp: 0 }, currency: { ...w.startingCoins } },
 		// persist the Free/Strict + short-rest-model choices per character (keep other ui prefs)
-		ui: { ...(w.ui ?? {}), strict: w.strict, shortRestMode: w.shortRestMode },
+		ui: {
+			...(w.ui ?? {}),
+			strict: w.strict,
+			...(w.ruleOverrides ? { ruleOverrides: w.ruleOverrides } : {}),
+			shortRestMode: w.shortRestMode,
+		},
 	});
 	if (res.success) return res.data;
 	// last-resort: a bare valid character so the preview never crashes

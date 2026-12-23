@@ -230,9 +230,12 @@ theme of that kind, and the mode chooses between them: System (the default, foll
 `prefers-color-scheme` live, which WebKitGTK answers from the GTK preference), Light or Dark. A theme
 declares its `kind` in its file, an open enum; one without it is read off its page colour, so a file
 written by hand still lands on the right side. The topbar's moon or sun names the kind on screen, and
-a press shows the other pick, which makes the mode explicit. Settings ▸ Appearance is two galleries, dark
-and light, each a radio group with its own pick; a card is drawn in its theme's colours and what is done
-to a theme waits in the card's ⋯. Choosing under System sets the kind's pick and leaves System on: a
+a press shows the other pick, which makes the mode explicit. Settings ▸ Appearance is a table: a row is a family,
+its light theme beside its dark one, and each column is a radio group with its own pick, so the two picks
+may come from different rows. A family missing a half says so in the empty cell. A theme file may name its
+`family`; one that does not is placed by its name with the closing "Light" or "Dark" taken off
+(`styles/theme-families.ts`). A cell is drawn in its theme's colours and what is done to a theme waits in
+its ⋯. Choosing under System sets the kind's pick and leaves System on: a
 theme of the other kind waits for the system to turn, and a toast says so. Under Light or Dark it goes on
 screen. A copied or imported theme goes on screen at once, since it is there to be edited. A deleted pick falls back to
 the built-in of its kind, and a save from before the mode keeps its one theme as the pick of its kind
@@ -742,7 +745,7 @@ good", so they are pinned here and every component follows them.
     the thumb is where its result lands, and a card over it would say it twice.
     **A card stands where the press that raised it was.** A pane the player works in holds the
     toaster at its head (`anchorNotices`, `#lib/toast/notice-anchor`): the builder's inspector puts
-    every card under its title, at the pane's width — as a column, as a drawer and on the phone.
+    every card under its title, at the pane's width — beside the sheet, over it and on the phone.
     While no such pane is on screen, the card keeps the toaster's own place.
     **A card never stops the list under it**: a finger drawn up or down on it and a wheel turned over
     it scroll what lies beneath (`scrollUnderToast`), and a swipe sideways puts the card away. A press
@@ -783,31 +786,48 @@ every block renders what the draft currently derives, every changeable thing on 
 on that choice, and an unfilled thing renders as a neutral, grey-dashed slot saying what can go there.
 The todo list, not the slot's border, says which choices are required.
 **Right: the inspector** (`clamp(520px, 40vw, 880px)`), one choice at a time. Below 1100px the two
-cannot sit side by side: the sheet takes the whole width and a choice opens the inspector as a 480px
-drawer from the end edge, over a scrim. Escape or a press on the scrim closes it, and the focus goes
-back to the slot that opened it. At rest there is no drawer, and the review bar under the sheet
-carries the todos. On a phone (640px and under) the drawer is the whole screen, so one picker or one
-article is in view at a time and closing it lands back on the sheet; the review bar sticks to the
+cannot sit side by side: the sheet takes the whole width and a choice takes the whole window over it.
+Its first line keeps the name, the Armor Class and the hit points the choice moves, and **Sheet**, the way
+back; Escape is the same way, and the focus goes back to the slot that opened it. The list keeps one side and
+the article the other (`data-article-dock`, `card-placement.ts`), so two options are compared without
+closing one. At rest there is no inspector, and the review bar under the sheet carries the todos. On a
+phone (640px and under) one picker or one article is in view at a time; the review bar sticks to the
 bottom of the screen, its todos one line that scrolls sideways, so what is owed and Create are always in
 reach. After a finger's press the picker's search box does not take the focus on entry, since a
 focused box throws the keyboard over the list; search is one tap away.
 
+**The head folds to one line once the sheet scrolls under it** — the name, the level, undo and the rules —
+and opens again only at the very top: two thresholds, since the height it gives back would move the sheet
+across a single one.
+
+**The table's rules are one button in the head** (`TableRules`): it says the edition and Strict or Free, and
+opens a window with the edition, the enforcement and the short rest, each with what it means. **A section
+can go its own way** (`character/rule-enforcement.ts`): `SectionRules`, on the section's card and in the pane
+that edits it, says the rule in force there and turns green when it is not the character's. The origin,
+the scores and the languages have it in their pane alone, the origin only on a level-up, where Strict holds
+it. Read a rule with `isStrictIn(draft, section)`, never from `draft.strict`: that is the character's
+setting, and a section may stand against it. An override is kept when the character's setting comes to
+match it, and goes when its own switch is pressed back.
+
 **"Walk me through it" is a second way into the same builder**, offered in the resting inspector and in
 the review bar while anything is owed. It walks the inspector through the draft's todos one target at a
 time (`guide.svelte.ts`), so every step is the ordinary picker with its article and its diff, and a
-level-up walks the level's own todos with the sheet still on the left. The pane's first line is the walk's —
-which step of how many, its words and a bar of progress — and opens to the numbered steps. It stands in
-place of the pane's title, which stays for a screen reader, and over the two long lists, spells and
-items, in place of the sentence under the title too; a step whose todo is gone is ticked and keeps its place, and a todo a pick raises (a species
-that owes a lineage) becomes the next step. A step already passed that was done and is owed again — a
-background whose kit is a second line of starting equipment — moves to next as well, while a step the
-player skipped stays behind (`bringReopenedAhead`). Back, Skip for now and Next move the walk; Next moves
-on from an open step too, so a player who jumped ahead walks on from there. Any step can be opened from
-the list or from the sheet, and closing the inspector ends the walk. A step that was done and is owed again
-is said in a notice. The last step is the walk's own (`FINISH_STEP`): the name, what is still owed, and
-Create; no todo lands after it. While the walk is on, the sheet scrolls to the place the step is about
-(`show-inspected.svelte.ts`) and lights it: a place marks itself with `data-inspected`. A spell step opens
-the one section it asks from. Point buy
+level-up walks the level's own todos with the sheet still on the left. **The walk is always the same eight
+chapters** (`GUIDE_CHAPTERS`): species, background, class, abilities, skills, spells, equipment, name. A
+todo a pick raises (a species that owes a lineage) is a step inside its chapter, so the count a player saw
+first is the count they finish on. The pane's first line is the walk's: the chapter's number and name, the
+step within it, and eight bars. A bar's colour says here, done or owed; a chapter with nothing in it is
+dashed (`closedChapter`: it waits for a class, or this character has nothing to choose there), and Back
+and Next pass it. Hovering or focusing a bar opens a card with the chapter's name, its state, what it owes and
+**Open**; a press on the bar opens the chapter, except a finger's first press, which only shows the card.
+The walk's line stands in place of the pane's title, which stays for a screen reader, and over the two long
+lists, spells and items, in place of the sentence under the title too.
+**Next waits for the step's answer**: until there is one it is muted and says what is missing in the todo's
+own words, and pressing it shows how to take an option; it is not disabled, since the press does something.
+Skip for now is the way past. Closing the inspector ends the walk, and a step that was done and is owed again
+is said in a notice. The last chapter is the walk's own: the name, what is still owed, and Create. While
+the walk is on, the sheet scrolls to the place the step is about (`show-inspected.svelte.ts`) and lights
+it: a place marks itself with `data-inspected`. A spell step opens the one section it asks from. Point buy
 and the standard array are one scores step, whichever method is on.
 
 **Nothing is picked blind, and that is the whole point of the page.** An option shows the reused
@@ -822,8 +842,8 @@ untakes; the row body opens the article, which repeats the take where the eyes a
 pick replaces another option; taking its current option again clears it. The article's action reads
 `Clear` once taken, and the pane footer offers the same way out. This includes the first class:
 clearing its choice keeps an empty class row. In Strict level-up a settled choice stays `Taken`,
-focusable and `aria-disabled`, with the existing Strict explanation on hover or focus. Free removes
-that lock, as it does for the other builder controls. Strict narrows what a list offers, never what the draft
+focusable and `aria-disabled`, with the existing Strict explanation on hover or focus. Free, on the
+section or on the character, removes that lock, as it does for the other builder controls. Strict narrows what a list offers, never what the draft
 holds: a spell taken in Free that Strict would not offer stays listed, in its own open section at
 the top ("Picked outside the rules"), one press from being let go.
 
@@ -957,7 +977,9 @@ Anything that clamps a content row's text owes a click that shows the rest.
    that hides the rest reads as being cut off from the list; a section does not. School /
    concentration / ritual stay real filter chips — those genuinely narrow.
 5. **A collapsed section must never hide a search match** — typing expands everything with a hit.
-6. **Reading and taking are separate controls.** The row body opens the article; the left-hand
+6. **Being read and being taken never look alike.** A white outline is the option whose article is open;
+   the accent red with a ✓ and the word “chosen” is the one the character has. Hover is neutral.
+   **Reading and taking are separate controls.** The row body opens the article; the left-hand
    toggle takes it. A click that both reads and commits means you cannot read before you commit.
    A **double-click** takes the entry outright, in the grid and in the list alike — the same gesture
    everywhere, under the hand that is already on the row. In the list it is a shortcut to the toggle
@@ -976,8 +998,9 @@ Anything that clamps a content row's text owes a click that shows the rest.
    `position: fixed`, which is what gets them out of the pane's `overflow: hidden` with no portal.
    Anchor them **horizontally to the picker container**, never to the clicked entry — in a grid the
    clicked cell's left edge is not the picker's, so anchoring to it covers the entries to its left
-   and the take toggles with them. Below ~1100px there is no sheet to spill over, so a card that
-   would land off-screen flips to the other side of the picker.
+   and the take toggles with them. A card that would land off-screen flips to the other side of the
+   picker. Below ~1100px there is no sheet to spill over: the builder's inspector keeps a place beside
+   its list and the card fills it, and a pane that reads articles says so with `readsArticles`.
 9. **Any click outside a card closes it**, in the capture phase, plus Escape. A click inside the
    PICKER is explicitly not "outside": the picker's own handler then reads it as "open that one
    instead", or on the entry already open as "close", so swapping and toggling need no special case.

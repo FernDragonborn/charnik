@@ -18,12 +18,38 @@ const MARGIN = 12;
 /** How far above the entry's own top edge the card starts, so the two read as one object. */
 const RISE = 10;
 
+/** A region that keeps a place for the article beside the list (`Inspector`, in a narrow window). It says
+ *  so in CSS, since only the stylesheet knows the window is that wide. */
+const DOCK_SELECTOR = '[data-article-dock]';
+const DOCK_PROPERTY = '--article-dock';
+
+function dockOf(picker: HTMLElement): HTMLElement | null {
+	const dock = picker.closest<HTMLElement>(DOCK_SELECTOR);
+	const isBeside = dock && getComputedStyle(dock).getPropertyValue(DOCK_PROPERTY).trim() === 'beside';
+	return isBeside ? dock : null;
+}
+
+/** Fill the place beside the list, which is the region's own end padding: there is no sheet to spill
+ *  over, and a card that floated would cover the options it is being compared with. */
+function dockCard(card: HTMLElement, dock: HTMLElement): void {
+	const box = dock.getBoundingClientRect();
+	const { direction, paddingInlineEnd } = getComputedStyle(dock);
+	const width = Number.parseFloat(paddingInlineEnd) - GAP;
+	card.style.left = `${direction === 'rtl' ? box.left : box.right - width}px`;
+	card.style.top = `${box.top}px`;
+	card.style.width = `${width}px`;
+	card.style.height = card.style.maxHeight = `${box.height}px`;
+}
+
 /**
  * Place `card` beside `picker`, vertically level with `entry`. Written straight onto the element
  * because it is pure viewport geometry measured after paint — the card's own height is an input, so
  * there is nothing to compute before it exists.
  */
 export function placeCard(card: HTMLElement, entry: HTMLElement, picker: HTMLElement): void {
+	const dock = dockOf(picker);
+	if (dock) return dockCard(card, dock);
+	card.style.width = card.style.height = '';
 	card.style.maxHeight = `${window.innerHeight - MARGIN * 2}px`;
 	const box = card.getBoundingClientRect();
 	const top = entry.getBoundingClientRect().top - RISE;

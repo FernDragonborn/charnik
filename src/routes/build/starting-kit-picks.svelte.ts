@@ -7,6 +7,7 @@
  * Offered while CREATING only — a character already played has long since spent its kit, and a
  * level-up is not where one is handed out.
  */
+import { isStrictIn } from '#lib/character/rule-enforcement.ts';
 import {
 	KIT_PART,
 	KIT_SOURCE,
@@ -135,7 +136,7 @@ export class StartingKitPicks {
 	};
 
 	private scopeOf(kit: KitView): KitScope {
-		const strict = this.host().draft.strict;
+		const strict = isStrictIn(this.host().draft, 'equipment');
 		return {
 			lines: kit.lines,
 			refOf: (id) => this.items.get(id)?.effectiveId ?? null,

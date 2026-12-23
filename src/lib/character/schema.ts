@@ -14,6 +14,7 @@
  * Carries `schemaVersion` so old saves migrate forward. The append-only roll log lives in a
  * sibling `log.jsonl`, NOT here, so it can't bloat the character file.
  */
+import { ENFORCEMENT, RULE_SECTIONS } from './rule-enforcement';
 import { z } from 'zod';
 import { CHARACTER_SCHEMA_VERSION } from '../schema/version';
 
@@ -423,6 +424,11 @@ const playSchema = z.object({
 
 /** Short-rest healing model (per-character rules variant): `dice` = RAW Hit-Dice spend, `half` = the
  *  ½-max-HP video-game/house variant. An OPEN enum — a new model is a member, not a boolean. */
+export const ruleOverridesSchema = z
+	.partialRecord(z.enum(RULE_SECTIONS), z.enum(Object.values(ENFORCEMENT)))
+	.default({})
+	.catch({});
+
 export const SHORT_REST_MODES = ['dice', 'half'] as const;
 export type ShortRestMode = (typeof SHORT_REST_MODES)[number];
 
@@ -486,6 +492,8 @@ const uiSchema = z
 		/** Build/edit mode for THIS character: Strict enforces its system's rules, Free lifts them.
 		 *  Stored per character (not a global setting), Strict by default. */
 		strict: z.boolean().default(true),
+		/** Sections of the sheet with a rule of their own, against `strict`. Additive: absent → none. */
+		ruleOverrides: ruleOverridesSchema,
 		/** Spells the user hid from the combat sheet via the spellbook's eye toggle (effectiveIds,
 		 *  `source:id`). Additive: absent → shown. The combat spell list filters these out. */
 		spellsHidden: z.array(z.string()).default([]),

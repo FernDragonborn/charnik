@@ -4,6 +4,7 @@
  * (`content/options.ts`), so this knows nothing of warlocks — a homebrew feature with a `choose`
  * and three option rows asks the same way.
  */
+import { isStrictIn } from '#lib/character/rule-enforcement.ts';
 import { countAtLevel } from '#lib/content/level-gate.ts';
 import { activeClassFeatures } from '#lib/character/features.ts';
 import type { LoadedRowByType } from '#lib/content/loader.ts';
@@ -135,7 +136,7 @@ export class OptionPicks {
 	 *  a wall in Strict and a note in Free, the split every cap in the builder uses. */
 	canToggle = (choice: FeatureChoice, option: OptionRow): boolean =>
 		this.holds(choice, option) ||
-		!this.host().draft.strict ||
+		!isStrictIn(this.host().draft, 'classes') ||
 		this.blockOf(choice, option) === null;
 
 	/** Toggle one option. At the cap a click REPLACES the oldest pick (ui.md §10). */
