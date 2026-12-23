@@ -57,7 +57,8 @@ that were still text, and a pass over every screen for what a player could not r
 ### One name for one thing
 
 - **The Ukrainian interface calls each thing by one name**: КБ, ОЗ, РК, СК, РН, перешкода, довгий відпочинок,
-  передісторія, довідник. A monster's article says Armor Class, hit points and challenge in the app's language.
+  передісторія, довідник. A spell's damage type and a monster's Armor Class, hit points and
+  challenge are said in the app's language.
 - **A glossary for translators and content authors**, English and Ukrainian: `docs/guide/glossary.md`.
 
 ### Themes
