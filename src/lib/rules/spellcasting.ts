@@ -367,7 +367,8 @@ export function canTogglePrepared(
 	count: number,
 ): PrepareAttempt {
 	if (isCantrip) return { ok: false, message: { key: 'combat.notice.cantripsAlwaysKnown' } };
-	if (!entry || entry.alwaysPrepared) return { ok: false };
+	if (!entry) return { ok: false };
+	if (entry.alwaysPrepared) return { ok: false, message: { key: 'combat.notice.alwaysPrepared' } };
 	if (!entry.prepared && count >= cap)
 		return { ok: false, message: { key: 'combat.notice.preparedFull', values: { cap } } };
 	return { ok: true };

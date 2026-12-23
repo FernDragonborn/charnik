@@ -268,9 +268,10 @@ describe('prepared cap helpers (D13 — shared by combat + spellbook)', () => {
 		expect(r.ok).toBe(false);
 		expect(r).toHaveProperty('message');
 	});
-	it('canTogglePrepared refuses always-prepared silently (no message)', () => {
+	it('canTogglePrepared refuses always-prepared and says why', () => {
 		expect(canTogglePrepared({ prepared: true, alwaysPrepared: true }, false, 5, 0)).toEqual({
 			ok: false,
+			message: { key: 'combat.notice.alwaysPrepared' },
 		});
 	});
 	it('canTogglePrepared blocks preparing over the cap but always allows UN-preparing', () => {

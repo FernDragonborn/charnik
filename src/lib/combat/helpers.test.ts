@@ -1,4 +1,5 @@
 import { describe, it, expect } from 'vitest';
+import { makeTempContentRoot } from '../../test-support/fixtures';
 import { NOTE_KEY as RULE_NOTE_KEY } from '#lib/rules/pipeline.ts';
 import {
 	AMENDMENT_KIND,
@@ -117,6 +118,15 @@ describe('A18 · casterForSpell (multiclass uses the spell class own DC)', () =>
 	});
 });
 
+const contentWithCantrip = () =>
+	makeTempContentRoot({
+		'spells_x.csv': [
+			'id,systems,source,name_en,level,school,casting_time,range,components,duration',
+			'fire_bolt,5.5e,x,Fire Bolt,0,evocation,1 action,120 feet,V S,Instantaneous',
+			'shield,5.5e,x,Shield,1,abjuration,1 reaction,Self,V S,1 round',
+		],
+	});
+
 describe('A18-tail · preparedTalliesByClass (per-class prepared accounting)', () => {
 	it('attributes each prepared spell to the class that grants it, counting per class', () => {
 		const sheet = sheetOf(
@@ -138,11 +148,29 @@ describe('A18-tail · preparedTalliesByClass (per-class prepared accounting)', (
 		const tallies = preparedTalliesByClass(
 			[prep('spell:x:fireball'), prep('spell:x:mage_armor'), prep('spell:x:cure_wounds')],
 			sheet,
+			null,
 		);
 		expect(tallies).toEqual([
 			{ classId: 'wizard', className: 'Wizard', count: 2, cap: 9 },
 			{ classId: 'cleric', className: 'Cleric', count: 1, cap: 5 },
 		]);
+	});
+
+	it('never counts a cantrip, even one whose entry says it is prepared', async () => {
+		const sheet = sheetOf(
+			cls({
+				classId: 'wizard',
+				className: 'Wizard',
+				dc: 16,
+				spells: ['spell:x:fire_bolt', 'spell:x:shield'],
+			}),
+		);
+		const tallies = preparedTalliesByClass(
+			[prep('spell:x:fire_bolt'), prep('spell:x:shield')],
+			sheet,
+			await contentWithCantrip(),
+		);
+		expect(tallies[0]?.count).toBe(1);
 	});
 
 	it('never counts always-prepared or unprepared spells; an overlap goes to the higher-DC class', () => {
@@ -157,6 +185,7 @@ describe('A18-tail · preparedTalliesByClass (per-class prepared accounting)', (
 				{ spell: 'spell:x:sleep', prepared: false, alwaysPrepared: false }, // not prepared
 			],
 			sheet,
+			null,
 		);
 		expect(tallies.find((t) => t.classId === 'wizard')!.count).toBe(1);
 		expect(tallies.find((t) => t.classId === 'cleric')!.count).toBe(0);
@@ -190,9 +219,9 @@ describe('A18-tail · canTogglePreparedFor (the shared toggle seam — combat + 
 		const wiz = canTogglePreparedFor({
 			spells,
 			sheet,
+			graph: null,
 			entry,
 			spellRef: 'spell:x:shield',
-			isCantrip: false,
 		});
 		expect(wiz.ok).toBe(false);
 		// the refusal is a catalog KEY, not a sentence — the toast says it where the translator is
@@ -202,14 +231,15 @@ describe('A18-tail · canTogglePreparedFor (the shared toggle seam — combat + 
 			canTogglePreparedFor({
 				spells,
 				sheet,
+				graph: null,
 				entry,
 				spellRef: 'spell:x:cure_wounds',
-				isCantrip: false,
 			}).ok,
 		).toBe(true);
 	});
 
-	it('refuses a cantrip and an always-prepared entry outright', () => {
+	it('refuses a cantrip and an always-prepared entry outright', async () => {
+		const withCantrip = await contentWithCantrip();
 		const sheet = sheetOf(
 			cls({
 				classId: 'wizard',
@@ -223,9 +253,9 @@ describe('A18-tail · canTogglePreparedFor (the shared toggle seam — combat + 
 			canTogglePreparedFor({
 				spells: [],
 				sheet,
+				graph: withCantrip,
 				entry,
 				spellRef: 'spell:x:fire_bolt',
-				isCantrip: true,
 			}).ok,
 		).toBe(false);
 		const always = { prepared: true, alwaysPrepared: true };
@@ -233,9 +263,9 @@ describe('A18-tail · canTogglePreparedFor (the shared toggle seam — combat + 
 			canTogglePreparedFor({
 				spells: [],
 				sheet,
+				graph: null,
 				entry: always,
 				spellRef: 'spell:x:fire_bolt',
-				isCantrip: false,
 			}).ok,
 		).toBe(false);
 	});

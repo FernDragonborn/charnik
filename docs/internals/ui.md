@@ -1316,7 +1316,8 @@ At play the Spells panel shows what can be cast as things stand (`atHand`): cant
 rituals the character may cast, and pinned spells. A row's mark only says that it is prepared, so a hand on
 the list in a fight changes nothing. **Change** beside the count turns the list to choosing: every spell
 with a mark to tick, the whole row the target, no row casting; **Done**, or leaving the panel, ends it. The
-limit is the spellbook's (`canTogglePreparedFor`). A character with nothing prepared sees every spell.
+limit is the spellbook's (`canTogglePreparedFor`): a cantrip never counts against it, whatever its entry
+says, a refusal always says why, and the second press of a double one is ignored. A character with nothing prepared sees every spell.
 
 ## Text size is one multiplier
 

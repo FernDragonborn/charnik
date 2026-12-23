@@ -128,9 +128,9 @@ export function demoCharacter(): Character {
 	});
 	// Warlock (Pact Magic, CHA) spells — all list `warlock` in the shipped SRD spell rows.
 	c.build.spells = [
-		spell('eldritch_blast', false, true), // signature cantrip
-		spell('minor_illusion'),
-		spell('prestidigitation'),
+		spell('eldritch_blast', false, true), // cantrips are known, as the builder writes them
+		spell('minor_illusion', false, true),
+		spell('prestidigitation', false, true),
 		spell('hex'), // 1st-level concentration — the active concentration below
 		spell('hold_person'),
 		spell('invisibility'),

@@ -194,19 +194,17 @@
 	const selEntry = $derived(selected ? entryOf.get(selected.effectiveId) : undefined);
 	// A18-tail: per-class prepared accounting (attribute each prepared spell to the class that grants
 	// it). Single caster collapses to one row; multiclass shows + enforces a cap per class.
-	const preparedTallies = $derived(preparedTalliesOf(character, sheet));
+	const preparedTallies = $derived(preparedTalliesOf(character, sheet, graph));
 
 	function togglePrepare(id: string) {
 		const e = entryOf.get(id);
-		const row = graph?.get(id);
-		const isCantrip = row?.type === 'spell' && Number(row.data.level) === 0;
 		// A18-tail: per-class cap gate via the ONE shared seam (identical in the combat sheet, D13)
 		const res = canTogglePreparedFor({
 			spells: character ? spellEntries(character, sheet) : [],
 			sheet,
+			graph,
 			entry: e,
 			spellRef: id,
-			isCantrip,
 		});
 		if (!res.ok) {
 			if (res.message) toast(sayText(res.message, $_));

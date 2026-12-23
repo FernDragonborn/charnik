@@ -1242,7 +1242,8 @@
 			"rewound": "{count, plural, one {Скасовано} few {Скасовано # дії} many {Скасовано # дій} other {Скасовано # дії}}",
 			"undoRefused": "Не вдається скасувати: щось із того, що змінилося, відтоді змінилося знову.",
 			"itemDropped": "Викинуто: {item}",
-			"itemBecame": "{item} стає: {into}"
+			"itemBecame": "{item} стає: {into}",
+			"alwaysPrepared": "Завжди підготовлене — його дає вміння або риса."
 		},
 		"panel": {
 			"actions": "Дії",

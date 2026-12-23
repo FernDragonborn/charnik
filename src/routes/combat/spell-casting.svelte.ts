@@ -400,10 +400,9 @@ export class SpellCasting {
 		const res = canTogglePreparedFor({
 			spells,
 			sheet: this.host.sheet,
+			graph: this.host.graph,
 			entry: sp,
 			spellRef: r.ref,
-			// the LEVEL decides it, not the chip that displays it — the chip is a translated label now
-			isCantrip: r.level === 0,
 		});
 		if (!res.ok) {
 			if (res.message) toast(sayText(res.message, translator()));

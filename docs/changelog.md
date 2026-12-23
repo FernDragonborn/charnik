@@ -116,6 +116,9 @@ that were still text, and a pass over every screen for what a player could not r
 - **An attack or an action is read by pressing its row and made by the button beside it**, as spells are.
 - **Actions stand in groups by what they cost**: action, bonus action, reaction, other.
 - **One “Change” button** chooses what a block shows: spells, actions, features, inventory, passive skills.
+- **Cantrips no longer take a prepared spell's place**, a double press prepares once, and a spell that is always
+  prepared says why it cannot be changed.
+- **Item counts and switches stand in columns.**
 - **Nothing shifts when a scrollbar appears**: its place is kept, and the bar is thinner.
 - **Death saves have room**: the wings and skulls stand apart, larger, over the roll.
 - **A concentration save is asked right under the hit points** the damage was taken from, with its DC and the

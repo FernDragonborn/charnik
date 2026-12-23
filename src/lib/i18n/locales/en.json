@@ -1242,7 +1242,8 @@
 			"rewound": "{count, plural, one {Taken back} other {# acts taken back}}",
 			"undoRefused": "Cannot take it back: something it changed has moved since.",
 			"itemDropped": "Dropped {item}",
-			"itemBecame": "{item} became {into}"
+			"itemBecame": "{item} became {into}",
+			"alwaysPrepared": "Always prepared — a feature or a feat gives it."
 		},
 		"panel": {
 			"actions": "Actions",

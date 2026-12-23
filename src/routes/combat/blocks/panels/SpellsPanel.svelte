@@ -330,7 +330,10 @@
 									class="name-press"
 									aria-pressed={!!r.prepState}
 									aria-disabled={r.level === 0 || r.prepState === 'always'}
-									onclick={() => togglePrepared(r)}
+									onclick={(event) => {
+										// the second press of a double one would undo the first
+										if (event.detail < 2) togglePrepared(r);
+									}}
 								>
 									<span class="name-main">{r.name}</span>
 								</button>
