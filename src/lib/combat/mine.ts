@@ -8,7 +8,9 @@
  * `<kind>|<id>`. Mine is ordered by kind, or by the player across kinds (`rowOrder.mine`).
  */
 import type { Arrangement } from '#lib/character/arrangement.ts';
+import { UNARMED_STRIKE_ID, type Attack } from './attacks.ts';
 import { orderRows } from './row-order.ts';
+import type { SpellRow } from './spells.ts';
 
 /** What a pinned row is, in the order Mine groups them. */
 export const MINE_KIND = {
@@ -82,17 +84,59 @@ export function pinAll(arrangement: Arrangement, entries: readonly MineEntry[]):
 	for (const entry of entries) if (!isPinned(arrangement, entry)) togglePinned(arrangement, entry);
 }
 
-/** What a character's empty Mine is offered: its attacks, its prepared spells and its resources. */
+/** How much of each kind the starter set takes: a turn's worth, so the whole of it is seen at once and the
+ *  player adds what is theirs. A level 1 and a level 20 character are offered the same amount. */
+const STARTER_SIZE = { attack: 2, attackCantrip: 1, spell: 4, resource: 3 } as const;
+
+type StarterSpell = Pick<
+	SpellRow,
+	'id' | 'ref' | 'level' | 'prepState' | 'resolution' | 'castTimeIcon'
+>;
+/** What a turn is spent on, first: a spell that rolls something and is cast beside the action, then one
+ *  that rolls, then one that is quick. A spell that is neither is looked up when it is wanted. */
+const turnWorth = (spell: StarterSpell): number =>
+	(spell.resolution ? 2 : 0) + (spell.castTimeIcon ? 1 : 0);
+
+/** The weapons in hand; bare fists only for a character who has none, or whose fists roll a die. */
+const starterAttacks = (attacks: readonly StarterAttack[]): readonly StarterAttack[] => {
+	const armed = attacks.filter(
+		(attack) =>
+			attack.id !== UNARMED_STRIKE_ID ||
+			attack.damageParts.some((part) => Object.keys(part.pool).length > 0),
+	);
+	return armed.length ? armed : attacks;
+};
+type StarterAttack = Pick<Attack, 'id' | 'damageParts'>;
+
+/** What a character's empty Mine is offered: the attacks, the prepared spells a turn is most often spent
+ *  on, the highest level first, and the resources. */
 export function starterEntries(rows: {
-	attackIds: readonly string[];
-	spells: readonly { ref: string; prepState: string }[];
+	attacks: readonly StarterAttack[];
+	spells: readonly StarterSpell[];
 	resourceIds: readonly string[];
 }): MineEntry[] {
-	const spellRefs = new Set(rows.spells.filter((r) => r.prepState).map((r) => r.ref));
+	// one spell can be prepared from two books, and in two groups; it is offered once
+	const prepared = rows.spells.filter(
+		(spell, index) =>
+			spell.prepState &&
+			rows.spells.findIndex((other) => other.prepState && other.id === spell.id) === index,
+	);
+	const cantrips = prepared.filter((r) => r.level === 0 && r.resolution);
+	const levelled = prepared
+		.filter((r) => r.level > 0 && turnWorth(r) > 0)
+		.sort((a, b) => turnWorth(b) - turnWorth(a) || b.level - a.level);
+	const spells = [
+		...cantrips.slice(0, STARTER_SIZE.attackCantrip),
+		...levelled.slice(0, STARTER_SIZE.spell),
+	];
 	return [
-		...rows.attackIds.map((id) => ({ kind: MINE_KIND.attack, id })),
-		...[...spellRefs].map((id) => ({ kind: MINE_KIND.spell, id })),
-		...rows.resourceIds.map((id) => ({ kind: MINE_KIND.resource, id })),
+		...starterAttacks(rows.attacks)
+			.slice(0, STARTER_SIZE.attack)
+			.map(({ id }) => ({ kind: MINE_KIND.attack, id })),
+		...spells.map(({ ref }) => ({ kind: MINE_KIND.spell, id: ref })),
+		...rows.resourceIds
+			.slice(0, STARTER_SIZE.resource)
+			.map((id) => ({ kind: MINE_KIND.resource, id })),
 	];
 }
 

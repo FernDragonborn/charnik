@@ -111,6 +111,11 @@ export function mergeSteps(
 export const walkSteps = (todos: readonly BuildTodo[]): BuildTodo[] =>
 	todos.length ? mergeSteps([], todos) : [];
 
+/** The chapter's name in the catalog. The last one asks a new character's name, and for one that has a
+ *  name it is where the changes are kept. */
+export const chapterNameKey = (chapter: GuideChapter, isEdit: boolean): string =>
+	`build.guide.chapter.${chapter === 'name' && isEdit ? 'save' : chapter}`;
+
 export const isStepDone = (step: BuildTodo, todos: readonly BuildTodo[]): boolean => {
 	if (step.kind === 'finish') return !todos.some((todo) => todo.required);
 	const id = stepId(step);

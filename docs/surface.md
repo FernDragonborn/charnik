@@ -29,6 +29,7 @@ reused for genuinely different things) — judge, then either merge or leave.
 - `pick` ×6 — src/routes/combat/blocks/EffectDurationMenu.svelte · src/routes/combat/blocks/HpPanel/HitLine.svelte · src/routes/combat/blocks/panels/SpellSlotCells.svelte · src/routes/compendium/[...entry]/+page.svelte · src/routes/table/AskComposer.svelte · src/routes/table/CharacterPicker.svelte
 - `label` ×5 — src/lib/components/settings/ThemesSettings.svelte · src/lib/content/grouping.ts · src/lib/content/homebrew-fields.ts · src/routes/build/blocks/RarityRange.svelte · src/routes/build/rows.ts
 - `onKey` ×5 — src/lib/actions/detailsMenu.ts · src/lib/actions/toolbarKeys.ts · src/lib/stores/input-modality.svelte.ts · src/routes/build/+page.svelte · src/routes/combat/blocks/HpPanel/HitLine.svelte
+- `says` ×5 — src/lib/character/derive-gather.ts · src/lib/combat/attack-properties.ts · src/routes/combat/blocks/panels/SpellsPanel.svelte · src/routes/combat/sheet-rolls.svelte.ts · src/routes/settings/settings-search.ts
 - `SKILLS` ×5 — src/lib/content/column-reading.ts · src/routes/build/blocks/FeatSubChoices.svelte · src/routes/build/blocks/SkillRows.svelte · src/routes/build/blocks/SkillsPane.svelte · src/routes/combat/narrow/PhonePlay.svelte
 - `take` ×5 — src/lib/stores/flash.ts · src/lib/stores/theme-on-screen.svelte.ts · src/routes/build/blocks/MasteriesPane.svelte · src/routes/build/blocks/SectionedPicker.svelte · src/routes/build/feat-slots.svelte.ts
 - `toggle` ×5 — src/lib/components/ClassPicker.svelte · src/lib/components/settings/PluginsSettings.svelte · src/routes/build/blocks/LevelUpPane.svelte · src/routes/combat/narrow/NarrowHead.svelte · src/routes/table/RosterTables.svelte
@@ -43,7 +44,6 @@ reused for genuinely different things) — judge, then either merge or leave.
 - `persist` ×4 — src/lib/components/settings/ThemesSettings.svelte · src/lib/content/packs.svelte.ts · src/lib/content/sources.svelte.ts · src/lib/stores/app.svelte.ts
 - `rowName` ×4 — src/lib/components/OrphanDialog.svelte · src/lib/content/loader.ts · src/routes/build/rows.ts · src/routes/combat/delta-text.ts
 - `save` ×4 — src/lib/components/ContentMetaModal.svelte · src/lib/components/EditContentForm.svelte · src/lib/components/OwnWords.svelte · src/routes/translate/+page.svelte
-- `says` ×4 — src/lib/character/derive-gather.ts · src/lib/combat/attack-properties.ts · src/routes/combat/blocks/panels/SpellsPanel.svelte · src/routes/combat/sheet-rolls.svelte.ts
 - `show` ×4 — src/lib/actions/focusHalo.ts · src/lib/actions/provenance.ts · src/routes/dev/storage/+page.svelte · src/routes/table/CharacterPicker.svelte
 - `ask` ×3 — src/lib/components/settings/BrowserStorageKeeping.svelte · src/lib/table-link/web.ts · src/routes/dev/plugin-consent/+page.svelte
 - `cleanup` ×3 — src/routes/dev/characters-write/+page.svelte · src/routes/dev/packs-write/+page.svelte · src/routes/dev/storage-edges/+page.svelte
@@ -235,7 +235,7 @@ Style **only** through these — never hardcode a color/size. Names are semantic
 
 **the light a moving surface catches: a spark, a shaft, a bright edge** — `--color-overlay`, `--color-accent`, `--color-accent-bright`, `--color-accent-deep`, `--color-accent-soft`, `--color-resource`, `--color-good`, `--color-good-line`, `--color-resource-line`, `--color-warning-text`, `--color-danger-soft`, `--color-death`, `--color-glint`
 
-## Global CSS classes (123)
+## Global CSS classes (126)
 
 A shared class lives in exactly ONE place. Reuse before making a scoped lookalike.
 
@@ -285,6 +285,7 @@ A shared class lives in exactly ONE place. Reuse before making a scoped lookalik
 | `.dropdown-menu` | components.css |  |
 | `.dropdown-option` | components.css |  |
 | `.durpill` | components.css | duration / generic mono pill |
+| `.equip-switch` | components.css |  |
 | `.explanation-stack` | components.css | Texts of different lengths said in one place: every one stands in the same grid cell, so the box keeps the height of … |
 | `.eyebrow` | components.css |  |
 | `.focus-halo` | components.css |  |
@@ -315,6 +316,7 @@ A shared class lives in exactly ONE place. Reuse before making a scoped lookalik
 | `.on` | components.css | the SELECTED chip. |
 | `.panel-head` | components.css | panel header: click the whole title area (chev + name) to collapse |
 | `.phone-drawer` | components.css | A phone's menu or popover: a drawer along the bottom edge, over the tab bar and, with the viewport resized by the key… |
+| `.phone-scroller` | components.css |  |
 | `.pill-btn` | components.css | display-font pill button — the shared toolbar/disclosure control (combat toolbar, compendium group-by + disclosure su… |
 | `.pip-action` | components.css |  |
 | `.pip-bonus` | components.css |  |
@@ -346,6 +348,7 @@ A shared class lives in exactly ONE place. Reuse before making a scoped lookalik
 | `.skip-link` | app.css | Skip-to-content link: hidden until the KEYBOARD focuses it (keyboard users tab to it first) — a focus put there by sc… |
 | `.slabtoggle` | components.css | whole label clickable to collapse (chev + name), no button box |
 | `.source-line` | components.css |  |
+| `.stat` | components.css |  |
 | `.stepper` | components.css | --- number stepper: a count you can nudge either way (class level, ability scores, item qty) --- |
 | `.stilled-contents` | components.css |  |
 | `.system-question` | components.css | the answer to a question the system asks — in a dialog, or where a GM's request waits beside the sheet (`.system-ques… |
@@ -365,7 +368,7 @@ A shared class lives in exactly ONE place. Reuse before making a scoped lookalik
 | `.visually-hidden` | app.css | Screen-reader-only content (labels, live regions). |
 | `.vulnerable` | components.css |  |
 
-## Shared components (74)
+## Shared components (75)
 
 | Component | Props | Purpose |
 | --- | --- | --- |
@@ -375,6 +378,7 @@ A shared class lives in exactly ONE place. Reuse before making a scoped lookalik
 		/** What one found instance of a `+1/+2/+3` row with no base is called — empty for every other
 		 *  row. Only asked while translating` | The shared PROSE of a wiki article: body text (+ optional "at higher levels" and spell material), |
 | **AttackLog** | `model`, `label`, `open`, `ontoggle`, `onAdvantage`, `canAmend`, `critical`, `hint`, `hitDice`, `damagePart` | An action's attacks as the roll log keeps them (`RollRow` in its `log` layout). |
+| **BookSwitches** | `books` | The books a list draws from, each with the switch Settings has for it (`sources.svelte.ts`), so a |
 | **BrowserStorageKeeping** | — | Browser storage is evictable, and asking the browser to keep it is the web's nearest thing to a |
 | **CharacterConflictDialog** | — | "Something outside Charnik changed this character" — asked when a save was refused because |
 | **CharacterTransfer** | — |  |
@@ -401,7 +405,7 @@ A shared class lives in exactly ONE place. Reuse before making a scoped lookalik
 | **EyeIcon** | `on` | The open/closed eye glyph, in `currentColor` — shared by EyeToggle (the spellbook show-on-sheet |
 | **EyeToggle** | `on`, `title`, `onclick` | Show-on-sheet toggle (d-spellmgr `.ic.eye`): open eye = on the sheet, closed = hidden. |
 | **FacetChips** | `type`, `graph`, `picks` | What the list is narrowed by, over the list itself: each one a press from gone. |
-| **FacetMenu** | `type`, `pool`, `graph`, `picks`, `shown`, `onshow` | The filters of one kind of article behind one press: every facet the list can be narrowed by, |
+| **FacetMenu** | `type`, `pool`, `graph`, `picks`, `shown`, `books`, `onshow` | The filters of one kind of article behind one press: every facet the list can be narrowed by, |
 | **FileCompare** | `left`, `right`, `groups`, `keepsLabel`, `toggleLabel` | One side of a compared file: when it was written, and anything else worth a glance. |
 | **GeneralSettings** | — |  |
 | **GenericHead** | `detail`, `editable`, `draft`, `titleAside` |  |
@@ -1384,7 +1388,7 @@ A shared class lives in exactly ONE place. Reuse before making a scoped lookalik
 - `const isPinned`
 - `function togglePinned` — Pin or unpin, in place on an arrangement this screen may change.
 - `function pinAll` — Pin each entry not pinned yet, in place; an entry already pinned stays where it is.
-- `function starterEntries` — What a character's empty Mine is offered: its attacks, its prepared spells and its resources.
+- `function starterEntries` — What a character's empty Mine is offered: the attacks, the prepared spells a turn is most often spent * on, the highe…
 - `function mineEntries` — Mine's rows in the order it shows them.
 - `function mineRuns` — Consecutive rows of one kind, each drawn by its own panel.
 
@@ -3322,4 +3326,4 @@ A shared class lives in exactly ONE place. Reuse before making a scoped lookalik
 - `function offerWebUpdates` — Offer the waiting version now and whenever one finishes installing; ask for one on every return.
 
 ---
-_69 tokens · 123 global classes · 74 components · 1981 exports across 296 modules · 169 duplicate suspects._
+_69 tokens · 126 global classes · 75 components · 1981 exports across 296 modules · 169 duplicate suspects._

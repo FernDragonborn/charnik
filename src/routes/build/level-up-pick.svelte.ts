@@ -3,7 +3,7 @@
  *
  * A level-up opens on the saved character at its saved level, so until a class is raised the page
  * has nothing to show for the act it was opened for. This makes that act a todo — blocking, so Save
- * waits on it — and the inspector's first pane on entry. Nothing is chosen for the player: the pane
+ * waits on it — and the first step of the walk the page opens as. Nothing is chosen for the player: the pane
  * lists every class with its next level, and a press gives the level to that class, moving it from
  * another if one already has it. A level that owes a pick of its own (a feat slot, a subclass) opens
  * that pick next, since it is the question the player now has.
@@ -11,7 +11,7 @@
 import type { BuildTodo } from '#lib/build/build-todos.ts';
 import type { BuildVM } from './build-view-model.svelte';
 
-export type LevelUpHost = Pick<BuildVM, 'draft' | 'edit' | 'classRows' | 'todos' | 'openTodo' | 'inspector'>;
+export type LevelUpHost = Pick<BuildVM, 'draft' | 'edit' | 'classRows' | 'todos' | 'openTodo' | 'startGuide' | 'inspector'>;
 
 /** The picks a new level can owe that are worth opening straight away: each is one question. */
 const OPENS_NEXT: ReadonlySet<BuildTodo['kind']> = new Set(['feat', 'subclass']);
@@ -40,11 +40,12 @@ export class LevelUpPick {
 		return raised.length === 1 ? (raised[0] ?? null) : null;
 	});
 
-	/** Start a level-up: the saved level is what the edit loaded, and the pane opens on the question. */
+	/** Start a level-up: the saved level is what the edit loaded. It opens as the walk, whose first owed
+	 *  step is this question, and the sheet scrolls to what each pick the level brings is about. */
 	begin = () => {
 		const loaded = this.host().edit?.loaded.classes ?? [];
 		this.from = loaded.reduce((n, c) => n + (c.classId ? c.level : 0), 0);
-		if (this.owed) this.host().inspector.open({ id: 'levelUp' });
+		if (this.owed) this.host().startGuide();
 	};
 	end = () => {
 		this.from = null;

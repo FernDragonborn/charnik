@@ -11,14 +11,26 @@
 
 	// the parent owns navigation-on-save (goto Combat); this bar just triggers it. `discard` drops an
 	// edit or a level-up and leaves the character as it was saved.
-	let { create, discard }: { create: () => void; discard: () => void } = $props();
+	// `isFolded` is the head's: a phone's bar folds with it, to what is owed and Create on one line.
+	let {
+		create,
+		discard,
+		isFolded = false,
+	}: { create: () => void; discard: () => void; isFolded?: boolean } = $props();
+	/** The player opened the folded bar to read the list; scrolling on or to the top folds it again. */
+	let isOpened = $state(false);
+	$effect(() => {
+		if (!isFolded) isOpened = false;
+	});
+	const owes = $derived($_('build.review.stillToDo', { values: { count: b.blocking.length } }));
 </script>
 
-<div class="card review" class:ready={b.canCreate}>
+<div class="card review" class:ready={b.canCreate} class:folded={isFolded && !isOpened}>
 	<div class="left">
 		{#if b.blocking.length}
-			<span class="eyebrow"
-				>{$_('build.review.stillToDo', { values: { count: b.blocking.length } })}</span
+			<span class="eyebrow owes">{owes}</span>
+			<button class="pill-btn owes-button" onclick={() => (isOpened = true)}
+				>{owes} <Icon name="chevron-up" size={12} /></button
 			>
 			<div class="todos">
 				<button class="pill-btn todo guide" onclick={b.startGuide}
@@ -85,6 +97,9 @@
 		display: flex;
 		flex-direction: column;
 		gap: var(--space-2);
+	}
+	.owes-button {
+		display: none;
 	}
 	.ready-label {
 		color: var(--color-good);
@@ -160,6 +175,24 @@
 		}
 		.create {
 			align-self: stretch;
+			justify-content: center;
+		}
+		.review.folded {
+			flex-direction: row;
+			align-items: center;
+		}
+		.folded .todos,
+		.folded .subtext,
+		.folded .discard,
+		.folded .owes {
+			display: none;
+		}
+		.folded .owes-button {
+			display: inline-flex;
+			align-self: flex-start;
+			align-items: center;
+			gap: var(--space-1);
+			color: var(--color-accent-bright);
 		}
 	}
 </style>

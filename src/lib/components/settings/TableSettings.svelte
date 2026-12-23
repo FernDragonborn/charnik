@@ -50,7 +50,7 @@
 
 {#if !embedded}
 	<section class="sec-head">
-		<h2>{$_('settings.table.title')}</h2>
+		<h2 data-setting="settings.table.title">{$_('settings.table.title')}</h2>
 		<p class="sec-note">{$_('settings.table.blurb')}</p>
 	</section>
 {/if}

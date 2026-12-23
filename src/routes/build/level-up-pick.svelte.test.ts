@@ -15,6 +15,7 @@ function setup() {
 	const total = () => draft.classes.reduce((n, c) => n + (c.classId ? c.level : 0), 0);
 	const opened: unknown[] = [];
 	const openTodo = vi.fn();
+	const startGuide = vi.fn();
 	const host = {
 		draft,
 		edit: { loaded: { classes: saved } },
@@ -36,20 +37,21 @@ function setup() {
 				: [];
 		},
 		openTodo,
+		startGuide,
 		inspector: { open: (t: unknown) => opened.push(t) },
 	} as unknown as LevelUpHost;
 	const pick = new LevelUpPick(() => host);
-	return { pick, draft, opened, openTodo };
+	return { pick, draft, opened, openTodo, startGuide };
 }
 
 describe('the level a level-up places', () => {
-	it('is owed on entry, and the pane opens on it', () => {
-		const { pick, opened } = setup();
+	it('is owed on entry, and the page opens as the walk', () => {
+		const { pick, startGuide } = setup();
 		pick.begin();
 		expect(pick.from).toBe(8);
 		expect(pick.to).toBe(9);
 		expect(pick.owed).toBe(true);
-		expect(opened).toEqual([{ id: 'levelUp' }]);
+		expect(startGuide).toHaveBeenCalledOnce();
 	});
 
 	it('goes to the class pressed, and moves when another is pressed', () => {

@@ -1,10 +1,10 @@
 /*
  * Text size: how large the type is drawn, as the player's setting (Settings ▸ General). The installed
  * app has no browser zoom to reach for, so the setting is the way a player who finds the text small
- * makes it larger. Only the type grows — the font-size tokens are multiplied by `--text-scale`,
- * which the root element's `data-text-size` sets (`styles/tokens.css`) — so a control keeps its
- * height and a layout its widths. A mouse's setting: under a finger the system's own text size
- * reaches the page already, so the row is not offered there and the steps do not apply.
+ * makes it larger. The font-size tokens are multiplied by `--text-scale`, which the root element's
+ * `data-text-size` sets (`styles/tokens.css`), and a layout keeps its widths. Under a mouse only the
+ * type grows; under a finger the larger steps draw the controls at a finger's full size as well. The
+ * system's own text size reaches a phone's page too, and the two multiply: each is the player's own ask.
  */
 
 /** An open enum, not a number field: another step is a new case, never a typed value. */

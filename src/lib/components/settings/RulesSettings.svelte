@@ -33,7 +33,9 @@
 </section>
 
 <div class="setting-row">
-	<span class="setting-label" id="shown-editions">{$_('settings.general.editions')}</span>
+	<span class="setting-label" id="shown-editions" data-setting="settings.general.editions">
+		{$_('settings.general.editions')}
+	</span>
 	<div class="setting-options" role="group" aria-labelledby="shown-editions">
 		{#each SYSTEMS as system (system)}
 			<label class="edition">
@@ -49,7 +51,9 @@
 </div>
 
 <div class="setting-row">
-	<span class="setting-label">{$_('settings.general.crit')}</span>
+	<span class="setting-label" data-setting="settings.general.crit">
+		{$_('settings.general.crit')}
+	</span>
 	<div class="setting-options">
 		<SegmentedChoice
 			label={$_('settings.general.crit')}

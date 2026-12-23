@@ -160,7 +160,7 @@
 </script>
 
 <section class="sec-head">
-	<h2>{$_('settings.themes.title')}</h2>
+	<h2 data-setting="settings.themes.title">{$_('settings.themes.title')}</h2>
 	<p class="sec-note">{$_('settings.themes.blurb')}</p>
 </section>
 

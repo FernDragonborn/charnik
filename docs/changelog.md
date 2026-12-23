@@ -24,6 +24,8 @@ that were still text, and a pass over every screen for what a player could not r
 
 ### Settings
 
+- **Settings can be searched**, by name and by what a setting does.
+- **Text size is offered on a phone too**, where the larger steps enlarge the buttons as well.
 - **Four sections**: Appearance, Rules, Books & packs, Data & app. A phone lists them and opens each as a
   screen of its own.
 - **Your books come first**, by name, each with one switch; adding and updating packs is folded under them.
@@ -40,6 +42,7 @@ that were still text, and a pass over every screen for what a player could not r
 
 ### Filters
 
+- **A book can be switched off right in the compendium's filter**, as in Settings.
 - **Spells filter by class, level, concentration and ritual**, monsters by challenge rating, items by kind,
   beside what was there. The button says how many it leaves, and each pick stands over the list, one press
   from gone. The spellbook has the same filter.
@@ -78,6 +81,8 @@ that were still text, and a pass over every screen for what a player could not r
 
 ### Building and levelling
 
+- **A new level is walked step by step**: which class, then each choice it brings, the sheet following.
+- **On a phone the bar with what is left folds to one line** as you scroll.
 - **What you read and what you chose look different**: a white outline is open, red with ✓ “chosen” is yours.
 - **The table's rules are one button**: edition, Strict or Free, short rest, each explained. A section can
   have its own: free skills no longer lift the limit on spells.
@@ -91,6 +96,9 @@ that were still text, and a pass over every screen for what a player could not r
 
 ### The play screen at every width
 
+- **Mine starts with a turn's worth**: your weapons, the spells a fight most often needs and your resources, about
+  ten rows instead of everything prepared. On a phone the spell slots stand above them.
+- **On a phone small text is larger and buttons are easier to hit.**
 - **Equipped is a switch at every width**, never a button that turns into its opposite; an item's kind, damage
   and Armor Class read in the app's language.
 - **A spell that takes your concentration names the one it ended**, and the cast can be taken back

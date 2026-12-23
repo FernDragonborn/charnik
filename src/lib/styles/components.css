@@ -302,6 +302,19 @@ button.turn-pip {
 	/* the class is used on <a> too (e.g. "Manage all") — kill the browser link underline */
 	text-decoration: none;
 }
+/* on the phone's play screen a finger presses a control in the 44px around it, while it is drawn at its
+   own height. Up and down only: sideways its neighbour is another control */
+@media (--finger) {
+	.phone-scroller :where(.pill-btn, .icon-button, .stat, .equip-switch) {
+		position: relative;
+	}
+	.phone-scroller :where(.pill-btn, .icon-button, .stat, .equip-switch)::after {
+		content: '';
+		position: absolute;
+		inset-inline: 0;
+		inset-block: min(0px, calc((100% - var(--size-touch)) / 2));
+	}
+}
 .pill-btn:hover {
 	color: var(--color-text);
 	border-color: var(--color-border-strong);

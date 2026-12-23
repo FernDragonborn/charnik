@@ -176,14 +176,29 @@
 	--shadow-2: 0 10px 30px rgb(0 0 0 / 0.12);
 }
 
-/* the text size steps (`util/text-size.ts`), set on the root by the layout. A mouse's only: under a
-   finger the system's own text size already reaches the page (`app.html` ▸ text-scale), and the
-   two together would scale twice */
-@media (pointer: fine) {
-	:root[data-text-size='large'] {
-		--text-scale: 1.125;
+/* a phone is read at arm's length: its two smallest sizes are a pixel larger */
+@media (--finger) {
+	:root {
+		--font-size-micro: calc(0.6875rem * var(--text-scale)); /* 11px */
+		--font-size-xs: calc(0.75rem * var(--text-scale)); /* 12px */
 	}
+}
+
+/* the text size steps (`util/text-size.ts`), set on the root by the layout */
+:root[data-text-size='large'] {
+	--text-scale: 1.125;
+}
+:root[data-text-size='larger'] {
+	--text-scale: 1.25;
+}
+/* under a finger a larger step draws the controls larger as well: each is as tall as it is pressable */
+@media (--finger) {
+	:root[data-text-size='large'],
 	:root[data-text-size='larger'] {
-		--text-scale: 1.25;
+		--size-7: var(--size-touch);
+		--size-7-5: var(--size-touch);
+		--size-8: var(--size-touch);
+		--size-8-5: var(--size-touch);
+		--size-9: var(--size-touch);
 	}
 }

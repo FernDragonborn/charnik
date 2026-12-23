@@ -4,13 +4,13 @@
 	// opens it; a press on the bar opens it outright. A finger has no hover, so its first press reads.
 	import { _ } from '#lib/i18n/index.ts';
 	import { build } from '../build-view-model.svelte';
-	import { CHAPTER_STATE, GUIDE_CHAPTERS, chapterOf, isClosed, type GuideChapter } from '../guide-steps';
+	import { CHAPTER_STATE, GUIDE_CHAPTERS, chapterNameKey, chapterOf, isClosed, type GuideChapter } from '../guide-steps';
 	const b = build;
 
 	const now = $derived(b.guide.step ? chapterOf(b.guide.step) : null);
 	/** The steps of this chapter, said only when it has more than one. */
 	const inChapter = $derived(b.guide.steps.filter((step) => chapterOf(step) === now));
-	const chapterName = (chapter: GuideChapter) => $_(`build.guide.chapter.${chapter}`);
+	const chapterName = (chapter: GuideChapter) => $_(chapterNameKey(chapter, !!b.edit));
 
 	let told = $state<GuideChapter | null>(null);
 	const toldReading = $derived(b.guideChapters.find(({ chapter }) => chapter === told) ?? null);

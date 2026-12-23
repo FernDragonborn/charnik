@@ -135,7 +135,7 @@
 
 <section class="health">
 	<header class="sec-head">
-		<h2>{$_('settings.health.title')}</h2>
+		<h2 data-setting="settings.health.title">{$_('settings.health.title')}</h2>
 		<p class="sec-note">{$_('settings.health.blurb')}</p>
 	</header>
 

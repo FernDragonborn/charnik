@@ -301,7 +301,7 @@
 </script>
 
 <section class="sec-head">
-	<h2>{$_('settings.storage.title')}</h2>
+	<h2 data-setting="settings.storage.title">{$_('settings.storage.title')}</h2>
 	<p class="sec-note">{$_('settings.storage.blurb')}</p>
 </section>
 
@@ -329,7 +329,7 @@
 <CharacterTransfer />
 
 <section class="sec-head">
-	<h2>{$_('settings.demo.title')}</h2>
+	<h2 data-setting="settings.demo.title">{$_('settings.demo.title')}</h2>
 	<p class="sec-note">{$_('settings.demo.blurb')}</p>
 </section>
 <div class="setting-row">
@@ -342,7 +342,7 @@
 </div>
 
 <section class="sec-head">
-	<h2>{$_('settings.snapshots.title')}</h2>
+	<h2 data-setting="settings.snapshots.title">{$_('settings.snapshots.title')}</h2>
 	<p class="sec-note">{$_('settings.snapshots.blurb')}</p>
 </section>
 {#if characters.roster.length === 0}
