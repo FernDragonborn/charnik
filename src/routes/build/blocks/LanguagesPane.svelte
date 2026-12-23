@@ -51,8 +51,7 @@
 			onpreview: (id) => (highlighted = id),
 			// there is no article to open here, so Enter goes straight through to the toggle
 			onenter: (id) => {
-				if (!b.languagesGranted.granted.some((g) => g.row.effectiveId === id))
-					b.toggleLanguage(id);
+				b.toggleLanguage(id);
 			},
 		}),
 		pickerId,
@@ -95,85 +94,39 @@
 >
 	{#each shown as row (row.effectiveId)}
 		{@const grant = b.languagesGranted.granted.find((g) => g.row.id === row.id)}
-		{@const on = !!grant || b.draft.selectedLanguages.includes(row.effectiveId)}
-		<!-- a language a class feature teaches is locked on, the way a background's tool is: it is not
-		     a pick, and the chip says where it came from -->
+		{@const dropped = b.isLanguageDropped(row.effectiveId)}
+		{@const on = grant ? !dropped : b.draft.selectedLanguages.includes(row.effectiveId)}
+		{@const locked = !!grant && b.draft.strict}
+		{@const full = !on && !grant && b.languagesFull}
+		<!-- a language the rules give is locked on in Strict, the way a background's tool is, and the
+		     chip says where it came from; Free may take it off -->
 		<button
 			class="pick-chip"
 			id={picker.optionId(row.effectiveId)}
 			role="option"
 			aria-selected={on}
-			aria-disabled={grant ? true : undefined}
+			aria-disabled={locked || full || undefined}
+			class:is-blocked={full}
 			class:on
 			class:is-active={row.effectiveId === highlighted}
 			use:provenance={grant
 				? grant.from
 					? $_('build.languages.fromFeature', { values: { feature: rowName(grant.from) } })
 					: $_('build.languages.everyone')
-				: ''}
-			onclick={() => {
-				if (!grant) b.toggleLanguage(row.effectiveId);
-			}}>{rowName(row)}</button
+				: full
+					? $_('build.languages.full')
+					: ''}
+			onclick={() => b.toggleLanguage(row.effectiveId)}>{rowName(row)}</button
 		>
 	{:else}
 		<p class="subtext">{$_('build.inspector.noMatch', { values: { query } })}</p>
 	{/each}
 </div>
 
-<!-- Tools sit in the same pane for the same reason: a proficiency you take once and never spend.
-     They are CHIPS rather than typed words because a tool has a row — which is where the ability its
-     check uses comes from — and the typed list below is still there for a trade no pack ships. -->
-<span class="eyebrow">{$_('build.tools.label')}</span>
-{#each b.classToolSlots as slot (`${slot.row.effectiveId}:${slot.index}`)}
-	<label>
-		{$_('build.tools.classChoice', { values: { class: rowName(slot.row) } })}
-		<select value={slot.picked} onchange={(event) => b.setClassTool(slot.row.effectiveId, slot.index, event.currentTarget.value)}>
-			<option value="">{$_('build.tools.choose')}</option>
-			{#each slot.options as tool (tool.effectiveId)}
-				<option value={tool.id}>{rowName(tool)}</option>
-			{/each}
-		</select>
-	</label>
-{/each}
-<div class="chips" role="group" aria-label={$_('build.tools.label')}>
-	{#each b.toolList as row (row.effectiveId)}
-		{@const fromBackground = b.backgroundTools.includes(row.id)}
-		{@const fromFeat = !fromBackground && b.feats.featToolPicks.includes(row.id)}
-		{@const fromClass = !fromBackground && !fromFeat && b.classTools.includes(row.id)}
-		{@const granted = fromBackground || fromFeat || fromClass}
-		{@const on = granted || b.draft.selectedTools.includes(row.id)}
-		<!-- a background's tool is locked on, the way its skills are: it is not a pick. So is one a
-		     feat's choice granted — it is un-picked where it was picked. `aria-disabled` so the chip can
-		     still be reached to say so (ui.md ▸ rule 10) -->
-		<button
-			class="pick-chip"
-			aria-pressed={on}
-			class:on
-			aria-disabled={granted ? true : undefined}
-			use:provenance={fromBackground
-				? $_('build.tools.fromBackground')
-				: fromFeat
-					? $_('build.tools.fromFeat')
-					: fromClass ? $_('build.tools.fromClass') : ''}
-			onclick={() => b.toggleTool(row.id)}>{rowName(row)}</button
-		>
-	{:else}
-		<p class="subtext">{$_('build.tools.none')}</p>
-	{/each}
-</div>
-
-<!-- The pane is where languages are edited, so the TOOLS a player writes for themselves live here
-     too: both are the same kind of fact (a proficiency the app prints and never computes), and a
-     second pane holding one text field would be a trip for a word. -->
 <OwnEntries
 	label={$_('build.own.languages')}
 	placeholder={$_('build.own.languagesHint')}
 	bind:entries={b.draft.customLanguages}
-/>
-<OwnEntries
-	label={$_('build.own.tools')}
-	placeholder={$_('build.own.toolsHint')}
-	bind:entries={b.draft.customTools}
 />
 
 <style>

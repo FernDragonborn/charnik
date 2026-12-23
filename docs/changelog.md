@@ -34,6 +34,14 @@ that were still text, and a pass over every screen for what a player could not r
 - **The sheet follows the step**: it scrolls to the place the step is about and lights it.
 - **A finished step that opens again says so**, and a spell step opens the list it asks from.
 
+### Building and levelling
+
+- **“Level up” is in a character's ⋯ menu in the Roster.**
+- **Languages follow the mode**: Strict stops at the number the rules give, Free takes any and can drop
+  a given one, Common included.
+- **Tools have a pane of their own**, apart from languages.
+- **Weapon masteries are grouped by what they do**, each with its text, and can be searched.
+
 ### The play screen at every width
 
 - **A spell that takes your concentration names the one it ended**, and the cast can be taken back

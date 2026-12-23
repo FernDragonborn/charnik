@@ -125,6 +125,7 @@
 			"all": "all",
 			"armour": "Armour",
 			"editLanguages": "Languages…",
+			"editTools": "Tools…",
 			"climb": "climb {feet} ft",
 			"fly": "fly {feet} ft",
 			"languages": "Languages",
@@ -268,6 +269,7 @@
 			"everyoneSource": "Every character",
 			"choose": "choose {count}",
 			"stillToChoose": "Still to choose",
+			"full": "Every language the rules leave to choose is chosen — remove one, or switch to Free",
 			"everyone": "every character speaks it",
 			"fromFeature": "known from {feature}",
 			"search": "Search languages…"
@@ -286,6 +288,7 @@
 			"strictKnownSpell": "Strict: you can't unlearn a known spell — switch to Free to remove it.",
 			"strictCapFull": "{who}{what} full ({cap}) — remove one first, or switch to Free.",
 			"capCantrips": "cantrips",
+			"capLanguages": "Languages",
 			"capPrepared": "prepared spells",
 			"spellbookLevelFull": "The spellbook’s allowance for level {level} spells is full.",
 			"strictTrainedSkill": "Strict: you can't drop a trained skill — switch to Free to remove it.",
@@ -377,6 +380,7 @@
 			"body": "AC {ac} · {hp} hit points · {speed}"
 		},
 		"masteries": {
+			"search": "Search weapons…",
 			"picks": "mastery {chosen}/{cap}",
 			"hint": "Pick the kinds of weapon you have drilled. The attack row prints the property once the kind is yours.",
 			"none": "Nothing this character has grants weapon mastery.",
@@ -451,6 +455,8 @@
 			"skillsBlurb": "Your class offers a list to choose from; your background grants its own for free. Expertise doubles proficiency on a skill you already have.",
 			"languagesTitle": "Languages",
 			"languagesBlurb": "What your character can speak and read.",
+			"toolsTitle": "Tools",
+			"toolsBlurb": "What your character is trained to work with: the check with it adds proficiency.",
 			"spellsTitle": "Spells",
 			"spellsBlurb": "Change your prepared spells from the Spellbook during play.",
 			"inventoryTitle": "Equipment",

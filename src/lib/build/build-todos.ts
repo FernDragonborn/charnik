@@ -18,6 +18,7 @@ type TodoKind =
 	| 'abilities'
 	| 'skills'
 	| 'languages'
+	| 'tools'
 	| 'spells'
 	| 'feat'
 	| 'masteries'
@@ -275,7 +276,7 @@ export function buildTodos(d: BuildTodoInput): BuildTodo[] {
 		});
 	if (d.classToolsOwed > 0)
 		out.push({
-			kind: 'languages',
+			kind: 'tools',
 			key: 'classTools',
 			values: { count: d.classToolsOwed },
 			required: true,

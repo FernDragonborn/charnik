@@ -36,7 +36,7 @@
 		playStack,
 	}: {
 		/** Pre-sorted; `key` is stable across a re-filter so an open section stays open. */
-		sections: { key: string; label: string; rows: LoadedRow[] }[];
+		sections: { key: string; label: string; rows: LoadedRow[]; note?: string }[];
 		query?: string;
 		previewId: string | null;
 		takenIds: string[];
@@ -262,6 +262,9 @@
 			</div>
 		</div>
 		{#if open}
+			{#if section.note}
+				<div role="row"><div class="subtext note" role="gridcell">{section.note}</div></div>
+			{/if}
 			{#each section.rows as row (row.effectiveId)}
 				{@const id = row.effectiveId}
 				{@const on = isTaken(id)}
@@ -452,6 +455,10 @@
 		padding: var(--space-2) var(--space-0-5);
 		border: var(--border-thin) solid var(--color-border);
 		border-radius: var(--radius-md);
+	}
+	/* what the whole section shares, said once under its name */
+	.note {
+		margin: 0 var(--space-2) var(--space-1);
 	}
 	.nomatch {
 		margin: var(--space-1) var(--space-2);

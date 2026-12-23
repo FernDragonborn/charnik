@@ -176,6 +176,8 @@ export interface DraftState {
 	/** What was chosen of each class feature that asks, as option ids by feature id (`build.options`). */
 	options: Record<string, string[]>;
 	selectedLanguages: string[];
+	/** Granted languages taken off in Free — see `character/schema.ts`. Strict reads none of them. */
+	droppedLanguages: string[];
 	/** Tool proficiencies picked from the content (bare `tool` item ids) — `build.tools`. */
 	selectedTools: string[];
 	classToolPicks: Record<string, string[]>;
@@ -243,6 +245,7 @@ export function blankDraft(): DraftState {
 		options: {},
 		expertise: [],
 		selectedLanguages: [],
+		droppedLanguages: [],
 		selectedTools: [],
 		classToolPicks: {},
 		customLanguages: [],
@@ -331,6 +334,7 @@ const draftStateSchema: z.ZodType<DraftState> = z.object({
 	forms: z.record(z.string(), z.array(z.string())).catch(() => ({})),
 	options: z.record(z.string(), z.array(z.string())).catch(() => ({})),
 	selectedLanguages: z.array(z.string()).catch(() => []),
+	droppedLanguages: z.array(z.string()).catch(() => []),
 	selectedTools: z.array(z.string()).catch(() => []),
 	classToolPicks: z.record(z.string(), z.array(z.string())).catch(() => ({})),
 	customLanguages: z.array(z.string()).catch(() => []),
@@ -413,6 +417,7 @@ export function draftFromCharacter(char: Character): DraftState {
 		forms: copyPicks(char.build.forms),
 		options: copyPicks(char.build.options),
 		selectedLanguages: [...char.build.languages],
+		droppedLanguages: [...char.build.droppedLanguages],
 		// a tool a feat's choice granted comes back through its slot's picks, not as a free pick —
 		// or un-picking it in the feat would leave it on the character
 		classToolPicks: copyPicks(char.build.classToolPicks ?? {}),
@@ -499,7 +504,7 @@ function refsHeld(draft: DraftState): Partial<Record<ContentType, (string | null
 		class: draft.classes.map((c) => c.classId),
 		subclass: draft.classes.map((c) => c.subclassId),
 		feat: Object.values(draft.slotFeats),
-		language: draft.selectedLanguages,
+		language: [...draft.selectedLanguages, ...draft.droppedLanguages],
 		item: draft.inventory.map((i) => i.item),
 		spell: draft.selectedSpells,
 	};
@@ -521,6 +526,7 @@ export function remapRefs(draft: DraftState, to: (type: ContentType, ref: string
 	);
 	for (const [key, ref] of Object.entries(draft.slotFeats)) draft.slotFeats[key] = to('feat', ref);
 	draft.selectedLanguages = draft.selectedLanguages.map((r) => to('language', r));
+	draft.droppedLanguages = draft.droppedLanguages.map((r) => to('language', r));
 	draft.inventory = draft.inventory.map((i) => ({ ...i, item: to('item', i.item) }));
 	draft.selectedSpells = draft.selectedSpells.map((r) => to('spell', r));
 	draft.spellbook = Object.fromEntries(

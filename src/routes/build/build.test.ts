@@ -61,6 +61,42 @@ describe.each([
 	});
 });
 
+describe('the languages a 5.5e character speaks', () => {
+	const ref = (id: string) => `language:${S}:${id}`;
+	const spoken = () => build.draft.selectedLanguages;
+	it('Strict stops at what the rules leave to choose and keeps what they give', async () => {
+		build.reset();
+		build.graph = await loadPacks('srd-2024');
+		build.draft.system = '5.5e';
+		const given = build.languagesGranted.granted[0]!.row.effectiveId;
+		for (const id of ['elvish', 'dwarvish', 'goblin']) build.toggleLanguage(ref(id));
+		expect(spoken()).toEqual([ref('elvish'), ref('dwarvish')]);
+		build.toggleLanguage(given);
+		expect(build.isLanguageDropped(given)).toBe(false);
+		// a full list still lets go of a pick, and the place it leaves can be taken
+		build.toggleLanguage(ref('elvish'));
+		build.toggleLanguage(ref('goblin'));
+		expect(spoken()).toEqual([ref('dwarvish'), ref('goblin')]);
+	});
+	it('Free takes any number, drops a given one, and a saved character keeps both', async () => {
+		build.reset();
+		build.graph = await loadPacks('srd-2024');
+		build.draft.system = '5.5e';
+		build.draft.strict = false;
+		const given = build.languagesGranted.granted[0]!.row.effectiveId;
+		for (const id of ['elvish', 'dwarvish', 'goblin']) build.toggleLanguage(ref(id));
+		build.toggleLanguage(given);
+		expect(spoken()).toHaveLength(3);
+		expect(build.isLanguageDropped(given)).toBe(true);
+		const saved = build.assembled;
+		build.reset();
+		build.hydrate(saved);
+		expect(build.draft.droppedLanguages).toEqual([given]);
+		build.draft.strict = true; // Strict gives back what the rules give
+		expect(build.isLanguageDropped(given)).toBe(false);
+	});
+});
+
 async function graphOf(): Promise<ContentGraph> {
 	return makeTempContentRoot({
 		'classes_srd.csv': [

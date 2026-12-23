@@ -64,7 +64,9 @@
 	const languages = $derived(
 		[
 			...new Set([
-				...b.languagesGranted.granted.map((g) => rowName(g.row)),
+				...b.languagesGranted.granted
+					.filter((g) => !b.isLanguageDropped(g.row.effectiveId))
+					.map((g) => rowName(g.row)),
 				...b.draft.selectedLanguages.map((ref) => rowName(b.row(ref))),
 				...b.draft.customLanguages,
 			]),
@@ -137,6 +139,13 @@
 					data-inspected={b.inspector.isOpen({ id: 'languages' }) || undefined}
 					onclick={() => b.inspector.toggle({ id: 'languages' })}
 					>{$_('build.defenses.editLanguages')}</button
+				>
+				<button
+					class="pill-btn"
+					class:accent={b.inspector.isOpen({ id: 'tools' })}
+					data-inspected={b.inspector.isOpen({ id: 'tools' }) || undefined}
+					onclick={() => b.inspector.toggle({ id: 'tools' })}
+					>{$_('build.defenses.editTools')}</button
 				>
 			</div>
 		</div>
