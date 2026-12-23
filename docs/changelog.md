@@ -429,7 +429,8 @@ laid out anew for a wide window, a small one and a phone, and the whole app is r
   before the window closes, a folder moves, or Create.
 - **Quitting on a Mac keeps the last edit**, and so does the desktop app being killed mid-save.
 - **The desktop app reads and writes files many times faster.**
-- **The play screen and the compendium open sooner.**
+- **The play screen and the compendium open sooner**, and an article with a picture inside it no longer holds the
+  Linux app or Safari for seconds.
 - **A failed save is said**, never dropped, and the diagnostics log says what failed and why.
 - **A new portrait outlives a failed save.**
 - **The first run writes the demo character once**, where the Roster and the play screen could each
