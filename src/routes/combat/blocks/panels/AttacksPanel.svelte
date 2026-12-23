@@ -143,6 +143,7 @@
 
 <div
 	class="dnd-rows reading-rows"
+	data-attack-rows={only ? undefined : ''}
 	use:dragMotion={layoutControls}
 	use:dndzone={{
 		dragDisabled: !layoutControls || !!only,

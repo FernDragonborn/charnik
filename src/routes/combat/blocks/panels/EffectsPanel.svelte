@@ -385,7 +385,8 @@
 		display: flex;
 		align-items: baseline;
 		gap: var(--space-2);
-		padding: var(--space-1) var(--space-1);
+		padding: var(--space-1-5) 0;
+		border-top: var(--border-thin) solid var(--color-border);
 	}
 	.derived-effect-row .row-name {
 		flex: none;

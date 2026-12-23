@@ -741,7 +741,6 @@
 			"hideRoll": "Сховатися (Непомітність)",
 			"cry": "Плакати",
 			"cryDesc": "Це вільна дія.",
-			"markerAttacks": "→ Атаки",
 			"ready": "Підготовка",
 			"readyDesc": "підготувати умову",
 			"search": "Пошук",
@@ -776,7 +775,9 @@
 			"bonus": "Бонусна дія",
 			"usePress": "Виконати: {name}",
 			"rollPress": "Кинути: {name}",
-			"use": "Виконати"
+			"use": "Виконати",
+			"toAttacks": "До атак",
+			"toAttacksName": "Перейти до атак"
 		},
 		"attacks": {
 			"extraAttack": "{name}: додаткова атака — {weapon}",

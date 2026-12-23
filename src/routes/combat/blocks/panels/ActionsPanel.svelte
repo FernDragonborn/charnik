@@ -2,6 +2,8 @@
 	// Actions panel body: one ordered list of everything the character can DO on a turn — standard
 	// actions (Show/hide-filtered), feature-granted rollables (Sneak Attack, Bardic Inspiration…) and
 	// resource spend-options (Ki → Flurry) with a cost chip. Three kinds, one order the player owns.
+	import { tick } from 'svelte';
+	import { playLayout, PLAY_LAYOUT } from '../../play-layout.svelte';
 	import Icon from '#lib/components/Icon.svelte';
 	import { provenance } from '#lib/actions/provenance.ts';
 	import { contextAct } from '#lib/actions/contextAct.ts';
@@ -47,13 +49,13 @@
 	} = $props();
 	const ROW_KIND = { action: 'action', roll: 'roll', spend: 'spend' } as const;
 	const GROUP = { action: 'action', bonus: 'bonus', reaction: 'reaction', other: 'other' } as const;
-	const PHONE_GROUPS = [
+	const COST_GROUPS = [
 		{ id: GROUP.action, label: 'combat.turn.action' },
 		{ id: GROUP.bonus, label: 'combat.actions.bonus' },
 		{ id: GROUP.reaction, label: 'combat.turn.reaction' },
 		{ id: GROUP.other, label: 'combat.actions.other' },
 	] as const;
-	type PhoneGroup = (typeof PHONE_GROUPS)[number]['id'];
+	type CostGroup = (typeof COST_GROUPS)[number]['id'];
 	const STANDARD_SHEET_ORDER = [
 		'dash',
 		'disengage',
@@ -108,17 +110,34 @@
 			? only.flatMap((id) => allRows.find((row) => row.id === id) ?? [])
 			: pinnedFirst(allRows, (row) => combat.mine.isPinned(MINE_KIND.action, row.id)),
 	);
-	let dragging = $state<{ group: PhoneGroup | null; items: ActionRow[] } | null>(null);
-	const phoneGroups = $derived(
-		PHONE_GROUPS.map((group) => ({
+	let dragging = $state<{ group: CostGroup | null; items: ActionRow[] } | null>(null);
+	/** What a row costs the turn, as the group it stands in. A granted roll says no cost of its own: the
+	 *  hit or the turn it rides on has paid for it. */
+	const groupOf = (row: ActionRow): CostGroup => {
+		if (row.kind === ROW_KIND.roll) return GROUP.other;
+		return (
+			ACTION_TYPE_SLOT[row.kind === ROW_KIND.spend ? row.o.actionType : row.a.cost] ?? GROUP.other
+		);
+	};
+	const costGroups = $derived(
+		COST_GROUPS.map((group) => ({
 			...group,
-			rows: rows.filter((row) =>
-				row.kind === ROW_KIND.spend
-					? (ACTION_TYPE_SLOT[row.o.actionType] ?? GROUP.other) === group.id
-					: row.kind === ROW_KIND.roll && group.id === GROUP.other,
-			),
+			rows: rows.filter((row) => groupOf(row) === group.id),
 		})),
 	);
+	/** The phone keeps the standard actions behind one row of their own. */
+	const phoneGroups = $derived(
+		costGroups.map((group) => ({
+			...group,
+			rows: group.rows.filter((row) => row.kind !== ROW_KIND.action),
+		})),
+	);
+	const isSpent = (group: CostGroup): boolean => {
+		const play = combat.character?.play;
+		return (
+			group !== GROUP.other && !!play?.inCombat && play.turn[group] >= combat.economy.slotMax[group]
+		);
+	};
 	const standardActions = $derived(
 		orderRows(
 			rows.flatMap((row) =>
@@ -226,21 +245,21 @@
 		else if (row.kind === ROW_KIND.roll) combat.rollFeature(row.r);
 		else combat.activateResourceOption(row.o);
 	};
-	/** What a row costs the turn. A granted roll says no cost of its own: the hit or the turn it rides on
-	 *  has paid for it. */
-	const costOf = (row: ActionRow) =>
-		row.kind === ROW_KIND.action
-			? row.a.cost
-			: row.kind === ROW_KIND.spend
-				? row.o.actionType
-				: null;
 	const textOf = (row: ActionRow): string => {
 		if (row.kind === ROW_KIND.roll) return [row.r.formula, row.r.source].join('\n');
 		if (row.kind === ROW_KIND.spend) return row.o.description;
 		const check = row.a.skill ? combat.sheet?.skills[row.a.skill] : undefined;
 		return [$_(row.a.descKey), check ? why(check, $_) : ''].filter(Boolean).join('\n');
 	};
-	/** The Attack action is made from an attack's own row, so its row only reads. */
+	/** The Attack action is made from an attack's own row, so its press goes to those rows: the panel is
+	 *  opened if it was folded, and the first attack takes the focus. */
+	async function goToAttacks(): Promise<void> {
+		if (combat.layout.collapsed[ROW_PANEL.attacks]) combat.layout.toggle(ROW_PANEL.attacks);
+		await tick();
+		const first = document.querySelector<HTMLElement>('[data-attack-rows] .combat-row');
+		first?.focus({ preventScroll: true, focusVisible: true });
+		first?.scrollIntoView({ block: 'center' });
+	}
 	const acts = (row: ActionRow) => row.id !== ATTACK_ACTION_ID;
 	function read(row: ActionRow, event: MouseEvent): void {
 		if (!(event.currentTarget instanceof HTMLElement)) return;
@@ -255,7 +274,7 @@
 		};
 	}
 
-	function applyOrder(order: string[], group: PhoneGroup | null): void {
+	function applyOrder(order: string[], group: CostGroup | null): void {
 		if (group === null) {
 			combat.layout.setRowOrder(ROW_PANEL.actions, order);
 			return;
@@ -283,11 +302,7 @@
 			{@const slot = group.id === GROUP.other ? null : group.id}
 			{@const spells =
 				group.id === GROUP.bonus || group.id === GROUP.reaction ? spellsOf[group.id] : []}
-			{@const character = combat.character}
-			{@const spent =
-				slot !== null &&
-				character?.play.inCombat &&
-				character.play.turn[slot] >= combat.economy.slotMax[slot]}
+			{@const spent = isSpent(group.id)}
 			<details open class="play-group">
 				<summary
 					use:provenance={spent
@@ -363,23 +378,33 @@
 		</DialogShell>
 	{/if}
 {:else}
-	{@render actionRows(rows, null)}
+	{#each costGroups as group (group.id)}
+		{#if group.rows.length}
+			<!-- the cost is said once, over the rows that share it: on every row it was one mark many times -->
+			<h3 class="cost-heading eyebrow">
+				{#if group.id !== GROUP.other}<span
+						class="turn-pip pip-{group.id}"
+						class:used={isSpent(group.id)}
+						aria-hidden="true"
+					></span>{/if}
+				{$_(group.label)}
+			</h3>
+			{@render actionRows(group.rows, group.id)}
+		{/if}
+	{/each}
 {/if}
 
-{#snippet cost(row: ActionRow)}
-	{@const type = costOf(row)}
-	{#if type}
-		{@const slot = ACTION_TYPE_SLOT[type]}
+{#snippet cost(row: ActionRow, group: CostGroup | null)}
+	<!-- said by the group's heading; a row standing alone (Mine) says it itself -->
+	{#if row.kind !== ROW_KIND.roll && (group === null || group === GROUP.other)}
+		{@const type = row.kind === ROW_KIND.action ? row.a.cost : row.o.actionType}
 		<!-- a closed vocabulary reads from the catalog; `bonus_action` is not the word every
 		     language uses, and it is not even the word English uses on the rest of this sheet -->
-		<span class="combat-row-marker action-cost">
-			{#if slot}<span class="turn-pip pip-{slot}" aria-hidden="true"></span>{/if}
-			{$_(`combat.actionType.${type}`)}
-		</span>
+		<span class="combat-row-marker">{$_(`combat.actionType.${type}`)}</span>
 	{/if}
 {/snippet}
 
-{#snippet actionRows(list: ActionRow[], group: PhoneGroup | null)}
+{#snippet actionRows(list: ActionRow[], group: CostGroup | null)}
 	{@const items = dragging?.group === group ? dragging.items : list}
 	<div
 		class="dnd-rows reading-rows"
@@ -437,7 +462,7 @@
 					<span class="row-name">{nameOf(row)}</span>
 					{#if row.kind === ROW_KIND.action}
 						<span class="combat-row-desc">{$_(row.a.descKey)}</span>
-						{@render cost(row)}
+						{@render cost(row, group)}
 					{:else if row.kind === ROW_KIND.roll}
 						<!-- EFX-ROLL: feature-granted rollables (Sneak Attack Nd6, Bardic Inspiration die). The expr
 						     is already resolved to a formula in derive; the press opens the dice tray via the seam. -->
@@ -457,7 +482,7 @@
 							</span>
 						{/if}
 						<span class="combat-row-desc">{o.description}</span>
-						{@render cost(row)}
+						{@render cost(row, group)}
 					{/if}
 				</button>
 				<!-- "used this turn" sets itself only for a roll whose row SAYS it is once per turn (Sneak
@@ -499,8 +524,17 @@
 								'combat.actions.use',
 							)}{/if}
 					</button>
-				{:else}
-					<span class="made-elsewhere">{$_('combat.action.markerAttacks')}</span>
+				{:else if !only || playLayout.current === PLAY_LAYOUT.wide}
+					<!-- in Mine the attacks may stand behind another tab, so there is nowhere to go to -->
+					<button
+						type="button"
+						class="row-press"
+						aria-label={$_('combat.actions.toAttacksName')}
+						use:provenance={$_('combat.actions.toAttacksName')}
+						onclick={goToAttacks}
+					>
+						{$_('combat.actions.toAttacks')}
+					</button>
 				{/if}
 			</div>
 		{/each}
@@ -513,20 +547,19 @@
 	.row-wrap {
 		gap: var(--space-2);
 	}
-	.action-cost {
-		display: inline-flex;
+	.cost-heading {
+		display: flex;
 		align-items: center;
-		gap: var(--space-1);
-		white-space: nowrap;
+		gap: var(--space-1-5);
+		margin: var(--space-2) 0 var(--space-1);
+		font-weight: 400;
 	}
-	/* stands where the other rows have their press, and is not one */
-	.made-elsewhere {
-		flex: none;
-		align-self: center;
-		min-width: 5rem;
-		text-align: center;
-		font-size: var(--font-size-xs);
-		color: var(--color-text-muted);
+	.cost-heading:first-child {
+		margin-top: 0;
+	}
+	/* a heading, not a thing to press: the glow stays the turn strip's */
+	.cost-heading .turn-pip {
+		filter: none;
 	}
 	.used-mark {
 		flex: none;
