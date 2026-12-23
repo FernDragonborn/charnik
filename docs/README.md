@@ -49,6 +49,8 @@ Open the one whose subject you are about to touch, before the recommendation and
 - [Audit — 0.9.0-pre](audit-dec-18.md) — security of the native seams, the table link and the
   page's imports, then the plugin sandbox, the seed and the modules no audit had reached; the open
   findings without their steps (the repository is public), what was driven where, and the macOS list.
+- [Audit — before 0.9.0](audit-dec-23.md) — security of every entry point again: packs, prose, plugins, the
+  table, the updater, the workflows; one low item open.
 - [Audit — platform bugs and performance](audit-dec-22.md) — bugs of the macOS app and of WebKit, each
   with its cause and what holds its fix, the check left for a Mac, and what the web build measures.
 

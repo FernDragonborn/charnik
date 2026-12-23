@@ -242,6 +242,9 @@
   a store of its own (a note outgrows the log's 2 KiB record and 500 records), who may edit (the GM,
   everyone, or per note), and readers per note as a roll has its audience — a clue meant for one
   player. The GM may hide any edit, as in the log.
+- [ ] **TABLE-LINK-LOG-FILL · one seat can fill the GM's log.** The log keeps 500 records and a seat may
+  add about one a second, so a modified app pushes the others' rolls out in minutes; the GM can send
+  it away (`../audit-dec-23.md` ▸ Open). **Left:** a share of the log per author, dropped oldest first.
 - [ ] **TABLE-LINK-MACOS-STORE · a remembered table on a Mac.** CI's macOS `table-link` job runs
   `the_os_store_keeps_a_key_and_lets_it_go` against a throwaway unlocked keychain, so the store
   `apple-native-keyring-store` gives a key back and forgets it. **Left:** on a Mac, by the

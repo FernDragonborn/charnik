@@ -340,6 +340,15 @@ that were still text, and a pass over every screen for what a player could not r
 - **The main window loads only the app's own pages**; an outside address opens in your browser.
 - **A pack address with credentials or a port of its own is refused.**
 - **A plugin cannot write an ability score**, and three limit trips disable its handler.
+- **A plugin that holds the app for more than a second is stopped**, and one that uses big integers
+  is refused with a message.
+- **A pack that takes another pack's source name on single rows is asked about**, as one that takes it
+  for a whole file is.
+- **A description built to freeze the app shows as plain text** instead.
+- **A table's code is nine digits**, `123-456-789`, and a player sent away cannot come back in on a
+  connection that was already waiting.
+- **An update must name its version in its signature**, so an old release cannot be offered as a new one.
+- **The web version's update leaves other sites' caches alone.**
 
 ### Not in this release
 
