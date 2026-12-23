@@ -7,6 +7,7 @@
  * is what a flattened boost list could not express (UBUG-13: a restored slot re-derived its own
  * boost a second time), and the row half of it is the row's own id, never its place in the list.
  */
+import { isStrictIn } from '#lib/character/rule-enforcement.ts';
 import type { LoadedRow } from '#lib/content/loader.ts';
 import type { BuildVM } from './build-view-model.svelte';
 import type { Ability } from '#lib/rules/core.ts';
@@ -390,7 +391,7 @@ export class FeatSlots {
 	toggleSlotFeatSkill = (key: string, pick: string, cap: number) => {
 		const picks = this.slotFeatSkillsFor(key);
 		if (
-			this.host().draft.strict &&
+			isStrictIn(this.host().draft, 'feats') &&
 			!picks.includes(pick) &&
 			this.featSkillTakenElsewhere(key, pick)
 		)

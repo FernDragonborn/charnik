@@ -2,6 +2,7 @@
 	// Spellcasting as the sheet shows it: the slot pools this level opened, then the chosen spells
 	// grouped by level. Slots that a higher level will open are shown too, dimmed — a character built
 	// straight to level 5 should be able to see what level 9 is holding.
+	import SectionRules from './SectionRules.svelte';
 	import { _ } from '#lib/i18n/index.ts';
 	import { abilityShortLabel } from '#lib/util/format.ts';
 	import { build, rowName, rowOfType } from '../build-view-model.svelte';
@@ -36,6 +37,7 @@
 	<div class="card">
 		<div class="card-head">
 			<span class="eyebrow">{$_('build.spells.title')}</span>
+			<SectionRules section="spells" />
 			<span class="spacer"></span>
 			{#each casting.classes as c (c.classEffectiveId)}
 				<span class="trail"

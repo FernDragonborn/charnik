@@ -1,8 +1,7 @@
 <script lang="ts">
 	import { NAME_FIELD_ID } from '../inspector-specs';
-	// The sheet's masthead: who this is, which ruleset they live under, and how hard the app should
-	// hold them to it. Sticky, because the name field and the Strict/Free switch stay relevant while
-	// the sheet below scrolls. The `.segment-group` toggles are the shared style in components.css.
+	// The sheet's masthead: who this is, and the table's rules behind one button. Scrolling the sheet
+	// under it folds it to one line, which keeps the name, the level and what is in force.
 	//
 	// There is deliberately no "guided vs full sheet" switch: only the full sheet exists (see
 	// docs/work/ui.md ▸ N3). A guided flow becomes a second entry point onto this view-model.
@@ -11,13 +10,13 @@
 	import { toast } from '#lib/toast/toast.ts';
 	import { _ } from '#lib/i18n/index.ts';
 	import { build } from '../build-view-model.svelte';
-	import { SYSTEMS, SYSTEM_LABELS, SYSTEM_SHORT_LABELS } from '#lib/rules/pipeline.ts';
 	import { commandChord } from '#lib/util/key-chord.ts';
 	import { signed } from '#lib/util/format.ts';
-	import EditionSwitchDialog from './EditionSwitchDialog.svelte';
+	import TableRules from './TableRules.svelte';
 	import { provenance } from '#lib/actions/provenance.ts';
-	import type { SystemId } from '#lib/stores/app.svelte.ts';
 	const b = build;
+
+	let { isFolded = false }: { isFolded?: boolean } = $props();
 	const undoHint = $derived($_('build.undo', { values: { chord: commandChord('Z') } }));
 	const redoHint = $derived(
 		$_('build.redo', { values: { chord: commandChord('Z', { shift: true }) } }),
@@ -38,21 +37,9 @@
 				description: $_('build.portrait.notReadableBody'),
 			});
 	}
-
-	/** The edition the user asked for, while they confirm what it costs. */
-	let pendingSystem = $state<SystemId | null>(null);
-	const losing = $derived(pendingSystem ? b.picksLostBySwitching(pendingSystem) : []);
-
-	/** Switching outright when nothing is lost: a confirmation with an empty list is a dialog that
-	 *  only ever costs a click. */
-	function askSwitch(sys: SystemId) {
-		if (sys === b.draft.system) return;
-		if (b.picksLostBySwitching(sys).length) pendingSystem = sys;
-		else b.switchSystem(sys);
-	}
 </script>
 
-<header class="head">
+<header class="head" class:folded={isFolded}>
 	<h1>{$_(!b.edit ? 'build.titleNew' : b.levelUp.from === null ? 'build.titleEdit' : 'build.titleLevelUp')}</h1>
 	<div class="portrait-slot">
 		<button
@@ -109,68 +96,8 @@
 		>
 	</div>
 
-	<span class="spacer"></span>
-
-	<div class="segment-group" role="group" aria-label={$_('build.ruleset')}>
-		<!-- iterates the ONE system list, so a third system is a row in SYSTEM_LABELS, not a button
-		     somebody has to remember to add here (docs/internals/compatibility.md) -->
-		{#each SYSTEMS as sys (sys)}
-			<!-- a saved character is bound to the edition it was built in; converting is out of scope,
-			     so in a level-up the other edition is shown and not offered -->
-			{@const bound = !!b.edit && b.draft.system !== sys}
-			<button
-				class:on={b.draft.system === sys}
-				aria-pressed={b.draft.system === sys}
-				aria-disabled={bound ? true : undefined}
-				use:provenance={bound ? $_('build.rulesetBound') : ''}
-				onclick={() => !bound && askSwitch(sys)}>{SYSTEM_SHORT_LABELS[sys]}</button
-			>
-		{/each}
-	</div>
-	<div class="segment-group" role="group" aria-label={$_('build.enforcement')}>
-		<button
-			class:on={b.draft.strict}
-			aria-pressed={b.draft.strict}
-			onclick={() => (b.draft.strict = true)}
-			use:provenance={$_('build.strictHint')}>{$_('build.strict')}</button
-		>
-		<button
-			class="free"
-			class:on={!b.draft.strict}
-			aria-pressed={!b.draft.strict}
-			onclick={() => (b.draft.strict = false)}
-			use:provenance={$_('build.freeHint')}>{$_('build.free')}</button
-		>
-	</div>
-	<div class="segment-group" role="group" aria-label={$_('build.shortRest')}>
-		<!-- per-character rules variant: Dice = RAW (spend Hit Dice), Half = ½ max HP (BG3/house style) -->
-		<button
-			class:on={b.draft.shortRestMode === 'dice'}
-			aria-pressed={b.draft.shortRestMode === 'dice'}
-			onclick={() => (b.draft.shortRestMode = 'dice')}
-			use:provenance={$_('build.shortRestDiceHint')}><Icon name="flame-kindling" size={12} /> {$_('build.shortRestDice')}</button
-		>
-		<button
-			class:on={b.draft.shortRestMode === 'half'}
-			aria-pressed={b.draft.shortRestMode === 'half'}
-			onclick={() => (b.draft.shortRestMode = 'half')}
-			use:provenance={$_('build.shortRestHalfHint')}><Icon name="flame-kindling" size={12} /> {$_('build.shortRestHalf')}</button
-		>
-	</div>
+	<TableRules />
 </header>
-
-{#if pendingSystem}
-	<EditionSwitchDialog
-		system={SYSTEM_LABELS[pendingSystem]}
-		from={SYSTEM_LABELS[b.draft.system]}
-		{losing}
-		onConfirm={() => {
-			if (pendingSystem) b.switchSystem(pendingSystem);
-			pendingSystem = null;
-		}}
-		onCancel={() => (pendingSystem = null)}
-	/>
-{/if}
 
 <style>
 	.head {
@@ -230,6 +157,11 @@
 	}
 	.name-label {
 		display: none;
+	}
+	@media (max-width: 900px) {
+		.head .level small {
+			display: none;
+		}
 	}
 	@media (max-width: 440px) {
 		.namewrap {
@@ -298,7 +230,26 @@
 		outline: var(--focus-ring);
 		outline-offset: 1px;
 	}
-	.spacer {
+	.head > :global(.table-rules) {
+		margin-inline-start: auto;
+	}
+	.head.folded {
+		flex-wrap: nowrap;
+		padding-bottom: var(--space-1-5);
+		margin-bottom: var(--space-2);
+	}
+	.folded h1,
+	.folded .portrait-slot,
+	.folded .name-label,
+	.folded .level small {
+		display: none;
+	}
+	.folded .namewrap {
 		flex: 1;
+		min-inline-size: 0;
+	}
+	.folded .nameinput {
+		padding-block: var(--space-1);
+		font-size: var(--font-size-body);
 	}
 </style>

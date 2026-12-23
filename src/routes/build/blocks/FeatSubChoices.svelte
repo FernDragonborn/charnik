@@ -7,6 +7,7 @@
 	// ONE component for both keys a choice can hang off — a level's slot, and the background's granted
 	// origin feat. The questions a feat asks do not depend on how it arrived, and written twice they
 	// drift: the origin feat's copy did not exist at all, so Skilled granted nothing.
+	import { isStrictIn } from '#lib/character/rule-enforcement.ts';
 	import { _ } from '#lib/i18n/index.ts';
 	import { abilityShortLabel } from '#lib/util/format.ts';
 	import { build, rowName, ASI } from '../build-view-model.svelte';
@@ -42,7 +43,7 @@
 			{#each halfOpts as ab (ab)}
 				{@const on = b.draft.slotFeatAbility[choiceKey] === ab}
 				<!-- RAW: a feat's +1 stops at 20 (an Epic Boon's at 30). Strict blocks, Free lets it through. -->
-				{@const blocked = b.draft.strict && !on && b.feats.passesAbilityCap(choiceKey, ab, 1)}
+				{@const blocked = isStrictIn(b.draft, 'feats') && !on && b.feats.passesAbilityCap(choiceKey, ab, 1)}
 				<button
 					class="pick-chip"
 					class:on
@@ -71,7 +72,7 @@
 					<!-- RAW for a repeatable spell feat: a second one must name a different list. Strict
 					     blocks the duplicate; Free lets it through, like every other cap here. -->
 					{@const blocked =
-						b.draft.strict && b.feats.featSpellListTakenElsewhere(choiceKey, list.id) && !on}
+						isStrictIn(b.draft, 'feats') && b.feats.featSpellListTakenElsewhere(choiceKey, list.id) && !on}
 					<button
 						class="pick-chip"
 						class:on
@@ -115,7 +116,7 @@
 	<!-- blocked only by ANOTHER source already granting it. Being at the cap is not a block: a click
 	     there replaces the oldest pick, so the grant is never a dead end. `aria-disabled`, so the chip
 	     can still be reached to say why (ui.md ▸ rule 10); the refusal itself is the view-model's. -->
-	{@const blocked = b.draft.strict && b.feats.featSkillTakenElsewhere(choiceKey, pick) && !on}
+	{@const blocked = isStrictIn(b.draft, 'feats') && b.feats.featSkillTakenElsewhere(choiceKey, pick) && !on}
 	<button
 		class="pick-chip"
 		aria-pressed={on}

@@ -4,6 +4,7 @@
 	// Equipment card at once — and a press on another swaps that line and nothing else. Every card
 	// shows what it holds, so nothing is picked blind; an item the player chooses ("a martial weapon")
 	// is asked on the card itself, with the same "which one" popover an item from the list uses.
+	import { isStrictIn } from '#lib/character/rule-enforcement.ts';
 	import { _ } from '#lib/i18n/index.ts';
 	import { build } from '../build-view-model.svelte';
 	import { rowName } from '../rows';
@@ -73,7 +74,7 @@
 					role="radio"
 					tabindex="0"
 					aria-checked={on}
-					aria-disabled={block && b.draft.strict ? true : undefined}
+					aria-disabled={block && isStrictIn(b.draft, 'equipment') ? true : undefined}
 					onclick={() => b.kit.take(kit.source, l, a)}
 					onkeydown={(e) => {
 						if (e.target !== e.currentTarget || (e.key !== 'Enter' && e.key !== ' ')) return;

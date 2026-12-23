@@ -213,7 +213,9 @@
 			"whatChanged": "What it changed",
 			"noMatch": "Nothing matches “{query}”.",
 			"searchIn": "Search {count}…",
-			"options": "Options"
+			"options": "Options",
+			"toSheet": "Sheet",
+			"articleHere": "Press an option to read it here."
 		},
 		"inventory": {
 			"add": "Add",
@@ -335,7 +337,8 @@
 			"readOrTake": "Click to read · double-click to take",
 			"expandAll": "expand all",
 			"collapseAll": "collapse all",
-			"sectionTaken": "{count} taken"
+			"sectionTaken": "{count} taken",
+			"chosen": "chosen"
 		},
 		"portrait": {
 			"add": "Add a portrait",
@@ -524,7 +527,7 @@
 		},
 		"strict": "Strict",
 		"strictHint": "Rules only — class skill lists, nothing picked twice, scores 3–20, multiclassing at 13, and a choice already settled stays settled.",
-		"strictSettled": "Strict keeps what this character has already played. Switch to Free to change it.",
+		"strictSettled": "Strict keeps what this character has already played. Switch this section to Free to change it.",
 		"titleEdit": "Edit character",
 		"titleLevelUp": "Level up",
 		"titleNew": "New character",
@@ -595,7 +598,28 @@
 			"back": "Back",
 			"skip": "Skip for now",
 			"next": "Next · {step}",
-			"reopened": "A finished step is open again"
+			"reopened": "A finished step is open again",
+			"chapter": {
+				"species": "Species",
+				"background": "Background",
+				"class": "Class",
+				"abilities": "Abilities",
+				"skills": "Skills",
+				"spells": "Spells",
+				"equipment": "Equipment",
+				"name": "Name"
+			},
+			"state": {
+				"now": "you are here",
+				"done": "done",
+				"owed": "something left to choose",
+				"notNeeded": "nothing to choose for this character",
+				"waitsForClass": "opens once a class is chosen"
+			},
+			"partOf": "{part} of {total} here",
+			"open": "Go there",
+			"howToPick": "Press an option twice to choose it, or use Take in its article.",
+			"howToAnswer": "Finish this choice above, or skip it for now."
 		},
 		"levelUp": {
 			"newClass": "New class",
@@ -604,6 +628,24 @@
 			"brought": "What level {level} brings",
 			"readLess": "Show less",
 			"readMore": "Show more"
+		},
+		"rules": {
+			"title": "Table rules",
+			"rulesetHint": "Which books the character is built by. Every list and number follows it.",
+			"perSection": "A section can have its own rule: press Strict or Free in its heading.",
+			"sectionLabel": "{section}: {rule}. Change for this section",
+			"sectionStrict": "{section} follows the rules. Press to lift them for this section only.",
+			"sectionFree": "{section} is without checks. Press to hold this section to the rules.",
+			"section": {
+				"origin": "Origin",
+				"abilities": "Abilities",
+				"classes": "Class and features",
+				"languages": "Languages",
+				"spells": "Spells",
+				"skills": "Skills",
+				"feats": "Feats",
+				"equipment": "Equipment"
+			}
 		}
 	},
 	"coinName": {
@@ -2821,13 +2863,19 @@
 				"light": "Charnik Light"
 			},
 			"group": {
-				"dark": "Dark themes",
-				"light": "Light themes"
+				"dark": "Dark",
+				"light": "Light"
 			},
 			"onScreen": "On screen",
 			"waitsForSystem": {
 				"dark": "{name} is your dark theme. It shows when your system turns dark.",
 				"light": "{name} is your light theme. It shows when your system turns light."
+			},
+			"family": "Pair",
+			"familyHint": "A light and a dark theme with the same pair stand on one row.",
+			"noHalf": {
+				"light": "dark only",
+				"dark": "light only"
 			}
 		},
 		"snapshots": {

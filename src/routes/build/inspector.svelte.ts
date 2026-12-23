@@ -22,8 +22,7 @@ import type { DetailModel } from '#lib/content/detail.ts';
 import { diffSheets, type SheetChange } from '#lib/build/sheet-diff.ts';
 import { filterByName, rowDetail, ASI } from './rows';
 import {
-	editSpecFor,
-	pickSpecFor,
+	specFor,
 	sameTarget,
 	EDIT_PANES,
 	type InspectorHost,
@@ -73,7 +72,7 @@ export class Inspector {
 	spec = $derived.by<Spec | null>(() => {
 		const t = this.target;
 		if (!t) return null;
-		return editSpecFor(t, this.host()) ?? pickSpecFor(t, this.host());
+		return specFor(t, this.host());
 	});
 
 	pick = $derived<PickSpec | null>(this.spec?.kind === 'pick' ? this.spec : null);

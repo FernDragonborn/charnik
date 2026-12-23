@@ -7,6 +7,7 @@
 	// Dracula/Catppuccin presets are worked examples you can add.
 	import { downloadFile } from '#lib/util/download-file.ts';
 	import { BUNDLED_THEMES } from '#lib/styles/presetThemes.ts';
+	import { familyOf } from '#lib/styles/theme-families.ts';
 	import Icon from '../Icon.svelte';
 	import ThemePicker from './ThemePicker.svelte';
 	import ConfirmDialog from '../ConfirmDialog.svelte';
@@ -119,6 +120,7 @@
 		scheduleSave(id);
 	}
 	const setName = (id: string, name: string) => patch(id, (t) => ({ ...t, name }));
+	const setFamily = (id: string, family: string) => patch(id, (t) => ({ ...t, family }));
 	const setToken = (id: string, token: ThemeableToken, value: string) =>
 		patch(id, (t) => ({ ...t, tokens: { ...t.tokens, [token]: value } }));
 
@@ -217,6 +219,18 @@
 		</button>
 	</div>
 
+	<!-- a player's own pair is made here: two themes of one family stand on one row -->
+	<label class="family-line">
+		<span>{$_('settings.themes.family')}</span>
+		<input
+			class="text-field"
+			value={editing.family ?? ''}
+			placeholder={familyOf({ ...editing, family: '' })}
+			oninput={(e) => setFamily(editing.id, e.currentTarget.value)}
+		/>
+		<small>{$_('settings.themes.familyHint')}</small>
+	</label>
+
 	<div class="token-grid">
 		{#each THEMEABLE_TOKENS as token (token)}
 			{@const value = editing.tokens[token] ?? ''}
@@ -303,6 +317,17 @@
 		font-weight: 600;
 		font-size: var(--font-size-body);
 		padding: var(--space-1-5) var(--space-2-5);
+	}
+	.family-line {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: var(--space-1-5) var(--space-2-5);
+		margin-bottom: var(--space-4-25);
+		font-size: var(--font-size-sm);
+	}
+	.family-line small {
+		color: var(--color-text-muted);
 	}
 	.btn.primary.active {
 		background: var(--color-good);

@@ -59,6 +59,9 @@ export interface CustomTheme {
 	/** Light or dark (`theme-choice.ts` ▸ THEME_KIND), so it can be its kind's pick. Absent on a file
 	 *  written before kinds: read off its page colour then. */
 	kind?: string;
+	/** The pair it belongs to (`theme-families.ts`): the row its light and dark halves share. Absent:
+	 *  read off its name. */
+	family?: string;
 	/** token name (with or without the leading `--`) → CSS value. Unknown names + unsafe values drop. */
 	tokens: Record<string, string>;
 }

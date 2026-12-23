@@ -3,6 +3,7 @@
 	// different kinds of answer, so the ability-improvement option gets its own card with its own
 	// allocator on top of the feat list, and a chosen feat's sub-choices (a half-feat's +1, a
 	// skill-granting feat's picks) open right under it.
+	import { isStrictIn } from '#lib/character/rule-enforcement.ts';
 	import Icon from '#lib/components/Icon.svelte';
 	import { _ } from '#lib/i18n/index.ts';
 	import { abilityShortLabel } from '#lib/util/format.ts';
@@ -61,7 +62,7 @@
 				{@const on = asi.picks.includes(ab)}
 				<!-- RAW: an ASI cannot raise a score above 20. Strict blocks, Free lets it through. -->
 				{@const blocked =
-					b.draft.strict && !on && b.feats.passesAbilityCap(slotKey, ab, asi.shape === '2' ? 2 : 1)}
+					isStrictIn(b.draft, 'feats') && !on && b.feats.passesAbilityCap(slotKey, ab, asi.shape === '2' ? 2 : 1)}
 				<button
 					class="pick-chip"
 					class:on

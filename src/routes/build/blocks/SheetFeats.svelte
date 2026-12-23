@@ -3,6 +3,7 @@
 	// origin feat, then one slot per ASI/feat level. A character built straight to level 12 owes four
 	// of these, so each is its own row — an unfilled one reads crimson and is a click into the
 	// inspector, never a silent gap.
+	import SectionRules from './SectionRules.svelte';
 	import { _ } from '#lib/i18n/index.ts';
 	import { abilityShortLabel } from '#lib/util/format.ts';
 	import { build, rowName, ASI } from '../build-view-model.svelte';
@@ -22,6 +23,7 @@
 <div class="card">
 	<div class="card-head">
 		<span class="eyebrow">{$_('build.feats.title')}</span>
+		<SectionRules section="feats" />
 		<span class="spacer"></span>
 		<!-- a count of no slots says nothing beside an origin feat that is granted, not chosen -->
 		{#if b.feats.choiceKeys.length}

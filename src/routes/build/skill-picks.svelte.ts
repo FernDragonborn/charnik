@@ -7,6 +7,7 @@
  * forward is to un-pick something first. What differs is the count — the class-skill cap counts only
  * non-background picks, since a background overlap frees a slot.
  */
+import { isStrictIn } from '#lib/character/rule-enforcement.ts';
 import { toast } from '#lib/toast/toast.ts';
 import { t } from '#lib/i18n/index.ts';
 import { SKILL_ABILITY, type SkillId } from '#lib/character/skills.ts';
@@ -79,7 +80,7 @@ export class SkillPicks {
 	autoSkills = $derived.by(() => splitList(this.host().backgroundRow?.data.skills));
 	activeSkills = $derived.by(() => {
 		const { draft, edit } = this.host();
-		if (!draft.strict || !this.classSkillCount) return draft.skills;
+		if (!isStrictIn(draft, 'skills') || !this.classSkillCount) return draft.skills;
 		const picks = draft.skills.filter((skill) => !this.autoSkills.includes(skill));
 		const active = picks.filter((skill) => edit?.skills.has(skill));
 		for (const skill of picks)
@@ -130,7 +131,7 @@ export class SkillPicks {
 		// granted by the background or by a feature: locked on, and the row says which
 		if (this.autoSkills.includes(skill) || this.grantedByFeature(skill)) return;
 		if (this.activeSkills.includes(skill)) {
-			if (this.host().edit && draft.strict && this.host().edit?.skills.has(skill)) {
+			if (this.host().edit && isStrictIn(draft, 'skills') && this.host().edit?.skills.has(skill)) {
 				toast(t('build.notice.strictTrainedSkill'));
 				return;
 			}
@@ -141,7 +142,7 @@ export class SkillPicks {
 			if (!this.isProficient(skill)) draft.expertise = draft.expertise.filter((s) => s !== skill);
 			return;
 		}
-		if (!draft.strict) {
+		if (!isStrictIn(draft, 'skills')) {
 			draft.skills = [...draft.skills, skill]; // Free: any skill, no cap
 			return;
 		}
@@ -185,7 +186,7 @@ export class SkillPicks {
 	/** A skill is pickable when Free, or (Strict) it is on the class list / the class has no list. */
 	pickable = (skill: string): boolean =>
 		this.autoSkills.includes(skill) ||
-		!this.host().draft.strict ||
+		!isStrictIn(this.host().draft, 'skills') ||
 		this.classSkillCount === 0 ||
 		this.classSkillOptions.includes(skill);
 
@@ -203,7 +204,7 @@ export class SkillPicks {
 	expertiseOffered = (skill: string): boolean =>
 		this.isProficient(skill) &&
 		(this.expertiseSlots.some((slot) => !slot.length || slot.includes(skill)) ||
-			!this.host().draft.strict ||
+			!isStrictIn(this.host().draft, 'skills') ||
 			this.host().draft.expertise.includes(skill));
 	/** Toggle expertise (×2) on a proficient skill. Strict enforces the class-granted cap the way every
 	 *  other capped picker does; Free has no cap. Removing is always allowed. */
@@ -211,7 +212,7 @@ export class SkillPicks {
 		const draft = this.host().draft;
 		if (!this.isProficient(skill)) return;
 		const has = draft.expertise.includes(skill);
-		if (!draft.strict) {
+		if (!isStrictIn(draft, 'skills')) {
 			draft.expertise = has
 				? draft.expertise.filter((s) => s !== skill)
 				: [...draft.expertise, skill];

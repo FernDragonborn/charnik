@@ -55,7 +55,7 @@
 
 	/** The section the walk's step asks from: the cantrips, or the highest level the list reaches. */
 	const askedKey = $derived.by(() => {
-		const step = b.guide.steps[b.guide.current];
+		const step = b.guide.step;
 		if (step?.kind !== 'spells') return null;
 		const levels = (b.spellPicks.active?.groups ?? []).map((group) => group.level);
 		if (step.key.startsWith('cantrips')) return levels.includes(0) ? '0' : null;

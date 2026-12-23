@@ -7,6 +7,7 @@
  * and attuned moves the sheet: an item's `hp_max` leaving has to pull hit points down wherever the
  * item was taken off. The list semantics are `#lib/character/inventory.ts`, shared with the builder.
  */
+import { isStrictIn } from '#lib/character/rule-enforcement.ts';
 import { storedCount } from './stored-count';
 import {
 	ATTUNEMENT_CAP,
@@ -148,7 +149,7 @@ export function attune(
 	const entry = list.find((carried) => carried.iid === row);
 	if (!entry) return quietly(character);
 	const over = !entry.attuned && attunedCount(list) >= ATTUNEMENT_CAP;
-	if (over && character.ui.strict)
+	if (over && isStrictIn(character.ui, 'equipment'))
 		return {
 			...quietly(character),
 			refused: true,

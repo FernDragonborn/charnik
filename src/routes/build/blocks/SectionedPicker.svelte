@@ -520,8 +520,8 @@
 	/* the state fills are `.is-active` / `.is-taken` in build.css; hover borrows the active look
 	   because pointing at a row and reading it are the same intent a moment apart */
 	.srow:hover {
-		border-color: var(--color-accent);
-		background: var(--color-accent-soft);
+		border-color: var(--color-border-strong);
+		background: var(--color-surface-2);
 	}
 	/* one cell per row (the grid is one column), so the cell is where the row's two controls sit side
 	   by side — the layout the row itself carried while it was a plain box */

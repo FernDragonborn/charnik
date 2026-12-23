@@ -64,7 +64,7 @@
 /* ============================================================================================
  * The two states every builder control speaks, in the ONE place that says what they look like.
  *
- * ui.md §11 pins gold as taken/proficient/prepared and the accent as what you are looking at.
+ * ui.md §11 pins the accent as taken and plain light as what you are looking at.
  * That is a contract across controls, so it cannot live as a copy per control: a cell, a list row,
  * an ASI card and a take button all wear the same two states, and a copy the eighth control forgot
  * is a contract broken with nothing to catch it. A control carries the class and adds only what is
@@ -77,12 +77,17 @@
  * ============================================================================================ */
 .build-page .is-taken.is-taken,
 /* `.tag.gold` is declared once, with the rest of the tag variants — see below. */
-/* `.slot.active` is the sheet's own spelling of "open in the inspector" — the same state, so the
-   same declarations, not a second copy of them */
-.build-page .is-active.is-active,
-.build-page .slot.active {
+.build-page .take.is-taken {
 	border-color: var(--color-accent);
 	background: var(--color-accent-soft);
+}
+/* Read, not taken: plain light, never the accent, or a player leaves what they were reading thinking
+   they took it. `.slot.active` is the sheet's own spelling of "open in the inspector" — the same state,
+   so the same declarations, not a second copy of them. */
+.build-page .is-active.is-active:not(.is-taken),
+.build-page .slot.active {
+	border-color: var(--color-text);
+	background: var(--color-surface-2);
 }
 /* In a walk the place the step is about is lit on the sheet: the slot itself, or the card whose small
    button opened the step. Plain light, not the accent, which says "taken". */

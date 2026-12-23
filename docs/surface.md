@@ -8,7 +8,7 @@ BEFORE writing a CSS class or a TS helper, so existing ones get reused instead o
 Regenerate with `pnpm surface`. Covers `src/lib` only (routes/tests excluded),
 EXCEPT the duplicate-suspects section, which scans all of `src`.
 
-## Duplicate suspects (167)
+## Duplicate suspects (169)
 
 Review list, NOT a gate: same names / identical bodies / identical literal arrays in
 2+ files. Before adding to it, check whether the shared home already exists; before
@@ -21,13 +21,13 @@ reused for genuinely different things) — judge, then either merge or leave.
 - `check` ×12 — src/lib/components/settings/InstalledPack.svelte · src/routes/dev/characters-write/+page.svelte · src/routes/dev/data-dir-kind/+page.svelte · src/routes/dev/durable-write/+page.svelte · src/routes/dev/locked-seed/+page.svelte · src/routes/dev/packs-write/+page.svelte · src/routes/dev/page-reach/+page.svelte · src/routes/dev/plugin-consent/+page.svelte · src/routes/dev/self-update/+page.svelte · src/routes/dev/storage-edges/+page.svelte · src/routes/dev/table-link/+page.svelte · src/routes/dev/table-live/+page.svelte
 - `probe` ×12 — src/routes/dev/characters-write/+page.svelte · src/routes/dev/data-dir-kind/+page.svelte · src/routes/dev/durable-write/+page.svelte · src/routes/dev/locked-seed/+page.svelte · src/routes/dev/packs-live/+page.svelte · src/routes/dev/packs-write/+page.svelte · src/routes/dev/page-reach/+page.svelte · src/routes/dev/plugin-consent/+page.svelte · src/routes/dev/self-update/+page.svelte · src/routes/dev/storage-edges/+page.svelte · src/routes/dev/table-link/+page.svelte · src/routes/dev/table-live/+page.svelte
 - `REPORT` ×12 — src/routes/dev/characters-write/+page.svelte · src/routes/dev/data-dir-kind/+page.svelte · src/routes/dev/durable-write/+page.svelte · src/routes/dev/locked-seed/+page.svelte · src/routes/dev/packs-live/+page.svelte · src/routes/dev/packs-write/+page.svelte · src/routes/dev/page-reach/+page.svelte · src/routes/dev/plugin-consent/+page.svelte · src/routes/dev/self-update/+page.svelte · src/routes/dev/storage-edges/+page.svelte · src/routes/dev/table-link/+page.svelte · src/routes/dev/table-live/+page.svelte
-- `open` ×9 — src/lib/actions/provenance.ts · src/lib/components/OwnWords.svelte · src/lib/effects/dependency-graph.ts · src/lib/storage/tab-sync.ts · src/routes/+page.svelte · src/routes/build/blocks/SheetAbilities.svelte · src/routes/build/blocks/SheetOrigin.svelte · src/routes/build/blocks/SheetSpells.svelte · src/routes/combat/blocks/panels/CoinPad.svelte
+- `open` ×10 — src/lib/actions/provenance.ts · src/lib/components/OwnWords.svelte · src/lib/effects/dependency-graph.ts · src/lib/storage/tab-sync.ts · src/routes/+page.svelte · src/routes/build/blocks/GuideSteps.svelte · src/routes/build/blocks/SheetAbilities.svelte · src/routes/build/blocks/SheetOrigin.svelte · src/routes/build/blocks/SheetSpells.svelte · src/routes/combat/blocks/panels/CoinPad.svelte
 - `place` ×8 — src/lib/actions/provenance.ts · src/lib/components/CommandPalette.svelte · src/lib/toast/notice-anchor.svelte.ts · src/routes/build/blocks/PickerCard.svelte · src/routes/build/blocks/PickerPeek.svelte · src/routes/build/blocks/RarityRange.svelte · src/routes/combat/CombatMenus.svelte · src/routes/dev/storage-edges/+page.svelte
 - `add` ×6 — src/lib/components/UpcastBuilder.svelte · src/routes/build/ability-allocation.svelte.ts · src/routes/build/blocks/ItemInstanceAsk.svelte · src/routes/build/blocks/OwnEntries.svelte · src/routes/combat/blocks/CharacterJournal.svelte · src/routes/combat/blocks/NoteCardGrid.svelte
 - `close` ×6 — src/lib/actions/provenance.ts · src/lib/components/OwnWords.svelte · src/lib/dice/roller.ts · src/routes/combat/blocks/NoteCardGrid.svelte · src/routes/combat/narrow/NarrowHead.svelte · src/routes/table/CharacterPicker.svelte
-- `label` ×6 — src/lib/components/settings/ThemesSettings.svelte · src/lib/content/grouping.ts · src/lib/content/homebrew-fields.ts · src/routes/build/blocks/GuideSteps.svelte · src/routes/build/blocks/RarityRange.svelte · src/routes/build/rows.ts
 - `onKeydown` ×6 — src/lib/actions/contextAct.ts · src/lib/actions/dismissOnEscape.ts · src/lib/actions/rowGrid.ts · src/lib/actions/submitOnEnter.ts · src/lib/actions/trapFocus.ts · src/lib/components/RollerLine.svelte
 - `pick` ×6 — src/routes/combat/blocks/EffectDurationMenu.svelte · src/routes/combat/blocks/HpPanel/HitLine.svelte · src/routes/combat/blocks/panels/SpellSlotCells.svelte · src/routes/compendium/[...entry]/+page.svelte · src/routes/table/AskComposer.svelte · src/routes/table/CharacterPicker.svelte
+- `label` ×5 — src/lib/components/settings/ThemesSettings.svelte · src/lib/content/grouping.ts · src/lib/content/homebrew-fields.ts · src/routes/build/blocks/RarityRange.svelte · src/routes/build/rows.ts
 - `onKey` ×5 — src/lib/actions/detailsMenu.ts · src/lib/actions/toolbarKeys.ts · src/lib/stores/input-modality.svelte.ts · src/routes/build/+page.svelte · src/routes/combat/blocks/HpPanel/HitLine.svelte
 - `SKILLS` ×5 — src/lib/content/column-reading.ts · src/routes/build/blocks/FeatSubChoices.svelte · src/routes/build/blocks/SkillRows.svelte · src/routes/build/blocks/SkillsPane.svelte · src/routes/combat/narrow/PhonePlay.svelte
 - `take` ×5 — src/lib/stores/flash.ts · src/lib/stores/theme-on-screen.svelte.ts · src/routes/build/blocks/MasteriesPane.svelte · src/routes/build/blocks/SectionedPicker.svelte · src/routes/build/feat-slots.svelte.ts
@@ -85,6 +85,7 @@ reused for genuinely different things) — judge, then either merge or leave.
 - `attack` ×2 — src/routes/combat/menus/RollLog.svelte · src/routes/dev/rolltoast/+page.svelte
 - `because` ×2 — src/lib/actions/dragMotion.ts · src/lib/content/remote/pack-update-state.svelte.ts
 - `blankDraft` ×2 — src/lib/content/homebrew-fields.ts · src/routes/build/draft.ts
+- `cardOf` ×2 — src/lib/components/settings/ThemePicker.svelte · src/routes/+page.svelte
 - `carrier` ×2 — src/lib/effects/plugin.bench.ts · src/test-support/plugin-fixtures.ts
 - `CASES` ×2 — src/routes/dev/roller/+page.svelte · src/routes/dev/rolltoast/+page.svelte
 - `CELLS` ×2 — src/lib/actions/rowGrid.ts · src/routes/combat/blocks/RowGrip.svelte
@@ -113,6 +114,7 @@ reused for genuinely different things) — judge, then either merge or leave.
 - `follow` ×2 — src/lib/actions/anchored.ts · src/routes/combat/CombatMenus.svelte
 - `GAP` ×2 — src/lib/actions/anchored.ts · src/routes/build/card-placement.ts
 - `heal` ×2 — src/lib/play/hit-points.ts · src/routes/combat/blocks/HpPanel/HpPad.svelte
+- `inChapter` ×2 — src/routes/build/guide-steps.ts · src/routes/build/guide.svelte.ts
 - `inScope` ×2 — src/lib/combat/attack-properties.ts · src/lib/combat/roll.ts
 - `isPinned` ×2 — src/lib/combat/mine.ts · src/routes/spellbook/+page.svelte
 - `isRecord` ×2 — src/lib/character/migrations.ts · src/lib/play/delta.ts
@@ -441,7 +443,7 @@ A shared class lives in exactly ONE place. Reuse before making a scoped lookalik
 | **Switch** | `on`, `lock`, `title`, `onclick` |  |
 | **TableSettings** | `embedded` | Settings ▸ Table: which relay servers a table THIS app opens is reached through. |
 | **ThemeModeSwitch** | — | System, Light or Dark: which of the player's two picked themes is on screen. |
-| **ThemePicker** | `onclone`, `onedit`, `onduplicate`, `onexport`, `ondelete` | The themes as two galleries, dark and light, because a player has two picks: one theme of each |
+| **ThemePicker** | `onclone`, `onedit`, `onduplicate`, `onexport`, `ondelete` | The themes as pairs: a row is a family, a column a kind, because a player has two picks, one theme |
 | **ThemesSettings** | — | Settings ▸ Themes — author custom colour themes without a rebuild. |
 | **UpcastBuilder** | `value` | The `upcast` cell, built rather than typed. |
 | **WikiDetail** | `detail`, `actions`, `footer`, `titleAside`, `replaceBody`, `editable`, `draft` | Right-pane wiki detail: a thin DISPATCHER. |
@@ -689,7 +691,7 @@ A shared class lives in exactly ONE place. Reuse before making a scoped lookalik
 - `function simulateUpdateAvailable` — Dev-only: light the update chip without a published release, to preview its styling/states.
 - `function installUpdate` — Download + install the update the last check found, reporting progress; Rust restarts into the * new version when it …
 
-## Library functions & types (272 modules)
+## Library functions & types (274 modules)
 
 ### `src/lib/actions/anchored.ts`
 
@@ -1182,6 +1184,17 @@ A shared class lives in exactly ONE place. Reuse before making a scoped lookalik
 - `const namedResources` — The pools, each carrying the name content gives it (or the one the engine derived, unchanged).
 - `function poolKeysOf` — Each pool by the id the content names it, to the keys it is stored under: one per carried copy * of an item, the id i…
 
+### `src/lib/character/rule-enforcement.ts`
+
+- `const ENFORCEMENT`
+- `type Enforcement`
+- `const RULE_SECTIONS` — The parts of a sheet whose rules can be set apart from the character's.
+- `type RuleSection`
+- `interface CharacterRules`
+- `const isStrictIn`
+- `const isOwnRule` — Does the section go against the character's own setting right now?
+- `function toggledOverrides` — The overrides after a section's switch is pressed: back on the character's setting it has none.
+
 ### `src/lib/character/schema.ts`
 
 - `re-export SYSTEMS`
@@ -1193,7 +1206,8 @@ A shared class lives in exactly ONE place. Reuse before making a scoped lookalik
 - `type DeathCause`
 - `const NOTE_CARD_KIND` — What a note card is about.
 - `type NoteCard`
-- `const SHORT_REST_MODES` — Short-rest healing model (per-character rules variant): `dice` = RAW Hit-Dice spend, `half` = the * ½-max-HP video-ga…
+- `const ruleOverridesSchema` — Short-rest healing model (per-character rules variant): `dice` = RAW Hit-Dice spend, `half` = the * ½-max-HP video-ga…
+- `const SHORT_REST_MODES`
 - `type ShortRestMode`
 - `const DOWN_MOTIONS` — * What the hit-point block plays at 0 hit points, while the death saves are counted.
 - `type DownMotion`
@@ -3047,6 +3061,12 @@ A shared class lives in exactly ONE place. Reuse before making a scoped lookalik
 - `const choiceWithout` — A deleted theme's pick falls back to the built-in of the same kind.
 - `function migrateThemeChoice` — A save from before the mode existed held one `theme`: it becomes the pick of its kind, with that * mode, so a player …
 
+### `src/lib/styles/theme-families.ts`
+
+- `interface ThemePair`
+- `function familyOf`
+- `function themePairs` — One row per family, by name; a family with two themes of one kind takes a second row, so no theme * is ever left off …
+
 ### `src/lib/styles/theme-mapping.ts`
 
 - `type Base16` — A base16 scheme: `base00`…`base0F`, as published.
@@ -3302,4 +3322,4 @@ A shared class lives in exactly ONE place. Reuse before making a scoped lookalik
 - `function offerWebUpdates` — Offer the waiting version now and whenever one finishes installing; ask for one on every return.
 
 ---
-_69 tokens · 123 global classes · 74 components · 1969 exports across 294 modules · 167 duplicate suspects._
+_69 tokens · 123 global classes · 74 components · 1981 exports across 296 modules · 169 duplicate suspects._

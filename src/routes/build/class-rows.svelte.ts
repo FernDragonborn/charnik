@@ -21,7 +21,7 @@ import type { BuildVM } from './build-view-model.svelte';
  * picks `classRows` off the view-model, so two `Pick`s naming each other is a type cycle TypeScript
  * refuses to resolve. Dropping a row only ever asks it what it is open on, and to close.
  */
-export type ClassRowsHost = Pick<BuildVM, 'draft' | 'settledDraft' | 'classPicks'> & {
+export type ClassRowsHost = Pick<BuildVM, 'draft' | 'settledIn' | 'classPicks'> & {
 	inspector: { target: { id: string } | null; close: () => void };
 };
 
@@ -42,7 +42,7 @@ export class ClassRows {
 	/** That row as the character arrived with it, or `undefined` for a row added since. */
 	private settledRow = (i: number) => {
 		const rowId = this.host().draft.classes[i]?.rowId;
-		return rowId ? this.host().settledDraft?.classes.find((c) => c.rowId === rowId) : undefined;
+		return rowId ? this.host().settledIn('classes')?.classes.find((c) => c.rowId === rowId) : undefined;
 	};
 	/** Can this row's level go DOWN? Never below the level the character has already played. */
 	canLowerLevel = (i: number): boolean =>

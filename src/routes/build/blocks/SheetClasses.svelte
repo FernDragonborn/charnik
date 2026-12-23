@@ -2,6 +2,7 @@
 	// Class, subclass, level — and everything those levels actually handed over. A character is not
 	// necessarily built at level 1, so the feature list is the proof: every level up to this one is
 	// listed, plus the next few, so nothing arrives unexplained and nothing is silently skipped.
+	import SectionRules from './SectionRules.svelte';
 	import Icon from '#lib/components/Icon.svelte';
 	import { provenance } from '#lib/actions/provenance.ts';
 	import { _ } from '#lib/i18n/index.ts';
@@ -65,6 +66,7 @@
 <div class="card" bind:this={card}>
 	<div class="card-head">
 		<span class="eyebrow">{$_('build.classes.title')}</span>
+		<SectionRules section="classes" />
 		<span class="spacer"></span>
 		<span class="trail">{$_('build.classes.featureCount', { values: { count: gained.length } })}</span>
 		{#if b.formPicks.cap > 0}
@@ -107,7 +109,7 @@
 		<!-- Strict on a level-up settles what the character has played: the level it reached does not go
 		     back down, and the class it took is not un-taken. Both say so on the control; Free is the
 		     way out. -->
-		{@const lowerBlocked = !!b.settledDraft && !b.classRows.canLowerLevel(i)}
+		{@const lowerBlocked = !!b.settledIn('classes') && !b.classRows.canLowerLevel(i)}
 		{@const removeBlocked = i > 0 && !b.classRows.canRemoveClass(i)}
 		<div class="classrow">
 			<button

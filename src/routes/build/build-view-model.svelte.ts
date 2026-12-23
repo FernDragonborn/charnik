@@ -71,7 +71,9 @@ import {
 import type { DraftRecord } from '#lib/character/draft-repository.ts';
 import { DraftSession } from './draft-session.svelte';
 import { DraftHistory } from './draft-history.svelte';
+import { isStrictIn, type RuleSection } from '#lib/character/rule-enforcement.ts';
 import { BuildGuide } from './guide.svelte';
+import { CHAPTER_STATE, readChapters, type ClosedChapter, type GuideChapter } from './guide-steps';
 import { parseClassPicks, switchClass, type ClassScopedPicks } from './class-picks-cache';
 
 /** The id a character with no usable name gets. Not copy — an id, and one the user never reads. */
@@ -103,7 +105,8 @@ export class BuildVM {
 
 	/** Free takes off a language the rules give; Strict offers no more than the rules leave to choose. */
 	toggleLanguage = (ref: string) => {
-		const { selectedLanguages, droppedLanguages, strict } = this.draft;
+		const { selectedLanguages, droppedLanguages } = this.draft;
+		const strict = isStrictIn(this.draft, 'languages');
 		const flipped = (list: string[]) =>
 			list.includes(ref) ? list.filter((x) => x !== ref) : [...list, ref];
 		if (this.languagesGranted.granted.some((g) => g.row.effectiveId === ref)) {
@@ -401,11 +404,10 @@ export class BuildVM {
 	 *
 	 * A level-up ADDS levels to a character that has been played. Re-picking its species or unmaking
 	 * the class it reached level 5 in is not levelling up, it is rewriting history — which is exactly
-	 * what Free is for, and why the toggle is the way out rather than a per-control override.
+	 * what Free is for, on the section or on the whole character.
 	 */
-	settledDraft = $derived<DraftState | null>(
-		this.edit && this.draft.strict ? this.edit.loaded : null
-	);
+	settledIn = (section: RuleSection): DraftState | null =>
+		this.edit && isStrictIn(this.draft, section) ? this.edit.loaded : null;
 
 	// --- multiclass rows -------------------------------------------------------
 	/** Which class each row holds, at what level, and the guards over changing that — see
@@ -435,10 +437,10 @@ export class BuildVM {
 	);
 	languagesOwed = $derived(languagesStillToChoose(this.languagesGranted, this.draft.selectedLanguages));
 	/** Strict has no choice of a language left to give. */
-	languagesFull = $derived(this.draft.strict && this.languagesOwed === 0);
+	languagesFull = $derived(isStrictIn(this.draft, 'languages') && this.languagesOwed === 0);
 	/** Is this granted language taken off? Strict gives back what the rules give. */
 	isLanguageDropped = (ref: string): boolean =>
-		!this.draft.strict && this.draft.droppedLanguages.includes(ref);
+		!isStrictIn(this.draft, 'languages') && this.draft.droppedLanguages.includes(ref);
 	/** Tools the background grants outright — always proficient, never a pick, exactly like the
 	 *  skills beside them in the same row. */
 	backgroundTools = $derived(splitList(this.backgroundRow?.data.tools));
@@ -615,6 +617,7 @@ export class BuildVM {
 			id: this.edit?.id ?? (slugify(this.draft.name) || FALLBACK_SLUG),
 			system: this.draft.system,
 			strict: this.draft.strict,
+			ruleOverrides: this.draft.ruleOverrides,
 			shortRestMode: this.draft.shortRestMode,
 			play: this.edit?.play ?? null,
 			startingCoins: this.kit.coins,
@@ -676,7 +679,7 @@ export class BuildVM {
 		buildTodos({
 			name: this.draft.name,
 			method: this.draft.method,
-			strict: this.draft.strict,
+			strict: isStrictIn(this.draft, 'spells'), // its one Strict-only line is a spell list over its cap
 			hasSpecies: !!this.draft.speciesId,
 			needsSpeciesOption: this.speciesOptions.length > 0 && !this.draft.speciesOptionId,
 			hasBackground: !!this.draft.backgroundId,
@@ -684,7 +687,7 @@ export class BuildVM {
 			hasClass: !!this.classRows.primaryClassId,
 			openSubclasses: this.openSubclasses,
 			pointsLeft: this.abilities.pointsLeft,
-			languagesOwed: { count: this.languagesOwed, required: !this.edit && this.draft.strict },
+			languagesOwed: { count: this.languagesOwed, required: !this.edit && isStrictIn(this.draft, 'languages') },
 			classToolsOwed: this.classToolSlots.filter((slot) => !slot.picked && slot.options.length).length,
 			arrayUnassigned: this.abilities.arrayUnassigned,
 			backgroundBoostsOwed: this.abilities.backgroundBoostsOwed,
@@ -737,26 +740,29 @@ export class BuildVM {
 	nudges = $derived(this.todos.filter((t) => !t.required));
 	canCreate = $derived(this.blocking.length === 0);
 
-	/** The walk through the todos, one inspector target at a time (`guide.svelte.ts`). */
+	/** The walk through the character's chapters, one inspector target at a time (`guide.svelte.ts`). */
 	guide = new BuildGuide();
-	startGuide = () => {
-		const first = this.guide.start(this.todos);
-		if (first) this.openTodo(first);
+	/** Why a chapter has nothing to open: the class it follows from is not chosen, the class has no spell
+	 *  list, the character has started already and takes no starting kit. */
+	closedChapter = (chapter: GuideChapter): ClosedChapter | null => {
+		if (chapter !== 'skills' && chapter !== 'spells' && chapter !== 'equipment') return null;
+		if (!this.classRows.primaryClassId) return CHAPTER_STATE.waitsForClass;
+		const isEmpty = {
+			skills: false,
+			spells: !this.spellPicks.picker.length,
+			equipment: !!this.edit || !this.kit.kits.length,
+		}[chapter];
+		return isEmpty ? CHAPTER_STATE.notNeeded : null;
 	};
-	/** Move the walk on or back; past the last step it ends, and the resting pane says what is left. */
-	guideGo = (by: 1 | -1) => {
-		const step = this.guide.go(by);
+	guideChapters = $derived(readChapters(this.todos, this.guide.step, this.closedChapter));
+	startGuide = () => this.#openStep(this.guide.start(this.todos));
+	guideNext = () => this.#openStep(this.guide.goNext(this.todos));
+	guideBack = () => this.#openStep(this.guide.goBack((chapter) => this.closedChapter(chapter) !== null));
+	guideChapter = (chapter: GuideChapter) =>
+		this.#openStep(this.guide.openChapter(chapter, this.todos));
+	#openStep(step: BuildTodo | null): void {
 		if (step) this.openTodo(step);
-		else if (by === 1) this.endGuide();
-	};
-	guideJump = (index: number) => {
-		const step = this.guide.jump(index);
-		if (step) this.openTodo(step);
-	};
-	endGuide = () => {
-		this.guide.stop();
-		this.inspector.close();
-	};
+	}
 
 	/** A portrait the player picked but has not saved: downscaled bytes with nowhere to land yet,
 	 *  because a character has no folder until it is created. Cleared once written. */
