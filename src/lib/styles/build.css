@@ -10,13 +10,6 @@
  * confining, not Svelte's per-component hash.
  */
 
-/* A pane that scrolls inside the page rather than with it. The default scrollbar is a bright slab
-   against a dark surface and reads as a border; this makes it part of the pane. */
-.build-page .scrolly {
-	scrollbar-width: thin;
-	scrollbar-color: var(--color-border-strong) transparent;
-}
-
 /* ============================================================================================
  * The SHEET vocabulary — the left pane is a character sheet, not a form, so its blocks share one
  * set of primitives: a card head, a stat tile, a static tag, a pip row, a meter, and `.slot` (the

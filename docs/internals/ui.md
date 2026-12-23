@@ -139,6 +139,15 @@ weapons, consumables, gear, treasure), each with a category icon, the key stat, 
 equipped or attuned badge — because an item is recognised by kind at a glance, where a spell is found
 by reading down a list.
 
+## A box that scrolls keeps its width
+
+A scrollbar arriving must not narrow what is being read, so every box that scrolls inside a page wears
+`.scroll-steady` (`components.css`): a thin bar, and its place kept while there is nothing to scroll. The
+page's own scroller (`main`) keeps the place too, except on a page that is the window's height and scrolls
+in its panes: a play screen, a full-bleed route, or one marked `fills-window`, where it would be a dead
+strip. A popover sized by its content does not take it. Playwright hides scrollbars; a check of this needs
+`ignoreDefaultArgs: ['--hide-scrollbars']`.
+
 ## Splitting a large view
 
 1. The view-model goes to `<view>-view-model.svelte.ts`.
@@ -1239,6 +1248,12 @@ without its card (`PlayLogLine.quiet` → `RollJournal.logRoll`): it is still th
 strip and a row in the log, but the card would land on the block that is lighting the save. For the
 same reason dying, stabilising, a natural 1 or 20 and a revival raise no notice — each stood in for
 a block that could not say it.
+
+**A death save's number stands on the press that threw it**, on the d20's own hexagon (`.d20-face`, the
+last roll's): teal from 10 up, red under it, gold on a natural 20. It replaces the die sign in the same
+room, so the press keeps its size, and under a verdict it moves to the corner across from the take-back
+arrow. It says the LAST save alone, and only while the track stands where that roll left it
+(`HitPoints.lastDeathSave`); the ones before are in the log.
 
 **Getting back up is played too, as a wipe.** A natural 20, a heal and a revival are one way back.
 The face the character just left — the fight, `Stabilized`, `Dead` on black — is wiped away from

@@ -917,6 +917,7 @@
 			"damageTypeLabel": "Тип шкоди (застосовує опір / імунітет / вразливість)",
 			"deathFailures": "Провали рятівних кидків від смерті",
 			"deathSave": "Кидок від смерті",
+			"deathSaveRolled": "Кидок від смерті: {total}",
 			"deathSuccesses": "Успіхи рятівних кидків від смерті",
 			"endConcentration": "Припинити концентрацію на {spell}",
 			"failureN": "Провал {n}",

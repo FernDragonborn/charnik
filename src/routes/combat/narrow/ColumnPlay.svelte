@@ -223,7 +223,7 @@
 					</div>
 					{#if on}
 						<div
-							class="pane-body"
+							class="pane-body scroll-steady"
 							role="tabpanel"
 							id={`pane-body-${column}`}
 							aria-labelledby={`pane-tab-${on}`}

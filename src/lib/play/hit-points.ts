@@ -53,7 +53,7 @@ const CONCENTRATION_DC_FLOOR = 10;
 /** The 2024 rules cap that DC; the 2014 rules state none. */
 const CONCENTRATION_DC_CAP_2024 = 30;
 
-const DEATH_SAVE_DC = 10;
+export const DEATH_SAVE_DC = 10;
 /** How many saves of one kind end the dying: the third failure kills, the third success stabilises. */
 export const DEATH_SAVE_TRACK = 3;
 

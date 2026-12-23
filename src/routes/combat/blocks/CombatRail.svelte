@@ -28,7 +28,7 @@
 	style:--rail-log-keep="{KEEP_PX}px"
 >
 	<div
-		class="rail-head"
+		class="rail-head scroll-steady"
 		bind:this={head}
 		style:flex-basis={app.railHeadHeight === null ? null : `${app.railHeadHeight}px`}
 	>
@@ -60,7 +60,7 @@
 		</section>
 	</div>
 	<RailSplitter {head} {rail} />
-	<section class="rail-log" data-region aria-label={$_('combat.log.rollLog')}>
+	<section class="rail-log scroll-steady" data-region aria-label={$_('combat.log.rollLog')}>
 		<RollLog />
 	</section>
 </aside>

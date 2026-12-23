@@ -13,7 +13,7 @@
 	import { provenance } from '#lib/actions/provenance.ts';
 	import { DEATH_CAUSE_LABEL } from '#lib/combat/helpers.ts';
 	import type { Character, DownMotion } from '#lib/character/schema.ts';
-	import { DEATH_SAVE_TRACK, isStable } from '#lib/play/hit-points.ts';
+	import { DEATH_SAVE_DC, DEATH_SAVE_TRACK, isStable } from '#lib/play/hit-points.ts';
 	import { combat } from '../../combat-view-model.svelte';
 	import DownSide from './DownSide.svelte';
 	import { SKULL_GLYPH, WINGS_GLYPH } from './save-glyphs';
@@ -93,6 +93,9 @@
 		const timer = setTimeout(() => (settled = true), VERDICT_SETTLES_MS);
 		return () => clearTimeout(timer);
 	});
+	/** The number the save came up as stands on the press that threw it. A motion being chosen on a
+	 *  character who is up (no hit points of its own to say) has no roll behind it. */
+	const thrown = $derived(shown?.hitPoints === null ? null : combat.hp.lastDeathSave);
 	const playing = $derived(settled ? 'none' : motion);
 </script>
 
@@ -139,6 +142,23 @@
 	</div>
 {/snippet}
 
+{#snippet face()}
+	{#if thrown}
+		{#key thrown}
+			<b
+				class="d20-face"
+				class:good={thrown.total >= DEATH_SAVE_DC}
+				class:bad={thrown.total < DEATH_SAVE_DC}
+				class:nat-20={thrown.natural === 20}
+				class:nat-1={thrown.natural === 1}
+				aria-hidden="true"
+			>
+				{thrown.total}
+			</b>
+		{/key}
+	{/if}
+{/snippet}
+
 {#snippet heal()}
 	<button type="button" class="hp-heal" onclick={(event) => openMenu('restore', event)}>
 		<Icon name="plus" size={13} /><span class="hp-heal-words">{$_('combat.hp.healOrTemp')}</span>
@@ -167,6 +187,9 @@
 	class:fingered
 	inert={shown ? true : undefined}
 >
+	<span class="visually-hidden" role="status">
+		{thrown ? $_('combat.hp.deathSaveRolled', { values: { total: thrown.total } }) : ''}
+	</span>
 	<div class="grounds">
 		<DownSide tone="good" earned={earned.good} motion={playing} />
 		<DownSide tone="bad" earned={earned.bad} motion={playing} />
@@ -187,7 +210,9 @@
 					onclick={() => combat.deathSave()}
 					use:provenance={$_('combat.hp.rollDeathSave')}
 				>
-					<DiceIcon size={18} /><span class="roll-words">{$_('combat.hp.deathSave')}</span>
+					{#if thrown}{@render face()}{:else}<DiceIcon size={18} />{/if}<span class="roll-words">
+						{$_('combat.hp.deathSave')}
+					</span>
 				</button>
 				{#if !fingered}{@render heal()}{/if}
 				{@render sameBlow()}
@@ -198,6 +223,7 @@
 	{#if over && covered}
 		<div class="verdict {over}" class:played role="status">
 			<b>{$_(dead ? 'combat.hp.dead' : 'combat.hp.stable')}</b>
+			{@render face()}
 			{#if dead && cause}
 				<small>{$_(DEATH_CAUSE_LABEL[cause])}</small>
 				<!-- healing does not raise the dead; a revival does, and it is the player's to say -->
@@ -337,6 +363,21 @@
 		white-space: nowrap;
 		cursor: pointer;
 	}
+	.roll > :global(svg) {
+		margin-inline: calc(var(--space-1-5) / 2);
+	}
+	/* the face stands where the die did, in the die's own room, so the press never changes size */
+	.roll .d20-face {
+		margin-block: calc(-1 * var(--space-1-5));
+		margin-inline: calc(-1 * var(--space-1-5)) 0;
+		animation: face-lands 0.45s cubic-bezier(0.3, 1.6, 0.5, 1);
+	}
+	@keyframes face-lands {
+		from {
+			opacity: 0;
+			transform: rotate(-120deg) scale(0.4);
+		}
+	}
 	/* the dice glyph fills its small die with the ground it stands on, so the two do not cross */
 	.roll :global(path:last-child) {
 		fill: var(--color-bg);
@@ -382,13 +423,24 @@
 			opacity: 0;
 		}
 	}
-	.verdict b {
+	.verdict > b:first-child {
 		font-family: var(--font-display);
 		font-weight: 800;
 		font-size: var(--font-size-xl);
 		line-height: 1;
 		letter-spacing: 0.06em;
 		text-transform: uppercase;
+	}
+	/* the roll that ended it, in the corner across from the way to take it back */
+	.verdict .d20-face {
+		position: absolute;
+		top: var(--space-2);
+		inset-inline-start: var(--space-2);
+	}
+	/* on rescue's own ground its own colour would not be seen */
+	.verdict.stable .d20-face {
+		background: var(--color-bg);
+		color: var(--color-good);
 	}
 	.verdict small {
 		font-size: var(--font-size-xs);

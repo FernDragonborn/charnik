@@ -66,7 +66,7 @@
 	<details class="disclosure" bind:open use:detailsMenu>
 		<summary class="pill-btn">{$_('compendium.filter')}{count ? ` · ${count}` : ''}</summary>
 		<div class="dropdown-menu wide">
-			<div class="facets">
+			<div class="facets scroll-steady">
 				{#each facets as facet (facet.key)}
 					<div class="dropdown-section eyebrow">{$_(facet.labelKey)}</div>
 					<div class="facet-values">

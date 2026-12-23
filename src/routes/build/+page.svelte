@@ -186,7 +186,7 @@
 
 		<div class="split">
 			<div
-				class="sheet scrolly"
+				class="sheet scroll-steady"
 				class:guided={b.guide.active}
 				bind:this={sheet}
 				onscroll={(event) => foldHead(event.currentTarget.scrollTop)}
@@ -212,7 +212,7 @@
 			</div>
 
 			<aside
-				class="inspector scrolly"
+				class="inspector scroll-steady"
 				class:open={!!b.inspector.target}
 				use:anchorNotices={{ title: INSPECTOR_TITLE }}
 				aria-label={$_('build.inspector.label')}

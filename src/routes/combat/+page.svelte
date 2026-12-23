@@ -205,7 +205,7 @@
 		<!-- the body scrolls under a rail that does not: the head and the log stay on screen
 		     (work/play-layout.md ▸ COMBAT-RAIL) -->
 		<div class="wide-play">
-			<div class="wide-body">
+			<div class="wide-body scroll-steady">
 				<PluginNeeds issues={s.deriveIssues} />
 
 				<CombatStrip {s} />

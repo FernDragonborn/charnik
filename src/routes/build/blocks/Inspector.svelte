@@ -196,7 +196,7 @@
 			<button class="btn primary guide-start" onclick={b.startGuide}>{$_('build.guide.start')}</button>
 		{/if}
 		{#if b.blocking.length}
-			<div class="resting">
+			<div class="scroll-steady resting">
 				<span class="eyebrow">{$_('build.inspector.stillToDo')}</span>
 				<div class="todolist">
 					{#each b.blocking as todo (todo.key + JSON.stringify(todo.values ?? {}))}
@@ -217,7 +217,7 @@
 				</div>
 			</div>
 		{:else}
-			<div class="resting done">
+			<div class="scroll-steady resting done">
 				<span class="eyebrow ok">{$_('build.inspector.nothingMissing')}</span>
 				<p class="blurb">
 					{$_(b.edit ? 'build.inspector.nothingMissingEditBody' : 'build.inspector.nothingMissingBody')}
@@ -225,7 +225,7 @@
 			</div>
 		{/if}
 		{#if b.nudges.length}
-			<div class="resting">
+			<div class="scroll-steady resting">
 				<span class="eyebrow">{$_('build.inspector.worthDoing')}</span>
 				<div class="todolist">
 					{#each b.nudges as todo (todo.key + JSON.stringify(todo.values ?? {}))}
@@ -280,7 +280,7 @@
 		     something the pane is not about. -->
 		{#key targetKey(target)}
 			<div
-				class="body scrolly"
+				class="body scroll-steady"
 				class:scrolls={ins.bodyScrolls}
 				class:reads={readsArticles}
 				data-article-dock={readsArticles || undefined}

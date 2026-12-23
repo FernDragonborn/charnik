@@ -585,7 +585,7 @@
 		</p>
 	</div>
 {:else}
-	<div class="page" class:phone={phone.current} class:reader={!!selected || inMode}>
+	<div class="page fills-window" class:phone={phone.current} class:reader={!!selected || inMode}>
 		{#if phone.current}
 			<div class="compact-controls">
 				{#if selected && !inMode}
@@ -790,11 +790,11 @@
 				{:else if editRow}
 					{#key editRow.effectiveId}
 						<div class="editor-2pane">
-							<div class="epane before">
+							<div class="epane scroll-steady before">
 								<div class="epane-label eyebrow">{$_('compendium.paneCurrent')}</div>
 								<WikiDetail detail={editorBefore} />
 							</div>
-							<div class="epane after">
+							<div class="epane scroll-steady after">
 								<div class="epane-label eyebrow edit">{$_('compendium.paneEdit')}</div>
 								<EditContentForm
 									type={editRow.type}

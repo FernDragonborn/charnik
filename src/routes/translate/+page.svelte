@@ -335,7 +335,7 @@
 				{/snippet}
 			</EntryList>
 
-			<div class="pane source">
+			<div class="pane scroll-steady source">
 				<div class="pane-head">
 					<span class="panelabel eyebrow">{$_('translate.from')}</span>
 					<LanguagePicker bind:value={sourceLocale} {locales} />
@@ -343,7 +343,7 @@
 				<WikiDetail detail={sourceDetail} />
 			</div>
 
-			<div class="pane target">
+			<div class="pane scroll-steady target">
 				<div class="pane-head">
 					<span class="panelabel eyebrow target-label">{$_('translate.into')}</span>
 

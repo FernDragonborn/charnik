@@ -917,6 +917,7 @@
 			"damageTypeLabel": "Damage type (applies resistance / immunity / vulnerability)",
 			"deathFailures": "Death save failures",
 			"deathSave": "Death save",
+			"deathSaveRolled": "Death save: {total}",
 			"deathSuccesses": "Death save successes",
 			"endConcentration": "End concentration on {spell}",
 			"failureN": "Failure {n}",

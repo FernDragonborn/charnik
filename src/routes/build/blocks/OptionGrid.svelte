@@ -84,7 +84,7 @@
 	activeId={picker.activeId}
 />
 
-<div class="oscroll scrolly">
+<div class="oscroll scroll-steady">
 	<div
 		class="ogrid"
 		id={picker.listId}
@@ -164,8 +164,6 @@
 		flex: 1;
 		min-height: 0;
 		overflow: auto;
-		/* a scrollbar arriving (the diff growing under the grid) must not take a column away */
-		scrollbar-gutter: stable;
 		padding: var(--space-0-5);
 	}
 	/* auto-fill rather than a fixed column count: the inspector takes a share of the window, so the

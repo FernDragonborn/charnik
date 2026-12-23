@@ -105,6 +105,9 @@ that were still text, and a pass over every screen for what a player could not r
   damage asks for a type.
 - **Damage types keep one order** on every sheet, with your resistances marked in place, and the menu is as wide
   as its words.
+- **A death save shows the number you rolled**, on the press itself: teal for a success, red for a failure, gold
+  for a 20.
+- **Nothing shifts when a scrollbar appears**: its place is kept, and the bar is thinner.
 - **Death saves have room**: the wings and skulls stand apart, larger, over the roll.
 - **A concentration save is asked right under the hit points** the damage was taken from, with its DC and the
   roll.

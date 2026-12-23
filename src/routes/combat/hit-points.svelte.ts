@@ -11,6 +11,7 @@
  * the view-model re-exposes it (A14 — a manual max still has `hp_max` effects folded onto it), and
  * the action executor and the short rest read it from there rather than recomputing.
  */
+import { naturalOf } from '#lib/rules/dice.ts';
 import type { SensitivityBucket } from '#lib/combat/helpers.ts';
 import type { Character, DeathCause } from '#lib/character/schema.ts';
 import type { CharacterSheet } from '#lib/character/derive.ts';
@@ -49,6 +50,15 @@ export interface HitPointsHost {
 	/** Carry out a play-state action on the open character. */
 	act(action: (character: Character, ctx: PlayContext) => PlayOutcome): void;
 }
+
+/** A death save as it fell: what it came to, and the d20 itself, which decides a natural 1 or 20. */
+export interface DeathSaveFace {
+	total: number;
+	natural: number | undefined;
+}
+/** Whose track it is and where it stands. */
+const trackOf = ({ id, play }: Character): string =>
+	[id, play.hp.current, play.deathSaves.successes, play.deathSaves.failures].join('|');
 
 export class HitPoints {
 	constructor(private host: () => HitPointsHost) {}
@@ -184,10 +194,26 @@ export class HitPoints {
 	 *  customize. */
 	deathSave = () => {
 		this.oneBlowPastZero = null;
-		this.host().act(rollDeathSave);
+		let outcome: PlayOutcome | undefined;
+		this.host().act((c, ctx) => (outcome = rollDeathSave(c, ctx)));
+		const rolled = outcome?.log[0]?.rolled;
+		if (!outcome || outcome.refused || !rolled) return;
+		this.deathSaveThrown = {
+			face: { total: rolled.total, natural: naturalOf(rolled) },
+			left: trackOf(outcome.character),
+		};
 	};
+	private deathSaveThrown = $state<{ face: DeathSaveFace; left: string } | null>(null);
+	/** What the last death save came up as, for as long as the track stands where that roll left it: a
+	 *  hit, a heal or a save pressed by hand since makes it an answer to something else. */
+	get lastDeathSave(): DeathSaveFace | null {
+		const character = this.host().character;
+		const thrown = this.deathSaveThrown;
+		return character && thrown?.left === trackOf(character) ? thrown.face : null;
+	}
 	toggleDeathSave = (kind: DeathSavePip['kind'], index: number) => {
 		this.oneBlowPastZero = null;
+		this.deathSaveThrown = null;
 		this.host().act((c) => setDeathSavePip(c, { kind, index }));
 	};
 	/** Undo the press that ended the dying — the third success or the third failure. */
