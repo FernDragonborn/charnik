@@ -884,7 +884,10 @@ behind both — which option the card is up for, and where the arrow keys go —
 where a card lands. `InspectorGrid` is every `pick` target's body, so the diff's own rule (what it
 WOULD do while you read, what it DID once you clicked) is stated once; a feat slot passes its
 sub-choices in as `extra` rather than rebuilding the grid. `LanguagesPane` is the same search row and
-the same walk over a multi-select chip list. The pane itself is not a scroll container; which element
+the same walk over a multi-select chip list: Strict refuses a pick past what the rules leave to choose
+and says so, Free takes any number and can drop a language the rules give (`droppedLanguages`, which
+Strict ignores). `ToolsPane` is a pane of its own, opened by its own button. `MasteriesPane` is a
+`SectionedPicker` with a section per mastery property, whose `note` is the property's text. The pane itself is not a scroll container; which element
 is depends on the target, and `Inspector.bodyScrolls` decides.
 
 **The caret stays in the search box** — and gets there on its own. `PickerSearch` focuses itself when

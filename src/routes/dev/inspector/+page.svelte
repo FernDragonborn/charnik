@@ -56,6 +56,7 @@
 			{ label: 'skills', target: { id: 'skills' } },
 			{ label: 'masteries', target: { id: 'masteries' } },
 			{ label: 'languages', target: { id: 'languages' } },
+			{ label: 'tools', target: { id: 'tools' } },
 			{ label: 'spells', target: { id: 'spells' } },
 			{ label: 'inventory', target: { id: 'inventory' } },
 			{ label: 'notes', target: { id: 'notes' } },

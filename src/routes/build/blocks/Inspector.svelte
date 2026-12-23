@@ -18,6 +18,7 @@
 	import SkillsPane from './SkillsPane.svelte';
 	import MasteriesPane from './MasteriesPane.svelte';
 	import LanguagesPane from './LanguagesPane.svelte';
+	import ToolsPane from './ToolsPane.svelte';
 	import SpellsPane from './SpellsPane.svelte';
 	import InventoryPane from './InventoryPane.svelte';
 	import NotesPane from './NotesPane.svelte';
@@ -43,6 +44,7 @@
 		forms: FormsPane,
 		options: OptionsPane,
 		languages: LanguagesPane,
+		tools: ToolsPane,
 		spells: SpellsPane,
 		inventory: InventoryPane,
 		startingEquipment: StartingEquipmentPane,

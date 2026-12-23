@@ -207,6 +207,9 @@ const buildSchema = z.object({
 	}),
 	/** Known languages, as `language:source:id` refs. */
 	languages: z.array(ref).default([]),
+	/** Languages the rules would give this character and the table does not (Free mode): refs, kept so
+	 *  the grant stays off when the character is opened again. */
+	droppedLanguages: z.array(ref).default([]),
 	/** Languages and tools the player simply TYPED — a table's own tongue, a trade no pack ships.
 	 *  Free text and not refs: a language computes nothing, and a typed tool has no row to read an
 	 *  ability off, so it prints as a proficiency and rolls nothing. A tool that HAS a row is picked

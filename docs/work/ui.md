@@ -2,7 +2,7 @@
 
 > Tracker. Screens, the builder, accessibility and UI copy. The contracts are
 > [`../internals/ui.md`](../internals/ui.md); the ORDER is [`plan.md`](../plan.md) ▸ Implementation order.
-> Every open item gates 0.9.0, except ONBOARD, which is the 0.10.0 release's; RTL-READING and
+> Every open item gates 0.9.0, except ONBOARD and NAME-RANDOMIZER, which are the 0.10.0 release's; RTL-READING and
 > PICK-CONTROL-STUDY, which no release waits for; and UI-STUDY, whose entries are placed as they are picked.
 
 - [ ] **UI-STUDY · where the interface stands in a player's way.** The study is
@@ -18,10 +18,14 @@
   - **Everywhere:** one Ukrainian glossary, held by a test; explanations of numbers without token text;
     the system's language on the first launch.
   - **The builder and Settings:** background before skills; steps named after chapters; the short-rest rule
-    out of the head and starting from the book; “Level up” in the roster's menu; the source tag as plain
+    out of the head and starting from the book; the source tag as plain
     text; one list of books; the health badge counting the player's own packs.
   Four fixes change what `internals/ui.md` settles, and each says so in the study: the way out of the
   play screen, the tab labels, the builder's fixed head and review bar, and Settings as a section list.
+
+- [ ] **NAME-RANDOMIZER · a button that offers a character a name — 0.10.0.** **Left:** where the names
+  come from (a licence that lets them ship, as data in a pack, never a list in code), how a name follows
+  the species, and what a locale without names of its own offers.
 
 - [ ] **RTL-READING · the app read right to left, once its interface is settled.** The interface
   is still moving, so mirroring it now is work the next layout change undoes — the maintainer's

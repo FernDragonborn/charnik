@@ -29,6 +29,7 @@
 		renameCharacter,
 	} from '#lib/character/store.svelte.ts';
 	import { detailsMenu } from '#lib/actions/detailsMenu.ts';
+	import { MAX_CHARACTER_LEVEL } from '#lib/build/rules.ts';
 	import { takeFocus } from '#lib/actions/takeFocus.ts';
 	import { downloadFile } from '#lib/util/download-file.ts';
 	import { ROSTER_SORT, ROSTER_SORTS, rosterInOrder, type RosterSort } from './roster-order';
@@ -322,6 +323,11 @@
 							<Icon name="ellipsis" />
 						</summary>
 						<div class="dropdown-menu">
+							{#if !c.error && c.level > 0 && c.level < MAX_CHARACTER_LEVEL}
+								<a class="dropdown-option" href={resolve(`build?levelup=${c.id}`)}>
+									{$_('combat.hero.levelUpTo', { values: { level: c.level + 1 } })}
+								</a>
+							{/if}
 							<button
 								class="dropdown-option"
 								onclick={(event) => {
@@ -639,6 +645,10 @@
 	}
 	.roster-menu {
 		display: flex;
+	}
+	.roster-menu a {
+		box-sizing: border-box;
+		text-decoration: none;
 	}
 	.roster-menu summary {
 		cursor: pointer;

@@ -4,19 +4,46 @@
 	// kind for you — so this is the pane that makes the property mean something, and the attack row
 	// prints the mastery exactly when a pick here says it may be used.
 	//
-	// Chips, like every other capped grant in the builder: the cap comes from the class's own ladder
-	// and at the cap a click replaces the oldest pick rather than doing nothing.
+	// The picker of the long lists, sectioned by the PROPERTY: it is what a weapon is drilled for, so
+	// what it does is said once over the weapons that carry it, and a weapon's article opens as a
+	// spell's does. At the cap a take replaces the oldest pick, as in every capped grant here.
 	import { _ } from '#lib/i18n/index.ts';
 	import { build, rowName } from '../build-view-model.svelte';
 	import { itemTagLabel } from '#lib/content/item-tags.ts';
 	import { describedPlainProse } from '#lib/content/overrides.svelte.ts';
-	import { provenance } from '#lib/actions/provenance.ts';
 	import { app } from '#lib/stores/app.svelte.ts';
+	import { rowDetail } from '../rows';
+	import SectionedPicker from './SectionedPicker.svelte';
 	const b = build;
 
 	const cap = $derived(b.masteryPicks.cap);
 	const picks = $derived(b.masteryPicks.picks);
 	const options = $derived(b.masteryPicks.options);
+
+	let query = $state('');
+	let previewId = $state<string | null>(null);
+
+	const sections = $derived(
+		Object.entries(Object.groupBy(options, (row) => b.masteryPicks.propertyOf(row.data.id)))
+			.map(([property, rows = []]) => {
+				const rule = b.masteryPicks.propertyRowOf(rows[0]?.data.id ?? '');
+				return {
+					key: property,
+					label: rule ? rowName(rule) : itemTagLabel(property, $_),
+					note: rule ? describedPlainProse(rule, app.activeLocale) : '',
+					rows,
+				};
+			})
+			.sort((a, z) => a.label.localeCompare(z.label, app.activeLocale)),
+	);
+	const takenIds = $derived(
+		options.filter((row) => picks.includes(row.data.id)).map((row) => row.effectiveId),
+	);
+	const detail = $derived(rowDetail(previewId ? b.row(previewId) : undefined, 'item'));
+	const take = (ref: string) => {
+		const row = options.find((option) => option.effectiveId === ref);
+		if (row) b.masteryPicks.toggle(row.data.id);
+	};
 </script>
 
 {#if cap === 0}
@@ -26,42 +53,31 @@
 		<span class={['tag', picks.length < cap && 'accent']}>
 			{$_('build.masteries.picks', { values: { chosen: picks.length, cap } })}
 		</span>
+		<span class="subtext">{$_('build.masteries.hint')}</span>
 	</div>
-	<p class="subtext">{$_('build.masteries.hint')}</p>
 	{#if options.length}
-		<div class="chips">
-			{#each options as row (row.effectiveId)}
-				{@const id = row.data.id}
-				{@const mastery = b.masteryPicks.propertyOf(id)}
-				{@const rule = b.masteryPicks.propertyRowOf(id)}
-				<!-- the chip says what the property DOES on hover and on focus: it is what the weapon is
-				     being picked for, and a bare word is not a reason to pick anything -->
-				<button
-					class="pick-chip"
-					class:on={picks.includes(id)} aria-pressed={picks.includes(id)}
-					use:provenance={rule ? describedPlainProse(rule, app.activeLocale) : ''}
-					onclick={() => b.masteryPicks.toggle(id)}
-				>
-					{rowName(row)}<span class="prop gold"
-						>{rule ? rowName(rule) : itemTagLabel(mastery, $_)}</span
-					>
-				</button>
-			{/each}
-		</div>
+		<SectionedPicker
+			{sections}
+			bind:query
+			{previewId}
+			{takenIds}
+			initiallyOpen={sections.map((section) => section.key)}
+			onpreview={(id) => (previewId = id)}
+			ontake={take}
+			{detail}
+			placeholder={$_('build.masteries.search')}
+		/>
 	{:else}
 		<p class="subtext">{$_('build.masteries.noWeapons')}</p>
 	{/if}
 {/if}
 
 <style>
-	/* the property is what the weapon is picked FOR, so it sits beside the name rather than under it —
-	   the gap is the separator, because a punctuation mark between two nouns reads as a list */
-	.prop {
-		margin-inline-start: var(--space-1-5);
-	}
 	.counts {
 		display: flex;
 		flex-wrap: wrap;
+		align-items: center;
 		gap: var(--space-1-5);
+		flex: none;
 	}
 </style>

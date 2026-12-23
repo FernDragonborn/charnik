@@ -101,10 +101,26 @@ export class BuildVM {
 	// --- draft choices: ONE reactive object (field set defined in DraftState / blankDraft) --------
 	draft = $state<DraftState>(blankDraft());
 
+	/** Free takes off a language the rules give; Strict offers no more than the rules leave to choose. */
 	toggleLanguage = (ref: string) => {
-		this.draft.selectedLanguages = this.draft.selectedLanguages.includes(ref)
-			? this.draft.selectedLanguages.filter((x) => x !== ref)
-			: [...this.draft.selectedLanguages, ref];
+		const { selectedLanguages, droppedLanguages, strict } = this.draft;
+		const flipped = (list: string[]) =>
+			list.includes(ref) ? list.filter((x) => x !== ref) : [...list, ref];
+		if (this.languagesGranted.granted.some((g) => g.row.effectiveId === ref)) {
+			if (!strict) this.draft.droppedLanguages = flipped(droppedLanguages);
+			return;
+		}
+		if (this.languagesFull && !selectedLanguages.includes(ref)) {
+			toast(
+				t('build.notice.strictCapFull', {
+					who: '',
+					what: t('build.notice.capLanguages'),
+					cap: this.languagesGranted.choices,
+				}),
+			);
+			return;
+		}
+		this.draft.selectedLanguages = flipped(selectedLanguages);
 	};
 	toggleTool = (id: string) => {
 		// granted by the background or by a feat's choice: locked on, and un-picked where it was picked
@@ -418,6 +434,11 @@ export class BuildVM {
 			: NO_FEATURE_LANGUAGES,
 	);
 	languagesOwed = $derived(languagesStillToChoose(this.languagesGranted, this.draft.selectedLanguages));
+	/** Strict has no choice of a language left to give. */
+	languagesFull = $derived(this.draft.strict && this.languagesOwed === 0);
+	/** Is this granted language taken off? Strict gives back what the rules give. */
+	isLanguageDropped = (ref: string): boolean =>
+		!this.draft.strict && this.draft.droppedLanguages.includes(ref);
 	/** Tools the background grants outright — always proficient, never a pick, exactly like the
 	 *  skills beside them in the same row. */
 	backgroundTools = $derived(splitList(this.backgroundRow?.data.tools));
@@ -563,6 +584,7 @@ export class BuildVM {
 				featSpells: { ...this.draft.slotFeatSpells }
 			},
 			languages: [...this.draft.selectedLanguages],
+			droppedLanguages: [...this.draft.droppedLanguages],
 			tools: [...new Set([...this.backgroundTools, ...this.draft.selectedTools, ...this.feats.featToolPicks])],
 			classToolPicks: Object.keys(this.activeClassToolPicks).length ? this.activeClassToolPicks : undefined,
 			customLanguages: [...this.draft.customLanguages],
@@ -662,7 +684,7 @@ export class BuildVM {
 			hasClass: !!this.classRows.primaryClassId,
 			openSubclasses: this.openSubclasses,
 			pointsLeft: this.abilities.pointsLeft,
-			languagesOwed: { count: this.languagesOwed, required: !this.edit },
+			languagesOwed: { count: this.languagesOwed, required: !this.edit && this.draft.strict },
 			classToolsOwed: this.classToolSlots.filter((slot) => !slot.picked && slot.options.length).length,
 			arrayUnassigned: this.abilities.arrayUnassigned,
 			backgroundBoostsOwed: this.abilities.backgroundBoostsOwed,
