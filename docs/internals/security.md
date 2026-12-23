@@ -46,14 +46,10 @@ step.
    >   its `open` and `save` put whatever the user picks straight into the fs scope, past this set, so
    >   a granted one would let page script word a picker ("choose your portrait") that hands it a
    >   folder. Rust draws every dialog the app shows. Only a human click, or the saved pointer re-granted
-   >   at startup, puts a path in it. The second means every folder INSIDE the current data folder
-   >   passes the test below: that widens nothing, since it is already in scope, but it is why a
-   >   probe must never let a data-folder move succeed.
-   > - `set_data_dir` persists a path to the pointer **only if it is, or is under, a path in that
-   >   set**, so page JS cannot persist an arbitrary directory for a silent grant next launch. It
-   >   also rejects any path containing `..`: `Path::starts_with` compares whole components and `..`
-   >   is an ordinary one, so `<picked>/../../Windows` would otherwise read as a descent from the
-   >   pick. **One path needs no pick: the first-run proposal**, `<Documents>/charnik`, which Rust
+   >   at startup, puts a path in it.
+   > - `set_data_dir` persists a path to the pointer **only if it is a path in that set**, so page JS cannot persist an arbitrary directory for a silent grant next launch. A
+   >   folder inside a granted one is not enough: script can make one there, a macOS app bundle
+   >   among them, and `open_app_dir` hands the data folder to the OS opener. **One path needs no pick: the first-run proposal**, `<Documents>/charnik`, which Rust
    >   computes itself (`proposed_data_dir`) — so the page can ask for that folder and no other,
    >   and the first run, which asks nothing, adopts exactly it. Where a Linux
    >   system declares no Documents folder (`xdg-user-dirs` never ran) the proposal is
@@ -86,7 +82,9 @@ step.
    > goes in those directories, written by a Rust command; a table's key goes further, into the
    > OS's credential store. `open_app_dir` is the same rule for the file manager: the page
    > says `data` or `logs`, Rust resolves the folder, opens it only if it is a folder, and the
-   > opener's `open_path` is not granted.
+   > opener's `open_path` is not granted. Nor is its `reveal_item_in_dir`, which `opener:default`
+   > carries and which takes any path, a network share included: `reveal_data_dir` shows only a folder
+   > this session granted.
    >
    > **Verified on Windows and on Linux** (under WSL): the data folder reads and writes, a
    > dot-prefixed file included; a portrait loads; both folders open; a second launch hands over;
@@ -103,7 +101,9 @@ step.
    >
    > **The page says check and install, and nothing else** (`src-tauri/src/self_update.rs`).
    > `check_app_update` and `install_app_update` take no arguments: the endpoint, the key and the
-   > version comparison are the ones compiled in, the release an install takes is the one the last
+   > version comparison are the ones compiled in, a signature that names no version
+   > is refused (`requireSignedVersion`: releases up to 0.7.0 have such ones, and an answer calling one
+   > of them newer would install it), the release an install takes is the one the last
    > check found, held in Rust, and the restart is the one that follows an install. Progress reaches
    > the chip as events. The updater plugin is initialised for its Rust API alone — the capability
    > grants none of its commands, whose `check` takes `proxy`, `headers`, `target` and
@@ -162,9 +162,12 @@ step.
      > the budget is spent. Wall-clock backstops sit behind the counts — 50 ms a call, 100 ms a
      > derive — and a call or boot that ENDS over its step budget is a limit trip whatever it
      > returned, so a handler that catches the throw has still tripped. The rebuild after a trip
-     > is charged to the call that pays for it, and three trips disable the handler. What stays
-     > uncounted is one builtin's single run, bounded by the 8 MB memory limit at tens of ms:
-     > stopping native code mid-run needs a thread the host can kill, and derive is synchronous.
+     > is charged to the call that pays for it, and three trips disable the handler. Big
+     > integers are out altogether, since one operator on them runs for as long as their digits ask.
+     > What stays uncounted is what an operator does natively — comparing two long strings, reading a
+     > number out of one, spreading an object — which a loop can stretch to seconds before the next
+     > interrupt check; a run over one second is therefore a limit trip on its own. The stall itself
+     > stays: stopping native code mid-run needs a thread the host can kill, and derive is synchronous.
      > Tightening the backstops narrows the margin an honest handler has on a loaded machine — that
      > trade, not containment, is what those numbers decide: no budget lets code out of the sandbox.
    Every layer keeps the `{value, trace, notes}` contract so contributions stay explainable.

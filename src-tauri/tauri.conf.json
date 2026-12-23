@@ -30,6 +30,7 @@
 			"requireLiteralLeadingDot": false
 		},
 		"updater": {
+			"requireSignedVersion": true,
 			"endpoints": [
 				"https://github.com/FernDragonborn/charnik/releases/latest/download/latest.json"
 			],

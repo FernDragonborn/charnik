@@ -26,7 +26,7 @@ import {
 import { join } from '@tauri-apps/api/path';
 import { invoke } from '@tauri-apps/api/core';
 import { getCurrentWindow } from '@tauri-apps/api/window';
-import { openUrl, revealItemInDir } from '@tauri-apps/plugin-opener';
+import { openUrl } from '@tauri-apps/plugin-opener';
 import type { Storage, FileEntry } from './types';
 import { sandboxRelative } from './path';
 import { errText } from '../util/format';
@@ -214,9 +214,10 @@ export async function removeOldDataDir(dir: string): Promise<string | null> {
 	}
 }
 
-/** Show a folder in the system's file manager, so a person can see what is in it and remove it. */
+/** Show a data folder in the system's file manager, so a person can see what is in it and remove it.
+ *  Rust shows only a folder this session has granted. */
 export async function revealFolder(dir: string): Promise<void> {
-	await revealItemInDir(dir);
+	await invoke('reveal_data_dir', { path: dir });
 }
 
 /** Best-effort removal of a half-copied target after a failed move. Only safe on the EMPTY-target

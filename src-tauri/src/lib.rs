@@ -152,12 +152,7 @@ fn pick_data_dir(app: tauri::AppHandle) -> Result<Option<String>, String> {
 #[tauri::command]
 fn set_data_dir(app: tauri::AppHandle, path: String) -> Result<(), String> {
     let dir = PathBuf::from(&path);
-    // `Path::starts_with` compares whole components and `..` is an ordinary component, so
-    // `<picked>/../../Windows` passes the trust test below as a descent from the picked folder. The
-    // grant it then records is inert (tauri stores the pattern un-normalised and canonicalises every
-    // request), so the escape does not happen — it just bricks the install: every read and write is
-    // refused against a pointer only Rust can rewrite. Reject the shape here instead of relying on
-    // an asymmetry two crates down.
+    // the pointer is kept as written and granted at every launch, so it is a plain path
     if dir.components().any(|c| matches!(c, Component::ParentDir)) {
         return Err("data dir must not contain `..`".into());
     }
@@ -166,8 +161,7 @@ fn set_data_dir(app: tauri::AppHandle, path: String) -> Result<(), String> {
         .0
         .lock()
         .map_err(|e| e.to_string())?
-        .iter()
-        .any(|g| dir == *g || dir.starts_with(g))
+        .contains(&dir)
         || default_data_dir(&app).is_ok_and(|proposed| dir == proposed);
     if !trusted {
         return Err("data dir was not chosen via the folder picker".into());
@@ -202,11 +196,6 @@ fn write_file_durable(
     if !path.is_absolute() || path.components().any(|c| matches!(c, Component::ParentDir)) {
         return Err("path must be absolute and must not contain `..`".into());
     }
-    // compared where the write really lands, links resolved, as the fs plugin does for its own (N2)
-    let real = durable::resolve_for_write(&path).map_err(|e| e.to_string())?;
-    let inside = |root: &PathBuf| {
-        std::fs::canonicalize(root).is_ok_and(|root| real.starts_with(&root) && real != root)
-    };
     let granted: Vec<PathBuf> = app
         .state::<GrantedDirs>()
         .0
@@ -214,9 +203,19 @@ fn write_file_durable(
         .map_err(|e| e.to_string())?
         .iter()
         .cloned()
+        .chain(default_data_dir(&app))
         .collect();
-    let trusted = granted.iter().any(inside) || default_data_dir(&app).is_ok_and(|d| inside(&d));
-    if !trusted {
+    // as written first: resolving a path touches it, and on Windows touching a share on another
+    // machine signs in to that machine
+    if !granted.iter().any(|root| path.starts_with(root)) {
+        return Err("path is outside the data folder".into());
+    }
+    // compared where the write really lands, links resolved, as the fs plugin does for its own (N2)
+    let real = durable::resolve_for_write(&path).map_err(|e| e.to_string())?;
+    let inside = |root: &PathBuf| {
+        std::fs::canonicalize(root).is_ok_and(|root| real.starts_with(&root) && real != root)
+    };
+    if !granted.iter().any(inside) {
         return Err("path is outside the data folder".into());
     }
     // the denies `capabilities/default.json` holds for the fs plugin hold for this route too
@@ -354,6 +353,27 @@ fn open_app_dir(app: tauri::AppHandle, which: String) -> Result<(), String> {
     }
     app.opener()
         .open_path(dir.to_string_lossy(), None::<&str>)
+        .map_err(|e| e.to_string())
+}
+
+/// Show a data folder of this session in the file manager — the one a move left behind. The page names
+/// the folder and Rust holds it to the ones it granted: the opener plugin's own reveal command takes
+/// any path at all, a network share included, so the page has no permission for it.
+#[tauri::command]
+fn reveal_data_dir(app: tauri::AppHandle, path: String) -> Result<(), String> {
+    let dir = PathBuf::from(&path);
+    let known = app
+        .state::<GrantedDirs>()
+        .0
+        .lock()
+        .map_err(|e| e.to_string())?
+        .contains(&dir)
+        || default_data_dir(&app).is_ok_and(|default| default == dir);
+    if !known {
+        return Err("not a data folder of this session".into());
+    }
+    app.opener()
+        .reveal_item_in_dir(&dir)
         .map_err(|e| e.to_string())
 }
 
@@ -496,6 +516,7 @@ pub fn run() {
             saved_data_dir,
             apply_saved_data_dir,
             open_app_dir,
+            reveal_data_dir,
             proposed_data_dir,
             write_file_durable,
             remote::fetch_pack_text,

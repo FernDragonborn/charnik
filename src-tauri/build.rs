@@ -11,6 +11,7 @@ const APP_COMMANDS: &[&str] = &[
     "saved_data_dir",
     "apply_saved_data_dir",
     "open_app_dir",
+    "reveal_data_dir",
     "proposed_data_dir",
     "write_file_durable",
     "fetch_pack_text",

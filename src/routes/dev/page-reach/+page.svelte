@@ -11,6 +11,7 @@
 	// window request is `about:blank`, which the Rust handler refuses without opening anything.
 	import { onMount } from 'svelte';
 	import { invokeRaw } from '../invoke-raw';
+	import { currentDataDir } from '#lib/storage/tauri.ts';
 	import { detectPlatform, getUserStorage, Platform } from '#lib/storage/provider.ts';
 
 	const REPORT = 'page-reach-probe.txt';
@@ -70,6 +71,20 @@
 		});
 		await refused('…and its save', 'plugin:dialog|save', { options: {} });
 		await refused('…and its message', 'plugin:dialog|message', { message: 'probe' });
+
+		await refused(
+			'the opener’s reveal, which takes any path, is refused',
+			'plugin:opener|reveal_item_in_dir',
+			{
+				paths: ['/'],
+			},
+		);
+		await refused('our own reveal refuses a folder nobody granted', 'reveal_data_dir', {
+			path: '/',
+		});
+		await refused('a folder inside the data folder is no data folder', 'set_data_dir', {
+			path: `${await currentDataDir()}/content`,
+		});
 
 		// --- 2. no second window --------------------------------------------------------------------------
 		const opened = window.open('about:blank');
