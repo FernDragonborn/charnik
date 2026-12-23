@@ -65,12 +65,11 @@ describe('hiding by hand', () => {
 	});
 
 	it('pins independently of hiding — a pinned row is still a row that can be hidden', () => {
-		view.togglePinned(rage);
-		expect(view.isPinned(rage)).toBe(true);
+		character.ui.featuresPinned = [rage];
 		expect(view.isHidden(rage)).toBe(false);
 
 		view.toggleHidden(rage);
-		expect(view.isPinned(rage)).toBe(true);
+		expect(character.ui.featuresPinned).toEqual([rage]);
 		expect(view.visible.map(idOf)).not.toContain(rage);
 	});
 });
@@ -108,7 +107,7 @@ describe('a pin survives every preset', () => {
 		[FEATURE_PRESET.newest, undefined],
 		[FEATURE_PRESET.class, 'Fighter'],
 	])('%s', (preset, className) => {
-		view.togglePinned(rage);
+		character.ui.featuresPinned = [rage];
 		view.applyPreset(preset, className);
 		expect(view.isHidden(rage)).toBe(false);
 		expect(view.visible.map(idOf)).toContain(rage);

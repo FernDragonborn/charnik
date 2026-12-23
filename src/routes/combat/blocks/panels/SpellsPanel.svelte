@@ -18,6 +18,8 @@
 	import { provenance } from '#lib/actions/provenance.ts';
 	import { ISSUE_KEY } from '#lib/effects/token-parser.ts';
 	import { spellcastingBlock } from '#lib/play/cast.ts';
+	import { MINE_KIND } from '#lib/combat/mine.ts';
+	import MinePin from '../MinePin.svelte';
 	import { atHand, type SpellGroup } from '#lib/combat/spells.ts';
 	import { sayText } from '#lib/util/say.ts';
 	import { playLayout } from '../../play-layout.svelte.ts';
@@ -36,7 +38,7 @@
 		/** Mine's spells, in Mine's order: those rows alone, with no list around them. */
 		only?: readonly string[];
 	} = $props();
-	const pinned = $derived(combat.pinned);
+	const isPinned = (ref: string) => combat.mine.isPinned(MINE_KIND.spell, ref);
 	/** Choosing what is prepared, behind the panel's own button: at play a row's mark only says what is
 	 *  prepared, so a hand on the list does not change it. Leaving the panel ends it. */
 	const isPreparing = $derived(!only && combat.casting.isPreparing);
@@ -53,7 +55,7 @@
 			? spellGroups
 			: spellGroups.map((group) => ({
 					...group,
-					rows: group.rows.filter((row) => atHand(row, allRows, pinned)),
+					rows: group.rows.filter((row) => atHand(row, allRows, isPinned)),
 				})),
 	);
 	const groups = $derived(
@@ -190,7 +192,7 @@
 								cast(r, choice, { swing, ...(anchor ? { anchor } : {}) }),
 						}
 					: {}),
-				pin: { on: !!pinned[r.ref], toggle: () => combat.togglePin(r.ref) },
+				pin: combat.mine.pinFor(MINE_KIND.spell, r.ref),
 				opensInTray: r.resolution === 'hit' || r.damageParts.length > 0,
 				compendium: articleHref(r.ref),
 				// the way to a higher slot or a pool where the row's ⇡ cannot be seen: under a finger
@@ -348,18 +350,7 @@
 								</button>
 							{/if}
 							<!-- a pinned spell keeps its star outside Arrange, so one press unpins it (P23) -->
-							{#if layoutControls || pinned[r.ref]}
-								<button
-									class="pin-star"
-									class:on={pinned[r.ref]}
-									use:provenance={$_(pinned[r.ref] ? 'combat.rowMenu.unpin' : 'combat.rowMenu.pin')}
-									aria-label={$_(pinned[r.ref] ? 'combat.rowMenu.unpin' : 'combat.rowMenu.pin')}
-									aria-pressed={!!pinned[r.ref]}
-									onclick={() => combat.togglePin(r.ref)}
-								>
-									<Icon name="star" size={13} fill={pinned[r.ref] ? 'currentColor' : 'none'} />
-								</button>
-							{/if}
+							<MinePin kind={MINE_KIND.spell} id={r.ref} name={r.name} offered={layoutControls} />
 							{#each combat.ownUses(r) as own (own.pool.id)}
 								<!-- the spell's own uses, before any slot: a cast spends one of these first -->
 								<span
@@ -574,7 +565,7 @@
 		z-index: 0;
 	}
 	.spell-row .cast-press,
-	.spell-row .pin-star,
+	.spell-row :global(.mine-pin),
 	.spell-row .ritual-cast,
 	.spell-row .spell-level .cast-icon,
 	.spell-row .own-uses,
@@ -588,7 +579,7 @@
 		text-overflow: ellipsis;
 		white-space: nowrap;
 	}
-	.spell-row .pin-star {
+	.spell-row :global(.mine-pin) {
 		flex: none;
 	}
 	.spell-row .spell-summary {
@@ -676,43 +667,16 @@
 		background: var(--color-resource);
 		border-color: var(--color-resource);
 	}
-	.pin-star {
-		position: relative;
-		display: inline-flex;
-		align-items: center;
-		justify-content: center;
-		width: var(--size-4-5);
-		height: var(--size-4-5);
-		background: transparent;
-		border: 0;
-		color: var(--color-border-strong);
-		margin-inline-start: var(--space-1);
-		cursor: pointer;
-		font-size: var(--font-size-xs);
-		line-height: 1;
-		border-radius: 50%;
-	}
-	/* big invisible click target so the star is easy to hit (same trick as the prep dot) */
-	.pin-star::before {
+	/* a target larger than the star, so it is easy to hit (same trick as the prep dot) */
+	.spell-row :global(.mine-pin)::before {
 		content: '';
 		position: absolute;
 		inset: calc(-1 * var(--space-1-5));
-		border-radius: 50%;
 	}
 	@media (--finger) {
-		.pin-star::before {
+		.spell-row :global(.mine-pin)::before {
 			inset-block: calc((var(--size-4-5) - var(--size-touch)) / 2);
 		}
-	}
-	/* hover = a FILLED disc behind the star (bg + halo of the same colour, so it's a solid circle, not
-	   a donut). The icon itself never changes colour — a pinned (filled) star stays gold, an unpinned one stays
-	   dim — only the disc appears behind it. */
-	.pin-star:hover {
-		background: var(--color-border);
-		box-shadow: 0 0 0 2px var(--color-border);
-	}
-	.pin-star.on {
-		color: var(--color-accent-bright);
 	}
 	/* B9: worn non-proficient armor blocks spellcasting (RAW rule-block) */
 	.armor-block {

@@ -278,12 +278,12 @@ export interface SpellGroupsInput {
 export const atHand = (
 	row: Pick<SpellRow, 'level' | 'prepState' | 'ritualCast' | 'ref'>,
 	all: readonly Pick<SpellRow, 'level' | 'prepState'>[],
-	pinned: Readonly<Record<string, boolean>>,
+	isPinned: (ref: string) => boolean,
 ): boolean =>
 	row.level === 0 ||
 	!!row.prepState ||
 	row.ritualCast ||
-	!!pinned[row.ref] ||
+	isPinned(row.ref) ||
 	!all.some((other) => other.level > 0 && other.prepState);
 
 /** A build entry's prepared state: always-prepared wins, since the toggle cannot unset it. */

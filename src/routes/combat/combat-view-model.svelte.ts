@@ -19,8 +19,6 @@ import { DEFAULT_SYSTEM } from '#lib/rules/pipeline.ts';
 import { CRIT_THRESHOLD_MAX } from '#lib/rules/core.ts';
 import { MAX_CHARACTER_LEVEL } from '#lib/build/rules.ts';
 import type { Character, ShortRestMode } from '#lib/character/schema.ts';
-import { arrangementOf, editableArrangementOf } from '#lib/character/arrangement.ts';
-import { playLayout } from './play-layout.svelte.ts';
 import { characterFeatures } from '#lib/character/features.ts';
 import { MineView } from './mine-view.svelte.ts';
 import { InitiativeOffer } from './initiative-offer.svelte.ts';
@@ -298,22 +296,6 @@ class CombatVM {
 	 *  and went was a control the player could not ask for when they wanted it. */
 	hasDawnPool = $derived(this.resources.hasBoundaryPool('dawn'));
 	hasDuskPool = $derived(this.resources.hasBoundaryPool('dusk'));
-	// pins live in ui.spellsPinned by the spell's REF, as `spellsHidden` does — a bare id pinned every
-	// same-id spell of every pack; a map for the panel's lookup, `togglePin` keeps the array the source
-	pinned = $derived<Record<string, boolean>>(
-		Object.fromEntries(
-			(this.character ? arrangementOf(this.character.ui, playLayout.screen).spellsPinned : []).map(
-				(ref) => [ref, true],
-			),
-		),
-	);
-	togglePin = (ref: string) => {
-		const ui = this.character?.ui;
-		if (!ui) return;
-		const arrangement = editableArrangementOf(ui, playLayout.screen);
-		const cur = arrangement.spellsPinned;
-		arrangement.spellsPinned = cur.includes(ref) ? cur.filter((x) => x !== ref) : [...cur, ref];
-	};
 	/** Hidden standard actions, as the menu reads them. Backed by `ui.actionsHidden` (and
 	 *  `ui.actionsShown` for the rows a character starts without), so the answer survives a restart
 	 *  the way a hidden spell always did. */

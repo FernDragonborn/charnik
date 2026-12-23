@@ -54,6 +54,7 @@ reused for genuinely different things) — judge, then either merge or leave.
 - `fieldLabel` ×3 — src/lib/components/EditContentForm.svelte · src/lib/components/OrphanDialog.svelte · src/lib/content/detail.ts
 - `inEdition` ×3 — src/lib/content/search.ts · src/routes/compendium/[...entry]/+page.svelte · src/routes/translate/+page.svelte
 - `isOpen` ×3 — src/lib/play/option-activation.ts · src/lib/rules/spellcasting.ts · src/routes/build/blocks/SectionedPicker.svelte
+- `isPinned` ×3 — src/lib/combat/mine.ts · src/routes/combat/blocks/panels/SpellsPanel.svelte · src/routes/spellbook/+page.svelte
 - `isTaken` ×3 — src/routes/build/blocks/OptionGrid.svelte · src/routes/build/blocks/SectionedPicker.svelte · src/routes/build/blocks/StartingEquipmentPane.svelte
 - `key` ×3 — src/lib/content/issue-text.ts · src/routes/build/blocks/PickerCard.svelte · src/routes/dev/table-question/+page.svelte
 - `load` ×3 — src/lib/stores/app.svelte.ts · src/lib/table-link/web-seat.worker.ts · src/routes/+layout.ts
@@ -118,7 +119,6 @@ reused for genuinely different things) — judge, then either merge or leave.
 - `heal` ×2 — src/lib/play/hit-points.ts · src/routes/combat/blocks/HpPanel/HpPad.svelte
 - `inChapter` ×2 — src/routes/build/guide-steps.ts · src/routes/build/guide.svelte.ts
 - `inScope` ×2 — src/lib/combat/attack-properties.ts · src/lib/combat/roll.ts
-- `isPinned` ×2 — src/lib/combat/mine.ts · src/routes/spellbook/+page.svelte
 - `isRecord` ×2 — src/lib/character/migrations.ts · src/lib/play/delta.ts
 - `KEY` ×2 — src/lib/actions/focusHalo.ts · src/routes/table/asked-log.ts
 - `kindLabel` ×2 — src/routes/combat/blocks/CharacterCards.svelte · src/routes/combat/blocks/NoteCardGrid.svelte

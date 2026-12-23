@@ -139,9 +139,9 @@ for (const p of PROFILES) {
 	);
 	const featuresTab = page.locator('#character-tab-features');
 	if ((await featuresTab.getAttribute('aria-selected')) !== 'true') await press(featuresTab);
-	await press(page.locator('main button[aria-label="Pin above the rest"]').first());
+	await press(page.locator('main .feature-item button.mine-pin:not(.on)').first());
 	await press(arrange);
-	const stars = page.locator('main button.feature-pin');
+	const stars = page.locator('main .feature-item button.mine-pin.on');
 	check(
 		'done: the pinned feature keeps its star',
 		(await stars.count()) === 1,

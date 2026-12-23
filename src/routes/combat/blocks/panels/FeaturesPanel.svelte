@@ -20,7 +20,6 @@
 	// through a fade, and a press there opens the rest.
 	import { tick } from 'svelte';
 	import { REVEAL_ROW } from '#lib/combat/reveal-row.ts';
-	import { provenance } from '#lib/actions/provenance.ts';
 	import { _ } from '#lib/i18n/index.ts';
 	import { app } from '#lib/stores/app.svelte.ts';
 	import { combat } from '../../combat-view-model.svelte';
@@ -31,6 +30,8 @@
 	import OwnWords from '#lib/components/OwnWords.svelte';
 	import Icon from '#lib/components/Icon.svelte';
 	import RowGrip from '../RowGrip.svelte';
+	import MinePin from '../MinePin.svelte';
+	import { MINE_KIND } from '#lib/combat/mine.ts';
 	import { dndzone } from 'svelte-dnd-action';
 	import { dragMotion, touchHoldMs, NO_LIBRARY_TAB_STOPS } from '#lib/actions/dragMotion.ts';
 	import { ROW_PANEL } from '#lib/combat/row-order.ts';
@@ -203,10 +204,7 @@
 							combat.menus.openRowMenu(
 								{
 									title: nameOf(f),
-									pin: {
-										on: combat.featureView.isPinned(id),
-										toggle: () => combat.featureView.togglePinned(id),
-									},
+									pin: combat.mine.pinFor(MINE_KIND.feature, id),
 									compendium: articleHref(f.row.effectiveId),
 									words: { rowId: id, original: localizedProse(f.row, 'text', app.activeLocale) },
 								},
@@ -240,33 +238,7 @@
 								<!-- the pin is a real button beside the name, not inside the summary's click: a
 							     control nested in a control is what cost the keyboard its walk before. A pinned
 							     feature keeps its star outside Arrange, as a pinned spell does (P23). -->
-								{#if layoutControls || combat.featureView.isPinned(id)}
-									<button
-										class="feature-pin"
-										class:on={combat.featureView.isPinned(id)}
-										aria-pressed={combat.featureView.isPinned(id)}
-										use:provenance={$_(
-											combat.featureView.isPinned(id)
-												? 'combat.rowMenu.unpin'
-												: 'combat.rowMenu.pin',
-										)}
-										aria-label={$_(
-											combat.featureView.isPinned(id)
-												? 'combat.rowMenu.unpin'
-												: 'combat.rowMenu.pin',
-										)}
-										onclick={(e) => {
-											e.preventDefault();
-											combat.featureView.togglePinned(id);
-										}}
-									>
-										<Icon
-											name="star"
-											size={12}
-											{...combat.featureView.isPinned(id) ? { fill: 'currentColor' } : {}}
-										/>
-									</button>
-								{/if}
+								<MinePin kind={MINE_KIND.feature} {id} name={nameOf(f)} offered={layoutControls} />
 							</span>
 						</summary>
 						<!-- ArticleProse, not a plain <p>: a feature's text is Markdown in user-owned CSV, and
@@ -367,21 +339,12 @@
 	}
 	/* quiet until the row is under the pointer, loud once a feature IS pinned — a star at full
 	   strength on every row is a column of stars */
-	.feature-pin {
-		padding: 0;
-		border: 0;
-		background: transparent;
-		color: var(--color-text-muted);
-		cursor: pointer;
+	.feature-item :global(.mine-pin:not(.on)) {
 		opacity: 0;
 	}
-	.feature-item:hover .feature-pin,
-	.feature-pin:focus-visible,
-	.feature-pin.on {
+	.feature-item:hover :global(.mine-pin),
+	.feature-item :global(.mine-pin:focus-visible) {
 		opacity: 1;
-	}
-	.feature-pin.on {
-		color: var(--color-resource);
 	}
 	/* the box, the padding, the hover fill and the name are `.combat-row`'s — only what a <summary>
 	   needs on top of it lives here. `width` because that shared rule is written for a flex item and

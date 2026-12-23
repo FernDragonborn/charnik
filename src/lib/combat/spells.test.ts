@@ -9,8 +9,8 @@ const spell = (ref: string, over: Partial<Row> = {}): Row => ({
 	ritualCast: false,
 	...over,
 });
-const shown = (rows: Row[], pinned: Record<string, boolean> = {}) =>
-	rows.filter((row) => atHand(row, rows, pinned)).map(({ ref }) => ref);
+const shown = (rows: Row[], pinned: readonly string[] = []) =>
+	rows.filter((row) => atHand(row, rows, (ref) => pinned.includes(ref))).map(({ ref }) => ref);
 
 describe('what the play list shows while nothing is being prepared', () => {
 	it('is what can be cast as things stand, and what is pinned', () => {
@@ -22,7 +22,7 @@ describe('what the play list shows while nothing is being prepared', () => {
 			spell('pinned'),
 			spell('left in the book'),
 		];
-		expect(shown(rows, { pinned: true })).toEqual(rows.slice(0, 5).map(({ ref }) => ref));
+		expect(shown(rows, ['pinned'])).toEqual(rows.slice(0, 5).map(({ ref }) => ref));
 	});
 
 	it('is every spell when none is prepared, rather than a list that does not say why it is empty', () => {
