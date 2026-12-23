@@ -286,8 +286,8 @@ position and are given per wave, because most of them were learned the hard way.
   web build's data past seven days without a visit once it is added to the Home Screen or its
   storage is persisted (DEMO-FULL); the live table driven once on SvelteKit 3, whose two native
   questions a person answers (KIT3-DRIVES); a touchpad on the installed app, that no scroll area
-  pulls past its ends (`internals/ui.md` ▸ Accessibility); on a Mac,
-  that quitting keeps the last edit (MAC-QUIT, `work/mac.md`).
+  pulls past its ends (`internals/ui.md` ▸ Accessibility). What only a Mac
+  can answer is in `work/mac.md`, and 0.9.0 does not wait for it.
 
   **Part 2 · a table, minimally.** TABLE-LINK-MVP, the smallest table worth sitting at, to the
   specification in `internals/table-link.md`: a GM hosts and players join with approval outside
@@ -348,7 +348,7 @@ position and are given per wave, because most of them were learned the hard way.
   DISTRIBUTION-EXPANSION (the 1.0.0 pre-release, its own session, blocked on
   accounts, not on code), WEB-DEMO-ORIGIN (asked of the maintainer before the 1.0.0 release),
   ANY-HOST-PACKAGE-DISTRIBUTION (post-1.0), COMPANION (four design answers
-  await sign-off) and TABLE-LINK-MACOS-STORE (the maintainer's check on a Mac, not soon).
+  await sign-off) and everything in `work/mac.md`, which waits for somebody with a Mac.
 
 ## Verification
 Automated coverage and conventions live in [testing.md](internals/testing.md) (run

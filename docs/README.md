@@ -10,7 +10,7 @@ pointer at it, not a second set of rules.
 - [work/](work/) — the open items themselves, one file per subject: [roller](work/roller.md) ·
   [ui](work/ui.md) · [play-layout](work/play-layout.md) · [mechanics](work/mechanics.md) · [content](work/content.md) ·
   [authoring](work/authoring.md) · [code-quality](work/code-quality.md) ·
-  [release](work/release.md) · [mac](work/mac.md), written for whoever has one. An item lives in exactly one of these; the reasoning behind it lives in
+  [release](work/release.md) · [mac](work/mac.md), every check that needs a Mac, written for whoever has one. An item lives in exactly one of these; the reasoning behind it lives in
   the subsystem's own doc below. There is nowhere else open work may hide.
 - [Changelog](changelog.md)
 
@@ -51,7 +51,7 @@ Open the one whose subject you are about to touch, before the recommendation and
 - [Reuse surface](surface.md) — generated; never hand-edited
 - [Audit — 0.9.0-pre](audit-dec-18.md) — security of the native seams, the table link and the
   page's imports, then the plugin sandbox, the seed and the modules no audit had reached; the open
-  findings without their steps (the repository is public), what was driven where, and the macOS list.
+  findings without their steps (the repository is public), and what was driven where.
 - [Audit — before 0.9.0](audit-dec-23.md) — security of every entry point again: packs, prose, plugins, the
   table, the updater, the workflows; one low item open.
 - [Audit — platform bugs and performance](audit-dec-22.md) — bugs of the macOS app and of WebKit, each

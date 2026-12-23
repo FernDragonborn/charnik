@@ -90,4 +90,4 @@ looking for a fault in `session.rs`.
 - The Windows app. The Linux app was run for B1 and B2 only.
 - Firefox: Playwright's build did not start on the test machine.
 - Touch on a real device, and iOS Safari.
-- The macOS security list in [audit-dec-18.md](audit-dec-18.md) ▸ On macOS, which stays open.
+- The macOS security probes, `work/mac.md` ▸ MAC-SECURITY, which stay open.
