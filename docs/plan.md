@@ -268,8 +268,7 @@ position and are given per wave, because most of them were learned the hard way.
   The order is dependency order: a later entry builds on what an earlier one settles.
   Every entry of this queue gates 0.9.0, whichever tracker files it — `roller.md` and `release.md`
   ones included: the playtest's reports close before the release.
-  1. **SAVE-RESULTS**, which waits for the player's own word.
-  2. **APPIMAGE-UPDATE-INFO** and **CATALOG-SCREENSHOT**, which the AppImage catalog requires.
+  1. **APPIMAGE-UPDATE-INFO** and **CATALOG-SCREENSHOT**, which the AppImage catalog requires.
 
   **The maintainer's checks** — what no harness reaches, collected so a session does not wait on
   them: COMBAT-RAIL's border dragged with a mouse and the rail's look on an installed build; the

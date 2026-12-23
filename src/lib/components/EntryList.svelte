@@ -89,7 +89,7 @@
 		/>
 	</div>
 	{#if filters}<div class="lfilter">{@render filters()}</div>{/if}
-	<div class="rows" id={listId} role="listbox" tabindex="-1">
+	<div class="rows scroll-steady" id={listId} role="listbox" tabindex="-1">
 		{#each groups as g (g.label)}
 			{#if g.label}<div class="section eyebrow" role="presentation">
 					<span>{g.label}</span>

@@ -149,7 +149,7 @@
 			scrollTop = body.scrollTop;
 			followScroll(scrollTop);
 		}}
-		class="phone-scroller"
+		class="phone-scroller scroll-steady"
 		use:swipeSideways={stepTab}
 	>
 		<div class="phone-top" style:top="{-travel}px" style:--head-collapse={collapse}>

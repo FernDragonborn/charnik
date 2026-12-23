@@ -229,7 +229,7 @@
      no AT user can reach. One column, so there is no Left/Right walk to define and nothing to mirror
      in RTL. `docs/internals/ui.md` ▸ the picker contract. -->
 <div
-	class="rows scrolly"
+	class="rows scroll-steady"
 	id={picker.listId}
 	role="grid"
 	aria-multiselectable="true"

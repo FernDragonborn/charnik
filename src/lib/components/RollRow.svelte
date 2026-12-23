@@ -295,7 +295,7 @@
 					<span class="visually-hidden">
 						{$_('roller.attackNumber', { values: { number: i + 1 } })}
 					</span>
-					<b class="volley-face">{a.subtotal}</b>
+					<b class="d20-face">{a.subtotal}</b>
 					<span class="visually-hidden">{volleyFormula(a)}</span>
 					{#if a.natural === 1}
 						<span class="volley-miss">{$_('roller.miss')}</span>
@@ -346,7 +346,7 @@
 						<span class="strip-answer">
 							<b
 								class="strip-sum"
-								class:volley-face={d20Index(a) >= 0}
+								class:d20-face={d20Index(a) >= 0}
 								class:nat-20={critical(a)}
 								class:nat-1={a.natural === 1}
 							>
@@ -533,27 +533,6 @@
 		gap: var(--space-0-5);
 		font: 700 var(--font-size-sm) var(--font-display);
 	}
-	/* the d20 as it fell: a hexagon with the to-hit on its face. A natural 20 and a natural 1 take the
-	   colours every roll gives them, here as the face itself */
-	.volley-face {
-		width: 1.875rem;
-		height: 1.875rem;
-		display: grid;
-		place-items: center;
-		clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%);
-		background: var(--color-border-strong);
-		font-size: var(--font-size-body);
-	}
-	.volley-face.nat-20,
-	.volley-die.nat-20 .volley-face {
-		background: var(--color-resource);
-		color: var(--color-bg);
-	}
-	.volley-face.nat-1,
-	.volley-die.nat-1 .volley-face {
-		background: var(--color-danger);
-		color: var(--color-bg);
-	}
 	.volley-part {
 		display: flex;
 		align-items: center;
@@ -593,14 +572,14 @@
 		min-height: 1.875rem;
 		font: 700 var(--font-size-md) var(--font-display);
 	}
-	.strip-sum.volley-face {
+	.strip-sum.d20-face {
 		display: grid;
 		font-size: var(--font-size-body);
 	}
-	.strip-sum.nat-20:not(.volley-face) {
+	.strip-sum.nat-20:not(.d20-face) {
 		color: var(--color-resource);
 	}
-	.strip-answer .nat-1:not(.volley-face) {
+	.strip-answer .nat-1:not(.d20-face) {
 		color: var(--color-danger);
 	}
 	.strip-dice {

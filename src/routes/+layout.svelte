@@ -830,8 +830,21 @@
 		flex: 1;
 		min-height: 0;
 		overflow: auto;
+		/* a page growing past the window keeps its width: the scrollbar's place is there already */
+		scrollbar-gutter: stable;
 		padding-block: var(--space-5);
 		padding-inline: max(var(--space-5), calc((100% - 1040px) / 2));
+	}
+	/* a page that is the window's height scrolls in its own panes, and there the kept place would be a
+	   dead strip along the edge */
+	main.full-bleed,
+	main:has(
+		> :global(.phone-play),
+		> :global(.column-play),
+		> :global(.wide-play),
+		> :global(.fills-window)
+	) {
+		scrollbar-gutter: auto;
 	}
 	/* a play screen that is the window's height ends at its bottom edge, its last bar under the thumb */
 	main:has(> :global(.phone-play), > :global(.column-play), > :global(.build-page)) {

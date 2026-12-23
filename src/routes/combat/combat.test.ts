@@ -2135,6 +2135,20 @@ describe('CombatVM · death (UBUG-15: instant death, three failures, the exhaust
 		expect(character.play.death).toMatchObject({ cause: 'death_saves' });
 	});
 
+	it('keeps what a death save came up as until something else touches the track', () => {
+		character.play.hp.current = 0;
+		character.play.deathSaves = { successes: 0, failures: 0 };
+		expect(combat.hp.lastDeathSave).toBeNull();
+		combat.deathSave();
+		const { successes, failures } = character.play.deathSaves;
+		const face = combat.hp.lastDeathSave;
+		expect(face?.total).toBeGreaterThan(0);
+		// a natural 20 stands the character up and is still what the block says while it leaves
+		if (face?.natural !== 20) expect((face?.total ?? 0) >= 10).toBe(successes > failures);
+		combat.toggleDeathSave('failures', 1);
+		expect(combat.hp.lastDeathSave).toBeNull();
+	});
+
 	it('the top of the exhaustion ladder is lethal, and lower rungs are not', () => {
 		combat.effects.setExhaustion(5);
 		expect(character.play.death).toBeNull();
