@@ -1,7 +1,7 @@
 /*
  * Mine: the rows a player pinned, from every panel, on one surface (`internals/ui.md` ▸ Mine). A pin
- * is one fact — the star on a row means "in Mine", and the pinned row still stands on top of its own
- * panel — so unpinning from either place takes it out of both. A pin is a view preference: it never
+ * is one fact — the star on a row means "in Mine", and the row keeps its own place in its panel — so
+ * unpinning from either place takes it out of both. A pin is a view preference: it never
  * changes what the character has.
  *
  * Spells and features keep the pin lists they already had; every other kind lives in `rowsPinned` as

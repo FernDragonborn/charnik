@@ -285,7 +285,7 @@
 		{/each}
 		{#each groups as g (g.key)}
 			<div class="spgroup" hidden={!g.rows.length && !g.slots}>
-				<div class="spell-category eyebrow" class:star={g.key === 'pinned'} hidden={!!only}>
+				<div class="spell-category eyebrow" hidden={!!only}>
 					{groupName(g)}
 					{#if !compact && g.slots && playLayout.fingerScreen}{@const sl = g.slots}<PoolStepper
 							name={groupName(g)}
@@ -352,8 +352,8 @@
 								<button
 									class="pin-star"
 									class:on={pinned[r.ref]}
-									use:provenance={$_('combat.spells.pinToTop')}
-									aria-label={$_('combat.spells.pinToTop')}
+									use:provenance={$_(pinned[r.ref] ? 'combat.rowMenu.unpin' : 'combat.rowMenu.pin')}
+									aria-label={$_(pinned[r.ref] ? 'combat.rowMenu.unpin' : 'combat.rowMenu.pin')}
 									aria-pressed={!!pinned[r.ref]}
 									onclick={() => combat.togglePin(r.ref)}
 								>
@@ -518,9 +518,6 @@
 		font-size: var(--font-size-micro);
 		padding: var(--space-2-5) 0 var(--space-1);
 		break-inside: avoid;
-	}
-	.spell-category.star {
-		color: var(--color-accent-bright);
 	}
 	.spell-row {
 		position: relative;

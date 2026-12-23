@@ -266,7 +266,6 @@ export interface SpellGroupsInput {
 	sheet: CharacterSheet | null;
 	graph: ContentGraph;
 	groupBy: GroupMode;
-	pinned: Record<string, boolean>;
 	/** The active UI locale — a row's name is read in it, not in English. */
 	locale?: string;
 	/** effectiveIds hidden from the sheet via the spellbook eye (Issue #3) — filtered out entirely. */
@@ -301,7 +300,6 @@ export function buildSpellGroups({
 	sheet,
 	graph,
 	groupBy,
-	pinned,
 	hidden = [],
 	locale = 'en',
 }: SpellGroupsInput): SpellGroup[] {
@@ -320,15 +318,6 @@ export function buildSpellGroups({
 		.filter((x): x is SpEntry => !!x.row)
 		.filter((x) => !hidden.includes(x.row.ref));
 	const groups: SpellGroup[] = [];
-	const pins = all.filter((x) => pinned[x.row.ref]);
-	if (pins.length)
-		groups.push({
-			key: 'pinned',
-			label: '★ Pinned',
-			labelKey: 'combat.spells.pinned',
-			slots: null,
-			rows: pins.map((x) => x.row),
-		});
 
 	// Pact Magic (warlock): ONE forced-upcast pool shared by every warlock spell regardless of its own
 	// level, so it renders as its own pip strip (a rowless header) rather than per-level pips — clicking

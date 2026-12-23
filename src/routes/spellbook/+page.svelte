@@ -315,7 +315,7 @@
 					</Chip>
 
 					<Chip active={filter === 'pinned'} onclick={() => (filter = 'pinned')}>
-						{$_('spellbook.filterPinned')}
+						{$_('combat.mine.pinned')}
 					</Chip>
 				{/if}
 				<FacetMenu type="spell" {pool} {graph} bind:picks shown={rows.length} />
@@ -329,7 +329,11 @@
 						onclick={() => toggleHidden(e.id)}
 					/>
 				{/if}
-				<Pin on={isPinned(e.id)} title={$_('spellbook.pinToBar')} onclick={() => togglePin(e.id)} />
+				<Pin
+					on={isPinned(e.id)}
+					title={$_(isPinned(e.id) ? 'combat.rowMenu.unpin' : 'combat.rowMenu.pin')}
+					onclick={() => togglePin(e.id)}
+				/>
 			{/snippet}
 			{#snippet trailing(e)}
 				{#if !copyBook}
@@ -402,7 +406,7 @@
 					/>
 				</span>
 				<span class="detail-toggle">
-					{$_('spellbook.filterPinned')}
+					{$_('combat.mine.pinned')}
 					<Switch
 						on={selected ? isPinned(selected.effectiveId) : false}
 						onclick={() => selected && togglePin(selected.effectiveId)}

@@ -1,5 +1,5 @@
 <script lang="ts">
-	// Pin toggle: a filled star is pinned to the quick bar, an outline one is not.
+	// Pin toggle: a filled star is in Mine, an outline one is not.
 	import { provenance } from '#lib/actions/provenance.ts';
 	import Icon from './Icon.svelte';
 

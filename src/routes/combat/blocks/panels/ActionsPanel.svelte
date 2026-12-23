@@ -20,13 +20,7 @@
 	import RowGrip from '../RowGrip.svelte';
 	import AttacksPanel from './AttacksPanel.svelte';
 	import SpellsPanel from './SpellsPanel.svelte';
-	import {
-		movedOrder,
-		orderRows,
-		pinnedFirst,
-		reorderRowSubset,
-		ROW_PANEL,
-	} from '#lib/combat/row-order.ts';
+	import { movedOrder, orderRows, reorderRowSubset, ROW_PANEL } from '#lib/combat/row-order.ts';
 	import { MINE_KIND } from '#lib/combat/mine.ts';
 	import MinePin from '../MinePin.svelte';
 	import { why, type StandardAction } from '#lib/combat/helpers.ts';
@@ -106,9 +100,7 @@
 		),
 	);
 	const rows = $derived(
-		only
-			? only.flatMap((id) => allRows.find((row) => row.id === id) ?? [])
-			: pinnedFirst(allRows, (row) => combat.mine.isPinned(MINE_KIND.action, row.id)),
+		only ? only.flatMap((id) => allRows.find((row) => row.id === id) ?? []) : allRows,
 	);
 	let dragging = $state<{ group: CostGroup | null; items: ActionRow[] } | null>(null);
 	/** What a row costs the turn, as the group it stands in. A granted roll says no cost of its own: the

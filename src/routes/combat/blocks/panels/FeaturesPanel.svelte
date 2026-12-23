@@ -12,10 +12,8 @@
 	// out of the way. Native because it is already everything this needs — keyboard-operable, Enter
 	// takes, no state to hold — and a scripted accordion would only re-implement it worse.
 	//
-	// PINNED features lift into a group of their own above the sections, the way a pinned spell does,
-	// and do not repeat below — a row in two places is two answers to where it is. Everything else
-	// keeps its section, because a section IS the grouping; what a player may now override is the
-	// order INSIDE one.
+	// A feature keeps its section, pinned to Mine or not, because a section IS the grouping; what a
+	// player may override is the order INSIDE one.
 	//
 	// The list opens FOLDED to its first rows, since a high-level sheet's features run for screens. It
 	// is cut by rows and not by height, so the text of an opened row is never cut; the next row shows
@@ -43,7 +41,6 @@
 		type FeatureSection,
 	} from '#lib/character/features.ts';
 
-	/** The pinned group's key — not a FeatureSection, because it is not a source, it is a choice. */
 	let {
 		layoutControls = true,
 		only,
@@ -52,7 +49,8 @@
 		/** Mine's features, in Mine's order: those rows alone, with no sections around them. */
 		only?: readonly string[];
 	} = $props();
-	const PINNED = 'pinned';
+	/** The one group a Mine run draws, its rows in Mine's order. */
+	const MINE_ONLY = 'mine';
 
 	// reading order: what a player looks up most often first
 	const ORDER: FeatureSection[] = [
@@ -76,24 +74,17 @@
 	 *  getter/setter pair, since a key that has never been written reads `undefined` and `bind:` will
 	 *  not hand that to a prop with a fallback. */
 	const rewriting = $state<Record<string, boolean>>({});
-	/** The pinned group first, then the sections with their pinned members removed. One saved order
-	 *  serves them all: `ordered` sorts each group's own members by it, and a group a player has never
+	/** The sections. One saved order serves them all: `ordered` sorts each group's own members by it, and a group a player has never
 	 *  dragged keeps the reading order it was gathered in. */
 	const sectioned = $derived(
-		[
-			{ key: PINNED, items: features.filter((f) => combat.featureView.isPinned(idOf(f))) },
-			...ORDER.map((key) => ({
-				key,
-				items: features.filter(
-					(f: CharacterFeature) => f.section === key && !combat.featureView.isPinned(idOf(f)),
-				),
-			})),
-		]
+		ORDER.map((key) => ({
+			key,
+			items: features.filter((f: CharacterFeature) => f.section === key),
+		}))
 			.map((g) => {
 				const items = combat.layout.ordered(ROW_PANEL.features, g.items, idOf);
 				// A qualifier earns its place only once a group MIXES them. A single-class sheet's class
-				// section answers "Warlock" on every row and says nothing; the pinned group, which is the
-				// one place a class feature sits beside a feat, answers differently and says plenty.
+				// section answers "Warlock" on every row and says nothing.
 				return { key: g.key, items, mixed: new Set(items.map(qualifierOf)).size > 1 };
 			})
 			.filter((g) => g.items.length),
@@ -102,7 +93,7 @@
 		only
 			? [
 					{
-						key: PINNED,
+						key: MINE_ONLY,
 						items: only.flatMap((id) => features.find((f) => idOf(f) === id) ?? []),
 						mixed: true,
 					},
@@ -114,11 +105,7 @@
 	const FOLDED_ROWS = 8;
 	const WORTH_FOLDING = 3;
 	const total = $derived(groups.reduce((sum, g) => sum + g.items.length, 0));
-	/** Every pinned row stays in sight, however many there are. */
-	const shownWhenFolded = $derived(
-		Math.max(FOLDED_ROWS, groups.find((g) => g.key === PINNED)?.items.length ?? 0),
-	);
-	const foldable = $derived(!only && total >= shownWhenFolded + WORTH_FOLDING);
+	const foldable = $derived(!only && total >= FOLDED_ROWS + WORTH_FOLDING);
 	const folded = $derived(foldable && !combat.featureView.unfolded);
 	/** Where each group's first row stands in the whole list. */
 	const startOf = $derived(
@@ -139,9 +126,7 @@
 		await tick();
 		// reading goes on from the first row that was hidden; folding keeps the press in sight
 		if (opening)
-			list
-				?.querySelectorAll<HTMLElement>('summary')
-				[shownWhenFolded]?.focus({ preventScroll: true });
+			list?.querySelectorAll<HTMLElement>('summary')[FOLDED_ROWS]?.focus({ preventScroll: true });
 		else foldPress?.scrollIntoView({ block: 'nearest' });
 	}
 	/** The search opens a feature by its row, and the row may be under the fold. */
@@ -169,7 +154,7 @@
 	{#each groups as group (group.key)}
 		{#if !only}<div
 				class="feature-section eyebrow"
-				class:under-fold={folded && positionOf(group.key, 0) >= shownWhenFolded}
+				class:under-fold={folded && positionOf(group.key, 0) >= FOLDED_ROWS}
 			>
 				{$_(`combat.features.${group.key}`)}
 			</div>{/if}
@@ -208,9 +193,9 @@
 				{@const id = idOf(f)}
 				<div
 					class="row-wrap"
-					class:peek={folded && position === shownWhenFolded}
-					class:under-fold={folded && position > shownWhenFolded}
-					inert={folded && position >= shownWhenFolded}
+					class:peek={folded && position === FOLDED_ROWS}
+					class:under-fold={folded && position > FOLDED_ROWS}
+					inert={folded && position >= FOLDED_ROWS}
 					data-ref={f.row.effectiveId}
 					use:contextAct={{
 						touch: !layoutControls,
@@ -262,13 +247,13 @@
 										aria-pressed={combat.featureView.isPinned(id)}
 										use:provenance={$_(
 											combat.featureView.isPinned(id)
-												? 'combat.features.unpin'
-												: 'combat.features.pin',
+												? 'combat.rowMenu.unpin'
+												: 'combat.rowMenu.pin',
 										)}
 										aria-label={$_(
 											combat.featureView.isPinned(id)
-												? 'combat.features.unpin'
-												: 'combat.features.pin',
+												? 'combat.rowMenu.unpin'
+												: 'combat.rowMenu.pin',
 										)}
 										onclick={(e) => {
 											e.preventDefault();

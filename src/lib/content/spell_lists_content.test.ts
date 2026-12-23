@@ -124,7 +124,7 @@ describe.each([
 				];
 				const character = characterSchema.parse(c);
 				const sheet = deriveSheet(character, graph);
-				return buildSpellGroups({ character, sheet, graph, groupBy: 'level', pinned: {} })
+				return buildSpellGroups({ character, sheet, graph, groupBy: 'level' })
 					.flatMap((group) => group.rows)
 					.some((row) => row.ritualCast);
 			};
@@ -196,7 +196,6 @@ describe('how a class holds its spells, as shipped', () => {
 			sheet,
 			graph,
 			groupBy: 'level',
-			pinned: {},
 		}).flatMap((group) => group.rows);
 		expect(rows.map((r) => [r.id, r.ritualCast])).toEqual([['detect_magic', true]]);
 	});

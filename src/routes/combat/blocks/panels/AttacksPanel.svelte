@@ -27,7 +27,7 @@
 	import { dndzone } from 'svelte-dnd-action';
 	import { dragMotion, touchHoldMs, NO_LIBRARY_TAB_STOPS } from '#lib/actions/dragMotion.ts';
 	import RowGrip from '../RowGrip.svelte';
-	import { pinnedFirst, ROW_PANEL, uniqueRowKeys } from '#lib/combat/row-order.ts';
+	import { ROW_PANEL, uniqueRowKeys } from '#lib/combat/row-order.ts';
 	import { MINE_KIND } from '#lib/combat/mine.ts';
 	import MinePin from '../MinePin.svelte';
 	import type { Attack } from '#lib/combat/attacks.ts';
@@ -44,10 +44,7 @@
 	const attacks = $derived(
 		only
 			? only.flatMap((id) => combat.attacks.find((at) => at.id === id) ?? [])
-			: pinnedFirst(
-					combat.layout.ordered(ROW_PANEL.attacks, combat.attacks, (a) => a.id),
-					(at) => combat.mine.isPinned(MINE_KIND.attack, at.id),
-				),
+			: combat.layout.ordered(ROW_PANEL.attacks, combat.attacks, (a) => a.id),
 	);
 
 	/** What an extra attack's control says on hover and on focus: what it costs and what it rolls — or,
