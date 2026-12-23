@@ -20,6 +20,8 @@
 	import ArrangeTab from './ArrangeTab.svelte';
 	import Icon from '#lib/components/Icon.svelte';
 	import { ui } from '#lib/stores/ui.svelte.ts';
+	import { app } from '#lib/stores/app.svelte.ts';
+	import { PLAY_MENU, TAB_NAMES } from '#lib/util/phone-screen.ts';
 	import { pullToReveal } from '#lib/actions/pullToReveal.ts';
 	import { swipeSideways, type SwipeStep } from '#lib/actions/swipeSideways.ts';
 	import { Tween } from 'svelte/motion';
@@ -33,7 +35,7 @@
 	// with the scroll. Every move is the finger's own, so nothing jumps with the system's animations off.
 	let body = $state<HTMLDivElement>();
 	$effect(() => {
-		ui.topbarTucked = true;
+		ui.topbarTucked = app.playMenu !== PLAY_MENU.pinned;
 		return () => {
 			ui.topbarTucked = false;
 			ui.topbarPulled = false;
@@ -54,10 +56,11 @@
 	const pull = {
 		scroller: () => body,
 		onPull: (distance: number) => {
-			if (!ui.topbarPulled) void shown.set(Math.min(distance, barHeight()), AT_ONCE);
+			if (ui.topbarTucked && !ui.topbarPulled)
+				void shown.set(Math.min(distance, barHeight()), AT_ONCE);
 		},
 		onRelease: () => {
-			if (ui.topbarPulled) return;
+			if (!ui.topbarTucked || ui.topbarPulled) return;
 			const full = barHeight();
 			const open = shown.current >= full / 2;
 			ui.topbarPulled = open;
@@ -111,6 +114,7 @@
 		if (body) body.scrollTop = 0;
 	});
 	const tabName = (id: TabId) => $_(`combat.phone.tab.${id}`);
+	const tabNamesShown = $derived(app.tabNames !== TAB_NAMES.hidden);
 	const tabId = (id: TabId) => `phone-tab-${id}`;
 
 	/** A swipe across the tab steps to its neighbour, as the arrows walk the bar; not while arranging,
@@ -207,6 +211,7 @@
 					aria-label={tabName(tab.id)}
 				>
 					<Icon name={tab.icon} size={21} />
+					{#if tabNamesShown}<span class="tab-name">{tabName(tab.id)}</span>{/if}
 				</button>
 			{/each}
 		</div>{/if}
@@ -283,25 +288,33 @@
 		border-top: var(--border-thin) solid var(--color-border);
 		background: var(--color-surface);
 	}
-	/* the bar is the character's tabs, each a finger's width at least (P8). The free space is shared
-	   out over the words' own widths rather than in equal cells, so a long word such as "Предмети"
-	   keeps a gap to its neighbour at 320 */
-	/* the mock's tab: its glyph over its name */
+	/* the bar is the character's tabs, each a finger's width at least (P8), its glyph over its name. The
+	   free space is shared out over the words' own widths rather than in equal cells, so a long word
+	   such as "Предмети" keeps a gap to its neighbour at 320 */
 	.phone-tab {
 		display: flex;
 		flex-direction: column;
 		align-items: center;
 		justify-content: center;
-		flex: 1 1 0;
+		flex: 1 1 auto;
+		gap: var(--space-0-5);
 		min-width: var(--size-touch);
 		min-height: var(--size-touch);
-		padding: var(--space-2) var(--space-1);
+		padding: var(--space-1-5) var(--space-0-5);
 		background: transparent;
 		border: 0;
 		border-top: var(--border-thick) solid transparent;
 		color: var(--color-text-muted);
-		font-size: var(--font-size-xs);
+		/* six words share the window's width, so past it a larger text size stops growing them */
+		font-size: min(var(--font-size-xs), 3.1vw);
 		cursor: pointer;
+	}
+	.tab-name {
+		max-inline-size: 100%;
+		overflow: hidden;
+		text-overflow: ellipsis;
+		white-space: nowrap;
+		line-height: 1.2;
 	}
 	.phone-tab.on {
 		color: var(--color-text);

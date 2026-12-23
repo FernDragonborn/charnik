@@ -480,7 +480,9 @@ the invitation or let in before — a stranger's hello is not the GM's to read a
 still be parsed. An invitation of another format version is not one (`bad_invite`). Two builds that share a
 protocol number sit together whatever their app versions; a peer's field this build does not know
 is a malformed frame, so a change to a frame's shape is a new protocol number. A view carries its
-character's edition, and the GM's app names conditions from its own catalog.
+character's edition, and the GM's app names conditions from its own catalog. Two editions at one table are said
+loudly to the GM, in a notice as the second one arrives and in a block over the seats while it lasts, with who
+plays which: a condition or a spell of one name may work differently in each.
 
 ## Where it lives
 

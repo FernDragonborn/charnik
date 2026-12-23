@@ -9,6 +9,7 @@
  */
 import { toast } from '#lib/toast/toast.ts';
 import { t } from '#lib/i18n/index.ts';
+import { systemShortLabel, SYSTEMS, type System } from '#lib/rules/pipeline.ts';
 import { app } from '#lib/stores/app.svelte.ts';
 import { getTableLink } from '#lib/table-link/provider.ts';
 import {
@@ -305,6 +306,20 @@ export class TableVM {
 		await this.loadRemembered();
 	}
 
+	/** The rules editions the seated characters are built in, each with who plays it: two are two sets of
+	 *  conditions and spells at one table, which is the GM's to know before a ruling. */
+	get editionsAtTable(): { system: System; names: string[] }[] {
+		return SYSTEMS.map((system) => ({
+			system,
+			names: this.players.filter(({ view }) => view?.system === system).map(({ name }) => name),
+		})).filter(({ names }) => names.length > 0);
+	}
+	get whoPlaysWhat(): string {
+		return this.editionsAtTable
+			.map(({ system, names }) => `${systemShortLabel(system)}: ${names.join(', ')}`)
+			.join(' · ');
+	}
+
 	// --- the GM's side ----------------------------------------------------------------------------
 
 	private onGmEvent = (event: GmEvent): void => {
@@ -323,7 +338,11 @@ export class TableVM {
 			}
 			case TABLE_EVENT.view: {
 				const seated = this.players.find((player) => player.id === event.participant);
-				if (seated) seated.view = event.view;
+				if (!seated) break;
+				const wasMixed = this.editionsAtTable.length > 1;
+				seated.view = event.view;
+				if (!wasMixed && this.editionsAtTable.length > 1)
+					toast.warning(t('table.gm.mixedEditions'), { description: this.whoPlaysWhat });
 				break;
 			}
 			case TABLE_EVENT.record:

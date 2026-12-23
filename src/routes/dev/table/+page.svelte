@@ -63,7 +63,12 @@
 		table.players = [
 			{ id: 'p-1', name: own.name, view: own, present: true },
 			{ id: 'p-2', name: down.name, view: down, present: true },
-			{ id: 'p-3', name: 'Bevan', view: { ...own, name: 'Bevan', level: 2 }, present: false },
+			{
+				id: 'p-3',
+				name: 'Bevan',
+				view: { ...own, name: 'Bevan', level: 2, system: '5e' },
+				present: false,
+			},
 			{ id: 'p-4', name: 'Newcomer', view: null, present: true },
 		];
 		const save = { kind: TABLE_REQUEST.roll, roll: REQUESTED_ROLL.savingThrow, id: 'dex' } as const;

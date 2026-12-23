@@ -36,6 +36,16 @@ export const SETTING_ENTRIES: readonly SettingEntry[] = [
 		aboutKeys: ['settings.general.touchHoldNote'],
 		place: 'general',
 	},
+	{
+		nameKey: 'settings.general.tabNames',
+		aboutKeys: ['settings.general.tabNamesNote'],
+		place: 'general',
+	},
+	{
+		nameKey: 'settings.general.playMenu',
+		aboutKeys: ['settings.general.playMenuNote'],
+		place: 'general',
+	},
 	{ nameKey: 'settings.themes.title', aboutKeys: ['settings.themes.blurb'], place: 'themes' },
 	{ nameKey: 'settings.general.editions', aboutKeys: [], place: 'rules' },
 	{

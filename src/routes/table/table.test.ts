@@ -451,6 +451,17 @@ describe("a GM's seat", () => {
 		expect(table.players[0]?.view).not.toBeNull();
 	});
 
+	it('tells the GM when the characters are built in different editions', async () => {
+		const { table, tellGm } = await hosting();
+		const view = tableViewOf(character, combat.sheet!);
+		tellGm({ kind: TABLE_EVENT.participantJoined, participant: { id: 'p-2', name: 'Bevan' } });
+		tellGm({ kind: TABLE_EVENT.view, participant: 'p-1', view: { ...view, system: '5e' } });
+		expect(table.editionsAtTable).toHaveLength(1);
+		tellGm({ kind: TABLE_EVENT.view, participant: 'p-2', view: { ...view, system: '5.5e' } });
+		expect(table.editionsAtTable.map(({ names }) => names)).toEqual([['Lira'], ['Bevan']]);
+		expect(table.whoPlaysWhat).toMatch(/Lira.*Bevan/);
+	});
+
 	it('holds a roll to its DC whether or not the player was told it', async () => {
 		const { table, heard, tellGm } = await hosting();
 		const request = { kind: TABLE_REQUEST.roll, roll: REQUESTED_ROLL.skill, id: 'stealth' };

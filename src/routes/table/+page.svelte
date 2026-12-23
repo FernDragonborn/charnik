@@ -13,6 +13,7 @@
 	import { rollPassed } from './requested-roll';
 	import AskComposer from './AskComposer.svelte';
 	import TableRequestLine from './TableRequestLine.svelte';
+	import Icon from '#lib/components/Icon.svelte';
 	import TableSeatCard from './TableSeatCard.svelte';
 	import TableLogPanel from './TableLogPanel.svelte';
 	import TableRollResult from './TableRollResult.svelte';
@@ -101,6 +102,15 @@
 		</div>
 
 		<h2 class="table-section">{$_('table.gm.players')}</h2>
+		{#if table.editionsAtTable.length > 1}
+			<div class="table-mixed" role="status">
+				<Icon name="triangle-alert" size={18} />
+				<p>
+					<b>{$_('table.gm.mixedEditions')}</b>
+					{table.whoPlaysWhat}. {$_('table.gm.mixedEditionsWhy')}
+				</p>
+			</div>
+		{/if}
 		{#if table.players.length}
 			<div class="table-seats">
 				{#each table.players as player (player.id)}
@@ -218,6 +228,25 @@
 	.table-blurb {
 		margin: var(--space-2) 0 0;
 		max-width: 70ch;
+	}
+	.table-mixed {
+		display: flex;
+		align-items: center;
+		gap: var(--space-3);
+		padding: var(--space-3);
+		margin-block-end: var(--space-3);
+		border: var(--border-medium) solid var(--color-warning);
+		border-radius: var(--radius-md);
+	}
+	.table-mixed :global(svg) {
+		flex: none;
+		color: var(--color-warning);
+	}
+	.table-mixed p {
+		margin: 0;
+	}
+	.table-mixed b {
+		display: block;
 	}
 	.table-seats {
 		display: grid;

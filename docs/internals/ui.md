@@ -432,7 +432,10 @@ above it. It waits above the screen's edge at its own height, and pulling the sh
 it out of there, following the finger (`pullToReveal`), the way a chat app hides its archive: let go
 past half its height it settles open, short of that it slips back — a short ease that ends the
 finger's own move, so it stays with the system's animations off, where a snap would be the jump.
-Open, it leaves as the tab scrolls, in step with the scroll. Tab into the bar opens it too. The strip's steps of time wait behind the clock (P36), the
+Open, it leaves as the tab scrolls, in step with the scroll. Tab into the bar opens it too. A hidden bar is found by few, so its links and the search also stand under
+the character's name (`HeadExits`), whose arrow already says that something opens; and Settings ▸ General pins
+the bar in sight (`app.playMenu`). The tab bar says each tab's name under its glyph, for the player who
+never opens Settings; one who has learnt the glyphs hides the names there (`app.tabNames`). The strip's steps of time wait behind the clock (P36), the
 effects stay one line with the way in pinned at its end — the count of what is out of sight beside
 it keeps its room while it is zero, so the row's length never changes under the finger — and the last roll is one line — except a
 volley (`ROLL_LAYOUT.boxes`): each attack its d20 as it fell, the to-hit on its face and the
@@ -830,7 +833,8 @@ and Next pass it. Hovering or focusing a bar opens a card with the chapter's nam
 The walk's line stands in place of the pane's title, which stays for a screen reader, and over the two long
 lists, spells and items, in place of the sentence under the title too.
 **Next waits for the step's answer**: until there is one it is muted and says what is missing in the todo's
-own words, and pressing it shows how to take an option; it is not disabled, since the press does something.
+own words, with how many are left, under it a line that the choice can be changed later, and pressing it shows
+how to take an option; it is not disabled, since the press does something.
 Skip for now is the way past. Closing the inspector ends the walk, and a step that was done and is owed again
 is said in a notice. The last chapter is the walk's own: the name, what is still owed, and Create; for a character that
 has its name it is called Save. While
@@ -1252,6 +1256,14 @@ is the block, so exhaustion is stepped from its own chip, which stands at 0 even
 phone's last-roll line says which concentration the act took ("Concentration ended — Hex") ahead
 of the act itself: all the head shows of it is a chip gone, and the player has to know what to
 stop describing.
+
+## Preparing is a mode of the play list
+
+At play the Spells panel shows what can be cast as things stand (`atHand`): cantrips, what is prepared,
+rituals the character may cast, and pinned spells. A row's mark only says that it is prepared, so a hand on
+the list in a fight changes nothing. **Change** beside the count turns the list to choosing: every spell
+with a mark to tick, the whole row the target, no row casting; **Done**, or leaving the panel, ends it. The
+limit is the spellbook's (`canTogglePreparedFor`). A character with nothing prepared sees every spell.
 
 ## Text size is one multiplier
 

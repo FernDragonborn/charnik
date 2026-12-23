@@ -22,6 +22,7 @@
 	import HpPanel from '../blocks/HpPanel/HpPanel.svelte';
 	import HeadPopover from './HeadPopover.svelte';
 	import CharacterFacts from './CharacterFacts.svelte';
+	import HeadExits from './HeadExits.svelte';
 	import HitLine from '../blocks/HpPanel/HitLine.svelte';
 	import HpPad from '../blocks/HpPanel/HpPad.svelte';
 	import { playLayout } from '../play-layout.svelte';
@@ -388,6 +389,7 @@
 	</HeadPopover>
 {:else if open?.what === OPEN.title}
 	<HeadPopover anchor={open.anchor} label={c.build.name} onclose={close}>
+		{#if phone}<HeadExits onleave={close} />{/if}
 		<CharacterFacts {c} {s} />
 	</HeadPopover>
 {:else if open?.what === OPEN.exhaustion}

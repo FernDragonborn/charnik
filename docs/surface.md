@@ -695,7 +695,7 @@ A shared class lives in exactly ONE place. Reuse before making a scoped lookalik
 - `function simulateUpdateAvailable` — Dev-only: light the update chip without a published release, to preview its styling/states.
 - `function installUpdate` — Download + install the update the last check found, reporting progress; Rust restarts into the * new version when it …
 
-## Library functions & types (274 modules)
+## Library functions & types (275 modules)
 
 ### `src/lib/actions/anchored.ts`
 
@@ -1476,6 +1476,7 @@ A shared class lives in exactly ONE place. Reuse before making a scoped lookalik
 - `interface PrepareToggleInput` — The prepared-toggle attempt for ONE spell, gated against the cap of the class that GRANTS it * (per-class — A18-tail).
 - `function canTogglePreparedFor`
 - `interface SpellGroupsInput` — Group the character's spells for the spell block (Pinned first, then by level / prepared / school), * attaching the c…
+- `const atHand` — What the play list shows while nothing is being prepared: what can be cast as things stand, and what * the player pin…
 - `function prepState` — A build entry's prepared state: always-prepared wins, since the toggle cannot unset it.
 - `function buildSpellGroups`
 - `function spellRow` — Build a spell row from the content graph (or null if the ref is missing).
@@ -3268,6 +3269,15 @@ A shared class lives in exactly ONE place. Reuse before making a scoped lookalik
 - `function readStored` — Read + JSON-parse a localStorage key.
 - `function writeStored` — JSON-stringify + write a localStorage key.
 
+### `src/lib/util/phone-screen.ts`
+
+- `const TAB_NAMES` — Open enums: a third way is a new case.
+- `type TabNames`
+- `const TAB_NAMES_CHOICES`
+- `const PLAY_MENU`
+- `type PlayMenu`
+- `const PLAY_MENU_CHOICES`
+
 ### `src/lib/util/records.ts`
 
 - `const recordOf` — * Build a `Record<K, V>` that has EVERY key in `keys`, computing each value from its key.
@@ -3326,4 +3336,4 @@ A shared class lives in exactly ONE place. Reuse before making a scoped lookalik
 - `function offerWebUpdates` — Offer the waiting version now and whenever one finishes installing; ask for one on every return.
 
 ---
-_69 tokens · 126 global classes · 75 components · 1981 exports across 296 modules · 169 duplicate suspects._
+_69 tokens · 126 global classes · 75 components · 1988 exports across 297 modules · 169 duplicate suspects._

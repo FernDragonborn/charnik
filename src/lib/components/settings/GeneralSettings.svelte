@@ -19,6 +19,7 @@
 	import { getUserStorage } from '#lib/storage/provider.ts';
 	import { REDUCE_MOTION_CHOICES } from '#lib/util/motion.ts';
 	import { TOUCH_HOLD_CHOICES } from '#lib/util/touch-hold.ts';
+	import { PLAY_MENU_CHOICES, TAB_NAMES_CHOICES } from '#lib/util/phone-screen.ts';
 	import { TEXT_SIZE_CHOICES } from '#lib/util/text-size.ts';
 
 	let localeInput = $state<HTMLInputElement>();
@@ -182,6 +183,42 @@
 	</div>
 </div>
 <p class="sec-note row-note">{$_('settings.general.touchHoldNote')}</p>
+
+<div class="setting-row">
+	<span class="setting-label" data-setting="settings.general.tabNames">
+		{$_('settings.general.tabNames')}
+	</span>
+	<div class="setting-options">
+		<SegmentedChoice
+			label={$_('settings.general.tabNames')}
+			value={app.tabNames}
+			choices={TAB_NAMES_CHOICES.map((id) => ({
+				id,
+				label: $_(`settings.general.tabNamesName.${id}`),
+			}))}
+			onpick={(id) => (app.tabNames = id)}
+		/>
+	</div>
+</div>
+<p class="sec-note row-note">{$_('settings.general.tabNamesNote')}</p>
+
+<div class="setting-row">
+	<span class="setting-label" data-setting="settings.general.playMenu">
+		{$_('settings.general.playMenu')}
+	</span>
+	<div class="setting-options">
+		<SegmentedChoice
+			label={$_('settings.general.playMenu')}
+			value={app.playMenu}
+			choices={PLAY_MENU_CHOICES.map((id) => ({
+				id,
+				label: $_(`settings.general.playMenuName.${id}`),
+			}))}
+			onpick={(id) => (app.playMenu = id)}
+		/>
+	</div>
+</div>
+<p class="sec-note row-note">{$_('settings.general.playMenuNote')}</p>
 
 <style>
 	/* rows use the global .setting-row / .setting-label / .setting-options (components.css) */
