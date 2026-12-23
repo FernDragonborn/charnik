@@ -192,7 +192,10 @@ const ROUTES = [
 			{ name: 'dev-packs' },
 			{
 				name: 'dev-packs-rename',
-				prep: clickBtn(/Rename folder/i),
+				prep: async (p) => {
+					await p.locator('.pack-menu summary').first().click();
+					await clickBtn(/Rename folder/i)(p);
+				},
 				ready: 'input[type="text"]',
 			},
 		],

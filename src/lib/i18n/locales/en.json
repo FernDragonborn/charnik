@@ -2576,7 +2576,6 @@
 			"chip": "Rules update",
 			"chipTitle": "{count, plural, one {# content pack has} other {# content packs have}} newer rules data. Open Settings to see what would change.",
 			"checkThis": "Check this pack",
-			"none": "No content packs are registered yet.",
 			"pinned": "pinned",
 			"pin": "Pin",
 			"unpin": "Unpin",
@@ -2627,7 +2626,6 @@
 			"publishedAs": "Published as “{name}” in its repository",
 			"applyWithRemovals": "Apply, including deletions",
 			"foundIn": "Found in {repo}",
-			"installedLabel": "Installed",
 			"readyOffline": "Downloaded and ready — applying it works offline",
 			"ownRepoHint": "Charnik’s own packs — the SRD ones it ships with — live at",
 			"ownRepoLoad": "Look them up",
@@ -2652,7 +2650,9 @@
 				"discardChangesWhat": "The old version comes back exactly as it was. Anything changed in this pack since the update is gone."
 			},
 			"uninstallWarn": "Deletes its files from your disk, and the {count} entries it gives you with them. Characters using any of those go blank there. You can get it back any time from {repo}.",
-			"uninstallWarnEmpty": "Deletes its files from your disk. Characters using anything from it go blank there. You can get it back any time from {repo}."
+			"uninstallWarnEmpty": "Deletes its files from your disk. Characters using anything from it go blank there. You can get it back any time from {repo}.",
+			"actions": "Actions for {pack}",
+			"upToDate": "{pack} has no updates."
 		},
 		"plugins": {
 			"title": "Plugins",

@@ -13,11 +13,9 @@
   - **The phone's play screen:** a way to the compendium, search and other characters; words under the tabs'
     icons; a roll line that says hit and damage; the spell's text in the held sheet; larger targets and text.
   - **The hit-point and rest block:** redrawn, with plus and minus apart and room for five owed saves.
-  - **Everywhere:** one Ukrainian glossary, held by a test.
   - **The builder and Settings:** choosing apart from reading; the table's rules in one place, overridable one
     by one; background before skills; steps that keep their names and number; a guided build that fits a narrow
-    window; themes in rows with a light and a dark column; a pack's own actions (pin, check, delete) in a ⋯ menu
-    on its row in the list of books.
+    window; themes in rows with a light and a dark column.
   Three fixes change what `internals/ui.md` settles, and each says so in the study: the way out of the
   play screen, the tab labels, and the builder's fixed head and review bar.
 

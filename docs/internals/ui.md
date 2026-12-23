@@ -487,6 +487,8 @@ the article it led to until the reader returns or opens a fresh one from the lis
   in `components.css`), so when it runs out of room it scrolls sideways. Settings is
   not a strip on a phone: its four sections (`settings/sections.ts`) are a list, each opens as a screen,
   and Back returns to the list. `?tab=` names a section or a panel inside one, and a panel is scrolled to.
+- **A pack is acted on where it is listed** (`InstalledPack`): its actions behind ⋯ on its row in the list of books,
+  and under the row whatever waits for an answer. The panel below only adds packs and sets how they are checked.
 - **A list is narrowed by `FacetMenu` and `FacetChips`** (`content/grouping.ts` ▸ `filtersFor`): any value inside
   a facet, every facet together; the menu's button says how many entries are left, and the picks stand over
   the list. A new list of articles takes the pair, not filters of its own.
@@ -1296,6 +1298,8 @@ every switcher, the roller's vocabulary and the translate page through `installe
 to English key by key, and cannot replace a built-in language. Its strings are untrusted: a message
 that does not parse as ICU is dropped at load and counted to the player — formatting it later would
 throw inside whatever screen asked — and every `{@html}` of one goes through `sanitizeHtml`.
+
+**A thing has one name on every screen**, and `guide/glossary.md` says which: open it before writing a string.
 
 A user-facing sentence is a key in `src/lib/i18n/locales/*.json`, rendered with `$_('ns.key', {
 values })`. That much is the AGENTS.md rule. The part that is easy to get wrong is everything

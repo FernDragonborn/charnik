@@ -57,10 +57,8 @@
 	const badge = $derived<Partial<Record<SettingsSection, number>>>({
 		books: issueCount + collisionCount + updateCount,
 	});
-	// the packs' own business stays folded until there is some
-	const packsHaveNews = $derived(
-		updateCount > 0 || missingBundled.packs.length > 0 || place?.panel === 'updates',
-	);
+	// adding a pack stays folded until one is missing; an update waits on its pack's row above
+	const packsHaveNews = $derived(missingBundled.packs.length > 0 || place?.panel === 'updates');
 </script>
 
 <svelte:head><title>{$_('nav.settings')} — Charnik</title></svelte:head>
