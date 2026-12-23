@@ -40,8 +40,9 @@ export const saidNote = (parts: SaidText[]): string =>
  * A short summary of what a slot yields BEYOND a spell's base — the extra damage/heal dice, the
  * scaled count / area / duration / HP-max (items 1 + 8). Empty for a non-scaling spell.
  *
- * Dice are NOTATION and pass through: "+2d6" is the same in every language. Everything else, a damage
- * type included, is a word, so it reads from the catalog; area shows metric next to imperial (H10).
+ * Dice are NOTATION and pass through: "+2d6" is the same in every language. Everything else, a
+ * damage type included, is a word, so it reads from the catalog; area shows metric next to
+ * imperial.
  */
 export const upcastPreview = (results: ReturnType<typeof evalUpcast>): string => {
 	const bits: string[] = [];

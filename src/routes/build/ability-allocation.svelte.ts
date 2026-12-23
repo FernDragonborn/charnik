@@ -3,10 +3,10 @@
  * standard array, manual) and the boosts layered on top (a 5.5e background choice, a 5e species
  * free-choice, and each ASI / half-feat slot). Split out of the build view-model.
  *
- * `slotBoosts` is deliberately separate from `abilityBoosts` even though one folds into the other: a
- * loaded character's flat boosts already contain what its slots granted, so `abilityBoosts` subtracts
- * the slots AS THE SAVE HELD THEM and a restored slot does not apply its boost a second time
- * (UBUG-13) — nor keep the old ability when the pick moves to another one.
+ * `slotBoosts` is deliberately separate from `abilityBoosts` even though one folds into the other:
+ * a loaded character's flat boosts already contain what its slots granted, so `abilityBoosts`
+ * subtracts the slots AS THE SAVE HELD THEM and a restored slot does not apply its boost a second
+ * time — nor keep the old ability when the pick moves to another one.
  *
  * Everything reading the host is a getter, never `$derived`: a field initialiser runs before the
  * constructor assigns `host`.

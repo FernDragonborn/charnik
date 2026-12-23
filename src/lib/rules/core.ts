@@ -18,7 +18,7 @@ import {
 	type System,
 } from './pipeline';
 
-/** The six ability ids — the ONE owning list (AUDIT F3); derive, don't re-declare. */
+/** The six ability ids — the ONE owning list; derive, don't re-declare. */
 export const ABILITY_IDS = ['str', 'dex', 'con', 'int', 'wis', 'cha'] as const;
 export type Ability = (typeof ABILITY_IDS)[number];
 
@@ -489,12 +489,12 @@ function sizeContribution(base: number, size: Size, source?: string): Contributi
 	];
 }
 
-/** Effective max HP under an optional manual-max override (A14 — a Free-block affordance).
- *  `manualMax` null → the sheet's fully-computed max. Otherwise the manual value REPLACES the base/
- *  ability layers but hp_max EFFECTS still stack on top (Aid; a 2014-exhaustion `halve`): re-fold
- *  `{Manual max}` (base) + the sheet trace's item/feature/condition/override contributions through
- *  the SAME pipeline, so set/floor/cap/mult semantics survive. Never re-sum from facts (double-count
- *  + a D7 violation) — the effect layers are read straight off `sheetMaxHp.trace`. */
+/** Effective max HP under an optional manual-max override (a Free-block affordance). `manualMax`
+ *  null → the sheet's fully-computed max. Otherwise the manual value REPLACES the base/ability
+ *  layers but hp_max EFFECTS still stack on top (Aid; a 2014-exhaustion `halve`): re-fold `{Manual
+ *  max}` (base) + the sheet trace's item/feature/condition/override contributions through the SAME
+ *  pipeline, so set/floor/cap/mult semantics survive. Never re-sum from facts (double-count + a D7
+ *  violation) — the effect layers are read straight off `sheetMaxHp.trace`. */
 const HP_EFFECT_LAYERS = new Set<Layer>(['item', 'feature', 'condition', 'override']);
 export function effectiveHpMax(manualMax: number | null, sheetMaxHp: Computed): number {
 	if (manualMax === null) return sheetMaxHp.value;

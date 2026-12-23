@@ -199,7 +199,7 @@
 
 	function togglePrepare(id: string) {
 		const e = entryOf.get(id);
-		// A18-tail: per-class cap gate via the ONE shared seam (identical in the combat sheet, D13)
+		// A18-tail: per-class cap gate via the ONE shared seam (identical in the combat sheet)
 		const res = canTogglePreparedFor({
 			spells: character ? spellEntries(character, sheet) : [],
 			sheet,

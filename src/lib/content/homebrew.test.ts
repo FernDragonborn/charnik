@@ -86,7 +86,7 @@ describe('editor-mode upsert (fork-to-homebrew / edit-in-place)', () => {
 		expect(d.source ?? '').toBe(''); // the row's SRD source is NOT carried (upsert forces Homebrew)
 	});
 
-	/* audit-dec-18 M6: two saves into one file at once each read the same rows, and one was lost */
+	/* two saves into one file at once each read the same rows, and one was lost */
 	it('two saves into one file at once both land', async () => {
 		const s = new MemoryStorage();
 		await Promise.all(

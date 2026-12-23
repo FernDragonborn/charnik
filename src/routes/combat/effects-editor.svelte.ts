@@ -151,7 +151,7 @@ export class EffectsEditor {
 				const condition = isConditionRow(r);
 				return {
 					rowId: r.id,
-					// B17: carry the catalog ref so an added effect resolves LIVE at derive (fixes
+					// carry the catalog ref so an added effect resolves LIVE at derive (fixes
 					// propagate), with the baked label/tokens kept as the orphan fallback. A bare
 					// condition carries none: its token already names the row the derive looks up.
 					ref: condition ? null : r.effectiveId,

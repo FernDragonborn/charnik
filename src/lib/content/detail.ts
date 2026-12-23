@@ -109,9 +109,9 @@ function tagCells(
 // the suffixed variants so the meta grid can skip them (they're rendered as prose, not as k/v cells).
 const localized = localizedCell;
 
-/** A content row's display NAME in `locale`, falling back to EN then the id (AUDIT F9 — the one
- *  localized-name reader). NB translate view deliberately does NOT use this (it wants an empty
- *  string, not an EN fallback, to mark "not yet translated"). */
+/** A content row's display NAME in `locale`, falling back to EN then the id (the one localized-name
+ *  reader). NB translate view deliberately does NOT use this (it wants an empty string, not an EN
+ *  fallback, to mark "not yet translated"). */
 export const localizedName = (row: LoadedRow, locale: string): string =>
 	String(row.data[`name_${locale}`] || row.data.name_en || row.id);
 

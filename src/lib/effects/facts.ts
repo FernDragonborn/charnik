@@ -1,10 +1,11 @@
 /*
- * The typed-facts CONTRACT for the L1 effect seam. `EffectFacts` (AUDIT D7) is the one object every
- * derive builds once and every consumer reads — stat folds, the roll path, proficiency/defense/
- * resource scans, the action economy. The fact types + the `emptyFacts` seed + `matchesTarget` (the
- * target-fan-out predicate) live here as a leaf so both the collector (apply.ts) and any consumer can
- * import them without a cycle. `collectFacts` / `applyEffects` (the seam functions) stay in apply.ts;
- * `mergeFacts` sits here beside the seed, because adding a field to the object means adding it to both.
+ * The typed-facts CONTRACT for the L1 effect seam. `EffectFacts` is the one object every derive
+ * builds once and every consumer reads — stat folds, the roll path, proficiency/defense/resource
+ * scans, the action economy. The fact types + the `emptyFacts` seed + `matchesTarget` (the
+ * target-fan-out predicate) live here as a leaf so both the collector (apply.ts) and any consumer
+ * can import them without a cycle. `collectFacts` / `applyEffects` (the seam functions) stay in
+ * apply.ts; `mergeFacts` sits here beside the seed, because adding a field to the object means
+ * adding it to both.
  */
 import type { Layer, Op } from '../rules/pipeline';
 import { rechargeRank } from '../rules/recharge';
@@ -50,8 +51,8 @@ function checkOfAbilityReaches(ability: string, key: string): boolean {
 	);
 }
 
-/** Result of the derive's target check (B13): whether a consumer reads this (kind, target), plus an
- *  optional "did you mean X?" suffix (PLG-9) when it's unsupported but near a known key. */
+/** Result of the derive's target check: whether a consumer reads this (kind, target), plus an
+ *  optional "did you mean X?" suffix when it's unsupported but near a known key. */
 export interface TargetCheck {
 	supported: boolean;
 	/** The nearest known keys, when there are any — the candidates themselves, because the sentence
@@ -59,10 +60,11 @@ export interface TargetCheck {
 	options?: string[];
 }
 
-/** Predicate the derive supplies (B13): does a consumer actually read this (kind, target) pair?
- *  Only CLOSED-vocab targets are checked (stat/roll/proficiency keys); open-vocab kinds
- *  (damage_sensitivity types, grant_resource / apply_condition ids) are validated elsewhere or unbounded,
- *  so the validator returns `supported: true` for them. `kind` is an `EFFECT_KIND` value. */
+/** Predicate the derive supplies: does a consumer actually read this (kind, target) pair? Only
+ *  CLOSED-vocab targets are checked (stat/roll/proficiency keys); open-vocab kinds
+ *  (damage_sensitivity types, grant_resource / apply_condition ids) are validated elsewhere or
+ *  unbounded, so the validator returns `supported: true` for them. `kind` is an `EFFECT_KIND`
+ *  value. */
 export type TargetValidator = (kind: string, target: string) => TargetCheck;
 
 /** A roll-manipulation fact for the roll path: `{target, value}` where value is the reroll
@@ -155,8 +157,8 @@ export function addFormStatement(rules: FormRules, said: FormStatement): void {
  *  re-parses/re-evaluates. Exactly one of `amount`/`diceFormula`/`error` is set. */
 export interface NumericFact {
 	target: string;
-	/** `add`/`set` from flat_bonus/set_override; `floor`/`cap` from set_override's mode slot (A9);
-	 *  `base` from set_base; `mult` from `halve` (G4, ×½) and plugin `contributions` (plugins.md §4.3). */
+	/** `add`/`set` from flat_bonus/set_override; `floor`/`cap` from set_override's mode slot;
+	 *  `base` from set_base; `mult` from `halve` (×½) and plugin `contributions` (plugins.md §4.3). */
 	op: Op;
 	layer: Layer;
 	source: string;
@@ -259,15 +261,15 @@ export const resourcesForChoices = (
 	}));
 
 /**
- * The ONE typed-facts object (AUDIT D7): every token of the resolved effect list, parsed once and
+ * The ONE typed-facts object: every token of the resolved effect list, parsed once and
  * value-resolved once per derive. Every downstream consumer — stat folds (`applyEffects`), the
  * roll path (`rollEffectsFor`), proficiency/defense/resource scans, the action economy — reads
  * THIS, never its own re-scan of raw tokens.
  */
 export interface EffectFacts {
 	numeric: NumericFact[];
-	/** `block_bonus:<target>` facts (A9): while active, effect-borne POSITIVE bonuses to the target
-	 *  are dropped (grappled/restrained "can't benefit from any bonus to its speed"). */
+	/** `block_bonus:<target>` facts: while active, effect-borne POSITIVE bonuses to the target are
+	 *  dropped (grappled/restrained "can't benefit from any bonus to its speed"). */
 	blockedBonuses: FactRef[];
 	advantage: FactRef[];
 	disadvantage: FactRef[];

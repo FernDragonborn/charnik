@@ -138,9 +138,9 @@ describe('deriveSpellcasting', () => {
 });
 
 /*
- * B25: a casting SUBCLASS (Eldritch Knight — a homebrew/PHB drop-in, since the shipped SRD has none)
- * brings casting online off the SUBCLASS row's caster columns, gated by caster_from_level. The base
- * class (Fighter) is caster:none, so before that level there's no casting at all.
+ * a casting SUBCLASS (Eldritch Knight — a homebrew/PHB drop-in, since the shipped SRD has none)
+ * brings casting online off the SUBCLASS row's caster columns, gated by caster_from_level. The
+ * base class (Fighter) is caster:none, so before that level there's no casting at all.
  */
 describe('deriveSpellcasting: casting subclass (B25)', () => {
 	let g: ContentGraph;

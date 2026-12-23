@@ -214,14 +214,14 @@ export class BuildVM {
 	};
 
 	// --- content option lists (filtered by the draft's system) -----------------
-	// B5: every builder picker (species/class/feat/spell/item/language/subclass/species_option)
-	// flows through here, so the two-dimensional source filter (disabled file OR disabled `source`
-	// tag, plus the losing side of a resolved collision) is applied at this one choke point — a
-	// disabled row must not be offerable for a NEW build, same as it's hidden from the compendium.
-	// Reactive: isRowActive reads the reactive source config, so a live toggle re-derives the lists.
+	// every builder picker (species/class/feat/spell/item/language/subclass/species_option) flows
+	// through here, so the two-dimensional source filter (disabled file OR disabled `source` tag,
+	// plus the losing side of a resolved collision) is applied at this one choke point — a disabled
+	// row must not be offerable for a NEW build, same as it's hidden from the compendium. Reactive:
+	// isRowActive reads the reactive source config, so a live toggle re-derives the lists.
 	list<T extends ContentType>(type: T): LoadedRowByType<T>[] {
 		if (!this.graph) return [];
-		const keep = selectedRefs(this.draft, type); // RV3: never drop a currently-picked ref
+		const keep = selectedRefs(this.draft, type); // never drop a currently-picked ref
 		return [...this.graph.list(type, { system: this.draft.system })]
 			.filter((r) => isRowActive(r) || keep.has(r.effectiveId))
 			.sort((a, b) => rowName(a).localeCompare(rowName(b)));
@@ -366,7 +366,7 @@ export class BuildVM {
 		try {
 			const character = this.assembled;
 			// new character: start play HP at max so it's playable immediately, AND stamp a
-			// collision-free id (slug + suffix) so two same-named builds don't overwrite (D14).
+			// collision-free id (slug + suffix) so two same-named builds don't overwrite.
 			// Editing/level-up: keep the existing id + play state (HP, effects, spent slots…).
 			if (!this.edit) {
 				character.id = await uniqueCharacterId(

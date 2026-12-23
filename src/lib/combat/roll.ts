@@ -423,9 +423,9 @@ export function pipClick(currentSpent: number, index: number, total: number): nu
  *  inside the sheet value, so callers must ignore it there or it double-counts. Pure — the caller
  *  gates it on the effects-auto toggle.
  *
- *  Reads the sheet's typed-facts object (D7) — the resolve stage already evaluated guards,
- *  expanded conditions and resolved L2 expression values, so an expression bonus
- *  (`is_raging ? flat_bonus:damage+cha_mod`) arrives here as a plain number. */
+ *  Reads the sheet's typed-facts object — the resolve stage already evaluated guards, expanded
+ *  conditions and resolved L2 expression values, so an expression bonus (`is_raging ?
+ *  flat_bonus:damage+cha_mod`) arrives here as a plain number. */
 export interface RollEffects extends DieMods {
 	advantage: boolean;
 	disadvantage: boolean;

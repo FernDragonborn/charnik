@@ -140,7 +140,7 @@ export interface Attack {
 export const attackName = (attack: Attack, t: (key: string) => string): string =>
 	attack.nameKey ? t(attack.nameKey) : attack.name;
 
-/** D9: fold a weapon's own `effects` tokens into a per-weapon attack/damage bonus. A LITERAL
+/** Fold a weapon's own `effects` tokens into a per-weapon attack/damage bonus. A LITERAL
  *  `flat_bonus:attack` / `flat_bonus:damage` folds; an EXPRESSION folds when `ctx` can resolve it —
  *  which is how a `+1/+2/+3` row's `item_bonus` becomes this weapon's number — and degrades to a
  *  visible note when it cannot. A dice bonus stays a note (it rides the roll path). Pure. */
@@ -431,8 +431,8 @@ export function computeAttacks(
 	locale = 'en',
 ): Attack[] {
 	const prof = sheet.proficiencyBonus;
-	// A7: weapon proficiency gate. A weapon you're not proficient with omits the proficiency bonus
-	// from its to-hit (RAW). Grants come from the character's classes; lenient — a class (or set of
+	// weapon proficiency gate. A weapon you're not proficient with omits the proficiency bonus from
+	// its to-hit (RAW). Grants come from the character's classes; lenient — a class (or set of
 	// classes) that declares no weapon_profs stays proficient with everything.
 	const weaponGrants = weaponProfGrants(character.build.classes, sheet.facts, graph);
 	// the weapon kinds this character has drilled (MASTERY-HALF) — by the BASE row's id, because that
@@ -446,10 +446,10 @@ export function computeAttacks(
 		const { inv, row, item, scopes } = w;
 		const { ability, mod, rules, finesse } = swingOf(character, sheet, w, wieldedScopes);
 		const proficient = isWeaponProficient(weaponGrants, weaponCategoryOf(item.tags), row.id);
-		// D9: a magic weapon's OWN effect tokens fold into THIS attack only (a +1 sword must not
-		// grant +1 to every attack — so it can't ride gatherEffects/global facts). v1 folds LITERAL
-		// flat_bonus:attack / flat_bonus:damage; a dice / expression bonus (a flaming +1d6) needs the
-		// roll path or a ctx and degrades to a VISIBLE note, never a silent drop.
+		// a magic weapon's OWN effect tokens fold into THIS attack only (a +1 sword must not grant
+		// +1 to every attack — so it can't ride gatherEffects/global facts). v1 folds LITERAL
+		// flat_bonus:attack / flat_bonus:damage; a dice / expression bonus (a flaming +1d6) needs
+		// the roll path or a ctx and degrades to a VISIBLE note, never a silent drop.
 		// RAW, both editions: a magic item that REQUIRES attunement confers nothing until it is attuned.
 		// The weapon's own bonus never reaches the global facts (D9 keeps it on this row), so the gate
 		// the gather applies to every other item has to be applied here too — and SAID, because an

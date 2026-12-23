@@ -59,7 +59,7 @@
 		const armed = await prefs.setKillSwitch(true, app.activeLocale);
 		check('the kill switch is armed without a question', armed.killSwitch);
 		check('…and is what a fresh read answers', (await prefs.read()).killSwitch);
-		// lifting it is a native question (audit-dec-18 N4): answer it by hand, either way
+		// lifting it is a native question: answer it by hand, either way
 		say('   lifting it asks natively — answer the dialog');
 		const lifted = await prefs.setKillSwitch(false, app.activeLocale);
 		say(`   answered: the switch is ${lifted.killSwitch ? 'still armed' : 'lifted'}`);

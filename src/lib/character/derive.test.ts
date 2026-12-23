@@ -123,7 +123,7 @@ describe('deriveSheet aggregator', () => {
 		const s = deriveSheet(wizard(), graph);
 		expect(s.abilities.con.baseScore).toBe(12);
 		expect(s.abilities.con.score.value).toBe(14); // +2 from Hardy
-		expect(s.abilities.con.score.trace.map((t) => t.source)).toContain('Hardy'); // A10: traced
+		expect(s.abilities.con.score.trace.map((t) => t.source)).toContain('Hardy'); // traced
 		expect(s.abilities.con.mod).toBe(2);
 		expect(s.level).toBe(3);
 		expect(s.proficiencyBonus).toBe(2);
@@ -802,7 +802,7 @@ describe('deriveSheet aggregator', () => {
 			{ iid: 'z', label: 'Typo', effects: ['apply_condition:frightend'], positive: false },
 		];
 		const s = deriveSheet(characterSchema.parse(c), graph);
-		// the real, edition-matched condition is fine; only the typo'd id is flagged + suggested (PLG-9)
+		// the real, edition-matched condition is fine; only the typo'd id is flagged + suggested
 		expect(
 			s.deriveIssues.some(
 				(i) =>
@@ -1810,7 +1810,7 @@ describe('B26: class features attach across sources (homebrew extends an SRD cla
 
 	it('the homebrew feature (own source) reaches the SRD wizard — old source-pin no longer blocks it', async () => {
 		const g = await graphWithHomebrewFeature();
-		// featuresForClass is the ONE query owner (D18) — it must see the cross-source feature
+		// featuresForClass is the ONE query owner — it must see the cross-source feature
 		const wizardRow = g.get(`class:${S}:wizard`)!;
 		expect(g.featuresForClass(wizardRow).some((f) => f.id === 'focused_mind')).toBe(true);
 		// and it folds into the sheet: unarmored AC 10 + the feature's +5

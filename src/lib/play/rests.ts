@@ -153,7 +153,7 @@ function longRest(
 		// Magic's text says so ("vanishes when you finish a Long Rest"); Wild Resurgence's is silent,
 		// and a slot that outlived every rest would be a permanent one — RAI
 		spellSlotsGained: {},
-		// full HP is the EFFECTIVE max (A14): a manual max does not silence an `hp_max` effect
+		// full HP is the EFFECTIVE max: a manual max does not silence an `hp_max` effect
 		hp: { ...play.hp, current: effectiveHpMax(play.hp.max ?? null, sheet.maxHp), temp: 0 },
 		hitDiceSpent: hitDice,
 		// RAW both editions: a Long Rest removes ONE Exhaustion level. 2014 adds "provided the

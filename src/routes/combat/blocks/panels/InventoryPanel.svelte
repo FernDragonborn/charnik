@@ -2,9 +2,10 @@
 	import ItemSwitch from './ItemSwitch.svelte';
 	import { contextAct } from '#lib/actions/contextAct.ts';
 	import { articleHref } from '#lib/combat/row-menu.ts';
-	// N1: what the character is carrying, at play time. The builder decides WHAT is owned; this panel
-	// is the four things that change mid-session — equip, attune, how many, use one up — plus the load
-	// bar. Adding an item shares the builder's search because both acts choose from the same content.
+	// what the character is carrying, at play time. The builder decides WHAT is owned; this panel
+	// is the four things that change mid-session — equip, attune, how many, use one up — plus the
+	// load bar. Adding an item shares the builder's search because both acts choose from the same
+	// content.
 	import Icon, { type IconName } from '#lib/components/Icon.svelte';
 	import { playLayout } from '../../play-layout.svelte';
 	import CoinPad from './CoinPad.svelte';
@@ -181,7 +182,7 @@
 </script>
 
 {#if !only}
-	<!-- P13: on a phone the load and the purse are one card on top, the coins one line -->
+	<!-- on a phone the load and the purse are one card on top, the coins one line -->
 	<div class="holdings" class:phone-holdings={phone} class:column-holdings={column}>
 		{#if column}{@render purse()}{@render load()}{:else}{@render load()}{@render purse()}{/if}
 		{#if !phone && !column}<p class="note rates">{$_('combat.inventory.exchange')}</p>{/if}

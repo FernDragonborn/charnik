@@ -302,7 +302,7 @@ describe('resolveActiveEffects · dependency order (the DAG)', () => {
 			expandCondition: noExpand,
 			abilityBase: strBase,
 		});
-		expect(r.abilities.str.value).toBe(20); // set_override applied through the pipeline (A10)
+		expect(r.abilities.str.value).toBe(20); // set_override applied through the pipeline
 		expect(r.abilities.str.trace.some((c) => c.source === 'Belt of Strength')).toBe(true);
 		const dmg = applyEffects('damage', computed([]), r.effects, r.ctx);
 		expect(dmg.trace.find((c) => c.source === 'Brute')?.amount).toBe(5); // reads STR 20 → +5

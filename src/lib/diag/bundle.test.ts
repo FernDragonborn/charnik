@@ -18,7 +18,7 @@ function characterWithPii() {
 	return c;
 }
 
-/* audit-dec-18 P2: the issue link carried the log tail and the character's id unredacted */
+/* the issue link carried the log tail and the character's id unredacted */
 describe('the log tail in a report', () => {
 	it('names no account and no character in a path', () => {
 		expect(redactText('write failed path=C:\\Users\\fern\\Documents\\charnik\\x')).toBe(

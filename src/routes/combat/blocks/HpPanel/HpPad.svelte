@@ -1,9 +1,9 @@
 <script lang="ts">
-	// The hit points under a finger (P7, `internals/ui.md` ▸ The hit-point block): the amount on top
+	// The hit points under a finger (`internals/ui.md` ▸ The hit-point block): the amount on top
 	// with what it becomes after the character's defenses, every damage type as its glyph with the
-	// defense marked on it, the number pad, and Damage, Heal and Temp HP. One amount serves all three,
-	// and the press says which it is — the sheet's field keeps the hit apart from the healing, but
-	// here the three presses stand together and name themselves.
+	// defense marked on it, the number pad, and Damage, Heal and Temp HP. One amount serves all
+	// three, and the press says which it is — the sheet's field keeps the hit apart from the
+	// healing, but here the three presses stand together and name themselves.
 	import { untrack } from 'svelte';
 	import DamageIcon from '#lib/components/DamageIcon.svelte';
 	import { DAMAGE_TYPES } from '#lib/components/damage-glyphs.ts';

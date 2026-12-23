@@ -43,7 +43,7 @@ export function logLineFor(roll: RollLogEntry): LogEntry {
 }
 
 /** Cap on retained roll-log lines on disk — the log is a rolling history, not an archive, so it
- *  can't grow without bound (B4). Older lines drop off the front when the file exceeds this.
+ *  can't grow without bound. Older lines drop off the front when the file exceeds this.
  *  100 is enough to reopen the app and see the session before, at ~30–66 KB (a structured attack
  *  line is 678 B, a plain save 296 B). It also bounds the cost of a ROLL: `writeLogLine` reads and
  *  rewrites the whole file on every append, so the cap is the per-roll IO too. Matches

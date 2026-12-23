@@ -41,7 +41,7 @@ import {
 
 /** The user's saved data-dir choice, or null if none / unreadable. The pointer file
  *  (`<appConfig>/config.json`) is now owned by Rust — the renderer never reads or writes it, so a
- *  page can't forge a data-dir to be silently granted at the next launch (audit S2). */
+ *  page can't forge a data-dir to be silently granted at the next launch. */
 async function readDataDirOverride(): Promise<string | null> {
 	return (await invoke<string | null>('saved_data_dir')) ?? null;
 }
@@ -65,8 +65,8 @@ export function defaultDataDir(): Promise<string> {
 }
 
 /** Re-grant the saved data folder (outside the static scope) on startup and return it, or null on
- *  first run. Rust reads the path from its OWN pointer and grants it — the renderer supplies nothing,
- *  so there's no JS-controlled path to widen the sandbox with (audit S2). */
+ *  first run. Rust reads the path from its OWN pointer and grants it — the renderer supplies
+ *  nothing, so there's no JS-controlled path to widen the sandbox with. */
 export async function applySavedDataDir(): Promise<string | null> {
 	return (await invoke<string | null>('apply_saved_data_dir')) ?? null;
 }

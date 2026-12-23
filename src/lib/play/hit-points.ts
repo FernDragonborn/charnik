@@ -124,7 +124,7 @@ function damageTakenName({ raw, type, final, bucket }: ResolvedDamagePart): Roll
 			};
 }
 
-/** The EFFECTIVE hit-point maximum: a manual max still has `hp_max` effects folded onto it (A14). */
+/** The EFFECTIVE hit-point maximum: a manual max still has `hp_max` effects folded onto it. */
 export const hitPointMaximum = (character: Character, sheet: CharacterSheet): number =>
 	effectiveHpMax(character.play.hp.max ?? null, sheet.maxHp);
 

@@ -10,10 +10,10 @@
  * Localization is L2 suffixed columns (name_xx / text_xx); only en/uk are seeded, more can
  * be added without code changes (the loader discovers *_<lang> columns).
  *
- * `effects` is a `;`-separated list of tokens (see `effectsField` in `schema-cells.ts`). The effect ENGINE interprets
- * them (src/lib/effects/, optional/removable) — the schema only SPLITS the cell into tokens and
- * never rejects one (B12): an unknown/future token degrades to an inert note downstream, so
- * vocabulary growth never breaks older rows.
+ * `effects` is a `;`-separated list of tokens (see `effectsField` in `schema-cells.ts`). The
+ * effect ENGINE interprets them (src/lib/effects/, optional/removable) — the schema only SPLITS
+ * the cell into tokens and never rejects one: an unknown/future token degrades to an inert note
+ * downstream, so vocabulary growth never breaks older rows.
  */
 import { z } from 'zod';
 import { SYSTEMS } from '../rules/pipeline';
@@ -56,7 +56,7 @@ import {
 	spellListsSchema,
 } from './schema-lookup';
 
-export { SYSTEMS }; // one owner in rules/pipeline (AUDIT F7/D2)
+export { SYSTEMS }; // one owner in rules/pipeline
 
 /** Bounded effect vocabulary — the only kinds the engine understands. Kept as its own list (not
  *  imported from `#lib/effects`) so content validation doesn't depend on the removable effects
@@ -99,8 +99,8 @@ export { splitList }; // the one list splitter, called by its schema's name ever
 // --- Enumerations -------------------------------------------------------------
 
 // Option lists are exported (single source) so the homebrew authoring form renders identical
-// selects — a value the form offers is by construction a value the schema accepts.
-// SIZES/ABILITIES are owned by rules/core (AUDIT F3) and re-exported for the form imports.
+// selects — a value the form offers is by construction a value the schema accepts. SIZES/ABILITIES
+// are owned by rules/core and re-exported for the form imports.
 export { SIZES, ABILITY_IDS as ABILITIES } from '../rules/core';
 export * from './content-vocabulary';
 
@@ -188,10 +188,10 @@ export type Valence = (typeof VALENCE)[keyof typeof VALENCE];
 const effectSchema = baseRow.extend({
 	kind: optStr,
 	valence: optStr,
-	/** Ladder height for a LEVELED condition (exhaustion). 1 = a plain binary condition (a toggle in
-	 *  the conditions picker); >1 = a level 0..max_level shown as a stepper, its `effects` scaling off
-	 *  the `exhaustion`/level var. The play cap is DATA — a homebrew 10-rung exhaustion sets
-	 *  max_level=10 and Just Works (D19), no code change. Generalizes to PF2e valued conditions. */
+	/** Ladder height for a LEVELED condition (exhaustion). 1 = a plain binary condition (a toggle
+	 *  in the conditions picker); >1 = a level 0..max_level shown as a stepper, its `effects`
+	 *  scaling off the `exhaustion`/level var. The play cap is DATA — a homebrew 10-rung exhaustion
+	 *  sets max_level=10 and Just Works, no code change. Generalizes to PF2e valued conditions. */
 	max_level: z
 		.preprocess((v) => (v === '' || v == null ? 1 : v), z.coerce.number().int().min(1))
 		.default(1),

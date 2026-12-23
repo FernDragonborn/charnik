@@ -42,9 +42,10 @@ const NUMERIC_VARS: ReadonlySet<string> = new Set<string>([
 	// ITEM-SCOPED: the +N the player answered for the carried item this token is on. 0 everywhere
 	// else, including on the same row before it is answered — the app never picks a bonus for them.
 	'item_bonus',
-	// CAST-EPHEMERAL upcast vars (UPCAST §4/B1/B2): the slot a spell is cast from and the spell's own
-	// base level. Only ever provided by the ephemeral cast ctx (`withCastSlot`); the persistent derive
-	// ctx never resolves them, so a stray `slot` in an `effects` token degrades to 0 like any absent var.
+	// CAST-EPHEMERAL upcast vars: the slot a spell is cast from and the spell's own base level.
+	// Only ever provided by the ephemeral cast ctx (`withCastSlot`); the persistent derive ctx
+	// never resolves them, so a stray `slot` in an `effects` token degrades to 0 like any absent
+	// var.
 	'slot',
 	'spell_level',
 	// play-state numbers (read by guards; EXPR-3 resolves them, EXPR-1 just accepts the names)
@@ -493,8 +494,8 @@ function tokText(t: Tok | undefined): string {
 
 /** Parse results memoized by source string: expressions live in content rows and re-evaluate on
  *  EVERY derive (each HP click), so re-parsing the same string per stat per derive is pure waste
- *  (AUDIT D7 perf note). ASTs are never mutated by evaluation, so sharing is safe. Bounded: content
- *  has a finite token set; the clear-at-cap guards against a pathological generator. */
+ *  (D7 perf note). ASTs are never mutated by evaluation, so sharing is safe. Bounded: content has a
+ *  finite token set; the clear-at-cap guards against a pathological generator. */
 const PARSE_CACHE = new Map<string, ParseResult>();
 const PARSE_CACHE_MAX = 2000;
 

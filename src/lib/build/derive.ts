@@ -25,9 +25,9 @@ export function halfFeatAbilities(spec: string | undefined): Ability[] {
 	return ABILITIES.filter((a) => wanted.has(a));
 }
 
-/** N4a: how many skill-expertise choices the drafted character has unlocked — the sum of each class's
- *  active features' `expertise_slots` (a `count@level` ladder resolved against that class's level, for
- *  the matching system and either a base feature or one under the chosen subclass). Mirrors the
+/** How many skill-expertise choices the drafted character has unlocked — the sum of each class's
+ *  active features' `expertise_slots` (a `count@level` ladder resolved against that class's level,
+ *  for the matching system and either a base feature or one under the chosen subclass). Mirrors the
  *  derive-gather feature gates. The builder caps expertise picks at this. Pure. */
 export function expertiseBudget(
 	classes: readonly DraftClassEntry[],
@@ -188,9 +188,10 @@ export function buildSpellPicker({
 		const groups = [...byLevel.keys()]
 			.sort((a, b) => a - b)
 			.map((lvl) => ({ level: lvl, spells: byLevel.get(lvl) ?? [] }));
-		// RV1: attribute each CHOSEN spell to ONE caster class via `casterForSpell` — the SAME rule the
-		// play sheet uses for prepared tallies — so a dual-list spell counts against ONE class's cap
-		// (identically at build + play time), not against every class whose list happens to include it.
+		// attribute each CHOSEN spell to ONE caster class via `casterForSpell` — the SAME rule the
+		// play sheet uses for prepared tallies — so a dual-list spell counts against ONE class's
+		// cap (identically at build + play time), not against every class whose list happens to
+		// include it.
 		// a spell a feature grants is had, never chosen, and charged to no cap
 		const classSheet = {
 			spellcasting: {

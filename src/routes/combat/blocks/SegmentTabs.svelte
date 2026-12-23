@@ -62,7 +62,7 @@
 		padding: var(--space-1) var(--space-2-5);
 		font-size: var(--font-size-xs);
 	}
-	/* under a finger the tabs share the width, each a finger's height (P8), so a long name keeps one
+	/* under a finger the tabs share the width, each a finger's height, so a long name keeps one
 	   line at 320 */
 	@media (--finger) {
 		.segment-tabs {

@@ -106,7 +106,7 @@ describe('the desktop table link', () => {
 		const { seat } = seating;
 		expect(seat.table).toBe('table-1');
 		expect(seat.invite).toBe('charnik-table:abc');
-		// the digits a player's join question shows for this table's invitation (audit-dec-18 T4)
+		// the digits a player's join question shows for this table's invitation
 		expect(seat.tableCode).toBe('123-456');
 
 		const request = { kind: TABLE_REQUEST.roll, roll: REQUESTED_ROLL.skill, id: 'stealth', dc: 15 };

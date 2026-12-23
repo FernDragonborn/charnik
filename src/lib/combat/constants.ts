@@ -37,11 +37,11 @@ export const DEATH_CAUSE_LABEL: Record<DeathCause, string> = {
 	exhaustion: 'combat.deathCause.exhaustion',
 };
 
-/** Re-export of the ONE ability-id list (AUDIT F3) — importers keep using `ABIL`. */
+/** Re-export of the ONE ability-id list — importers keep using `ABIL`. */
 export const ABIL: readonly Ability[] = ABILITY_IDS;
 /** The 18 SRD skills (id order) — for the custom-modifier target picker. */
-// the 18 skill ids from the ONE owner (AUDIT F4) — snake-case post-E3, so the target values below
-// are `skill.animal_handling` (a stale kebab list here silently produced unmatched targets).
+// the 18 skill ids from the ONE owner — snake-case post-E3, so the target values below are
+// `skill.animal_handling` (a stale kebab list here silently produced unmatched targets).
 const SKILL_IDS = Object.keys(SKILL_ABILITY) as SkillId[];
 
 /** Targets a custom "+N" modifier can point at, grouped for a native <select> with optgroups. The

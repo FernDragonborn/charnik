@@ -40,9 +40,9 @@ export const EFFECT_KIND = {
 	// `block_bonus:<target>` — RAW's "can't benefit from any bonus to its <target>" (grappled/
 	// restrained block ALL speed bonuses). A fact matched by target; drops effect-borne positive adds.
 	blockBonus: 'block_bonus',
-	// `halve:<target>` — a ×½ multiply (G4). The ONE RAW case for a non-integer factor (2014
-	// exhaustion L2 = speed halved, L4 = hp-max halved); a dedicated kind, NOT a generic multiply,
-	// because token value slots lex integers only and a `1/2` expr floors to 0. Targets: speed, hp_max.
+	// `halve:<target>` — a ×½ multiply. The ONE RAW case for a non-integer factor (2014 exhaustion
+	// L2 = speed halved, L4 = hp-max halved); a dedicated kind, NOT a generic multiply, because
+	// token value slots lex integers only and a `1/2` expr floors to 0. Targets: speed, hp_max.
 	halve: 'halve',
 	// `double:<target>` — a ×2 multiply, halve's mirror: Haste's "the target's Speed is doubled" in
 	// both editions. The same dedicated-kind reasoning, and the same closed target set's walking half.
@@ -172,8 +172,8 @@ export {
 
 /** Numeric caps on token values (cost, not game balance — content is untrusted input). Two classes:
  *  a bonus/override is only STORED and rendered as a scalar → a generous finite guard is enough (a
- *  +1e6 AC is silly, not dangerous); a resource `max` DRIVES the pip render loop (see AUDIT B10) →
- *  bound the WORK. Values past a cap are clamped, not dropped, so a typo still parses. */
+ *  +1e6 AC is silly, not dangerous); a resource `max` DRIVES the pip render loop → bound the WORK.
+ *  Values past a cap are clamped, not dropped, so a typo still parses. */
 const MAX_EFFECT_AMOUNT = 1_000_000;
 const clampAmount = (n: number) =>
 	Number.isFinite(n) ? Math.max(-MAX_EFFECT_AMOUNT, Math.min(MAX_EFFECT_AMOUNT, n)) : 0;
@@ -204,8 +204,8 @@ export interface ParsedEffect {
 	 * (`scope.split(',').every(...)`); the target grammar admits it too.
 	 */
 	scope?: string;
-	/** set_override comparison mode (A9): `floor` = "unless already higher" (Headband → INT ≥ 19),
-	 *  `cap` = "unless already lower". Absent = a plain absolute set. */
+	/** set_override comparison mode: `floor` = "unless already higher" (Headband → INT ≥ 19), `cap`
+	 *  = "unless already lower". Absent = a plain absolute set. */
 	setMode?: 'floor' | 'cap';
 	/** L2 value expression (`ceil(level/2)`, `class_level.monk`) when the value slot is NOT a plain
 	 *  literal — resolved against a ctx at derive time by `resolveEffectValue`, not here. Present on
@@ -251,8 +251,8 @@ export interface ParsedEffect {
 	raw: string;
 }
 
-/** Parse results memoized by token string — consumers scan tokens per stat per derive (AUDIT D7
- *  perf), and a `ParsedEffect` is read-only by contract. Bounded like the expression parser's cache. */
+/** Parse results memoized by token string — consumers scan tokens per stat per derive (D7 perf),
+ *  and a `ParsedEffect` is read-only by contract. Bounded like the expression parser's cache. */
 const EFFECT_CACHE = new Map<string, ParsedEffect>();
 const EFFECT_CACHE_MAX = 4000;
 
@@ -273,12 +273,13 @@ export function parseToken(token: string): ParsedEffect {
 
 function parseTokenUncached(token: string): ParsedEffect {
 	const p = classifyToken(token);
-	// Targets/ids are lowercase snake by convention (E3). Normalize the target HERE (the one parse
-	// chokepoint) so an author who types `flat_bonus:AC+2` or `damage_sensitivity:resist:Fire` matches
-	// case-sensitive derive keys instead of silently folding onto nothing (a parsed-but-never-applied
-	// no-op — the worst failure for an untrusted CSV). `valueExpr` is untouched (the L2 grammar is
-	// already lowercase) and `raw` keeps the author's casing for the inert-note display. `note` is
-	// EXEMPT — its "target" is free-form display prose that must keep its casing.
+	// Targets/ids are lowercase snake by convention. Normalize the target HERE (the one parse
+	// chokepoint) so an author who types `flat_bonus:AC+2` or `damage_sensitivity:resist:Fire`
+	// matches case-sensitive derive keys instead of silently folding onto nothing (a
+	// parsed-but-never-applied no-op — the worst failure for an untrusted CSV). `valueExpr` is
+	// untouched (the L2 grammar is already lowercase) and `raw` keeps the author's casing for the
+	// inert-note display. `note` is EXEMPT — its "target" is free-form display prose that must keep
+	// its casing.
 	if (p.kind !== EFFECT_KIND.note && p.target !== undefined && p.target !== p.target.toLowerCase())
 		return { ...p, target: p.target.toLowerCase() };
 	return p;
@@ -350,10 +351,10 @@ function scopedTarget(target: string): { target: string; scope?: string } {
 }
 
 const parseFlatBonus: KindParser = (rest, raw, kind) => {
-	// literal fast path — ONE target grammar with the expression path below (snake, single
-	// optional dot; `-` is the L2 minus operator, E3): a literal amount/dice never needs a ctx
-	// optional `:<type>` slot between target and sign (D9-tail flaming damage): `damage:fire+1d6`.
-	// `:` is structural (never inside an L2 expression), so this is unambiguous ahead of the `[+-]`.
+	// literal fast path — ONE target grammar with the expression path below (snake, single optional
+	// dot; `-` is the L2 minus operator): a literal amount/dice never needs a ctx optional
+	// `:<type>` slot between target and sign (D9-tail flaming damage): `damage:fire+1d6`. `:` is
+	// structural (never inside an L2 expression), so this is unambiguous ahead of the `[+-]`.
 	const lit =
 		/^([a-z][a-z0-9_]*(?:\.[a-z0-9_]+(?:,[a-z0-9_]+)*)?)(?::([a-z][a-z0-9_]*))?\s*([+-])\s*(\d+d\d+|\d+)$/i.exec(
 			rest,
@@ -380,8 +381,8 @@ const parseFlatBonus: KindParser = (rest, raw, kind) => {
 };
 
 const parseSetOverride: KindParser = (rest, raw, kind) => {
-	// Optional trailing `:floor` / `:cap` (A9). L2 value expressions are colon-free (`:` is
-	// structural, the guard's `?` is stripped upstream), so a final `:(floor|cap)` is unambiguous.
+	// Optional trailing `:floor` / `:cap`. L2 value expressions are colon-free (`:` is structural,
+	// the guard's `?` is stripped upstream), so a final `:(floor|cap)` is unambiguous.
 	let setMode: 'floor' | 'cap' | undefined;
 	let body = rest;
 	const modeM = /:(floor|cap)$/i.exec(rest);
@@ -657,7 +658,7 @@ export interface ResolvedValue {
 
 /**
  * Resolve a token's value slot to a concrete quantity. A plain literal (`amount`/`dice`) passes
- * straight through; an L2 `valueExpr` is evaluated against `ctx` (SPEC2: effective vars) — a numeric
+ * straight through; an L2 `valueExpr` is evaluated against `ctx` (effective vars) — a numeric
  * result is FLOORED (5e round-down) and cost-clamped, a dice result becomes a roller formula, a
  * failure returns `{error}`. Without a ctx an expression can't resolve (→ error), so the caller
  * degrades it; literals never need a ctx (core-off / no-effects path stays ctx-free).
@@ -716,8 +717,8 @@ export function splitGuard(raw: string): GuardedToken {
 }
 
 /**
- * Does this token name the WEAPON's own attack/damage bonus (D9), rather than something the item
- * grants whoever carries it?
+ * Does this token name the WEAPON's own attack/damage bonus, rather than something the item grants
+ * whoever carries it?
  *
  * A `+1` sword's `flat_bonus:attack+1` is a fact about that sword: `computeAttacks` folds it into
  * that one attack row, so the gather must keep it out of the global facts. The Luck Blade's

@@ -2,7 +2,7 @@
 // Content is user-authored (homebrew CSVs), so it may carry injected <script>/on*/javascript: —
 // marked parses it, then DOMPurify strips anything that could run. The single source of this
 // pipeline: both the compendium article body (ArticleProse) and the combat effect ⓘ text
-// (PanelCard) go through here so formatting + sanitization stay identical (UBUG-7).
+// (PanelCard) go through here so formatting + sanitization stay identical.
 import DOMPurify from 'dompurify';
 import { marked } from 'marked';
 

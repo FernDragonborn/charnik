@@ -59,8 +59,8 @@ import { computed, type Translate } from '#lib/rules/pipeline.ts';
 import type { CharacterSheet } from '#lib/character/derive.ts';
 import type { SpellcastingClass } from '#lib/character/spell-attribution.ts';
 
-// rollEffectsFor reads the sheet's typed-facts object (D7), built from the RESOLVED effect list
-// (never raw play.effects — B21); collectFacts is that one conversion.
+// rollEffectsFor reads the sheet's typed-facts object, built from the RESOLVED effect list (never
+// raw play.effects); collectFacts is that one conversion.
 const fx = (...tokens: string[]) => collectFacts([{ source: 'Test', layer: 'condition', tokens }]);
 
 /** A spellcasting class carrying only what these helpers read. `classId`/`cap` are optional because
@@ -658,7 +658,7 @@ describe('groupEffects — Buffs / Debuffs / Resources split', () => {
 	const arcane = eff({
 		iid: 'ar',
 		label: 'Arcane Recovery',
-		effects: ['grant_resource:arcane_recovery:1:long'], // snake id (E3)
+		effects: ['grant_resource:arcane_recovery:1:long'], // snake id
 		positive: true, // still lands in Resources, not Buffs
 	});
 	const g = groupEffects([bless, bane, arcane]);
@@ -685,7 +685,7 @@ describe('parseResourceEffect + rechargeLabel', () => {
 			eff({
 				iid: 'cd',
 				label: 'Channel Divinity',
-				effects: ['grant_resource:channel_divinity:2:short'], // snake id (E3)
+				effects: ['grant_resource:channel_divinity:2:short'], // snake id
 			}),
 		);
 		expect(r).toMatchObject({

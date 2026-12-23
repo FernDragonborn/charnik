@@ -35,8 +35,8 @@
 	 *  blocking — otherwise the reason you can't roll would be pushed under a note about a type. */
 	const issue = $derived(blocking[0] ?? diceTray.issues[0]);
 
-	// P20b: a finger's press on the modifier is the number pad, never the phone's keyboard; a key
-	// pressed (a keyboard joined to the phone) types it as the desktop does
+	// a finger's press on the modifier is the number pad, never the phone's keyboard; a key pressed
+	// (a keyboard joined to the phone) types it as the desktop does
 	const finger = $derived(inputModality.byFinger);
 	let modPad = $state(false);
 	let modTyped = $state('');

@@ -136,8 +136,8 @@ export function settlePlay(character: Character, ctx: PlayContext): PlayOutcome 
 		notices.push(...formed.notices);
 		const unbroken =
 			formed.character === settling ? endBrokenConcentration(settling, sheet) : formed.character;
-		// the spell a drop to 0, a Rage or an Incapacitated state took is named: all the screen shows
-		// is a chip gone, and the player has to know what to stop describing (P38)
+		// the spell a drop to 0, a Rage or an Incapacitated state took is named: all the screen
+		// shows is a chip gone, and the player has to know what to stop describing
 		const lost = settling.play.concentration;
 		if (lost && unbroken !== formed.character && !unbroken.play.concentration)
 			notices.push({

@@ -233,8 +233,8 @@ export class SpellCastRolls {
 	}
 
 	/** The roll half of a cast: an attack spell rolls its TO-HIT (attack-keyed effects) then queued
-	 *  damage; a damage/heal spell rolls its dice (auto = healing + spellcasting mod); a no-roll cast
-	 *  logs a marker. Uses the class the spell is cast AS (A18), not classes[0]. */
+	 *  damage; a damage/heal spell rolls its dice (auto = healing + spellcasting mod); a no-roll
+	 *  cast logs a marker. Uses the class the spell is cast AS, not classes[0]. */
 	rollSpellCast(
 		r: SpellRow,
 		e: Event,

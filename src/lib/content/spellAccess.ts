@@ -6,8 +6,8 @@
  *   - class-side: an additive `spell_lists` row (`class_id`,`spell_id`) — a homebrew class grants
  *     access to existing spells without touching them.
  * A casting SUBCLASS is indexed as its own access key, because RAW it draws another class's list
- * (Eldritch Knight / Arcane Trickster cast from the Wizard list — B25). Which list is DATA: the
- * subclass row's `spell_list` column, so no class name is ever branched on in code.
+ * (Eldritch Knight / Arcane Trickster cast from the Wizard list). Which list is DATA: the subclass
+ * row's `spell_list` column, so no class name is ever branched on in code.
  * We union both into `class → spells` and the reverse `spell → classes`, carrying provenance
  * (`via`) for the explainable invariant. Edition-scoped: a class only reaches spells it shares a
  * system with (a 2024 wizard doesn't get 2014 spells).
@@ -55,7 +55,7 @@ type Link = (cls: LoadedRow, spell: LoadedRow, via: AccessVia) => void;
 
 /**
  * Subclass pass: a casting subclass draws the spell LIST of the class(es) its `spell_list` column
- * names (B25). Runs LAST so it copies whatever the two earlier passes resolved for that class —
+ * names. Runs LAST so it copies whatever the two earlier passes resolved for that class —
  * including `spell_lists` grants, so a homebrew class's additive rows reach its subclasses too.
  */
 function linkSubclassLists(

@@ -137,9 +137,10 @@
 			pendingSave = null;
 		}
 		if (!c) return;
-		// BUG-2: deep-track play AND ui AND build — combat mutates all three (togglePin/panelColumns →
-		// c.ui, togglePrepared → c.build.spells), and saveCharacterToStore writes the whole character.
-		// Tracking only c.play meant pin/prepared/layout edits never scheduled a save → lost on restart.
+		// deep-track play AND ui AND build — combat mutates all three (togglePin/panelColumns →
+		// c.ui, togglePrepared → c.build.spells), and saveCharacterToStore writes the whole
+		// character. Tracking only c.play meant pin/prepared/layout edits never scheduled a save →
+		// lost on restart.
 		JSON.stringify(c.play);
 		JSON.stringify(c.ui);
 		JSON.stringify(c.build);
@@ -170,10 +171,10 @@
 		}),
 	);
 
-	// Publish this character's derive-time issues to content-health (SPEC10). It must NOT clear on
-	// unmount: the health panel lives in Settings — a different route — so wiping on leave meant these
-	// issues could never actually be read. The next derive overwrites them, and the panel labels whose
-	// character they belong to; only "no character at all" clears.
+	// Publish this character's derive-time issues to content-health. It must NOT clear on unmount:
+	// the health panel lives in Settings — a different route — so wiping on leave meant these
+	// issues could never actually be read. The next derive overwrites them, and the panel labels
+	// whose character they belong to; only "no character at all" clears.
 	$effect(() => {
 		const c = combat.character;
 		const s = combat.sheet;

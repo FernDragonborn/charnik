@@ -228,7 +228,7 @@ describe('parseToken (bounded vocabulary)', () => {
 			target: 'stealth',
 			proficiency: 'proficient',
 		});
-		// a `skill.`-prefixed target must not silently drop (audit A6)
+		// a `skill.`-prefixed target must not silently drop
 		expect(parseToken('grant_proficiency:skill.stealth')).toMatchObject({ target: 'stealth' });
 		expect(parseToken('grant_proficiency:expertise:stealth')).toMatchObject({
 			target: 'stealth',

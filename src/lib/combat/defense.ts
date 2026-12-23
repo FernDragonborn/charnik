@@ -15,9 +15,9 @@ export interface DamageSensitivities {
 export type SensitivityBucket = 'immune' | 'resist' | 'vulnerable' | null;
 
 /**
- * Apply resist/immune/vulnerable to a raw damage amount given its type (B20). Immune → 0, resist →
- * half rounded DOWN (RAW), vulnerable → doubled; an untyped hit or a type the sheet has no defense
- * for is unchanged. Immunity outranks vulnerability (you can't be both for one type in SRD, but
+ * Apply resist/immune/vulnerable to a raw damage amount given its type. Immune → 0, resist → half
+ * rounded DOWN (RAW), vulnerable → doubled; an untyped hit or a type the sheet has no defense for
+ * is unchanged. Immunity outranks vulnerability (you can't be both for one type in SRD, but
  * fail-safe to 0). Pure — the resist/vuln math happens BEFORE temp-HP soak at the call site (RAW:
  * modify the damage, then absorb).
  */

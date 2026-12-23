@@ -31,7 +31,7 @@
 	let { c, s }: { c: Character; s: CharacterSheet } = $props();
 
 	// past this many pips, render a numeric counter instead of a wall of dots — also caps the
-	// render cost so an unbounded/garbage homebrew `max` can't OOM the view (B10).
+	// render cost so an unbounded/garbage homebrew `max` can't OOM the view.
 	const PIP_CAP = 20;
 
 	// effects grouped into Buffs / Debuffs / Resources sections
@@ -210,12 +210,12 @@
 			</div>
 			{#each effectGroups.resources as r (r.iid)}
 				{@const spent = combat.resources.resourceSpent(r.id)}
-				<!-- the NAME is the "use one" action (UBUG-8), the resource analogue of casting a spell
-				     row; the pips beside it set the count manually (restore / arbitrary) and the ✕ drops
+				<!-- the NAME is the "use one" action, the resource analogue of casting a spell row;
+				     the pips beside it set the count manually (restore / arbitrary) and the ✕ drops
 				     the pool. Three real buttons side by side rather than one row-button with spans
-				     inside it: interactive content nested in a `<button>` is invalid, and it is why the
-				     row swallowed the tab stops of everything it contained — so a resource-borne effect
-				     could be added and not removed without a mouse. -->
+				     inside it: interactive content nested in a `<button>` is invalid, and it is why
+				     the row swallowed the tab stops of everything it contained — so a resource-borne
+				     effect could be added and not removed without a mouse. -->
 				<div class="resource-row">
 					<button
 						class="resource-use"
@@ -245,7 +245,7 @@
 						</span>
 						<span class="resource-count">{r.max - spent}/{r.max}</span>
 					{:else if Number.isFinite(r.max)}
-						<!-- too many to draw as pips (B10): numeric counter only -->
+						<!-- too many to draw as pips: numeric counter only -->
 						<span class="resource-count">{r.max - spent}/{r.max}</span>
 					{:else}
 						<!-- unlimited pool (`inf` max): no pips, count = uses since recharge -->
@@ -271,8 +271,8 @@
 		</div>
 	{/if}
 	{#if derivedEffects.groups.length}
-		<!-- B14: content-borne item/feature contributions — read-only (they follow equip/feature
-		     state, not user CRUD), read from sheet.facts (D7), never re-parsed here. -->
+		<!-- content-borne item/feature contributions — read-only (they follow equip/feature state,
+		     not user CRUD), read from sheet.facts, never re-parsed here. -->
 		<div class="effect-section">
 			<div class="section-head">{$_('combat.effects.fromItems')}</div>
 			{#each derivedEffects.groups as g (g.source)}
@@ -380,7 +380,7 @@
 		flex: none;
 	}
 	/* tag pill — pos/neg share the box (identical height); modifier names avoid the row `.r` collision */
-	/* B14: derived (item/feature) contributions row — name left, mechanical tags wrapping right */
+	/* derived (item/feature) contributions row — name left, mechanical tags wrapping right */
 	.derived-effect-row {
 		display: flex;
 		align-items: baseline;
@@ -489,9 +489,9 @@
 		color: var(--color-text);
 		font-weight: 600;
 	}
-	/* resource row: the NAME is the "use one" button (UBUG-8) and it fills the row, so the row still
-	   reads as one clickable thing and highlights on hover like a spell / action row; margin bleed
-	   makes the tint span full width. */
+	/* resource row: the NAME is the "use one" button and it fills the row, so the row still reads
+	   as one clickable thing and highlights on hover like a spell / action row; margin bleed makes
+	   the tint span full width. */
 	.resource-row {
 		display: flex;
 		align-items: center;

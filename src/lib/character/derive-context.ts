@@ -60,9 +60,9 @@ export interface EffectCtxDeps {
 	abilityByClass: Record<string, Ability>;
 }
 
-/** Build the `(state) => EffectCtx` the resolve stage calls. See the file header for the live-getter
- *  contract. `scoped` memoizes the per-class `spellcasting_mod` ctx (SPEC4): a token carried by a
- *  class's row/feature reads THAT class's casting mod, anything else the primary caster's. */
+/** Build the `(state) => EffectCtx` the resolve stage calls. See the file header for the
+ *  live-getter contract. `scoped` memoizes the per-class `spellcasting_mod` ctx: a token carried by
+ *  a class's row/feature reads THAT class's casting mod, anything else the primary caster's. */
 export function makeEffectCtxFactory(deps: EffectCtxDeps): (state: ResolveState) => EffectCtx {
 	const {
 		character,
@@ -88,8 +88,8 @@ export function makeEffectCtxFactory(deps: EffectCtxDeps): (state: ResolveState)
 			},
 			baseSpeed,
 		};
-		// a manual play-state max (play.hp.max) REPLACES the computed base and the hp_max effects still
-		// fold on top of it (A14) — the same rule the bar, the clamp and the plugin ctx use, so
+		// a manual play-state max (play.hp.max) REPLACES the computed base and the hp_max effects
+		// still fold on top of it — the same rule the bar, the clamp and the plugin ctx use, so
 		// `is_bloodied` cannot cross its threshold at a number the rest of the app disagrees with
 		const hpMaxLive = (): number =>
 			effectiveHpMax(character.play.hp.max ?? null, {

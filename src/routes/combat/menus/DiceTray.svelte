@@ -48,7 +48,7 @@
 		<Roller {diceTray} onroll={combat.recordTrayRolls} />
 	</div>
 	<!-- the tray's own result readout: the same RollRow the toast and the log mount, so the roll you
-	     just built reads identically to the roll you re-read later (UBUG-20) -->
+	     just built reads identically to the roll you re-read later -->
 	{#if log[0]}
 		<div class="roll-history"><RollRow model={rollToastModel(log[0], $_)} /></div>
 	{/if}

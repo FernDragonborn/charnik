@@ -97,7 +97,7 @@ export const classSchema = baseRow.extend({
 	hit_die: HitDie,
 	primary_ability: optStr, // comma list of Ability
 	// Every SRD class has exactly 2 save proficiencies, but the schema allows 1..6 so a homebrew
-	// class with a different count isn't rejected (E6 — additive, SRD data still validates).
+	// class with a different count isn't rejected (additive, SRD data still validates).
 	saves: csvList(z.array(Ability).min(1).max(6)),
 	caster: enumDefault(CasterType, 'none'),
 	/** Multiclass share (defaults follow `caster` if blank — resolved in the rules layer). */
@@ -146,10 +146,10 @@ export const classFeatureSchema = baseRow.extend({
 	class_id: reqStr,
 	level: z.coerce.number().int().min(1).max(20),
 	subclass_id: optStr,
-	/** N4a: skill-expertise CHOICES this feature unlocks, a ladder of `count@level` steps
-	 *  (`level-gate.ts`) so ONE feature row can carry a progressive grant (SRD models Rogue Expertise
-	 *  as a single L1 row that also grants +2 at L6 → `"2@1,2@6"`; Bard 2024 `"2@2,2@9"`, 2014
-	 *  `"2@3,2@10"`). Curated onto the row like `effects` (not in the prose); empty → 0. */
+	/** skill-expertise CHOICES this feature unlocks, a ladder of `count@level` steps
+	 *  (`level-gate.ts`) so ONE feature row can carry a progressive grant (SRD models Rogue
+	 *  Expertise as a single L1 row that also grants +2 at L6 → `"2@1,2@6"`; Bard 2024 `"2@2,2@9"`,
+	 *  2014 `"2@3,2@10"`). Curated onto the row like `effects` (not in the prose); empty → 0. */
 	expertise_slots: optStr,
 	skill_slots: optStr,
 	/** MASTERY-HALF: weapon-mastery CHOICES this feature unlocks, in the same ladder `expertise_slots`
@@ -210,9 +210,9 @@ export const subclassSchema = baseRow.extend({
 	ritual_source: RitualSourceColumn,
 	/** Class level at which this subclass's spellcasting comes online (e.g. 3 for EK/AT). */
 	caster_from_level: optInt,
-	/** Which class's spell LIST this subclass draws from — a comma list of bare class ids (B25).
-	 *  RAW an Eldritch Knight / Arcane Trickster learns from the WIZARD list, not the Fighter's or
-	 *  Rogue's (they have none), so access can't be inferred from `class_id`. Data, never a class-name
+	/** Which class's spell LIST this subclass draws from — a comma list of bare class ids. RAW an
+	 *  Eldritch Knight / Arcane Trickster learns from the WIZARD list, not the Fighter's or Rogue's
+	 *  (they have none), so access can't be inferred from `class_id`. Data, never a class-name
 	 *  branch in code: a homebrew subclass naming two lists gets their union. Blank → the subclass
 	 *  reaches only what `spell_lists` rows grant it directly. */
 	spell_list: optStr,

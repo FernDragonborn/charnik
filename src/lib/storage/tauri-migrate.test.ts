@@ -7,11 +7,12 @@ import * as fs from '@tauri-apps/plugin-fs';
 import { invoke } from '@tauri-apps/api/core';
 
 /*
- * T3: the data-folder MOVE/MERGE orchestration (walkTree → copyFilesInto → verify → finalizeMove).
- * The pure diff math (migrate.ts) is already covered; this drives the SEQUENCING + rollback + pointer
- * swap over an in-memory filesystem behind the Tauri-fs mocks, so the "move my data folder" user story
- * is exercised end-to-end: happy move, target-inside-source guard, copy-failure rollback (source left
- * intact, half-copy swept), verify-failure rollback, cleanup-only failure, and a real merge.
+ * the data-folder MOVE/MERGE orchestration (walkTree → copyFilesInto → verify → finalizeMove). The
+ * pure diff math (migrate.ts) is already covered; this drives the SEQUENCING + rollback + pointer
+ * swap over an in-memory filesystem behind the Tauri-fs mocks, so the "move my data folder" user
+ * story is exercised end-to-end: happy move, target-inside-source guard, copy-failure rollback
+ * (source left intact, half-copy swept), verify-failure rollback, cleanup-only failure, and a real
+ * merge.
  */
 const h = vi.hoisted(() => {
 	const files = new Map<string, { size: number; mtime: number }>();

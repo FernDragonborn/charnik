@@ -1,6 +1,6 @@
 <script lang="ts">
-	// DEV-ONLY LIVE PROBE (audit-dec-18 N1, N3, T5) — what page script can make of the data folder
-	// and the table's question window, asked of the built app the way hostile script would ask it.
+	// DEV-ONLY LIVE PROBE — what page script can make of the data folder and the table's question
+	// window, asked of the built app the way hostile script would ask it.
 	//
 	// Every check states the SAFE answer, so a FAIL is the hole still open. Three parts, by `?part=`:
 	//   - `file` (default): a file written into the data folder offered as the data folder, then
@@ -16,10 +16,10 @@
 	//     failed custom-protocol request switches it for the page's life), and the ACL and the durable
 	//     write asked again over it; then `file`; then a navigation away set from script, past the
 	//     layout's link handler, which only the Rust navigation guard can hold.
-	//   - `move` (audit-dec-18 N3): a real move out of a SCRATCH data folder — never
-	//     the default one, whose deletion the move ends with — to the folder the picker is answered
-	//     with, the app reloaded the way Settings reloads it, then a character saved: it must land in
-	//     the new folder, and the old one must be gone. The pointer stays on the new folder.
+	//   - `move`: a real move out of a SCRATCH data folder — never the default one, whose deletion
+	//     the move ends with — to the folder the picker is answered with, the app reloaded the way
+	//     Settings reloads it, then a character saved: it must land in the new folder, and the old
+	//     one must be gone. The pointer stays on the new folder.
 	//   - `alive`: only that the page still answers a timer once the layout has loaded everything in
 	//     the data folder — run with a fixture that once hung the startup (two themes
 	//     with one long name). A hung main thread writes no report at all.

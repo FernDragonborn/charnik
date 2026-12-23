@@ -42,8 +42,8 @@ export interface CastPool {
  *  Referenced everywhere the pact pool is spent / reset / rendered (one-name-per-fact). */
 export const PACT_SLOT_KEY = 'pact';
 
-/** What casting a spell should do to the leveled slot pools (AUDIT A17): spend `key` (a
- *  `spellSlotsSpent` key, "1".."9" or `pact`), do nothing (`null`), or refuse with `block`. */
+/** What casting a spell should do to the leveled slot pools: spend `key` (a `spellSlotsSpent` key,
+ *  "1".."9" or `pact`), do nothing (`null`), or refuse with `block`. */
 /** `block` is facts, not a sentence: this module has no locale (the reason `PrepareAttempt` is). */
 export type SlotSpend = { key: string } | { block: SaidText } | null;
 
@@ -345,7 +345,7 @@ export interface PreparableSpell {
 
 /** Spells that count toward the prepared CAP: leveled + toggled-on. Always-prepared spells (domain,
  *  feat, subclass) are free and NEVER counted — the single source both the combat sheet and the
- *  spellbook use, so their caps can't diverge (D13). */
+ *  spellbook use, so their caps can't diverge. */
 export function preparedLeveledCount(spells: readonly PreparableSpell[]): number {
 	return spells.filter((s) => s.prepared && !s.alwaysPrepared).length;
 }
@@ -358,8 +358,8 @@ export function preparedLeveledCount(spells: readonly PreparableSpell[]): number
 export type PrepareAttempt = { ok: true } | { ok: false; message?: SaidText };
 
 /** Whether a spell's `prepared` flag may flip, enforcing the leveled cap. Cantrips are always known
- *  and always-prepared spells are fixed, so neither can be toggled. Pure — the caller flips on `ok`.
- *  Shared by the combat sheet and the spellbook so both enforce identical rules (D13). */
+ *  and always-prepared spells are fixed, so neither can be toggled. Pure — the caller flips on
+ *  `ok`. Shared by the combat sheet and the spellbook so both enforce identical rules. */
 export function canTogglePrepared(
 	entry: PreparableSpell | undefined,
 	isCantrip: boolean,

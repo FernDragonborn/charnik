@@ -2,12 +2,12 @@
 	// The roll-log history menu (overlay.kind === 'log'). Reads the shared combat view-model's roll
 	// subsystem (combat.journal.log).
 	//
-	// Each entry is the SAME `RollRow` the toast mounts, not a lookalike (UBUG-20): the log used to
-	// print the roller's internal `expr` plus a dimmed "drop d20(N)" line, so the surface you go to
-	// precisely to re-read a roll was the worst rendering of the four. The attacks one action made
-	// share a card, a column each, and every throw keeps its OWN live controls: amend this d20, reroll
-	// this damage. An action and what followed from it share a bracket instead of each sitting under
-	// its own rule.
+	// Each entry is the SAME `RollRow` the toast mounts, not a lookalike: the log used to print the
+	// roller's internal `expr` plus a dimmed "drop d20(N)" line, so the surface you go to precisely
+	// to re-read a roll was the worst rendering of the four. The attacks one action made share a
+	// card, a column each, and every throw keeps its OWN live controls: amend this d20, reroll this
+	// damage. An action and what followed from it share a bracket instead of each sitting under its
+	// own rule.
 	import { combat } from '../combat-view-model.svelte';
 	import { playLayout } from '../play-layout.svelte';
 	import { ROLL_LAYOUT, rollToastModel } from '#lib/dice/roll-toast.ts';
@@ -29,7 +29,7 @@
 	const actions = $derived(actionRuns(combat.journal.log));
 	/** What the GM is waiting on stands above the rolls, with every answer — the tray among them,
 	 *  which the playbar has no room to offer. */
-	// the queue: every request waiting, oldest first, each with every answer (P12, P35)
+	// the queue: every request waiting, oldest first, each with every answer
 	const asked = $derived(table.asks.requests);
 
 	/** An act and what followed from it: the act stays in view, what it led to folds away —

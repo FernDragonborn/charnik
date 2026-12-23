@@ -2188,7 +2188,7 @@ mod tests {
         let declined_key = declined.key().clone();
         declined.leave().await;
 
-        // the same key knocking again is refused without asking the GM a second time (audit T2)
+        // the same key knocking again is refused without asking the GM a second time
         let (emit, mut events) = listening();
         let again = Again {
             key: declined_key,

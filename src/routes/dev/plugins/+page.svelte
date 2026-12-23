@@ -1,8 +1,8 @@
 <script lang="ts">
-	// DEV-ONLY preview of Settings ▸ Plugins (PLG-2c). The real tab is desktop-gated (plugins are
-	// discovered from the dataDir), so this route force-seeds the store with fake discovered
-	// plugins in every status — broken / needs-consent / code-changed / disabled / enabled — to
-	// exercise the list AND the consent dialog in a plain browser. Open /dev/plugins.
+	// DEV-ONLY preview of Settings ▸ Plugins. The real tab is desktop-gated (plugins are discovered
+	// from the dataDir), so this route force-seeds the store with fake discovered plugins in every
+	// status — broken / needs-consent / code-changed / disabled / enabled — to exercise the list
+	// AND the consent dialog in a plain browser. Open /dev/plugins.
 	import PluginsSettings from '#lib/components/settings/PluginsSettings.svelte';
 	import PluginNeeds from '#lib/components/PluginNeeds.svelte';
 	import { ISSUE_KEY, type EffectIssue } from '#lib/effects/token-parser.ts';

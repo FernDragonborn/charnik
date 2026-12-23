@@ -378,7 +378,7 @@ async function casterGraphOf(): Promise<ContentGraph> {
 			`flat_heal,5.5e,${S},Flat Heal,1,evocation,action,Touch,Instantaneous,V S,false,auto,,70,heal:per_slot(10),`,
 			// a COUNT spell (Scorching Ray-style): its ray count scales as an absolute total (items 1/8)
 			`scorch,5.5e,${S},Scorch,2,evocation,action,120 ft,Instantaneous,V S,false,attack,,2d6 fire,count:slot+1,`,
-			// a count a pack typo makes a hundred million (audit-dec-18 M5)
+			// a count a pack typo makes a hundred million
 			`flood,5.5e,${S},Flood,2,evocation,action,120 ft,Instantaneous,V S,false,attack,,2d6 fire,count:100000000,`,
 			// a COUNT cantrip (Eldritch Blast): scales BEAMS not die size → must not die-multiply (item 9)
 			`blast,5.5e,${S},Blast,0,evocation,action,120 ft,Instantaneous,V S,false,attack,,1d10 force,"count:step(level, 1->1, 5->2, 11->3, 17->4)",`,
@@ -1017,8 +1017,8 @@ describe('CombatVM · stateCatalog uses the character system (CVM-bug2)', () => 
 		const cat = combat.effects.stateCatalog;
 		expect(cat.some((c) => c.conditionId !== null)).toBe(true);
 		expect(cat.some((c) => c.conditionId === null && c.ref !== null)).toBe(true);
-		// exhaustion is the one condition kept out: it is a stepper, and a row saying only "on" would
-		// double-count with it (D19)
+		// exhaustion is the one condition kept out: it is a stepper, and a row saying only "on"
+		// would double-count with it
 		expect(cat.find((c) => c.conditionId === 'exhaustion')).toBeUndefined();
 	});
 
@@ -2443,9 +2443,9 @@ describe('PanelLayout · a saved layout is reconciled with the panels that exist
 });
 
 /*
- * UBUG-11 — a class action that says "make two Unarmed Strikes" MAKES them. The verb fires the real
- * attack path, so each strike carries the same to-hit and damage a tap on the Attacks panel would;
- * the whole flurry costs the option's ONE bonus action, never one per strike.
+ * a class action that says "make two Unarmed Strikes" MAKES them. The verb fires the real attack
+ * path, so each strike carries the same to-hit and damage a tap on the Attacks panel would; the
+ * whole flurry costs the option's ONE bonus action, never one per strike.
  */
 describe('CombatVM · an action that attacks (UBUG-11)', () => {
 	const flurry = (over: Partial<ResourceOption> = {}): ResourceOption => ({

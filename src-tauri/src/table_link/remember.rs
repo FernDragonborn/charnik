@@ -543,7 +543,7 @@ mod tests {
         let _ = fs::remove_dir_all(folder);
     }
 
-    /* audit-dec-18 T1: the remembered-table file alone decided who sat again */
+    /* the remembered-table file alone decided who sat again */
     #[test]
     fn a_let_in_the_gm_did_not_sign_is_not_seated_again() {
         let (shelf, folder) = shelf();

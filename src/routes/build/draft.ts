@@ -315,9 +315,9 @@ export function draftFromCharacter(char: Character): DraftState {
 				entry.spellbook ? [[entry.spell, { ...entry.spellbook, prepared: entry.prepared }]] : [],
 			),
 		),
-		// restore the per-slot ASI/feat picks so a level-up shows already-filled slots and re-derives
-		// their boosts from the slots (never re-offers + double-applies them — UBUG-13). Old saves have
-		// empty maps → slots open blank and their boosts stay carried flat via `edit.boosts`.
+		// restore the per-slot ASI/feat picks so a level-up shows already-filled slots and
+		// re-derives their boosts from the slots (never re-offers + double-applies them). Old saves
+		// have empty maps → slots open blank and their boosts stay carried flat via `edit.boosts`.
 		slotFeats: { ...char.build.slotPicks.feats },
 		slotAsi: { ...char.build.slotPicks.asi },
 		slotFeatAbility: { ...char.build.slotPicks.featAbility },

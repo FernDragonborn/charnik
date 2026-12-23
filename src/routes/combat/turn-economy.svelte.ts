@@ -39,7 +39,7 @@ export class TurnEconomy {
 	private getSheet = () => this.host().sheet;
 	private act: TurnEconomyHost['act'] = (action) => this.host().act(action);
 
-	/** Incapacitated → can't take actions/reactions/bonus actions (a rule-based block, B9). */
+	/** Incapacitated → can't take actions/reactions/bonus actions (a rule-based block). */
 	incapacitated = $derived.by<boolean>(() => {
 		const c = this.getCharacter();
 		const sheet = this.getSheet();
@@ -68,8 +68,8 @@ export class TurnEconomy {
 
 	/** End the turn: refresh every slot, advance the round counter, expire round-timed effects. */
 	nextTurn = () => this.act(nextTurn);
-	/** B19: pass time OUT of combat. Callers pass 1 / 10 / 100 / 600 for a round / minute /
-	 *  10 minutes / hour. */
+	/** Pass time OUT of combat. Callers pass 1 / 10 / 100 / 600 for a round / minute / 10 minutes /
+	 *  hour. */
 	advanceTime = (rounds: number) => this.act((c, ctx) => advanceTime(c, { rounds }, ctx));
 
 	/** Has the player marked this granted roll as used this turn? */

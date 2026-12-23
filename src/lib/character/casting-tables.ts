@@ -42,7 +42,7 @@ export function castingCounts(
 	level: number,
 	systems: string[],
 ): { cantrips: number | undefined; prepared: number | undefined; book: number | undefined } {
-	// FILL-DOWN (E5): a class_casting table may be sparse (rows only where counts change). Use the
+	// FILL-DOWN: a class_casting table may be sparse (rows only where counts change). Use the
 	// highest defined level ≤ the target — a gap means "unchanged since the last row", NOT zero.
 	let best: {
 		level: number;

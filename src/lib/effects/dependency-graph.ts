@@ -75,7 +75,7 @@ export function writeKeyOf(p: ParsedEffect): DepKey | null {
  *  LIVE (records/Set are stable references mutated in place; use getters for scalar snapshots),
  *  so a guard evaluated mid-resolve sees exactly the values already resolved. */
 export interface ResolveState {
-	/** Effective ability scores/mods, updated as each ability node folds (SPEC2). */
+	/** Effective ability scores/mods, updated as each ability node folds. */
 	scores: Record<Ability, number>;
 	mods: Record<Ability, number>;
 	/** Folded max HP including hp_max-writing effects (what `is_bloodied`/`hp_percent` guards read).
@@ -105,10 +105,10 @@ export interface ResolveArgs {
 }
 
 export interface DependencyResolved {
-	/** The guard-stripped survivors + condition expansions — what every consumer reads (B21). */
+	/** The guard-stripped survivors + condition expansions — what every consumer reads. */
 	effects: ActiveEffect[];
 	issues: EffectIssue[];
-	/** A10: effective ability scores as `Computed` (traced, clamped 0..30). */
+	/** Effective ability scores as `Computed` (traced, clamped 0..30). */
 	abilities: Record<Ability, Computed>;
 	/** hp_max base (pre-effect) folded at the final CON — the seed the sheet's hp_max stat folds from. */
 	hpMaxBase: Computed;
@@ -131,8 +131,8 @@ export interface Inst {
 	writeKey: DepKey | null;
 	reads: DepKey[];
 	/** Expansion child: the condition id it came from + the condition row's label. Children exist
-	 *  ONCE per condition id (A11: the same condition from two sources applies once); they apply
-	 *  iff the id made it into `state.conditions` (any applier survived its guard). */
+	 *  ONCE per condition id (the same condition from two sources applies once); they apply iff the
+	 *  id made it into `state.conditions` (any applier survived its guard). */
 	condId?: string;
 	condLabel?: string;
 	disposition: 'pending' | 'applied' | 'dropped' | 'inert';

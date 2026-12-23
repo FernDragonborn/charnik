@@ -2,14 +2,13 @@
  * The aggregator: character + loaded content + rules core + effects engine → the full set
  * of derived stats a sheet renders. One call, `deriveSheet(character, graph)`.
  *
- * This is the glue seam — it resolves the character's `type:source:id` refs against the
- * content graph, runs the pure rules math on the resulting numbers, and layers active
- * effects through `applyEffects`. Ability scores flow through the SAME fold/clamp pipeline
- * as every other stat (A10): base + boosts + score-targeting effects fold into a traced,
- * clamped `Computed`, resolved in DEPENDENCY order by the effects DAG (a guarded ability
- * bonus, a rage that raises max HP feeding `is_bloodied` — see effects/dependency-graph.ts). Missing
- * referenced content is skipped gracefully (loader already flagged it) — the sheet computes
- * with what it can.
+ * This is the glue seam — it resolves the character's `type:source:id` refs against the content
+ * graph, runs the pure rules math on the resulting numbers, and layers active effects through
+ * `applyEffects`. Ability scores flow through the SAME fold/clamp pipeline as every other stat:
+ * base + boosts + score-targeting effects fold into a traced, clamped `Computed`, resolved in
+ * DEPENDENCY order by the effects DAG (a guarded ability bonus, a rage that raises max HP feeding
+ * `is_bloodied` — see effects/dependency-graph.ts). Missing referenced content is skipped
+ * gracefully (loader already flagged it) — the sheet computes with what it can.
  *
  * Every field is a `Computed` ({value, trace, notes}), so the UI explains any number.
  *
@@ -114,27 +113,27 @@ export interface CharacterSheet {
 	 *  SPEC10 channel content-health merges with loader issues. Empty on a clean sheet. */
 	deriveIssues: EffectIssue[];
 	/** The guard-resolved, condition-expanded effect list (the ONE resolve stage's output) — the
-	 *  roll path / action economy read THIS, never raw `play.effects` (B21). Empty when
-	 *  effects-auto is off. */
+	 *  roll path / action economy read THIS, never raw `play.effects`. Empty when effects-auto is
+	 *  off. */
 	resolvedEffects: ActiveEffect[];
-	/** The typed-facts view of `resolvedEffects` (parsed once, values resolved once — D7): what
-	 *  every consumer outside the stat folds reads (roll path, action economy, panels). */
+	/** The typed-facts view of `resolvedEffects` (parsed once, values resolved once): what every
+	 *  consumer outside the stat folds reads (roll path, action economy, panels). */
 	facts: EffectFacts;
-	/** The post-derive L2 snapshot ctx (final build vars + live play getters), for CAST-TIME evaluation
-	 *  that needs sheet vars plus the ephemeral `slot`/`spell_level` — upcast wraps it with
-	 *  `withCastSlot` (UPCAST §4/§5). `undefined` when effects-auto is off (N6: no auto-scaling — the
-	 *  cast falls back to base damage + prose), so a consumer gates on its presence. */
+	/** The post-derive L2 snapshot ctx (final build vars + live play getters), for CAST-TIME
+	 *  evaluation that needs sheet vars plus the ephemeral `slot`/`spell_level` — upcast wraps it
+	 *  with `withCastSlot`. `undefined` when effects-auto is off (no auto-scaling — the cast falls
+	 *  back to base damage + prose), so a consumer gates on its presence. */
 	castCtx?: ExprContext;
 }
 
-/** A4: armor with the stealth-disadvantage flag synthesizes a `disadvantage:skill.stealth` FACT so
- *  it reaches BOTH the hover note and the actual Hide roll (deduped by target+source, like a token). */
+/** Armor with the stealth-disadvantage flag synthesizes a `disadvantage:skill.stealth` FACT so it
+ *  reaches BOTH the hover note and the actual Hide roll (deduped by target+source, like a token). */
 export function deriveSheet(
 	character: Character,
 	graph: ContentGraph,
-	// B15: source/collision filter. Kept a PARAMETER (not an import) so derive stays framework-
-	// agnostic and testable; the VMs pass `isRowActive` (reactive over the source config), tests
-	// default to all-active. Applied once at gather, never per-stat.
+	// source/collision filter. Kept a PARAMETER (not an import) so derive stays framework-agnostic
+	// and testable; the VMs pass `isRowActive` (reactive over the source config), tests default to
+	// all-active. Applied once at gather, never per-stat.
 	isActive: (row: LoadedRow) => boolean = () => true,
 ): CharacterSheet {
 	const missing: string[] = [];
@@ -186,8 +185,8 @@ export function deriveSheet(
 	// Build it from the base state — the same `makeCtx` factory, fed base scores.
 	if (!effCtx) effCtx = makeCtx(baseResolveState(scores, maxHpBase.value));
 
-	// the ONE typed-facts object (D7): every token parsed + value-resolved once; every consumer
-	// below (and the roll path / action economy through the sheet) reads THIS, never a re-scan.
+	// the ONE typed-facts object: every token parsed + value-resolved once; every consumer below
+	// (and the roll path / action economy through the sheet) reads THIS, never a re-scan.
 	const facts = collectFacts(resolvedEffects, effCtx, issues, isEffectTargetSupported);
 	// L3 plugin PRE-PASS (stage 2½ — between resolve and the fold); a no-op with no plugin tokens.
 	if (character.play.autoCalc && resolvedEffects.length)

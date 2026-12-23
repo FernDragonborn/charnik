@@ -3,11 +3,12 @@
  * half). It adapts the character's derived numbers into the `ExprContext` the pure evaluator reads,
  * so a token like `flat_bonus:damage+ceil(class_level.rogue/2)d6` resolves against the real sheet.
  *
- * Split by lifetime, mirroring docs/internals/plugins.md §4.2: BUILD vars (level, ability mods/scores, class
- * levels…) change only on a build edit; PLAY vars (hp, flags, resources, enums) change constantly.
- * EXPR-2 passes only `build`; EXPR-3 fills `play` for condition guards. Absent-but-whitelisted vars
- * resolve to 0 / false / no-match (SPEC4) — the evaluator already treats `undefined` that way, so a
- * resolver returns `undefined` for a name it doesn't carry rather than guessing.
+ * Split by lifetime, mirroring docs/internals/plugins.md §4.2: BUILD vars (level, ability
+ * mods/scores, class levels…) change only on a build edit; PLAY vars (hp, flags, resources, enums)
+ * change constantly. EXPR-2 passes only `build`; EXPR-3 fills `play` for condition guards.
+ * Absent-but-whitelisted vars resolve to 0 / false / no-match — the evaluator already treats
+ * `undefined` that way, so a resolver returns `undefined` for a name it doesn't carry rather than
+ * guessing.
  */
 import { ABILITY_IDS, type Ability, type ArmorType } from '../rules/core';
 import {
@@ -29,7 +30,7 @@ export interface BuildVars {
 	/** Class level keyed by BARE class id (`class_level.monk`). */
 	classLevels: Record<string, number>;
 	/** The active/primary caster's casting-stat modifier (0 for a non-caster). A token carried by a
-	 *  specific class's feature reads THAT class's mod instead — see `withSpellcastingMod` (SPEC4). */
+	 *  specific class's feature reads THAT class's mod instead — see `withSpellcastingMod`. */
 	spellcastingMod: number;
 	/** Species walking speed pre-effect (`base_speed`). */
 	baseSpeed: number;
@@ -142,9 +143,9 @@ export function makeExprContext(build: BuildVars, play?: PlayVars): ExprContext 
 	};
 }
 
-/** Wrap a sheet ctx with the CAST-EPHEMERAL upcast vars (UPCAST §4): the `slot` a spell is cast from
- *  and its own `spell_level`. These live ONLY here, never in the persistent derive ctx (B1: a slot in
- *  the derive ctx would make every passive feature read a garbage slot→0). Every other variable passes
+/** Wrap a sheet ctx with the CAST-EPHEMERAL upcast vars: the `slot` a spell is cast from and its
+ *  own `spell_level`. These live ONLY here, never in the persistent derive ctx (a slot in the
+ *  derive ctx would make every passive feature read a garbage slot→0). Every other variable passes
  *  through to `base`, so an upcast formula can still read `spellcasting_mod`, ability mods, etc. */
 export function withCastSlot(base: ExprContext, slot: number, spellLevel: number): ExprContext {
 	return {

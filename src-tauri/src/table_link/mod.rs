@@ -468,7 +468,7 @@ pub async fn table_link_join(
         None => route_sentence(&locale, "joinRoute.direct", None),
     };
     // the invitation's name is whatever its maker typed; the digits of its GM key are what the GM
-    // can read out, so a swapped invitation shows digits the GM does not have (audit-dec-18 T4)
+    // can read out, so a swapped invitation shows digits the GM does not have
     let Ok(gm) = invite.id.parse::<iroh::EndpointId>() else {
         return unavailable(Unavailable::BadInvite);
     };

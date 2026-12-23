@@ -136,7 +136,7 @@
 				? searchContent(nameIndex, textIndex, query, {
 						editions: app.activeEditions,
 						locale: app.activeLocale,
-					}) // B5: two-dimensional source filter — hide rows from a disabled file/source or the
+					}) // two-dimensional source filter — hide rows from a disabled file/source or the
 						// losing side of a resolved collision, same as the compendium/builders. Results are
 						// ≤ limit, so resolving each back to its row via the graph is cheap.
 						.filter((r) => {

@@ -1,9 +1,9 @@
 <script lang="ts">
 	// Content-health diagnostics — surfaces the loader's findings to the USER (not just the dev
-	// previews): malformed rows, unresolved spell_lists joins, partial translations (LOC-CHECK), plus
-	// files missing metadata (source/license) or with a drifted #content-hash. Read-only; the loader
-	// already computes everything (graph.issues / metaIssues / driftItems), this just presents it.
-	// Two effect-token layers merge in (SPEC10): static authoring lint over every loaded row's
+	// previews): malformed rows, unresolved spell_lists joins, partial translations (LOC-CHECK),
+	// plus files missing metadata (source/license) or with a drifted #content-hash. Read-only; the
+	// loader already computes everything (graph.issues / metaIssues / driftItems), this just
+	// presents it. Two effect-token layers merge in: static authoring lint over every loaded row's
 	// tokens, and the OPEN character's derive-time issues published by the combat page.
 	import Icon from '../Icon.svelte';
 	import { _ } from '#lib/i18n/index.ts';

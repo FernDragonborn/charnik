@@ -128,7 +128,7 @@ describe('renderContentMarkdownInline', () => {
 	});
 });
 
-/* audit-dec-18 P1, P4, P5, P6 — prose a pack ships that hung or crashed the screen showing it */
+/* prose a pack ships that hung or crashed the screen showing it */
 describe('prose the renderer cannot be trusted with', () => {
 	const fast = (render: () => string, limit = 1500): string => {
 		// the best of three: a busy machine slows one run, a hang is slow in every one

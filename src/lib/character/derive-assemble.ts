@@ -81,8 +81,8 @@ function conditionSaid(id: string, known: Iterable<string>): SaidText {
 	};
 }
 
-/** A16: an `apply_condition:<id>` whose condition has no row in the active edition would set a
- *  PHANTOM flag silently (a typo'd id matches nothing). Surface it as a content-health issue with a
+/** An `apply_condition:<id>` whose condition has no row in the active edition would set a PHANTOM
+ *  flag silently (a typo'd id matches nothing). Surface it as a content-health issue with a
  *  did-you-mean. A real edition-matched condition with an empty effects column is legitimate. */
 function flagPhantomConditions(
 	facts: EffectFacts,
@@ -111,8 +111,8 @@ interface ArmorSpellBlockInput {
 	issues: EffectIssue[];
 }
 
-/** B9: worn armor you lack proficiency with blocks spellcasting (RAW canonical rule-block). Grants
- *  come from the character's classes plus any feature that granted one; lenient — undeclared classes
+/** Worn armor you lack proficiency with blocks spellcasting (RAW canonical rule-block). Grants come
+ *  from the character's classes plus any feature that granted one; lenient — undeclared classes
  *  stay proficient with all armor. */
 function applyArmorSpellBlock({
 	spellcasting,
@@ -288,10 +288,10 @@ export function assembleSheet(input: AssembleInput): CharacterSheet {
 	// through the seam like every other stat (Toughness, Aid → `flat_bonus:hp_max+N`).
 	const maxHp = applyEffects('hp_max', maxHpBase, facts);
 
-	// the base L2 ctx (a bare synthetic effect — no per-effect spellcasting scoping): resource-option
-	// formulas resolve against it here, AND it's the post-derive snapshot the cast layer wraps for
-	// upcast (UPCAST §5). Always present now — built from base state even with auto-calc off (the toggle
-	// gates effect LAYERS, not spell mechanics like upcast; N6).
+	// the base L2 ctx (a bare synthetic effect — no per-effect spellcasting scoping):
+	// resource-option formulas resolve against it here, AND it's the post-derive snapshot the cast
+	// layer wraps for upcast. Always present now — built from base state even with auto-calc off
+	// (the toggle gates effect LAYERS, not spell mechanics like upcast).
 	const baseCtx = ctxOf(effCtx, { source: '', layer: 'feature', tokens: [] });
 
 	const { carryingCapacity, carriedLb, speed } = deriveLoadAndSpeed(input, statInputs);
@@ -338,7 +338,7 @@ export function assembleSheet(input: AssembleInput): CharacterSheet {
 			ctx: baseCtx,
 		}),
 		spellcasting,
-		missing: [...new Set(missing)], // dedupe: the same ref can be missing from several scans (D19)
+		missing: [...new Set(missing)], // dedupe: the same ref can be missing from several scans
 		deriveIssues: issues,
 		resolvedEffects,
 		facts,

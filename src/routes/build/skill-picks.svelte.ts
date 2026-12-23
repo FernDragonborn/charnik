@@ -187,7 +187,7 @@ export class SkillPicks {
 		this.classSkillCount === 0 ||
 		this.classSkillOptions.includes(skill);
 
-	/** N4a: expertise slots the drafted classes' features unlock (Rogue L1+L6, Bard L3+L10). */
+	/** Expertise slots the drafted classes' features unlock (Rogue L1+L6, Bard L3+L10). */
 	private expertiseSlots = $derived.by(() => this.featureSlots('expertise_slots'));
 	expertiseCap = $derived(this.expertiseSlots.length);
 	expertiseUsed = $derived.by(

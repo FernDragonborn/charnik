@@ -3,10 +3,10 @@
 	import { rescueFocus } from '#lib/actions/rescueFocus.ts';
 	import { toolbarKeys } from '#lib/actions/toolbarKeys.ts';
 	import { CLIP_COUNTED, countClipped } from '#lib/actions/countClipped.ts';
-	// The character in one block, for a desktop window dragged small (`internals/ui.md` ▸ A narrow window,
-	// `design-preview/narrow-desktop-variants.html`): who, how hurt, the three numbers
-	// and what is on them. Each opens what stood around it on the wide screen — the name its title line
-	// (D11), the hit points the damage, healing and exhaustion (D5), the armour class what it is made of
+	// The character in one block, for a desktop window dragged small (`internals/ui.md` ▸ A narrow
+	// window, `design-preview/narrow-desktop-variants.html`): who, how hurt, the three numbers and
+	// what is on them. Each opens what stood around it on the wide screen — the name its title
+	// line, the hit points the damage, healing and exhaustion, the armour class what it is made of
 	// and the defenses (D10) — so the block stays one block.
 	import { provenance } from '#lib/actions/provenance.ts';
 	import type { Character } from '#lib/character/schema.ts';
@@ -72,10 +72,10 @@
 		open = open?.what === what ? null : { what, anchor };
 	};
 	const close = () => (open = null);
-	/** How many effect chips the phone's one-line row cannot show (P27). */
+	/** How many effect chips the phone's one-line row cannot show. */
 	let clippedEffects = $state(0);
 	// the hit points' popover hangs from a block that is not there at 0 hit points, where the head
-	// itself is the block (Z3)
+	// itself is the block
 	$effect(() => {
 		if (down && open?.what === OPEN.hp) close();
 	});
@@ -158,8 +158,9 @@
 		</div>
 
 		{#if down}
-			<!-- Z3: at 0 hit points the head IS the wide block, smaller — its tension is the point — and
-			     the way back stands under it at a finger's size: healing, or the revival healing is not -->
+			<!-- at 0 hit points the head IS the wide block, smaller — its tension is the point — and
+			     the way back stands under it at a finger's size: healing, or the revival healing is
+			     not -->
 			<div class="down-block" use:playFromStart><HpPanel {c} {s} fingered /></div>
 			{#if c.play.death}
 				<button type="button" class="down-act" onclick={combat.revive}>
@@ -278,7 +279,8 @@
 					})}
 				</span>
 			{/if}
-			<!-- P27: every chip opens the whole list, what each effect does and how long it lasts, on any tab -->
+			<!-- every chip opens the whole list, what each effect does and how long it lasts, on any
+			     tab -->
 			<!-- newest first: the line scrolls sideways, and what an act just put on must be in sight -->
 			{#each c.play.effects.toReversed() as effect (effect.iid)}
 				<button
@@ -294,7 +296,7 @@
 				</button>
 			{/each}
 		</div>
-		<!-- P27: what the line cannot show is counted at its end, and the count opens all of it -->
+		<!-- what the line cannot show is counted at its end, and the count opens all of it -->
 		<span class="chips-end">
 			<!-- its room is kept while nothing is out of sight: a chip that came and went with the count
 			     changed the row's length under the finger, and every pill jumped (PHONE-PILLS) -->
@@ -385,9 +387,9 @@
 	</HeadPopover>
 {:else if open?.what === OPEN.hp}
 	<HeadPopover anchor={open.anchor} label={$_('combat.hp.hitPoints')} onclose={close}>
-		<!-- D5: what happened to the hit points, and exhaustion as a stepper -->
+		<!-- what happened to the hit points, and exhaustion as a stepper -->
 		{#if playLayout.fingerScreen}
-			<!-- P7: under a finger the hit points are the number pad, and Heal and Temp HP stand in it -->
+			<!-- under a finger the hit points are the number pad, and Heal and Temp HP stand in it -->
 			<HpPad
 				ondone={() => {
 					const back = open?.anchor;
@@ -845,7 +847,7 @@
 	.slim-bar u {
 		background: var(--color-good);
 	}
-	/* a phone (P1): the name takes its own line and the numbers share the one under it */
+	/* a phone: the name takes its own line and the numbers share the one under it */
 	.headline:has(> .down-block) {
 		flex-wrap: wrap;
 	}

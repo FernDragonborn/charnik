@@ -1,7 +1,7 @@
 <script lang="ts">
-	// The narrow layouts' one strip (`internals/ui.md` ▸ A narrow window): the controls
-	// and the turn or the passing of time side by side, sliding sideways when the window is too narrow
-	// for both rather than taking a second row. On a phone the steps of time wait behind the clock (P36).
+	// The narrow layouts' one strip (`internals/ui.md` ▸ A narrow window): the controls and the
+	// turn or the passing of time side by side, sliding sideways when the window is too narrow for
+	// both rather than taking a second row. On a phone the steps of time wait behind the clock.
 	import type { Character } from '#lib/character/schema.ts';
 	import Controls from '../blocks/Controls.svelte';
 	import Turnbar from '../blocks/Turnbar.svelte';
@@ -68,7 +68,7 @@
 	.play-strip > :global(.controls) {
 		display: contents;
 	}
-	/* in a fight the strip BECOMES the turn (P2, D4): the turn takes a line of its own, at full width.
+	/* in a fight the strip BECOMES the turn (D4): the turn takes a line of its own, at full width.
 	   It is a size container, which has no width of its own to give, so it must be handed one */
 	.play-strip.fighting > :global(.turnbar) {
 		flex: 1 1 100%;

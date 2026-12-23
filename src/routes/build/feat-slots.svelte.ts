@@ -3,8 +3,8 @@
  * asks for (a half-feat's ability, a feat's skill grants, an ASI's shape). The build view-model
  * reads back the few results the assembled character needs.
  *
- * The slot KEY (`<rowId>:<level>`) is the identity everything here hangs off — the per-slot mapping
- * is what a flattened boost list could not express (UBUG-13: a restored slot re-derived its own
+ * The slot KEY (`<rowId>:<level>`) is the identity everything here hangs off — the per-slot
+ * mapping is what a flattened boost list could not express (a restored slot re-derived its own
  * boost a second time), and the row half of it is the row's own id, never its place in the list.
  */
 

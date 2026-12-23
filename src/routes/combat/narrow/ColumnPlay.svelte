@@ -237,7 +237,8 @@
 							<!-- what the wide screen stands above its panels — the passives, the defenses, the abilities
 					     and their saves — is looked up with the skills, as the mock deals it -->
 							{#if on === 'skills'}<Abilities {s} /><CombatStrip {s} tiles={false} />{/if}
-							<!-- D1: what the character attacks with heads Actions; no column has a tab of its own for it -->
+							<!-- what the character attacks with heads Actions; no column has a tab
+							     of its own for it -->
 							{#if on === 'actions'}<div class="pane-attacks">
 									<PanelCard pid="attacks" {c} {s} asTab />
 								</div>{/if}

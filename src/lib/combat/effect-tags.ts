@@ -212,7 +212,7 @@ export function effectsCaption(
 	return [...new Set(tags)].join(', ');
 }
 
-/** One source's derived contributions, as short display tags (B14). */
+/** One source's derived contributions, as short display tags. */
 export interface DerivedEffectGroup {
 	source: string;
 	tags: string[];
@@ -239,11 +239,12 @@ function numericFactTag(
 }
 
 /**
- * B14: the effects panel's read-only "from items & features" view. Reads the sheet's ONE typed-facts
- * object (D7) — NEVER re-parses raw tokens — and surfaces the content-borne NUMERIC contributions
+ * The effects panel's read-only "from items & features" view. Reads the sheet's ONE typed-facts
+ * object — NEVER re-parses raw tokens — and surfaces the content-borne NUMERIC contributions
  * (item/feature layers, so it doesn't duplicate the runtime buff/debuff rows or the conditions the
- * panel already lists), grouped by source, plus the unknown tokens (distinctly styled inert notes).
- * Advantage/defense/proficiency facts already surface on their own stats, so they stay out here.
+ * panel already lists), grouped by source, plus the unknown tokens (distinctly styled inert
+ * notes). Advantage/defense/proficiency facts already surface on their own stats, so they stay out
+ * here.
  */
 export function describeDerivedEffects(
 	facts: EffectFacts,

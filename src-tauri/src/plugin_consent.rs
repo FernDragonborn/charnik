@@ -260,7 +260,7 @@ mod tests {
         assert_eq!(consent_strings("xx").title, consent_strings("en").title);
     }
 
-    /* audit-dec-18 N4: lifting the kill switch asked nothing */
+    /* lifting the kill switch asked nothing */
     #[test]
     fn every_bundled_locale_asks_before_plugins_run_again() {
         for locale in crate::native_strings::NATIVE_LOCALES {
