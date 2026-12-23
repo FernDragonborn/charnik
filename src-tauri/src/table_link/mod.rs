@@ -479,7 +479,7 @@ pub async fn table_link_join(
             ("table", invite.name.clone()),
             ("player", name.clone()),
             ("route", route),
-            ("code", wire::join_code(gm.as_bytes())),
+            ("code", wire::table_code(gm.as_bytes())),
         ],
     };
     if !question.ask(app.clone()).await {

@@ -46,6 +46,7 @@ reused for genuinely different things) — judge, then either merge or leave.
 - `ask` ×3 — src/lib/components/settings/BrowserStorageKeeping.svelte · src/lib/table-link/web.ts · src/routes/dev/plugin-consent/+page.svelte
 - `cleanup` ×3 — src/routes/dev/characters-write/+page.svelte · src/routes/dev/packs-write/+page.svelte · src/routes/dev/storage-edges/+page.svelte
 - `closeMenu` ×3 — src/routes/+page.svelte · src/routes/combat/CombatMenus.svelte · src/routes/combat/blocks/HpPanel/HitLine.svelte
+- `countOf` ×3 — src/lib/components/settings/DataConflictDialog.svelte · src/lib/content/markdown.ts · src/routes/combat/delta-text.ts
 - `DIR` ×3 — src/routes/dev/characters-write/+page.svelte · src/routes/dev/data-dir-kind/+page.svelte · src/routes/dev/durable-write/+page.svelte
 - `fieldLabel` ×3 — src/lib/components/EditContentForm.svelte · src/lib/components/OrphanDialog.svelte · src/lib/content/detail.ts
 - `inEdition` ×3 — src/lib/content/search.ts · src/routes/compendium/[...entry]/+page.svelte · src/routes/translate/+page.svelte
@@ -70,7 +71,6 @@ reused for genuinely different things) — judge, then either merge or leave.
 - `remove` ×3 — src/lib/components/DraftsPane.svelte · src/lib/components/settings/ThemesSettings.svelte · src/routes/combat/blocks/NoteCardGrid.svelte
 - `REPO` ×3 — src/routes/dev/packs-live/+page.svelte · src/routes/dev/packs-write/+page.svelte · src/routes/dev/packs/+page.svelte
 - `settle` ×3 — src/lib/actions/rowGrid.ts · src/lib/components/CharacterConflictDialog.svelte · src/routes/combat/blocks/panels/CoinPad.svelte
-- `sourceOf` ×3 — src/lib/components/RollerLine.svelte · src/lib/content/remote/diff.ts · src/lib/effects/resolver.ts
 - `when` ×3 — src/lib/components/settings/DataConflictDialog.svelte · src/lib/components/settings/PackTranslationBackups.svelte · src/routes/compendium/[...entry]/ArticleHistory.svelte
 - `wordsOf` ×3 — src/lib/dice/roll-toast.ts · src/lib/drafts/orphan-view.ts · src/routes/dev/table-question/+page.svelte
 - `adoptCharacter` ×2 — src/lib/character/repository.ts · src/lib/play/outcome.ts
@@ -92,7 +92,6 @@ reused for genuinely different things) — judge, then either merge or leave.
 - `COMMANDS` ×2 — src/lib/components/CommandPalette.svelte · src/routes/dev/table-link/+page.svelte
 - `CONFIG_PATH` ×2 — src/lib/content/packs.svelte.ts · src/lib/content/sources.svelte.ts
 - `CONTENT_DIR` ×2 — src/lib/content/disk.ts · src/lib/effects/plugin-host.ts
-- `countOf` ×2 — src/lib/components/settings/DataConflictDialog.svelte · src/routes/combat/delta-text.ts
 - `current` ×2 — src/lib/character/repository.ts · src/routes/combat/blocks/RailSplitter.svelte
 - `damage` ×2 — src/lib/components/DefenseStrip.svelte · src/routes/combat/blocks/HpPanel/HpPad.svelte
 - `DC_MAX` ×2 — src/lib/table-link/wire-schema.ts · src/routes/table/AskComposer.svelte
@@ -160,6 +159,7 @@ reused for genuinely different things) — judge, then either merge or leave.
 - `set` ×2 — src/lib/content/locale-merge.ts · src/lib/stores/input-modality.svelte.ts
 - `settled` ×2 — src/lib/play/settle.ts · src/routes/dev/characters-write/+page.svelte
 - `SKILL_IDS` ×2 — src/lib/character/skills.ts · src/lib/combat/constants.ts
+- `sourceOf` ×2 — src/lib/components/RollerLine.svelte · src/lib/effects/resolver.ts
 - `spell` ×2 — src/lib/demo/sheet.ts · src/routes/dev/health/+page.svelte
 - `step` ×2 — src/lib/components/RollerLine.svelte · src/lib/styles/theme-mapping.ts
 - `t` ×2 — src/lib/i18n/index.ts · src/routes/dev/storage/+page.svelte
@@ -1817,8 +1817,9 @@ A shared class lives in exactly ONE place. Reuse before making a scoped lookalik
 - `interface PackDiff`
 - `const hasWrites` — Does this diff actually ask to write anything?
 - `function diffPack` — * Compare one remote pack against what is on disk.
-- `const sourceOf` — The `#content-source` a CSV declares, or null if it declares none.
-- `function localPackSource` — * The source tag this pack currently claims ON DISK — the identity half of `source:id`.
+- `const isContentCsv` — Would the loader read this file as content?
+- `function sourcesIn` — Every source a CSV's rows are read under: the one its header declares, and each a row's own `source` * column names, …
+- `function localPackSources` — * The source tags this pack currently claims ON DISK — the identity half of `source:id`.
 - `function rowsRemovedBy` — The content rows that would DISAPPEAR if this diff were applied — every row the loader read from * a file the update …
 - `function rowsDroppedFromFile` — * The rows a CHANGED file would drop: present in the graph for that file, absent from the incoming * bytes.
 - `function translatedRowsDropped` — * The rows among those whose TRANSLATION goes with them.
@@ -2944,7 +2945,7 @@ A shared class lives in exactly ONE place. Reuse before making a scoped lookalik
 - `interface MigrateOutcome`
 - `interface LeftFolder` — A data folder a move could not remove: where it is and how much it still holds.
 - `function removeOldDataDir` — Remove a data folder the app no longer reads — the move's last step, and its retry.
-- `function revealFolder` — Show a folder in the system's file manager, so a person can see what is in it and remove it.
+- `function revealFolder` — Show a data folder in the system's file manager, so a person can see what is in it and remove it.
 - `function migrateDataDir` — Move the data folder into an EMPTY target: copy every file `oldDir → newDir`, verify the copy is * complete (each sou…
 - `function mergeDataDir` — Merge the data folder into a NON-empty target: copy only the files the target lacks or that the * source has a newer …
 - `const utf8Hex` — A path as the hex of its UTF-8 — what `write_file_durable` takes, since a header is ASCII.
@@ -3268,4 +3269,4 @@ A shared class lives in exactly ONE place. Reuse before making a scoped lookalik
 - `function offerWebUpdates` — Offer the waiting version now and whenever one finishes installing; ask for one on every return.
 
 ---
-_69 tokens · 123 global classes · 66 components · 1952 exports across 292 modules · 164 duplicate suspects._
+_69 tokens · 123 global classes · 66 components · 1953 exports across 292 modules · 164 duplicate suspects._

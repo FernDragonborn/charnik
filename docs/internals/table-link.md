@@ -144,8 +144,10 @@ before opening says so.
 An invitation names the relay OR the GM's addresses, never both: a home network's addresses are
 not something to paste into a chat when a relay already finds the table. A player's endpoint uses
 the invitation's relay and no other, and the join question names its host before anything dials.
-**The join question also shows the table's code** — six digits of the GM's key, the same the GM's
-Table screen shows. An invitation's name is whatever its maker typed, so a player compares the
+**The join question also shows the table's code** — nine digits off a slow hash of the GM's key
+(`wire::table_code`), the same the GM's Table screen shows. Six cut from the key, as a player's code
+is, would not do: a player's key also has to knock and to pass the GM, while whoever swaps an
+invitation needs only a key that shows the same digits, and tries a million in under a minute or two. An invitation's name is whatever its maker typed, so a player compares the
 digits with the ones the GM reads out, the way a GM compares a player's code before letting them
 in; a swapped invitation shows digits the GM does not have.
 
@@ -178,7 +180,8 @@ sender a second of work each, and without the invitation's secret no amount of w
 
 ## What crosses the wire
 
-One bidirectional stream per connection, opened by the player. Frames are a four-byte length and
+One bidirectional stream per connection, opened by the player; the endpoint allows no other and holds
+at most 256 KiB nobody has read (`transport_limits`), since a peer may send before the GM says yes. Frames are a four-byte length and
 JSON (`wire.rs`), each read against a ceiling before a byte of the body is:
 
 | frame | from | ceiling | carries |
@@ -203,7 +206,8 @@ JSON (`wire.rs`), each read against a ceiling before a byte of the body is:
   player's side sends the top-level keys that differ from what it last sent on this connection and
   the GM's side lays them over what it keeps (`view_changes`, `merge_view`). The kept view is
   refused, and the seat ended, once it passes 64 keys or 256 KiB.
-- **Paced.** At least 10 ms passes between two frames read from one peer.
+- **Paced.** At least 10 ms passes between two frames read from one peer, and a seat's view is told to
+  the GM's page at most four times a second (`VIEW_PACE`), what came between merged into the last.
 - **Live or not delivered.** There is no queue. A call made with no connection answers
   `not_delivered` and is not pending; a player's app publishes its view again when it is seated
   again.
