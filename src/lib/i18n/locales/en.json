@@ -24,6 +24,8 @@
 		"enterKey": "↵ Enter",
 		"name": "Charnik",
 		"noMatches": "No matches.",
+		"noMatchesTryEnglish": "Most names in your books are only in English. Try the English name, or part of it.",
+		"noMatchesTryPart": "Try part of the word.",
 		"remove": "Remove {name}",
 		"returnKey": "↩ Return",
 		"search": "Search…",
@@ -1575,11 +1577,13 @@
 		"placeholder": "Jump to a character, spell, item, or rule…",
 		"placeholderCharacter": "Search what {name} has — spells, items, features…",
 		"empty": "No matches.",
+		"exact": "Exact name",
 		"close": "Close"
 	},
 	"compendium": {
 		"addLinked": "Add {type}",
 		"availableTo": "Available to",
+		"elsewhere": "Another section: {type}",
 		"backToBrowse": "Back to compendium",
 		"backTo": "Back to {title}",
 		"backToResults": "Back to results",

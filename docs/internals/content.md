@@ -28,6 +28,12 @@ is only possible where its rows are listed, and "everything is doable from the U
 invariant. The pure lookup tables (slot matrices, join rows) carry no name and stay out of both.
 SEARCH is article-only (`isBrowsable`), so the palette never answers a spell query with a spend row.
 
+**A name typed whole comes first** (`content/search.ts`): matches rank exact, then by how the name starts,
+then a word inside it, before the list is cut, and the palette sets the exact ones above every type's group.
+The compendium's own search matches a name in every language its books hold and answers for every section:
+the open one first, the rest under it. An empty result says to try English where most entries have no name in
+the reader's language, whichever language that is.
+
 ## Spell-linked resources
 
 `grant_resource:<id>:<max>:<recharge>:spell:<spell_id>` declares a pool that pays only for that

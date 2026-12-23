@@ -44,6 +44,7 @@ export interface SearchResult {
 	systems: string[];
 	name: string; // display name in the active locale (EN fallback)
 	snippet: string; // set for text-only matches
+	exact: boolean; // the whole name was typed, in any language
 }
 
 /** Strip HTML tags + markdown markers so matches hit prose, not markup. */
@@ -125,6 +126,32 @@ function snippetFor(text: string, matches: readonly FuseResultMatch[] | undefine
 	return (start > 0 ? '…' : '') + s + (start + 72 < text.length ? '…' : '');
 }
 
+/** How closely a name answers the query, closest first. Fuse scores every name that merely CONTAINS
+ *  the word alike, so the entry called exactly that needs a rank of its own. */
+const NAME_FIT = { exact: 0, start: 1, wordStart: 2, loose: 3 } as const;
+function nameFit(names: readonly string[], q: string): number {
+	if (names.includes(q)) return NAME_FIT.exact;
+	if (names.some((name) => name.startsWith(q))) return NAME_FIT.start;
+	return names.some((name) => name.includes(` ${q}`)) ? NAME_FIT.wordStart : NAME_FIT.loose;
+}
+
+/** Every article's names in every language, folded for search: what a list filtered as you type
+ *  matches against, so an English name finds an entry shown under its translation. */
+export function foldedNames(graph: ContentGraph): Map<string, string[]> {
+	const locales = localesOf(graph);
+	return new Map(
+		graph.rows.map((r) => [
+			r.effectiveId,
+			Object.values(namesByLocale(r, locales)).map(foldForSearch),
+		]),
+	);
+}
+
+/** Are most of these entries named in another language than the reader's? Then an empty result is
+ *  about the language, and says so. */
+export const mostlyUnnamedIn = (rows: readonly LoadedRow[], locale: string): boolean =>
+	rows.filter((r) => !r.data[`name_${locale}`]).length * 2 > rows.length;
+
 export interface SearchOpts {
 	editions: string[];
 	locale: string;
@@ -133,7 +160,12 @@ export interface SearchOpts {
 
 /** Project a matched doc into a result row. `snippet` is empty for name matches and a text excerpt
  *  for text matches — the only field that differs between the two index passes. */
-const toSearchResult = (doc: NameDoc | TextDoc, locale: string, snippet: string): SearchResult => ({
+const toSearchResult = (
+	doc: NameDoc | TextDoc,
+	locale: string,
+	snippet: string,
+	exact = false,
+): SearchResult => ({
 	effectiveId: doc.effectiveId,
 	type: doc.type,
 	id: doc.id,
@@ -141,9 +173,10 @@ const toSearchResult = (doc: NameDoc | TextDoc, locale: string, snippet: string)
 	systems: doc.systems,
 	name: localizedName(doc.names, locale),
 	snippet,
+	exact,
 });
 
-/** name hits first, then text-only hits (deduped), post-filtered to active editions. */
+/** name hits first, the closest name at the top, then text-only hits (deduped), post-filtered to active editions. */
 export function searchContent(
 	nameIndex: Fuse<NameDoc>,
 	textIndex: Fuse<TextDoc>,
@@ -157,10 +190,17 @@ export function searchContent(
 	// empty snippet even if the same row also matches on text — name relevance beats a text excerpt.
 	const out = new Map<string, SearchResult>();
 
-	for (const h of nameIndex.search(q, { limit })) {
-		const d = h.item;
-		if (!inEdition(d.systems) || out.has(d.effectiveId)) continue;
-		out.set(d.effectiveId, toSearchResult(d, locale, ''));
+	// ranked before the cut, or the exact name is lost among the first thirty that contain the word;
+	// `sort` is stable, so Fuse's own order holds inside one fit
+	const named = nameIndex
+		.search(q)
+		.filter((h) => inEdition(h.item.systems))
+		.map((h) => ({ doc: h.item, fit: nameFit(h.item.nameAll, q) }))
+		.sort((a, b) => a.fit - b.fit)
+		.slice(0, limit);
+	for (const { doc, fit } of named) {
+		if (out.has(doc.effectiveId)) continue;
+		out.set(doc.effectiveId, toSearchResult(doc, locale, '', fit === NAME_FIT.exact));
 	}
 	for (const h of textIndex.search(q, { limit })) {
 		const d = h.item;

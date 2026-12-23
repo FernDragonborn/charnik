@@ -24,6 +24,8 @@
 		"enterKey": "↵ Enter",
 		"name": "Charnik",
 		"noMatches": "Нічого не знайдено.",
+		"noMatchesTryEnglish": "Більшість назв у ваших книгах лише англійською. Спробуйте англійську назву або її частину.",
+		"noMatchesTryPart": "Спробуйте частину слова.",
 		"remove": "Прибрати: {name}",
 		"returnKey": "↩ Return",
 		"search": "Пошук…",
@@ -1575,11 +1577,13 @@
 		"placeholder": "Перейти до персонажа, закляття, предмета чи правила…",
 		"placeholderCharacter": "Шукати, що має {name}: закляття, предмети, риси…",
 		"empty": "Нічого не знайдено.",
+		"exact": "Точна назва",
 		"close": "Закрити"
 	},
 	"compendium": {
 		"addLinked": "Додати: {type}",
 		"availableTo": "Доступне для",
+		"elsewhere": "Інший розділ: {type}",
 		"backToBrowse": "Назад до довідника",
 		"backTo": "Назад до «{title}»",
 		"backToResults": "До результатів",

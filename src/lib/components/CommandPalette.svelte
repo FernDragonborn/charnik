@@ -20,7 +20,12 @@
 	import { FOCUSABLE } from '#lib/actions/trapFocus.ts';
 	import { content, loadContentStore } from '#lib/content/store.svelte.ts';
 	import { overrides } from '#lib/content/overrides.svelte.ts';
-	import { makeNameIndex, makeTextIndex, searchContent } from '#lib/content/search.ts';
+	import {
+		makeNameIndex,
+		makeTextIndex,
+		mostlyUnnamedIn,
+		searchContent,
+	} from '#lib/content/search.ts';
 	import { isRowActive } from '#lib/content/sources.svelte.ts';
 
 	interface PageItem {
@@ -40,6 +45,8 @@
 		label: string;
 		snippet: string;
 		systems: string[];
+		/** Its whole name was typed: it stands above every group. */
+		exact?: boolean;
 		/** A row the open character has: running it goes to that row on the play sheet. */
 		own?: boolean;
 	}
@@ -143,6 +150,7 @@
 							label: r.name,
 							snippet: r.snippet,
 							systems: r.systems,
+							exact: r.exact,
 						}))
 				: [],
 	);
@@ -171,15 +179,23 @@
 	});
 	const groupedContent = $derived.by(() => {
 		const firstAt = new Map<string, number>();
+		const place = (it: ContentItem) => (it.exact ? -1 : (firstAt.get(it.type) ?? 0));
 		for (const it of foldedContent) if (!firstAt.has(it.type)) firstAt.set(it.type, firstAt.size);
-		return [...foldedContent].sort(
-			(a, b) => (firstAt.get(a.type) ?? 0) - (firstAt.get(b.type) ?? 0),
-		);
+		return [...foldedContent].sort((a, b) => place(a) - place(b));
 	});
 	const items = $derived<Item[]>([...pages, ...groupedContent]);
 	const typeName = (t: string) => $_(`contentType.${t}`, { default: titleCase(t) });
 	// header shown before the first item of each group (Pages, then each content type)
-	const groupOf = (it: Item) => (it.kind === 'page' ? $_('nav.pages') : typeName(it.type));
+	const groupOf = (it: Item): string => {
+		if (it.kind === 'page') return $_('nav.pages');
+		return it.exact ? $_('command.exact') : typeName(it.type);
+	};
+	const searched = $derived(!characterScope && query.trim().length > 1);
+	const emptyHint = $derived(
+		content.graph && mostlyUnnamedIn(content.graph.rows, app.activeLocale)
+			? 'app.noMatchesTryEnglish'
+			: 'app.noMatchesTryPart',
+	);
 
 	function closePalette() {
 		ui.commandPaletteOpen = false;
@@ -336,7 +352,10 @@
 					{/if}
 				</li>
 			{:else}
-				<li class="empty">{$_('command.empty')}</li>
+				<li class="empty">
+					{$_('command.empty')}
+					{#if searched}<span>{$_(emptyHint)}</span>{/if}
+				</li>
 			{/each}
 		</ul>
 	</div>

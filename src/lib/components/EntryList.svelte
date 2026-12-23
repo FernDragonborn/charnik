@@ -15,6 +15,7 @@
 		searchValue = $bindable(''),
 		searchPlaceholder,
 		showEdition = false,
+		emptyHint = '',
 		filters,
 		leading,
 		trailing,
@@ -26,6 +27,8 @@
 		/** Defaults to the shared “Search…” — a list names what it searches where that helps. */
 		searchPlaceholder?: string;
 		showEdition?: boolean;
+		/** What to try when nothing matched. */
+		emptyHint?: string;
 		filters?: Snippet;
 		leading?: Snippet<[Entry<T>]>;
 		trailing?: Snippet<[Entry<T>]>;
@@ -67,6 +70,11 @@
 		});
 	}
 </script>
+
+{#snippet nothing()}
+	<div class="section eyebrow" role="presentation"><span>{$_('app.noMatches')}</span></div>
+	{#if emptyHint}<p class="empty-hint" role="presentation">{emptyHint}</p>{/if}
+{/snippet}
 
 <div class="list" data-region>
 	<div class="lsearch">
@@ -121,13 +129,21 @@
 						</span>{/if}
 				</div>
 			{:else}
-				<div class="section eyebrow" role="presentation"><span>{$_('app.noMatches')}</span></div>
+				{@render nothing()}
 			{/each}
+		{:else}
+			{@render nothing()}
 		{/each}
 	</div>
 </div>
 
 <style>
+	.empty-hint {
+		margin: 0;
+		padding: 0 var(--space-3) var(--space-3);
+		color: var(--color-text-muted);
+		font-size: var(--font-size-sm);
+	}
 	.list {
 		border-inline-end: var(--border-thin) solid var(--color-border);
 		background: var(--color-surface);

@@ -10,9 +10,8 @@
   and its source); `design-preview/compendium-phone-variants.html` holds three live variants of the
   compendium on a phone. **Left:** pick what goes into 0.9.0, then the entries below, the first group first.
   - **A path started and not finished:** the guided build's Next drops the option being read; `/translate` on a phone shows no text to translate.
-  - **Search and the compendium:** one search over every type, exact names first; spells filtered by class
-    and level; five sections in a player's words; the phone's list and article at full width; an empty
-    result that says the rules are in English.
+  - **Search and the compendium:** spells filtered by class and level; five sections in a player's
+    words; the phone's list and article at full width.
   - **The phone's play screen:** a way to the compendium, search and other characters; words on the tabs;
     a roll line that says hit and damage; the spell's text in the held sheet.
   - **Everywhere:** one Ukrainian glossary, held by a test; explanations of numbers without token text;
