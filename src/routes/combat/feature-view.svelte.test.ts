@@ -84,7 +84,7 @@ describe('presets write the hidden list', () => {
 
 	it('`class` narrows the CLASS features and leaves the rest alone', () => {
 		view.applyPreset(FEATURE_PRESET.class, 'Barbarian');
-		expect(view.visible.map(idOf)).toEqual([rage, reckless, darkvision]);
+		expect(view.visible.map(idOf)).toEqual([reckless, rage, darkvision]);
 		expect(view.isHidden(secondWind)).toBe(true);
 	});
 

@@ -110,6 +110,10 @@ that were still text, and a pass over every screen for what a player could not r
   attack of a volley is a column, so five fit one line.
 - **A spell's name opens its text, and the button beside it casts it**, with the attack bonus or the save's DC
   on it.
+- **A character's features start with the newest**, and a long list is folded to its first rows with a press
+  for all of them, instead of running for screens.
+- **The action, bonus action and reaction signs stand in the middle of their buttons** where the words are
+  left out.
 - **Mine starts with a turn's worth**: your weapons, the spells a fight most often needs and your resources, about
   ten rows instead of everything prepared. On a phone the spell slots stand above them.
 - **On a phone small text is larger and buttons are easier to hit.**

@@ -16,18 +16,24 @@
 /** The panels that keep a stored row order — compared against these, never a bare string. */
 export const ROW_PANEL = { attacks: 'attacks', actions: 'actions', features: 'features' } as const;
 
-/** Sort `rows` by a saved order, keeping anything unnamed in its own order at the end. */
+/** Where a row the saved order has never met stands. */
+export const UNNAMED_ROWS = { first: 'first', last: 'last' } as const;
+type UnnamedRows = (typeof UNNAMED_ROWS)[keyof typeof UNNAMED_ROWS];
+
+/** Sort `rows` by a saved order, keeping anything unnamed in its own order: at the end, or ahead of
+ *  the named where the newest is what the list opens on. */
 export function orderRows<T>(
 	rows: readonly T[],
 	idOf: (row: T) => string,
 	saved: readonly string[] | undefined,
+	unnamed: UnnamedRows = UNNAMED_ROWS.last,
 ): T[] {
 	if (!saved?.length) return [...rows];
 	const rank = new Map(saved.map((id, at) => [id, at]));
 	const named = rows.filter((row) => rank.has(idOf(row)));
 	const rest = rows.filter((row) => !rank.has(idOf(row)));
 	named.sort((a, b) => (rank.get(idOf(a)) ?? 0) - (rank.get(idOf(b)) ?? 0));
-	return [...named, ...rest];
+	return unnamed === UNNAMED_ROWS.first ? [...rest, ...named] : [...named, ...rest];
 }
 
 /** The order after moving one row a step — `-1` up, `1` down. Unchanged at either end. */

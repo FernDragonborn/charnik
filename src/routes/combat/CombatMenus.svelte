@@ -564,7 +564,7 @@
 					</button>
 				{/each}
 			</div>
-			{#each combat.features as f, i (`${f.row.effectiveId}:${i}`)}
+			{#each combat.featureView.newestFirst as f, i (`${f.row.effectiveId}:${i}`)}
 				{@const id = f.row.effectiveId}
 				<button class="menu-row" onclick={() => combat.featureView.toggleHidden(id)}>
 					<span class="passive-eye" class:on={!combat.featureView.isHidden(id)}>

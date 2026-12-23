@@ -8,7 +8,7 @@ BEFORE writing a CSS class or a TS helper, so existing ones get reused instead o
 Regenerate with `pnpm surface`. Covers `src/lib` only (routes/tests excluded),
 EXCEPT the duplicate-suspects section, which scans all of `src`.
 
-## Duplicate suspects (169)
+## Duplicate suspects (170)
 
 Review list, NOT a gate: same names / identical bodies / identical literal arrays in
 2+ files. Before adding to it, check whether the shared home already exists; before
@@ -155,6 +155,7 @@ reused for genuinely different things) — judge, then either merge or leave.
 - `reorder` ×2 — src/routes/combat/blocks/panels/FeaturesPanel.svelte · src/routes/combat/blocks/panels/InventoryPanel.svelte
 - `resolutionLabel` ×2 — src/lib/content/detail.ts · src/routes/combat/blocks/panels/SpellsPanel.svelte
 - `restoreDemo` ×2 — src/lib/components/NoCharacter.svelte · src/lib/components/settings/StorageSettings.svelte
+- `reveal` ×2 — src/lib/actions/dragMotion.ts · src/routes/combat/blocks/panels/FeaturesPanel.svelte
 - `root` ×2 — src/lib/components/LanguagePicker.svelte · src/routes/table/CharacterPicker.svelte
 - `ROOT` ×2 — src/routes/dev/locked-seed/+page.svelte · src/routes/dev/packs-write/+page.svelte
 - `ROW_KIND` ×2 — src/lib/content/schemas.ts · src/routes/combat/blocks/panels/ActionsPanel.svelte
@@ -695,7 +696,7 @@ A shared class lives in exactly ONE place. Reuse before making a scoped lookalik
 - `function simulateUpdateAvailable` — Dev-only: light the update chip without a published release, to preview its styling/states.
 - `function installUpdate` — Download + install the update the last check found, reporting progress; Rust restarts into the * new version when it …
 
-## Library functions & types (275 modules)
+## Library functions & types (276 modules)
 
 ### `src/lib/actions/anchored.ts`
 
@@ -1392,6 +1393,10 @@ A shared class lives in exactly ONE place. Reuse before making a scoped lookalik
 - `function mineEntries` — Mine's rows in the order it shows them.
 - `function mineRuns` — Consecutive rows of one kind, each drawn by its own panel.
 
+### `src/lib/combat/reveal-row.ts`
+
+- `const REVEAL_ROW` — Sent at a sheet row that something outside its panel is about to focus — the search does — so a list * folded over th…
+
 ### `src/lib/combat/roll.ts`
 
 - `type TypedRoll` — A rolled damage slice carrying its damage type ("slashing", "radiant").
@@ -1442,7 +1447,8 @@ A shared class lives in exactly ONE place. Reuse before making a scoped lookalik
 ### `src/lib/combat/row-order.ts`
 
 - `const ROW_PANEL` — The panels that keep a stored row order — compared against these, never a bare string.
-- `function orderRows` — Sort `rows` by a saved order, keeping anything unnamed in its own order at the end.
+- `const UNNAMED_ROWS` — Where a row the saved order has never met stands.
+- `function orderRows` — Sort `rows` by a saved order, keeping anything unnamed in its own order: at the end, or ahead of * the named where th…
 - `function movedOrder` — The order after moving one row a step — `-1` up, `1` down.
 - `function reorderRowSubset` — Replace a category's positions in the full order without moving its neighbours.
 - `function uniqueRowKeys` — * One key per row for a list whose ids may repeat — an attack is named for its weapon, and the same * weapon can stan…
@@ -3336,4 +3342,4 @@ A shared class lives in exactly ONE place. Reuse before making a scoped lookalik
 - `function offerWebUpdates` — Offer the waiting version now and whenever one finishes installing; ask for one on every return.
 
 ---
-_69 tokens · 126 global classes · 75 components · 1988 exports across 297 modules · 169 duplicate suspects._
+_69 tokens · 126 global classes · 75 components · 1990 exports across 298 modules · 170 duplicate suspects._

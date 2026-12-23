@@ -146,6 +146,10 @@
 			min-width: var(--size-8-5);
 			justify-content: center;
 		}
+		/* the spend button is empty without its word, and a gap beside it would push the pips off centre */
+		.turnbar div.turn-slot {
+			gap: 0;
+		}
 	}
 	/* every pill in this bar is a button; they all signal it the same way (hover + pointer + the
 	   global focus ring) — a pill that looked inert was the UBUG-17 complaint */
