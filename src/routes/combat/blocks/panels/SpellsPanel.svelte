@@ -6,6 +6,7 @@
 	import Icon from '#lib/components/Icon.svelte';
 	import SlotPips from '#lib/components/SlotPips.svelte';
 	import SpellSlotCells from './SpellSlotCells.svelte';
+	import { formatDamageParts } from '#lib/combat/damage-parts.ts';
 	import { _ } from '#lib/i18n/index.ts';
 	import { abilityShortLabel } from '#lib/util/format.ts';
 	import type { CharacterSheet } from '#lib/character/derive.ts';
@@ -68,12 +69,18 @@
 	const { slotClick } = combat.resources;
 
 	type Row = (typeof combat.spellGroups)[number]['rows'][number];
+	/** The row's dice with their type in the reader's word. A cell the parse could not read whole is
+	 *  shown as its author wrote it. */
+	const written = (r: Row): string =>
+		r.damageParts.length && r.damageParts.every((part) => !part.issues?.length)
+			? formatDamageParts(r.damageParts, $_)
+			: r.summary;
 	/** What a spell row says of itself: the dice a cast rolls; failing that, what its own tokens say
 	 *  it does; failing that, the one word left for a spell whose row states neither. */
 	const says = (r: Row): string => {
 		const slot = combat.casting.liftedSlot(r);
 		if (slot !== undefined && r.summary) return combat.casting.castReading(r, slot, $_);
-		return r.summary || combat.casting.caption(r, $_) || $_('combat.spells.utility');
+		return written(r) || combat.casting.caption(r, $_) || $_('combat.spells.utility');
 	};
 	/** The row's text with where its dice come from, when a pact slot lifted them above the row's own. */
 	const saysWhere = (r: Row): string => {

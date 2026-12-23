@@ -40,8 +40,8 @@ export const saidNote = (parts: SaidText[]): string =>
  * A short summary of what a slot yields BEYOND a spell's base — the extra damage/heal dice, the
  * scaled count / area / duration / HP-max (items 1 + 8). Empty for a non-scaling spell.
  *
- * Dice are NOTATION and pass through: "+2d6" is the same in every language. Everything else is a
- * word, so it reads from the catalog; area shows metric next to imperial (H10).
+ * Dice are NOTATION and pass through: "+2d6" is the same in every language. Everything else, a damage
+ * type included, is a word, so it reads from the catalog; area shows metric next to imperial (H10).
  */
 export const upcastPreview = (results: ReturnType<typeof evalUpcast>): string => {
 	const bits: string[] = [];
@@ -49,7 +49,8 @@ export const upcastPreview = (results: ReturnType<typeof evalUpcast>): string =>
 		if ('error' in res) continue;
 		if (res.kind === 'damage' || res.kind === 'heal') {
 			if (Object.keys(res.pool).length === 0 && res.flat === 0) continue;
-			bits.push(`+${formatDamageParts([{ pool: res.pool, mod: res.flat, type: res.type ?? '' }])}`);
+			const added = [{ pool: res.pool, mod: res.flat, type: res.type ?? '' }];
+			bits.push(`+${formatDamageParts(added, translator())}`);
 		} else if (res.kind === 'count')
 			bits.push(t('combat.upcast.count', { n: cappedStrikes(res.flat) }));
 		else if (res.kind === 'area')
