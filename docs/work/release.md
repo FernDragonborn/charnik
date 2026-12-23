@@ -233,7 +233,7 @@
   recovered. Driven on the real Windows app: a no-relay table quit with the window's close, the
   app started again, Return answered, and the same table back on its saved UDP ports, its key read
   from the Credential Manager; the same on the real Linux app, the key from gnome-keyring
-  (`tooling.md` ▸ the Linux build). **Left:** the macOS store, which is TABLE-LINK-MACOS-STORE.
+  (`tooling.md` ▸ the Linux build). **Left:** the macOS store, which is TABLE-LINK-MACOS-STORE in [mac](mac.md).
 - [ ] **TABLE-LINK-NOTES · notes the table writes together** (a detective campaign's clue board).
   An edit is its EDITOR's own signed record, never a diff sent to the note's author for approval, so
   the log's "an app hands over only what it wrote" (`../internals/table-link.md`) holds with no
@@ -245,11 +245,6 @@
 - [ ] **TABLE-LINK-LOG-FILL · one seat can fill the GM's log.** The log keeps 500 records and a seat may
   add about one a second, so a modified app pushes the others' rolls out in minutes; the GM can send
   it away (`../audit-dec-23.md` ▸ Open). **Left:** a share of the log per author, dropped oldest first.
-- [ ] **TABLE-LINK-MACOS-STORE · a remembered table on a Mac.** CI's macOS `table-link` job runs
-  `the_os_store_keeps_a_key_and_lets_it_go` against a throwaway unlocked keychain, so the store
-  `apple-native-keyring-store` gives a key back and forgets it. **Left:** on a Mac, by the
-  maintainer and not soon — a table remembered across quitting the app and Return, with the login
-  Keychain's own question answered once.
 - **TABLE-LINK-GM-SCREEN · the GM's screen, redesigned whole, in 0.10.0.** The screen a GM runs the
   table from is redone from scratch rather than patched, and it ships in
   0.10.0, not 0.9.0.

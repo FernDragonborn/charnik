@@ -1,10 +1,17 @@
 # On a Mac — what is left to check
 
-> Tracker. Everything a person with a Mac needs to close [the platform audit](../audit-dec-22.md);
-> nothing else has to be read first. The code is written and type-checked for macOS, and has not run
-> there. About five minutes once the app is built.
+> Tracker. Every check that needs a Mac is here and nowhere else, for whoever has one; nothing else has to
+> be read first. No release waits for it. The code is written and type-checked for macOS, and has not run
+> there. MAC-QUIT takes about five minutes once the app is built and is the one to start with.
 
-- [ ] **MAC-QUIT · quitting keeps the last edit** (the audit's B2). **Left:** the four checks below.
+- [ ] **MAC-QUIT · quitting keeps the last edit** ([the platform audit](../audit-dec-22.md)'s B2). **Left:** the four checks
+  under Quitting.
+- [ ] **MAC-SECURITY · the probes of the native seams.** Driven on Windows and Linux. **Left:** the list under
+  Security probes.
+- [ ] **TABLE-LINK-MACOS-STORE · a remembered table on a Mac.** CI's macOS `table-link` job runs
+  `the_os_store_keeps_a_key_and_lets_it_go` against a throwaway unlocked keychain, so the store
+  `apple-native-keyring-store` gives a key back and forgets it. **Left:** a table remembered across quitting the app and Return, with the login
+  Keychain's own question answered once.
 
 ## Build the app
 
@@ -27,7 +34,7 @@ Data is in `Documents/charnik`; if that folder holds characters you play, copy i
 character is `characters/<name>/character.json`, its hit points under `play.hp`. The log is in
 `~/Library/Logs/io.github.ferndragonborn.charnik/`.
 
-## The checks
+## Quitting
 
 The play screen saves 0.8 s after the last change, so each quit has to come sooner than that.
 
@@ -52,9 +59,25 @@ For each check, passed or not; for a failure, the hit points before the hit, aft
 restart, the log file, and the macOS version. The code is `src-tauri/src/quit_menu.rs` (the menu) and
 `src/lib/character/left-unsaved.ts` (the second safeguard).
 
-When all four pass, tick MAC-QUIT and the audit's B2, and take the Mac out of the plan's list of checks.
+When all four pass, tick MAC-QUIT and the audit's B2.
 
-## Other work that waits for a Mac
+## Security probes
 
-Not part of closing this audit: the security probes in [the 0.9.0 audit](../audit-dec-18.md) ▸ On
-macOS, and TABLE-LINK-MACOS-STORE in [release](release.md).
+Each is a `/dev/` page run on the desktop app, which writes a report into the data folder. How to start one is in
+[tooling](../internals/tooling.md) ▸ Verifying on the real desktop app; what each guards is in
+[the 0.9.0 audit](../audit-dec-18.md).
+
+1. The data-folder pointer and `plugins.json` in Application Support — where `$APPCONFIG` and
+   `$APPDATA` are one folder — are refused to page script (`/dev/durable-write`, `/dev/page-reach`).
+2. N1: a file, or an `.app`/`.command` folder, offered as the data folder and opened
+   (`/dev/data-dir-kind?part=file`); and a folder the page itself made inside the data folder, an `.app`
+   included, refused as the data folder (`/dev/page-reach`).
+3. N3: a move to the home folder — whether `~/.ssh` and dot-files become reachable
+   (`?part=pick`).
+4. S6 and S15 in WKWebView: middle click, `target=_blank`, a navigation set from script
+   (`/dev/page-reach`, `?part=linux` for the navigation and the postMessage IPC).
+5. The updater refuses a downgrade and every page argument (`/dev/self-update`).
+6. The table's question window: above every window, focus on the refusal, and whether the page can
+   destroy it (`?part=question` on a `--features table-link` build).
+7. A table's key in the Keychain, not in a file (TABLE-LINK-MACOS-STORE).
+8. A second launch focuses the open window.

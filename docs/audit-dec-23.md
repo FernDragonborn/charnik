@@ -114,5 +114,5 @@ A box is ticked by the rule in `internals/work-artifacts.md` and no other way.
 
 ## Not checked
 
-- macOS and Windows: N1's bundle and N2's share were not run on either.
+- macOS and Windows: N1's bundle (`work/mac.md` ▸ MAC-SECURITY) and N2's share were not run on either.
 - The repository's settings on GitHub: branch rules, who may approve the `release` environment.

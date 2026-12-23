@@ -219,28 +219,7 @@ A box is ticked by the rule in `internals/work-artifacts.md` and no other way.
   real move lands a character saved after it in the new folder (the 0.8.2 audit's D2 on today's
   path, where the first run asks nothing and a pick happens only in a move).
 - [ ] **T1, T4 and half-open connections on two machines**, and iroh/quinn's own connection limits.
-- [ ] **macOS** — there is no macOS build; see the list below.
-
-### On macOS
-
-There is no macOS build: one is made on a Mac (Xcode command-line tools, Rust, Node, pnpm), or by
-a `macos-latest` CI job, and is unsigned, so it opens through Open in the context menu. Each item is
-a `/dev/` probe run on it, as on Windows:
-
-1. The data-folder pointer and `plugins.json` in Application Support — where `$APPCONFIG` and
-   `$APPDATA` are one folder — are refused to page script (`/dev/durable-write`, `/dev/page-reach`).
-2. N1: a file, or an `.app`/`.command` folder, offered as the data folder and opened
-   (`/dev/data-dir-kind?part=file`).
-3. N3: a move to the home folder — whether `~/.ssh` and dot-files become reachable
-   (`?part=pick`).
-4. S6 and S15 in WKWebView: middle click, `target=_blank`, a navigation set from script
-   (`/dev/page-reach`, `?part=linux` for the navigation and the postMessage IPC).
-5. The updater refuses a downgrade and every page argument (`/dev/self-update`).
-6. The table's question window: above every window, focus on the refusal, and whether the page can
-   destroy it (`?part=question` on a `--features table-link` build).
-7. A table's key in the Keychain, not in a file, and whether macOS asks before handing it out
-   (`table-link.md` marks this "to audit").
-8. A second launch focuses the open window.
+- [ ] **macOS** — there is no macOS build; the probes to run on one are in `work/mac.md` ▸ MAC-SECURITY.
 
 ## Docs this audit proved wrong
 
