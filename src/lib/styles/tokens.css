@@ -8,9 +8,8 @@
  *
  * Shipped default = DARK slate + heraldic-crimson accent + gold for resources. `:root`
  * carries the scales plus the dark palette as the baseline; `[data-theme='light']`
- * overrides the colors for the light theme. (Fonts are referenced here by family; the
- * actual Space Grotesk / Inter / JetBrains Mono files are bundled at P7.5 — until then
- * the fallbacks render.)
+ * overrides the colors for the light theme. The faces named here ship with the app
+ * (`fonts.css`).
  */
 
 :root {
@@ -69,12 +68,12 @@
 	--radius-full: 999px;
 
 	/* ---- typography ---- */
-	--font-display: 'Space Grotesk', system-ui, -apple-system, 'Segoe UI', sans-serif;
-	--font-body: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+	--font-display: 'Onest Variable', system-ui, -apple-system, 'Segoe UI', sans-serif;
+	--font-body: 'Inter Variable', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
 	/* `--font-mono` labels/readouts looked jarring in Cyrillic (monospace Cyrillic reads badly), so
 	 * the "mono" token now renders in the same sans family — one consistent typeface across locales.
-	 * (True monospace can come back with a bundled Cyrillic-capable mono font at P7.5.) */
-	--font-mono: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+	 * A true monospace needs a face with Cyrillic in it. */
+	--font-mono: 'Inter Variable', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
 	/* the player's text size (`util/text-size.ts`): every font-size token is drawn at this multiple */
 	--text-scale: 1;
 	--font-size-micro: calc(

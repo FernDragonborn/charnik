@@ -552,6 +552,7 @@
 	}
 	.roster-open {
 		flex: 1;
+		min-width: 0;
 		display: flex;
 		flex-direction: column;
 		gap: var(--space-1);
@@ -607,6 +608,7 @@
 	}
 	.roster-subtitle {
 		display: flex;
+		flex-wrap: wrap;
 		align-items: center;
 		gap: var(--space-2);
 		font-family: var(--font-mono);

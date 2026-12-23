@@ -72,7 +72,8 @@
 	   two steppers beside them */
 	.exhaustion {
 		flex: none;
-		width: 92px;
+		width: max-content; /* a longer word for the title widens the card */
+		min-width: 92px;
 		background: var(--color-surface);
 		border: var(--border-thin) solid var(--color-border);
 		border-radius: var(--radius-lg);

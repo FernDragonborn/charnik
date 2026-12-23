@@ -9,6 +9,8 @@ packages:
 #   js-yaml           → via stylelint / eslint config loading
 #   brace-expansion   → via minimatch/glob
 #   fast-uri          → via ajv
+#   domutils, htmlparser2 → via postcss-html, whose newest release asks for htmlparser2 9
+#   postcss-selector-parser → via stylelint / svelte-eslint-parser
 overrides:
   esbuild@<=0.24.2: '>=0.25.0'
   cookie@<0.7.0: '~0.7.2'
@@ -17,6 +19,9 @@ overrides:
   js-yaml@<4.3.1: '>=4.3.1'
   brace-expansion@<5.0.12: '>=5.0.12'
   fast-uri@<4.2.3: '>=4.2.3'
+  htmlparser2@<12.0.0: '>=12.0.0'
+  domutils@<4.0.3: '>=4.0.3'
+  postcss-selector-parser@>=7.0.0 <7.1.8: '>=7.1.8'
 
 # Approve install/postinstall build scripts (pnpm 11 blocks the rest by default for
 # supply-chain safety). esbuild builds its native binary, simple-git-hooks installs the

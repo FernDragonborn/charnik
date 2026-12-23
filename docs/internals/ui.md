@@ -258,7 +258,10 @@ HP, a toggle that is on), gold is a neutral marker (proficiency and prepared dot
 counters). An on/off dot is **filled when active and hollow when inactive** — never a dimmed fill,
 which reads as disabled rather than off. Visibility is an open/closed **eye** (teal means shown); state is a **toggle
 switch**. Avoid the templated look of cream and terracotta; the shipped theme is slate with heraldic
-crimson and gold, set in Space Grotesk, Inter, and JetBrains Mono.
+crimson and gold, set in Onest for
+headings and numbers and Inter for the rest. Both ship with the app (`styles/fonts.css`), Latin and
+Cyrillic: a face with one script only draws a Ukrainian heading in whatever the system has, beside an
+English one in ours.
 
 **Before hoisting a class into the global `styles/components.css`, grep for its name** — both
 `class="…name…"` and `\.name[ ,{]` across `src`. A global rule applies to every element with that

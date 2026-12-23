@@ -5,16 +5,6 @@
 > Every open item gates 0.9.0, except ONBOARD, which is the 0.10.0 release's, and RTL-READING and
 > PICK-CONTROL-STUDY, which no release waits for.
 
-- [ ] **UKRAINIAN-TYPE · the Ukrainian text feels set in another type than the English.** A
-  report: the Ukrainian reads differently from the English, and in some places — not yet named — the
-  text seems to have no formatting at all. A likely cause, read from the code: `--font-display` and
-  `--font-body` name Space Grotesk and Inter, and the app ships neither font file, so each is used only
-  where the system has it installed — and Space Grotesk has no Cyrillic, so a Ukrainian heading falls
-  back to the system's face while an English one may not. **Left:** render the same screens in both
-  locales side by side; pick a display face with Cyrillic (or one face for both) and ship the font files
-  with the app so every machine draws the same type; then ask where the text looked unformatted and
-  drive those screens in Ukrainian.
-
 - [ ] **RTL-READING · the app read right to left, once its interface is settled.** The interface
   is still moving, so mirroring it now is work the next layout change undoes — the maintainer's
   call. **Left:** when the screens stop changing, drive every route under `dir="rtl"` at desktop and
