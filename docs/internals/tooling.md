@@ -228,14 +228,14 @@ Completion detection is unreliable, so a finished command often keeps the turn b
 timeout expires: a 15-minute ceiling on a 15-second test run is 15 minutes someone sits through. The
 generous ceiling is not insurance, it is the cost.
 
-`pnpm test` ~21 s (node ~18 s, browser ~11 s — run one project to pay one) · `pnpm check` ~15 s ·
-`eslint .` ~17 s · `pnpm build` ~12 s · a single `vitest run <file>` ~4 s ·
+`pnpm test` ~50 s (run one project to pay one) · `pnpm check` ~20 s · `pnpm lint` ~45 s, of it
+`eslint .` ~21 s and prettier ~16 s · `pnpm build` ~12 s · a single `vitest run <file>` ~4 s ·
 `pnpm lint:typed:changed` ~15 s · `cargo test --features table-link` ~40 s after an edit · `shot.mjs` ~60 s for the full set (both widths) · **`pnpm lint:typed` ~11m30**.
 For anything genuinely long or unknown, run it in the background instead of buying a big timeout.
 
-Only the last one is worth working around. The whole ordinary gate — test, check, build — is under a
-minute, so **never reach for a narrower gate to save time that is not there**; `pnpm build` in
-particular type-checks *nothing*, because vite transpiles with esbuild.
+The whole gate is about two minutes, so it runs once per finished piece of work and the test files of
+the change run in between (`AGENTS.md` ▸ Working on it). It is never narrowed for the commit itself:
+`pnpm build` in particular type-checks *nothing*, because vite transpiles with esbuild.
 
 ## Toolchain constraints that will bite
 

@@ -203,12 +203,15 @@ a helper. The things most often re-created here are CSS classes and functions of
 obvious utilities. A shared class lives in exactly one place; a shared control is one component. If
 something close exists, extend it rather than forking a scoped lookalike.
 
-**Run the whole gate before committing.** `pnpm test && pnpm check && pnpm lint && pnpm build` —
-under a minute together, so there is nothing to save by trimming it. A subset is a false green, and
-each of the four reads something the others cannot: `pnpm check` is the ONLY one that type-checks at
-all (`pnpm build` type-checks *nothing* — vite transpiles with esbuild — and vitest does the same),
-`pnpm build` is the only one that catches a build or prerender failure, and `pnpm test` runs the
-browser project too. Leaving `check` out is how an excess property on a schema reached `main`.
+**While you work, run only the test files that cover the change** (`pnpm vitest run <file>`); the
+machine is in use by someone else at the same time. `pnpm test:webkit <file>` joins it for focus,
+touch or `sticky`, and `shot.mjs` takes `--filter=<state>`.
+
+**Run the whole gate once, when the piece of work is finished, before its commit**:
+`pnpm test && pnpm check && pnpm lint && pnpm build`, about two minutes. Several commits cut from one
+verified tree need one run, and an edit to a comment or a doc after it needs `pnpm lint` alone. Never
+commit code on a subset: `pnpm check` is the only one that type-checks, `pnpm build` the only one that
+catches a build or prerender failure.
 
 **If you would WAIT for it, run it in the BACKGROUND.** No command is exempt; there is always the
 next file to read while it runs. Two rules make that safe: never edit a file while a run that reads it
@@ -334,7 +337,7 @@ What you will reach for most:
 - **`docs/plan.md`** — the product spec, and the ORDER the open work is done in. When a decision
   there proves wrong, fix it in the same change.
 - **`docs/work/*.md`** — the open items, one file per subject (`roller`, `ui`, `play-layout`, `mechanics`,
-  `content`, `authoring`, `code-quality`, `release`). An item lives in exactly one of them, and a
+  `content`, `authoring`, `code-quality`, `release`, `mac`). An item lives in exactly one of them, and a
   wave in the plan names items, never files.
 - **`docs/internals/`** — how the software works, in the present tense, one file per subsystem:
   `overview` (the seams and the path a number takes) · `rules-core` · `content` · `packs` ·

@@ -10,7 +10,7 @@ pointer at it, not a second set of rules.
 - [work/](work/) — the open items themselves, one file per subject: [roller](work/roller.md) ·
   [ui](work/ui.md) · [play-layout](work/play-layout.md) · [mechanics](work/mechanics.md) · [content](work/content.md) ·
   [authoring](work/authoring.md) · [code-quality](work/code-quality.md) ·
-  [release](work/release.md). An item lives in exactly one of these; the reasoning behind it lives in
+  [release](work/release.md) · [mac](work/mac.md), written for whoever has one. An item lives in exactly one of these; the reasoning behind it lives in
   the subsystem's own doc below. There is nowhere else open work may hide.
 - [Changelog](changelog.md)
 
