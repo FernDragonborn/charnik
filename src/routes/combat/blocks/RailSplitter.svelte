@@ -7,7 +7,7 @@
 <script lang="ts">
 	// The border between the rail's head and its log, moved by a drag or by ↑/↓ while focused. The
 	// height it leaves is the player's (`app.railHeadHeight`), and a double click gives the head back
-	// its own height.
+	// its first share of the rail.
 	import { _ } from '#lib/i18n/index.ts';
 	import { app } from '#lib/stores/app.svelte.ts';
 

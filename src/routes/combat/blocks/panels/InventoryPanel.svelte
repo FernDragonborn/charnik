@@ -1,5 +1,5 @@
 <script lang="ts">
-	import EquipSwitch from './EquipSwitch.svelte';
+	import ItemSwitch from './ItemSwitch.svelte';
 	import { contextAct } from '#lib/actions/contextAct.ts';
 	import { articleHref } from '#lib/combat/row-menu.ts';
 	// N1: what the character is carrying, at play time. The builder decides WHAT is owned; this panel
@@ -384,19 +384,29 @@
 								{$_('combat.inventory.use')}
 							</button>
 						{:else if row.equippable}
-							<EquipSwitch
+							<ItemSwitch
 								on={row.entry.equipped}
-								name={row.name}
+								item={row.name}
+								state={$_('combat.inventory.equipped')}
+								hint={$_(
+									row.entry.equipped
+										? 'combat.inventory.unequipHint'
+										: 'combat.inventory.equipHint',
+								)}
 								onflip={() => quickToggle(row, inv.equip)}
 							/>
 						{:else if row.entry.attuned}
-							<button
-								type="button"
-								class="pill-btn item-quick"
-								onclick={() => quickToggle(row, inv.attune)}
-							>
-								{$_('combat.inventory.unattune')}
-							</button>
+							<ItemSwitch
+								on={row.entry.attuned}
+								item={row.name}
+								state={$_('combat.inventory.attunedOn')}
+								hint={$_(
+									row.entry.attuned
+										? 'combat.inventory.unattuneHint'
+										: 'combat.inventory.attuneHint',
+								)}
+								onflip={() => quickToggle(row, inv.attune)}
+							/>
 						{/if}
 					{:else if column}
 						{@render columnRow(row)}
@@ -618,9 +628,13 @@
 			<button class="pill-btn" onclick={() => consume(row)}>{$_('combat.inventory.use')}</button>
 		{/if}
 		{#if row.equippable && !column}
-			<EquipSwitch
+			<ItemSwitch
 				on={row.entry.equipped}
-				name={row.name}
+				item={row.name}
+				state={$_('combat.inventory.equipped')}
+				hint={$_(
+					row.entry.equipped ? 'combat.inventory.unequipHint' : 'combat.inventory.equipHint',
+				)}
 				onflip={() => inv.equip(row.entry.iid)}
 			/>
 		{/if}
@@ -629,35 +643,24 @@
 					     asked, and until it is answered the item has merged into the form. -->
 		{#if combat.forms.wornOnly && (row.entry.equipped || row.entry.attuned)}
 			{@const worn = combat.forms.isWorn(row.entry.iid)}
-			<button
-				class="pill-btn"
-				class:accent={worn}
-				aria-pressed={worn}
-				onclick={() => combat.forms.setWorn(row.entry.iid, !worn)}
-				use:provenance={$_(
-					worn ? 'combat.inventory.formWornHint' : 'combat.inventory.formMergedHint',
-				)}
-			>
-				{$_(worn ? 'combat.inventory.formWorn' : 'combat.inventory.formMerged')}
-			</button>
+			<ItemSwitch
+				on={worn}
+				item={row.name}
+				state={$_('combat.inventory.formWorn')}
+				hint={$_(worn ? 'combat.inventory.formWornHint' : 'combat.inventory.formMergedHint')}
+				onflip={() => combat.forms.setWorn(row.entry.iid, !worn)}
+			/>
 		{/if}
 		{#if row.attunable && (row.equippable || !column)}
-			<button
-				class="pill-btn"
-				class:accent={row.entry.attuned}
-				onclick={() => inv.attune(row.entry.iid)}
-				use:provenance={$_(
+			<ItemSwitch
+				on={row.entry.attuned}
+				item={row.name}
+				state={$_('combat.inventory.attunedOn')}
+				hint={$_(
 					row.entry.attuned ? 'combat.inventory.unattuneHint' : 'combat.inventory.attuneHint',
 				)}
-			>
-				{$_(
-					row.entry.attuned
-						? phone
-							? 'combat.inventory.unattune'
-							: 'combat.inventory.attunedOn'
-						: 'combat.inventory.attune',
-				)}
-			</button>
+				onflip={() => inv.attune(row.entry.iid)}
+			/>
 		{/if}
 	</span>
 {/snippet}

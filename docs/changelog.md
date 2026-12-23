@@ -108,6 +108,11 @@ that were still text, and a pass over every screen for what a player could not r
 - **A death save shows the number you rolled**, on the press itself: teal for a success, red for a failure, gold
   for a 20.
 - **A concentration save answers in place**: the number you rolled, and whether the spell holds.
+- **The border over the roll log stays put** on a wide desktop: a row added to Mine scrolls above it instead of
+  pushing the log down.
+- **Attunement is a switch like equipping**, and every panel's grip stays in its top corner.
+- **A spell's name and its damage are not cut short** on a desktop panel.
+- **The turn's row is always one line** beside the panels, whatever the window's width.
 - **Nothing shifts when a scrollbar appears**: its place is kept, and the bar is thinner.
 - **Death saves have room**: the wings and skulls stand apart, larger, over the roll.
 - **A concentration save is asked right under the hit points** the damage was taken from, with its DC and the

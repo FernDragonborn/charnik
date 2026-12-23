@@ -85,7 +85,7 @@
 	const { toggle } = combat.layout;
 </script>
 
-<div class="panel-head" class:as-tab={asTab}>
+<div class="panel-head" class:as-tab={asTab} class:movable={!asTab}>
 	{#if !asTab}
 		<button
 			class="htoggle"
@@ -124,7 +124,7 @@
 				use:provenance={`${autoCalcLabel} — ${$_('combat.panel.autoCalcHint')}`}
 				aria-label={autoCalcLabel}
 			>
-				<Icon name="zap" size={13} />
+				<Icon name="power" size={13} />
 			</button>
 		</span>
 	{:else if pid === CHARACTER_PANEL}
@@ -250,6 +250,18 @@
 		--row-grip-width: var(--space-5);
 		--row-grip-icon: grid;
 		--row-grip-spine: none;
+	}
+	/* The grip keeps the head's own corner: in the row it went down to the second line with whatever
+	   button came last, and a grip that is somewhere else in every panel reads as missing. */
+	.movable {
+		position: relative;
+		padding-inline-end: var(--space-6);
+	}
+	.movable .drag-handle {
+		position: absolute;
+		inset-block-start: 0;
+		inset-inline-end: 0;
+		min-height: var(--size-7);
 	}
 	.head-btns {
 		display: flex;

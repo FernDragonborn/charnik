@@ -48,7 +48,8 @@ request, the initiative offer, a line's notice. The log's entries are one line, 
 beside its boxes, and a test's lone box drops its "result" caption. Main does not scroll on this screen: the body scrolls under a
 rail that stays, and the log scrolls inside its own part. The border between Mine and the log is a
 separator a pointer drags and ↑/↓ moves; the height it leaves is the player's on this device (`app.railHeadHeight`), and a double
-click gives the head its own height back. The log keeps the separator's least height (`KEEP_PX`)
+click gives the head its first share of the rail back. That share is of the rail, never the height of what is
+in the head: a row pinned to Mine or a save owed scrolls above the border and does not move it. The log keeps the separator's least height (`KEEP_PX`)
 whatever the head's height: a head taller than the window scrolls inside itself instead of pushing the
 separator and the log off the screen. The rail is not a panel column, so `ui.panelColumns`
 means what it meant. The body and both parts of the rail are positioned, so a visually hidden label
@@ -529,7 +530,7 @@ the article it led to until the reader returns or opens a fresh one from the lis
   a facet, every facet together; the menu's button says how many entries are left, and the picks stand over
   the list. The compendium's menu also holds its books (`BookSwitches`), the very switches of Settings, in
   place of a source facet: a book in the way is put aside where it is in the way. A new list of articles takes the pair, not filters of its own.
-- **A state is a switch with one name** (`EquipSwitch`): a label that swaps to the opposite action reads as the
+- **A state is a switch with one name** (`ItemSwitch`: equipped, attuned, worn by a form): a label that swaps to the opposite action reads as the
   state to half its readers.
 - **The shape says how many.** One of several is `SegmentedChoice`, several at once are checkboxes, and an
   action is a button on a line of its own, never the last segment.

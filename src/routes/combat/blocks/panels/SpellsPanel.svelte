@@ -526,8 +526,8 @@
 		   resolution pill (its cell stays empty but keeps its width). Each row is its OWN grid, so a
 		   track that sized to content would line up with nothing — hence the pixels.
 		   The level track holds a WORD, not a number ("cantrip", «замовляння»), and 46px fit the
-		   English one only; the name track is the 1fr and gives the difference up without noticing. */
-		grid-template-columns: minmax(0, 1fr) 76px 80px 62px;
+		   English one only, as the damage track holds «1d10 некротична»; the name track is the 1fr and gives the difference up without noticing. */
+		grid-template-columns: minmax(0, 1fr) 96px 80px 62px;
 		align-items: center;
 		gap: var(--space-2);
 		padding: var(--space-1-5) var(--space-1-5);
@@ -777,7 +777,7 @@
 	/* last, so it wins over the rows' own tracks above: a column of a narrow window (internals/ui.md ▸ A narrow window) is about 250px, where the
 	   three fixed tracks leave the name nothing: the row takes two lines there — the name and how it
 	   is cast on top, what it rolls and how it resolves under it */
-	@container (max-width: 380px) {
+	@container (max-width: 430px) {
 		.spell-row {
 			grid-template-columns: minmax(0, 1fr) auto 80px;
 			row-gap: var(--space-0);

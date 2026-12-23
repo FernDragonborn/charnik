@@ -58,6 +58,7 @@
 	import PawPrint from '@lucide/svelte/icons/paw-print';
 	import Pencil from '@lucide/svelte/icons/pencil';
 	import Plus from '@lucide/svelte/icons/plus';
+	import Power from '@lucide/svelte/icons/power';
 	import Recycle from '@lucide/svelte/icons/recycle';
 	import RotateCcw from '@lucide/svelte/icons/rotate-ccw';
 	import Undo2 from '@lucide/svelte/icons/undo-2';
@@ -131,6 +132,7 @@
 		'paw-print': PawPrint,
 		pencil: Pencil,
 		plus: Plus,
+		power: Power,
 		recycle: Recycle,
 		'rotate-ccw': RotateCcw,
 		'undo-2': Undo2,

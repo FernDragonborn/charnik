@@ -80,9 +80,10 @@
 		position: relative;
 	}
 	.rail-head {
-		/* its own height until the border is moved, then the moved height — either one giving way to the
-		   log's least when the window is shorter, and scrolling inside what is left */
-		flex: 0 1 auto;
+		/* a share of the rail until the border is moved, then the moved height — either one giving way to
+		   the log's least when the window is shorter. Never the height of what is in it: a row pinned to
+		   Mine or a save owed scrolls inside, and the border stays where it was */
+		flex: 0 1 75%;
 		min-height: 0;
 		overflow: auto;
 		padding: var(--space-4) var(--space-4) var(--space-3);
@@ -99,9 +100,12 @@
 	.rail-status :global(.last-roll) {
 		width: 100%;
 	}
-	/* the rail is narrower than the strip the bar was drawn for: its steps wrap instead of running out */
 	.rail-status > :global(.combat-bar) {
 		margin-bottom: 0;
+	}
+	/* the rail is narrower than the strip the time steps were drawn for, so they wrap. The turn bar
+	   does not: it narrows its own controls and is one line at every width */
+	.rail-status > :global(.combat-bar:not(.turnbar)) {
 		flex-wrap: wrap;
 		height: auto;
 	}
