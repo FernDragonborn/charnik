@@ -127,7 +127,7 @@ async function graphOf(): Promise<ContentGraph> {
 			`grappler,5.5e,${S},Grappler,general,"str,dex",,,,`,
 			`lore,5.5e,${S},Lore Keeper,general,"cha,wis",,,,`,
 			`skilled,5.5e,${S},Skilled,origin,,3,,,,"skill,tool"`,
-			// §D: a spell-teaching feat, once as a free choice of list and once pinned by a background
+			// a spell-teaching feat, once as a free choice of list and once pinned by a background
 			`initiate,5.5e,${S},Initiate,origin,,,"0:2,1:1","wizard,rogue","int,wis"`,
 			// a half-feat origin feat: no SRD background grants one, a homebrew pack may
 			`gifted,5.5e,${S},Gifted,origin,"str,dex",,,,`,
@@ -592,8 +592,9 @@ describe('BuildVM · hydrate → assemble round-trip (behavioral)', () => {
 	});
 
 	it('a picked portrait does not survive into the next build', () => {
-		// the VM is a singleton and `portraitSource` prefers a pick over the stored file, so bytes left
-		// behind by an abandoned build showed on the next character AND overwrote their own portrait
+		// the VM is a singleton and `portraitSource` prefers a pick over the stored file, so bytes
+		// left behind by an abandoned build would show on the next character AND overwrite their
+		// own portrait
 		build.portrait.pickedPhoto = {
 			bytes: new Uint8Array([1, 2, 3]),
 			ext: 'webp',
@@ -659,7 +660,7 @@ describe('BuildVM · hydrate → assemble round-trip (behavioral)', () => {
 		build.skillPicks.toggleExpertise('athletics');
 		expect(build.draft.expertise).toEqual([]);
 
-		// at a real cap the click replaces the oldest pick instead of being ignored (ui.md §10)
+		// at a real cap the click replaces the oldest pick instead of being ignored (ui.md)
 		build.draft.classes = [
 			{ ...newClassRow(), classId: `class:${S}:rogue`, subclassId: null, level: 1 },
 		];
@@ -866,7 +867,7 @@ describe('BuildVM · hydrate → assemble round-trip (behavioral)', () => {
 
 	it('two targets are the same one by what they identify, not by how they were spelled', () => {
 		// the sheet cards' `active` state and the pane's remount both hang off this; comparing the
-		// objects as JSON made it depend on key order in unrelated components
+		// objects as JSON would make it depend on key order in unrelated components
 		expect(sameTarget({ id: 'class', index: 1 }, { id: 'class', index: 1 })).toBe(true);
 		expect(sameTarget({ id: 'class', index: 1 }, { id: 'class', index: 2 })).toBe(false);
 		expect(sameTarget({ id: 'class', index: 1 }, { id: 'subclass', index: 1 })).toBe(false);

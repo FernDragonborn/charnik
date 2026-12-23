@@ -1,7 +1,7 @@
 /*
- * PLG-2 host tests — discovery over the Storage seam (MemoryStorage), strict manifest validation,
- * the length-prefixed consent hash (§6.3), and the runnability gate (consent × enable × kill
- * switch). No sandbox involved — this is the trust plumbing around it.
+ * Host tests — discovery over the Storage seam (MemoryStorage), strict manifest validation, the
+ * length-prefixed consent hash (§6.3), and the runnability gate (consent × enable × kill switch).
+ * No sandbox involved — this is the trust plumbing around it.
  */
 import { describe, it, expect } from 'vitest';
 import { MemoryStorage } from '../storage/memory';

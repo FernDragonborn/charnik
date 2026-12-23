@@ -6,9 +6,9 @@ import { parseToken } from '../effects/token-parser';
 import { readPackFile } from '../../test-support/real-content';
 
 /*
- * Data gate for the shipped effects catalog (EFX-3): every row must validate against the effect
- * schema AND carry only tokens the engine actually parses — a curated catalog we author ourselves
- * has no excuse for unknown-token fallbacks. (Same pattern as the spell_slots data gate.)
+ * Data gate for the shipped effects catalog: every row must validate against the effect schema AND
+ * carry only tokens the engine actually parses — a curated catalog we author ourselves has no
+ * excuse for unknown-token fallbacks. (Same pattern as the spell_slots data gate.)
  */
 describe.each(['srd-2014', 'srd-2024'])('shipped effects catalog · %s', (pack) => {
 	const { body } = parseContentDirectives(readPackFile(pack, 'effects_srd.csv'));

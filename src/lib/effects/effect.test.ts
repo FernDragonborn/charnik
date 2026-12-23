@@ -88,7 +88,7 @@ describe('parseToken (bounded vocabulary)', () => {
 		});
 		expect(parseToken('flat_bonus:attack:ranged+2').damageType).toBeUndefined();
 		expect(parseToken('flat_bonus:attack:Two_Handed+1').scope).toBe('two_handed'); // normalized
-		// a damage qualifier stays a damageType (scope collision resolved by TARGET, GWF deferred)
+		// a damage qualifier stays a damageType (scope collision resolved by TARGET)
 		expect(parseToken('flat_bonus:damage:fire+1d6').scope).toBeUndefined();
 		expect(parseToken('flat_bonus:attack+1').scope).toBeUndefined();
 	});
@@ -832,8 +832,8 @@ describe('a scoped bonus can name SEVERAL scopes, and needs all of them (RAGE-SC
 		});
 	});
 	it('an attack token carrying BOTH a dotted scope and a qualifier keeps both', () => {
-		// the two land in one slot on `attack`, and the qualifier used to overwrite the scope — which
-		// WIDENED the bonus (every versatile weapon) instead of narrowing it (melee versatile ones)
+		// the two land in one slot on `attack`, and a qualifier that overwrote the scope would
+		// WIDEN the bonus (every versatile weapon) instead of narrowing it (melee versatile ones)
 		expect(parseToken('flat_bonus:attack.melee:versatile+2')).toMatchObject({
 			target: 'attack',
 			scope: 'melee,versatile',

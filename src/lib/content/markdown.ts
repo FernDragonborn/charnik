@@ -179,9 +179,9 @@ export function renderContentMarkdown(md: string): string {
 
 /**
  * The same pipeline for a fragment that must stay INLINE — a spell's "at higher levels" line, its
- * material component. Both carry Markdown in the SRD (`create_undead` has `**Ghouls**`), and both
- * used to be interpolated as plain text, so the syntax showed literally. `parseInline` skips the
- * block grammar, so no stray `<p>` lands inside a one-line callout.
+ * material component. Both carry Markdown in the SRD (`create_undead` has `**Ghouls**`), and plain
+ * text would show the syntax literally. `parseInline` skips the block grammar, so no stray `<p>`
+ * lands inside a one-line callout.
  */
 export function renderContentMarkdownInline(md: string): string {
 	const html = parseBounded(md, (text) => marked.parseInline(text, { async: false }));

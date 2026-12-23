@@ -107,14 +107,15 @@ export function characterOfDraft(host: DraftHost): Character {
 			Object.entries(host.abilities.abilityBoosts).flatMap(([ab, n]) => (n ? [[ab, n]] : [])),
 		),
 		skills: [...new Set([...host.skillPicks.autoSkills, ...host.skillPicks.activeSkills])],
-		// §C feat-granted skills (Skilled) kept in their OWN field so the class-skill cap counter isn't
-		// inflated on edit; carried verbatim on edit (like abilityBoosts) + new slot picks on top
+		// feat-granted skills (Skilled) kept in their OWN field so the class-skill cap counter
+		// isn't inflated on edit; carried verbatim on edit (like abilityBoosts) + new slot picks on
+		// top
 		featSkills: [
 			...new Set([...(host.edit?.featSkills ?? []), ...host.feats.proficiencies.featSkillPicks]),
 		],
 		// the species' own skill grant, in its own field for the same reason featSkills is in one
 		speciesSkills: [...host.skillPicks.speciesSkillPicks],
-		// §D: the list + casting ability each spell-teaching feat was answered with. Derived from the
+		// the list + casting ability each spell-teaching feat was answered with. Derived from the
 		// slots alone (not carried from the edit like featSkills): a slot that still holds the feat
 		// still holds its answer, and one that no longer does has no question to answer.
 		featSpells: host.feats.spells.featSpellPicks.map((p) => ({ ...p })),

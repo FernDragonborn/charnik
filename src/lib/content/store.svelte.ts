@@ -1,10 +1,9 @@
 /*
- * Reactive content-graph store. Everything that derives from content (compendium lists, the
- * search indexes) reads `content.graph` and keys its recompute on `content.guid`. The guid is
- * a fresh GUID per graph state — NOT a local counter — because content is shared/imported
- * between standalone instances, where a per-instance counter would collide (see
- * charnik-guid-not-counter). Future triggers (file-watcher, homebrew write, manual refresh)
- * call `reloadContent()`; that's the whole rebuild mechanism.
+ * Reactive content-graph store. Everything that derives from content (compendium lists, the search
+ * indexes) reads `content.graph` and keys its recompute on `content.guid`. The guid is a fresh
+ * GUID per graph state — NOT a local counter — because content is shared/imported between
+ * standalone instances, where a per-instance counter would collide. Future triggers (file-watcher,
+ * homebrew write, manual refresh) call `reloadContent()`; that's the whole rebuild mechanism.
  */
 import { getContentGraph, resetContentGraph } from './provider';
 import { resetUserStorage } from '#lib/storage/provider.ts';
@@ -39,7 +38,7 @@ async function loadGraphIntoStore(): Promise<void> {
 }
 
 /** Load the graph once into the store (no-op if already loaded). Loads the browse-config from its
- *  file FIRST (ARCH-2), so source/collision filtering is ready before anything derives. */
+ *  file FIRST, so source/collision filtering is ready before anything derives. */
 export async function loadContentStore(): Promise<ContentGraph | null> {
 	if (!content.graph) {
 		await initSourceConfig();

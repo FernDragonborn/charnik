@@ -1,8 +1,8 @@
 /*
- * PLG-2 sandbox integration tests — the REAL QuickJS-WASM container with the real budgets.
- * Every PLG-SEC containment claim is asserted here: escapes undefined, determinism intrinsics
- * gone, infinite loop + ReDoS interrupted, memory bomb limited, malformed output rejected,
- * happy paths from docs/internals/plugins.md §9, and the memo read-tracking flag.
+ * Sandbox integration tests — the REAL QuickJS-WASM container with the real budgets. Every
+ * containment claim is asserted here: escapes undefined, determinism intrinsics gone, infinite
+ * loop + ReDoS interrupted, memory bomb limited, malformed output rejected, happy paths from
+ * docs/internals/plugins.md §9, and the memo read-tracking flag.
  */
 import { pluginCtx } from '../../test-support/plugin-fixtures';
 import { describe, it, expect, beforeEach, afterAll, afterEach, vi } from 'vitest';
@@ -264,8 +264,8 @@ describe('budgets (PLG-SEC 9) — hostile code is contained, then the context re
 		expect(out.ok).toBe(false);
 		expect(out.steps).toBe(101); // the regexp engine checks in too, so the count stops it
 	});
-	/* audit-dec-18 PL1: a native builtin runs between two interrupt checks, so a loop of them ran for
-	   seconds at zero steps. It now charges the characters it reads and returns. */
+	/* a native builtin runs between two interrupt checks, so a loop of them would run for seconds
+	   at zero steps: it is charged the characters it reads and returns. */
 	it('a loop of heavy builtins is a limit trip in milliseconds, at a frozen clock', async () => {
 		const ev = await evaluatorFor(
 			'ns1',
@@ -305,7 +305,7 @@ describe('budgets (PLG-SEC 9) — hostile code is contained, then the context re
 		expect(ev.loadError?.('ns1')).toMatch(/over budget/);
 	});
 
-	/* audit-dec-18 PL2: the reboot after a trip was charged to nothing */
+	/* the reboot after a trip is charged to the call that needs it */
 	it('native work asked for by syntax, a copy or a codec is a limit trip too', async () => {
 		const hundredThousand = 'const a = []; for (let i = 0; i < 1e5; i++) a[i] = 1;';
 		const megabyte = "let s = 'a%20'; while (s.length < 1e6) s += s;";
@@ -431,7 +431,7 @@ describe('the JSON boundary (§5) — invalid shapes are contained', () => {
 });
 
 describe('determinism + isolation', () => {
-	/* audit-dec-18 PL3: one character's state was read in the next one's result */
+	/* one character's state never reaches the next one's result */
 	it('state a handler keeps does not cross from one character to another', async () => {
 		const ev = await evaluatorFor(
 			'ns1',

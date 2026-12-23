@@ -6,10 +6,10 @@
  * keys. Recursion on top of it is a caller's concern, so it lives here rather than growing a second
  * method every impl would have to reimplement.
  *
- * It is here rather than beside its first caller because it had THREE callers and one of them knew
- * it: the pack differ walked a pack recursively while the shipped-content seed listed one level, so
- * a bundled pack's `plugins/<ns>/` subtree was invisible to the half that writes it and visible to
- * the half that compares it.
+ * It is here rather than beside its first caller because its callers must agree: a pack differ
+ * that walks a pack recursively beside a seed that lists one level leaves a bundled pack's
+ * `plugins/<ns>/` subtree invisible to the half that writes it and visible to the half that
+ * compares it.
  */
 import type { FileEntry, Storage } from './types';
 

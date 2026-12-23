@@ -1,11 +1,10 @@
 /*
- * The PLAY loop, over both editions' real shipped content (AUDIT-COVERAGE).
+ * The PLAY loop, over both editions' real shipped content.
  *
- * The both-editions sweep that preceded this covered the BUILD path — every class's sheet, every
- * derive — and not a single thing a player does at the table. So this drives the VM the way the
- * sheet does: take damage, rest, cast, spend a resource, and read what came back. Both editions run
- * the SAME script, because a divergence that matters should be asserted by name (it is, below),
- * and anything else that differs is a bug rather than a fact about the rules.
+ * The BUILD path has a both-editions sweep of its own; this drives the VM the way the sheet does:
+ * take damage, rest, cast, spend a resource, and read what came back. Both editions run the SAME
+ * script, because a divergence that matters should be asserted by name (it is, below), and
+ * anything else that differs is a bug rather than a fact about the rules.
  *
  * Against REAL packs on purpose: a stub can be written to agree with the code, and what this is
  * checking is that the shipped rows still mean what the engine thinks they mean.

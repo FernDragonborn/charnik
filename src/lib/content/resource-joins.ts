@@ -1,17 +1,15 @@
 /*
- * Do the resource JOINS resolve? — the check `resource_option.resource_id` never had.
+ * Do the resource JOINS resolve?
  *
  * A pool is declared by a `grant_resource:<id>:…` token on whatever grants it (a class feature, a
- * feat, an item). Two other things REFER to that id: a `resource_option` row, which is the spend the
- * pool pays for, and a `resource` row, which is what the pool is called. Neither reference was
- * checked against anything — a typo'd `resource_id` made the option silently never appear, with no
- * diagnostic anywhere, while `spell_lists` has had exactly this check (and a "did you mean") since
- * it was written.
+ * feat, an item). Two other things REFER to that id: a `resource_option` row, which is the spend
+ * the pool pays for, and a `resource` row, which is what the pool is called. Unchecked, a typo'd
+ * `resource_id` makes the option silently never appear, with no diagnostic anywhere.
  *
- * It lives HERE rather than in the loader because answering it means reading inside an effect token,
- * and the loader is deliberately independent of the removable effects engine (CLAUDE.md). A
- * content-health pass may import it — and does, so the ids come from `parseToken`, not from a second
- * regex that would drift from the grammar.
+ * It lives HERE rather than in the loader because answering it means reading inside an effect
+ * token, and the loader is deliberately independent of the removable effects engine. A
+ * content-health pass may import it — and does, so the ids come from `parseToken`, not from a
+ * second regex that would drift from the grammar.
  */
 import { parseToken, splitGuard } from '#lib/effects/token-parser.ts';
 import { issueText, type IssueText } from './issue-text';

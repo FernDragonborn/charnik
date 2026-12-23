@@ -6,10 +6,11 @@ import { splitList } from './schemas';
 import { readPackFile } from '../../test-support/real-content';
 
 /*
- * Guards the SHIPPED §D authoring — the feat columns that say a feat teaches spells, and the
+ * Guards the SHIPPED authoring — the feat columns that say a feat teaches spells, and the
  * background column that pins which list it teaches them from. Both are curated from the SRD text
  * after conversion, so a converter re-run that stops preserving them would silently empty the
- * feature rather than fail: these assertions are what makes that loud. Reads the real shipped files.
+ * feature rather than fail: these assertions are what makes that loud. Reads the real shipped
+ * files.
  */
 async function loadPack(pack: string) {
 	const s = new MemoryStorage();
@@ -64,7 +65,7 @@ describe('shipped feats · the spell grant (§D)', () => {
 		const pinned = Object.fromEntries(
 			g.list('background').map((b) => [b.id, b.data.origin_feat_spell_list ?? '']),
 		);
-		// "Magic Initiate (Cleric)" / "(Wizard)" in character-origins.md
+		// the 2024 backgrounds name "Magic Initiate (Cleric)" / "(Wizard)"
 		expect(pinned.acolyte).toBe('cleric');
 		expect(pinned.sage).toBe('wizard');
 		// a background whose feat names no list leaves it blank rather than guessing

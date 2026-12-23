@@ -132,10 +132,10 @@ function optionsOf(type: ContentType, name: string): readonly string[] | undefin
 	return ENUM_OPTS[name];
 }
 
-/** One validation failure, said the way the FORM says it (UX-1): the field's own label plus what
- *  that field will accept — never the validator's "Invalid input: expected number, received nan",
- *  which names a type system the person filling in a form has no reason to know. The requirement is
- *  read off the same `kindOf`/`optionsOf` the inputs are built from, so it can't drift from what the
+/** One validation failure, said the way the FORM says it: the field's own label plus what that
+ *  field will accept — never the validator's "Invalid input: expected number, received nan", which
+ *  names a type system the person filling in a form has no reason to know. The requirement is read
+ *  off the same `kindOf`/`optionsOf` the inputs are built from, so it can't drift from what the
  *  widget actually allows. */
 export function fieldIssue(
 	type: ContentType,

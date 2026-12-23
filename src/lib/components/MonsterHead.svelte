@@ -1,6 +1,6 @@
 <script lang="ts">
 	import type { Snippet } from 'svelte';
-	// The "shapka" of a monster stat block: eyebrow, title, the vitals + abilities panels, and the
+	// The head of a monster stat block: eyebrow, title, the vitals + abilities panels, and the
 	// senses/defenses band. Structural stats are read-only; only the title is editable (translate).
 	import { abilityShortLabel } from '#lib/util/format.ts';
 	import { _ } from '#lib/i18n/index.ts';

@@ -54,8 +54,9 @@ describe('draft store', () => {
 	});
 
 	it('refuses a draft from a different schema version WITHOUT removing it', async () => {
-		// a read must not destroy what `findStaleDrafts` exists to warn about: the warning runs in one
-		// place, the read in four, so opening Translate used to delete the unsaved work silently
+		// a read must not destroy what `findStaleDrafts` exists to warn about: the warning runs in
+		// one place, the read in four, so a read that deleted would have Translate drop the unsaved
+		// work silently
 		const s = new MemoryStorage();
 		await writeDraft(s, translateTarget, { name: 'old', text: '' });
 		const path = `drafts/${encodeURIComponent('translate:spell:SRD 5.2.1:fireball:uk')}.json`;
@@ -70,8 +71,8 @@ describe('draft store', () => {
 	});
 
 	it('a stray .json in drafts/ is UNREADABLE, not a draft with no target', async () => {
-		// it parsed, so it counted as a readable draft — and every consumer then dereferenced a
-		// `target` that was not there, taking the discard dialog down while it rendered
+		// it parses, but it is no readable draft: every consumer would dereference a `target` that
+		// is not there, taking the discard dialog down while it renders
 		const s = new MemoryStorage();
 		await writeDraft(s, { kind: 'add', type: 'spell', addGuid: 'g1' }, { name: 'new' });
 		await s.write('drafts/stray.json', JSON.stringify({ hello: 'world' }));

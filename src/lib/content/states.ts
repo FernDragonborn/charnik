@@ -1,14 +1,13 @@
 /*
  * A STATE is anything currently modifying the character: a condition the rules name (Poisoned,
- * exhaustion) or a runtime effect the player adds (Bless, half cover). They are ONE content type
- * (CONDEFF) — Poisoned is disadvantage on the attack the same way Bane is, and that they were two
- * types was an authoring accident a pack author should never have had to learn.
+ * exhaustion) or a runtime effect the player adds (Bless, half cover). They are ONE content type —
+ * Poisoned is disadvantage on the attack the same way Bane is.
  *
  * The UI is one surface too: ONE "+" lists every state a player can put on themselves, and what a
- * row still answers to its KIND for is how it behaves once it is in that list — a condition toggles
- * (you cannot be Poisoned twice), a catalog entry adds again. This leaf answers "which is this row"
- * in one place, so no consumer re-derives the filter: the split used to be a type name, and a type
- * name is exactly the kind of thing that gets forgotten at the next call site.
+ * row still answers to its KIND for is how it behaves once it is in that list — a condition
+ * toggles (you cannot be Poisoned twice), a catalog entry adds again. This leaf answers "which is
+ * this row" in one place, so no consumer re-derives the filter: a type name is exactly the kind of
+ * thing that gets forgotten at the next call site.
  */
 import { ROW_KIND, VALENCE, type Valence } from './schemas';
 import { localizedName } from './detail';

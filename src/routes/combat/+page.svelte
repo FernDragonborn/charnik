@@ -1,7 +1,7 @@
 <script lang="ts">
-	// Thin shell: state + logic live in ./state.svelte.ts (the `combat` view-model);
-	// pure helpers in #lib/combat/helpers. Markup keeps bare names via reactive read-aliases;
-	// writes/binds go through `combat.*`.
+	// Thin shell: state + logic live in ./combat-view-model.svelte.ts; pure helpers in
+	// #lib/combat/helpers. Markup keeps bare names via reactive read-aliases; writes/binds go
+	// through `combat.*`.
 	import { onMount, tick, untrack } from 'svelte';
 	import { FOCUSABLE } from '#lib/actions/trapFocus.ts';
 	import { forgetUnsaved, putAsideUnsaved } from '#lib/character/left-unsaved.ts';

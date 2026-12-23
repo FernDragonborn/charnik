@@ -81,11 +81,11 @@ export interface LoadedRowOf<T extends ContentType> extends LoadedRowCommon {
  *  (name_en/text_en/systems/source/effects) read without narrowing since every member has them. */
 export type LoadedRow = { [T in ContentType]: LoadedRowOf<T> }[ContentType];
 
-/** A row's English name — the label a trace, toast or list shows. The ONE accessor for it, because on
- *  the `LoadedRow` UNION `data.name_en` is legitimately `string | undefined`: the lookup tables
- *  (spell slots, XP thresholds) have no `name_en` column at all. Callers used to paper over that by
- *  coercing the read to a string, which renders the literal "undefined" for exactly those rows; the
- *  id is the honest fallback. A row narrowed to a type that HAS the column should just read it. */
+/** A row's English name — the label a trace, toast or list shows. The ONE accessor for it, because
+ *  on the `LoadedRow` UNION `data.name_en` is legitimately `string | undefined`: the lookup tables
+ *  (spell slots, XP thresholds) have no `name_en` column at all. Coercing the read to a string
+ *  would render the literal "undefined" for exactly those rows; the id is the honest fallback. A
+ *  row narrowed to a type that HAS the column should just read it. */
 export const rowName = (row: LoadedRow): string =>
 	('name_en' in row.data ? row.data.name_en : undefined) ?? row.id;
 
@@ -112,10 +112,10 @@ export interface ContentIssue {
 	root: string;
 	file?: string;
 	id?: string;
-	/** What happened / what it means / what to change, in the reader's words — as the catalog KEY and
-	 *  its values, because the loader has no locale and the panel is re-read in whichever language the
-	 *  app is switched to. Which sentence a fault gets is `issue-text.ts`; the exact token, column or
-	 *  id goes in `detail`, never in the sentence (UX-1). Say it with `sayText`. */
+	/** What happened / what it means / what to change, in the reader's words — as the catalog KEY
+	 *  and its values, because the loader has no locale and the panel is re-read in whichever
+	 *  language the app is switched to. Which sentence a fault gets is `issue-text.ts`; the exact
+	 *  token, column or id goes in `detail`, never in the sentence. Say it with `sayText`. */
 	key: string;
 	values?: Record<string, SaidValue>;
 	/** The particulars, rendered demoted under the sentence — the panel is the author's debugger too. */
@@ -137,7 +137,7 @@ export interface ContentGraph {
 	/** Discovered content locales (always includes `en`). */
 	locales: string[];
 	issues: ContentIssue[];
-	/** Files missing REQUIRED metadata (source/license) → drive the ContentMetaModal (DATA-VER-1). */
+	/** Files missing REQUIRED metadata (source/license) → drive the ContentMetaModal. */
 	metaIssues: MetaIssue[];
 	/** Files whose body no longer matches their recorded `#content-hash` → drive the HashDriftModal. */
 	driftItems: DriftItem[];
@@ -193,9 +193,9 @@ function pushMap<K, V>(map: Map<K, V[]>, key: K, val: V): void {
 	else map.set(key, [val]);
 }
 
-/** One content root paired with the storage it lives in. Bundled SRD roots read from the
- *  read-only fetch/asset source; user homebrew reads from the writable user storage — the loader
- *  merges them into one graph (docs/plan.md "content merged from many files/roots"). */
+/** One content root paired with the storage it lives in. Bundled SRD roots read from the read-only
+ *  fetch/asset source; user homebrew reads from the writable user storage — the loader merges them
+ *  into one graph (docs/internals/content.md). */
 export interface ContentSource {
 	storage: Storage;
 	root: string;
@@ -318,11 +318,11 @@ function buildLoadedRow(
 	const source = data.source || header.source || 'unknown';
 	const systems = data.systems?.length ? data.systems : (header.systems ?? []);
 	const id = data.id;
-	// parseRow validated `data` against `type`; TS can't correlate the runtime `type` union with the
-	// per-type `data` union into one LoadedRow member without an assertion — ONE localized cast here.
-	// It is on the assembled VARIABLE, not the literal: the literal is checked field-by-field against
-	// the common shape first, so a missing/mistyped `effectiveId` still fails, and only the
-	// type↔data correlation is asserted (`consistent-type-assertions`, PLAN · LINT-1).
+	// parseRow validated `data` against `type`; TS can't correlate the runtime `type` union with
+	// the per-type `data` union into one LoadedRow member without an assertion — ONE localized cast
+	// here. It is on the assembled VARIABLE, not the literal: the literal is checked field-by-field
+	// against the common shape first, so a missing/mistyped `effectiveId` still fails, and only the
+	// type↔data correlation is asserted (`consistent-type-assertions`).
 	const row: LoadedRowCommon & { type: ContentType; data: AnyRowData } = {
 		type: header.type,
 		source,
@@ -350,8 +350,8 @@ const MAX_CSV_BYTES = 20 * 1024 * 1024;
 async function processFile(file: FileRef, acc: LoadAcc, preRead?: string): Promise<void> {
 	const { st, root, entry } = file;
 	if (entry.isDir || !entry.name.toLowerCase().endsWith('.csv')) return;
-	// the caller reads bodies ahead in parallel (SMELL-5); fall back to a direct read for any caller
-	// that doesn't (keeps this callable standalone).
+	// the caller reads bodies ahead in parallel; fall back to a direct read for any caller that
+	// doesn't (keeps this callable standalone).
 	const raw = preRead ?? (await st.read(`${root}/${entry.name}`));
 	if (raw.length > MAX_CSV_BYTES) {
 		acc.issues.push({
@@ -370,7 +370,7 @@ async function processFile(file: FileRef, acc: LoadAcc, preRead?: string): Promi
 	if (!resolved) return;
 	const { type } = resolved;
 
-	// DATA-VER-1 detection (surfaced, never thrown): (a) a REQUIRED metadata key missing →
+	// Header checks (surfaced, never thrown): (a) a REQUIRED metadata key missing →
 	// ContentMetaModal; (b) a recorded hash that no longer matches the body → HashDriftModal.
 	const fileLabel = `${root}/${entry.name}`;
 	const metaIssue = checkFileMeta(fileLabel, directives);
@@ -510,8 +510,8 @@ export async function loadContent(
 	};
 
 	const sources: ContentSource[] = [...roots.map((root) => ({ storage, root })), ...extra];
-	// SMELL-5: overlap the per-file READS (I/O) but keep ACCUMULATION sequential in list order — the
-	// dedup / source:id merge is order-sensitive, so processing order must stay identical to before.
+	// overlap the per-file READS (I/O) but keep ACCUMULATION sequential in list order — the dedup /
+	// source:id merge is order-sensitive, so processing order must stay identical to before.
 	const files: FileRef[] = [];
 	for (const { storage: st, root } of sources)
 		for (const entry of await listPackEntries(st, root)) files.push({ st, root, entry });

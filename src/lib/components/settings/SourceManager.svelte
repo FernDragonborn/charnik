@@ -1,8 +1,8 @@
 <script lang="ts">
-	// Two-dimensional source filtering (PLAN invariant): a row shows iff its FILE is enabled AND its
-	// SOURCE tag is enabled. Lists every loaded source with its files + row counts; each has an
-	// independent toggle. Config is persisted + live (isRowActive re-filters the compendium with no
-	// reload). Disabling never drops data — re-enabling brings rows straight back.
+	// Two-dimensional source filtering: a row shows iff its FILE is enabled AND its SOURCE tag is
+	// enabled. Lists every loaded source with its files + row counts; each has an independent
+	// toggle. Config is persisted + live (isRowActive re-filters the compendium with no reload).
+	// Disabling never drops data — re-enabling brings rows straight back.
 	import { _ } from '#lib/i18n/index.ts';
 	import { content } from '#lib/content/store.svelte.ts';
 	import { sourceLabel } from '#lib/content/detail.ts';

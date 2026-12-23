@@ -1,8 +1,8 @@
 <script lang="ts">
-	// Settings ▸ Updates — content packs (docs/plan.md · REL-4). The dropdown governs the NETWORK
-	// only; APPLYING is always the button, never automatic (docs/internals/security.md §7). The manual check
-	// deliberately bypasses the once-a-day throttle, because "I want to test this one" is the real
-	// use. Desktop-only: the web build serves the content of its own deploy.
+	// Settings ▸ Updates — content packs (docs/internals/packs.md). The dropdown governs the
+	// NETWORK only; APPLYING is always the button, never automatic (docs/internals/security.md).
+	// The manual check deliberately bypasses the once-a-day throttle, because "I want to test this
+	// one" is the real use. Desktop-only: the web build serves the content of its own deploy.
 	import SegmentedChoice from '../SegmentedChoice.svelte';
 	import { _ } from '#lib/i18n/index.ts';
 	import { toastFailure, sayIfFails } from '#lib/toast/toast.ts';

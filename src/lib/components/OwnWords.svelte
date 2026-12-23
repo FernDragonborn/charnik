@@ -40,9 +40,8 @@
 	 *  rewrite does not quietly demote it to this character. */
 	let target = $state<OverrideScope>(OVERRIDE_SCOPE.character);
 
-	/** Says both what the pencil does and, when a rewrite is in force, how far it reaches — the state
-	 *  the old standing pill carried. The SCOPE word, not the in-use sentence: that one opened with
-	 *  "your words", which `ownWords.edit` has already said. */
+	/** Says both what the pencil does and, when a rewrite is in force, how far it reaches. The
+	 *  SCOPE word, not the in-use sentence: "your words" is what `ownWords.edit` has already said. */
 	const ownWordsLabel = $derived(
 		mine
 			? `${$_('ownWords.edit')} · ${$_(scope === OVERRIDE_SCOPE.install ? 'ownWords.scopeAll' : 'ownWords.scopeCharacter')}`
@@ -79,9 +78,9 @@
 			use:dismissOnEscape={close}></textarea>
 		<div class="row">
 			{#if overrides.hasCharacter}
-				<!-- `accent` is the app's ONE "this control is on" modifier (components.css). `on` was
-				     styled by nothing here, so the scope toggle changed the target and said nothing —
-				     a control with no feedback reads as a broken one. -->
+				<!-- `accent` is the app's ONE "this control is on" modifier (components.css).
+				     Without it the scope toggle would change the target and say nothing — a control
+				     with no feedback reads as a broken one. -->
 				<div class="scope" role="group" aria-label={$_('ownWords.scope')}>
 					<button
 						class="pill-btn"
@@ -102,9 +101,9 @@
 				</div>
 			{/if}
 			<span class="spacer"></span>
-			<!-- the three verbs are icons: the panel this opens in is a narrow column, and three worded
-			     buttons beside the scope pills wrapped onto a second line there. Each keeps its word as
-			     the title and the accessible name. -->
+			<!-- the three verbs are icons: the panel this opens in is a narrow column, and three
+			     worded buttons beside the scope pills would wrap onto a second line there. Each
+			     keeps its word as the title and the accessible name. -->
 			{#if mine}
 				<button
 					class="icon-button"
@@ -141,8 +140,8 @@
 			{ownWordsLabel}
 		</button>
 	{:else}
-		<!-- one pencil at rest. The scope pills and the restore live INSIDE the editor: at rest they
-		     were three controls and a sentence standing under every article for a thing most readers
+		<!-- one pencil at rest. The scope pills and the restore live INSIDE the editor: standing
+		     under every article they would be three controls and a sentence for a thing most readers
 		     never do. A rewrite in use accents the pencil and says so in its title, so the way back
 		     out is one click from where the way in is. -->
 		<button
@@ -159,10 +158,10 @@
 </div>
 
 <style>
-	/* FLOATED, and rendered before the prose: that puts it at the top-right of the TEXT it rewrites,
-	   with the words wrapping around it rather than under it. Not the article's own corner — the
-	   compendium's "Edit compendium" already owns that, and two pencils stacked there read as one
-	   control that moved. */
+	/* FLOATED, and rendered before the prose: that puts it at the top-right of the TEXT it
+	   rewrites, with the words wrapping around it rather than under it. Not the article's own
+	   corner — the compendium's "Edit compendium" already owns that, and two pencils stacked there
+	   would read as one control. */
 	.own-pencil {
 		float: inline-end;
 		margin-inline-start: var(--space-2);

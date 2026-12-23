@@ -88,9 +88,10 @@ export class DraftSession {
 				classPicks: [...host.classPicks],
 				...(host.editing ? { of: host.editing } : {}),
 			});
-			// recorded only once the write RETURNED. Claiming it beforehand meant a full disk or a
-			// renamed folder left `written` describing a file that does not exist, and every identical
-			// autosave after it short-circuited — the draft was never written again and never retried.
+			// recorded only once the write RETURNED. Claimed beforehand, a full disk or a renamed
+			// folder would leave `written` describing a file that does not exist, and every
+			// identical autosave after it would short-circuit — the draft never written, never
+			// retried.
 			this.written = body;
 		} catch {
 			// Swallowed on purpose: the page calls this from a debounce as `void persist()`, so a

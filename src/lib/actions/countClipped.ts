@@ -5,7 +5,7 @@ export const CLIP_COUNTED = 'data-clip-counted';
 
 /**
  * Reports how many of a sideways-scrolling row's counted children are out of sight, past either
- * edge (P27's "+N ›"). Measured, because what fits depends on the words, the locale and the window,
+ * edge (the "+N ›"). Measured, because what fits depends on the words, the locale and the window,
  * and re-measured on scroll, resize and any change to the children. A row that does not scroll —
  * one that wraps instead — hides nothing.
  */

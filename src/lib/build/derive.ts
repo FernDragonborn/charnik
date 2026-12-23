@@ -74,9 +74,9 @@ export function skillsFitSlots(picks: readonly string[], slots: readonly string[
 	return picks.every((skill) => fit(skill, new Set()));
 }
 
-/** MASTERY-HALF: how many WEAPON KINDS the drafted character may use the mastery property of — the
- *  same sum over `mastery_slots` that `expertiseBudget` does over its own column. 0 in 5e, which has
- *  no such rule and ships no such value. Pure. */
+/** How many WEAPON KINDS the drafted character may use the mastery property of — the same sum over
+ *  `mastery_slots` that `expertiseBudget` does over its own column. 0 in 5e, which has no such rule
+ *  and ships no such value. Pure. */
 export function masteryBudget(
 	classes: readonly DraftClassEntry[],
 	graph: ContentGraph,

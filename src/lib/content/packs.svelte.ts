@@ -19,7 +19,7 @@ import { readConfigFile, writeConfigSection } from '#lib/storage/json-config.ts'
 import { onConfigWrittenElsewhere } from '#lib/storage/tab-sync.ts';
 import { HOMEBREW_ROOT } from './homebrew';
 
-/** The app-config file in the data root. Named by the architecture invariant (CLAUDE.md). */
+/** The app-config file in the data root. */
 const CONFIG_PATH = 'charnik.config.json';
 /** Our top-level key inside it. Deliberately NOT `packs` — that name is already taken one level
  *  down (`PackConfigData.packs`), and a section whose name shadows one of its own fields is a trap
@@ -28,7 +28,7 @@ const SECTION = 'contentPacks';
 
 /**
  * What the app may do over the NETWORK on its own. Applying is never in here — that is always a
- * user action (security.md §7), so the strongest setting still only pre-downloads.
+ * user action (security.md), so the strongest setting still only pre-downloads.
  * Default `off`: pinging a third party on every launch contradicts the offline-first, no-account
  * posture, and PRIVACY (not rate limits) is why.
  */
@@ -102,7 +102,7 @@ export interface PendingRemote {
 
 export interface PackConfigData {
 	updates: UpdateMode;
-	/** pack FOLDER name → entry. The folder is the pack (REL-4 slice 1). */
+	/** pack FOLDER name → entry. The folder is the pack. */
 	packs: Record<string, PackEntry>;
 	/** repo URL → check state. */
 	repos: Record<string, RepoEntry>;
@@ -368,8 +368,8 @@ let followingOtherTabs: (() => void) | undefined;
 export async function initPackConfig(): Promise<void> {
 	followingOtherTabs ??= onConfigWrittenElsewhere(CONFIG_PATH, () => void initPackConfig());
 	const cfg = await readConfigFile(CONFIG_PATH);
-	// The pre-sections layout, where the registry owned the whole file (REL-4 dev builds). Detected
-	// by a field only the registry ever wrote at top level; drop this once a release has shipped.
+	// The pre-sections layout, where the registry owned the whole file. Detected by a field only
+	// the registry ever wrote at top level; drop this once a release has shipped.
 	const legacy = cfg.updates !== undefined || cfg.repos !== undefined ? cfg : undefined;
 	adopt(parsePackConfig(cfg[SECTION] ?? legacy));
 }
@@ -408,9 +408,9 @@ export function registerPack(pack: string, repo: string, remotePack?: string): v
  * Which local folder holds this repo's `<remotePack>`, if any. The registry is keyed by the LOCAL
  * folder, so a check — which only knows what the repo calls things — has to come back this way.
  *
- * Looking the remote name up directly was the bug: two repos can both publish `srd-2024`, and the
- * lookup would find the other one's entry, compare it against the wrong URL, and either skip a real
- * update or offer one repo's files for the other repo's folder.
+ * Looking the remote name up directly is wrong: two repos can both publish `srd-2024`, and the
+ * lookup would find the other one's entry, compare it against the wrong URL, and either skip a
+ * real update or offer one repo's files for the other repo's folder.
  */
 export function localPackFor(repo: string, remotePack: string): string | undefined {
 	return Object.keys(packConfig.packs)

@@ -106,10 +106,9 @@ function validateSubclassChoices(
 	}
 }
 
-/** Validate what folding item columns into `tags` took away from zod: a numeric tag's value, and the
- *  existence of the row `base_item_id` points at. Both used to be impossible to get silently wrong —
- *  `ac: optInt` rejected a non-number by column name, and there was no reference to dangle — so the
- *  check comes back here rather than being dropped along with the columns (docs/plan.md ▸ ITEM-TAGS). */
+/** Validate what zod cannot see inside an item's `tags`: a numeric tag's value, and the existence
+ *  of the row `base_item_id` points at. A column of its own would reject a non-number by name; a
+ *  tag is one string to the schema, so a wrong value in it is caught here or nowhere. */
 export function validateItemTags(
 	byType: Map<ContentType, LoadedRow[]>,
 	issues: ContentIssue[],

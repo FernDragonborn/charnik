@@ -72,7 +72,7 @@ export type TargetValidator = (kind: string, target: string) => TargetCheck;
 export interface RollMod {
 	target: string;
 	value: number;
-	/** §B weapon-category scope (comma list, ALL required) from a scoped `reroll`/`min_die` — GWF's
+	/** weapon-category scope (comma list, ALL required) from a scoped `reroll`/`min_die` — GWF's
 	 *  `two_handed,melee`. The roll path applies the fact only for a weapon carrying every tag; a
 	 *  non-weapon roll (no scope set supplied) skips scoped facts entirely. */
 	scope?: string;
@@ -169,9 +169,9 @@ export interface NumericFact {
 	amount?: number;
 	/** A dice quantity (`1d4`, `-2d6`) — rides the roll path; folds as a note on stats. */
 	diceFormula?: string;
-	/** §A: weapon-category scope from `flat_bonus:attack:<category>` (Archery). A scoped fact folds
-	 *  per-weapon in `computeAttacks` (matched against a weapon's category tags), NOT into the generic
-	 *  `attack` roll path — so the roll path skips it to avoid double-counting. */
+	/** weapon-category scope from `flat_bonus:attack:<category>` (Archery). A scoped fact folds
+	 *  per-weapon in `computeAttacks` (matched against a weapon's category tags), NOT into the
+	 *  generic `attack` roll path — so the roll path skips it to avoid double-counting. */
 	scope?: string;
 	/** The value failed to resolve — the token degrades to a note (the inert-fallback contract). */
 	error?: string;
@@ -195,8 +195,8 @@ interface ProficiencyFact {
 	rounding?: 'up';
 	source: string;
 }
-/** A feature-granted named rollable (EFX-ROLL): `grant_roll:<id>:<expr>` with the L2 expression
- *  already resolved to a dice `formula` string, ready to hand to the DiceTrayRequest seam. */
+/** A feature-granted named rollable: `grant_roll:<id>:<expr>` with the L2 expression already
+ *  resolved to a dice `formula` string, ready to hand to the DiceTrayRequest seam. */
 interface RollFact {
 	id: string;
 	source: string;
@@ -281,7 +281,7 @@ export interface EffectFacts {
 	proficiencies: ProficiencyFact[];
 	damageSensitivities: DamageSensitivityFact[];
 	conditionImmunities: ConditionImmunityFact[];
-	/** Feature-granted named rollables (`grant_roll`), expr resolved to a dice formula (EFX-ROLL). */
+	/** Feature-granted named rollables (`grant_roll`), expr resolved to a dice formula. */
 	rolls: RollFact[];
 	/** Fully-specified resource pools (id:max:recharge), expression maxes resolved. */
 	resources: ResourceDef[];
@@ -301,9 +301,10 @@ export interface EffectFacts {
 	/** `ignores_armor_speed_penalty` markers (2014 Dwarf): the speed armour too heavy for the wearer's
 	 *  Strength would cost is not lost. The source names it in the speed's trace. */
 	armorSpeedPenaltyIgnored: { source: string }[];
-	/** `regain_on_initiative` auto features (Perfect Focus, Superior Inspiration): at combat start the
-	 *  combat layer restores `id` up to `upTo` uses and NOTIFIES (auto-apply + toast, the maintainer's
-	 *  call for these no-choice features). `source` = the feature name, for the notice. Empty = none. */
+	/** `regain_on_initiative` auto features (Perfect Focus, Superior Inspiration): at combat start
+	 *  the combat layer restores `id` up to `upTo` uses and NOTIFIES (auto-apply + toast: the
+	 *  features leave no choice to make). `source` = the feature name, for the notice. Empty =
+	 *  none. */
 	initiativeRegain: { id: string; upTo: number; source: string }[];
 	/** `on_event` hooks (2024 Champion's Heroic Rally): when `event` fires, the combat layer runs
 	 *  `action` — a resolved executor verb (actions.md §2) — and NOTIFIES, labelled from `source`, the
@@ -322,7 +323,7 @@ export interface EffectFacts {
 	forms: FormRules[];
 	unknown: { source: string; token: string }[];
 	/** Plain-text notes returned by plugin handlers (plugins.md §4.3) — panel display only,
-	 *  rendered as TEXT (PLG-SEC 3). Filled by the plugin pre-pass, empty otherwise. */
+	 *  rendered as TEXT. Filled by the plugin pre-pass, empty otherwise. */
 	pluginNotes: { source: string; text: string }[];
 }
 

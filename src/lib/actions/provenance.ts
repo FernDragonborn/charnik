@@ -5,13 +5,13 @@ import { renderContentMarkdown } from '#lib/content/markdown.ts';
 
 /*
  * The provenance popover: how an auto-calculated value explains itself (docs/internals/ui.md ▸ The
- * UX pattern contract, rule 3). It replaces `title`, which could only ever satisfy half the rule —
- * no browser shows a native tooltip on keyboard focus, so the users the rule exists for could not
- * read a breakdown at all.
+ * UX pattern contract, rule 3). Not `title`, which satisfies only half the rule: no browser shows
+ * a native tooltip on keyboard focus, so the users the rule exists for could not read a breakdown
+ * at all.
  *
- * It is an ACTION rather than a component so a value keeps the markup it already had: the tiles,
- * rows and chips that carry provenance are two dozen different layouts, and injecting a trigger into
- * each of them would move pixels on every sheet to say the same thing.
+ * It is an ACTION rather than a component so a value keeps its own markup: the tiles, rows and
+ * chips that carry provenance are two dozen different layouts, and injecting a trigger into each
+ * of them would move pixels on every sheet to say the same thing.
  *
  * The element showing the value is the trigger — focusable, described by the text, and showing it on
  * hover AND on focus. That is the APG tooltip pattern, and it asks for no new gesture: a value you

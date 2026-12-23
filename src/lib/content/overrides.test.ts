@@ -10,8 +10,8 @@ import {
 } from './overrides.svelte';
 
 /*
- * The player's own words (OWN-WORDS). Two things are worth pinning: a row is never in BOTH scopes,
- * so promoting cannot leave two answers to "what does this say"; and an empty write is the RESTORE,
+ * The player's own words. Two things are worth pinning: a row is never in BOTH scopes, so
+ * promoting cannot leave two answers to "what does this say"; and an empty write is the RESTORE,
  * which is the way back the feature would be a one-way door without.
  */
 const ID = 'item:SRD 5.2.1:longsword';

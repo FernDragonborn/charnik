@@ -1,4 +1,4 @@
-/** A row asked to say what it does (`internals/ui.md` ▸ Rows that read and presses that act). */
+/** A row asked to say what it does. */
 export interface RowReading {
 	title: string;
 	/** One line each, as the row's menu says it. */

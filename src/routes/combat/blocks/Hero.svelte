@@ -16,7 +16,7 @@
 	import Exhaustion from './Exhaustion.svelte';
 	import { app } from '#lib/stores/app.svelte.ts';
 
-	// inRail: the wide desktop's rail stacks the name over the hit points (COMBAT-RAIL)
+	// inRail: the wide desktop's rail stacks the name over the hit points
 	let { c, s, inRail = false }: { c: Character; s: CharacterSheet; inRail?: boolean } = $props();
 	const className = $derived(combat.heading.className);
 	const speciesName = $derived(combat.heading.speciesName);
@@ -39,9 +39,9 @@
 			<div class="eyebrow">{className}{speciesName ? ` · ${speciesName}` : ''}</div>
 			<h1>{c.build.name}</h1>
 			<div class="subline">
-				<!-- Levelling up rides the LEVEL itself rather than a button beside it: the number is what a
-				     player looks at when they think about levelling, and a separate control had to compete
-				     with the line of facts around it for the same attention. -->
+				<!-- Levelling up rides the LEVEL itself rather than a button beside it: the number
+				     is what a player looks at when they think about levelling, and a separate
+				     control would compete with the line of facts around it for the same attention. -->
 				<!-- at the cap the same control edits: there is no other way into a level-20 build -->
 				<button
 					class="levelup"

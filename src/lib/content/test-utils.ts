@@ -1,7 +1,7 @@
 /*
  * Test-only helpers for building content rows without the full graph. `makeRow` is the typed
- * replacement for the old `{ … } as unknown as LoadedRow` factories scattered across the content
- * tests: tests name a content type + only the columns under test, and get a properly-typed row.
+ * factory, in place of a `{ … } as unknown as LoadedRow` in each content test: tests name a
+ * content type + only the columns under test, and get a properly-typed row.
  */
 import { asText } from '../util/format';
 import type { ContentType, RowData } from './schemas';
@@ -39,8 +39,8 @@ export function makeRow<T extends ContentType>(
 }
 
 /**
- * `makeRow` with the argument order tests actually want: data first, because the type and source are
- * usually defaults and the data is always the point. Two suites had written this same wrapper.
+ * `makeRow` with the argument order tests actually want: data first, because the type and source
+ * are usually defaults and the data is always the point.
  */
 export function row(
 	data: Record<string, unknown>,

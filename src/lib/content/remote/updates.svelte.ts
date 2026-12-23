@@ -94,10 +94,10 @@ async function runCheck(opts: {
 	else if (opts.manual === true)
 		repos = [...new Set(Object.values(packConfig.packs).map((p) => p.repo))];
 	else repos = dueRepos();
-	// Nothing to ask — but the cache still needs sweeping, and the prune used to sit BEHIND this
-	// return. Switching from `download` back to `off` (or pinning the last pack) then left every
-	// staged byte on disk forever, because the one thing that cleans them only ran after a check that
-	// could no longer happen. The pending set is restored at launch, so it is authoritative here too.
+	// Nothing to ask — but the cache still needs sweeping, so the prune runs before this return.
+	// Switching from `download` back to `off` (or pinning the last pack) would otherwise leave
+	// every staged byte on disk forever, waiting for a check that can no longer happen. The pending
+	// set is restored at launch, so it is authoritative here too.
 	if (repos.length === 0) {
 		await pruneCache(getUserStorage(), stagedShas());
 		return;
@@ -164,8 +164,9 @@ async function checkOneRepo(
 			forgetPending(pack);
 			continue;
 		}
-		// `download` mode fetches the bytes NOW so applying is instant and works offline. It is still
-		// only a download: nothing under `content/` is touched until the user clicks (security.md §7).
+		// `download` mode fetches the bytes NOW so applying is instant and works offline. It is
+		// still only a download: nothing under `content/` is touched until the user clicks
+		// (security.md).
 		const parsed = fetchRepo(repo);
 		if (packConfig.updates === UPDATE_MODE.download && parsed && hasWrites(pending.diff)) {
 			await stagePackUpdate({
@@ -253,8 +254,9 @@ async function describeUpdate(
  *
  * Both halves, because both are references the user made and neither is visible from the other: a
  * saved character is scanned for the composite key it stores, and a DRAFT is matched by its target
- * row. Leaving drafts out was the quieter failure of the two — a character survives with a flagged
- * missing reference, while an unfinished translation of a deleted row has nothing left to attach to.
+ * row. Leaving drafts out would be the quieter failure of the two — a character survives with a
+ * flagged missing reference, while an unfinished translation of a deleted row has nothing left to
+ * attach to.
  */
 async function whoBreaks(
 	removedRows: string[],
@@ -273,7 +275,7 @@ async function whoBreaks(
 
 /**
  * Apply ONE pack's pending update. Always called from a click — never from `checkNow`, never on a
- * timer (security.md §7). Returns what happened; on failure nothing was written.
+ * timer (security.md). Returns what happened; on failure nothing was written.
  */
 export function applyUpdate(
 	pack: string,
@@ -299,9 +301,9 @@ async function runApply(
 	},
 ): Promise<ApplyResult> {
 	clearErrors();
-	// Both refusals below used to answer `null`: the click did nothing and said nothing, which is the
-	// one failure shape the user cannot see (§2.7). They are ordinary states — a second click on an
-	// offer that just went away, a repo link that no longer parses — so they report like any other.
+	// Neither refusal below answers `null`: a click that does nothing and says nothing is the one
+	// failure the user cannot see. They are ordinary states — a second click on an offer that just
+	// went away, a repo link that no longer parses — so they report like any other.
 	const pending = updates.pending[pack];
 	if (!pending) return refuse({ kind: 'i18n', key: 'settings.packs.applyGone', values: { pack } });
 	const repo = fetchRepo(pending.repo);

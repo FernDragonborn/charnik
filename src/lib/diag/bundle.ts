@@ -1,8 +1,8 @@
 /*
  * The bug-report diagnostics bundle: a PII-free snapshot the user reviews and copies into a GitHub
- * issue. Pure + synchronous so it's trivially testable and can't leak — it is handed only the fields
- * it may include and derives a character summary that carries ids/classes/level/counts, NEVER the
- * name, notes, photo, or any free-text (docs/AUDIT.md DIAG-1 redaction rule).
+ * issue. Pure + synchronous so it's trivially testable and can't leak — it is handed only the
+ * fields it may include and derives a character summary that carries ids/classes/level/counts,
+ * NEVER the name, notes, photo, or any free-text (docs/internals/security.md).
  *
  * "Local-first, no auto-upload": this only formats text; sending is the user pasting it.
  */

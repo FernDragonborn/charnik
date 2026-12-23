@@ -1,5 +1,5 @@
 <script lang="ts">
-	// Show-on-sheet toggle (d-spellmgr `.ic.eye`): open eye = on the sheet, closed = hidden.
+	// Show-on-sheet toggle: open eye = on the sheet, closed = hidden.
 	import { provenance } from '#lib/actions/provenance.ts';
 	import EyeIcon from './EyeIcon.svelte';
 	let {

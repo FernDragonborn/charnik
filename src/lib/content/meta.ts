@@ -1,6 +1,6 @@
 /**
  * Content-file metadata directives (the `#content-<key>: <value>` header block) + the
- * required-field check that drives the "content meta review" modal (DATA-VER-1, docs/work/content.md).
+ * required-field check that drives the "content meta review" modal (docs/work/content.md).
  *
  * The header is a run of leading `#content-<key>: <value>` comment lines before the CSV column
  * header, in any order. This module is the single parser + the pure classifier of what's missing;
@@ -39,7 +39,7 @@ export type MetaKey = (typeof META_KEYS)[number];
  *  Lives here rather than in the modal because the write-back consumes it (`content/restamp.ts`). */
 export type FilledMeta = Record<string, Partial<Record<MetaKey, string>>>;
 
-/** Keys the app can fill with NO human input — generate/compute + write back (DATA-VER-1). */
+/** Keys the app can fill with NO human input — generate/compute + write back. */
 const AUTOFILL_KEYS: readonly MetaKey[] = ['id', 'hash', 'updated_at', 'schema'];
 
 /** Keys only a human knows the semantics of — REQUIRED, must be prompted (or collected by the

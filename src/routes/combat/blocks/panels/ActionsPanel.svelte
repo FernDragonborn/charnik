@@ -458,8 +458,9 @@
 						<span class="combat-row-desc">{$_(row.a.descKey)}</span>
 						{@render cost(row, group)}
 					{:else if row.kind === ROW_KIND.roll}
-						<!-- EFX-ROLL: feature-granted rollables (Sneak Attack Nd6, Bardic Inspiration die). The expr
-						     is already resolved to a formula in derive; the press opens the dice tray via the seam. -->
+						<!-- feature-granted rollables (Sneak Attack Nd6, Bardic Inspiration die).
+						     The expr is already resolved to a formula in derive; the press opens the
+						     dice tray via the seam. -->
 						<span class="combat-row-desc">{row.r.source}</span>
 					{:else}
 						{@const o = row.o}

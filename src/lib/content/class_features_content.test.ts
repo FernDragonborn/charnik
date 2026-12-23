@@ -24,10 +24,10 @@ import { isEffectTargetSupported } from '../character/derive-targets';
 import { rest, restOptionGroups } from '../play/rests';
 
 /*
- * Guards SHIPPED class-feature effect tokens (EFX-E4 authoring): a barbarian must derive the Rage
- * uses pool from `barbarian_rage`'s authored `grant_resource:rage:step(...)`. Pins the RAW use
- * counts per level in BOTH editions — including the 5.1-only `20->inf` → ∞ (the ∞-render case).
- * Reads the real shipped files, so a wiped/typo'd token fails here.
+ * Guards SHIPPED class-feature effect tokens: a barbarian must derive the Rage uses pool from
+ * `barbarian_rage`'s authored `grant_resource:rage:step(...)`. Pins the RAW use counts per level
+ * in BOTH editions — including the 5.1-only `20->inf` → ∞ (the ∞-render case). Reads the real
+ * shipped files, so a wiped/typo'd token fails here.
  */
 const loadEdition = (pack: string): Promise<ContentGraph> => loadPacks(pack);
 
@@ -280,7 +280,7 @@ describe('shipped class feature · Perfect Focus auto-regain on initiative (rega
 });
 
 /*
- * Both Champion crit features are numbers rather than prose now, and they are the only shipped
+ * Both Champion crit features are numbers rather than prose, and they are the only shipped
  * consumer of `crit_threshold` — parameterized over both editions, because each states the same
  * faces in its own words and a converter that dropped one would leave the other passing.
  */
@@ -369,9 +369,9 @@ describe('shipped class feature · Survivor / Heroic Rally (on_event turn-start 
 });
 
 /*
- * Bardic Inspiration is BOTH a die (grant_roll) and a uses-POOL (grant_resource) — the pool was the
- * gap that blocked Superior Inspiration. Font of Inspiration re-grants the SAME max with a faster
- * recharge, which only lands because pushResource breaks an equal-max tie on recharge generosity.
+ * Bardic Inspiration is BOTH a die (grant_roll) and a uses-POOL (grant_resource) — Superior
+ * Inspiration needs the pool. Font of Inspiration re-grants the SAME max with a faster recharge,
+ * which only lands because pushResource breaks an equal-max tie on recharge generosity.
  */
 describe('shipped class feature · Bardic Inspiration pool + Font of Inspiration recharge', () => {
 	const bard = (source: string, system: '5e' | '5.5e', level: number, cha: number) => {
@@ -884,10 +884,10 @@ describe('shipped Reliable Talent · a rogue stops rolling under 10 where it cou
 });
 
 describe('the effect vocabulary has consumers · a kind built and never used is a mechanism nobody sees', () => {
-	/** Kinds with no shipped row, and the reason each is legitimately empty. Three times this cycle a
-	 *  kind was built, documented with a named example, and shipped with nothing using it — the suite
-	 *  stayed green and the player saw nothing. Pinning the set turns that from a lucky find into a
-	 *  failing test: gaining a user is a deliberate edit here, and LOSING the last one fails loudly. */
+	/** Kinds with no shipped row, and the reason each is legitimately empty. A kind can be built,
+	 *  documented with a named example, and shipped with nothing using it — a green suite, and a
+	 *  player who sees nothing. Pinning the set makes that a failing test: gaining a user is a
+	 *  deliberate edit here, and LOSING the last one fails loudly. */
 	const EXPECTED_WITHOUT_USERS = {
 		// L3 handler references are user-authored by definition — the SRD will never carry one
 		plugin: 'user-authored by definition',
@@ -911,7 +911,8 @@ describe('the effect vocabulary has consumers · a kind built and never used is 
 
 	/** The same failure one level down: the KIND is consumed but the TARGET is not, so the token
 	 *  parses, folds onto nothing, and only content-health mentions it — at runtime, to a user who
-	 *  did not write the row. B13 already answers the question; nothing asked it of OUR data. */
+	 *  did not write the row. The derive answers the question for a user's content; this asks it of
+	 *  OURS. */
 	it('every shipped token names a target the sheet consumes', async () => {
 		const unconsumed: string[] = [];
 		for (const dir of ['srd-2014', 'srd-2024']) {
@@ -929,8 +930,9 @@ describe('the effect vocabulary has consumers · a kind built and never used is 
 });
 
 describe('shipped Unarmored Movement · a monk walks at the speed its own table prints', () => {
-	/** The ladder is on the Monk table, not in the feature's sentence — which is why the row shipped
-	 *  with no token and every monk from 2 to 20 read 30 ft. Both editions print the same steps. */
+	/** The ladder is on the Monk table, not in the feature's sentence — so a converter that reads
+	 *  only the feature leaves every monk from 2 to 20 at 30 ft. Both editions print the same
+	 *  steps. */
 	const UNARMORED_MOVEMENT: readonly (readonly [level: number, bonus: number])[] = [
 		[1, 0], // the feature starts at 2 — level 1 gets nothing
 		[2, 10],

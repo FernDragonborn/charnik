@@ -38,9 +38,9 @@ import { HEAL_MODIFIER } from '#lib/content/schemas.ts';
 import { withCastSlot } from '#lib/effects/context.ts';
 import type { ExprContext } from '#lib/effects/expression-evaluator.ts';
 
-/** The upcast contribution to ONE cast: the folded damage/heal deltas as typed parts (item 2 —
- *  `damage:cold:…` routes to the cold part), the slot it came out of, and the provenance the roll
- *  records about it (item 4). */
+/** The upcast contribution to ONE cast: the folded damage/heal deltas as typed parts
+ *  (`damage:cold:…` routes to the cold part), the slot it came out of, and the provenance the roll
+ *  records about it. */
 type UpcastCast = {
 	deltas: DamagePart[];
 	/** The slot it was cast from, when that is ABOVE the spell's own level. Absent at the base slot,
@@ -169,8 +169,8 @@ export class SpellCastRolls {
 				e,
 			);
 		} else {
-			// N beams = N separate attacks, each with its own to-hit and its own damage — one action, so
-			// one toast, N log lines. This used to roll ONE and ask the player to roll the rest by hand.
+			// N beams = N separate attacks, each with its own to-hit and its own damage — one
+			// action, so one toast, N log lines.
 			this.host.journal.pushVolley(
 				label,
 				times,
@@ -187,12 +187,12 @@ export class SpellCastRolls {
 		}
 	}
 
-	/** The typed roll parts + kind label for a non-attack cast: a `save` deals damage, `auto` heals,
-	 *  `temp` grants temporary HP. A DICE heal (Cure Wounds "1d8 + mod") adds the spellcasting mod; a
-	 *  FLAT heal (Heal's 70) and temp HP (False Life) do NOT — in SRD the ability mod rides dice-valued
-	 *  HEALING only (item 6). Damage effects never ride a heal / temp-HP roll, so its "primary fx" is
-	 *  just that mod (0 for temp) as a flat. temp HP scales via its OWN `temp_hp` upcast delta, damage /
-	 *  heal via the typed damage/heal delta pool (item 3). */
+	/** The typed roll parts + kind label for a non-attack cast: a `save` deals damage, `auto`
+	 *  heals, `temp` grants temporary HP. A DICE heal (Cure Wounds "1d8 + mod") adds the
+	 *  spellcasting mod; a FLAT heal (Heal's 70) and temp HP (False Life) do NOT — in SRD the
+	 *  ability mod rides dice-valued HEALING only. Damage effects never ride a heal / temp-HP roll,
+	 *  so its "primary fx" is just that mod (0 for temp) as a flat. temp HP scales via its OWN
+	 *  `temp_hp` upcast delta, damage / heal via the typed damage/heal delta pool. */
 	/** What a healing cast adds besides its dice: the spellcasting modifier on a dice heal, and
 	 *  whatever heals more by the slot it is cast from (Disciple of Life), read at that slot. */
 	private healEffects(
@@ -332,9 +332,8 @@ export class SpellCastRolls {
 		const [primary, ...rest] = parts;
 		if (!primary) return;
 		if (wantsTray(e)) {
-			// EVERY part is damage — there is no d20 here. The tray used to put the primary part on the
-			// pool it built the to-hit from, which under the roller's line model would give a Fireball an
-			// advantage toggle and a to-hit total.
+			// EVERY part is damage — there is no d20 here. On the pool the to-hit is built from,
+			// the primary part would give a Fireball an advantage toggle and a to-hit total.
 			const note = saidNote(noteParts);
 			// a spell's NAME is data and the phrase around it is a key — both travel, on this path too
 			this.host.journal.prefill({

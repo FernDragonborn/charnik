@@ -1,12 +1,12 @@
 /*
  * A JSON config FILE in the data root that has SEVERAL owners.
  *
- * `charnik.config.json` is the app config (docs/plan.md "Config files": dataDir, roots, toggles,
- * rule-options, settings) — the pack registry is one section of it, not the file. The obvious
- * implementation, `write(JSON.stringify(myState))`, quietly makes the first writer the file's owner
- * and every later one a data-loss bug: pinning a pack would drop rule-options it never knew about,
- * with no error anywhere. So a writer here owns exactly ONE top-level KEY — the write is
- * read-merge-write, and unknown keys survive it untouched.
+ * `charnik.config.json` is the app config (dataDir, roots, toggles, rule-options, settings) — the
+ * pack registry is one section of it, not the file. The obvious implementation,
+ * `write(JSON.stringify(myState))`, quietly makes the first writer the file's owner and every
+ * later one a data-loss bug: pinning a pack would drop rule-options it never knew about, with no
+ * error anywhere. So a writer here owns exactly ONE top-level KEY — the write is read-merge-write,
+ * and unknown keys survive it untouched.
  *
  * The write queue is per FILE, not per module: two sections written at the same moment would both
  * read the pre-state and the second would erase the first (lost update). Different files never wait
@@ -44,12 +44,13 @@ const dirty = new Map<string, Map<string, unknown>>();
  * isn't saved, which is the same posture the rest of the config layer takes.
  *
  * **Calls made before the queued flush starts COALESCE into it.** The natural way to call this is
- * once per changed thing, and the callers do exactly that: reconciling the pack registry against the
- * disk forgets each uninstalled pack and adopts each bundled one, so every content load used to
- * read-merge-write `charnik.config.json` a dozen times over to persist one final state. The value is
- * read at EXECUTION time, so all of those writes were already producing identical bytes — collapsing
- * them changes nothing but the number of times the file is rewritten. Different sections written in
- * the same tick merge into the one write too, which is the case the per-file chain existed for.
+ * once per changed thing, and the callers do exactly that: reconciling the pack registry against
+ * the disk forgets each uninstalled pack and adopts each bundled one, so a content load would
+ * otherwise read-merge-write `charnik.config.json` a dozen times over to persist one final state.
+ * The value is read at EXECUTION time, so all of those writes were already producing identical
+ * bytes — collapsing them changes nothing but the number of times the file is rewritten. Different
+ * sections written in the same tick merge into the one write too, which is the case the per-file
+ * chain existed for.
  */
 export function writeConfigSection(
 	file: string,

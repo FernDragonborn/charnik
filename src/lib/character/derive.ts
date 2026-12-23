@@ -46,10 +46,9 @@ import { rowName } from '../content/loader';
 import { computed, SOURCE_KEY, type Computed } from '../rules/pipeline';
 
 // SKILL_ABILITY / SkillId live in the leaf `./skills` (so derive's sub-modules share them without a
-// cycle); re-exported here so existing `#lib/character/derive.ts` importers keep working.
+// cycle); re-exported here for the sheet's consumers.
 import { SKILL_ABILITY, type SkillId } from './skills';
 export { SKILL_ABILITY, type SkillId };
-// B13 target validation moved to ./derive-targets (the closed-vocab check collectFacts runs).
 import { isEffectTargetSupported } from './derive-targets';
 
 export interface CharacterSheet {
@@ -102,7 +101,7 @@ export interface CharacterSheet {
 	qualifiedDefenses: QualifiedDefense[];
 	/** Trackable resource pools (rage, ki, item N/day…) from `grant_resource` effects. */
 	resources: ResourceDef[];
-	/** Piece 3: spend-options on granted resources (Ki → Flurry of Blows…), resolved from the
+	/** Spend-options on granted resources (Ki → Flurry of Blows…), resolved from the
 	 *  `resource_option` linked table for the resources this character actually has. */
 	resourceOptions: ResourceOption[];
 	/** Per-class casting profiles + shared/pact slot pools (empty classes = non-caster). */
@@ -110,7 +109,7 @@ export interface CharacterSheet {
 	/** Content refs the character points at that the graph couldn't resolve. */
 	missing: string[];
 	/** Per-character derive-time problems (a malformed L2 expression / guard for THIS build) — the
-	 *  SPEC10 channel content-health merges with loader issues. Empty on a clean sheet. */
+	 *  channel content-health merges with loader issues. Empty on a clean sheet. */
 	deriveIssues: EffectIssue[];
 	/** The guard-resolved, condition-expanded effect list (the ONE resolve stage's output) — the
 	 *  roll path / action economy read THIS, never raw `play.effects`. Empty when effects-auto is
@@ -154,8 +153,8 @@ export function deriveSheet(
 		: undefined;
 	const hpMaxBaseFor = ownCon === undefined ? setup.hpMaxBaseFor : () => setup.hpMaxBaseFor(ownCon);
 
-	// The ONE resolve stage (effects/dependency-graph.ts): dependency-ordered guards, A10 ability pipeline,
-	// condition expansion — every consumer below reads its output.
+	// The ONE resolve stage (effects/dependency-graph.ts): dependency-ordered guards, the ability
+	// pipeline, condition expansion — every consumer below reads its output.
 	let effCtx: EffectCtx | undefined;
 	let resolvedEffects: ActiveEffect[] = [];
 	let abilityComputed: Record<Ability, Computed>;

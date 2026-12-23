@@ -1,7 +1,7 @@
 /*
- * The six numbers and where every point in them came from: the three generation methods (point buy,
- * standard array, manual) and the boosts layered on top (a 5.5e background choice, a 5e species
- * free-choice, and each ASI / half-feat slot). Split out of the build view-model.
+ * The six numbers and where every point in them came from: the three generation methods (point
+ * buy, standard array, manual) and the boosts layered on top (a 5.5e background choice, a 5e
+ * species free-choice, and each ASI / half-feat slot).
  *
  * `slotBoosts` is deliberately separate from `abilityBoosts` even though one folds into the other:
  * a loaded character's flat boosts already contain what its slots granted, so `abilityBoosts`
@@ -127,9 +127,10 @@ export class AbilityAllocation {
 		}
 		const cur = this.host().draft.abilities[ab];
 		if (this.host().draft.method === 'point_buy') {
-			// point buy keeps its budget and caps in BOTH modes, so the counter beside it means something
-			// — and a refusal SAYS which of the two stopped it. A step from 13 to 14 costs 2 where every
-			// step before it cost 1, so a button that moved nothing and explained nothing read as broken.
+			// point buy keeps its budget and caps in BOTH modes, so the counter beside it means
+			// something — and a refusal SAYS which of the two stopped it. A step from 13 to 14
+			// costs 2 where every step before it costs 1, so a button that moves nothing and
+			// explains nothing reads as broken.
 			if (dir === 1 && !canRaise(this.host().draft.abilities, ab)) {
 				const next = cur + 1;
 				if (next > POINT_BUY_MAX) toast(t('build.abilities.pointBuyCap', { max: POINT_BUY_MAX }));
@@ -161,9 +162,10 @@ export class AbilityAllocation {
 	assignArray = (ab: Ability, value: number | null) => {
 		const next = { ...this.host().draft.arrayPick };
 		const scores = { ...this.host().draft.abilities };
-		// each array value is used once, so taking it moves it — and the ability it LEFT goes back to
-		// the floor with it. The two are one fact in two places: dropping only the pick left that
-		// ability showing the score it no longer holds, with no chip to say where it came from.
+		// each array value is used once, so taking it moves it — and the ability it LEFT goes back
+		// to the floor with it. The two are one fact in two places: dropping only the pick would
+		// leave that ability showing the score it no longer holds, with no chip to say where it
+		// came from.
 		if (value != null)
 			for (const k of ABILITIES)
 				if (k !== ab && next[k] === value) {

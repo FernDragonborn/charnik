@@ -28,7 +28,7 @@ export interface PendingUpdate {
 	 *  update removes are known from the start; those dropped from inside a changed file, only once an
 	 *  apply has the bytes in hand and stopped to ask. */
 	translatedRows: string[];
-	/** plugin namespaces this pack would add — code always gets said out loud (PLUGINS §2) */
+	/** plugin namespaces this pack would add — code always gets said out loud (plugins.md §2) */
 	plugins: string[];
 	/** …and the ones THIS update rewrites, which is the sharper warning: they stop running until
 	 *  the user re-approves the new bytes */
@@ -67,13 +67,13 @@ export interface UpdateState {
 	/** what the last pasted URL turned out to hold (empty until someone pastes one) */
 	discovered: DiscoveredPack[];
 	/**
-	 * Failures from the LAST action, in the order they happened — kept for the Settings panel, never
-	 * toasted (offline is not actionable, UX-1).
+	 * Failures from the LAST action, in the order they happened — kept for the Settings panel,
+	 * never toasted (offline is not actionable).
 	 *
-	 * A list rather than a slot because one action is not one failure: a check walks every repo and
-	 * every pack in it, and each of those can refuse for its own reason. With a single slot the last
-	 * write silently erased the rest, so a user with three repos saw one of three problems and no
-	 * sign that the others existed — the two they could not see were the ones that never got fixed.
+	 * A list rather than a slot because one action is not one failure: a check walks every repo
+	 * and every pack in it, and each of those can refuse for its own reason. With a single slot
+	 * the last write would silently erase the rest, and a user with three repos would see one of
+	 * three problems and no sign that the others exist.
 	 */
 	errors: UpdateError[];
 }
@@ -189,10 +189,10 @@ export async function guarded(run: () => Promise<ApplyResult>): Promise<ApplyRes
 
 /**
  * The same guard for the disk operations that do NOT return an `ApplyResult` — a rename, an
- * uninstall, a rollback. Each of those throws on exactly the failures `guarded` was written for, and
- * each of them was unwrapped: the rejection escaped into an `onclick`, nothing was toasted, and the
- * panel went on listing a pack whose folder no longer existed. `fallback` is what the caller is told
- * when it did not happen, so a refusal and a failure read the same way at the call site.
+ * uninstall, a rollback. Each of those throws on exactly the failures `guarded` is for; unwrapped,
+ * the rejection would escape into an `onclick`, nothing would be toasted, and the panel would go
+ * on listing a pack whose folder no longer exists. `fallback` is what the caller is told when it
+ * did not happen, so a refusal and a failure read the same way at the call site.
  */
 export async function guardedDisk<T>(fallback: T, run: () => Promise<T>): Promise<T> {
 	try {
@@ -203,14 +203,13 @@ export async function guardedDisk<T>(fallback: T, run: () => Promise<T>): Promis
 	}
 }
 
-/** An apply that wrote nothing, and why. The ONE shape a refusal takes: an apply either reports what
- *  it did or reports why it did nothing — it never answers `null`, which says neither (NULL-1). */
+/** An apply that wrote nothing, and why. The ONE shape a refusal takes: an apply either reports
+ *  what it did or reports why it did nothing — it never answers `null`, which says neither. */
 function applyFailed(error: UpdateError): ApplyResult {
 	return { written: [], preserved: [], removed: [], error };
 }
 
-/** Refuse to write, on BOTH channels at once: the panel's error list and the caller's answer. They
- *  used to disagree — several refusals reached one, some reached neither. */
+/** Refuse to write, on BOTH channels at once: the panel's error list and the caller's answer. */
 export function refuse(error: UpdateError): ApplyResult {
 	fail(error);
 	return applyFailed(error);

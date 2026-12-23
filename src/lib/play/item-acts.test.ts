@@ -12,7 +12,7 @@ import { rngSequence } from '../../test-support/rng';
 
 const S = 'Test';
 
-// ITEM-ACTS: what a player does WITH an item is an option row its item grants, offered per entry
+// what a player does WITH an item is an option row its item grants, offered per entry
 describe('an item’s acts', () => {
 	let graph: ContentGraph;
 	beforeAll(async () => {
@@ -117,7 +117,7 @@ describe.each([
 	});
 });
 
-// ITEM-ACTS: an item's last charge rolls its chance into the log and OFFERS its outcome
+// an item's last charge rolls its chance into the log and OFFERS its outcome
 describe('an item’s last charge', () => {
 	let graph: ContentGraph;
 	beforeAll(async () => {
@@ -229,7 +229,7 @@ describe.each([
 	});
 });
 
-// ITEM-ACTS: an item casts a spell it was paid for, at its own level and save DC
+// an item casts a spell it was paid for, at its own level and save DC
 describe('an item that casts', () => {
 	let graph: ContentGraph;
 	beforeAll(async () => {

@@ -209,7 +209,7 @@ export function derive(
 /*
  * A light counterpart for a terminal scheme that publishes none: the dark background becomes the
  * ink, the accents stay the scheme's own, and `derive` lifts each to its line on the light ground.
- * Which paper suits a scheme is the maintainer's pick, made per scheme from rendered candidates.
+ * Which paper suits a scheme is picked by eye, per scheme, from rendered candidates.
  */
 /** Paper tinted by the scheme's own text colour, so the light theme reads as the scheme's. */
 export const lightOnTintedPaper = (scheme: TerminalScheme): TerminalScheme => ({

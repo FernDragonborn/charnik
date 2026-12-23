@@ -8,8 +8,8 @@
  * (zod, strict caps, finite numbers, whitelisted keys). A missing/disabled/over-budget/errored
  * plugin degrades the token to an inert note — a plugin can never break the sheet.
  *
- * Placement in the derive stage list (plan.md fresh-eyes #6): the pre-pass runs BETWEEN
- * (2) resolve and (3) facts — returned `tokens` must ride `collectFacts` like content tokens.
+ * Placement in the derive stage list (docs/internals/effects.md): the pre-pass runs BETWEEN (2)
+ * resolve and (3) facts — returned `tokens` must ride `collectFacts` like content tokens.
  * Memoization: results memoized on (raw token, ctx-hash), the build/play ctx halves hashed
  * separately — a handler that never reads `ctx.play` stays cache-hot across HP ticks (§4.2).
  */
@@ -105,10 +105,10 @@ export function clearPluginEvaluator(): void {
 
 // --- Host-side result validation (§4.3 — the sandbox output is untrusted input) -----------------
 
-/** Result-size cap BEFORE JSON.parse (PLG-SEC 1c). */
+/** Result-size cap BEFORE JSON.parse. */
 const MAX_RESULT_JSON = 64 * 1024;
-/** Aggregate plugin budget per derive, in the sandbox's interpreter steps (PLG-SEC 13) — counted,
- *  not timed, so which tokens degrade does not depend on how busy the machine is. */
+/** Aggregate plugin budget per derive, in the sandbox's interpreter steps — counted, not timed, so
+ *  which tokens degrade does not depend on how busy the machine is. */
 const AGGREGATE_STEP_BUDGET = 400;
 /** Wall-clock backstop behind it: a call can spend tens of ms in a native builtin for a single
  *  step, so many such tokens would pass the step count and still stall every derive. */
@@ -125,8 +125,8 @@ const contributionSchema = z.object({
 	label: z.string().max(48).optional(),
 });
 
-/** One L1 token per array element — a `;`/newline inside would smuggle N tokens past the ≤16 cap
- *  (PLG-SEC 20). Values inside ride the same host clamps as content (they hit the same parser). */
+/** One L1 token per array element — a `;`/newline inside would smuggle N tokens past the ≤16 cap.
+ *  Values inside ride the same host clamps as content (they hit the same parser). */
 const singleToken = z
 	.string()
 	.max(300)
@@ -160,8 +160,8 @@ function validateResult(
 		return { ok: false, reason: `invalid result: ${where}${iss?.message ?? 'shape'}` };
 	}
 	const keys = Object.keys(r.data.contributions ?? {});
-	// the ≤20-key cap is what kills prototype-pollution keys (PLG-SEC 22b); folding is a string
-	// compare into arrays (never `obj[key] =`), so an unknown key folds onto nothing
+	// the ≤20-key cap is what kills prototype-pollution keys; folding is a string compare into
+	// arrays (never `obj[key] =`), so an unknown key folds onto nothing
 	if (keys.length > 20) return { ok: false, reason: 'invalid result: too many contribution keys' };
 	for (const k of keys)
 		// §4.4, asked of the one module that owns the target vocabulary — a second copy of it here is
@@ -171,7 +171,7 @@ function validateResult(
 	return { ok: true, result: r.data };
 }
 
-// --- Memoization (§4.2 memo economics; PLG-SEC 22c bounded) -------------------------------------
+// --- Memoization (plugins.md §4.2; bounded) -------------------------------------
 // Key = the raw token + the serialized ctx half(s) — the exact strings that cross the boundary, so
 // there is no hash to collide (the token is attacker-controlled; a collidable checksum is out).
 
@@ -210,10 +210,10 @@ export function clearPluginMemo(): void {
 // --- Fail-closed counter (§5: 3 consecutive failures disable the plugin for the session) --------
 // Keyed by (namespace, handler, characterId). The character is in the key because a handler that
 // fails only on ONE character's ctx (a bug at a high level, a ctx field that character lacks) must
-// NOT disable the plugin for OTHER characters. The HANDLER is in it because a plugin's handlers fail
-// independently: with one counter per plugin, a healthy sibling's success wiped the hanging
-// handler's strikes on every derive, so the streak never reached three and the hang was paid for
-// again on every HP tick, for as long as the plugin stayed enabled.
+// NOT disable the plugin for OTHER characters. The HANDLER is in it because a plugin's handlers
+// fail independently: with one counter per plugin, a healthy sibling's success would wipe the
+// hanging handler's strikes on every derive, so the streak would never reach three and the hang
+// would be paid for again on every HP tick, for as long as the plugin stayed enabled.
 
 const failCounts = new Map<string, number>();
 /** NUL joins the parts — none of a namespace (grammar `[a-z0-9-]`), a handler name or a character id
@@ -241,9 +241,9 @@ export interface PluginExpansion {
 	/** Synthetic carriers for returned `tokens` — fold at the CARRYING effect's layer with its
 	 *  source (§4.4a attribution); consumed by a second `collectFacts` merge. */
 	syntheticEffects: ActiveEffect[];
-	/** Pre-folded `contributions`, host-stamped `"<namespace>: <label>"` (PLG-SEC 16) as NumericFacts. */
+	/** Pre-folded `contributions`, host-stamped `"<namespace>: <label>"` as NumericFacts. */
 	numeric: NumericFact[];
-	/** Plain-text notes for the effects panel (§4.3; rendered as text ONLY — PLG-SEC 3). */
+	/** Plain-text notes for the effects panel (§4.3; rendered as text ONLY). */
 	notes: { source: string; text: string }[];
 	/** Failed/unavailable plugin tokens — the same inert-note channel unknown tokens use. */
 	unknown: { source: string; token: string }[];
@@ -433,7 +433,7 @@ function applyResult({ out, eff, namespace, token, result }: ApplyResultInput): 
 				target,
 				op: c.op,
 				layer: c.layer,
-				// host-stamped provenance: a plugin cannot masquerade as core math (PLG-SEC 16)
+				// host-stamped provenance: a plugin cannot masquerade as core math
 				source: `${namespace}: ${c.label ?? token}`,
 				token,
 				amount: c.amount,

@@ -1,14 +1,12 @@
 /*
- * Forward migration of CONTENT rows across a `#content-schema:` bump (DATA-VER-1, task 6).
+ * Forward migration of CONTENT rows across a `#content-schema:` bump.
  *
- * The unit is a FILE, not a row: the schema version is declared once in the header, so every row in
- * the file is at that version and a step transforms them together (a column split, a renamed value,
- * an id re-slugging — the E3 kebab→snake pass is exactly the shape this would have taken).
+ * The unit is a FILE, not a row: the schema version is declared once in the header, so every row
+ * in the file is at that version and a step transforms them together (a column split, a renamed
+ * value, an id re-slugging).
  *
- * It is wired up while the registry is EMPTY on purpose, and not as somewhere to put future work:
- * without it a pack declaring a schema this build has never heard of loads in silence and renders
- * whatever its columns happen to mean here. Now that file says so in content health, which is the
- * half that matters before the first migration ever exists.
+ * Without it a pack declaring a schema this build has never heard of loads in silence and renders
+ * whatever its columns happen to mean here. With it, that file says so in content health.
  *
  * `CONTENT_SCHEMA_VERSION` is the target. Registering a step is: bump the constant, add the
  * `from → transform` entry below for each type the change touches, and re-stamp the shipped CSVs.
@@ -36,8 +34,8 @@ const slugTag = (s: string): string =>
 		.replace(/[^a-z0-9_/]/g, '');
 
 /** Split a v1 `properties` cell without breaking a parenthetical that contains the separator —
- *  "Ammunition (Range 80/320, Bolt)" is ONE property, and splitting it produced the junk entry
- *  "Bolt)" that shipped as a weapon scope. */
+ *  "Ammunition (Range 80/320, Bolt)" is ONE property, and splitting it produces the junk entry
+ *  "Bolt)". */
 function splitProperties(raw: string): string[] {
 	const out: string[] = [];
 	let depth = 0;
@@ -91,13 +89,13 @@ function itemCategoryFrom(head: string, qualifier: string, declared: string): st
 }
 
 /**
- * v1 → v2 for an item row: eight sparse columns fold into `tags` (docs/plan.md ▸ ITEM-TAGS).
+ * v1 → v2 for an item row: eight sparse columns fold into `tags`.
  *
- * `item_type` is the reason this migration exists — it held a weapon's category ("martial melee"),
- * an armor's weight ("heavy armor") and a magic item's PROSE ("weapon (any sword that deals
- * slashing damage)") under one name, and three readers substring-matched it. Only the words before
- * the parenthetical are ever categories; the phrase inside is prose and is dropped here, because a
- * magic item names its base through `base_item_id` now and nowhere else.
+ * `item_type` is the reason this migration exists — in a v1 file it holds a weapon's category
+ * ("martial melee"), an armor's weight ("heavy armor") and a magic item's PROSE ("weapon (any
+ * sword that deals slashing damage)") under one name. Only the words before the parenthetical are
+ * ever categories; the phrase inside is prose and is dropped here, because a magic item names its
+ * base through `base_item_id` and nowhere else.
  */
 function itemV1ToV2(row: Record<string, string>): Record<string, string> {
 	const cell = (name: string): string => (row[name] ?? '').trim();

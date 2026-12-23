@@ -1,8 +1,8 @@
 /*
- * Startup content-review state + write-back (DATA-VER-1, task 6). The loader surfaces two things on
- * the graph: `metaIssues` (files missing required metadata) and `driftItems` (files whose body no
- * longer matches their recorded hash). The layout mounts the two review modals; this module decides
- * when they are shown and performs what their confirm buttons promise.
+ * Startup content-review state + write-back. The loader surfaces two things on the graph:
+ * `metaIssues` (files missing required metadata) and `driftItems` (files whose body no longer
+ * matches their recorded hash). The layout mounts the two review modals; this module decides when
+ * they are shown and performs what their confirm buttons promise.
  *
  * DESKTOP ONLY, deliberately. On the web build the content is served read-only over fetch, so there
  * is nothing to write back to — the loader still DETECTS both conditions and the content-health panel

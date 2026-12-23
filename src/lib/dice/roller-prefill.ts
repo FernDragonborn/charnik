@@ -14,7 +14,7 @@ import { ROLLER_ROLE, emptyLine, pillsFromPool, type RollerLine } from './roller
 
 /** What a caller hands the tray to build a roll it already knows about (an attack row, a spell).
  *  Both halves are optional and independent: a check is a test with no damage, a Fireball is damage
- *  with no test — the target saves, not you (§3). */
+ *  with no test — the target saves, not you. */
 export interface RollerPrefill {
 	label: string;
 	/** The catalog key for `label`, carried straight through to the entries `roll()` answers with —
@@ -32,7 +32,7 @@ export interface RollerPrefill {
 		/** reroll / bounds that ride the pool's own dice (GWF, Reliable Talent). */
 		mods?: DieMods;
 		/** Signed effect dice (Bless +1d4). They arrive without the effect's NAME — see
-		 *  `pillsFromPool` — but they arrive, which is more than the old tray managed. */
+		 *  `pillsFromPool`. */
 		bonusDice?: BonusDie[];
 	};
 	damage?: DamagePartSpec[];

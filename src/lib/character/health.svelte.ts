@@ -1,8 +1,8 @@
 /*
- * Per-character derive-time health — the SPEC10 bridge: `deriveSheet` returns `deriveIssues`
- * (malformed L2 guards/expressions for THIS build), and the content-health panel merges them with
- * the loader's issues. The derive core is pure and can't publish to a store itself, so the view
- * that derives the OPEN character (the combat page) publishes here.
+ * Per-character derive-time health: `deriveSheet` returns `deriveIssues` (malformed L2
+ * guards/expressions for THIS build), and the content-health panel merges them with the loader's
+ * issues. The derive core is pure and can't publish to a store itself, so the view that derives
+ * the OPEN character (the combat page) publishes here.
  */
 import type { EffectIssue } from '#lib/effects/token-parser.ts';
 

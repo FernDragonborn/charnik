@@ -305,11 +305,10 @@
 						/>{/if}
 				</div>
 				{#each g.rows as r (g.key + r.id)}
-					<!-- the row is a DIV and each control on it is a real `<button>`: they used to be spans and
-					     `<i>`s inside one row-button, which is invalid nested interactive content and the reason
-					     Tab went row, row, out — prepare, pin, ritual cast and the cast-time note were
-					     reachable by mouse only, and ritual casting by nothing else anywhere in the app. The
-					     NAME reads the spell, over the whole row; the button at its end casts it. -->
+					<!-- the row is a DIV and each control on it is a real `<button>`: inside one
+					     row-button they would be invalid nested interactive content, and prepare,
+					     pin, ritual cast and the cast-time note reachable by mouse only. The NAME
+					     reads the spell, over the whole row; the button at its end casts it. -->
 					{@const refusal = refusals.get(r)}
 					<div
 						class="spell-row"
@@ -421,7 +420,8 @@
 									aria-label={castTime(r)}
 								>
 									<Icon name={r.castTimeIcon === 'react' ? 'corner-down-left' : 'zap'} size={12} />
-								</span>{/if}{#if r.level > 0 && combat.hasCastChoice(r)}<!-- cast-SOURCE picker: more than one way to pay — a higher slot (item 1) or a pool instead of a slot (FEAT-FREE-CAST) --><button
+								</span>{/if}{#if r.level > 0 && combat.hasCastChoice(r)}<!-- cast-SOURCE picker: more than one way to pay — a higher slot or
+								     a pool instead of a slot --><button
 									class="upcast-btn"
 									aria-label={$_('combat.spells.castUpcast')}
 									use:provenance={[$_('combat.spells.castUpcast'), combat.upcastLadder(r, $_)]
@@ -547,9 +547,9 @@
 		font-weight: 600;
 		font-size: var(--font-size-sm);
 	}
-	/* It takes its CONTENT's width and no more: the pin star sits immediately after the name (ui.md §11
-	   — a row's own state hugs the name it belongs to), and a button that stretched pushed the star to
-	   the far side of the cell. */
+	/* It takes its CONTENT's width and no more: the pin star sits immediately after the name
+	   (ui.md — a row's own state hugs the name it belongs to), and a button that stretched pushed
+	   the star to the far side of the cell. */
 	.spell-row .name-press {
 		min-width: 0;
 		padding: 0;
@@ -724,9 +724,9 @@
 			grid-column: 2;
 			grid-row: 2;
 		}
-		/* under the name, where the eye already is, rather than pushed to the far edge with the left
-		   half of the line empty (PHONE-ROWS); indented as the name is, past the prepared dot (its
-		   width and margin, each a --space-2) and the name cell's gap */
+		/* under the name, where the eye already is, rather than pushed to the far edge with the
+		   left half of the line empty; indented as the name is, past the prepared dot (its width
+		   and margin, each a --space-2) and the name cell's gap */
 		.spell-row .spell-summary {
 			grid-column: 1;
 			grid-row: 2;

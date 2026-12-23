@@ -22,8 +22,8 @@ import { CHECK_PREFIX, SKILL_ABILITY, type SkillId } from './skills';
 export type SkillProficiency = 'none' | 'partial' | 'proficient' | 'expertise';
 
 /** One effect-granted rung, with what the sheet needs to SAY it: the feature's own name for the
- *  trace, and how its `partial` rounds. A bare `SkillProficiency` lost both, so every partial rung
- *  was spent as Jack of All Trades' — the wrong number under another feature's name. */
+ *  trace, and how its `partial` rounds. A bare `SkillProficiency` would lose both, and spend every
+ *  partial rung as Jack of All Trades' — the wrong number under another feature's name. */
 export interface GrantedProficiency {
 	level: SkillProficiency;
 	rounding?: 'up';

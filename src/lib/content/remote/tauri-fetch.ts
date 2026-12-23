@@ -3,7 +3,7 @@
  *
  * This is the only file in the content layer that imports Tauri (the same exemption
  * `storage/tauri.ts` has, and for the same reason). Doing this with webview `fetch` would mean
- * relaxing the shipped `connect-src` invariant — docs/internals/security.md §5 — so don't.
+ * relaxing the shipped `connect-src` invariant — docs/internals/security.md — so don't.
  *
  * Which hosts are reachable, that the method is `GET`, the size ceiling and the time limit are all
  * decided in Rust, NOT here: they are compiled into the binary and cannot be widened at runtime by
@@ -45,7 +45,7 @@ export const tauriFetcher: RemoteFetcher = {
 				? { kind: 'ok', body: res.body }
 				: { kind: 'ok', body: res.body, etag: res.etag };
 		} catch (e) {
-			// offline is the common case and must stay quiet (UX-1: an error the user can't act on
+			// offline is the common case and must stay quiet (an error the user can't act on
 			// shouldn't jump at them) — so it is a value, not a throw.
 			return { kind: 'error', message: e instanceof Error ? e.message : String(e) };
 		}

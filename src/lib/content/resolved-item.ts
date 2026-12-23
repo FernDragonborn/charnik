@@ -1,5 +1,5 @@
 /*
- * An item read against the graph — the half of ITEM-TAGS that needs to look another row up.
+ * An item read against the graph — the half of reading its tags that needs to look another row up.
  *
  * Separate from `item-tags.ts` because that file is a LEAF the loader itself imports (to validate
  * tags mid-load), and a module that both parses the grammar and reaches back into the loaded graph
@@ -16,8 +16,8 @@ import {
 } from './item-tags';
 
 /** An item as the sheet reads it: its row, its tags with a `base_item_id` base merged underneath,
- *  and the damage inherited the same way. Built ONCE per equipped item, so the readers that each
- *  used to re-parse `item_type` on their own cannot disagree about what the item is. */
+ *  and the damage inherited the same way. Built ONCE per equipped item, so its readers cannot
+ *  disagree about what the item is. */
 export interface ResolvedItem {
 	row: LoadedRowOf<'item'>;
 	tags: ItemTags;

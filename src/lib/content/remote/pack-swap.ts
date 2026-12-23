@@ -134,9 +134,10 @@ export async function duringPackWrite<T>(run: () => Promise<T>): Promise<T> {
  * FIRST and rename it in LAST (`buildAndSwap`: `.prev`→`.old` → live→`.prev` → `.new`→live;
  * `rollbackPack`: live→`.new` → `.prev`→live), so at the only moment the pack is missing, BOTH
  * staging folders exist. A `.prev` on its own therefore means the live folder left by some other
- * route — deleted in a file manager, or by an older build's uninstall, which did not clean up after
- * itself. Renaming it back "restored" a pack the user had deleted (plugin code included, one launch
- * later), so it is dropped instead: an undo copy for a pack that is gone has nothing left to undo.
+ * route — deleted in a file manager, or by an older build's uninstall, which did not clean up
+ * after itself. Renaming it back would "restore" a pack the user had deleted (plugin code
+ * included, one launch later), so it is dropped instead: an undo copy for a pack that is gone has
+ * nothing left to undo.
  */
 export async function recoverInterruptedApply(storage: Storage, pack: string): Promise<void> {
 	await recoverSwap(storage, pack);

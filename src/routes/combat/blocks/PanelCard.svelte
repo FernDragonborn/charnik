@@ -178,13 +178,12 @@
 			{$_('nav.spellbook')}
 		</a>
 	{/if}
-	<!-- The grip. Armed by the library's own `dragHandle`, not by a flag of ours — which fixes three
-	     things we had wrong at once. It `preventDefault()`s the press, so finishing a drag no longer
-	     leaves behind a click that collapses the panel you just moved. It arms the zone through the
-	     library's own store, which updates synchronously, where our flag updated on a microtask and so
-	     landed after the very press it was meant to allow. And the zone releases it on `finalize`,
-	     where our window `pointerup` raced the drop — which is why a drag could work once and then
-	     stop.
+	<!-- The grip. Armed by the library's own `dragHandle`, not by a flag of ours, for three reasons.
+	     It `preventDefault()`s the press, so finishing a drag leaves behind no click that collapses
+	     the panel you just moved. It arms the zone through the library's own store, which updates
+	     synchronously, where a flag of ours would update on a microtask and so land after the very
+	     press it is meant to allow. And the zone releases it on `finalize`, where a window
+	     `pointerup` would race the drop, and a drag could work once and then stop.
 	     NOT a <button>, either: the library discards a press whose target "is a nested input element",
 	     and its test for that is `e.target.value !== undefined` — which every <button> passes, because
 	     `HTMLButtonElement.value` is `""`. `dragHandle` sets `role="button"` and owns the tab stop; the

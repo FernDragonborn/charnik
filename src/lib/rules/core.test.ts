@@ -75,8 +75,9 @@ describe('system-agnostic formulas', () => {
 	});
 
 	it('the partial rung is credited to the feature that granted it, not to another one', () => {
-		// the whole reason the rung is an object: a boolean spent every half-proficiency as Jack of All
-		// Trades', so 2014 Remarkable Athlete would have been the wrong number under the wrong name
+		// the whole reason the rung is an object: a boolean would spend every half-proficiency as
+		// Jack of All Trades', and 2014 Remarkable Athlete would be the wrong number under the
+		// wrong name
 		const trace = skillCheck({
 			ability: 'str',
 			score: 10,

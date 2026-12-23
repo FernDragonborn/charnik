@@ -139,8 +139,8 @@ export class SpellCasting {
 		return acc;
 	}
 
-	/** The damage/heal upcast deltas as typed parts for a cast from `slotLevel` (item 2): evaluate
-	 *  the spell's `upcast` cell against the ephemeral cast ctx (post-derive snapshot + {slot,
+	/** The damage/heal upcast deltas as typed parts for a cast from `slotLevel`: evaluate the
+	 *  spell's `upcast` cell against the ephemeral cast ctx (post-derive snapshot + {slot,
 	 *  spell_level}) and keep each damage/heal delta with its own type (`damage:cold:…` → a
 	 *  cold-typed delta the roll path routes to the cold part). Empty when there's no `upcast` or
 	 *  the slot equals the base level (castCtx is always present — upcast isn't gated on
@@ -270,7 +270,7 @@ export class SpellCasting {
 		this.cast(pending.r, e, { ...pending.opts, weapon: weaponId });
 	};
 
-	/** The spell whose upcast slot-picker is open (drives the `upcast` overlay menu — item 1). */
+	/** The spell whose upcast slot-picker is open (drives the `upcast` overlay menu). */
 	upcastSpell = $state<SpellRow | null>(null);
 	private upcastSwing: RollSwing | undefined;
 	/** Open the slot-picker for a leveled spell (the ⇡ affordance), anchored under the click. */
@@ -377,9 +377,8 @@ export class SpellCasting {
 				});
 	};
 
-	/** How many instances this cast fires — Eldritch Blast's beams at level 5. A `count` upcast result
-	 *  IS a volley, which the roller rolls (`×N`, one action, N records). It used to be a toast asking
-	 *  the player to roll the rest by hand, because the per-instance roller did not exist yet. */
+	/** How many instances this cast fires — Eldritch Blast's beams at level 5. A `count` upcast
+	 *  result IS a volley, which the roller rolls (`×N`, one action, N records). */
 	volleyOf(r: SpellRow, slotLevel: number): number {
 		for (const res of this.evalUpcastAt(r, slotLevel))
 			if (!('error' in res) && res.kind === 'count' && res.flat > 1) return cappedStrikes(res.flat);

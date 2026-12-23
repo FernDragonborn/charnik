@@ -54,9 +54,9 @@ export function rowText(row: LoadedRow | undefined, locale = app.activeLocale): 
 }
 
 /**
- * The rows whose displayed name contains `query`, case-insensitively — what every builder search box
- * means by typing. One implementation because three had it: the inspector's option list, the
- * sectioned picker's sections, and the language chips.
+ * The rows whose displayed name contains `query`, case-insensitively — what every builder search
+ * box means by typing. One implementation for the inspector's option list, the sectioned picker's
+ * sections, and the language chips.
  *
  * An empty query returns the list untouched, so a caller never has to special-case it.
  */
@@ -95,8 +95,8 @@ export const skillLabel = (id: string, t: Translate): string =>
  * The one line of meta a picker entry carries under (or beside) its name.
  *
  * A grid cell is the whole entry — there is no hover teaser behind it, because what a teaser would
- * have said fits here (ui.md §3). Every value comes from a DECLARED column; a type with nothing
- * short to say gets nothing, never a sentence mined out of its prose.
+ * have said fits here (ui.md). Every value comes from a DECLARED column; a type with nothing short
+ * to say gets nothing, never a sentence mined out of its prose.
  */
 export function pickerMeta(row: LoadedRow, t: Translate): string {
 	/** A snake_case enum value as a person reads it — through the catalog, since every one of these

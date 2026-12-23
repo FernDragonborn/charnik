@@ -122,9 +122,10 @@ export interface RollToastModel {
 }
 
 /**
- * Amendments → the words under the card. THE one place a roll's amendment becomes a sentence, which
- * is the whole reason the record keeps facts instead: prose written into `log.jsonl` cannot be
- * localised afterwards, and a sentence composed there had to be matched back out with a regex.
+ * Amendments → the words under the card. THE one place a roll's amendment becomes a sentence,
+ * which is the whole reason the record keeps facts instead: prose written into `log.jsonl` cannot
+ * be localised afterwards, and a sentence composed there would have to be matched back out with a
+ * regex.
  *
  * The dice are read from the ROLL rather than from the amendment: `keptD20`/`droppedD20s` derive
  * from the pair actually recorded, so the sentence cannot disagree with the numbers beside it.
@@ -264,12 +265,12 @@ export function rollToastModel(
 
 /** Toast a completed roll. The one roll-toast call site — pass the roll, not a formatted string.
  *
- *  The toast ANNOUNCES; it never controls (UX-3). A toast is a bad host for an edit: it expires
+ *  The toast ANNOUNCES; it never controls. A toast is a bad host for an edit: it expires
  *  mid-decision, older ones get buried by the stack, and making its pills interactive would collide
- *  with click-anywhere-to-dismiss. So the live controls (retroactive advantage, a damage reroll) live
- *  on the always-visible Playbar for the last roll and in the log for any roll, forever — the same
- *  `RollRow` in each, so they arrive in both for free. With no decision to hold open, a roll toast has
- *  no reason to outlive the normal duration either. */
+ *  with click-anywhere-to-dismiss. So the live controls (retroactive advantage, a damage reroll)
+ *  live on the always-visible Playbar for the last roll and in the log for any roll, forever — the
+ *  same `RollRow` in each, so they arrive in both for free. With no decision to hold open, a roll
+ *  toast has no reason to outlive the normal duration either. */
 export function toastRoll(rolled: RollLogEntry | RollLogEntry[]): void {
 	// the catalog is read HERE, at the moment the toast is made — a toast is fire-and-forget, so it
 	// says its sentence once and never re-reads it

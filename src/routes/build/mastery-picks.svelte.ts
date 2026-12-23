@@ -1,10 +1,10 @@
 /*
- * Weapon mastery: which KINDS of weapon this character has drilled (MASTERY-HALF).
+ * Weapon mastery: which KINDS of weapon this character has drilled.
  *
- * The weapon half has always been data — every 2024 weapon carries its one `mastery:<name>` tag — and
- * nothing read it, because RAW the property does nothing until a feature unlocks that kind of weapon
- * for you. This is that feature: a capped pick over the weapons you are proficient with, its count
- * read off the class's own `mastery_slots` ladder.
+ * The weapon half is data — every 2024 weapon carries its one `mastery:<name>` tag — and RAW the
+ * property does nothing until a feature unlocks that kind of weapon for you. This is that feature:
+ * a capped pick over the weapons you are proficient with, its count read off the class's own
+ * `mastery_slots` ladder.
  *
  * 2014 has no such rule, ships no `mastery_slots` and no `mastery:` tag, so the cap is 0 there and
  * every surface that asks about mastery gets nothing rather than a 5.5e idea leaking into it.
@@ -86,8 +86,8 @@ export class MasteryPicks {
 	propertyRowOf = (weaponId: string): WeaponPropertyRow | undefined =>
 		this.propertyRows.get(this.propertyOf(weaponId));
 
-	/** Toggle a weapon kind. Capped like every other capped picker here: at the cap a click REPLACES
-	 *  the oldest, because nothing on screen says to un-pick first (ui.md §10). */
+	/** Toggle a weapon kind. Capped like every other capped picker here: at the cap a click
+	 *  REPLACES the oldest, because nothing on screen says to un-pick first (ui.md). */
 	toggle = (weaponId: string) => {
 		this.host().draft.masteries = toggleCapped(this.host().draft.masteries, weaponId, this.cap);
 	};

@@ -242,7 +242,7 @@ export interface HeldOption {
 
 /** What section a feature is read under. A named member, not a bare string: the panel and the
  *  catalog both switch on it, and the sheet spec is explicit that these are SEPARATE sections and
- *  never one blob (plan.md ▸ Character sheet fields). */
+ *  never one blob. */
 export const FEATURE_SECTION = {
 	classFeatures: 'classFeatures',
 	speciesTraits: 'speciesTraits',

@@ -1,8 +1,9 @@
 <script lang="ts">
 	// DEV-ONLY preview of the content-health panel. The panel is the only surface a user has for
 	// "why isn't my CSV showing up", and on the shipped SRD it always renders "all clear" — so its
-	// problem states had no visual coverage at all. This route feeds DELIBERATELY broken CSVs through
-	// the REAL loader (not hand-made issue objects), so what you see is what a user would see.
+	// problem states have no visual coverage but this. This route feeds DELIBERATELY broken CSVs
+	// through the REAL loader (not hand-made issue objects), so what you see is what a user would
+	// see.
 	// shot.mjs pixel-diffs the first viewport only — `body` never scrolls, so the groups below the
 	// fold are eyeballed here rather than diffed, the same as on every long route.
 	import { ISSUE_KEY } from '#lib/effects/token-parser.ts';

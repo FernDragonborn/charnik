@@ -1,14 +1,13 @@
 /*
- * The ONE authoritative L2/L3 expression context (EXPR-2 lands the build half; EXPR-3 the play
- * half). It adapts the character's derived numbers into the `ExprContext` the pure evaluator reads,
- * so a token like `flat_bonus:damage+ceil(class_level.rogue/2)d6` resolves against the real sheet.
+ * The ONE authoritative L2/L3 expression context. It adapts the character's derived numbers into
+ * the `ExprContext` the pure evaluator reads, so a token like
+ * `flat_bonus:damage+ceil(class_level.rogue/2)d6` resolves against the real sheet.
  *
  * Split by lifetime, mirroring docs/internals/plugins.md §4.2: BUILD vars (level, ability
  * mods/scores, class levels…) change only on a build edit; PLAY vars (hp, flags, resources, enums)
- * change constantly. EXPR-2 passes only `build`; EXPR-3 fills `play` for condition guards.
- * Absent-but-whitelisted vars resolve to 0 / false / no-match — the evaluator already treats
- * `undefined` that way, so a resolver returns `undefined` for a name it doesn't carry rather than
- * guessing.
+ * change constantly. `play` is what condition guards read. Absent-but-whitelisted vars resolve to
+ * 0 / false / no-match — the evaluator already treats `undefined` that way, so a resolver returns
+ * `undefined` for a name it doesn't carry rather than guessing.
  */
 import { ABILITY_IDS, type Ability, type ArmorType } from '../rules/core';
 import {
@@ -20,11 +19,11 @@ import {
 import { type ExprContext } from './expression-evaluator';
 export type { ExprContext } from './expression-evaluator';
 
-/** Build-lifetime numbers (always available; the EXPR-2 subset of the ctx). */
+/** Build-lifetime numbers (always available). */
 export interface BuildVars {
 	level: number;
 	proficiencyBonus: number;
-	/** Effective (post-effect) ability modifiers — SPEC2: expressions read the EFFECTIVE value. */
+	/** Effective (post-effect) ability modifiers: expressions read the EFFECTIVE value. */
 	abilityMods: Record<Ability, number>;
 	abilityScores: Record<Ability, number>;
 	/** Class level keyed by BARE class id (`class_level.monk`). */
@@ -36,7 +35,7 @@ export interface BuildVars {
 	baseSpeed: number;
 }
 
-/** Play-lifetime state (the EXPR-3 half; optional so EXPR-2 can omit it entirely). */
+/** Play-lifetime state (optional: a derive with no play state omits it entirely). */
 export interface PlayVars {
 	hp: number;
 	hpMax: number;
@@ -53,15 +52,15 @@ export interface PlayVars {
 	resourceMax: Record<string, number>;
 	/** Enum-typed play state. */
 	armorType: ArmorType;
-	/** A `Size` in shipped data, but homebrew may invent one, so this is honestly a string — the old
-	 *  `Size | string` collapsed to exactly this while reading as if it constrained the value. */
+	/** A `Size` in shipped data, but homebrew may invent one, so this is honestly a string — `Size
+	 *  | string` collapses to exactly this while reading as if it constrained the value. */
 	size: string;
 }
 
 /** Read an own property of a plain record, or undefined. Guards the dotted-id lookups: the id is
  *  attacker-controlled content (`class_level.__proto__`, `resource.constructor`), and a bare index
  *  would hand back an INHERITED Object.prototype member — a function flowing into arithmetic and
- *  reading truthy in guards. Own-or-nothing keeps SPEC4's "absent ⇒ 0/false" honest. */
+ *  reading truthy in guards. Own-or-nothing keeps "absent ⇒ 0/false" honest. */
 const own = <T>(rec: Record<string, T> | undefined, key: string): T | undefined =>
 	rec !== undefined && Object.hasOwn(rec, key) ? rec[key] : undefined;
 
@@ -112,9 +111,9 @@ function scalarNumber(name: string, build: BuildVars, play?: PlayVars): number |
 }
 
 /**
- * Build the `ExprContext` the evaluator reads. `play` is optional: without it, every guard variable
- * simply resolves to its absent default (0 / false / no enum match), which is exactly the EXPR-2
- * behaviour (values compute; conditions are all "off" because there's no play state to read yet).
+ * Build the `ExprContext` the evaluator reads. `play` is optional: without it, every guard
+ * variable simply resolves to its absent default (0 / false / no enum match)(values compute;
+ * conditions are all "off", there being no play state to read).
  */
 export function makeExprContext(build: BuildVars, play?: PlayVars): ExprContext {
 	return {
@@ -199,10 +198,10 @@ export function withAttackMod(base: ExprContext, mod: number): ExprContext {
 	};
 }
 
-/** The same ctx with `spellcasting_mod` re-pointed at a specific class's casting mod — SPEC4: a
- *  token carried by a class's own feature reads THAT class, not the primary caster. Every other
- *  variable passes through. `mod` may be a thunk so the value tracks a LIVE score (the DAG resolve
- *  mutates ability mods mid-pass; a captured number would go stale). */
+/** The same ctx with `spellcasting_mod` re-pointed at a specific class's casting mod: a token
+ *  carried by a class's own feature reads THAT class, not the primary caster. Every other variable
+ *  passes through. `mod` may be a thunk so the value tracks a LIVE score (the DAG resolve mutates
+ *  ability mods mid-pass; a captured number would go stale). */
 export function withSpellcastingMod(base: ExprContext, mod: number | (() => number)): ExprContext {
 	return {
 		number: (name) => {

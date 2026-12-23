@@ -13,15 +13,13 @@ import { LOG_KIND, type LogKind } from './log-kind';
 const logOf = (slug: string) => `${dirOf(slug)}/log.jsonl`;
 
 export interface LogEntry {
-	t: number; // epoch ms — equals `roll.at` for anything written since 2026-08-21
+	t: number; // epoch ms — equals `roll.at` except in lines that carry no `roll`
 	/** What KIND of line this is — the same fact as `roll.kind`, said at the top of the line so a
 	 *  reader of the file need not open the record to learn it. */
 	kind: LogKind;
 	label: string;
 	/** The COMPLETE in-session record: dice, per-type damage, the advantage pair, the provenance
-	 *  note. The line used to carry a flattened summary instead, so a reload silently returned a
-	 *  poorer log than the one on screen — an attack without its damage, an advantaged roll without
-	 *  its pair. Absent on lines written before that. */
+	 *  note. A reload returns the log as it stood on screen. Absent on lines an older build wrote. */
 	roll?: RollLogEntry;
 	/** The flattened total + rendered expression. LEGACY: still written so a line stays readable by
 	 *  an older build, and still read for lines that predate `roll`. Nothing new should grow here. */

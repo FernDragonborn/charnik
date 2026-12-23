@@ -1,14 +1,14 @@
 /*
- * Every full-screen dialog carries the language switcher — `docs/internals/ui.md` ▸ "No exceptions".
+ * Every full-screen dialog carries the language switcher (`docs/internals/ui.md` ▸ Shared controls
+ * and dialogs).
  *
  * The rule exists because a modal's backdrop is a DISMISS target: while one is open the topbar's
  * switcher is not merely covered, reaching for it cancels the question. And the questions these ask
  * are the ones that cannot be taken back — a destructive confirm, a schema discard, a data-folder
  * migration. A reader who cannot follow the sentence must not have to dismiss it to change language.
  *
- * It is a test rather than a note because five dialogs were written against the same house template,
- * named it in their header comments, and missed the clause equally: a template that carries the look
- * without carrying the contract only fails where somebody remembers.
+ * It is a test rather than a note because a template that carries the look without carrying the
+ * contract only fails where somebody remembers.
  *
  * Scoped to what the rule is about — a component that builds its own `.dialog-head`. Anything on
  * `DialogShell` inherits the corner and needs nothing of its own.

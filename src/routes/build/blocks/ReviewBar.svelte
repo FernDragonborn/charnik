@@ -161,8 +161,9 @@
 			flex-direction: column;
 		}
 	}
-	/* on a phone the sheet is long and Create sat under all of it: the bar stays at the bottom of the
-	   screen, its todos one line that scrolls sideways, so what is owed and the way out are always in reach */
+	/* on a phone the sheet is long and Create would sit under all of it: the bar stays at the
+	   bottom of the screen, its todos one line that scrolls sideways, so what is owed and the way
+	   out are always in reach */
 	@media (max-width: 640px) {
 		.review {
 			position: sticky;

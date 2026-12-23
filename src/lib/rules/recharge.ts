@@ -6,10 +6,9 @@
  * different boundary AND a partial amount. Bending that into a rest enum would have made `dawn` a
  * kind of rest, and the amount unsayable.
  *
- * The one-word policies stay exactly as they are ON DISK — `grant_resource:ki:2:short` still means
- * what it always did — and become sugar for a `{trigger, amount}` here. `short_one` is the pattern
- * that proves the model: it was a THIRD rest policy invented to say "one use back", and it is now
- * `short` + an amount of 1, said in the general grammar.
+ * The one-word policies ON DISK (`grant_resource:ki:2:short`) are sugar for a `{trigger, amount}`
+ * here. `short_one` is the pattern that proves the model: "one use back" is `short` + an amount of
+ * 1, said in the general grammar.
  */
 /**
  * The boundaries a pool can come back at.
@@ -83,12 +82,12 @@ const triggerOnly = (word: string): RechargePolicy | undefined => {
  * What a rest gives this pool back: `'all'`, an amount expression, or `null` for nothing.
  *
  * A long rest is the bigger boundary for a SHORT-rest pool — it refills in full what a short rest
- * refills in part, which is what makes `short_one` regain one use on a short rest and the whole pool
- * on a long one. That is RAW's own sentence ("you regain one expended use on a Short Rest, and all
- * of them on a Long Rest"), and it is about the short-rest pool, not about every pool: a pool whose
- * OWN boundary is the long rest pays out its own amount there, because that amount IS what its
- * author said a long rest gives back. Saying `long(2)` and getting all of them was the amount being
- * read for one trigger and ignored for the other.
+ * refills in part, which is what makes `short_one` regain one use on a short rest and the whole
+ * pool on a long one. That is RAW's own sentence ("you regain one expended use on a Short Rest,
+ * and all of them on a Long Rest"), and it is about the short-rest pool, not about every pool: a
+ * pool whose OWN boundary is the long rest pays out its own amount there, because that amount IS
+ * what its author said a long rest gives back. An amount read for one trigger and ignored for the
+ * other would have `long(2)` give all of them back.
  *
  * A pool that comes back at dawn does NOT come back because you slept: RAW ties it to the hour, and
  * a rest taken at noon is not dawn.

@@ -1,5 +1,5 @@
 /*
- * UI i18n (P1 convention; full i18n is roadmap P5).
+ * UI i18n.
  *
  * `svelte-i18n` was chosen so a user can DROP IN a new locale catalog and switch without
  * a rebuild. The language list is therefore DISCOVERED from this registry — never a
@@ -82,9 +82,9 @@ export async function startI18n(initialLocale: string = FALLBACK_LOCALE): Promis
 /**
  * Translate from outside a component.
  *
- * A view-model raising a toast has no `$_`, which is how a screenful of English sentences ended up
- * as literals in `combat/*` and `build/*`. This reads the live store, so it follows a locale switch
- * exactly like the markup does — the value is read at call time, never captured.
+ * A view-model raising a toast has no `$_`, and a literal there would be an English sentence in
+ * every language. This reads the live store, so it follows a locale switch exactly like the markup
+ * does — the value is read at call time, never captured.
  *
  * With no locale set, `svelte-i18n` THROWS rather than returning anything. A notice must never be
  * the thing that breaks the action that raised it — a failed cast is a worse bug than an unformatted

@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { provenance } from '#lib/actions/provenance.ts';
-	// Toggle switch (d-spellmgr `.tg`). `lock` = always-on/disabled (e.g. always-prepared).
+	// Toggle switch. `lock` = always-on/disabled (e.g. always-prepared).
 	let {
 		on = false,
 		lock = false,

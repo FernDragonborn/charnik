@@ -1,10 +1,10 @@
 /*
  * PLG micro-benchmarks — numbers for eyeballing, NOT a CI gate (run: `pnpm exec vitest bench`).
- * The gating regression guarantees are work-count asserts in plugin-perf.test.ts; this file reports
- * throughput of the two pure-JS cost paths that run on the derive hot line in BOTH the node and web
- * builds: the zero-plugin fast path (hit on EVERY derive by every user) and a memo hit (build-only
- * handler across play ticks). The real QuickJS per-call cost is asserted in plugin-perf.test.ts
- * (node-only — the sync-WASM sandbox never loads in a browser, PLG-SEC 21).
+ * The gating regression guarantees are work-count asserts in plugin-perf.test.ts; this file
+ * reports throughput of the two pure-JS cost paths that run on the derive hot line in BOTH the
+ * node and web builds: the zero-plugin fast path (hit on EVERY derive by every user) and a memo
+ * hit (build-only handler across play ticks). The real QuickJS per-call cost is asserted in
+ * plugin-perf.test.ts (node-only — the sync-WASM sandbox never loads in a browser).
  */
 import { bench, describe, beforeAll } from 'vitest';
 import {

@@ -141,7 +141,7 @@ export class OptionPicks {
 		!isStrictIn(this.host().draft, 'classes') ||
 		this.blockOf(choice, option) === null;
 
-	/** Toggle one option. At the cap a click REPLACES the oldest pick (ui.md §10). */
+	/** Toggle one option. At the cap a click REPLACES the oldest pick (ui.md). */
 	toggle = (choice: FeatureChoice, option: OptionRow) => {
 		// an option that asks is taken one answer at a time (`toggleAnswer`), never bare
 		if (option.data.answer || !this.canToggle(choice, option)) return;

@@ -1,16 +1,17 @@
 /*
  * L3 plugin HOST — discovery + consent hashing (pure logic; the reactive store and registry wiring
- * live in plugin-store.svelte.ts). Normative contract: docs/internals/plugins.md §2 (packaging) + §6
- * (lifecycle/consent) and the PLG-SEC checklist in docs/internals/plugins.md.
+ * live in plugin-store.svelte.ts). Normative contract: docs/internals/plugins.md §2 (packaging) +
+ * §6 (lifecycle/consent).
  *
- * A plugin is a folder `<namespace>/` with `plugin.json` + `main.js`, read through the Storage seam
- * (own-your-data: a plugin is a folder you can read; tests use MemoryStorage). It lives EITHER in
- * `<dataDir>/plugins/` (placed by hand) or inside a content pack, `<dataDir>/content/<pack>/plugins/`
- * — code and the data it serves ship as ONE unit, so installing or removing a pack can't leave half
- * of it behind. Arriving via a pack grants nothing: consent is per-plugin and hash-pinned below.
- * Everything read here is UNTRUSTED input: the folder name is grammar-checked, the manifest is
- * strictly zod-validated (unknown keys rejected, length caps, https-only url), `main.js` is read
- * ONCE into the same buffer that gets consent-hashed AND evaluated (closes TOCTOU — PLG-SEC 12).
+ * A plugin is a folder `<namespace>/` with `plugin.json` + `main.js`, read through the Storage
+ * seam (own-your-data: a plugin is a folder you can read; tests use MemoryStorage). It lives
+ * EITHER in `<dataDir>/plugins/` (placed by hand) or inside a content pack,
+ * `<dataDir>/content/<pack>/plugins/` — code and the data it serves ship as ONE unit, so
+ * installing or removing a pack can't leave half of it behind. Arriving via a pack grants nothing:
+ * consent is per-plugin and hash-pinned below. Everything read here is UNTRUSTED input: the folder
+ * name is grammar-checked, the manifest is strictly zod-validated (unknown keys rejected, length
+ * caps, https-only url), `main.js` is read ONCE into the same buffer that gets consent-hashed AND
+ * evaluated (closes TOCTOU).
  *
  * Consent = `(namespace, sha256(len(main.js) ‖ main.js ‖ len(plugin.json) ‖ plugin.json))`, each file
  * LENGTH-PREFIXED (8-byte big-endian) so bytes can't migrate across the file boundary and collide
@@ -129,7 +130,7 @@ export async function consentHash(mainJs: string, manifestRaw: string): Promise<
 }
 
 /** The legacy plugins root, directly inside the dataDir: where a hand-placed plugin has always
- *  gone, and still may. Kept because it shipped (CHANGELOG 0.4) — installs must not break. */
+ *  gone, and still may. Kept so that existing installs do not break. */
 const PLUGINS_DIR = 'plugins';
 /** Content packs live here, and a pack carries its plugins in its own `plugins/` subfolder. */
 const CONTENT_DIR = 'content';
@@ -257,7 +258,7 @@ async function readPlugin(
 	};
 }
 
-// --- Consent + enable records (app-side storage, OUTSIDE the dataDir — PLG-SEC 12) --------------
+// --- Consent + enable records (app-side storage, OUTSIDE the dataDir) --------------
 
 export interface PluginPrefs {
 	/** namespace → the §6.3 hash the user consented to. Hash mismatch ⇒ consent void until re-granted. */

@@ -1,8 +1,8 @@
 <script lang="ts">
-	// The first tier of reading an option (ui.md §7): a teaser, so scanning a long list does not cost
-	// a click per row. `pointer-events: none` is deliberate — there is nothing to click in it, so it
-	// needs no hover-bridge to survive the trip and can never be the thing you try to scroll. Reading
-	// in full is the click, and that opens PickerCard.
+	// The first tier of reading an option (ui.md): a teaser, so scanning a long list does not cost
+	// a click per row. `pointer-events: none` is deliberate — there is nothing to click in it, so
+	// it needs no hover-bridge to survive the trip and can never be the thing you try to scroll.
+	// Reading in full is the click, and that opens PickerCard.
 	import { placeCard, entryElement } from '../card-placement';
 	import { floatInBody } from '#lib/actions/floatInBody.ts';
 

@@ -1,9 +1,9 @@
 <script lang="ts">
-	// The article title field shown in edit/translate mode. Extracted because every article head
-	// (species, class, spell, monster, …) needs the exact same display-font input bound to the draft
-	// name — keeping it in one place stops the identical input + styles being re-declared per head and
-	// keeps the editable title visually uniform across article types. The read-only `<h1>` stays in each
-	// head, since its margins depend on that head's own layout.
+	// The article title field shown in edit/translate mode. One component because every article
+	// head (species, class, spell, monster, …) needs the exact same display-font input bound to the
+	// draft name — keeping it in one place keeps the editable title visually uniform across article
+	// types. The read-only `<h1>` stays in each head, since its margins depend on that head's own
+	// layout.
 	let {
 		value = $bindable(''),
 		placeholder,

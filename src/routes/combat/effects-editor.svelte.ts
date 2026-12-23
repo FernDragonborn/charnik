@@ -59,8 +59,8 @@ export interface EffectsHost {
 
 export class EffectsEditor {
 	/** The custom-modifier form: target · sign · amount · label → a `flat_bonus` token the engine
-	 *  already applies. It lives here because the button it ends at is `addEffect` — the same dialog's
-	 *  other half (`newEffectDuration`) was already on this subsystem, and a form split across two
+	 *  already applies. It lives here because the button it ends at is `addEffect` — the same
+	 *  dialog's other half (`newEffectDuration`) is on this subsystem, and a form split across two
 	 *  objects is two places to look for one panel. */
 	customModTarget = $state('ac');
 	customModSign = $state<'+' | '-'>('+');
@@ -92,26 +92,26 @@ export class EffectsEditor {
 	toggleAutoCalc = () => this.host().act((c, ctx) => setAutoCalc(c, { on: !c.play.autoCalc }, ctx));
 	setExhaustion = (level: number): void =>
 		this.host().act((c, ctx) => setExhaustion(c, { level }, ctx));
-	/** A condition's rules text (English, consistent with the panel's other content labels), looked up
-	 *  by id — the G2 info channel: the "attacks against you have advantage", concealed, auto-crit
-	 *  parts a single-character sheet can't fold onto any stat still reach the player as reference. */
+	/** A condition's rules text (English, consistent with the panel's other content labels), looked
+	 *  up by id: the "attacks against you have advantage", concealed, auto-crit parts a
+	 *  single-character sheet can't fold onto any stat still reach the player as reference. */
 	conditionText = (id: string): string | null => {
 		const graph = this.host().graph;
 		const system = this.host().character?.system;
 		if (!graph || !system) return null;
 		const row = conditionRow(graph, system, id);
-		// the READER's language, not `text_en`: a condition that ships a `text_uk` was being opened in
-		// English beside a panel that had already switched
+		// the READER's language, not `text_en`: a condition that ships a `text_uk` would open in
+		// English beside a panel that has already switched
 		return (row && describedProse(row, app.activeLocale)) || null;
 	};
 
 	/**
 	 * The prose an effect can OPEN — what the ⓘ shows.
 	 *
-	 * The playtest read "the (i) does nothing" on a buff, and the ⓘ was simply absent: it rendered
-	 * only for a condition, so a spell's buff — the commonest thing on that panel — had no way to say
-	 * what the spell does. Three sources, first one that answers: the condition's rules text, the row
-	 * that GRANTED it (a spell's own description), then whatever the player typed for a custom one.
+	 * Rendered only for a condition, a spell's buff — the commonest thing on that panel — would
+	 * have no way to say what the spell does. Three sources, first one that answers: the
+	 * condition's rules text, the row that GRANTED it (a spell's own description), then whatever
+	 * the player typed for a custom one.
 	 *
 	 * Null is a real answer: a hand-made buff carrying only tokens already shows them as tags, and an
 	 * ⓘ that opens the words already on the row is a control that does nothing.

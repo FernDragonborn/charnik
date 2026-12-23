@@ -52,7 +52,7 @@ export const EFFECT_KIND = {
 	grantProficiency: 'grant_proficiency',
 	// `grant_roll:<id>:<expr>` — a named, feature-granted ROLLABLE (Sneak Attack `Nd6`, Bardic
 	// Inspiration die). The expr is an L2 value expression (composes with `step()`/`d`); derive
-	// resolves it to a dice formula string for a rollable chip → the DiceTrayRequest seam (EFX-ROLL).
+	// resolves it to a dice formula string for a rollable chip → the DiceTrayRequest seam.
 	grantRoll: 'grant_roll',
 	// `grant_value:<id>[.<qualifier>]:<expr>` — a named NUMBER the row states about one attack: what
 	// a miss still deals (`miss_damage` — Graze), the DC of the save a hit forces (`save_dc.con` —
@@ -117,13 +117,13 @@ export const EFFECT_KIND = {
 	// them speed — 2014 Dwarf's "Your speed is not reduced by wearing heavy armor".
 	ignoresArmorSpeedPenalty: 'ignores_armor_speed_penalty',
 	// AUTO EVENT (`regain_on_initiative:<resource>:<n>`): a no-choice feature that, WHEN YOU ROLL
-	// INITIATIVE, regains expended uses of <resource> until you have <n> (2024 Perfect Focus → Focus 4,
-	// Superior Inspiration → Bardic Inspiration 2, Evergreen Wild Shape → 1). Same `kind:target:int`
-	// shape as `reroll`/`min_die`. Surfaced as a fact the combat layer AUTO-APPLIES on entering combat +
-	// notifies (the maintainer's call: auto + notification, not a player click — these are automatic in
-	// RAW). Fully data-driven; the notice is labelled from the feature's own name. Kept beside `on_event`
-	// rather than folded into it: "top up TO n" is not one of the executor verbs, and spelling it as one
-	// would mean a verb that only ever appears here.
+	// INITIATIVE, regains expended uses of <resource> until you have <n> (2024 Perfect Focus →
+	// Focus 4, Superior Inspiration → Bardic Inspiration 2, Evergreen Wild Shape → 1). Same
+	// `kind:target:int` shape as `reroll`/`min_die`. Surfaced as a fact the combat layer
+	// AUTO-APPLIES on entering combat + notifies (auto + notification, not a player click: these
+	// are automatic in RAW). Fully data-driven; the notice is labelled from the feature's own name.
+	// Kept beside `on_event` rather than folded into it: "top up TO n" is not one of the executor
+	// verbs, and spelling it as one would mean a verb that only ever appears here.
 	regainOnInitiative: 'regain_on_initiative',
 	// `form:<id>:<word>[:<value>]` — one statement about a FORM a feature lets the character assume
 	// (Wild Shape), keyed by the form's id so several rows can speak of one form: the feature that
@@ -289,9 +289,9 @@ function parseTokenUncached(token: string): ParsedEffect {
  *  (shared by the block/halve and reroll/min_die pairs), `raw` the trimmed original for inert notes. */
 type KindParser = (rest: string, raw: string, kind: EffectKind) => ParsedEffect;
 
-/** The `:<qualifier>` slot of a flat_bonus, routed by TARGET (the §A collision resolver): an
- *  `attack` bonus is never damage-typed → the qualifier is a weapon-category `scope`; any
- *  other target keeps the qualifier as a `damageType` (flaming-weapon extra part). Absent → {}.
+/** The `:<qualifier>` slot of a flat_bonus, routed by TARGET (the collision resolver): an `attack`
+ *  bonus is never damage-typed → the qualifier is a weapon-category `scope`; any other target keeps
+ *  the qualifier as a `damageType` (flaming-weapon extra part). Absent → {}.
  *
  *  On `attack` the qualifier and a dotted scope land in the SAME slot, so they are JOINED rather than
  *  one overwriting the other: `attack.melee:versatile` is a bonus on melee versatile weapons, and a
@@ -531,7 +531,7 @@ const parsePlugin: KindParser = (rest, raw, kind) => {
 
 const parseRollMod: KindParser = (rest, raw, kind) => {
 	// `reroll:<target>:<threshold>` / `min_die:<target>:<floor>` — a target plus one integer the
-	// roll path reads. Target may be a group (`d20_tests`) or a specific key (`skill.stealth`). §B
+	// roll path reads. Target may be a group (`d20_tests`) or a specific key (`skill.stealth`).
 	// adds an OPTIONAL middle weapon-category scope list (ALL tags required, comma-separated) for a
 	// per-weapon damage manip: GWF `min_die:damage:two_handed,melee:3` (floors dice only on a
 	// two-handed melee weapon). The trailing int always anchors the end.
@@ -649,7 +649,7 @@ function classifyToken(token: string): ParsedEffect {
 
 /** A resolved value for a `flat_bonus`/`set_override`/`grant_resource` token: a folded numeric
  *  `amount`, a `diceFormula` (rides the roll path, shown as a note), or an `error` (the L2
- *  expression failed → the token degrades to an inert note; EXPR-3 also routes it to content-health). */
+ *  expression failed → the token degrades to an inert note, and content-health hears of it). */
 export interface ResolvedValue {
 	amount?: number;
 	diceFormula?: string;
@@ -681,7 +681,7 @@ export function resolveEffectValue(p: ParsedEffect, ctx?: ExprContext): Resolved
 }
 
 /** A runtime effect source contributing tokens at a pipeline layer. `classId` marks tokens carried
- *  by a specific class's row/feature — SPEC4: their `spellcasting_mod` reads THAT class's mod. */
+ *  by a specific class's row/feature: their `spellcasting_mod` reads THAT class's mod. */
 export interface ActiveEffect {
 	source: string;
 	layer: Layer;

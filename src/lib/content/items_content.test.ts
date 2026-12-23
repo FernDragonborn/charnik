@@ -46,10 +46,10 @@ async function loadEdition(pack: string) {
  * converter re-run that stopped reading the Ability column would leave the sheet guessing.
  */
 /*
- * Shipped AMMUNITION (N5 §4). The two editions are asymmetric because their SOURCES are: 5.2.1
- * prints the ammunition type on each weapon AND a table of the types, so the two halves can be
- * matched on a tag; 5.1 prints "Ammunition (range 80/320)" and never says which kind, so its rows
- * carry no `ammo:` tag and nothing here pretends otherwise.
+ * Shipped AMMUNITION. The two editions are asymmetric because their SOURCES are: 5.2.1 prints the
+ * ammunition type on each weapon AND a table of the types, so the two halves can be matched on a
+ * tag; 5.1 prints "Ammunition (range 80/320)" and never says which kind, so its rows carry no
+ * `ammo:` tag and nothing here pretends otherwise.
  */
 describe('shipped ammunition · what a weapon can spend', () => {
 	// the MUNDANE kinds: Ammunition +N is ammunition too, and is what these kinds are the base of
@@ -214,7 +214,7 @@ describe('shipped magic items · effects column is engine-valid', () => {
 				const g = await loadEdition(path);
 				const byId = (id: string) => g.list('item').find((r) => r.id === id)?.data.effects;
 				// the type is NAMED, so it folds; 2014's Armor of Invulnerability says "nonmagical
-				// damage", which is not a type the vocabulary can name — it stays a note (see PLAN).
+				// damage", which is not a type the vocabulary can name — it stays a note.
 				expect(byId('staff_of_fire')).toEqual(['damage_sensitivity:resist:fire']);
 				expect(byId('cloak_of_arachnida')?.[0]).toBe('damage_sensitivity:resist:poison');
 				expect(byId('robe_of_eyes')?.[0]).toBe('advantage:skill.perception');
@@ -419,10 +419,10 @@ describe('shipped magic items · the third tranche (the +N families)', () => {
 });
 
 describe('shipped magic items · every one of them has its description', () => {
-	// ITEM-TEXT-2014: the 2014 extractor dropped every paragraph containing an `<em>`, and in SRD 5.1
-	// the description usually shares the paragraph with the italic type line — so 89 magic rows shipped
-	// with an empty text and could never be tokenized. This is the guard that a converter re-run keeps
-	// them: a count, not a sample, because the failure was silent and wholesale.
+	// in SRD 5.1 the description usually shares its paragraph with the italic type line, so an
+	// extractor that drops the type line can drop the text with it. This is the guard that a
+	// converter re-run keeps the texts: a count, not a sample, because that failure is silent and
+	// wholesale.
 	it.each([
 		['srd-2024', 'SRD 5.2.1'],
 		['srd-2014', 'SRD 5.1'],
@@ -481,10 +481,10 @@ describe('shipped magic items · every one of them has its description', () => {
 });
 
 describe('a magic weapon pays out on ITSELF · D9, and the gather keeps it that way', () => {
-	/* The `+N` weapons were authored with empty `effects` cells until this cycle, so nothing had ever
-	 * exercised the invariant `attacks.ts` states: a weapon's own attack/damage bonus is a fact about
-	 * THAT weapon, and riding the global facts made it a fact about the character — the mundane
-	 * longsword beside it, the bare fists, and the magic weapon itself a second time at the roll. */
+	/* The `+N` weapons exercise the invariant `attacks.ts` states: a weapon's own attack/damage
+	 * bonus is a fact about THAT weapon, and riding the global facts would make it a fact about
+	 * the character — the mundane longsword beside it, the bare fists, and the magic weapon itself
+	 * a second time at the roll. */
 	const fighterWith = (inventory: { item: string; equipped: boolean; attuned: boolean }[]) => {
 		const c = newCharacter('f', 'F', '5.5e');
 		c.build.classes = [classRow({ class: 'class:SRD 5.2.1:fighter', level: 5 })];

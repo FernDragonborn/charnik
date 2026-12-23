@@ -1,6 +1,6 @@
 <script lang="ts">
 	// The first run starts in the proposed folder without asking; this line says where that is and
-	// leads to where it is changed, until the player puts it away (`work/release.md` ▸ R2).
+	// leads to where it is changed, until the player puts it away.
 	import { resolve } from '$app/paths';
 	import Icon from '#lib/components/Icon.svelte';
 	import { _ } from '#lib/i18n/index.ts';

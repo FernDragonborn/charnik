@@ -1,8 +1,9 @@
 <script lang="ts">
 	import type { Snippet } from 'svelte';
-	// The "shapka" of a spell article: eyebrow (level · school · edition), title (+ ritual/concentration
-	// chips), and the effect/casting strip. Structural stats are read-only; only the title is editable
-	// (translate). Prose lives BELOW in ArticleProse; the dispatcher (WikiDetail) stacks them.
+	// The head of a spell article: eyebrow (level · school · edition), title (+
+	// ritual/concentration chips), and the effect/casting strip. Structural stats are read-only;
+	// only the title is editable (translate). Prose lives BELOW in ArticleProse; the dispatcher
+	// (WikiDetail) stacks them.
 	import { _ } from '#lib/i18n/index.ts';
 	import { provenance } from '#lib/actions/provenance.ts';
 	import { say, sayText } from '#lib/util/say.ts';
@@ -28,9 +29,9 @@
 		titleAside?: Snippet | undefined;
 	} = $props();
 
-	/** Has this spell anything to roll? A utility spell had a 116px tile saying "No roll" — a banner
-	 *  whose whole content was the absence of content. Without rolls the tile goes and its resolution
-	 *  chip joins Ritual / Concentration beside the title, where the other one-word facts already are. */
+	/** Has this spell anything to roll? A tile saying "No roll" would be a banner whose whole
+	 *  content is the absence of content. Without rolls the tile goes and its resolution chip joins
+	 *  Ritual / Concentration beside the title, where the other one-word facts already are. */
 	const rolls = $derived(!!spell.dice || spell.resChip === 'hit');
 </script>
 

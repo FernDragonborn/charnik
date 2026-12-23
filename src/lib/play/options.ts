@@ -170,11 +170,11 @@ const catalogStateId = (source: string | undefined): string | null =>
 		? null
 		: (source.split(':').pop() ?? null);
 
-/** `apply_effect:<id>` — a NAMED catalog state (Rage), read off its row: tokens live by ref, valence,
- *  and its own clock. The id is bare, matched with the character's edition and never the source
- *  (`content.md` ▸ a content link is a bare id); where two sources carry it the user's homebrew fork
- *  is the one, as it is on top everywhere else. A named state does not stack, whichever source put
- *  it on — re-entering refreshes it. A missing id is SAID, never a silent nothing. */
+/** `apply_effect:<id>` — a NAMED catalog state (Rage), read off its row: tokens live by ref,
+ *  valence, and its own clock. The id is bare, matched with the character's edition and never the
+ *  source (`content.md` ▸ Identity); where two sources carry it the user's homebrew fork is the
+ *  one, as it is on top everywhere else. A named state does not stack, whichever source put it on —
+ *  re-entering refreshes it. A missing id is SAID, never a silent nothing. */
 const applyCatalogEffect: Verb = (character, run, arg, ctx) => {
 	const named = addableStateRows(ctx.graph, character.system).filter(
 		(state) => !isConditionRow(state) && state.id === arg,

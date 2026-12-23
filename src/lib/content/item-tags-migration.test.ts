@@ -45,7 +45,7 @@ describe('item v1 → v2 migration', () => {
 			item_type: 'martial ranged',
 			properties: 'Ammunition (Range 100/400, Bolt), Heavy, Loading, Two-Handed',
 		});
-		// "Bolt)" used to become a scope of its own — the split ran at every comma
+		// a split at every comma would make "Bolt)" a scope of its own
 		expect(out.tags).toBe(
 			'martial, ranged, ammunition:100/400, ammo:bolt, heavy, loading, two_handed',
 		);

@@ -1,16 +1,15 @@
 <script lang="ts">
 	// DEV-ONLY: the defences card carrying every KIND of chip at once.
 	//
-	// Three of those kinds ship on eleven magic items and on nothing the demo character owns, so the
-	// card rendered them zero times in every state the visual harness covers and nobody had ever
-	// looked at them (DEFENCE-CHIPS-UNSEEN). This page is the state they were missing: one draft
-	// wearing the items that grant a QUALIFIED defence ("+2 AC against ranged attacks"), an INCOMING
-	// statement ("attacks against you have disadvantage") and a scoped one, so the kinds read side by
-	// side and a regression in any of them is one screenshot away.
+	// Three of those kinds ship on eleven magic items and on nothing the demo character owns, so no
+	// state of the demo shows them. This page is that state: one draft wearing the items that grant
+	// a QUALIFIED defence ("+2 AC against ranged attacks"), an INCOMING statement ("attacks against
+	// you have disadvantage") and a scoped one, so the kinds read side by side and a regression in
+	// any of them is one screenshot away.
 	//
-	// The draft is written directly rather than through the inventory API, because each of these items
-	// REQUIRES ATTUNEMENT to confer anything (derive-gather) and attuning is a play-sheet control â
-	// the builder has none, which is the other half of why the card had never shown one of these.
+	// The draft is written directly rather than through the inventory API, because each of these
+	// items REQUIRES ATTUNEMENT to confer anything (derive-gather) and attuning is a play-sheet
+	// control, which the builder does not have.
 	//
 	// Not linked from the app; gated to dev builds by /dev/+layout.
 	import { onMount } from 'svelte';
@@ -21,12 +20,12 @@
 	import { inventoryRow } from '#lib/character/schema.ts';
 
 	/** One item per chip kind, by the id its row has in the 2024 pack. An id the loaded content does
-	 *  not have is SAID rather than skipped quietly â a thinner card would read as a regression. */
+	 *  not have is SAID rather than skipped quietly — a thinner card would read as a regression. */
 	const WANTED = [
-		'arrow_catching_shield', // flat_bonus:ac.ranged+2 â a qualified BONUS
-		'mantle_of_spell_resistance', // advantage:saves.spell â a qualified SWING
-		'cloak_of_displacement', // disadvantage:attacked â an incoming statement
-		'spellguard_shield', // disadvantage:attacked.spell â a SCOPED incoming statement
+		'arrow_catching_shield', // flat_bonus:ac.ranged+2 → a qualified BONUS
+		'mantle_of_spell_resistance', // advantage:saves.spell → a qualified SWING
+		'cloak_of_displacement', // disadvantage:attacked → an incoming statement
+		'spellguard_shield', // disadvantage:attacked.spell → a SCOPED incoming statement
 	];
 
 	let missing = $state<string[]>([]);

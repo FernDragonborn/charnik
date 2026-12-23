@@ -60,7 +60,7 @@
 		enabled: { 'exploit-dice': true, sleepy: false },
 		killSwitch: false,
 	};
-	// enabled but its main.js failed to evaluate at boot → the load-error surface (PLG-6/D)
+	// enabled but its main.js failed to evaluate at boot → the load-error surface
 	plugins.loadErrors = {
 		'exploit-dice': 'main.js failed to load: SyntaxError: unexpected token (line 12)',
 	};

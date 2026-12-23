@@ -2,10 +2,10 @@
  * Reading a content row's PROSE — the localized text itself, and the same text with its markdown
  * stripped for the sheets that print it as running text.
  *
- * Split out of `detail.ts` because the article MODEL and "what does this row say" are two jobs: the
+ * Apart from `detail.ts` because the article MODEL and "what does this row say" are two jobs: the
  * override layer (`overrides.svelte.ts`) needs the second without the first, and the sheets that
- * print a feature's text never build a `DetailModel` at all. The read itself stays ONE rule, so a row
- * says the same thing wherever it is printed.
+ * print a feature's text never build a `DetailModel` at all. The read itself stays ONE rule, so a
+ * row says the same thing wherever it is printed.
  */
 import type { LoadedRow } from './loader';
 import { asText } from '../util/format';

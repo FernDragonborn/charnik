@@ -1,6 +1,6 @@
 /*
- * Piece 3: the spend-options a character's granted resources offer (Ki → Flurry of Blows), read off
- * the `resource_option` linked table. Split out of `derive.ts`, which is the orchestrator.
+ * The spend-options a character's granted resources offer (Ki → Flurry of Blows), read off the
+ * `resource_option` linked table.
  *
  * The L2 formulas inside an option's `action` are resolved at derive time, once, by the shared
  * `effects/action-token` resolver — the same treatment resource maxes get, and the same code the
@@ -19,15 +19,15 @@ import { optionNamed } from '../content/options';
 import { itemPoolKey } from '../effects/facts';
 import type { Character } from './schema';
 
-/** Piece 3: a spend-option on a granted resource, resolved for a specific character. `cost` is a
- *  small integer — 0 for an option its pool does not pay for — or `'x'` (player-picked variable
- *  spend, 1..remaining); context-dependent costs
- *  (spell_level etc.) are deferred — an unsupported cost drops the option with a deriveIssue. */
+/** A spend-option on a granted resource, resolved for a specific character. `cost` is a small
+ *  integer — 0 for an option its pool does not pay for — or `'x'` (player-picked variable spend,
+ *  1..remaining); context-dependent costs (spell_level etc.) are deferred — an unsupported cost
+ *  drops the option with a deriveIssue. */
 export interface ResourceOption {
 	id: string;
 	resourceId: string;
 	/** What the POOL this spends is called — carried on the option so a cost chip never has to
-	 *  reformat the id itself, which is how three different spellings of one pool appeared (RES-NAME). */
+	 *  reformat the id itself, and one pool never appears under different spellings. */
 	resourceName: string;
 	name: string;
 	description: string;
@@ -90,7 +90,7 @@ interface ResourceOptionsInput {
 	 *  stored under — one per carried copy of an item, so each copy offers its own. */
 	poolKeys: ReadonlyMap<string, readonly string[]>;
 	/** Pool id → its authored name, resolved once by the derive so an option's chip and the pool's
-	 *  own tracker cannot call the same pool different things (RES-NAME). */
+	 *  own tracker cannot call the same pool different things. */
 	poolNames: Map<string, string>;
 	system: System;
 	isActive: (row: LoadedRow) => boolean;
@@ -102,7 +102,7 @@ interface ResourceOptionsInput {
 
 /** Evaluate an option's `available` L2 boolean guard → is it offerable right now? Empty → always
  *  available; a malformed guard fails OPEN (available) + a deriveIssue, so a bad guard surfaces
- *  rather than silently hiding the option (SPEC4-style: surface, never swallow). */
+ *  rather than silently hiding the option (surface, never swallow). */
 function resolveAvailable(
 	expr: string,
 	ctx: ExprContext | undefined,

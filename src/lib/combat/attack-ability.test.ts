@@ -1,10 +1,10 @@
 import { describe, it, expect } from 'vitest';
 
 /*
- * FINESSE-ABILITY. The choice RAW gives the player every swing, and the reason it is not just a
- * bigger number: the ability an attack resolves from is an effect SCOPE, so a rapier swung with
- * Strength takes Rage's damage and the same rapier swung with Dexterity does not — which is exactly
- * when the auto-pick was wrong, and silently.
+ * The choice RAW gives the player every swing, and the reason it is not just a bigger number: the
+ * ability an attack resolves from is an effect SCOPE, so a rapier swung with Strength takes Rage's
+ * damage and the same rapier swung with Dexterity does not — which is exactly when an auto-pick is
+ * wrong, and silently.
  */
 import { attackAbility } from './attacks';
 import { parseItemTags } from '#lib/content/item-tags.ts';

@@ -11,9 +11,9 @@
  *   - Web / headless: no file sink, so an always-on in-memory RING BUFFER (last N entries) is the
  *     only record — it's what the bug-report bundle reads. Dev also mirrors to `console`.
  *
- * REDACTION (docs/AUDIT.md DIAG-1): the plugin has no built-in redaction, so this facade must never
- * be handed character names / notes / free-text or raw file contents — only ids, types, levels,
- * counts, error messages + stacks. `ctx` is for those structured breadcrumbs; callers keep PII out.
+ * REDACTION: the plugin has no built-in redaction, so this facade must never be handed character
+ * names / notes / free-text or raw file contents — only ids, types, levels, counts, error messages
+ * + stacks. `ctx` is for those structured breadcrumbs; callers keep PII out.
  */
 import { detectPlatform, Platform } from '#lib/storage/platform.ts';
 import { errText } from '#lib/util/format.ts';

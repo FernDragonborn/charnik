@@ -1,7 +1,7 @@
 /*
- * GitHub as a HOST ADAPTER, not as the model (REL-4 slice 2). The fetcher above takes an HTTPS URL;
- * this file is the per-host optimisation that turns `github.com/owner/repo` into the two calls that
- * make a check cheap:
+ * GitHub as a HOST ADAPTER, not as the model. The fetcher above takes an HTTPS URL; this file is
+ * the per-host optimisation that turns `github.com/owner/repo` into the two calls that make a
+ * check cheap:
  *
  *   1. ONE tree request per REPO returns every path with its blob SHA, so one round trip answers
  *      "what changed?" for every pack in it — and with an `ETag` a no-change check is a `304`,
@@ -12,13 +12,12 @@
  * Everything here is pure string/JSON work so it can be tested without a network. Coupling the
  * MODEL to one forge would break self-hosting, which is a stated project value — hence the split.
  *
- * ponytail: GitHub is RUNG ONE of content distribution, not the whole ladder — and today it is the
- * only rung that exists. There is no generic-HTTPS fallback behind `unsupported`: the reachable
- * hosts are pinned in `src-tauri/capabilities/default.json` (api.github.com + raw.githubusercontent),
- * a capability is compiled in, and widening it wholesale would hand any pasted URL the network. The
- * next rung is a per-host user grant (paste URL → "allow this host?" → stored allow-list checked in
- * Rust), at which point the `unsupported` branch grows a real fallback. That rung is **PLAN ANY-HOST-PACKAGE-DISTRIBUTION**,
- * scheduled for much later and deliberately not a tail of REL-4. Until then this file is the fast
+ * GitHub is RUNG ONE of content distribution, not the whole ladder — and the only rung that
+ * exists. There is no generic-HTTPS fallback behind `unsupported`: the reachable hosts are pinned
+ * in `src-tauri/capabilities/default.json` (api.github.com + raw.githubusercontent), a capability
+ * is compiled in, and widening it wholesale would hand any pasted URL the network. The next rung
+ * is a per-host user grant (paste URL → "allow this host?" → stored allow-list checked in Rust),
+ * at which point the `unsupported` branch grows a real fallback. Until then this file is the fast
  * path AND the only path — deliberately.
  */
 import { parseUrl } from '#lib/util/links.ts';
@@ -120,9 +119,9 @@ interface TreeEntry {
 
 /**
  * Executable code, in the ONE layout that means anything: `<pack>/plugins/<namespace>/main.js`
- * beside its `plugin.json` (PLUGINS §2). Anywhere else — a `main.js` at the pack root, one nested
- * under `plugins/ns/vendor/` — nothing loads it and nothing discloses it, so installing it was
- * writing a script onto the user's disk that no screen in the app would ever mention.
+ * beside its `plugin.json` (plugins.md §2). Anywhere else — a `main.js` at the pack root, one
+ * nested under `plugins/ns/vendor/` — nothing loads it and nothing discloses it, so installing it
+ * was writing a script onto the user's disk that no screen in the app would ever mention.
  */
 const PLUGIN_FILE = /(^|\/)plugins\/[^/]+\/(plugin\.json|main\.js)$/;
 

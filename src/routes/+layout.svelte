@@ -111,8 +111,8 @@
 	const AUX_CLICK = 'auxclick';
 	const MIDDLE_BUTTON = 1;
 
-	// The bug-report flow (audit DIAG-1): the "Found a bug?" chip opens this instead of jumping straight
-	// to GitHub, so the user has a diagnostics bundle to attach.
+	// The bug-report flow: the "Found a bug?" chip opens this instead of jumping straight to
+	// GitHub, so the user has a diagnostics bundle to attach.
 	let showDiagnostics = $state(false);
 
 	// The refresh chip does a no-flash refresh: re-read content + roster from disk into their reactive
@@ -217,8 +217,8 @@
 		void i18nLocale.set(app.activeLocale);
 	});
 
-	// The open character's own rewrites (OWN-WORDS), bound app-wide: "whose words are these" has one
-	// answer for the whole app — the character that is open, or nobody's but the install's.
+	// The open character's own rewrites, bound app-wide: "whose words are these" has one answer for
+	// the whole app — the character that is open, or nobody's but the install's.
 	$effect(() => {
 		const character = characters.active;
 		bindOpenCharacter(character, () => character && void saveCharacterGuarded(character));
@@ -227,11 +227,11 @@
 	/**
 	 * A link OUT of the app opens in the OS browser, never in the app's own window.
 	 *
-	 * security.md §5 has stated this as a control for a long time and nothing implemented it. It
-	 * matters because content prose is rendered HTML from CSVs a stranger may have written: DOMPurify
-	 * strips anything executable and correctly keeps `<a href>`, so one click on a spell description
-	 * replaced the whole app with a remote page — in a window with no address bar, no back button and
-	 * nothing to say what happened.
+	 * security.md has stated this as a control for a long time and nothing implemented it. It
+	 * matters because content prose is rendered HTML from CSVs a stranger may have written:
+	 * DOMPurify strips anything executable and correctly keeps `<a href>`, so one click on a spell
+	 * description replaced the whole app with a remote page — in a window with no address bar, no
+	 * back button and nothing to say what happened.
 	 *
 	 * ONE listener in the layout rather than a handler per renderer: this has to hold for every link
 	 * the app ever shows — content prose, a translated UI string (a catalog is meant to be droppable),
@@ -265,10 +265,10 @@
 		};
 	});
 
-	// Content loads once at startup so the DATA-VER-1 review surfaces app-wide. On desktop the FIRST
-	// launch starts in the proposed folder without asking, and the Roster says where it is; a saved
-	// custom folder is re-granted fs-scope each start. Web/headless just load. Cached — a no-op if a
-	// page already loaded it.
+	// Content loads once at startup so the review of file headers surfaces app-wide. On desktop the
+	// FIRST launch starts in the proposed folder without asking, and the Roster says where it is; a
+	// saved custom folder is re-granted fs-scope each start. Web/headless just load. Cached — a
+	// no-op if a page already loaded it.
 	let stopErrorCapture: (() => void) | null = null;
 	let stopPublishingToTable: (() => void) | null = null;
 	let stopHoldingClose: (() => void) | null = null;
@@ -320,11 +320,11 @@
 			void syncThemes(); // load user themes from the data dir now it's granted
 			void loadDroppedLocales(getUserStorage());
 			void overrides.load(getUserStorage());
-			// Content-pack updates (REL-4). First put back what the last check already found — that
-			// costs nothing and needs no permission, it is a conclusion we reached, not a new request.
-			// Then check, which self-gates on the user's update mode + the once-a-day throttle. Both
-			// fire-and-forget, AFTER content is up (the impact preview reads the graph), and neither
-			// ever APPLIES anything — that stays a click in Settings.
+			// Content-pack updates. First put back what the last check already found — that costs
+			// nothing and needs no permission, it is a conclusion we reached, not a new request.
+			// Then check, which self-gates on the user's update mode + the once-a-day throttle.
+			// Both fire-and-forget, AFTER content is up (the impact preview reads the graph), and
+			// neither ever APPLIES anything — that stays a click in Settings.
 			void restorePendingUpdates().then(() => {
 				if (autoCheckAllowed()) return checkNow();
 			});
@@ -399,9 +399,9 @@
 		orphanedTranslations.count = 0;
 	});
 
-	// The write-back the two review dialogs promise (DATA-VER-1 task 6). Dismiss FIRST so the dialog
-	// closes on the click rather than after the disk work, then report anything that would not write —
-	// a file the app cannot fix is exactly what the user must hear about.
+	// The write-back the two review dialogs promise. Dismiss FIRST so the dialog closes on the
+	// click rather than after the disk work, then report anything that would not write — a file the
+	// app cannot fix is exactly what the user must hear about.
 	function reportFailures(failures: RestampFailure[]): void {
 		if (failures.length === 0) return;
 		toast.error(
@@ -644,10 +644,10 @@
 	<MissingContentModal />
 {/if}
 
-<!-- DATA-VER-1 startup review: drift first, then missing-metadata. Confirm writes the header back;
-     Skip defers to the next launch; "Don't ask again" is content-editing mode — a persisted setting,
-     reachable again in Settings ▸ Content health, not a one-way door. Shipped SRD carries full
-     metadata, so a clean install shows neither. -->
+<!-- Startup review of file headers: drift first, then missing-metadata. Confirm writes the header
+     back; Skip defers to the next launch; "Don't ask again" is content-editing mode — a persisted
+     setting, reachable again in Settings ▸ Content health, not a one-way door. Shipped SRD carries
+     full metadata, so a clean install shows neither. -->
 {#if driftItems.length}
 	<HashDriftModal
 		items={driftItems}
@@ -810,7 +810,8 @@
 		background: var(--color-accent-soft);
 		text-decoration: none;
 	}
-	/* search chip = the Ctrl+K hint, now a clickable button (magnifier + label) that opens the palette */
+	/* search chip = the Ctrl+K hint as a clickable button (magnifier + label) that opens the
+	   palette */
 	.search-chip {
 		display: inline-flex;
 		align-items: center;
@@ -855,8 +856,8 @@
 		overflow: hidden;
 		padding: 0;
 	}
-	/* the phone's play screen is edge to edge (PHONE-EDGE): its head and bars span the width, and
-	   the tab's own content keeps a small gutter of its own */
+	/* the phone's play screen is edge to edge: its head and bars span the width, and the tab's own
+	   content keeps a small gutter of its own */
 	main:has(> :global(.phone-play)) {
 		padding: 0;
 	}
@@ -940,14 +941,14 @@
 		flex-direction: column;
 		overflow: hidden;
 	}
-	/* UBUG-23. sonner forces every collapsed background toast to `height: var(--front-toast-height)`,
-	   which is invisible for ITS toasts because it also fades their content out — but only for
-	   `data-styled='true'`, and a custom-component toast is styled='false'. Ours size to their content
-	   (the roll card is max-content), so a taller one behind the front one spilled out of the forced
-	   height and clipped. Same mechanism, extended to the toasts the library left out: the geometry
-	   stays, the content goes. `data-expanded='false'` keeps hover-expand — the one state where a
-	   background toast is MEANT to be seen at its own size — and pointer-events follow the pixels, so
-	   an invisible card is not a click target. */
+	/* sonner forces every collapsed background toast to `height: var(--front-toast-height)`, which
+	   is invisible for ITS toasts because it also fades their content out — but only for
+	   `data-styled='true'`, and a custom-component toast is styled='false'. Ours size to their
+	   content (the roll card is max-content), so a taller one behind the front one would spill out
+	   of the forced height and clip. Same mechanism, extended to the toasts the library left out:
+	   the geometry stays, the content goes. `data-expanded='false'` keeps hover-expand — the one
+	   state where a background toast is MEANT to be seen at its own size — and pointer-events
+	   follow the pixels, so an invisible card is not a click target. */
 
 	:global([data-sonner-toast][data-expanded='false'][data-front='false'][data-styled='false'])
 		> :global(*) {

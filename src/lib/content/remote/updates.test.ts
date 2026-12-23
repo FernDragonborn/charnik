@@ -1,8 +1,8 @@
 /*
- * REL-4 — the install flow end to end over the real Storage seam (IndexedDB via fake-indexeddb) and
- * an injected fetcher. The pieces below are unit-tested elsewhere; what this pins is the GLUE that
- * can silently be wrong: that looking up a URL doesn't write anything, that a successful install is
- * what puts the pack in the registry (and a failed one leaves no trace), and that uninstalling
+ * the install flow end to end over the real Storage seam (IndexedDB via fake-indexeddb) and an
+ * injected fetcher. The pieces below are unit-tested elsewhere; what this pins is the GLUE that
+ * can silently be wrong: that looking up a URL doesn't write anything, that a successful install
+ * is what puts the pack in the registry (and a failed one leaves no trace), and that uninstalling
  * takes both the files and the entry.
  */
 import 'fake-indexeddb/auto';
@@ -97,7 +97,7 @@ describe('install a pack from a pasted URL', () => {
 		const res = await installPack('dark-sun', { fetcher: fetcher(ALL) });
 		expect(res?.error).toBeUndefined();
 		expect(await getUserStorage().read('content/dark-sun/classes_srd.csv')).toContain('athasian');
-		// a pack's plugins ride inside it (PLUGINS §2) — they land in the same folder
+		// a pack's plugins ride inside it (plugins.md §2) — they land in the same folder
 		expect(await getUserStorage().exists('content/dark-sun/plugins/dark-sun-rules/main.js')).toBe(
 			true,
 		);
@@ -116,8 +116,8 @@ describe('install a pack from a pasted URL', () => {
 
 	/* The failure this pins: the ETag is recorded when the repo answers, so a relaunch replays it,
 	   gets a 304 and returns before it looks at any pack. If the pending set only lived in memory,
-	   an update found today was invisible tomorrow — and nothing brought it back, not even the
-	   manual button, until some later upstream commit changed the tree again. */
+	   an update found today would be invisible tomorrow — and nothing would bring it back, not
+	   even the manual button, until some later upstream commit changed the tree again. */
 	it('an update found before a restart is still offered after one', async () => {
 		await discoverPacks(REPO, { fetcher: fetcher(ALL) });
 		await installPack('dark-sun', { fetcher: fetcher(ALL) });
@@ -264,7 +264,7 @@ describe('two repos publishing the same folder name', () => {
 
 		const res = await installPack('dark-sun', { fetcher: fetcher(ALL), localName: 'dark-sun' });
 
-		// NULL-1: a refusal REPORTS — nothing written, and a reason the panel can show
+		// a refusal REPORTS — nothing written, and a reason the panel can show
 		expect(res.written).toEqual([]);
 		expect(res.error).toMatchObject({ key: 'settings.packs.folderTaken' });
 		expect(packConfig.packs['dark-sun']?.repo).toBe(REPO); // still the first repo's
@@ -340,8 +340,8 @@ describe('two repos publishing the same folder name', () => {
 		expect(await getUserStorage().read('content/athas/classes_srd.csv')).toContain('athasian');
 	});
 
-	/* The browse-config disables content FILES by path, so it is the fourth thing keyed by the folder
-	   name — and the one nobody moved. A rename switched every file the user had turned off back on. */
+	/* The browse-config disables content FILES by path, so it is one more thing keyed by the
+	   folder name. Left behind, a rename would switch every file the user had turned off back on. */
 	it('carries the user’s per-file toggles across a rename', async () => {
 		await discoverPacks(REPO, { fetcher: fetcher(ALL) });
 		await installPack('dark-sun', { fetcher: fetcher(ALL) });
@@ -515,9 +515,9 @@ describe('the check runs alone', () => {
 		expect(packConfig.repos[REPO]?.etag).toBeUndefined();
 	});
 
-	/* The prune used to sit BEHIND the "nothing is due" return, so bytes staged in `download` mode
-	   and then abandoned (mode switched to `off`, or the last pack pinned) stayed on disk forever —
-	   the one thing that cleans them only ran after a check that could no longer happen. */
+	/* The prune runs even when nothing is due: bytes staged in `download` mode and then abandoned
+	   (mode switched to `off`, or the last pack pinned) would otherwise stay on disk forever,
+	   waiting for a check that can no longer happen. */
 	it('sweeps the pre-download cache even when there is nothing to check', async () => {
 		await getUserStorage().writeBytes('.pack-cache/deadbeef', enc('bytes nobody is waiting for'));
 		await checkNow(); // automatic, mode `off` → no repo is due

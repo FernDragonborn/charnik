@@ -1,9 +1,8 @@
 <script lang="ts">
 	// The dice-tray overlay (overlay.kind === 'dice') — the tray itself plus the readout under it.
-	// Everything that used to be here (the pool chips, the dice grid, the advantage segments, the
-	// modifier stepper, the read-only queued-damage line) is now the tray's two lines of pills, so
-	// this file is the mount and the wiring: give the roller what the sheet knows it can be told by
-	// name, and hand its completed rolls to the log.
+	// The tray itself is `Roller`'s two lines of pills; this file is the mount and the wiring: give
+	// the roller what the sheet knows it can be told by name, and hand its completed rolls to the
+	// log.
 	import Roller from '#lib/components/Roller.svelte';
 	import { _ } from '#lib/i18n/index.ts';
 	import RollRow from '#lib/components/RollRow.svelte';
@@ -70,11 +69,11 @@
 	.tray {
 		display: flex;
 		flex-direction: column;
-		/* Room for the Roll tab, which hangs off the builder's bottom-right corner while the readout
-		   sits beside it. Measured as the MAX over shipped locales, not guessed: English "Roll" reaches
-		   82px in from the panel's right edge, Ukrainian «Кинути» reaches 103px — and the 90px this used
-		   to be was chosen against the short one, so the readout sat on top of the button in Ukrainian.
-		   Re-measure when a locale is added (`AGENTS.md` ▸ A locale is not free of layout consequences). */
+		/* Room for the Roll tab, which hangs off the builder's bottom-right corner while the
+		   readout sits beside it. Measured as the MAX over shipped locales, not guessed: English
+		   "Roll" reaches 82px in from the panel's right edge, Ukrainian «Кинути» reaches 103px,
+		   and the wider one is what the readout has to clear. Re-measure when a locale is added
+		   (`internals/ui.md` ▸ A locale is not free of layout consequences). */
 		--roll-tab-reserve: 112px;
 	}
 	/* the readout sits BESIDE the Roll tab rather than under it: the tab hangs off the builder's bottom

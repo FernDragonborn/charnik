@@ -155,7 +155,7 @@
 			ring.every((b, i) => i === 0 || (ring[i - 1]?.ts ?? 0) >= b.ts),
 		);
 
-		// --- 3. the restore, which is the reader those rings never had ------------------------------
+		// --- 3. the restore, the reader of those rings ------------------------------
 		const renamed = await loadCharacter(s, ID);
 		if (renamed.ok && renamed.character) {
 			const moved = structuredClone(renamed.character);
@@ -190,8 +190,8 @@
 
 		// --- 5. the draft filename, which is where a real OS says no --------------------------------
 		// `encodeURIComponent` leaves nine characters unescaped and exactly one of them — `*` — is
-		// illegal in a Windows filename. The write used to fail with ENOENT into a caller that treats
-		// it as fire-and-forget.
+		// illegal in a Windows filename. Unhandled, the write would fail with ENOENT into a caller
+		// that treats it as fire-and-forget.
 		for (const source of ['SRD 5.2.1', 'My*Pack', "Jane's Pack", 'a<b>c', 'a:b', 'a|b', 'a?b']) {
 			const t: EditorDraft = { kind: 'editor', type: 'item', source, id: 'axe' };
 			draftsWritten.push(t);

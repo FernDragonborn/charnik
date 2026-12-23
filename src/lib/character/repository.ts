@@ -27,14 +27,14 @@ export interface LoadResult {
 	/** Present when the save couldn't be loaded (missing / bad JSON / invalid / too new). */
 	error?: string;
 	/** Best-effort system read from the raw JSON even when the full parse failed, so the roster can
-	 *  badge a broken save with its REAL edition instead of a hardcoded guess (D4). */
+	 *  badge a broken save with its REAL edition instead of a hardcoded guess. */
 	system?: Character['system'];
 }
 
 export interface RosterEntry {
 	id: string;
 	name: string;
-	/** Optional: a broken save whose edition couldn't even be read has none (D4) — the UI hides the
+	/** Optional: a broken save whose edition couldn't even be read has none — the UI hides the
 	 *  badge rather than showing a wrong default. */
 	system?: Character['system'];
 	level: number;
@@ -117,10 +117,10 @@ export interface CharacterBackup {
 }
 
 /**
- * Every snapshot of one character, both rings merged, newest first — the READER the two writers
- * never had. Without it the whole recovery set was write-only: five files per character that only
- * a desktop user who knew the layout could reach by renaming one by hand, and that nobody on the
- * web could reach at all (`AGENTS.md` ▸ Reverse states).
+ * Every snapshot of one character, both rings merged, newest first — the READER of what the two
+ * writers put aside. Without it the recovery set is write-only: files that only a desktop user who
+ * knows the layout can reach, by renaming one by hand, and that nobody on the web can reach at all
+ * (`AGENTS.md` ▸ Reverse states).
  */
 export async function listCharacterBackups(
 	storage: Storage,
@@ -463,7 +463,7 @@ export function readSavedCharacter(raw: string): LoadResult {
 	} catch (e) {
 		return { ok: false, error: `invalid JSON: ${(e as Error).message}` };
 	}
-	// best-effort real edition for a broken save's roster badge (D4) — before migrate/validate
+	// best-effort real edition for a broken save's roster badge — before migrate/validate
 	const rawSystem = (data as { system?: unknown } | null)?.system;
 	const known = SYSTEMS.includes(rawSystem as Character['system']);
 	const sys = known ? { system: rawSystem as Character['system'] } : {};
@@ -489,9 +489,9 @@ export function readSavedCharacter(raw: string): LoadResult {
 
 /**
  * Every saved character as RAW json, keyed by slug. Deliberately unparsed: the one caller (the
- * content-pack update preview, REL-4 slice 3) asks "does any character mention this content id",
- * and a broken or older-schema save must still answer that question honestly — parsing it first
- * would drop exactly the saves most at risk. Path knowledge stays here, not at the call site.
+ * content-pack update preview) asks "does any character mention this content id", and a broken or
+ * older-schema save must still answer that question honestly — parsing it first would drop exactly
+ * the saves most at risk. Path knowledge stays here, not at the call site.
  */
 export async function readCharacterFiles(
 	storage: Storage,
@@ -522,8 +522,8 @@ export function rosterEntryOf(c: Character): RosterEntry {
 /** List the roster. Bad saves become entries with an `error` (they still show up). */
 export async function listCharacters(storage: Storage): Promise<RosterEntry[]> {
 	if (!(await storage.exists(CHARACTERS_DIR))) return [];
-	// SMELL-5: load rosters in parallel — each is an independent read and the result is sorted by name
-	// at the end, so load order is irrelevant.
+	// load rosters in parallel — each is an independent read and the result is sorted by name at
+	// the end, so load order is irrelevant.
 	const slugs = (await storage.list(CHARACTERS_DIR)).filter((e) => e.isDir).map((e) => e.name);
 	const out = await Promise.all(
 		slugs.map(async (slug): Promise<RosterEntry> => {

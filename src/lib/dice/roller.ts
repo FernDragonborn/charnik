@@ -41,13 +41,13 @@ export const PILL_KIND = {
 	damageType: 'damageType',
 	/** A volley multiplier ("×3 attacks") — N instances of the same set, not N different lines. */
 	count: 'count',
-	/** A word the vocabulary doesn't know, written beside a die as a label ("1d4 dm's luck"). Not an
-	 *  error: §6 says so outright. It adds nothing and blocks nothing — it is what the player called
-	 *  this die. It carries no number, so the fold walks past it; `rollerNotes` is what takes it to the
-	 *  roll's own note, which is where the player's own words belong. */
+	/** A word the vocabulary doesn't know, written beside a die as a label ("1d4 dm's luck"). Not
+	 *  an error: it adds nothing and blocks nothing — it is what the player called this die. It
+	 *  carries no number, so the fold walks past it; `rollerNotes` is what takes it to the roll's
+	 *  own note, which is where the player's own words belong. */
 	note: 'note',
 	/** Text the parser could not account for AS ARITHMETIC — `+d4?`. Never dropped, never rolled,
-	 *  and the one thing that stops the roll (§5 / §10 / finding J). */
+	 *  and the one thing that stops the roll. */
 	raw: 'raw',
 } as const;
 
@@ -178,7 +178,7 @@ const normalizeDieLetters = (text: string): string =>
 
 /**
  * `2d6+3` — a compound token → its signed terms, or null when it is not one. Whitespace parses a
- * token (§4), but no-spaces is what a person types, and a formula pasted off a statblock has none
+ * token, but no-spaces is what a person types, and a formula pasted off a statblock has none
  * either; without this the whole thing lands as one raw fragment and BLOCKS the roll.
  *
  * The split only happens when EVERY term means something arithmetic on its own. That is what keeps
@@ -193,9 +193,9 @@ function compoundTerms(text: string): string[] | null {
 }
 
 /**
- * One token → what it means. Ordered so the cheap, unambiguous forms are decided before anything is
- * looked up by name: a word can only be an effect or a damage type once it is not a die, a number or
- * a bound. Anything left over becomes a `raw` pill — never dropped, and never rolled (§5).
+ * One token → what it means. Ordered so the cheap, unambiguous forms are decided before anything
+ * is looked up by name: a word can only be an effect or a damage type once it is not a die, a
+ * number or a bound. Anything left over becomes a `raw` pill — never dropped, and never rolled.
  *
  * Both bound spellings are taken (`>10` and `>=10`) because both are what people write, and the
  * ceiling (`<10`) is accepted beside the floor even though no 5e mechanic needs one: it costs a
@@ -304,9 +304,9 @@ export function pillsFromPool(
  * draft. A signed (effect) die writes its sign, a pool die does not, exactly as the roll's own `expr`
  * does, so a pill and the record of it read alike.
  *
- * ONE builder because a pill's number and its token are the same fact twice: nudging a count used to
- * rewrite the text as bare `2d4`, and unfolding that turned a Bane die into a BONUS — an 8-point swing
- * on a d20 test with nothing on screen to say so.
+ * ONE builder because a pill's number and its token are the same fact twice: nudging a count must
+ * not rewrite the text as bare `2d4`: unfolding that turns a Bane die into a BONUS — an 8-point
+ * swing on a d20 test with nothing on screen to say so.
  *
  * A bound (`>10`) is deliberately NOT spelled here: it arrives as its own token and lands on the die,
  * and a text carrying both would come back from an unfold as one unparsable fragment.
@@ -320,12 +320,12 @@ const isValue = (p: RollerPill): p is DicePill | FlatPill =>
 	p.kind === PILL_KIND.dice || p.kind === PILL_KIND.flat;
 
 /**
- * Re-derive the line's implicit parts after an edit. Today that is exactly one rule: damage that
- * trails a type with no type of its own INHERITS it, and the inherited type is drawn as a real pill
+ * Re-derive the line's implicit parts after an edit. That is exactly one rule: damage that trails
+ * a type with no type of its own INHERITS it, and the inherited type is drawn as a real pill
  * (muted, because it wasn't typed) rather than left as a silent assumption. Naming another type
  * removes it, since it is rebuilt from scratch every time rather than accumulated.
  *
- * A tail with nothing to inherit gets nothing — that case is a warning, not a guess (§7).
+ * A tail with nothing to inherit gets nothing — that case is a warning, not a guess.
  */
 export function normalizeLine(line: RollerLine): RollerLine {
 	const pills = line.pills.filter((p) => !(p.kind === PILL_KIND.damageType && p.inherited));
@@ -356,12 +356,12 @@ const isWord = (text: string): boolean => /^\p{L}[\p{L}\p{M}\s'’-]*$/u.test(te
 
 /**
  * What an unrecognised token becomes, which depends on the line it landed in — and this is the one
- * place the two spec rules about unknown words meet.
+ * place the two rules about unknown words meet.
  *
  * On a DAMAGE line a word is a damage TYPE: homebrew invents types freely, and one the app has no
- * glyph for still has to type its damage (§7 — it just stays a word instead of collapsing to an
- * icon). Anywhere else a word is a LABEL the player wrote beside a die ("1d4 dm's luck", §6) — it
- * adds nothing and stops nothing.
+ * glyph for still has to type its damage (it just stays a word instead of collapsing to an icon).
+ * Anywhere else a word is a LABEL the player wrote beside a die ("1d4 dm's luck") — it adds
+ * nothing and stops nothing.
  *
  * Anything that is NOT a word stays raw, and raw is what blocks. That is the line the house rule
  * actually draws: a fragment that looks like arithmetic and did not parse would make the number
@@ -375,8 +375,8 @@ function wordPill(pill: RollerPill, role: RollerRole): RollerPill {
 }
 
 /** Add a typed token to a line, resolving what it means first. A bound lands on the last die in the
- *  line rather than becoming a pill of its own — it is a property of that die (§5) — and with no die
- *  to land on it stays raw, because a floor over nothing is not a fact we can keep. */
+ *  line rather than becoming a pill of its own — it is a property of that die — and with no die to
+ *  land on it stays raw, because a floor over nothing is not a fact we can keep. */
 export function addToken(line: RollerLine, raw: string, resolve: RollerResolver): RollerLine {
 	const compound = compoundTerms(normalizeDieLetters(raw.trim()));
 	if (compound) return compound.reduce((l, t) => addToken(l, t, resolve), line);
@@ -413,9 +413,9 @@ export function addToken(line: RollerLine, raw: string, resolve: RollerResolver)
  *  effect die, not a pool die: that is the distinction `DIE_ROLE` keeps one floor down, and it is
  *  what stops a Bless d4 being rerolled by a Great Weapon Fighting style that owns the weapon's dice.
  *
- *  ponytail: a bound folds to the LINE's `DieMods`, so two dice in one line with different floors
- *  would share the more generous one. No 5e mechanic writes that; give `rollPool` per-die mods if one
- *  ever does. */
+ *  A bound folds to the LINE's `DieMods`, so two dice in one line with different floors would share
+ *  the more generous one. No 5e mechanic writes that; give `rollPool` per-die mods if one ever
+ *  does. */
 function foldValues(pills: RollerPill[]): {
 	dice: Record<number, number>;
 	mod: number;
@@ -460,8 +460,8 @@ export const rollerNotes = (lines: RollerLine[]): string[] =>
 
 /**
  * The line's pills as DAMAGE GROUPS, by index: everything left of a type pill belongs to it, so a
- * group is a run of pills ending in its type (§7). The render draws each group as one figure, which
- * is how "this +3 belongs to the fire and not to the cold" is legible at all when a line carries
+ * group is a run of pills ending in its type. The render draws each group as one figure, which is
+ * how "this +3 belongs to the fire and not to the cold" is legible at all when a line carries
  * several types — the same fold `damageParts` does, exposed so the DOM can match the model instead
  * of laying every pill out flat and hoping.
  */
@@ -479,8 +479,8 @@ export function pillGroups(pills: RollerPill[]): number[][] {
 	return groups;
 }
 
-/** How many instances this line fires — the volley multiplier (§12: a volley rolls the SAME set N
- *  times, so it is a count, not N lines). */
+/** How many instances this line fires — the volley multiplier (a volley rolls the SAME set N times,
+ *  so it is a count, not N lines). */
 export const volleyOf = (line: RollerLine): number =>
 	line.pills.reduce((n, p) => (p.kind === PILL_KIND.count ? p.times : n), 1);
 
@@ -506,14 +506,14 @@ export function testRoll(line: RollerLine): {
 }
 
 /**
- * A damage line → one part per damage type. Everything LEFT of a type pill belongs to it (§7), so
- * the walk closes a group at each type and the type it closed on names it. The inherited pill
+ * A damage line → one part per damage type. Everything LEFT of a type pill belongs to it, so the
+ * walk closes a group at each type and the type it closed on names it. The inherited pill
  * `normalizeLine` appends is an ordinary type pill here — which is the point of materialising it:
  * the fold has one rule, not a rule plus an exception for the tail.
  *
  * A group that never meets a type keeps `type: ''` and still rolls. A missing damage type is not
  * arithmetic: without it the NUMBER is still right, so blocking the roll over it would be the app
- * refusing to do the one thing it is sure of (§10 / §11).
+ * refusing to do the one thing it is sure of.
  */
 export function damageParts(line: RollerLine): DamagePartSpec[] {
 	const parts: DamagePartSpec[] = [];
@@ -541,7 +541,7 @@ export function damageParts(line: RollerLine): DamagePartSpec[] {
 
 /** Something the line cannot answer for. `blocking` stops the roll; a warning does not.
  *  The distinction is the house rule, not a severity dial: an unaccounted fragment would make the
- *  number quietly smaller, and a missing damage type would not (§10). */
+ *  number quietly smaller, and a missing damage type would not. */
 export interface RollerIssue {
 	/** Catalog key for what is wrong — the roller answers in the reader's language, and an issue is a
 	 *  fact the surface words, the same ruling a roll's own name got. */
@@ -566,8 +566,8 @@ function diceInLine(line: RollerLine): number {
 }
 
 /** Everything wrong with a set of lines, in reading order. Collected and returned rather than
- *  thrown — the content loader's `issues[]` precedent, and the `{roll, issues}` shape plan.md ▸
- *  `docs/internals/roller.md` asks for at the point the formula string is a plugin's public API. */
+ *  thrown — the content loader's `issues[]` precedent, and what `docs/internals/roller.md` asks
+ *  for, the formula string being a plugin's public API. */
 export function rollerIssues(lines: RollerLine[]): RollerIssue[] {
 	const issues: RollerIssue[] = [];
 	for (const line of lines) {
@@ -596,7 +596,7 @@ export function rollerIssues(lines: RollerLine[]): RollerIssue[] {
 
 /** Can these lines be rolled at all? Blocked by an unaccounted fragment, and by nothing else — the
  *  Roll button reads this to go muted, so "you can't press this" is visible rather than discovered
- *  by pressing it (§10). */
+ *  by pressing it. */
 export const canRoll = (lines: RollerLine[]): boolean =>
 	!rollerIssues(lines).some((i) => i.blocking) &&
 	lines.some((l) => l.pills.some((p) => isValue(p)));

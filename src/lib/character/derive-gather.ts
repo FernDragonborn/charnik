@@ -1,11 +1,11 @@
 /*
- * Effect GATHERING — the first phase of deriveSheet, split out of derive.ts.
+ * Effect GATHERING — the first phase of deriveSheet.
  *
  * Walks the character's build (species / sub-option / background / classes + their level-gated
  * features / feats / equipped+attuned items), its runtime play-state effects, and the exhaustion
  * level, collecting every active effect as {source, layer, tokens}. Guard evaluation and
- * `apply_condition` expansion happen LATER, in the ONE resolve stage (effects/resolver.ts) — in
- * dependency order — so this phase is a pure collect, no interpretation.
+ * `apply_condition` expansion happen LATER, in the ONE resolve stage (effects/dependency-graph.ts)
+ * — in dependency order — so this phase is a pure collect, no interpretation.
  */
 import { ISSUE_KEY, isWeaponOwnBonus, splitGuard } from '#lib/effects/token-parser.ts';
 import { withItemChoice, withOptionChoice } from '#lib/effects/token-answers.ts';
@@ -53,9 +53,9 @@ type RowOrigin = {
 };
 
 /**
- * Collects every active effect (species / class features / feats / items / runtime / exhaustion) as
- * {source, layer, tokens}. State (the accumulator + the shared missing/issues) lives in fields so
- * each source is a small method — was one 80-line closure-heavy function.
+ * Collects every active effect (species / class features / feats / items / runtime / exhaustion)
+ * as {source, layer, tokens}. State (the accumulator + the shared missing/issues) lives in fields
+ * so each source is a small method.
  * NOTE: guard evaluation + `apply_condition` expansion happen LATER, in the ONE resolve stage
  * (`resolveActiveEffects`) — in DEPENDENCY order, so guards gate a token BEFORE its condition expands.
  */
@@ -94,8 +94,8 @@ class EffectGatherer {
 				resourceChoices: featResourceChoices(this.character, this.graph, row),
 			});
 		}
-		// RAW, both editions: an item that REQUIRES attunement confers nothing until it is attuned —
-		// equipping it is not enough, and the `attunement` tag was read only to draw the button
+		// RAW, both editions: an item that REQUIRES attunement confers nothing until it is attuned
+		// — equipping it is not enough, so the `attunement` tag decides more than the button
 		for (const inv of b.inventory) {
 			const row = this.resolve(inv.item);
 			if (!row) continue;
@@ -169,10 +169,10 @@ class EffectGatherer {
 	 * A row's tokens as the GLOBAL facts should see them.
 	 *
 	 * Everything a row carries is global except one case: a weapon-like item's own attack/damage
-	 * bonus. Letting a `+1` sword's `flat_bonus:attack+1` ride here put its bonus on every attack
-	 * its owner made — fists included, and on the sword itself twice, since the roll adds this
-	 * fold on top of a row `computeAttacks` had already folded it into — and it did so while the
-	 * weapon was merely attuned in the pack. The rest of what a weapon grants while carried stays.
+	 * bonus. Letting a `+1` sword's `flat_bonus:attack+1` ride here would put its bonus on every
+	 * attack its owner makes — fists included, and on the sword itself twice, since the roll adds
+	 * this fold on top of a row `computeAttacks` has already folded it into — even while the
+	 * weapon is merely attuned in the pack. The rest of what a weapon grants while carried stays.
 	 */
 	private static globalTokens(row: LoadedRow): string[] {
 		const tokens = tokensOf(row);
@@ -311,10 +311,10 @@ class EffectGatherer {
 		}
 	}
 
-	/** EFX-EXH: exhaustion is a LEVEL (play.exhaustion 0-6), not a manually-applied condition — fold
-	 *  the exhaustion condition's tokens ONCE when the level is >0. They scale via the `exhaustion` ctx
-	 *  var (2024: -2×level on d20 tests, -5×level on speed). A token-less row (an unauthored edition,
-	 *  e.g. 2014's ladder pending) is a no-op. */
+	/** Exhaustion is a LEVEL (play.exhaustion 0-6), not a manually-applied condition — fold the
+	 *  exhaustion condition's tokens ONCE when the level is >0. They scale via the `exhaustion` ctx
+	 *  var (2024: -2×level on d20 tests, -5×level on speed). A token-less row (an edition with no
+	 *  authored ladder) is a no-op. */
 	private gatherExhaustion(): void {
 		if (this.character.play.exhaustion <= 0) return;
 		// indexed lookup (byType via list) instead of a full graph.rows scan — derive re-runs on every

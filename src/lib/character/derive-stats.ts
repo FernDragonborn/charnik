@@ -1,8 +1,8 @@
 /*
- * Per-stat DERIVATION — the pure stat-phase helpers of deriveSheet, split out of derive.ts. Each
- * takes the shared computed inputs (build / effective scores / level / typed facts) and returns a
- * `Computed` (or a small record) for one facet of the sheet: saves, skills, AC, speed, passives,
- * damage sensitivities. No reactivity, no effects gathering — the effect list is already resolved into `facts`.
+ * Per-stat DERIVATION — the pure stat-phase helpers of deriveSheet. Each takes the shared computed
+ * inputs (build / effective scores / level / typed facts) and returns a `Computed` (or a small
+ * record) for one facet of the sheet: saves, skills, AC, speed, passives, damage sensitivities. No
+ * reactivity, no effects gathering — the effect list is already resolved into `facts`.
  */
 import { recordOf } from '../util/records';
 import {
@@ -53,11 +53,11 @@ export interface AbilityBlock {
 	 *  `ability_checks` effect reaches it the way it reaches the save and the skills. */
 	check: Computed;
 	save: Computed;
-	/** Is this save proficient? A VALUE, because the UI used to answer it by sniffing the trace for a
+	/** Is this save proficient? A VALUE, so the UI never answers it by sniffing the trace for a
 	 *  `layer === 'proficiency'` contribution — reaching into the stacking algebra, which
-	 *  `docs/internals/compatibility.md` §1 names as the one shared vessel nothing outside the engine may
-	 *  pattern-match on (a family-B system has no such layer and the tile would silently go blank).
-	 *  It costs nothing: the answer is already in hand where the save is built. */
+	 *  `docs/internals/compatibility.md` §1 names as the one shared vessel nothing outside the
+	 *  engine may pattern-match on (a family-B system has no such layer and the tile would silently
+	 *  go blank). It costs nothing: the answer is already in hand where the save is built. */
 	saveProficient: boolean;
 }
 
@@ -219,7 +219,7 @@ export function deriveSkills(
 	{ build, scores, level, facts }: StatInputs,
 	grantedSkills: Map<string, GrantedProficiency>,
 ): Record<SkillId, Computed & { prof: SkillProficiency }> {
-	// class/background picks + §C feat-granted skill choices (Skilled) + the species' own grant — all
+	// class/background picks + feat-granted skill choices (Skilled) + the species' own grant — all
 	// three are plain proficiency, and separate lists only so no cap counts another's picks
 	const chosenProf = new Set([
 		...build.skills,
@@ -319,10 +319,10 @@ export interface SpeedInputs {
 	load: CarriedLoad;
 }
 
-/** Speed from species base; A3: armor whose `str_min` exceeds the wearer's STR drops it 10 ft (RAW,
- *  both editions), traced as an item-layer contribution so it's explained; then effects layer on top.
- *  Past the carrying capacity the load is dragged, and a dragger's speed is at most 5 ft (RAW, both
- *  editions): a `cap`, so it holds over whatever an effect adds. */
+/** Speed from species base; armor whose `str_min` exceeds the wearer's STR drops it 10 ft (RAW,
+ *  both editions), traced as an item-layer contribution so it's explained; then effects layer on
+ *  top. Past the carrying capacity the load is dragged, and a dragger's speed is at most 5 ft (RAW,
+ *  both editions): a `cap`, so it holds over whatever an effect adds. */
 export function deriveSpeed(
 	{ scores, facts }: StatInputs,
 	{ speciesRow, baseSpeed, equippedArmor, load }: SpeedInputs,
@@ -434,9 +434,9 @@ export interface IncomingAttack {
  * What an attacker rolling AT this character gets — Cloak of Displacement, Spellguard Shield.
  *
  * The engine models the dice YOU roll: `rollEffectsFor` takes the rolling thing's scopes, and an
- * attack aimed at you has none of them. So this is a second, small channel that the sheet STATES and
- * the roller never folds, because we do not roll the monster's dice. Folding it into `attack` would
- * have put the enemy's disadvantage on your own swing, which is why it is a target of its own.
+ * attack aimed at you has none of them. So this is a second, small channel that the sheet STATES
+ * and the roller never folds, because we do not roll the monster's dice. Folding it into `attack`
+ * would put the enemy's disadvantage on your own swing, which is why it is a target of its own.
  */
 export function deriveIncomingAttacks(facts: EffectFacts): IncomingAttack[] {
 	const lists = [

@@ -8,9 +8,9 @@ const DRAWER_CLASS = 'phone-drawer';
 const PULLING_CLASS = 'pulling';
 
 /**
- * A surface that opens as a drawer along the phone's bottom edge (PHONE-DRAWER): drawn down by a
- * finger from its top it follows and closes past the pull's commit, and the system Back closes it
- * first. `null` leaves the surface as it is — the same surface is a popover on a wider screen.
+ * A surface that opens as a drawer along the phone's bottom edge: drawn down by a finger from its
+ * top it follows and closes past the pull's commit, and the system Back closes it first. `null`
+ * leaves the surface as it is — the same surface is a popover on a wider screen.
  */
 export const phoneDrawer: Action<HTMLElement, (() => void) | null> = (node, initial) => {
 	if (!initial) return;

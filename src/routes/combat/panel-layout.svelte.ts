@@ -1,6 +1,6 @@
 /*
  * The panel-layout subsystem of the Combat view-model: the two drag-reorderable panel columns, the
- * collapse state, and the svelte-dnd-action handlers. Split out of CombatVM so the layout concern is
+ * collapse state, and the svelte-dnd-action handlers. Apart from CombatVM so the layout concern is
  * one cohesive unit; CombatVM composes it as `combat.layout` and wires persistence via the
  * constructor callbacks — the column order round-trips onto the character's `ui.panelColumns` and
  * the collapsed ids onto `ui.panelsCollapsed`, because the arrangement is per character.
@@ -99,10 +99,10 @@ export class PanelLayout {
 	};
 
 	/**
-	 * Move one panel with the keyboard — the same reorder the drag performs, for the people the drag
-	 * excludes. Arranging your own combat screen had a pointer path and no other, which is
-	 * `AGENTS.md` ▸ Reverse states applied to an affordance: a layout a keyboard user did not choose
-	 * is one they cannot get back out of.
+	 * Move one panel with the keyboard — the same reorder the drag performs, for the people the
+	 * drag excludes. Arranging your own combat screen needs a path besides the pointer's
+	 * (`AGENTS.md` ▸ Reverse states): a layout a keyboard user did not choose is one they cannot
+	 * get back out of.
 	 *
 	 * Persists through the same callback a finalized drag does, so a keyboard arrangement survives a
 	 * reload exactly as a dragged one does.

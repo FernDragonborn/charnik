@@ -1,10 +1,10 @@
 <script lang="ts">
 	import { spendDismissingPress } from '#lib/actions/spendDismissingPress.ts';
-	// Searchable language dropdown — one shared control for the translate view's FROM and TO pickers
-	// (shared-ui-controls-one-component). Shows the current value by its native name, opens a panel with
-	// a type-to-filter search over the loaded content locales plus (when `allowAdd`) every other known
-	// language, so a new target language is one click away. Picking an "add" language just sets the
-	// value to that code — translating + saving then creates its columns (no separate schema step).
+	// Searchable language dropdown — one shared control for the translate view's FROM and TO
+	// pickers. Shows the current value by its native name, opens a panel with a type-to-filter
+	// search over the loaded content locales plus (when `allowAdd`) every other known language, so
+	// a new target language is one click away. Picking an "add" language just sets the value to
+	// that code — translating + saving then creates its columns (no separate schema step).
 	import { foldForSearch } from '#lib/util/search-fold.ts';
 	import Icon from './Icon.svelte';
 	import { _ } from '#lib/i18n/index.ts';
@@ -65,8 +65,8 @@
 	</button>
 
 	{#if open}
-		<!-- a panel of buttons with a search box in it, and no role that claims otherwise: it held
-		     `listbox` while containing an input, section headings and not one `option` -->
+		<!-- a panel of buttons with a search box in it, and no role that claims otherwise: a
+		     `listbox` holds options, not an input and section headings -->
 		<div class="menu">
 			<input
 				class="search"

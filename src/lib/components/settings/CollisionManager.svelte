@@ -1,7 +1,7 @@
 <script lang="ts">
-	// Collision resolution (collisions.json, PLAN invariant). The same `type:id` can legitimately live
-	// in several sources (source-namespaced identity). When two overlap an edition — e.g. your homebrew
-	// fork of an SRD spell, both active in 5e — this lets you keep ALL of them (they coexist, homebrew
+	// Collision resolution (collisions.json). The same `type:id` can legitimately live in several
+	// sources (source-namespaced identity). When two overlap an edition — e.g. your homebrew fork
+	// of an SRD spell, both active in 5e — this lets you keep ALL of them (they coexist, homebrew
 	// sorts on top) or keep just ONE source. Live + persisted via sourceConfig; no reload.
 	import { _ } from '#lib/i18n/index.ts';
 	import Icon from '../Icon.svelte';

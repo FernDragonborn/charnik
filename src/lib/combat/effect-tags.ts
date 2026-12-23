@@ -218,8 +218,8 @@ export interface DerivedEffectGroup {
 	tags: string[];
 }
 
-/** A short tag for a numeric fact, formatted from the FACT FIELDS (never re-parsing the token — the
- *  D7 invariant): "AC +1" / "Speed = 0" / "INT ≥ 19" / "hp_max ×½" / "attack +1d6". */
+/** A short tag for a numeric fact, formatted from the FACT FIELDS (never re-parsing the token): "AC
+ *  +1" / "Speed = 0" / "INT ≥ 19" / "hp_max ×½" / "attack +1d6". */
 function numericFactTag(
 	f: Pick<NumericFact, 'target' | 'op' | 'amount' | 'diceFormula'>,
 	translate?: Translate,

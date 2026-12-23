@@ -2,15 +2,13 @@
 	// The always-visible "last roll" strip + the way into the roll log. Reads the `combat` view-model
 	// singleton (the log lives on the dice tray).
 	//
-	// It used to print `label + expr + total`, which LOST the roll: on an advantage roll the d20 is
-	// not in `expr` (it rides `advantageRoll`), so the chip read "Last · Greataxe +6 = 9" with the
-	// die that decided the attack simply absent, and `damage` was ignored entirely — for an attack
-	// it showed the to-hit and never the number the player wanted. It now mounts the same `RollRow`
-	// the toast does, so the last roll reads identically wherever you look at it.
+	// `label + expr + total` alone would LOSE the roll: on an advantage roll the d20 is not in
+	// `expr` (it rides `advantageRoll`), and `damage` is not there at all. It mounts the same
+	// `RollRow` the toast does, so the last roll reads identically wherever you look at it.
 	//
 	// The row is NOT wrapped in a button: the log cue is its own control. That keeps the roll's own
-	// pills free to become controls (UX-3's retroactive advantage) without nesting a button in a
-	// button — the constraint that shaped the toast.
+	// pills free to be controls (retroactive advantage) without nesting a button in a button — the
+	// constraint that shaped the toast.
 	import { provenance } from '#lib/actions/provenance.ts';
 	import Icon from '#lib/components/Icon.svelte';
 	import { _ } from '#lib/i18n/index.ts';
@@ -91,12 +89,12 @@
 		lostConcentration ?? (phone && log[0]?.labelKey === USED_ITEM_NOTICE ? log[0] : undefined),
 	);
 
-	// The live controls on this roll (UX-3). They exist HERE and in the log, never in the toast: a
-	// toast expires mid-decision and click-anywhere dismisses it, so it announces and these two act.
-	// `savagePendingEntry` is the one roll whose weapon damage can still be rerolled this turn.
-	// A GM's request waits HERE on a desktop-wide play screen — beside the sheet the answer depends
-	// on, not over it — and the strip widens for it. Narrower, and on every other screen, the dialog
-	// asks instead (`TableRequestDialog`).
+	// The live controls on this roll. They exist HERE and in the log, never in the toast: a toast
+	// expires mid-decision and click-anywhere dismisses it, so it announces and these two act.
+	// `savagePendingEntry` is the one roll whose weapon damage can still be rerolled this turn. A
+	// GM's request waits HERE on a desktop-wide play screen — beside the sheet the answer depends
+	// on, not over it — and the strip widens for it. Narrower, and on every other screen, the
+	// dialog asks instead (`TableRequestDialog`).
 	const narrow = new MediaQuery(NARROW_WINDOW_QUERY);
 	/** The narrow desktop's columns hold the request in a band over the line, at any width they run. */
 	const banded = $derived(!phone && playLayout.current === PLAY_LAYOUT.columns);

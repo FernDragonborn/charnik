@@ -1,15 +1,16 @@
 <script lang="ts">
-	// "Choose one content row" for the six pickers that are small (background 5, subclass ~4, species
-	// 18, feat 18, class 24, language 35 — ui.md §3). A GRID, not a list: 24 classes are six rows of
-	// four instead of twenty-four, which removes the reason to scroll rather than managing it.
-	// Baldur's Gate 3 is the reference.
+	// "Choose one content row" for the six pickers that are small (background 5, subclass ~4,
+	// species 18, feat 18, class 24, language 35 — ui.md). A GRID, not a list: 24 classes are six
+	// rows of four instead of twenty-four, which removes the reason to scroll rather than managing
+	// it. Baldur's Gate 3 is the reference.
 	//
 	// There is no hover teaser here on purpose. What a teaser would carry — the hit die, the saves,
 	// the size and speed — is short enough to live in the cell, so a card on hover would add nothing
 	// but flicker under a moving pointer. Clicking a cell opens the full article beside the grid.
 	//
-	// Keyboard-first (ui.md §5): ↑/↓ move the highlight, Home/End jump, Enter is a left click. Walking
-	// only ever highlights — an open card follows the highlight, but nothing commits on the way past.
+	// Keyboard-first (ui.md): ↑/↓ move the highlight, Home/End jump, Enter is a left click. Walking
+	// only ever highlights — an open card follows the highlight, but nothing commits on the way
+	// past.
 	import { _ } from '#lib/i18n/index.ts';
 	import { provenance } from '#lib/actions/provenance.ts';
 	import type { Snippet } from 'svelte';
@@ -43,7 +44,7 @@
 		takenId: string | null;
 		/** Highlight. Never commits anything. */
 		onpreview: (id: string) => void;
-		/** Commit, from the card's own take button — reading and taking are separate acts (ui.md §6). */
+		/** Commit, from the card's own take button — reading and taking are separate acts (ui.md). */
 		ontake: (id: string) => void;
 		/** The article for `previewId`, rendered by the card. */
 		detail: DetailModel | null;

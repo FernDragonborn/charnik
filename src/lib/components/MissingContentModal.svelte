@@ -1,8 +1,8 @@
 <script lang="ts">
-	// The rules are gone (REL-4). A bundled content pack the app ships is not on disk — almost always
-	// because it was uninstalled, which is allowed and sticks by design. What must NOT happen is the
-	// user meeting that decision as a compendium full of nothing, so it is said once, at launch, with
-	// the undo attached.
+	// The rules are gone. A bundled content pack the app ships is not on disk — almost always
+	// because it was uninstalled, which is allowed and sticks by design. What must NOT happen is
+	// the user meeting that decision as a compendium full of nothing, so it is said once, at
+	// launch, with the undo attached.
 	//
 	// No `onDismiss`: no backdrop click, no Escape. Not to trap anyone — both answers are one click,
 	// and one of them is "I meant it, stop asking" — but because a stray click dismissing the only

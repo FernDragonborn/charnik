@@ -1,5 +1,5 @@
 /*
- * Re-stamp a content file's `#content-*` header in place — the write half of DATA-VER-1 (task 6).
+ * Re-stamp a content file's `#content-*` header in place.
  *
  * Both callers (the drift pop-up and the metadata pop-up) mean the same thing to the file: keep the
  * BODY as it is, fix the header, recompute the hash over the result.

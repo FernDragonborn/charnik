@@ -97,8 +97,8 @@ const ROUTES = [
 				restore: clickBtn(/Combat/),
 			},
 			{ name: 'combat-dice', prep: clickBtn(/Dice tray/), ready: '[role="dialog"]' },
-			// the tray PREFILLED from an attack: a test line AND an editable damage line, which is the
-			// state UBUG-21 was about — and the only one that shows the two-line model on real data.
+			// the tray PREFILLED from an attack: a test line AND an editable damage line, and the
+			// only one that shows the two-line model on real data.
 			//
 			// LAST in this route, and it has to stay last: its prep rolls a real attack, and a prep
 			// runs whether or not `ready` then matches — a "skipped" state has already had its effect.
@@ -254,9 +254,8 @@ const ROUTES = [
 		wait: '.frames[data-fitted="6"]',
 		states: [{ name: 'dev-table-question' }],
 	},
-	// every KIND of defence chip at once. It is here because the three newest kinds ship on eleven
-	// magic items and on nothing the demo character owns, so they rendered zero times in every state
-	// this file covered and nobody had ever looked at them.
+	// every KIND of defence chip at once. It is here because three of the kinds ship on magic items
+	// the demo character does not own, so no other state shows them.
 	{ path: '/dev/defences', wait: '.tags', states: [{ name: 'dev-defences' }] },
 	// the dice tray's own gallery. Two states, because the second is the one no static markup can
 	// show: the suggestion menu open under a half-typed token, which is where most of the design is.

@@ -1,6 +1,6 @@
 /*
- * PLG-1 behavioral tests — the registry seam + derive pre-pass with an INJECTED fake evaluator
- * (zero sandbox: proves the token grammar, host-side validation caps, memo economics, fail-closed
+ * Behavioral tests — the registry seam + derive pre-pass with an INJECTED fake evaluator (zero
+ * sandbox: proves the token grammar, host-side validation caps, memo economics, fail-closed
  * counter, and attribution rules from docs/internals/plugins.md §4 with no QuickJS in sight).
  */
 import { pluginCtx, carrier } from '../../test-support/plugin-fixtures';

@@ -1,7 +1,7 @@
 /*
- * Applying an update (REL-4 slice 3) — the only part of this feature that writes.
+ * Applying an update — the only part of this feature that writes.
  *
- * **Always a user action** (security.md §7): nothing here runs on a timer. Checking and even
+ * **Always a user action** (security.md): nothing here runs on a timer. Checking and even
  * downloading can be automatic; changing someone's rules mid-campaign cannot.
  *
  * **Pack-level all-or-nothing, on the network AND on disk.** Every byte is fetched first, so a

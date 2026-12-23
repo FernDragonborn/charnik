@@ -4,8 +4,8 @@
  * lookup and the ctx factory. The pure slices are (build, graph) → plain data with no effects, no ctx
  * and no order dependency between them; `prepareDerive` assembles the lot into one `DeriveSetup`.
  *
- * They live here rather than in `derive.ts` for size (§2.6); the orchestrator keeps the resolve
- * stage, and `derive-assemble.ts` the phases that read what the fold produced.
+ * The orchestrator keeps the resolve stage, and `derive-assemble.ts` the phases that read what the
+ * fold produced.
  */
 import { recordOf } from '../util/records';
 import { tokensOf, type ContentGraph, type LoadedRow } from '../content/loader';
@@ -18,7 +18,7 @@ import { castingAbilityByClass } from './spellcasting';
 import { makeEffectCtxFactory } from './derive-context';
 import { num, type WornIids } from './derive-stats';
 
-/** A10 seeds: the score fold starts from the base score + allocated boosts, as traced contributions. */
+/** The score fold starts from the base score + allocated boosts, as traced contributions. */
 function seedAbilityBase(build: Character['build']): Record<Ability, Contribution[]> {
 	return recordOf(ABILITIES, (ab) => {
 		const contribs: Contribution[] = [
@@ -128,7 +128,7 @@ export function prepareDerive(character: Character, graph: ContentGraph): Derive
 	const level = build.classes.reduce((n, c) => n + c.level, 0) || 1;
 	const prof = proficiencyBonus(level);
 
-	// A10 seeds + class levels (bare id) + species base speed — the pure setup slices.
+	// ability seeds + class levels (bare id) + species base speed — the pure setup slices.
 	const abilityBase = seedAbilityBase(build);
 	const classLevels = computeClassLevels(build, graph);
 	const speciesRow = build.species ? graph.get(build.species) : undefined;
@@ -184,10 +184,11 @@ export function prepareDerive(character: Character, graph: ContentGraph): Derive
 	const primaryAbility = pickPrimaryCaster(abilityByClass, classLevels);
 
 	const expandCondition = (condId: string) => {
-		// A16(a): edition-filter the lookup — a 5.5e `frightened` row must NOT apply to a 5e character
-		// when both roots are loaded, exactly the `systems` gate the class-feature scan above uses.
-		// A16(b): first match is now deterministic within the edition (load order); a genuine
-		// same-id/same-edition clash across two sources is a collisions.json concern, not resolved here.
+		// edition-filter the lookup — a 5.5e `frightened` row must NOT apply to a 5e character when
+		// both roots are loaded, exactly the `systems` gate the class-feature scan above uses. The
+		// first match is deterministic within the edition (load order); a genuine
+		// same-id/same-edition clash across two sources is a collisions.json concern, not resolved
+		// here.
 		const cond = conditionRow(graph, system, condId);
 		const toks = tokensOf(cond);
 		return cond && toks.length ? { source: cond.data.name_en, tokens: toks } : undefined;

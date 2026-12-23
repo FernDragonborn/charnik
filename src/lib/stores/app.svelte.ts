@@ -1,11 +1,11 @@
-// App-level reactive state (pinned frontend convention, see docs/plan.md P1).
+// App-level reactive state.
 // Live-switchable with no reload. A saved character is bound to its OWN system (stored in its
 // JSON); the system a NEW character is built under is chosen on the Build page (draft.system).
 //
 // Persisted across reloads in localStorage (standalone/offline-safe, same pattern as
-// content/sources.svelte.ts): the chosen theme, UI locale, shown editions and the motion setting survive a page
-// reload / app restart. Loaded synchronously at module init so the very first paint (and
-// startI18n in +layout.ts) already uses the saved locale/theme.
+// content/sources.svelte.ts): the chosen theme, UI locale, shown editions and the motion setting
+// survive a page reload / app restart. Loaded synchronously at module init so the very first paint
+// (and startI18n) already uses the saved locale/theme.
 
 import { PLAY_MENU, TAB_NAMES, type PlayMenu, type TabNames } from '#lib/util/phone-screen.ts';
 import { firstLocale } from '#lib/i18n/index.ts';
@@ -47,8 +47,8 @@ interface AppState extends ThemeChoice {
 	 *  locks behind you. */
 	contentEditingMode: boolean;
 	/** How a crit doubles damage — RAW *classic* by default, *loyal* for tables that prefer a floor
-	 *  to a second swing (PLAN §9). A rule option rather than a preference: it changes numbers, so it
-	 *  is also overridable per roll in the roller, where the table's ruling actually happens. */
+	 *  to a second swing. A rule option rather than a preference: it changes numbers, so it is also
+	 *  overridable per roll in the roller, where the table's ruling actually happens. */
 	critMethod: CritMethod;
 	/** Whether anything moves by itself: follow the system, or overrule it (`util/motion.ts`). It
 	 *  stands over every per-character choice of an animation — that choice is kept, and not played. */

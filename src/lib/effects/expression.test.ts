@@ -277,9 +277,9 @@ describe('lintExpression · authoring soft-warns', () => {
 	});
 });
 
-/* ─────────────────────────── P2 · L2 support utilities ─────────────────────────── */
+/* ─────────────────────────── L2 support utilities ─────────────────────────── */
 
-describe('EXPR · P2 · collectExprVariables (feeds the dependency-order DAG)', () => {
+describe('EXPR · collectExprVariables (feeds the dependency-order DAG)', () => {
 	it('collects numeric + boolean var names an expression reads', () => {
 		expect(collectExprVariables('level+wis_mod').sort()).toEqual(['level', 'wis_mod']);
 		expect(collectExprVariables('is_raging and level>0').sort()).toEqual(['is_raging', 'level']);
@@ -303,7 +303,7 @@ describe('EXPR · P2 · collectExprVariables (feeds the dependency-order DAG)', 
 	});
 });
 
-describe('EXPR · P2 · diceToFormula edge shapes', () => {
+describe('EXPR · diceToFormula edge shapes', () => {
 	it('serializes a pure-flat quantity (no pool) to just the number', () => {
 		expect(diceToFormula({ pool: {}, flat: 5 })).toBe('5');
 		expect(diceToFormula({ pool: {}, flat: -5 })).toBe('-5');
@@ -398,7 +398,7 @@ describe('EXPR-1 · caching the AST is equivalent to one-shot', () => {
 	});
 });
 
-/* ─────────────────────────── P0 · hostile input / safety ─────────────────────────── */
+/* ─────────────────────────── hostile input / safety ─────────────────────────── */
 
 describe('EXPR · non-finite results are rejected (fail-closed, never leak NaN/Infinity)', () => {
 	// a stat can never be NaN/Infinity: any expression that would produce one degrades to a
@@ -475,9 +475,9 @@ describe('EXPR · parser cache stays correct at/over its cap', () => {
 	});
 });
 
-/* ─────────────────────────── P1 · semantic traps (pinned behaviour) ─────────────────────────── */
+/* ─────────────────────────── semantic traps (pinned behaviour) ─────────────────────────── */
 
-describe('EXPR · P1 · dice-operator `d` disambiguation', () => {
+describe('EXPR · dice-operator `d` disambiguation', () => {
 	const errs = (src: string) => expect(evalExpression(src, ctx()).ok).toBe(false);
 	it('treats `d` after a `)` operand as the dice operator', () => {
 		expect(dice('(1+1)d6')).toEqual({ pool: { 6: 2 }, flat: 0 }); // 2d6
@@ -492,7 +492,7 @@ describe('EXPR · P1 · dice-operator `d` disambiguation', () => {
 		errs('2dex_mod');
 	});
 	it('a variable operand before `d` IS the dice count (rule widened, decisions doc 2026-07-21)', () => {
-		// `level d6` used to need parens; the operand rule now covers variable identifiers too
+		// `level d6` needs no parens; the operand rule now covers variable identifiers too
 		expect(dice('level d6', ctx({ numbers: { level: 4 } }))).toEqual({ pool: { 6: 4 }, flat: 0 });
 	});
 	it('dice still cannot nest or chain', () => {
@@ -501,7 +501,7 @@ describe('EXPR · P1 · dice-operator `d` disambiguation', () => {
 	});
 });
 
-describe('EXPR · P1 · dice-typing (dice forbidden where a plain number is required)', () => {
+describe('EXPR · dice-typing (dice forbidden where a plain number is required)', () => {
 	const errs = (src: string) => expect(evalExpression(src, ctx()).ok).toBe(false);
 	it('subtraction is asymmetric: dice minus a number is fine, number minus dice is not', () => {
 		expect(dice('1d6-2')).toEqual({ pool: { 6: 1 }, flat: -2 }); // dice carries a flat
@@ -520,7 +520,7 @@ describe('EXPR · P1 · dice-typing (dice forbidden where a plain number is requ
 	});
 });
 
-describe('EXPR · P1 · boolean semantics & short-circuit', () => {
+describe('EXPR · boolean semantics & short-circuit', () => {
 	it('and/or short-circuit so a bad dead operand never breaks the result', () => {
 		expect(n('0 and (1/0)')).toBe(0); // right side (div-by-zero) never evaluated
 		expect(n('1 or (1/0)')).toBe(1);
@@ -535,7 +535,7 @@ describe('EXPR · P1 · boolean semantics & short-circuit', () => {
 	});
 });
 
-describe('EXPR · P1 · enum comparison edges', () => {
+describe('EXPR · enum comparison edges', () => {
 	const c = ctx({ enums: { armor_type: 'none', size: 'colossal' } }); // colossal ∉ SIZES (homebrew)
 	it('accepts an enum literal on EITHER side of the comparison', () => {
 		expect(n('none==armor_type', c)).toBe(1);
@@ -554,7 +554,7 @@ describe('EXPR · P1 · enum comparison edges', () => {
 	});
 });
 
-describe('EXPR · P1 · numeric quirks (pinned, incl. hostile CSV shapes)', () => {
+describe('EXPR · numeric quirks (pinned, incl. hostile CSV shapes)', () => {
 	it('has no float literals — a decimal point is a parse error', () => {
 		expect(parseExpression('1.5').ok).toBe(false);
 	});

@@ -1,6 +1,6 @@
 <script lang="ts">
-	// DEV-ONLY preview of the content-pack update panel (REL-4). The real thing is desktop-gated —
-	// updates only exist where there is a data folder to write into — so this route force-seeds the
+	// DEV-ONLY preview of the content-pack update panel. The real thing is desktop-gated — updates
+	// only exist where there is a data folder to write into — so this route force-seeds the
 	// registry and one pending update carrying every case that needs to be VISIBLE before applying:
 	// files to write, a hand-edited file being kept, rows that would disappear with the characters
 	// that use them, and a pack that also ships plugins. Open /dev/packs.

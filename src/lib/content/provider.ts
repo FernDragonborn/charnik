@@ -96,10 +96,10 @@ async function buildGraph(): Promise<ContentGraph> {
 }
 
 /**
- * The shipped SRD is A PACK, not a special case (REL-4 slice 4) — it just happens to be the one we
- * bundle, so it has a floor no download can take away. Registering it against the repo it is
- * released from (`SHIPPED_PACK_REPO`) is what lets it be updated on the SAME path as any
- * third-party pack: rules data ships without an app build, which is the entire point of REL-4.
+ * The shipped SRD is A PACK, not a special case — it just happens to be the one we bundle, so it
+ * has a floor no download can take away. Registering it against the repo it is released from
+ * (`SHIPPED_PACK_REPO`) is what lets it be updated on the SAME path as any third-party pack: rules
+ * data ships without an app build, which is the entire point of a pack.
  *
  * Give every bundled pack a registry entry, unless the user already has one (theirs wins — they may
  * have re-pointed it at a fork). Never overwrites a pin. Called with the packs that are actually ON
@@ -259,9 +259,10 @@ export async function seedShippedContent(
 		// a shipped file the user renamed is the same file: it is found by its `#content-id` and
 		// refreshed where it is, never seeded again beside itself as a second copy of every row
 		const renamed = firstRun ? new Map<string, string>() : await pathsByContentId(to, root);
-		// RECURSIVE, because a pack may carry plugins in `plugins/<ns>/` (PLUGINS §2) and a one-level
-		// listing dropped their code silently — while the pack DIFFER walked the same folder in full,
-		// so the two halves of "what is in this pack" disagreed about a bundled one.
+		// RECURSIVE, because a pack may carry plugins in `plugins/<ns>/` (plugins.md §2) and a
+		// one-level listing dropped their code silently — while the pack DIFFER walked the same
+		// folder in full, so the two halves of "what is in this pack" disagreed about a bundled
+		// one.
 		for (const shipped of await listFilesRecursive(from, root)) {
 			const bytes = await from.readBytes(shipped);
 			const path = (await to.exists(shipped))

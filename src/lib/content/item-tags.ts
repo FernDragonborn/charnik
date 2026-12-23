@@ -3,11 +3,8 @@
  * `simple, melee, finesse, light, thrown:20/60, mastery:nick`; plate is
  * `armor:heavy, ac:18, dex_cap:0, str_min:15, stealth_disadvantage`.
  *
- * It replaced eight sparse columns (`item_type`, `properties`, `range`, `ac`, `armor_dex_cap`,
- * `str_min`, `stealth_disadvantage`, `attunement`) under the rule in docs/plan.md — a column when
- * its emptiness is a hole, a tag when its absence means "does not apply" — and with them the last
- * prose-sniffing in the combat path: `item_type` was a category for gear and a phrase for magic
- * items ("weapon (any sword that deals slashing damage)"), and three readers substring-matched it.
+ * The rule (docs/internals/content.md): a column when its emptiness is a hole, a tag when its
+ * absence means "does not apply".
  *
  * A tag is `name` or `name:value`, lowercase snake_case, comma/semicolon separated by the shared
  * `splitList`. That is exactly the shape an effect scope has, so a weapon's tag NAMES are the scopes
@@ -69,9 +66,9 @@ export const ITEM_TAG = {
 	/** A tool's check ability (`ability:int`). 5.5e states it per tool; 5.1 says in so many words
 	 *  that tool use is NOT tied to one ability, so its rows carry no such tag and the sheet asks. */
 	ability: 'ability',
-	/** The weapon's one mastery property (`mastery:vex`) — 2024 only; 2014 has no such rule, so only
-	 *  that edition's weapons carry it. The property does nothing until a feature unlocks this KIND
-	 *  of weapon for the character (MASTERY-HALF). */
+	/** The weapon's one mastery property (`mastery:vex`) — 2024 only; 2014 has no such rule, so
+	 *  only that edition's weapons carry it. The property does nothing until a feature unlocks this
+	 *  KIND of weapon for the character. */
 	mastery: 'mastery',
 	/** A weapon that fires ammunition (`ammunition:80/320` — the value is its range). */
 	ammunition: 'ammunition',

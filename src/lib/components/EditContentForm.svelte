@@ -100,9 +100,9 @@
 	}
 	const editTarget = saveTargetFile();
 
-	// A new entry has no id yet, so its draft is keyed by a stable per-session GUID (per
-	// charnik-guid-not-counter): resumed from the pending list / an existing add-draft, else fresh.
-	// An editor draft is keyed by the row it edits (kind:'editor').
+	// A new entry has no id yet, so its draft is keyed by a stable per-session GUID: resumed from
+	// the pending list / an existing add-draft, else fresh. An editor draft is keyed by the row it
+	// edits (kind:'editor').
 	// svelte-ignore state_referenced_locally
 	let addGuid = $state(resumeGuid ?? crypto.randomUUID());
 	const draftCacheTarget = $derived<DraftTarget>(
@@ -453,7 +453,7 @@
 				<input type="text" bind:value={draft[f.name]} />
 			</label>
 			<!-- the upcast cell is a GRAMMAR, so it gets a builder under its raw field rather than a
-			     placeholder telling an author to learn one (UPCAST-AUTHORING) -->
+			     placeholder telling an author to learn one -->
 			{#if f.name === 'upcast'}<UpcastBuilder bind:value={draft[f.name]} />{/if}
 		{/if}
 	{/each}

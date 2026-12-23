@@ -66,9 +66,9 @@
 				</span>{/if}
 		</button>
 	{/if}
-	<!-- FEAT-FREE-CAST: the other way to pay. A pool is offered, never chosen for the player —
-	     nothing in the data says which pool a given spell may spend, and the feat's own text,
-	     which the player is reading, does. -->
+	<!-- the other way to pay. A pool is offered, never chosen for the player — nothing in the data
+	     says which pool a given spell may spend, and the feat's own text, which the player is
+	     reading, does. -->
 	{#each combat.castablePools(r) as pool (pool.id)}
 		{@const level = poolCastLevel(pool, r)}
 		<button class="menu-row" onclick={(e) => combat.castFromPool(pool.id, e)}>

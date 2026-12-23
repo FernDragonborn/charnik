@@ -1,10 +1,10 @@
 /*
  * The expression-context factory for the derive pipeline. `makeEffectCtxFactory` closes over the
- * character's static setup (level, class levels, equipped armor, casting abilities…) and returns the
- * `(state) => EffectCtx` the resolve stage calls: scalars go through getters over the LIVE
+ * character's static setup (level, class levels, equipped armor, casting abilities…) and returns
+ * the `(state) => EffectCtx` the resolve stage calls: scalars go through getters over the LIVE
  * `ResolveState`, so a guard evaluated mid-resolve reads exactly the values the DAG has already
- * resolved, and the final ctx reads the final state. Split out of derive.ts so the aggregator stays
- * an orchestrator.
+ * resolved, and the final ctx reads the final state. A file of its own so the aggregator stays an
+ * orchestrator.
  */
 import { recordOf } from '../util/records';
 import type { Character } from './schema';
@@ -112,8 +112,9 @@ export function makeEffectCtxFactory(deps: EffectCtxDeps): (state: ResolveState)
 				is_concentrating: character.play.concentration != null,
 				is_wearing_shield: !!equippedShield,
 				is_wearing_armor: !!equippedArmor,
-				// "When you roll Initiative" — the first combat round. The once/long-rest gate on an
-				// initiative-regain option keeps it from re-firing later, so a round-wide window is fine (v1).
+				// "When you roll Initiative" — the first combat round. The once/long-rest gate on
+				// an initiative-regain option keeps it from re-firing later, so a round-wide window
+				// is fine.
 				get is_combat_start() {
 					return character.play.inCombat && character.play.round <= 1;
 				},

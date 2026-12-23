@@ -143,9 +143,9 @@ describe('resolveActiveEffects · same-name dedupe (A11, D&D "Combining Game Eff
 	});
 
 	it('takes the MOST POTENT of two castings, not the first one applied (STACK-RAW)', () => {
-		// RAW: "the most potent effect — such as the highest bonus — from those castings applies". The
-		// weaker one is applied FIRST on purpose: keying on the tokens as well as the name used to let
-		// both through, which is the case the rule exists to stop.
+		// RAW: "the most potent effect — such as the highest bonus — from those castings applies".
+		// The weaker one is applied FIRST on purpose: keying on the tokens as well as the name
+		// would let both through, which is the case the rule exists to stop.
 		const shield = (bonus: number): ActiveEffect => ({
 			source: 'Shield of Faith',
 			layer: 'condition',
@@ -410,9 +410,9 @@ describe('resolveActiveEffects · dependency order (the DAG)', () => {
 	});
 });
 
-/* ─────────────────────────── P2 · dependency-graph edges ─────────────────────────── */
+/* ─────────────────────────── dependency-graph edges ─────────────────────────── */
 
-describe('resolveActiveEffects · P2 · cycle & guard edge cases', () => {
+describe('resolveActiveEffects · cycle & guard edge cases', () => {
 	const abilityBase = (amt: number): Partial<Record<Ability, Contribution[]>> => {
 		const b: Partial<Record<Ability, Contribution[]>> = {};
 		for (const ab of ABILITY_IDS)

@@ -158,8 +158,8 @@ describe('entryMeta', () => {
 		);
 	});
 
-	/* Since ITEM-TAGS the kind IS the category, so there is no broader/narrower pair left to dedupe —
-	   what an item is comes from `category`, and how magical it is from `rarity`. */
+	/* The kind IS the category — what an item is comes from `category`, and how magical it is from
+	   `rarity`. */
 	it('item sub-line = category · rarity', () => {
 		expect(entryMeta(row({ category: 'gear' }, 'item'), t)).toBe('«gear»');
 		expect(entryMeta(row({ category: 'ring', rarity: 'rare' }, 'item'), t)).toBe('«ring» · «rare»');

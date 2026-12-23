@@ -7,9 +7,9 @@ export const FOCUSABLE =
 	'a[href], summary, button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
 
 /**
- * Trap keyboard focus inside a modal dialog — the accessibility half the `.dialog` shell was
- * missing: backdrop-click + Escape already close it, but Tab could still walk out into the page
- * behind. Applied to the dialog root, so the trap lives exactly as long as the dialog is open.
+ * Trap keyboard focus inside a modal dialog — the accessibility half the `.dialog` shell leaves
+ * open: backdrop-click + Escape close it, but Tab would still walk out into the page behind.
+ * Applied to the dialog root, so the trap lives exactly as long as the dialog is open.
  *
  * On mount it moves focus to the first answer in the dialog's footer (else the first focusable
  * child, else the panel itself), so keyboard users start inside and on the choice that declines;
@@ -24,8 +24,8 @@ export const FOCUSABLE =
 export const trapFocus: Action<HTMLElement, HTMLElement | null | undefined> = (node, initial) => {
 	const previouslyFocused = document.activeElement as HTMLElement | null;
 
-	// ponytail: no visibility filter (offsetParent/getClientRects) — the attention dialogs here never
-	// ship hidden focusables, so a display:none control would just be a benign extra tab stop. Add a
+	// no visibility filter (offsetParent/getClientRects) — the attention dialogs here never ship
+	// hidden focusables, so a display:none control would just be a benign extra tab stop. Add a
 	// visibility check if a dialog ever renders hidden focusable elements.
 	const focusable = (): HTMLElement[] =>
 		[...node.querySelectorAll<HTMLElement>(FOCUSABLE)].filter((control) => control.tabIndex >= 0);

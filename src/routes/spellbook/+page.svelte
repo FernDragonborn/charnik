@@ -1,9 +1,9 @@
 <script lang="ts">
-	// Spellbook manager (d-spellmgr) — same two-pane as the Compendium, plus per-spell
-	// management: show-on-sheet (eye), pin, prepare (switch). Reuses EntryList + WikiDetail. All of it
-	// edits the ACTIVE character through the Combat view-model, so a pin, a prepared spell and a cast
-	// here are the ones Combat shows: prepared on the spellEntry, hidden in ui.spellsHidden, pinned
-	// in ui.spellsPinned, and Cast is Combat's own cast — a slot spent, the dice rolled.
+	// Spellbook manager — same two-pane as the Compendium, plus per-spell management: show-on-sheet
+	// (eye), pin, prepare (switch). Reuses EntryList + WikiDetail. All of it edits the ACTIVE
+	// character through the Combat view-model, so a pin, a prepared spell and a cast here are the
+	// ones Combat shows: prepared on the spellEntry, hidden in ui.spellsHidden, pinned in
+	// ui.spellsPinned, and Cast is Combat's own cast — a slot spent, the dice rolled.
 	import FacetMenu from '#lib/components/FacetMenu.svelte';
 	import FacetChips from '#lib/components/FacetChips.svelte';
 	import { matchesPicks, type FacetPicks } from '#lib/content/grouping.ts';
@@ -451,7 +451,7 @@
 	.spacer {
 		flex: 1;
 	}
-	/* display-font accent CTA — shared by the Done + Cast buttons (was two identical rules) */
+	/* display-font accent CTA — shared by the Done + Cast buttons */
 	.cta {
 		font-family: var(--font-display);
 		font-weight: 700;

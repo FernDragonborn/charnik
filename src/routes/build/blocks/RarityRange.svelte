@@ -130,8 +130,9 @@
 		border: var(--border-thick) solid var(--color-bg);
 		cursor: pointer;
 	}
-	/* the ring belongs to the HANDLE, not to the input: the input is the whole track, so the default
-	   outline drew a box around the entire control and said nothing about which handle has the key */
+	/* the ring belongs to the HANDLE, not to the input: the input is the whole track, so the
+	   default outline would draw a box around the entire control and say nothing about which
+	   handle has the key */
 	.track input:focus-visible {
 		outline: none;
 	}

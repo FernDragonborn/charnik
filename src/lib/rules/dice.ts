@@ -1,14 +1,12 @@
 /*
  * The ONE dice roller. Pure: no Svelte, no toast, no logging — every caller (combat tap-roll, the
  * custom roll tray, compendium HP/damage) shares identical mechanics and it's unit-testable with a
- * seeded RNG. Before this, three copies of the roll loop had drifted (the compendium one only rolled
- * the first NdM group). A single roll path is also a correctness property: advantage, bonus dice and
+ * seeded RNG. A single roll path is also a correctness property: advantage, bonus dice and
  * rendering can't diverge across sites.
  *
- * It answers with WHAT HAPPENED, not with how to show it: `{total, dice, d20s, advantage, mod}`, one
- * `RolledDie` per die. `expr` is a rendering of that, kept only because entries already in
- * `log.jsonl` have nothing else — it used to BE the record, and the display parsed it back with a
- * regex to get its chips.
+ * It answers with WHAT HAPPENED, not with how to show it: `{total, dice, d20s, advantage, mod}`,
+ * one `RolledDie` per die. `expr` is a rendering of that, kept only because old entries in
+ * `log.jsonl` have nothing else.
  *
  * Advantage is a MODE over the d20 it drew, not a fact about them: the dice are what happened, how
  * many of them count is an interpretation, and re-reading a roll the other way round must never draw
@@ -81,8 +79,8 @@ export const NEXT_ADVANTAGE: Record<AdvantageMode, AdvantageMode> = {
 	[ADVANTAGE_MODE.disadvantage]: ADVANTAGE_MODE.neither,
 };
 
-/** The pre-2026-08-22 shape of an advantage pair, as it still sits in `log.jsonl`. Read by
- *  `rehydrateRoll` and by nothing else — `d20s` + `advantage` replaced every field of it. */
+/** The legacy shape of an advantage pair, as it still sits in `log.jsonl`. Read by `rehydrateRoll`
+ *  and by nothing else — `d20s` + `advantage` replaced every field of it. */
 interface LegacyAdvantageRoll {
 	kept: number;
 	dropped: number;
@@ -120,8 +118,7 @@ export type CritMethod = (typeof CRIT_METHOD)[keyof typeof CRIT_METHOD];
 
 /**
  * ONE die, as it was actually rolled. This is the roll's record — the house contract is "value +
- * provenance, never a bare number" (CLAUDE.md), and until this existed the only per-die record was
- * the rendered `expr` string, which the display then parsed back with a regex.
+ * provenance, never a bare number" (AGENTS.md).
  */
 export interface RolledDie {
 	sides: number;
@@ -171,17 +168,17 @@ export interface Rolled {
 	 *  amendment draws has to be floored the same way the first one was, or one tap of the control
 	 *  decides the roll with a die the rule says cannot stand. Absent when the roll had none. */
 	mods?: DieMods;
-	/** Set ONLY by the legacy reader, for a pair logged before the first-drawn die was recorded: the
-	 *  two numbers are known, the order they came in is not. Such a roll can still be read either way
-	 *  round — advantage and disadvantage are exact from the pair alone — but it can never go back to
-	 *  `neither`, because "the die that stood first" would be a guess presented as a total. Delete
-	 *  this and its branch once logs from before 2026-08-10 have rotated out. */
+	/** Set ONLY by the legacy reader, for a pair logged before the first-drawn die was recorded:
+	 *  the two numbers are known, the order they came in is not. Such a roll can still be read
+	 *  either way round — advantage and disadvantage are exact from the pair alone — but it can
+	 *  never go back to `neither`, because "the die that stood first" would be a guess presented as
+	 *  a total. */
 	drawOrderUnknown?: true;
 }
 
 /** The d20 that counts: the highest at advantage, the lowest at disadvantage, and otherwise the one
- *  that was drawn first. Derived, never stored — `kept`/`dropped` used to be fields, which is how a
- *  mode switch could disagree with the dice it was switching between. */
+ *  that was drawn first. Derived, never stored, so a mode switch cannot disagree with the dice it
+ *  is switching between. */
 export function keptD20(roll: Pick<Rolled, 'd20s' | 'advantage'>): RolledDie | undefined {
 	const [first, ...rest] = roll.d20s;
 	if (!first || roll.advantage === ADVANTAGE_MODE.neither) return first;
@@ -214,9 +211,9 @@ export interface DieMods {
 	reroll?: number;
 	/** Treat a die below this AS this — Reliable Talent's d20 → 10. */
 	minDie?: number;
-	/** Treat a die above this AS this — the ceiling to `minDie`'s floor. Nothing in 5e needs it today;
-	 *  it exists because the dice tray takes `<10` in the same field as `>10`, and a bound that has
-	 *  no home here would have to arrive later as a mechanism of its own. */
+	/** Treat a die above this AS this — the ceiling to `minDie`'s floor. Nothing in 5e needs it; it
+	 *  exists because the dice tray takes `<10` in the same field as `>10`, and a bound that has no
+	 *  home here would have to arrive later as a mechanism of its own. */
 	maxDie?: number;
 }
 
@@ -240,9 +237,10 @@ const formatModifier = (n: number) => (n >= 0 ? `+${n}` : `−${Math.abs(n)}`);
  *  one. Used for effect bonus dice (Bless/Bane) where the sign matters, and by the dice tray for
  *  a typed dice token.
  *
- *  The count is optional, exactly as in `DICE_TERM`: "d4" is one d4 wherever it is written, and the
- *  two parsers disagreeing about that is the shape of UBUG-22. The unicode minus is accepted beside
- *  the ASCII one because `signed()` writes it, so a term read back off the UI comes in that way. */
+ *  The count is optional, exactly as in `DICE_TERM`: "d4" is one d4 wherever it is written, and two
+ *  parsers that disagreed about that would lose a term between them. The unicode minus is accepted
+ *  beside the ASCII one because `signed()` writes it, so a term read back off the UI comes in that
+ *  way. */
 export function parseDiceTerm(term: string): BonusDie | null {
 	const m = /^([+\-−]?)(\d*)d([1-9]\d*)$/.exec(term.trim());
 	if (!m) return null;
@@ -253,12 +251,12 @@ export function parseDiceTerm(term: string): BonusDie | null {
 	};
 }
 
-/** A dice term anywhere in a formula: `2d6`, `d8` where the count is left implicit (= 1), and the sign
- *  that binds it. ONE regex because the pool parser and the modifier parser must agree on what a die
- *  IS — whatever one of them skips, the other must not read as a plain number, which is precisely how
- *  UBUG-22 lost a `+3`. The sign is captured because a pool keyed by sides cannot hold one, and a
- *  reader that skipped it ADDED `2d6-1d4`. Global, so only use it with `matchAll`/`replace` (both
- *  leave `lastIndex` alone). */
+/** A dice term anywhere in a formula: `2d6`, `d8` where the count is left implicit (= 1), and the
+ *  sign that binds it. ONE regex because the pool parser and the modifier parser must agree on what
+ *  a die IS — whatever one of them skips, the other must not read as a plain number, which is
+ *  precisely how a `+3` gets lost. The sign is captured because a pool keyed by sides cannot hold
+ *  one, and a reader that skipped it would ADD the d4 of `2d6-1d4`. Global, so only use it with
+ *  `matchAll`/`replace` (both leave `lastIndex` alone). */
 const DICE_TERM = /([+\-−]?)\s*(\d*)d([1-9]\d*)/gi;
 
 /** Every dice term of a string, split by its sign: the added ones as a pool ({sides: count}), the
@@ -323,8 +321,8 @@ const PLAIN_WORD = /^\p{L}[\p{L}\p{M}'’-]*$/u;
 
 /** A formula, fully accounted for: the pool, the flat modifier, and every fragment that is NEITHER.
  *  `parseDicePool` and `parseFlatModifier` each answer for their own half and silently drop the
- *  rest, which is the UBUG-22 failure class one layer up — and `plugins.md` makes the formula string
- *  a plugin's public API, so a sandboxed plugin whose formula half-parsed cannot otherwise tell. */
+ *  rest — and `plugins.md` makes the formula string a plugin's public API, so a sandboxed plugin
+ *  whose formula half-parsed cannot otherwise tell. */
 export interface ParsedFormula {
 	dice: Record<number, number>;
 	mod: number;
@@ -466,8 +464,8 @@ function critTwin(
 }
 
 /** Everything a pool roll can be given besides the dice themselves. One object rather than four
- *  positional arguments, because the middle of `rollPool(d, 0, 0, [], rng)` said nothing about
- *  what those zeros were (§2.8) — and because a `RollEffects` spreads straight into it. */
+ *  positional arguments, because the middle of `rollPool(d, 0, 0, [], rng)` would say nothing about
+ *  what those zeros are — and because a `RollEffects` spreads straight into it. */
 export interface RollPoolOptions extends RollOptions {
 	/** Flat modifier added after the dice. */
 	mod?: number;
@@ -544,11 +542,11 @@ export const totalOf = (roll: Pick<Rolled, 'dice' | 'd20s' | 'advantage' | 'mod'
 	roll.dice.reduce((n, d) => n + d.sign * d.value, 0) + (keptD20(roll)?.value ?? 0) + roll.mod;
 
 /**
- * Read an `expr` back into dice + the trailing flat modifier. **LEGACY ONLY.** `expr` used to be the
- * single per-die record, so a `log.jsonl` line written before `Rolled.dice` existed carries the dice
- * nowhere else — this is how those lines are still readable, and it is the only reason it survives
- * (docs/internals/roller.md: a formatted string is never the record). Nothing that rolls today
- * should call it; go through `rehydrateRoll` at the point a stored roll is read.
+ * Read an `expr` back into dice + the trailing flat modifier. **LEGACY ONLY.** An old `log.jsonl`
+ * line, written without `Rolled.dice`, carries the dice nowhere else — this is how those lines are
+ * still readable, and it is the only reason it survives (docs/internals/roller.md: a formatted
+ * string is never the record). Nothing that rolls today should call it; go through `rehydrateRoll`
+ * at the point a stored roll is read.
  *
  * What it can and cannot recover: a floored die ("3→10") gives back both its face and its value; a
  * rerolled one ("1↻4") only the value it kept, since the discarded face is not the natural either
@@ -579,14 +577,13 @@ export function parseLegacyExpr(expr: string): { dice: RolledDie[]; mod: number 
 	return { dice, mod: mod ? (mod[1] === '−' ? -1 : 1) * Number(mod[2]) : 0 };
 }
 
-/** A roll → the `expr` string. Now a pure RENDERING of the record rather than the record itself;
- *  `role` is what makes it exact, since a positive bonus die writes its `+` and a pool die does not —
- *  the distinction the old chip-based formatter documented that it could not keep.
+/** A roll → the `expr` string. A pure RENDERING of the record, not the record itself; `role` is
+ *  what makes it exact, since a positive bonus die writes its `+` and a pool die does not.
  *
  *  The d20 it shows is the one that COUNTED, never the pair: a build old enough to read `expr` for
- *  its dice can no longer find the pair beside it (`advantageRoll` is not written any more), so a
- *  string with no d20 in it would render a d20 test with no d20. The dropped die is simply not part
- *  of a rendering that has one slot for the roll. */
+ *  its dice can no longer find the pair beside it (`advantageRoll` is not written), so a string
+ *  with no d20 in it would render a d20 test with no d20. The dropped die is simply not part of a
+ *  rendering that has one slot for the roll. */
 function formatExpr(roll: Pick<Rolled, 'dice' | 'd20s' | 'advantage' | 'mod'>): string {
 	const kept = keptD20(roll);
 	return (
@@ -603,9 +600,9 @@ function formatExpr(roll: Pick<Rolled, 'dice' | 'd20s' | 'advantage' | 'mod'>): 
  *  what a `log.jsonl` line written by an earlier build looks like. */
 export type StoredRoll = Omit<Rolled, 'dice' | 'mod' | 'd20s' | 'advantage'> &
 	Partial<Pick<Rolled, 'dice' | 'mod' | 'd20s' | 'advantage'>> & {
-		/** pre-2026-08-22 pair */
+		/** legacy pair */
 		advantageRoll?: LegacyAdvantageRoll;
-		/** pre-2026-08-22 kept-d20 face, now derived by `naturalOf` */
+		/** legacy kept-d20 face, derived by `naturalOf` */
 		natural?: number;
 	};
 
@@ -685,11 +682,11 @@ export function rehydrateRoll(roll: StoredRoll): Rolled {
  * after the first is on the table changes nothing mechanically. It also matches how tables actually
  * play: the DM says "that has advantage" once the die is already down.
  *
- * **Only the FIRST switch away from `neither` draws.** The second die stays on the roll forever after,
- * so every later switch — including back to `neither` and out again — re-reads dice already on the
- * table. That is the property the d20 pill was justified with, and until 2026-08-22 it was false:
- * going back to neutral DELETED the pair, so the next tap drew a fresh second die and a player who
- * kept cycling could keep drawing until they liked the result. The dice must survive a state change.
+ * **Only the FIRST switch away from `neither` draws.** The second die stays on the roll forever
+ * after, so every later switch — including back to `neither` and out again — re-reads dice already
+ * on the table. That is what the d20 pill promises: were the pair deleted on the way back to
+ * neutral, the next tap would draw a fresh second die and a player who kept cycling could keep
+ * drawing until they liked the result. The dice must survive a state change.
  *
  * The dice are compared by what they CONTRIBUTE, not by their raw faces. A die floored by `min_die`
  * (Reliable Talent's 3→10) contributed 10, and RAW would floor the new die the same way — so the
@@ -741,8 +738,7 @@ export function cycleAdvantage<T extends Rolled>(r: T, rng: Rng = Math.random): 
 }
 
 /** Roll a dice formula string ("16d12 + 80", "8d6", "2d6+1d4-1"): parse the pool + the flat mod,
- *  then `rollPool`. Rolls EVERY dice group (the old compendium roller only did the first) and
- *  counts every flat term, wherever it sits (it used to read only the tail).
+ *  then `rollPool`. Rolls EVERY dice group and counts every flat term, wherever it sits.
  *
  *  Sugar over `parseFormula`, and it DROPS that parse's issues: a site that has somewhere to surface
  *  them calls `parseFormula` itself and rolls the pool it answers with. */

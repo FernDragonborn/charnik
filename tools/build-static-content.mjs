@@ -23,8 +23,8 @@ import { contentPacks, packDir, requireContentRepo } from './content-repo.mjs';
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const destBase = resolve(root, 'static/content');
 
-/** A plugin is only a plugin at `<pack>/plugins/<namespace>/` (PLUGINS §2) — code anywhere else in
- *  a pack is loaded by nothing and disclosed by nothing. */
+/** A plugin is only a plugin at `<pack>/plugins/<namespace>/` (plugins.md §2) — code anywhere else
+ *  in a pack is loaded by nothing and disclosed by nothing. */
 const PLUGIN_DIR = /\/plugins\/[^/]+$/;
 
 /**
@@ -41,8 +41,8 @@ const isPackFile = (dirRel, name) =>
 /**
  * Directory → its files, at every depth, keyed the way the manifest wants them (one entry per
  * DIRECTORY, since that is what stands in for a listing over HTTP). Recursive because a pack may
- * carry plugins in `plugins/<ns>/` (PLUGINS §2) — a flat walk vendored the data and silently
- * dropped the code, so a bundled pack could not carry a plugin at all.
+ * carry plugins in `plugins/<ns>/` (plugins.md §2) — a flat walk would vendor the data and
+ * silently drop the code.
  * @param {string} dir @param {string} rel @param {Record<string, string[]>} into
  */
 function collect(dir, rel, into) {

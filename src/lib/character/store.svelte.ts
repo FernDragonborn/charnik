@@ -1,8 +1,8 @@
 /*
  * Reactive character store. The Roster and Combat read `characters.roster` / `characters.active`
- * and key recompute on `characters.guid` (a rotating GUID per change — not a counter; see
- * charnik-guid-not-counter). Persistence goes through the repository over the runtime writable
- * Storage (`getUserStorage()`), so the same code works on web (IndexedDB) and Tauri (fs).
+ * and key recompute on `characters.guid` (a rotating GUID per change — not a counter). Persistence
+ * goes through the repository over the runtime writable Storage (`getUserStorage()`), so the same
+ * code works on web (IndexedDB) and Tauri (fs).
  */
 import { writeImport } from './character-transfer';
 import { sayIfFails, toast } from '#lib/toast/toast.ts';
@@ -83,7 +83,7 @@ const seedDemoJoiningRunning = (s: Storage): Promise<void> =>
 	(seedingDemo ??= seedDemoIfFirstRun(s).finally(() => (seedingDemo = undefined)));
 
 /** Rotate the recompute key so every view keyed on `characters.guid` re-renders after a change (a
- *  fresh GUID, not an incrementing counter — see charnik-guid-not-counter). */
+ *  fresh GUID, not an incrementing counter). */
 const bumpGuid = () => (characters.guid = crypto.randomUUID());
 
 /** Load the roster; seeds the demo character on the FIRST ever run so there's something to play. */
@@ -127,8 +127,8 @@ function putIntoActive(next: Character): void {
 	bumpGuid();
 }
 
-/** Put one character's line into the roster, where a save used to re-read every character to
- *  learn what it had just written. */
+/** Put one character's line into the roster, so a save does not re-read every character to learn
+ *  what it has just written. */
 function upsertRosterEntry(character: Character): void {
 	const entry = rosterEntryOf(character);
 	characters.roster = [...characters.roster.filter((e) => e.id !== entry.id), entry].sort((a, b) =>
@@ -340,12 +340,12 @@ export function stopCharacterWatcher(): void {
 const SAVE_FAILED_TOAST = 'character-save-failed';
 
 /**
- * Persist a character and SAY SO when it does not happen. Every play-loop write — the combat
- * autosave, a rest, a spell prepared, a pin — used to be `void saveCharacterToStore(c)`, so a locked
- * `character.json` or a character the schema refuses (an exhaustion ladder past 20) stopped persisting
- * for the whole session in silence, and the next load returned the sheet as it was before the failure.
+ * Persist a character and SAY SO when it does not happen. A play-loop write — the combat autosave,
+ * a rest, a spell prepared, a pin — is fired without waiting, so a locked `character.json` or a
+ * character the schema refuses (an exhaustion ladder past 20) would stop persisting for the whole
+ * session in silence, and the next load would return the sheet as it was before the failure.
  *
- * Returns whether it landed, for the few callers that care; the rest fire and forget, which is now
+ * Returns whether it landed, for the few callers that care; the rest fire and forget, which is
  * safe because the failure has a channel of its own.
  */
 export async function saveCharacterGuarded(character: Character): Promise<boolean> {

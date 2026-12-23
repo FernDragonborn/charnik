@@ -10,8 +10,8 @@ import { rollFormulaEntry } from '#lib/combat/roll.ts';
 import { toastRoll } from './roll-toast';
 
 /** The damage half of an attack request — the second line the tray builds beside the to-hit. It
- *  carries no label of its own: the roll already has one, and "Greataxe" plus "Greataxe damage" was
- *  one name said twice. */
+ *  carries no label of its own: the roll already has one, and "Greataxe" plus "Greataxe damage"
+ *  would be one name said twice. */
 interface QueuedDamage {
 	dice: Record<number, number>;
 	mod: number;
@@ -22,8 +22,7 @@ interface QueuedDamage {
  * A request to open the tray. `label` + `formula` are the minimal, stable core every caller uses
  * (RollButton, the compendium). The rich combat tray (D8) grows it behind the SAME seam with
  * optional extras — a pre-split pool, advantage, roll-manipulation mods, an attack→damage chain —
- * which a formula-only caller simply omits (the fallback + the adapter read `formula`). See
- * charnik-dicetray-attack-damage-concept.
+ * which a formula-only caller simply omits (the fallback + the adapter read `formula`).
  */
 export interface DiceTrayRequest {
 	/** Human label for the roll ("Fireball", "Acid Splash — to hit", "HP rolled"). */

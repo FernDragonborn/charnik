@@ -1,7 +1,7 @@
 /*
  * The runtime desktop/mobile `Storage` impl — real filesystem via `@tauri-apps/plugin-fs`.
  *
- * This is the ONLY file above the seam that imports Tauri (docs/plan.md invariant). Everything
+ * This is the ONLY file above the seam that imports Tauri (docs/internals/overview.md). Everything
  * else uses the `Storage` interface and never knows which impl backs it. Paths are relative to a
  * lazily-resolved `dataDir` root (OS app-data by default); we join them to an absolute path and
  * reject `..` traversal here, mirroring `NodeStorage` — the Tauri capabilities/fs-scope enforce
@@ -40,8 +40,8 @@ import {
 } from './migrate';
 
 /** The user's saved data-dir choice, or null if none / unreadable. The pointer file
- *  (`<appConfig>/config.json`) is now owned by Rust — the renderer never reads or writes it, so a
- *  page can't forge a data-dir to be silently granted at the next launch. */
+ *  (`<appConfig>/config.json`) is owned by Rust — the renderer never reads or writes it, so a page
+ *  can't forge a data-dir to be silently granted at the next launch. */
 async function readDataDirOverride(): Promise<string | null> {
 	return (await invoke<string | null>('saved_data_dir')) ?? null;
 }
@@ -138,7 +138,7 @@ async function walkTree(dir: string): Promise<DirFile[]> {
 	return out;
 }
 
-/** The current data folder's files — for the merge dialog's name table (see docs/plan.md). */
+/** The current data folder's files — for the merge dialog's name table. */
 export async function listDataDirFiles(dir: string): Promise<DirFile[]> {
 	return walkTree(dir);
 }

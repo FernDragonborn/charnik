@@ -1,6 +1,7 @@
 /*
  * Homebrew authoring pipeline — turn a form draft into a validated CSV row and write it into the
- * user's homebrew content root (the "everything is doable from the UI" invariant, docs/plan.md).
+ * user's homebrew content root (the "everything is doable from the UI" rule,
+ * docs/internals/content.md ▸ Authoring from the UI).
  *
  * The mechanics are pure/testable; only `saveHomebrewRow` touches Storage. A draft is a flat
  * `Record<string,string>` of CSV cell values (the form binds to it); we validate it through the
@@ -295,10 +296,10 @@ const HOMEBREW_LICENSE = 'Custom';
 
 /**
  * Write a homebrew CSV WITH a `#content-*` header, so the app's own files never trip the
- * metadata-check or hash-drift dialogs (the DATA-VER-1 "in-app authoring stamp"). Preserves an
- * existing header (a stable `id`/source/license carries across saves), fills the required
- * `source`+`license` when absent, and re-stamps `schema`/`updated-at`/`hash` to match the body just
- * written — exactly like {@link saveTranslation}, so an app write is never seen as external drift.
+ * metadata-check or hash-drift dialogs. Preserves an existing header (a stable `id`/source/license
+ * carries across saves), fills the required `source`+`license` when absent, and re-stamps
+ * `schema`/`updated-at`/`hash` to match the body just written — exactly like {@link
+ * saveTranslation}, so an app write is never seen as external drift.
  */
 async function writeStampedHomebrew(
 	storage: Storage,

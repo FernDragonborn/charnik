@@ -1,7 +1,7 @@
 /*
- * Damage defenses (resist/immune/vulnerable). Pure. Split out of the old combat/helpers.ts
- * junk-drawer. The effective max-HP rule lives in `rules/core.ts` with the rest of the HP math —
- * every layer of the app asks it, not only this view.
+ * Damage defenses (resist/immune/vulnerable). Pure. The effective max-HP rule lives in
+ * `rules/core.ts` with the rest of the HP math — every layer of the app asks it, not only this
+ * view.
  */
 
 /** The sheet's damage defenses (from `damage_sensitivity` effects) — the three buckets by damage type. */

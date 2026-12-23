@@ -4,7 +4,7 @@
 	// hang until a rest. This lets the user skip a round / minute / 10 min / hour (1 round = 6 s)
 	// and expire whatever timed out. ALWAYS offered out of combat: passing time moves the round
 	// counter whether or not something is ticking, and a bar that came and went with the player's
-	// buffs was a control they could not reach for when they wanted it.
+	// buffs would be a control they could not reach for when they want it.
 	import Icon from '#lib/components/Icon.svelte';
 	import { provenance } from '#lib/actions/provenance.ts';
 	import { combat } from '../combat-view-model.svelte';

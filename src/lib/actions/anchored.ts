@@ -26,9 +26,9 @@ const MARGIN = 8;
  * on, because a surface pinned to an edge its control has already left belongs to nothing.
  *
  * Closing is a listener rather than a full-screen catcher: a fixed catcher's scroll parent is the
- * viewport, which does not scroll in this app, so it froze the page under the open surface. Scroll
- * is heard in the capture phase, because the control may sit inside a panel that scrolls on its own
- * and that scroll never reaches `window`.
+ * viewport, which does not scroll in this app, so it would freeze the page under the open surface.
+ * Scroll is heard in the capture phase, because the control may sit inside a panel that scrolls on
+ * its own and that scroll never reaches `window`.
  */
 export const anchored: Action<HTMLElement, AnchoredOptions> = (node, initial) => {
 	let options = initial;

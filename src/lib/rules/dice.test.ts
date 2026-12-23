@@ -263,8 +263,8 @@ describe('rollFormula', () => {
 		expect(r.total).toBe(16 * 7 + 80); // d12 at 0.5 → 7
 	});
 
-	// the modifier used to be read by a TAIL regex, so any +N with dice after it was lost —
-	// silently, and reachable from content (a homebrew `heal:1d8+2+1d4`) and from the plugin API.
+	// a modifier read by a TAIL regex would lose any +N with dice after it — silently, and
+	// reachable from content (a homebrew `heal:1d8+2+1d4`) and from the plugin API.
 	it('counts a flat modifier that is not at the end (UBUG-22)', () => {
 		// maximal dice: 0.99 on a d6 → 6, on a d4 → 4
 		expect(rollFormula('1d6+3+1d4', rngSequence(0.99, 0.99)).total).toBe(13);
@@ -406,7 +406,7 @@ describe('Rolled.dice — the record, with `expr` as its rendering', () => {
 
 describe('parseLegacyExpr · advantage-only pool', () => {
 	it('still reads the modifier of an old advantage line, whose d20 lived beside the string', () => {
-		// a pre-2026-08-22 advantage roll wrote its pair to `advantageRoll` and left ` +5` behind
+		// an old log's advantage roll wrote its pair to `advantageRoll` and left ` +5` behind
 		expect(parseLegacyExpr(' +5')).toEqual({ dice: [], mod: 5 });
 		const roll = rehydrateRoll({
 			expr: ' +5',
@@ -420,7 +420,7 @@ describe('parseLegacyExpr · advantage-only pool', () => {
 });
 
 /*
- * UX-3 retroactive advantage: a roll that already landed can be READ at a different advantage. The
+ * Retroactive advantage: a roll that already landed can be READ at a different advantage. The
  * cases that matter are the two outcomes (the new die wins / loses), the shapes that can't take a
  * mode, and — the point of the whole model — that only the first switch ever draws a die.
  */
@@ -504,8 +504,7 @@ describe('setAdvantage', () => {
 
 /*
  * The d20 pill is a three-state control: advantage → disadvantage → neither. Only the FIRST tap
- * draws, so a lap round the cycle can never improve a roll — the property the control was justified
- * with, and the one going back to neutral used to break by forgetting the pair.
+ * draws, so a lap round the cycle can never improve a roll, going back to neutral included.
  */
 describe('cycleAdvantage', () => {
 	const plain = (expr: string, total: number): Rolled => rehydrateRoll({ expr, total });
@@ -529,8 +528,8 @@ describe('cycleAdvantage', () => {
 		expect(none?.expr).toBe(start.expr);
 	});
 
-	// the bug this model exists to kill: neutral used to DELETE the second die, so the next tap drew a
-	// fresh one and a player could keep lapping until they liked the result
+	// the bug this model exists to kill: neutral keeps the second die: deleted, the next tap would
+	// draw a fresh one and a player could keep lapping until they liked the result
 	it('never draws a second time — a full lap keeps the same two dice', () => {
 		let r: Rolled | null = plain('d20(7) +4', 11);
 		r = cycleAdvantage(r, () => 0.9); // the one draw: 19
@@ -628,9 +627,8 @@ describe('rollPool · crits', () => {
 });
 
 /*
- * Properties, not examples — the roller had none, and that was the gap
- * that let the advantage re-roll leak live so long. These four pin what must be true of EVERY roll,
- * whatever it drew, and they are the ones the design argued from rather than a coverage exercise.
+ * Properties, not examples. These four pin what must be true of EVERY roll, whatever it drew, and
+ * they are the ones the design argued from rather than a coverage exercise.
  */
 describe('rollPool · properties', () => {
 	/** A pool of 1–4 groups over the real die sizes, so a property covers shapes an example can't. */

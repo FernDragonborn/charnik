@@ -83,7 +83,7 @@ export class Inspector {
 
 	// --- the option list ------------------------------------------------------------------------
 	/** The current target's options, narrowed by the search box. Case-insensitive substring on the
-	 *  displayed name — the SRD lists are long enough that a picker without this is unusable (N5·6). */
+	 *  displayed name — the SRD lists are long enough that a picker without this is unusable. */
 	options = $derived.by<LoadedRow[]>(() =>
 		this.pick ? filterByName(this.pick.options, this.query) : [],
 	);
@@ -107,7 +107,7 @@ export class Inspector {
 	 *
 	 * `null` means nothing is being previewed, which is NOT the same as an option that moves no
 	 * number — and an empty array said both. The consumer falls back to "what the last take did"
-	 * when there is no preview, so conflating them printed the previous commit's rows beside an
+	 * when there is no preview, so conflating them would print the last take's rows beside an
 	 * option that changes nothing.
 	 */
 	changes = $derived.by<SheetChange[] | null>(() => {

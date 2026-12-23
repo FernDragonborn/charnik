@@ -1,9 +1,9 @@
 <script lang="ts">
-	// The bug report (audit DIAG-1): one field for what happened and one button that opens a GitHub
-	// issue already written — the words, then a PII-FREE snapshot (version, platform, build-shape
-	// character summary, recent log tail) the user can unfold and read first. A report nobody can
-	// send in one step is a report nobody sends. Nothing leaves the app but by that press, and the
-	// full snapshot also goes to the clipboard, since a link has a length (`diag/issue-link.ts`).
+	// The bug report: one field for what happened and one button that opens a GitHub issue already
+	// written — the words, then a PII-FREE snapshot (version, platform, build-shape character
+	// summary, recent log tail) the user can unfold and read first. A report nobody can send in one
+	// step is a report nobody sends. Nothing leaves the app but by that press, and the full
+	// snapshot also goes to the clipboard, since a link has a length (`diag/issue-link.ts`).
 	import DialogShell from './DialogShell.svelte';
 	import { _ } from '#lib/i18n/index.ts';
 	import { toast } from '#lib/toast/toast.ts';

@@ -240,7 +240,7 @@
 				...(draft.higher_level !== undefined ? { higher_level: draft.higher_level } : {}),
 				...(draft.instance_name !== undefined ? { instance_name: draft.instance_name } : {}),
 			});
-			await deleteDraft(getUserStorage(), target); // saved → the cached draft is now redundant
+			await deleteDraft(getUserStorage(), target); // saved → the cached draft is redundant
 			baseline = JSON.stringify(draft); // prevent the auto-save effect from re-spawning it
 			await reloadContent();
 			toast($_('translate.notice.saved'));
