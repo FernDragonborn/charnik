@@ -100,7 +100,7 @@
 - [~] **E4 · the spells whose effect is still only prose.** A cast leaves the spell's own effect
   tokens on the caster (`../internals/rules-core.md` ▸ Spellcasting), and the row of a spell that
   rolls nothing is captioned from those tokens, resolved against the sheet
-  (`combat/effects-view.ts` ▸ `effectsCaption`) — so a spell says what it does because its data
+  (`combat/effect-tags.ts` ▸ `effectsCaption`) — so a spell says what it does because its data
   does. 25 spells of the 2024 pack and 24
   of the 2014 one carry tokens — Haste doubling Speed (`double`) and Heroism's Temporary Hit Points each
   turn (`on_event:turn_start:temp_hp`) among them — each typed from the sentence of its own text that states it.

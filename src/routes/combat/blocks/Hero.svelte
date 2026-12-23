@@ -18,8 +18,8 @@
 
 	// inRail: the wide desktop's rail stacks the name over the hit points (COMBAT-RAIL)
 	let { c, s, inRail = false }: { c: Character; s: CharacterSheet; inRail?: boolean } = $props();
-	const className = $derived(combat.className);
-	const speciesName = $derived(combat.speciesName);
+	const className = $derived(combat.heading.className);
+	const speciesName = $derived(combat.heading.speciesName);
 	const xp = $derived(combat.experience.progress);
 	const number = (n: number) => n.toLocaleString(app.activeLocale);
 </script>
@@ -45,13 +45,13 @@
 				<!-- at the cap the same control edits: there is no other way into a level-20 build -->
 				<button
 					class="levelup"
-					class:due={combat.canLevelUp && xp?.levelDue}
-					use:provenance={combat.canLevelUp
+					class:due={combat.heading.canLevelUp && xp?.levelDue}
+					use:provenance={combat.heading.canLevelUp
 						? $_(xp?.levelDue ? 'combat.hero.levelEarned' : 'combat.hero.levelUpTo', {
 								values: { level: s.level + 1 },
 							})
 						: $_('combat.hero.editCharacter')}
-					onclick={() => openInBuilder(c, combat.canLevelUp ? 'levelup' : 'edit')}
+					onclick={() => openInBuilder(c, combat.heading.canLevelUp ? 'levelup' : 'edit')}
 				>
 					{$_('combat.hero.level')}
 					<b>{s.level}</b>

@@ -180,7 +180,7 @@ carries a token only for an effect its own text states on its target — Mage Ar
 Shield's +5 — and a spell whose effect needs a choice or a word the vocabulary lacks stays prose
 (`work/content.md` ▸ E4). The model is self-only: a spell laid on someone else still lands here.
 **The row of a spell that rolls nothing is captioned from those tokens**, resolved against the sheet
-(`combat/effects-view.ts` ▸ `effectsCaption`): "AC = 15" is this character's Mage Armor. No list of
+(`combat/effect-tags.ts` ▸ `effectsCaption`): "AC = 15" is this character's Mage Armor. No list of
 spell names says what a spell does; a row with no tokens reads as utility.
 
 **Upcasting is one `upcast` column of `kind:formula` tokens**, parsed by the effect grammar. Four
@@ -279,7 +279,7 @@ one of the abilities in `spell_abilities`, contributes no spell slots and can co
 profiles. `spell_slots:resource_only` restricts leveled spells to their linked pools unless a
 second source teaches the same spell. A pool selector such as `hellish_rebuke@2` gives the level
 of its free cast. A plain cast pays from that pool first while it has a use left (`castPayer`,
-`usesLeftFor` in `play/cast.ts`), and a slot only when one is chosen or the uses are gone; the play
+`usesLeftFor` in `play/cast-payment.ts`), and a slot only when one is chosen or the uses are gone; the play
 screen shows the uses beside the spell's name. SRD 5.2.1's species say the spell may also be cast
 "using any spell slots you have", so their rows carry no `resource_only`. `swap_cantrip` and `swap_cantrip_list` open a replacement from the named class
 list on a Long Rest; `cantrip_choice` names the class list the player picks one cantrip from at

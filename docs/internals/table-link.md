@@ -494,8 +494,9 @@ plays which: a condition or a spell of one name may work differently in each.
 - `src/lib/table-link/` — `types.ts` (the seam), `wire-schema.ts` (what a peer is believed to have
   said), `view.ts` (the table's view of a character), `tauri.ts` and `noop.ts` (the two
   implementations), `provider.ts` (the one place one is chosen).
-- `src/routes/table/` — `table-view-model.svelte.ts` (`TableVM`: the seat this app holds, who a GM
-  has seated and what was asked of them), `player-requests.svelte.ts` (`PlayerRequests`: what a
+- `src/routes/table/` — `table-view-model.svelte.ts` (`TableVM`: the seat this app holds and who a GM
+  has seated), `table-asks.svelte.ts` (`TableAsks`: what the GM asked and what came back),
+  `table-publishing.svelte.ts` (`TablePublishing`: the open character and its rolls told to the table), `player-requests.svelte.ts` (`PlayerRequests`: what a
   player's app does with a request), `requested-roll.ts` (the roll a request asks for, read back),
   `table-log.svelte.ts` (`TableLog`: the table's log as this app holds it) and the screen over
   them, above. `components/settings/TableSettings.svelte` is the relay setting.

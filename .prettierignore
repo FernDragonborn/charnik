@@ -1,5 +1,5 @@
 node_modules
-build
+/build
 .svelte-kit
 src-tauri/target
 src-tauri/table-link-web/target

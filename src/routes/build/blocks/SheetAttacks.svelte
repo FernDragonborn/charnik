@@ -48,7 +48,7 @@
 		);
 
 	const attacks = $derived(
-		b.sheet && b.graph ? computeAttacks(b.assembled, b.sheet, b.graph, app.activeLocale) : []
+		b.sheet && b.graph ? computeAttacks(b.assembled, b.sheet, b.graph, app.activeLocale) : [],
 	);
 	// the sheet's folded value, not a sum over raw facts: Extra Attack RAISES the number and does
 	// not stack across classes, which only the fold's set-with-floor gets right.
@@ -68,17 +68,19 @@
 				class:accent={b.inspector.isOpen({ id: 'masteries' })}
 				data-inspected={b.inspector.isOpen({ id: 'masteries' }) || undefined}
 				onclick={() => b.inspector.toggle({ id: 'masteries' })}
-				>{$_('build.masteries.picks', {
-					values: { chosen: b.masteryPicks.picks.length, cap: b.masteryPicks.cap }
-				})}</button
 			>
+				{$_('build.masteries.picks', {
+					values: { chosen: b.masteryPicks.picks.length, cap: b.masteryPicks.cap },
+				})}
+			</button>
 		{/if}
 		<button
 			class="pill-btn"
 			class:accent={b.inspector.isOpen({ id: 'inventory' })}
 			onclick={() => b.inspector.toggle({ id: 'inventory' })}
-			>{$_('build.attacks.equipment')}</button
 		>
+			{$_('build.attacks.equipment')}
+		</button>
 	</div>
 
 	{#if attacks.length}
@@ -100,9 +102,7 @@
 					<span class="hit" role="cell">{signed(a.toHit)}</span>
 					<span class="dmg" role="cell">{formatDamageParts(a.damageParts, $_)}</span>
 					<!-- the cell explains the properties it names: the word alone says nothing a player can use -->
-					<span class="ameta" role="cell" use:provenance={notesExplanation(a)}
-						>{notesText(a)}</span
-					>
+					<span class="ameta" role="cell" use:provenance={notesExplanation(a)}>{notesText(a)}</span>
 				</div>
 			{/each}
 		</div>

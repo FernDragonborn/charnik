@@ -25,7 +25,12 @@
 	const picking = new InstancePicking({
 		scope: () =>
 			b.graph
-				? { graph: b.graph, system: b.draft.system, locale: app.activeLocale, isActive: isRowActive }
+				? {
+						graph: b.graph,
+						system: b.draft.system,
+						locale: app.activeLocale,
+						isActive: isRowActive,
+					}
 				: null,
 		carried: () => b.draft.inventory.map((i) => i.item),
 		add: b.inventory.add,

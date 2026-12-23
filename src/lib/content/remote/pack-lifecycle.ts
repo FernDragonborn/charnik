@@ -35,13 +35,9 @@ import {
 	type GithubRepo,
 } from './github';
 import { diffPack } from './diff';
-import {
-	applyPackUpdate,
-	duringPackWrite,
-	pluginsIn,
-	removeStaging,
-	type ApplyResult,
-} from './install';
+import { applyPackUpdate, type ApplyResult } from './install';
+import { pluginsIn } from './pack-claims';
+import { duringPackWrite, removeStaging } from './pack-swap';
 import {
 	updates,
 	fail,

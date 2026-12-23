@@ -122,7 +122,13 @@ function spellTodos(d: BuildTodoInput): BuildTodo[] {
 		];
 		const book = pc.profile.spellbook;
 		if (pc.bookCounts && book)
-			short.push([pc.bookCounts.cap - pc.bookCounts.learned, 'spellbookLearn', 'spellbookOver', canPick(false), false]);
+			short.push([
+				pc.bookCounts.cap - pc.bookCounts.learned,
+				'spellbookLearn',
+				'spellbookOver',
+				canPick(false),
+				false,
+			]);
 		short.push([
 			pc.profile.preparedCap - pc.leveledChosen,
 			book ? 'spellbookPrepare' : 'spells',
@@ -134,7 +140,10 @@ function spellTodos(d: BuildTodoInput): BuildTodo[] {
 			if (delta > 0)
 				out.push({
 					kind: 'spells',
-					key: named && (underKey === 'spells' || underKey === 'cantrips') ? `${underKey}For` : underKey,
+					key:
+						named && (underKey === 'spells' || underKey === 'cantrips')
+							? `${underKey}For`
+							: underKey,
 					values: { count: delta, ...values },
 					required: pickable,
 					profileId,
@@ -182,14 +191,6 @@ const featTodo = (slot: OpenFeatSlot) => ({
 	},
 });
 
-/**
- * Everything still unfinished about a draft, in the order a player would fix it. Pure and
- * locale-free — each line is a catalog key plus its values, translated where it is rendered.
- *
- * A character is not necessarily built at level 1: every slot the chosen levels opened (subclass,
- * each ASI/feat level) is its own line, so levelling straight to 8 cannot silently skip three
- * choices.
- */
 /** The six scores' lines: points unspent, array values not given out, boosts not placed. */
 function abilityTodos(d: BuildTodoInput): BuildTodo[] {
 	const out: BuildTodo[] = [];
@@ -240,20 +241,53 @@ function kitTodos(d: BuildTodoInput): BuildTodo[] {
 	return out;
 }
 
-export function buildTodos(d: BuildTodoInput): BuildTodo[] {
-	const out: BuildTodo[] = [];
-	const need = (ok: boolean, kind: TodoKind) => {
-		if (!ok) out.push({ kind, key: kind, required: true });
-	};
+/** One line for a count still owed, or none. */
+const countTodo = (kind: TodoKind, key: string, count: number, required = true): BuildTodo[] =>
+	count > 0 ? [{ kind, key, values: { count }, required }] : [];
 
-	need(!!d.name.trim(), 'name');
-	need(d.hasSpecies, 'species');
-	need(!d.needsSpeciesOption, 'speciesOption');
-	need(d.hasClass, 'class');
-	need(d.hasBackground, 'background');
+/** Who the character is, in the order it is asked. */
+function originTodos(d: BuildTodoInput): BuildTodo[] {
+	const answered: [TodoKind, boolean][] = [
+		['name', !!d.name.trim()],
+		['species', d.hasSpecies],
+		['speciesOption', !d.needsSpeciesOption],
+		['class', d.hasClass],
+		['background', d.hasBackground],
+	];
+	return answered.flatMap(([kind, ok]) => (ok ? [] : [{ kind, key: kind, required: true }]));
+}
+
+/** The feats' lines: every open slot, and what a granted origin feat still asks. */
+function featTodos(d: BuildTodoInput): BuildTodo[] {
+	const out: BuildTodo[] = d.openFeatSlots.map((slot) => ({
+		kind: 'feat',
+		...featTodo(slot),
+		slotKey: slot.key,
+		level: slot.level,
+		required: true,
+	}));
+	if (d.originFeat.owed > 0)
+		out.push({
+			kind: 'originFeat',
+			key: 'originFeat',
+			values: { feat: d.originFeat.name, count: d.originFeat.owed },
+			required: true,
+		});
+	return out;
+}
+
+/**
+ * Everything still unfinished about a draft, in the order a player would fix it. Pure and
+ * locale-free — each line is a catalog key plus its values, translated where it is rendered.
+ *
+ * A character is not necessarily built at level 1: every slot the chosen levels opened (subclass,
+ * each ASI/feat level) is its own line, so levelling straight to 8 cannot silently skip three
+ * choices.
+ */
+export function buildTodos(d: BuildTodoInput): BuildTodo[] {
+	const out = originTodos(d);
 	if (d.levelOwed !== null)
 		out.push({ kind: 'levelUp', key: 'levelUp', values: { level: d.levelOwed }, required: true });
-
 	for (const s of d.openSubclasses)
 		out.push({
 			kind: 'subclass',
@@ -263,67 +297,18 @@ export function buildTodos(d: BuildTodoInput): BuildTodo[] {
 			level: s.level,
 			required: true,
 		});
-	out.push(...abilityTodos(d));
-	const needSkills = d.classSkillCount - d.skillChosenCount;
-	if (needSkills > 0)
-		out.push({ kind: 'skills', key: 'skills', values: { count: needSkills }, required: true });
-	if (d.languagesOwed.count > 0)
-		out.push({
-			kind: 'languages',
-			key: 'languages',
-			values: { count: d.languagesOwed.count },
-			required: d.languagesOwed.required,
-		});
-	if (d.classToolsOwed > 0)
-		out.push({
-			kind: 'tools',
-			key: 'classTools',
-			values: { count: d.classToolsOwed },
-			required: true,
-		});
-	if (d.speciesSkillsOwed > 0)
-		out.push({
-			kind: 'skills',
-			key: 'speciesSkills',
-			values: { count: d.speciesSkillsOwed },
-			required: true,
-		});
-	if (d.masteriesOwed > 0)
-		out.push({
-			kind: 'masteries',
-			key: 'masteries',
-			values: { count: d.masteriesOwed },
-			required: true,
-		});
-	if (d.formsOwed > 0)
-		out.push({
-			kind: 'forms',
-			key: 'forms',
-			values: { count: d.formsOwed },
-			required: true,
-		});
-	if (d.optionsOwed > 0)
-		out.push({
-			kind: 'options',
-			key: 'options',
-			values: { count: d.optionsOwed },
-			required: true,
-		});
-	for (const slot of d.openFeatSlots)
-		out.push({
-			kind: 'feat',
-			...featTodo(slot),
-			slotKey: slot.key,
-			level: slot.level,
-			required: true,
-		});
-	if (d.originFeat.owed > 0)
-		out.push({
-			kind: 'originFeat',
-			key: 'originFeat',
-			values: { feat: d.originFeat.name, count: d.originFeat.owed },
-			required: true,
-		});
-	out.push(...spellTodos(d), ...kitTodos(d));
-	return out;
+	return [
+		...out,
+		...abilityTodos(d),
+		...countTodo('skills', 'skills', d.classSkillCount - d.skillChosenCount),
+		...countTodo('languages', 'languages', d.languagesOwed.count, d.languagesOwed.required),
+		...countTodo('tools', 'classTools', d.classToolsOwed),
+		...countTodo('skills', 'speciesSkills', d.speciesSkillsOwed),
+		...countTodo('masteries', 'masteries', d.masteriesOwed),
+		...countTodo('forms', 'forms', d.formsOwed),
+		...countTodo('options', 'options', d.optionsOwed),
+		...featTodos(d),
+		...spellTodos(d),
+		...kitTodos(d),
+	];
 }

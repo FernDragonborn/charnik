@@ -16,7 +16,7 @@ import { NOTE_KEY, nameFields, type RollName } from '#lib/combat/roll.ts';
 import { ROLL_SWING, type RollSwing } from '#lib/combat/row-menu.ts';
 import { SPELL_OUTCOME, saidNote, spellRollName, type SpellOutcomeKind } from './spell-roll-name';
 import type { CharacterSheet } from '#lib/character/derive.ts';
-import type { SpellcastingClass } from '#lib/character/spellcasting.ts';
+import type { SpellcastingClass } from '#lib/character/spell-attribution.ts';
 import {
 	wantsTray,
 	netAdvantage,

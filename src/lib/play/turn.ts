@@ -6,7 +6,7 @@
  */
 import { LOG_KIND } from '#lib/character/log-kind.ts';
 import { pipClick, type ActionSlot } from '#lib/combat/roll.ts';
-import { isEffectExpired } from '#lib/combat/effects-view.ts';
+import { isEffectExpired } from '#lib/combat/effect-duration.ts';
 import type { Character, CharacterPlay } from '#lib/character/schema.ts';
 import type { CharacterSheet } from '#lib/character/derive.ts';
 import { endEffects } from './effects';

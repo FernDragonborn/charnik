@@ -3,7 +3,7 @@ import type { SpellAccess } from '../content/spellAccess';
 import { ISSUE_KEY, type EffectIssue } from '../effects/token-parser';
 import type { Ability } from '../rules/core';
 import type { Character } from './schema';
-import type { SpellcastingClass } from './spellcasting';
+import type { SpellcastingClass } from './spell-attribution';
 
 /** One rung of a feat's spell grant: how many spells of that level it teaches. */
 export interface FeatSpellGrant {

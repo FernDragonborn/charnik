@@ -40,7 +40,10 @@ import {
 import type { BuildVM } from './build-view-model.svelte';
 import { WIELDED_CATEGORY, WORN_SLOT } from '#lib/character/inventory.ts';
 
-export type StartingKitHost = Pick<BuildVM, 'draft' | 'graph' | 'edit' | 'row' | 'backgroundRow' | 'sheet'>;
+export type StartingKitHost = Pick<
+	BuildVM,
+	'draft' | 'graph' | 'edit' | 'row' | 'origin' | 'sheet'
+>;
 
 /** One source's kit as the pane draws it. */
 export interface KitView {
@@ -70,7 +73,9 @@ export class StartingKitPicks {
 
 	private items = $derived.by(() => {
 		const { graph, draft } = this.host();
-		return graph ? kitItemsById(graph, draft.system, isRowActive) : new Map<string, LoadedRowOf<'item'>>();
+		return graph
+			? kitItemsById(graph, draft.system, isRowActive)
+			: new Map<string, LoadedRowOf<'item'>>();
 	});
 
 	kits = $derived.by<KitView[]>(() => {
@@ -79,11 +84,12 @@ export class StartingKitPicks {
 		const out: KitView[] = [];
 		const sources: [KitSource, LoadedRow | undefined][] = [
 			[KIT_SOURCE.class, host.row(host.draft.classes[0]?.classId ?? null)],
-			[KIT_SOURCE.background, host.backgroundRow],
+			[KIT_SOURCE.background, host.origin.backgroundRow],
 		];
 		for (const [source, row] of sources) {
 			const lines = kitOf(row);
-			if (row && lines.length) out.push({ source, row, lines, taken: host.draft.startingKits[source] });
+			if (row && lines.length)
+				out.push({ source, row, lines, taken: host.draft.startingKits[source] });
 		}
 		return out;
 	});
@@ -100,7 +106,8 @@ export class StartingKitPicks {
 		return out;
 	});
 
-	private kitOf = (source: KitSource): KitView | undefined => this.kits.find((k) => k.source === source);
+	private kitOf = (source: KitSource): KitView | undefined =>
+		this.kits.find((k) => k.source === source);
 
 	itemRow = (id: string): LoadedRowOf<'item'> | undefined => this.items.get(id);
 	itemName = (id: string): string => {
@@ -152,10 +159,15 @@ export class StartingKitPicks {
 
 	take = (source: KitSource, line: number, alternative: number): void => {
 		const kit = this.kitOf(source);
-		if (kit) takeAlternative(this.host().draft, { source, scope: this.scopeOf(kit) }, line, alternative);
+		if (kit)
+			takeAlternative(this.host().draft, { source, scope: this.scopeOf(kit) }, line, alternative);
 	};
 	putBack = (source: KitSource): void => dropKit(this.host().draft, source);
-	answer = (source: KitSource, at: { line: number; part: number; n: number }, ref: string): void => {
+	answer = (
+		source: KitSource,
+		at: { line: number; part: number; n: number },
+		ref: string,
+	): void => {
 		const kit = this.kitOf(source);
 		if (kit) answerPick(this.host().draft, { source, scope: this.scopeOf(kit) }, at, ref);
 	};

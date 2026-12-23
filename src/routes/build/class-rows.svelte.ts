@@ -42,7 +42,11 @@ export class ClassRows {
 	/** That row as the character arrived with it, or `undefined` for a row added since. */
 	private settledRow = (i: number) => {
 		const rowId = this.host().draft.classes[i]?.rowId;
-		return rowId ? this.host().settledIn('classes')?.classes.find((c) => c.rowId === rowId) : undefined;
+		return rowId
+			? this.host()
+					.settledIn('classes')
+					?.classes.find((c) => c.rowId === rowId)
+			: undefined;
 	};
 	/** Can this row's level go DOWN? Never below the level the character has already played. */
 	canLowerLevel = (i: number): boolean =>
@@ -85,8 +89,10 @@ export class ClassRows {
 		// summed here rather than borrowed from `totalLevel`, whose `|| 1` is a DISPLAY floor: with no
 		// class held anywhere it reads 1 instead of 0, so taking the first class computed as level + 1
 		// and a row the stepper had walked to 20 could never be filled at all
-		const others = this.host()
-			.draft.classes.reduce((n, c, j) => n + (c.classId && j !== i ? c.level : 0), 0);
+		const others = this.host().draft.classes.reduce(
+			(n, c, j) => n + (c.classId && j !== i ? c.level : 0),
+			0,
+		);
 		return others + (this.host().classPicks.get(id)?.level ?? row?.level ?? 1);
 	}
 	setSubclass = (i: number, id: string | null) => {

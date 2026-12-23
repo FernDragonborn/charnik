@@ -40,8 +40,8 @@
 			<SectionRules section="spells" />
 			<span class="spacer"></span>
 			{#each casting.classes as c (c.classEffectiveId)}
-				<span class="trail"
-					>{$_('build.spells.casterMeta', {
+				<span class="trail">
+					{$_('build.spells.casterMeta', {
 						values: {
 							class: c.className,
 							ability: abilityShortLabel(c.ability, $_),
@@ -49,18 +49,23 @@
 								c.spellbook
 									? 'build.spells.styleSpellbook'
 									: c.prepareStyle === 'known'
-									? 'build.spells.styleKnown'
-									: 'build.spells.stylePrepared',
+										? 'build.spells.styleKnown'
+										: 'build.spells.stylePrepared',
 							),
 							chosen:
 								b.spellPicks.picker.find((p) => p.profile.classEffectiveId === c.classEffectiveId)
 									?.leveledChosen ?? 0,
 							cap: c.preparedCap,
 						},
-					})}</span
-				>
+					})}
+				</span>
 			{/each}
-			<button class="pill-btn" class:accent={b.inspector.isOpen({ id: 'spells' })} data-inspected={b.inspector.isOpen({ id: 'spells' }) || undefined} onclick={open}>
+			<button
+				class="pill-btn"
+				class:accent={b.inspector.isOpen({ id: 'spells' })}
+				data-inspected={b.inspector.isOpen({ id: 'spells' }) || undefined}
+				onclick={open}
+			>
 				{$_('build.spells.choose')}
 			</button>
 		</div>
@@ -89,9 +94,9 @@
 			{#if !casting.pools.length}
 				<!-- "yet" is a promise, and a character who casts only because a FEAT taught them will
 				     never be given slots by it — no caster level means nothing is on its way. -->
-				<span class="tag muted"
-					>{$_(casting.casterLevel ? 'build.spells.noSlots' : 'build.spells.noSlotsEver')}</span
-				>
+				<span class="tag muted">
+					{$_(casting.casterLevel ? 'build.spells.noSlots' : 'build.spells.noSlotsEver')}
+				</span>
 			{/if}
 			{#if casting.ritualCasting}<span class="tag muted">{$_('build.spells.rituals')}</span>{/if}
 		</div>
@@ -101,11 +106,11 @@
 				{#each byLevel as g (g.level)}
 					<div class="group">
 						<div class="sectlab">
-							<span
-								>{g.level === 0
+							<span>
+								{g.level === 0
 									? $_('build.spells.groupCantrips')
-									: $_('build.spells.groupLevel', { values: { level: g.level } })}</span
-							>
+									: $_('build.spells.groupLevel', { values: { level: g.level } })}
+							</span>
 						</div>
 						<div class="chips">
 							{#each g.spells as sp (sp.id)}

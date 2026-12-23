@@ -74,11 +74,12 @@
 	}
 
 	const collapsed = $derived(combat.layout.collapsed);
-	const groupByLabel = $derived(combat.groupByLabel);
+	const groupByLabel = $derived(combat.spellList.groupByLabel);
 	const moveLabel = $derived(
 		$_('combat.panel.moveHandle', { values: { panel: $_(`combat.panel.${pid}`) } }),
 	);
-	const { openMenu, cycleGroupBy } = combat;
+	const { openMenu } = combat;
+	const { cycleGroupBy } = combat.spellList;
 	const autoCalcLabel = $derived(
 		`${$_('combat.panel.autoCalc')} · ${$_(c.play.autoCalc ? 'combat.controls.on' : 'combat.controls.off')}`,
 	);
@@ -150,9 +151,9 @@
 			onclick={(e) => openMenu('inventoryview', e)}
 		/>
 	{:else if pid === 'spells' && s.spellcasting.classes.length}
-		<span class="prepared-count"><PreparedCaps tallies={combat.preparedTallies} /></span>
+		<span class="prepared-count"><PreparedCaps tallies={combat.spellList.preparedTallies} /></span>
 
-		{#if combat.spellGroups.some((group) => group.rows.some((row) => row.level > 0))}
+		{#if combat.spellList.spellGroups.some((group) => group.rows.some((row) => row.level > 0))}
 			<ChangeButton
 				what={$_('combat.panel.spells')}
 				choosing={combat.casting.isPreparing}

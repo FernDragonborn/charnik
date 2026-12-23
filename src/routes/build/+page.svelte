@@ -89,7 +89,9 @@
 		const char = slug ? await loadCharacterBySlug(slug) : null;
 		if (slug && !char) {
 			// a level-up of a save that does not read is not a new blank character
-			toast($_('roster.cannotOpen', { values: { name: slug } }), { description: $_('roster.cannotOpenBody') });
+			toast($_('roster.cannotOpen', { values: { name: slug } }), {
+				description: $_('roster.cannotOpenBody'),
+			});
 
 			void goto(resolve(''));
 
@@ -100,11 +102,13 @@
 		const edited = char ?? (record?.of ? await loadCharacterBySlug(record.of) : null);
 		if (edited) {
 			build.hydrate(edited);
-			const waiting = record?.of === edited.id ? record : await findDraftOf(getUserStorage(), edited.id);
+			const waiting =
+				record?.of === edited.id ? record : await findDraftOf(getUserStorage(), edited.id);
 			if (waiting) build.resumeEdit(waiting);
 			// opened from Level up: the level to place is the first question, not a + to find
 			if (page.url.searchParams.has('levelup')) build.levelUp.begin();
-		} else if (record) build.hydrateDraft(record); // a new build, or an edit whose character is gone
+		} else if (record)
+			build.hydrateDraft(record); // a new build, or an edit whose character is gone
 		else build.reset(); // no draft by that id: deleted from another window, or hand-edited into nonsense
 	});
 
@@ -133,7 +137,7 @@
 		const onKey = (event: KeyboardEvent) => {
 			if (!(event.ctrlKey || event.metaKey) || event.altKey) return;
 			if (event.target instanceof Element && event.target.closest('input, textarea')) return;
-			const redo = event.code === 'KeyY' || event.code === 'KeyZ' && event.shiftKey;
+			const redo = event.code === 'KeyY' || (event.code === 'KeyZ' && event.shiftKey);
 			if (!redo && event.code !== 'KeyZ') return;
 			event.preventDefault();
 			if (redo) build.history.redo();
@@ -208,7 +212,7 @@
 				</div>
 				<SheetInventory />
 				<SheetStory />
-				<ReviewBar create={create} discard={discardEdit} {isFolded} />
+				<ReviewBar {create} discard={discardEdit} {isFolded} />
 			</div>
 
 			<aside
@@ -222,7 +226,6 @@
 		</div>
 	</section>
 {/if}
-
 
 <style>
 	/* the page owns the viewport height; each pane scrolls on its own (min-height:0), so the sheet

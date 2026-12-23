@@ -4,7 +4,8 @@ import { loadPacks } from '../../test-support/real-content';
 import type { ContentGraph } from '#lib/content/loader.ts';
 import { SYSTEMS, characterSchema } from '#lib/character/schema.ts';
 import { build } from './build-view-model.svelte';
-import { draftFromCharacter, newClassRow, parseDraftState } from './draft';
+import { draftFromCharacter, newClassRow } from './draft';
+import { parseDraftState } from './draft-schema';
 import type { InspectorTarget } from './inspector-specs';
 
 const WIZARD = 'wizard';
@@ -98,8 +99,8 @@ describe('builder feat spell ownership', () => {
 		const feat = build.feats.featOptionsFor(4).find((row) => row.id === MAGIC_INITIATE);
 		if (!slot || !feat) throw new Error('Missing spell-teaching feat slot');
 		build.feats.setSlotFeat(slot.key, feat.effectiveId);
-		build.feats.setFeatSpellList(slot.key, WIZARD);
-		build.feats.setFeatSpellAbility(slot.key, 'int');
+		build.feats.spells.setFeatSpellList(slot.key, WIZARD);
+		build.feats.spells.setFeatSpellAbility(slot.key, 'int');
 		build.spellPicks.profileId = `${feat.effectiveId}.${slot.key}`;
 		const spell = build.spellPicks.active?.groups.find((group) => group.level === 1)?.spells[0];
 		if (!spell) throw new Error('Missing first-level feat spell');
@@ -139,9 +140,9 @@ describe('builder feat spell ownership', () => {
 	it('retains spells when changing ability and drops them when changing the list or feat', () => {
 		const { key, ref } = prepareFeat();
 		build.spellPicks.toggleForActive(ref);
-		build.feats.setFeatSpellAbility(key, 'wis');
+		build.feats.spells.setFeatSpellAbility(key, 'wis');
 		expect(build.draft.slotFeatSpells[key]?.spells).toEqual([ref]);
-		build.feats.setFeatSpellList(key, CLERIC);
+		build.feats.spells.setFeatSpellList(key, CLERIC);
 		expect(build.draft.slotFeatSpells[key]?.spells).toEqual([]);
 		build.feats.setSlotFeat(key, '');
 		expect(build.draft.slotFeatSpells[key]).toBeUndefined();
@@ -159,9 +160,9 @@ describe('builder feat spell ownership', () => {
 			build.assembled.build.featSpells.find((choice) => choice.key === key)?.spells,
 		).toBeUndefined();
 		expect(build.assembled.build.spells).toEqual(saved.build.spells);
-		build.feats.setFeatSpellAbility(key, 'wis');
-		build.feats.setFeatSpellList(key, WIZARD);
-		expect(build.feats.featSpellChoiceFor(key)?.spells).toBeUndefined();
+		build.feats.spells.setFeatSpellAbility(key, 'wis');
+		build.feats.spells.setFeatSpellList(key, WIZARD);
+		expect(build.feats.spells.featSpellChoiceFor(key)?.spells).toBeUndefined();
 		expect(build.spellPicks.activeHeld).not.toContain(ref);
 		build.spellPicks.toggleForActive(ref);
 		expect(build.draft.slotFeatSpells[key]?.spells).toEqual([ref]);

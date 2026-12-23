@@ -48,7 +48,7 @@ async function druid(level: number, circle = false): Promise<Character> {
 	return combat.character;
 }
 
-const option = (id: string) => combat.resourceOptions.find((o) => o.id === id);
+const option = (id: string) => combat.granted.resourceOptions.find((o) => o.id === id);
 /** The question an option is waiting on — read through a call, since a test also clears it. */
 const question = () => combat.executor.asking;
 const levelOneSlots = () =>

@@ -10,7 +10,7 @@
  */
 import { detectPlatform, Platform, getUserStorage } from '#lib/storage/provider.ts';
 import { isPackFile } from './remote/github';
-import { isPackWriteInFlight } from './remote/install';
+import { isPackWriteInFlight } from './remote/pack-swap';
 import { autoAdoptDrift } from './review.svelte';
 import { reloadContent } from './store.svelte';
 

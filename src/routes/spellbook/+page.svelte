@@ -39,7 +39,7 @@
 	import SlotPips from '#lib/components/SlotPips.svelte';
 	import { combat } from '../combat/combat-view-model.svelte';
 	import { prepState, spellRow } from '#lib/combat/spells.ts';
-	import { casterForSpell } from '#lib/character/spellcasting.ts';
+	import { casterForSpell } from '#lib/character/spell-attribution.ts';
 	import { PACT_SLOT_KEY, spellbookCopyCost } from '#lib/rules/spellcasting.ts';
 	import { provenance } from '#lib/actions/provenance.ts';
 	import { backCloses } from '#lib/actions/back-closes.ts';

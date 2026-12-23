@@ -39,9 +39,9 @@
 					use:provenance={bodyOf(row)}
 					onclick={() => b.formPicks.toggle(choice, row.effectiveId)}
 				>
-					{rowName(row)}<span class="rating gold"
-						>{$_('build.forms.rating', { values: { rating: row.data.cr ?? '—' } })}</span
-					>
+					{rowName(row)}<span class="rating gold">
+						{$_('build.forms.rating', { values: { rating: row.data.cr ?? '—' } })}
+					</span>
 				</button>
 			{/each}
 		</div>

@@ -15,16 +15,10 @@ import {
 	FILE_CHANGE,
 	type PackDiff,
 } from './diff';
-import {
-	applyPackUpdate,
-	cachePath,
-	isPackWriteInFlight,
-	isStaged,
-	pluginsIn,
-	pruneCache,
-	recoverInterruptedApply,
-	stagePackUpdate,
-} from './install';
+import { applyPackUpdate } from './install';
+import { pluginsIn } from './pack-claims';
+import { cachePath, isStaged, pruneCache, stagePackUpdate } from './pack-staging';
+import { isPackWriteInFlight, recoverInterruptedApply } from './pack-swap';
 import { hasRollback, rollbackPack, ROLLBACK_MODE } from './rollback';
 import { listTranslationBackups } from '../translation-backups';
 import type { RemotePack } from './github';

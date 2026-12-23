@@ -35,7 +35,12 @@ function scene({
 		height: '400px',
 		direction: rtl ? 'rtl' : 'ltr',
 	});
-	const entry = box({ left: `${pickerLeft}px`, top: `${entryTop}px`, width: '80px', height: '20px' });
+	const entry = box({
+		left: `${pickerLeft}px`,
+		top: `${entryTop}px`,
+		width: '80px',
+		height: '20px',
+	});
 	entry.dataset.entry = ENTRY_REF;
 	picker.append(entry);
 	const card = box({ minWidth: `${CARD_WIDTH}px`, minHeight: '100px' });
@@ -81,8 +86,9 @@ describe('placeCard', () => {
 		document.body.innerHTML = '';
 		const low = scene({ pickerLeft: 140, entryTop: window.innerHeight - 5 });
 		placeCard(low.card, low.entry, low.picker);
-		expect(Number.parseInt(low.card.style.top, 10) + low.card.getBoundingClientRect().height).
-			toBeLessThanOrEqual(window.innerHeight - MARGIN);
+		expect(
+			Number.parseInt(low.card.style.top, 10) + low.card.getBoundingClientRect().height,
+		).toBeLessThanOrEqual(window.innerHeight - MARGIN);
 	});
 
 	it('caps its height to the viewport, so a long article scrolls inside it', () => {
@@ -99,7 +105,16 @@ describe('a picker that keeps a place for the article', () => {
 		const LIST_AND_PLACE = 360;
 		const dock = document.createElement('div');
 		dock.dataset.articleDock = '';
-		Object.assign(dock.style, { position: 'fixed', left: '20px', top: '90px', width: `${LIST_AND_PLACE}px`, height: '300px', boxSizing: 'border-box', paddingInlineEnd: `${LIST_AND_PLACE - PICKER_WIDTH}px`, direction: rtl ? 'rtl' : 'ltr' });
+		Object.assign(dock.style, {
+			position: 'fixed',
+			left: '20px',
+			top: '90px',
+			width: `${LIST_AND_PLACE}px`,
+			height: '300px',
+			boxSizing: 'border-box',
+			paddingInlineEnd: `${LIST_AND_PLACE - PICKER_WIDTH}px`,
+			direction: rtl ? 'rtl' : 'ltr',
+		});
 		dock.style.setProperty('--article-dock', 'beside');
 		document.body.append(dock);
 		dock.append(picker);

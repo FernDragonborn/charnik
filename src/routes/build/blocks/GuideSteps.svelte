@@ -4,7 +4,14 @@
 	// opens it; a press on the bar opens it outright. A finger has no hover, so its first press reads.
 	import { _ } from '#lib/i18n/index.ts';
 	import { build } from '../build-view-model.svelte';
-	import { CHAPTER_STATE, GUIDE_CHAPTERS, chapterNameKey, chapterOf, isClosed, type GuideChapter } from '../guide-steps';
+	import {
+		CHAPTER_STATE,
+		GUIDE_CHAPTERS,
+		chapterNameKey,
+		chapterOf,
+		isClosed,
+		type GuideChapter,
+	} from '../guide-steps';
 	const b = build;
 
 	const now = $derived(b.guide.step ? chapterOf(b.guide.step) : null);
@@ -13,13 +20,15 @@
 	const chapterName = (chapter: GuideChapter) => $_(chapterNameKey(chapter, !!b.edit));
 
 	let told = $state<GuideChapter | null>(null);
-	const toldReading = $derived(b.guideChapters.find(({ chapter }) => chapter === told) ?? null);
+	const toldReading = $derived(
+		b.owed.guideChapters.find(({ chapter }) => chapter === told) ?? null,
+	);
 	/** The first press of a finger only reads: the same press must not also leave the step. */
 	let isReadingPress = false;
 
 	function open(chapter: GuideChapter): void {
 		told = null;
-		b.guideChapter(chapter);
+		b.owed.guideChapter(chapter);
 	}
 </script>
 
@@ -44,16 +53,16 @@
 				values: { step: GUIDE_CHAPTERS.indexOf(now) + 1, total: GUIDE_CHAPTERS.length },
 			})} · <b>{chapterName(now)}</b>
 			{#if inChapter.length > 1 && b.guide.step}
-				<span class="guide-part"
-					>{$_('build.guide.partOf', {
+				<span class="guide-part">
+					{$_('build.guide.partOf', {
 						values: { part: inChapter.indexOf(b.guide.step) + 1, total: inChapter.length },
-					})}</span
-				>
+					})}
+				</span>
 			{/if}
 		</p>
 	{/if}
 	<ol class="guide-bars">
-		{#each b.guideChapters as { chapter, state } (chapter)}
+		{#each b.owed.guideChapters as { chapter, state } (chapter)}
 			<li>
 				<button
 					class="guide-bar {state}"
@@ -68,8 +77,10 @@
 						if (isReadingPress || isClosed(state)) told = chapter;
 						else open(chapter);
 						isReadingPress = false;
-					}}><i></i></button
+					}}
 				>
+					<i></i>
+				</button>
 			</li>
 		{/each}
 	</ol>

@@ -6,7 +6,14 @@ import { describe, it, expect } from 'vitest';
 import { parseStartingKit } from '#lib/content/starting-equipment.ts';
 import { inventoryRow } from '#lib/character/schema.ts';
 import { blankDraft } from './draft';
-import { answerPick, dropKit, picksOwed, takeAlternative, takenCoins, type KitScope } from './starting-kit';
+import {
+	answerPick,
+	dropKit,
+	picksOwed,
+	takeAlternative,
+	takenCoins,
+	type KitScope,
+} from './starting-kit';
 
 const lines = parseStartingKit(
 	'chain_mail | leather_armor + longbow; any.martial + shield | 2*any.martial; 4*handaxe + 10gp | 50gp',
@@ -57,8 +64,18 @@ describe('a starting kit in the draft', () => {
 	it('a pick is carried once answered, and answering again replaces it', () => {
 		const draft = blankDraft();
 		takeAlternative(draft, { source: 'class', scope: scope() }, 1, 1);
-		answerPick(draft, { source: 'class', scope: scope() }, { line: 1, part: 0, n: 1 }, 'item:T:longsword');
-		answerPick(draft, { source: 'class', scope: scope() }, { line: 1, part: 0, n: 1 }, 'item:T:flail');
+		answerPick(
+			draft,
+			{ source: 'class', scope: scope() },
+			{ line: 1, part: 0, n: 1 },
+			'item:T:longsword',
+		);
+		answerPick(
+			draft,
+			{ source: 'class', scope: scope() },
+			{ line: 1, part: 0, n: 1 },
+			'item:T:flail',
+		);
 		expect(carried(draft).filter((ref) => ref === 'item:T:flail')).toHaveLength(1);
 		expect(carried(draft)).not.toContain('item:T:longsword');
 		expect(picksOwed(draft.startingKits.class, lines)).toBe(1);

@@ -8,7 +8,8 @@ import { isStrictIn } from '#lib/character/rule-enforcement.ts';
 import { toast } from '#lib/toast/toast.ts';
 import { t } from '#lib/i18n/index.ts';
 import { buildSpellPicker } from '#lib/build/derive.ts';
-import { casterForSpell, classCasts } from '#lib/character/spellcasting.ts';
+import { classCasts } from '#lib/character/caster-profile.ts';
+import { casterForSpell } from '#lib/character/spell-attribution.ts';
 import { spellsFitBookGrants } from '#lib/rules/spellcasting.ts';
 import { rowName, rowOfType } from './rows';
 import type { BuildVM } from './build-view-model.svelte';
@@ -55,7 +56,7 @@ export class SpellPicks {
 			null,
 	);
 	activeFeat = $derived.by(() =>
-		this.host().feats.featSpellPicks.find(
+		this.host().feats.spells.featSpellPicks.find(
 			(choice) => `${choice.feat}.${choice.key}` === this.active?.profile.classEffectiveId,
 		),
 	);
@@ -63,14 +64,22 @@ export class SpellPicks {
 		const profile = this.active?.profile;
 		const { draft } = this.host();
 		const book = profile?.spellbook;
-		const books = book?.entries.filter((entry) => !this.preparing || entry.prepared || entry.alwaysPrepared) ?? [];
+		const books =
+			book?.entries.filter((entry) => !this.preparing || entry.prepared || entry.alwaysPrepared) ??
+			[];
 		const selected = this.activeFeat
 			? (this.activeFeat.spells ?? [])
 			: draft.selectedSpells.filter((ref) => {
-				if (book) return !this.preparing && this.levelOf(ref) === 0;
-				return !draft.spellbook[ref];
-			});
-		return [...new Set([...selected, ...books.map((entry) => entry.spell), ...(profile?.grantedSpells ?? [])])];
+					if (book) return !this.preparing && this.levelOf(ref) === 0;
+					return !draft.spellbook[ref];
+				});
+		return [
+			...new Set([
+				...selected,
+				...books.map((entry) => entry.spell),
+				...(profile?.grantedSpells ?? []),
+			]),
+		];
 	});
 
 	/** The spells a class feature keeps always prepared (a Domain's, an Oath's) — had, never picked. */
@@ -78,7 +87,9 @@ export class SpellPicks {
 		() =>
 			new Set(
 				this.host()
-					.sheet?.spellcasting.classes.filter((profile) => profile.chosenSpells === undefined || profile.innate)
+					.sheet?.spellcasting.classes.filter(
+						(profile) => profile.chosenSpells === undefined || profile.innate,
+					)
 					.flatMap((profile) => profile.grantedSpells) ?? [],
 			),
 	);
@@ -86,59 +97,44 @@ export class SpellPicks {
 	held = $derived.by(() => [
 		...new Set([
 			...this.host().assembled.build.spells.map((entry) => entry.spell),
-			...this.host().feats.featSpellPicks.flatMap((choice) => choice.spells ?? []),
+			...this.host().feats.spells.featSpellPicks.flatMap((choice) => choice.spells ?? []),
 			...this.granted,
 		]),
 	]);
 
 	toggleForActive = (ref: string) => {
-		if (this.active?.profile.innate) return;
-		const feat = this.activeFeat;
-		if (!feat) {
-			if (this.active?.profile.spellbook && this.levelOf(ref) > 0) {
-				this.toggleBook(ref);
-				return;
-			}
-			if (this.host().draft.spellbook[ref]) {
-				this.sayIfHeldElsewhere(ref);
-				return;
-			}
-			this.toggle(ref);
-			return;
-		}
-		const host = this.host();
-		const current = host.draft.slotFeatSpells[feat.key];
+		const profile = this.active?.profile;
+		if (profile?.innate) return;
+		if (this.activeFeat) this.toggleForFeat(this.activeFeat.key, ref);
+		else if (profile?.spellbook && this.levelOf(ref) > 0) this.toggleBook(ref);
+		else if (this.host().draft.spellbook[ref]) this.sayIfHeldElsewhere(ref);
+		else this.toggle(ref);
+	};
+
+	/** The picks of a feat that teaches spells, held in its slot and under its own caps. */
+	private toggleForFeat(slotKey: string, ref: string): void {
+		const { draft, edit } = this.host();
+		const current = draft.slotFeatSpells[slotKey];
 		if (!current) return;
 		const selected = current.spells ?? [];
-		if (selected.includes(ref)) {
-			if (
-				host.edit &&
-				isStrictIn(host.draft, 'spells') &&
-				host.edit.loaded.slotFeatSpells[feat.key]?.spells?.includes(ref)
-			) {
+		const isSelected = selected.includes(ref);
+		if (isStrictIn(draft, 'spells')) {
+			if (isSelected && edit?.loaded.slotFeatSpells[slotKey]?.spells?.includes(ref)) {
 				toast(t('build.notice.strictKnownSpell'));
 				return;
 			}
-		} else if (
-			isStrictIn(host.draft, 'spells') &&
-			this.active &&
-			this.atCap(
-				current.spells === undefined
-					? { ...this.active, cantripsChosen: 0, leveledChosen: 0 }
-					: this.active,
-				ref,
-			)
-		)
-			return;
-		if (!selected.includes(ref)) this.sayIfHeldElsewhere(ref);
-		host.draft.slotFeatSpells = {
-			...host.draft.slotFeatSpells,
-			[feat.key]: {
-				...current,
-				spells: selected.includes(ref) ? selected.filter((id) => id !== ref) : [...selected, ref],
-			},
-		};
-	};
+			if (!isSelected && this.featIsFull(current.spells, ref)) return;
+		}
+		if (!isSelected) this.sayIfHeldElsewhere(ref);
+		const spells = isSelected ? selected.filter((id) => id !== ref) : [...selected, ref];
+		draft.slotFeatSpells = { ...draft.slotFeatSpells, [slotKey]: { ...current, spells } };
+	}
+
+	private featIsFull(spells: string[] | undefined, ref: string): boolean {
+		if (!this.active) return false;
+		const counted = spells ? this.active : { ...this.active, cantripsChosen: 0, leveledChosen: 0 };
+		return this.atCap(counted, ref);
+	}
 
 	private toggleBook(ref: string): void {
 		const active = this.active;
@@ -149,11 +145,19 @@ export class SpellPicks {
 		const entry = book.entries.find((held) => held.spell === ref);
 		if (this.preparing) {
 			if (!entry || entry.alwaysPrepared) return;
-			if (!entry.prepared && isStrictIn(draft, 'spells') && active.leveledChosen >= profile.preparedCap) {
+			if (
+				!entry.prepared &&
+				isStrictIn(draft, 'spells') &&
+				active.leveledChosen >= profile.preparedCap
+			) {
 				toast(t('combat.notice.preparedFull', { cap: profile.preparedCap }));
 				return;
 			}
-			draft.spellbook[ref] = { ...entry.spellbook, caster: profile.classEffectiveId, prepared: !entry.prepared };
+			draft.spellbook[ref] = {
+				...entry.spellbook,
+				caster: profile.classEffectiveId,
+				prepared: !entry.prepared,
+			};
 			return;
 		}
 		if (entry) {
@@ -164,7 +168,10 @@ export class SpellPicks {
 			this.sayIfHeldElsewhere(ref);
 			return;
 		}
-		const refs = [...book.entries.filter((held) => !held.spellbook?.copied).map((held) => held.spell), ref];
+		const refs = [
+			...book.entries.filter((held) => !held.spellbook?.copied).map((held) => held.spell),
+			ref,
+		];
 		const spells = refs.flatMap((id) => {
 			const row = rowOfType(this.host().graph?.get(id), 'spell');
 			return row ? [{ level: row.data.level, school: row.data.school ?? '' }] : [];
@@ -174,7 +181,10 @@ export class SpellPicks {
 			return;
 		}
 		this.sayIfHeldElsewhere(ref);
-		draft.spellbook[ref] = { caster: profile.classEffectiveId, prepared: edit?.spellFlags.get(ref)?.prepared ?? false };
+		draft.spellbook[ref] = {
+			caster: profile.classEffectiveId,
+			prepared: edit?.spellFlags.get(ref)?.prepared ?? false,
+		};
 		draft.selectedSpells = [...draft.selectedSpells, ref];
 	}
 

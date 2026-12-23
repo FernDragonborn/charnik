@@ -112,7 +112,7 @@
 
 	function send(): void {
 		if (!request || !targets.length) return;
-		void table.ask(
+		void table.asking.ask(
 			targets.map((player) => player.id),
 			request,
 			kind === TABLE_REQUEST.roll ? heldTo : undefined,

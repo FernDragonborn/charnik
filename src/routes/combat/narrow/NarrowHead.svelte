@@ -12,7 +12,7 @@
 	import type { Character } from '#lib/character/schema.ts';
 	import type { CharacterSheet } from '#lib/character/derive.ts';
 	import { signed, why } from '#lib/combat/helpers.ts';
-	import { contributionText } from '#lib/combat/effects-view.ts';
+	import { contributionText } from '#lib/combat/provenance-text.ts';
 	import { shownTrace } from '#lib/combat/shown-trace.ts';
 	import { metres } from '#lib/util/format.ts';
 	import { _ } from '#lib/i18n/index.ts';
@@ -127,7 +127,7 @@
 					aria-expanded={open?.what === OPEN.title}
 					onclick={(e) => toggle(OPEN.title, e)}
 				>
-					<span class="who-classes">{combat.className}</span>
+					<span class="who-classes">{combat.heading.className}</span>
 					<b class="who-name">{c.build.name}<Icon name="chevron-down" size={13} /></b>
 				</button>
 			{/if}

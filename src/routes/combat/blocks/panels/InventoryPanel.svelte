@@ -5,7 +5,7 @@
 	// N1: what the character is carrying, at play time. The builder decides WHAT is owned; this panel
 	// is the four things that change mid-session — equip, attune, how many, use one up — plus the load
 	// bar. Adding an item shares the builder's search because both acts choose from the same content.
-	import Icon from '#lib/components/Icon.svelte';
+	import Icon, { type IconName } from '#lib/components/Icon.svelte';
 	import { playLayout } from '../../play-layout.svelte';
 	import CoinPad from './CoinPad.svelte';
 	import DialogShell from '#lib/components/DialogShell.svelte';
@@ -175,6 +175,9 @@
 		reasking = null;
 		if (row) inv.reanswer(row, answers);
 	};
+
+	const wearIcon = (row: InventoryRow): IconName =>
+		row.item?.row.data.category === 'weapon' ? 'swords' : 'shield';
 </script>
 
 {#if !only}
@@ -391,29 +394,9 @@
 								{$_('combat.inventory.use')}
 							</button>
 						{:else if row.equippable}
-							<ItemSwitch
-								on={row.entry.equipped}
-								item={row.name}
-								state={$_('combat.inventory.equipped')}
-								hint={$_(
-									row.entry.equipped
-										? 'combat.inventory.unequipHint'
-										: 'combat.inventory.equipHint',
-								)}
-								onflip={() => quickToggle(row, inv.equip)}
-							/>
+							{@render equipSwitch(row, () => quickToggle(row, inv.equip))}
 						{:else if row.entry.attuned}
-							<ItemSwitch
-								on={row.entry.attuned}
-								item={row.name}
-								state={$_('combat.inventory.attunedOn')}
-								hint={$_(
-									row.entry.attuned
-										? 'combat.inventory.unattuneHint'
-										: 'combat.inventory.attuneHint',
-								)}
-								onflip={() => quickToggle(row, inv.attune)}
-							/>
+							{@render attuneSwitch(row, () => quickToggle(row, inv.attune))}
 						{/if}
 					{:else if column}
 						{@render columnRow(row)}
@@ -520,19 +503,9 @@
 			{$_('combat.inventory.use')}
 		</button>
 	{:else if row.equippable}
-		{@render wearSwitch(
-			row,
-			row.entry.equipped,
-			$_(row.entry.equipped ? 'combat.inventory.unequipHint' : 'combat.inventory.equipHint'),
-			inv.equip,
-		)}
+		{@render equipSwitch(row, () => inv.equip(row.entry.iid), wearIcon(row))}
 	{:else if row.attunable}
-		{@render wearSwitch(
-			row,
-			row.entry.attuned,
-			$_(row.entry.attuned ? 'combat.inventory.unattuneHint' : 'combat.inventory.attuneHint'),
-			inv.attune,
-		)}
+		{@render attuneSwitch(row, () => inv.attune(row.entry.iid), 'check')}
 	{/if}
 	{#if open}
 		{@const prose = row.item ? describedProse(row.item.row, app.activeLocale) : ''}
@@ -576,26 +549,26 @@
 	{/if}
 {/snippet}
 
-<!-- on the character or off it, lit while it is on -->
-{#snippet wearSwitch(row: InventoryRow, on: boolean, hint: string, toggle: (id: string) => boolean)}
-	<button
-		type="button"
-		class="wear-switch"
-		class:on
-		aria-pressed={on}
-		aria-label={`${row.name}: ${hint}`}
-		use:pointerHint={hint}
-		onclick={() => toggle(row.entry.iid)}
-	>
-		<Icon
-			name={!row.equippable
-				? 'check'
-				: row.item?.row.data.category === 'weapon'
-					? 'swords'
-					: 'shield'}
-			size={16}
-		/>
-	</button>
+{#snippet equipSwitch(row: InventoryRow, flip: () => void, icon?: IconName)}
+	<ItemSwitch
+		on={row.entry.equipped}
+		item={row.name}
+		state={$_('combat.inventory.equipped')}
+		hint={$_(row.entry.equipped ? 'combat.inventory.unequipHint' : 'combat.inventory.equipHint')}
+		{...icon ? { icon } : {}}
+		onflip={flip}
+	/>
+{/snippet}
+
+{#snippet attuneSwitch(row: InventoryRow, flip: () => void, icon?: IconName)}
+	<ItemSwitch
+		on={row.entry.attuned}
+		item={row.name}
+		state={$_('combat.inventory.attunedOn')}
+		hint={$_(row.entry.attuned ? 'combat.inventory.unattuneHint' : 'combat.inventory.attuneHint')}
+		{...icon ? { icon } : {}}
+		onflip={flip}
+	/>
 {/snippet}
 
 {#snippet actButtons(row: InventoryRow)}
@@ -638,15 +611,7 @@
 				<button class="pill-btn" onclick={() => consume(row)}>{$_('combat.inventory.use')}</button>
 			{/if}
 			{#if row.equippable && !column}
-				<ItemSwitch
-					on={row.entry.equipped}
-					item={row.name}
-					state={$_('combat.inventory.equipped')}
-					hint={$_(
-						row.entry.equipped ? 'combat.inventory.unequipHint' : 'combat.inventory.equipHint',
-					)}
-					onflip={() => inv.equip(row.entry.iid)}
-				/>
+				{@render equipSwitch(row, () => inv.equip(row.entry.iid))}
 			{/if}
 			<!-- In a form whose rules say so, what is carried works only where the form WEARS it.
 					     Which pieces a wolf can wear is the player's and the GM's to say, so each is
@@ -662,15 +627,7 @@
 				/>
 			{/if}
 			{#if row.attunable && (row.equippable || !column)}
-				<ItemSwitch
-					on={row.entry.attuned}
-					item={row.name}
-					state={$_('combat.inventory.attunedOn')}
-					hint={$_(
-						row.entry.attuned ? 'combat.inventory.unattuneHint' : 'combat.inventory.attuneHint',
-					)}
-					onflip={() => inv.attune(row.entry.iid)}
-				/>
+				{@render attuneSwitch(row, () => inv.attune(row.entry.iid))}
 			{/if}
 		</span>
 	</span>
@@ -1126,27 +1083,6 @@
 	}
 	.item-cells dd {
 		color: var(--color-text);
-	}
-	.wear-switch {
-		flex: none;
-		display: grid;
-		place-items: center;
-		width: var(--size-8);
-		height: var(--size-8);
-		padding: 0;
-		border: var(--border-thin) solid var(--color-border-strong);
-		border-radius: var(--radius);
-		background: transparent;
-		color: var(--color-text-muted);
-		cursor: pointer;
-	}
-	.wear-switch:hover {
-		color: var(--color-text);
-	}
-	.wear-switch.on {
-		border-color: var(--color-good);
-		background: var(--color-good-soft);
-		color: var(--color-good);
 	}
 	/* it opens in place, the rows under it sliding (ui.md ▸ A change of height never jumps) */
 	.item-more {

@@ -38,7 +38,7 @@ import {
 import { swingOf, withRuleDie } from './weapon-rules';
 export { attackAbility } from './weapon-rules';
 import { NO_VARS, withItemBonus, type ExprContext } from '#lib/effects/context.ts';
-import { effectTag } from './effects-view';
+import { effectTag } from './effect-tags';
 import { localizedName } from '#lib/content/detail.ts';
 import { instanceName } from '#lib/content/item-instance.ts';
 import { formatNote, type Note } from '#lib/rules/pipeline.ts';

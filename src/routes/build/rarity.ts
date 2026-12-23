@@ -48,8 +48,7 @@ export function itemSectionsWithin(
 		label: titleCase(category),
 		rows: rows.filter(
 			(r) =>
-				r.data.category === category &&
-				itemWithinBand(itemRarities(r, graph), band.from, band.to),
+				r.data.category === category && itemWithinBand(itemRarities(r, graph), band.from, band.to),
 		),
 	})).filter((s) => s.rows.length);
 }

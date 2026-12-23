@@ -17,7 +17,7 @@
 	   of the two counts. */
 	const speciesCount = $derived(b.skillPicks.speciesSkillCount);
 	const speciesPicks = $derived(b.skillPicks.speciesSkillPicks);
-	const speciesName = $derived(rowName(b.speciesOptionRow ?? b.speciesRow));
+	const speciesName = $derived(rowName(b.origin.speciesOptionRow ?? b.origin.speciesRow));
 </script>
 
 <div class="counts"><SkillCounts badge="tag" /></div>
@@ -25,7 +25,7 @@
 {#if b.skillPicks.classSkillCount > 0}
 	<p class="subtext">
 		{$_(isStrictIn(b.draft, 'skills') ? 'build.skills.classList' : 'build.skills.classListFree', {
-			values: { skills: b.skillPicks.classSkillOptions.map((s) => skillLabel(s, $_)).join(' · ') }
+			values: { skills: b.skillPicks.classSkillOptions.map((s) => skillLabel(s, $_)).join(' · ') },
 		})}
 	</p>
 {:else if b.classRows.primaryClassId}
@@ -36,7 +36,9 @@
 
 {#if b.skillPicks.autoSkills.length}
 	<p class="subtext note">
-		{$_('build.skills.lockedOn', { values: { skills: b.skillPicks.autoSkills.map((s) => skillLabel(s, $_)).join(' · ') } })}
+		{$_('build.skills.lockedOn', {
+			values: { skills: b.skillPicks.autoSkills.map((s) => skillLabel(s, $_)).join(' · ') },
+		})}
 	</p>
 {/if}
 
@@ -44,7 +46,7 @@
 	<div class="alloc">
 		<span class="eyebrow">
 			{$_('build.skills.speciesGrant', {
-				values: { species: speciesName, chosen: speciesPicks.length, cap: speciesCount }
+				values: { species: speciesName, chosen: speciesPicks.length, cap: speciesCount },
 			})}
 		</span>
 		<div class="chips">
@@ -52,7 +54,8 @@
 				{@const on = speciesPicks.includes(skill)}
 				<!-- blocked only by another source ALREADY granting it. Being at the cap is not a block:
 				     a click there replaces the oldest pick, so the grant is never a dead end. -->
-				{@const blocked = isStrictIn(b.draft, 'skills') && b.skillPicks.speciesSkillTakenElsewhere(skill) && !on}
+				{@const blocked =
+					isStrictIn(b.draft, 'skills') && b.skillPicks.speciesSkillTakenElsewhere(skill) && !on}
 				<button
 					class="pick-chip"
 					class:on

@@ -11,7 +11,7 @@
 	import { _ } from '#lib/i18n/index.ts';
 	import { abilityShortLabel } from '#lib/util/format.ts';
 	import type { CharacterSheet } from '#lib/character/derive.ts';
-	import { casterForSpell, type SpellcastingClass } from '#lib/character/spellcasting.ts';
+	import { casterForSpell, type SpellcastingClass } from '#lib/character/spell-attribution.ts';
 	import { PACT_SLOT_KEY } from '#lib/rules/spellcasting.ts';
 	import { combat } from '../../combat-view-model.svelte';
 	import { why, signed } from '#lib/combat/helpers.ts';
@@ -48,7 +48,7 @@
 	});
 	/** The one group a Mine run draws, its rows in Mine's order. */
 	const MINE_ONLY = 'mine';
-	const spellGroups = $derived(combat.spellGroups);
+	const spellGroups = $derived(combat.spellList.spellGroups);
 	const allRows = $derived(spellGroups.flatMap((group) => group.rows));
 	const listed = $derived(
 		isPreparing
@@ -87,7 +87,7 @@
 	const { cast, togglePrepared } = combat;
 	const { slotClick } = combat.resources;
 
-	type Row = (typeof combat.spellGroups)[number]['rows'][number];
+	type Row = (typeof combat.spellList.spellGroups)[number]['rows'][number];
 	/** The row's dice with their type in the reader's word. A cell the parse could not read whole is
 	 *  shown as its author wrote it. */
 	const written = (r: Row): string =>
@@ -246,24 +246,26 @@
 			{#if !compact && !multi}
 				{$_('combat.spells.everySpell')}{/if}
 		</div>
-		{#if !compact && combat.armorBlock}
+		{#if !compact && combat.spellList.armorBlock}
 			<!-- the `title` stays the rules note verbatim: it is the same sentence Content health shows for
 		     this block, and that copy is its own i18n domain (docs/internals/ui.md ▸ Error copy) -->
 			<div
 				class="armor-block"
 				use:provenance={$_('combat.spells.armorBlockNote', {
-					values: { category: $_(`armorCategory.${combat.armorBlock.category}`) },
+					values: { category: $_(`armorCategory.${combat.spellList.armorBlock.category}`) },
 				})}
 			>
 				<Icon name="triangle-alert" size={13} />
-				{$_('combat.spells.castingBlocked', { values: { armor: combat.armorBlock.source } })}
+				{$_('combat.spells.castingBlocked', {
+					values: { armor: combat.spellList.armorBlock.source },
+				})}
 			</div>
 		{/if}
-		{#if !compact && combat.formBlock}
+		{#if !compact && combat.spellList.formBlock}
 			<!-- the same kind of rule-based block, for the same reason: the player sees WHY before they try -->
 			<div class="armor-block" use:provenance={$_('combat.spells.formBlockNote')}>
 				<Icon name="triangle-alert" size={13} />
-				{$_('combat.spells.formBlocked', { values: { form: combat.formBlock.source } })}
+				{$_('combat.spells.formBlocked', { values: { form: combat.spellList.formBlock.source } })}
 			</div>
 		{/if}
 		{#if compact}<SpellSlotCells />{/if}

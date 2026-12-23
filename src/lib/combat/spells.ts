@@ -9,12 +9,12 @@ import { localizedName } from '#lib/content/detail.ts';
 import type { HealModifier, RowData } from '#lib/content/schemas.ts';
 import type { Character } from '#lib/character/schema.ts';
 import type { CharacterSheet } from '#lib/character/derive.ts';
+import { spellEntries } from '#lib/character/spellcasting.ts';
 import {
 	canCastAsRitual,
 	casterForSpell,
-	spellEntries,
 	type SpellcastingClass,
-} from '#lib/character/spellcasting.ts';
+} from '#lib/character/spell-attribution.ts';
 // re-exported so `#lib/combat/helpers.ts` (barrel) + existing importers keep the same import site
 export { casterForSpell };
 import { parseDamageParts, type DamagePart } from './attacks';
@@ -57,7 +57,7 @@ export interface SpellRow {
 	/** The dice a cast rolls, as written (""2d10 fire""); empty for a spell that rolls none. */
 	summary: string;
 	/** The row's own effect tokens — what a spell that rolls nothing is captioned from
-	 *  (`effects-view` ▸ `effectsCaption`). */
+	 *  (`effect-tags` ▸ `effectsCaption`). */
 	effectTokens: string[];
 	resolution: '' | 'hit' | 'save' | 'auto' | 'temp';
 	/** Catalog key for the result chip ('' for utility) — the panel words it. */

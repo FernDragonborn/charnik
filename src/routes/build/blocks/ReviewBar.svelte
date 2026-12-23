@@ -22,30 +22,36 @@
 	$effect(() => {
 		if (!isFolded) isOpened = false;
 	});
-	const owes = $derived($_('build.review.stillToDo', { values: { count: b.blocking.length } }));
+	const owes = $derived(
+		$_('build.review.stillToDo', { values: { count: b.owed.blocking.length } }),
+	);
 </script>
 
-<div class="card review" class:ready={b.canCreate} class:folded={isFolded && !isOpened}>
+<div class="card review" class:ready={b.owed.canCreate} class:folded={isFolded && !isOpened}>
 	<div class="left">
-		{#if b.blocking.length}
+		{#if b.owed.blocking.length}
 			<span class="eyebrow owes">{owes}</span>
-			<button class="pill-btn owes-button" onclick={() => (isOpened = true)}
-				>{owes} <Icon name="chevron-up" size={12} /></button
-			>
+			<button class="pill-btn owes-button" onclick={() => (isOpened = true)}>
+				{owes}
+				<Icon name="chevron-up" size={12} />
+			</button>
 			<div class="todos">
-				<button class="pill-btn todo guide" onclick={b.startGuide}
-					><Icon name="chevron-right" size={12} />{$_('build.guide.start')}</button
-				>
-				{#each b.blocking as todo (todo.key + JSON.stringify(todo.values ?? {}))}
-					{@const target = b.todoTarget(todo)}
+				<button class="pill-btn todo guide" onclick={b.owed.startGuide}>
+					<Icon name="chevron-right" size={12} />{$_('build.guide.start')}
+				</button>
+				{#each b.owed.blocking as todo (todo.key + JSON.stringify(todo.values ?? {}))}
+					{@const target = b.owed.todoTarget(todo)}
 					{@const text = $_(`build.todo.${todo.key}`, { values: todo.values })}
 					{#if target}
-						<button class="pill-btn todo" onclick={() => b.openTodo(todo)}>{text}</button>
+						<button class="pill-btn todo" onclick={() => b.owed.openTodo(todo)}>{text}</button>
 					{:else if todo.kind === 'name'}
 						<!-- the name is typed in the header, not picked: the press puts the caret there -->
-						<button class="pill-btn todo" onclick={() => document.getElementById(NAME_FIELD_ID)?.focus()}
-							>{text}</button
+						<button
+							class="pill-btn todo"
+							onclick={() => document.getElementById(NAME_FIELD_ID)?.focus()}
 						>
+							{text}
+						</button>
 					{:else}
 						<span class="pill-btn todo static">{text}</span>
 					{/if}
@@ -64,11 +70,11 @@
 	</div>
 
 	{#if b.edit}
-		<button class="pill-btn discard" disabled={b.saving} onclick={discard}
-			>{$_('build.review.discardEdit')}</button
-		>
+		<button class="pill-btn discard" disabled={b.saving} onclick={discard}>
+			{$_('build.review.discardEdit')}
+		</button>
 	{/if}
-	<button class="create" disabled={!b.canCreate || b.saving} onclick={create}>
+	<button class="create" disabled={!b.owed.canCreate || b.saving} onclick={create}>
 		{#if b.saving}
 			{$_('build.review.saving')}
 		{:else}

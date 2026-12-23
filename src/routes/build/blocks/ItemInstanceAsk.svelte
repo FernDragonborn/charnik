@@ -106,8 +106,10 @@
 						class:accent={bonus === PLAIN}
 						role="radio"
 						aria-checked={bonus === PLAIN}
-						onclick={() => (bonus = PLAIN)}>{$_('build.inventory.plain')}</button
+						onclick={() => (bonus = PLAIN)}
 					>
+						{$_('build.inventory.plain')}
+					</button>
 				{/if}
 				{#each ask.questions.rungs as rung (rung.bonus)}
 					<button
@@ -117,10 +119,11 @@
 						role="radio"
 						aria-checked={bonus === rung.bonus}
 						onclick={() => (bonus = rung.bonus)}
-						>+{rung.bonus}{#if rung.rarity}<small
-								>{$_(`itemRarity.${rung.rarity}`, { default: rung.rarity })}</small
-							>{/if}</button
 					>
+						+{rung.bonus}{#if rung.rarity}<small>
+								{$_(`itemRarity.${rung.rarity}`, { default: rung.rarity })}
+							</small>{/if}
+					</button>
 				{/each}
 			</div>
 		</div>
@@ -131,23 +134,25 @@
 			<select class="text-field" bind:value={choice}>
 				<option value="" disabled>{$_('combat.inventory.choiceNone')}</option>
 				{#each ask.questions.choices as option (option.id)}
-					<option value={option.id}
-						>{#if option.name && option.rarity}{$_('combat.inventory.varietyWithRarity', {
+					<option value={option.id}>
+						{#if option.name && option.rarity}{$_('combat.inventory.varietyWithRarity', {
 								values: {
 									name: option.name,
 									rarity: $_(`itemRarity.${option.rarity}`, { default: option.rarity }),
 								},
-							})}{:else}{option.name ?? damageTypeLabel(option.id, $_)}{/if}</option
-					>
+							})}{:else}{option.name ?? damageTypeLabel(option.id, $_)}{/if}
+					</option>
 				{/each}
 			</select>
 		</label>
 	{/if}
 	<div class="actions">
-		<button type="button" class="pill-btn" onclick={oncancel}>{$_('build.inventory.askCancel')}</button>
-		<button type="button" class="pill-btn accent" disabled={!ready} onclick={add}
-			>{$_(ask.current ? 'build.inventory.askSave' : 'build.inventory.askAdd')}</button
-		>
+		<button type="button" class="pill-btn" onclick={oncancel}>
+			{$_('build.inventory.askCancel')}
+		</button>
+		<button type="button" class="pill-btn accent" disabled={!ready} onclick={add}>
+			{$_(ask.current ? 'build.inventory.askSave' : 'build.inventory.askAdd')}
+		</button>
 	</div>
 </div>
 

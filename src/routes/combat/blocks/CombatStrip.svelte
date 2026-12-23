@@ -33,7 +33,7 @@
 		 *  carries those three numbers, so its Skills tab shows the rest of the section without them. */
 		tiles?: boolean;
 	} = $props();
-	const passives = $derived(combat.passives);
+	const passives = $derived(combat.passive.passives);
 	const collapsed = $derived(combat.layout.collapsed);
 	const { toggle } = combat.layout;
 	const { roll, openMenu } = combat;

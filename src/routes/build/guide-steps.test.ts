@@ -16,7 +16,11 @@ import {
 } from './guide-steps';
 import { targetForTodo } from './inspector-specs';
 
-const todo = (kind: BuildTodo['kind'], key: string = kind): BuildTodo => ({ kind, key, required: true });
+const todo = (kind: BuildTodo['kind'], key: string = kind): BuildTodo => ({
+	kind,
+	key,
+	required: true,
+});
 const kinds = (steps: readonly BuildTodo[]) => steps.map((step) => step.kind);
 const ALL_OPEN = () => null;
 
@@ -35,7 +39,11 @@ describe('guided build steps', () => {
 
 	it('has the same eight chapters whatever is owed, and ends on the name', () => {
 		expect(walkSteps([])).toEqual([]);
-		for (const owed of [[name, species], [skills], [classPick, todo('subclass'), todo('spells', 'cantrips')]]) {
+		for (const owed of [
+			[name, species],
+			[skills],
+			[classPick, todo('subclass'), todo('spells', 'cantrips')],
+		]) {
 			const steps = walkSteps(owed);
 			expect([...new Set(steps.map(chapterOf))]).toEqual([...GUIDE_CHAPTERS]);
 			expect(steps.at(-1)).toBe(FINISH_STEP);
@@ -73,7 +81,10 @@ describe('guided build steps', () => {
 	});
 
 	it("tells one spell list's cantrips from its spells, and the background's boosts from the points", () => {
-		const cantrips: BuildTodo = { ...todo('spells', 'cantripsFor'), profileId: 'feat:magic_initiate' };
+		const cantrips: BuildTodo = {
+			...todo('spells', 'cantripsFor'),
+			profileId: 'feat:magic_initiate',
+		};
 		const spells: BuildTodo = { ...todo('spells', 'spellsFor'), profileId: 'feat:magic_initiate' };
 		expect(isStepDone(cantrips, [spells])).toBe(true);
 		const points = todo('abilities', 'abilityPoints');
@@ -90,7 +101,10 @@ describe('guided build steps', () => {
 	it('stays on a step whose pane opens again, so Next walks past a list with cantrips and spells', () => {
 		const cantrips: BuildTodo = { ...todo('spells', 'cantrips'), profileId: 'class:bard' };
 		const spells: BuildTodo = { ...todo('spells', 'spells'), profileId: 'class:bard' };
-		const initiate: BuildTodo = { ...todo('spells', 'cantripsFor'), profileId: 'feat:magic_initiate' };
+		const initiate: BuildTodo = {
+			...todo('spells', 'cantripsFor'),
+			profileId: 'feat:magic_initiate',
+		};
 		const steps = [species, cantrips, spells, initiate];
 		const pane = targetForTodo(spells);
 		if (!pane) throw new Error('a spells todo opens the spells pane');

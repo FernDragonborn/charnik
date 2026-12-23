@@ -121,7 +121,11 @@
 	     the whole app, this card included. -->
 	<div class="corner">
 		<LangSwitcher />
-		<button class="close icon-button" aria-label={$_('build.picker.close')} onclick={() => void returnFocusAfter(onclose)}>
+		<button
+			class="close icon-button"
+			aria-label={$_('build.picker.close')}
+			onclick={() => void returnFocusAfter(onclose)}
+		>
 			<Icon name="x" size={14} />
 		</button>
 	</div>

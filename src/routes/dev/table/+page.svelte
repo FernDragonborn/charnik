@@ -73,7 +73,7 @@
 		];
 		const save = { kind: TABLE_REQUEST.roll, roll: REQUESTED_ROLL.savingThrow, id: 'dex' } as const;
 		const rolled = { advantage: 'neither', mod: 2 } as const;
-		table.asked = [
+		table.asking.asked = [
 			{
 				requestId: 'r-5',
 				participant: 'p-1',

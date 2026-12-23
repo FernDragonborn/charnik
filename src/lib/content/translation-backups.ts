@@ -9,7 +9,7 @@
 import type { Storage } from '#lib/storage/types.ts';
 import { listFilesRecursive } from '#lib/storage/walk.ts';
 import { localPath } from './remote/diff';
-import { swapInNewTree } from './remote/install';
+import { swapInNewTree } from './remote/pack-swap';
 import { TRANSLATION_BACKUP_DIR, backupRunTime } from './translation-carry';
 
 /** One run's copies, as the restore UI needs them. */

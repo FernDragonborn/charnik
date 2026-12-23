@@ -111,12 +111,14 @@ describe.each([
 		build.graph = await loadPacks(pack);
 		build.draft.system = system;
 		const subclass = system === '5e' ? 'schoolofevocation' : 'evoker';
-		build.draft.classes = [{
-			...newClassRow(),
-			classId: `class:${source}:wizard`,
-			subclassId: `subclass:${source}:${subclass}`,
-			level: system === '5e' ? 2 : 3,
-		}];
+		build.draft.classes = [
+			{
+				...newClassRow(),
+				classId: `class:${source}:wizard`,
+				subclassId: `subclass:${source}:${subclass}`,
+				level: system === '5e' ? 2 : 3,
+			},
+		];
 		const active = build.spellPicks.active;
 		const book = active?.profile.spellbook;
 		if (system === '5e') {

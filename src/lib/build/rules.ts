@@ -24,7 +24,7 @@ const POINT_BUY_COST: Record<number, number> = {
 	12: 4,
 	13: 5,
 	14: 7,
-	15: 9
+	15: 9,
 };
 
 /** The ceiling for the WHOLE character, not for one class: multiclass levels sum into it. */
@@ -95,7 +95,7 @@ export type BoostShape = (typeof BOOST_SHAPES)[number];
 export function allocateBackgroundBoost(
 	shape: BoostShape,
 	picks: Ability[],
-	choices: Ability[]
+	choices: Ability[],
 ): Partial<Record<Ability, number>> {
 	const valid = picks.filter((a) => choices.includes(a));
 	const out: Partial<Record<Ability, number>> = {};

@@ -12,7 +12,7 @@ import { app } from '#lib/stores/app.svelte.ts';
 import { detectPlatform, getUserStorage, Platform } from '#lib/storage/provider.ts';
 import type { FilledMeta } from './meta';
 import type { ContentType } from './schemas';
-import { isPackWriteInFlight } from './remote/install';
+import { isPackWriteInFlight } from './remote/pack-swap';
 import { releaseAdoptedText, restampFiles, RESTAMP_FOR, type RestampFailure } from './restamp';
 import { content, reloadContent } from './store.svelte';
 

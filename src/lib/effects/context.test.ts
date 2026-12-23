@@ -7,7 +7,8 @@ import {
 	type PlayVars,
 } from './context';
 import { parseToken, resolveEffectValue, EFFECT_KIND, type ActiveEffect } from './token-parser';
-import { applyEffects, collectFacts, matchesTarget } from './apply';
+import { applyEffects, matchesTarget } from './apply';
+import { collectFacts } from './collect-facts';
 import { computed } from '../rules/pipeline';
 
 const build: BuildVars = {

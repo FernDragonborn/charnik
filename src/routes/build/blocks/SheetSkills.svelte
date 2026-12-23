@@ -23,8 +23,9 @@
 			class:accent={b.inspector.isOpen({ id: 'skills' })}
 			data-inspected={b.inspector.isOpen({ id: 'skills' }) || undefined}
 			onclick={() => b.inspector.toggle({ id: 'skills' })}
-			>{$_('build.skills.whichCanITake')}</button
 		>
+			{$_('build.skills.whichCanITake')}
+		</button>
 	</div>
 	<SkillRows columns={2} />
 </div>

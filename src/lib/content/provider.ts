@@ -28,7 +28,7 @@ import { CONTENT_DIR, discoverContentRoots, isProtectedFromOverwrite, packNameOf
 import { parseContentDirectives } from './meta';
 import { CONTENT_SEED_VERSION } from '#lib/schema/version.ts';
 
-import { duringPackWrite, isPackWriteInFlight, recoverInterruptedApply } from './remote/install';
+import { duringPackWrite, isPackWriteInFlight, recoverInterruptedApply } from './remote/pack-swap';
 
 import {
 	bundledPacks,

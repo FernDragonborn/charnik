@@ -12,17 +12,14 @@ import { t, translator, type Translate } from '#lib/i18n/index.ts';
 import { sayText, type SaidText } from '#lib/util/say.ts';
 import { NOTE_KEY } from '#lib/combat/roll.ts';
 import type { RollSwing } from '#lib/combat/row-menu.ts';
-import { canCastWithSlots, casterForSpell, spellEntries } from '#lib/character/spellcasting.ts';
+import { spellEntries } from '#lib/character/spellcasting.ts';
+import { canCastWithSlots, casterForSpell } from '#lib/character/spell-attribution.ts';
 import { upcastPreview } from './spell-roll-name';
 import type { Character } from '#lib/character/schema.ts';
 import type { ResourceDef } from '#lib/effects/facts.ts';
-import {
-	castSpell,
-	enchantableWeapons,
-	upcastAt,
-	poolAllowsSpell,
-	spellcastingBlock,
-} from '#lib/play/cast.ts';
+import { castSpell, spellcastingBlock } from '#lib/play/cast.ts';
+import { enchantableWeapons, upcastAt } from '#lib/play/cast-effect.ts';
+import { poolAllowsSpell } from '#lib/play/cast-payment.ts';
 import { PLAY_REQUEST, type PlayContext, type PlayOutcome } from '#lib/play/outcome.ts';
 import { cappedStrikes } from '#lib/play/options.ts';
 import { spellRow } from '#lib/combat/spells.ts';

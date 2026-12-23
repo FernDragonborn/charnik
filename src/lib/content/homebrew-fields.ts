@@ -6,7 +6,6 @@
 import { titleCase } from '#lib/util/format.ts';
 import {
 	CONTENT_TYPES,
-	SPECIES_OPTION_KINDS,
 	ROW_KIND,
 	VALENCE,
 	SIZES,
@@ -25,6 +24,7 @@ import {
 	FEAT_CATEGORIES,
 	type ContentType,
 } from './schemas';
+import { SPECIES_OPTION_KINDS } from './schema-character';
 import type { z } from 'zod';
 
 type FieldKind = 'text' | 'textarea' | 'number' | 'bool' | 'enum' | 'systems' | 'slug';

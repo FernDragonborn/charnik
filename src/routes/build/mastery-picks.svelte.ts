@@ -43,7 +43,9 @@ export class MasteryPicks {
 		if (!graph || !sheet || this.cap === 0) return [];
 		// the DRAFT's classes, not the assembled character's: assembling reads this picker's own picks,
 		// and a question about what may be picked must not depend on the answer
-		const classes = this.host().draft.classes.flatMap((c) => (c.classId ? [{ class: c.classId }] : []));
+		const classes = this.host().draft.classes.flatMap((c) =>
+			c.classId ? [{ class: c.classId }] : [],
+		);
 		const grants = weaponProfGrants(classes, sheet.facts, graph);
 		// shortcut: every grant shares one cap, so a multiclass Barbarian/Fighter may spend all its picks
 		// on what the Fighter's grant alone admits; a cap per grant is the upgrade when a table asks

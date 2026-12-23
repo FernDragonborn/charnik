@@ -21,9 +21,9 @@
 
 {#if changes.length}
 	<div class="changes">
-		<span class="eyebrow"
-			>{$_(taken ? 'build.inspector.whatChanged' : 'build.inspector.whatChanges')}</span
-		>
+		<span class="eyebrow">
+			{$_(taken ? 'build.inspector.whatChanged' : 'build.inspector.whatChanges')}
+		</span>
 		<div class="rows">
 			{#each changes as c (c.id)}
 				<span class="clabel">{say(c.label)}</span>

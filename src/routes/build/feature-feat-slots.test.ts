@@ -34,22 +34,22 @@ describe('a class feature that grants a feat opens a slot for it', () => {
 		await draftFighter(1);
 		const slot = slotOf('fighter_fighting_style');
 		expect(slot.level).toBe(1);
-		expect(build.feats.optionsForSlot(slot.key, 1).map((f) => f.id).sort()).toEqual([
-			'archery',
-			'defense',
-			'great_weapon_fighting',
-			'two_weapon_fighting',
-		]);
+		expect(
+			build.feats
+				.optionsForSlot(slot.key, 1)
+				.map((f) => f.id)
+				.sort(),
+		).toEqual(['archery', 'defense', 'great_weapon_fighting', 'two_weapon_fighting']);
 		// a grant is a feat: the improvement is what a level offers
 		expect(build.feats.slotOffersAsi(slot.key)).toBe(false);
-		expect(build.todos.find((t) => t.slotKey === slot.key)?.key).toBe('featureFeat');
+		expect(build.owed.todos.find((t) => t.slotKey === slot.key)?.key).toBe('featureFeat');
 	});
 
 	it('the style taken is a feat of the character, and no level offers it again', async () => {
 		await draftFighter(4);
 		const slot = slotOf('fighter_fighting_style');
 		build.feats.setSlotFeat(slot.key, `feat:${S}:defense`);
-		expect(build.todos.find((t) => t.slotKey === slot.key)).toBeUndefined();
+		expect(build.owed.todos.find((t) => t.slotKey === slot.key)).toBeUndefined();
 		const level4 = build.feats.featSlots.find((s) => s.level === 4);
 		expect(level4).toBeDefined();
 		expect(build.feats.featOptionBlocked(`feat:${S}:defense`, level4?.key ?? '')).toBe(true);
@@ -72,18 +72,24 @@ describe('a class feature that grants a feat opens a slot for it', () => {
 		const slot = slotOf('paladin_fighting_style');
 		const offered = build.feats.optionsForSlot(slot.key, 2).map((row) => row.id);
 		expect(offered).toEqual(expect.arrayContaining(['defense', 'blessed_warrior']));
-		const warrior = build.feats.optionsForSlot(slot.key, 2).find((row) => row.id === 'blessed_warrior');
+		const warrior = build.feats
+			.optionsForSlot(slot.key, 2)
+			.find((row) => row.id === 'blessed_warrior');
 		build.feats.setSlotFeat(slot.key, warrior?.effectiveId ?? '');
 		// answered: nothing is owed, so the character can be saved
-		expect(build.todos.find((t) => t.slotKey === slot.key)).toBeUndefined();
+		expect(build.owed.todos.find((t) => t.slotKey === slot.key)).toBeUndefined();
 		expect(build.assembled.build.feats).not.toContain(warrior?.effectiveId);
-		expect(build.assembled.build.options).toMatchObject({ paladin_fighting_style: ['blessed_warrior'] });
+		expect(build.assembled.build.options).toMatchObject({
+			paladin_fighting_style: ['blessed_warrior'],
+		});
 	});
 
 	it("a ranger's slot offers Druidic Warrior the same way", async () => {
 		await draftClass('ranger', 2);
 		const slot = slotOf('ranger_fighting_style');
-		expect(build.feats.optionsForSlot(slot.key, 2).map((row) => row.id)).toContain('druidic_warrior');
+		expect(build.feats.optionsForSlot(slot.key, 2).map((row) => row.id)).toContain(
+			'druidic_warrior',
+		);
 	});
 
 	it('a Fighting Style feat needs a Fighting Style feature: a wizard is not offered one', async () => {
@@ -94,6 +100,8 @@ describe('a class feature that grants a feat opens a slot for it', () => {
 		expect(offered).toContain('alert');
 		await draftFighter(4);
 		const fighter4 = build.feats.featSlots.find((s) => s.level === 4);
-		expect(build.feats.optionsForSlot(fighter4?.key ?? '', 4).map((f) => f.id)).toContain('archery');
+		expect(build.feats.optionsForSlot(fighter4?.key ?? '', 4).map((f) => f.id)).toContain(
+			'archery',
+		);
 	});
 });

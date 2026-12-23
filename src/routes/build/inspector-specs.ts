@@ -32,15 +32,11 @@ export type InspectorHost = Pick<
 	| 'previewSheet'
 	| 'row'
 	| 'speciesList'
-	| 'speciesRow'
-	| 'speciesOptions'
-	| 'speciesOptionLabel'
+	| 'origin'
 	| 'backgroundList'
 	| 'classList'
 	| 'subclassesFor'
 	| 'feats'
-	| 'pickSpecies'
-	| 'pickBackground'
 	| 'classRows'
 	| 'levelUp'
 >;
@@ -201,7 +197,10 @@ export function targetForTodo(todo: BuildTodo): InspectorTarget | null {
  *  stays the only list of them. */
 const isEditPane = (id: InspectorTarget['id']): id is EditPane => id in EDIT_PANES;
 
-export function editSpecFor(t: InspectorTarget, b?: Pick<InspectorHost, 'levelUp'>): EditSpec | null {
+export function editSpecFor(
+	t: InspectorTarget,
+	b?: Pick<InspectorHost, 'levelUp'>,
+): EditSpec | null {
 	if (!isEditPane(t.id)) return null;
 	const { titleKey, blurbKey } = EDIT_PANES[t.id];
 	const level = t.id === 'levelUp' ? b?.levelUp.to : null;
@@ -306,7 +305,7 @@ function speciesPickSpec(b: InspectorHost): PickSpec {
 		type: 'species',
 		options: b.speciesList,
 		currentId: b.draft.speciesId,
-		apply: (host, id) => host.pickSpecies(id),
+		apply: (host, id) => host.origin.pickSpecies(id),
 		blockedKey: lock.blocked,
 		clearable: lock.clearable,
 	};
@@ -320,9 +319,9 @@ function speciesOptionPickSpec(b: InspectorHost): PickSpec {
 		// catalog can know — it is data, so it passes through as a value, not a key
 		titleKey: 'lineageTitle',
 		blurbKey: 'speciesOptionBlurb',
-		values: { label: b.speciesOptionLabel, species: rowName(b.speciesRow) },
+		values: { label: b.origin.speciesOptionLabel, species: rowName(b.origin.speciesRow) },
 		type: 'species_option',
-		options: b.speciesOptions,
+		options: b.origin.speciesOptions,
 		currentId: b.draft.speciesOptionId,
 		apply: (host, id) => (host.draft.speciesOptionId = id),
 		blockedKey: lock.blocked,
@@ -339,7 +338,7 @@ function backgroundPickSpec(b: InspectorHost): PickSpec {
 		type: 'background',
 		options: b.backgroundList,
 		currentId: b.draft.backgroundId,
-		apply: (host, id) => host.pickBackground(id),
+		apply: (host, id) => host.origin.pickBackground(id),
 		blockedKey: lock.blocked,
 		clearable: lock.clearable,
 	};

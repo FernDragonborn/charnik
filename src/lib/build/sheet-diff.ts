@@ -11,7 +11,7 @@
  */
 import type { CharacterSheet } from '../character/derive';
 import { ABILITIES } from '../character/schema';
-import type { SpellcastingClass } from '../character/spellcasting';
+import type { SpellcastingClass } from '../character/spell-attribution';
 import { SKILL_ABILITY, type SkillId } from '../character/skills';
 // the ladder is the derive's own — a second copy of it here is a second answer to "is this better"
 import { grantedEquipmentProfs, PROF_ORDER } from '../character/granted-proficiency';
@@ -227,9 +227,21 @@ function equipmentProficiencyChanges(before: CharacterSheet, after: CharacterShe
 	const was = grantedEquipmentProfs(before.facts);
 	const now = grantedEquipmentProfs(after.facts);
 	const lists = [
-		{ id: 'tools', key: 'build.diff.tools', gained: after.tools.filter((tool) => !hadTools.has(tool.id)).map((tool) => tool.name) },
-		{ id: 'armor', key: 'build.diff.armor', gained: now.armor.filter((a) => !was.armor.includes(a)).map((a) => titleCase(a)) },
-		{ id: 'weapons', key: 'build.diff.weapons', gained: now.weapons.filter((w) => !was.weapons.includes(w)).map((w) => titleCase(w)) },
+		{
+			id: 'tools',
+			key: 'build.diff.tools',
+			gained: after.tools.filter((tool) => !hadTools.has(tool.id)).map((tool) => tool.name),
+		},
+		{
+			id: 'armor',
+			key: 'build.diff.armor',
+			gained: now.armor.filter((a) => !was.armor.includes(a)).map((a) => titleCase(a)),
+		},
+		{
+			id: 'weapons',
+			key: 'build.diff.weapons',
+			gained: now.weapons.filter((w) => !was.weapons.includes(w)).map((w) => titleCase(w)),
+		},
 	];
 	return lists
 		.filter((list) => list.gained.length)

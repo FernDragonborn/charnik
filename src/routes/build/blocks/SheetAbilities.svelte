@@ -8,7 +8,7 @@
 	import { build } from '../build-view-model.svelte';
 	import { ABILITIES } from '#lib/character/schema.ts';
 	import { signed } from '#lib/util/format.ts';
-	import { why } from '#lib/combat/effects-view.ts';
+	import { why } from '#lib/combat/provenance-text.ts';
 	import { provenance } from '#lib/actions/provenance.ts';
 	import { abilityProvenanceText } from '../ability-allocation.svelte';
 	const b = build;
@@ -46,11 +46,13 @@
 				{#if boosted}<span class="bump">{signed(score - b.draft.abilities[ab])}</span>{/if}
 			</span>
 			<span class="mod">{block ? signed(block.mod) : ''}</span>
-			{#if block?.saveProficient}<span class="save" title={$_('build.vitals.saveProficient')}
-					>{$_('build.vitals.save', { values: { mod: signed(block.save.value) } })}<span
-						class="visually-hidden">, {$_('build.vitals.saveProficient')}</span
-					></span
-				>{/if}
+			{#if block?.saveProficient}<span class="save" title={$_('build.vitals.saveProficient')}>
+					{$_('build.vitals.save', { values: { mod: signed(block.save.value) } })}<span
+						class="visually-hidden"
+					>
+						, {$_('build.vitals.saveProficient')}
+					</span>
+				</span>{/if}
 		</button>
 	{/each}
 </div>

@@ -120,9 +120,9 @@
 			<AskComposer players={table.players} />
 
 			<h2 class="table-section">{$_('table.asked.title')}</h2>
-			{#if table.asked.length}
+			{#if table.asking.asked.length}
 				<ul class="table-rows">
-					{#each table.asked as row (row.requestId)}
+					{#each table.asking.asked as row (row.requestId)}
 						{@const verdict = verdictKey(row)}
 						<li class="table-row table-asked-row">
 							<b class="table-asked-name">{row.name}</b>

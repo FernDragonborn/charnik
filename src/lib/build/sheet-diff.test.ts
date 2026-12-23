@@ -21,9 +21,10 @@ async function graphOf(): Promise<ContentGraph> {
 			`cleric,5.5e,${S},Cleric,d8,"wis,cha",full,wis,full,simple,"light,medium,shield"`,
 			`wizard,5.5e,${S},Wizard,d6,"int,wis",full,int,full,simple,`,
 		].join('\n'),
-		'backgrounds_srd.csv': ['id,systems,source,name_en,skills', `soldier,5.5e,${S},Soldier,"athletics,intimidation"`].join(
-			'\n',
-		),
+		'backgrounds_srd.csv': [
+			'id,systems,source,name_en,skills',
+			`soldier,5.5e,${S},Soldier,"athletics,intimidation"`,
+		].join('\n'),
 	});
 }
 
@@ -47,7 +48,10 @@ describe('diffSheets', () => {
 		const after = {
 			...before,
 			senses: { ...before.senses, darkvision: { ...before.speed, value: 60 } },
-			tools: [...before.tools, { id: 'thieves_tools', name: "Thieves' Tools", ability: 'dex' as const }],
+			tools: [
+				...before.tools,
+				{ id: 'thieves_tools', name: "Thieves' Tools", ability: 'dex' as const },
+			],
 		};
 		const rows = diffSheets(before, after);
 		expect(rows.find((r) => r.id === 'sense-darkvision')).toMatchObject({

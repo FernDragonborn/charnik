@@ -8,7 +8,7 @@ import type { Ability } from '../rules/core';
 import { ABILITIES } from '../character/schema';
 import type { ContentGraph, LoadedRow, LoadedRowByType } from '../content/loader';
 import type { CharacterSheet } from '../character/derive';
-import { casterForSpell } from '../character/spellcasting';
+import { casterForSpell } from '../character/spell-attribution';
 import { parseToken, splitGuard, EFFECT_KIND } from '../effects/token-parser';
 import { ANY_OPTION } from '../content/schemas';
 import { activeClassFeatures } from '../character/features';
@@ -207,12 +207,17 @@ export function buildSpellPicker({
 		const cantripsChosen = chosenForThisClass.filter((id) => chosenLevel(id) === 0).length;
 		const book = profile.spellbook;
 		const leveledChosen = book
-			? book.entries.filter((entry) => entry.prepared && !entry.alwaysPrepared && !profile.grantedSpells.includes(entry.spell)).length
+			? book.entries.filter(
+					(entry) =>
+						entry.prepared && !entry.alwaysPrepared && !profile.grantedSpells.includes(entry.spell),
+				).length
 			: chosenForThisClass.filter((id) => chosenLevel(id) > 0).length;
-		const bookCounts = book ? {
-			cap: book.grants.reduce((total, grant) => total + grant.count, 0),
-			learned: book.entries.filter((entry) => !entry.spellbook?.copied).length,
-		} : null;
+		const bookCounts = book
+			? {
+					cap: book.grants.reduce((total, grant) => total + grant.count, 0),
+					learned: book.entries.filter((entry) => !entry.spellbook?.copied).length,
+				}
+			: null;
 		// Strict narrows the pool, never the draft: a pick made in Free that Strict would not offer is
 		// still had, so it is listed apart — said, and one press from being let go — rather than hidden
 		const pooled = new Set(pool.map((s) => s.effectiveId));

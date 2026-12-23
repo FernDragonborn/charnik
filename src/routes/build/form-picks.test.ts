@@ -26,7 +26,7 @@ describe('known forms · the builder asks for what the feature says is chosen ah
 	it('2024: nothing at level 1, four at level 2, eight at level 8 — and the todo says so', async () => {
 		await draftDruid('srd-2024', 1);
 		expect(build.formPicks.cap).toBe(0);
-		expect(build.todos.map((t) => t.kind)).not.toContain('forms');
+		expect(build.owed.todos.map((t) => t.kind)).not.toContain('forms');
 
 		const source = await draftDruid('srd-2024', 2);
 		const [choice] = build.formPicks.choices;
@@ -35,12 +35,12 @@ describe('known forms · the builder asks for what the feature says is chosen ah
 		// the four the SRD recommends are all there; a beast past the level's limit is not
 		for (const id of ['rat', 'riding_horse', 'spider', 'wolf']) expect(offered).toContain(id);
 		expect(offered).not.toContain('crocodile'); // CR 1/2
-		expect(build.todos.find((t) => t.kind === 'forms')?.values).toEqual({ count: 4 });
+		expect(build.owed.todos.find((t) => t.kind === 'forms')?.values).toEqual({ count: 4 });
 
 		if (choice) build.formPicks.toggle(choice, `monster:${source}:wolf`);
 		expect(build.formPicks.chosen).toBe(1);
 		expect(build.assembled.build.forms).toEqual({ wild_shape: [`monster:${source}:wolf`] });
-		expect(build.todos.find((t) => t.kind === 'forms')?.values).toEqual({ count: 3 });
+		expect(build.owed.todos.find((t) => t.kind === 'forms')?.values).toEqual({ count: 3 });
 
 		build.draft.classes = build.draft.classes.map((c) => ({ ...c, level: 8 }));
 		expect(build.formPicks.cap).toBe(8);
@@ -49,7 +49,9 @@ describe('known forms · the builder asks for what the feature says is chosen ah
 	it('at the cap a pick replaces the oldest, and a pick the level no longer allows is dropped', async () => {
 		const source = await draftDruid('srd-2024', 4);
 		const ref = (id: string) => `monster:${source}:${id}`;
-		build.draft.forms = { wild_shape: ['crocodile', 'wolf', 'rat', 'spider', 'riding_horse'].map(ref) };
+		build.draft.forms = {
+			wild_shape: ['crocodile', 'wolf', 'rat', 'spider', 'riding_horse'].map(ref),
+		};
 		expect(build.formPicks.chosen).toBe(5);
 		// back at level 2 the crocodile (CR 1/2) is no longer eligible, and four is the cap
 		build.draft.classes = build.draft.classes.map((c) => ({ ...c, level: 2 }));
@@ -64,6 +66,6 @@ describe('known forms · the builder asks for what the feature says is chosen ah
 	it('2014 asks for nothing: its druid takes any eligible beast at the table', async () => {
 		await draftDruid('srd-2014', 8);
 		expect(build.formPicks.choices).toEqual([]);
-		expect(build.todos.map((t) => t.kind)).not.toContain('forms');
+		expect(build.owed.todos.map((t) => t.kind)).not.toContain('forms');
 	});
 });

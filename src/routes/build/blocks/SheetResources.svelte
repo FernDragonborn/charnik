@@ -31,16 +31,21 @@
 					<b>{r.name}</b>
 					{#if r.max <= PIP_LIMIT}
 						<div class="pips">
-							{#each Array.from({ length: r.max }, (_, i) => i) as i (i)}<span class="pip"></span>{/each}
+							{#each Array.from({ length: r.max }, (_, i) => i) as i (i)}<span class="pip"
+								></span>{/each}
 						</div>
 					{:else}
 						<span class="big">{r.max}</span>
 					{/if}
-					<small
-							>{$_('build.resources.pool', {
-								values: { max: r.max, recharge: sayText(rechargeLabel(r.recharge), $_), source: r.source }
-							})}</small
-						>
+					<small>
+						{$_('build.resources.pool', {
+							values: {
+								max: r.max,
+								recharge: sayText(rechargeLabel(r.recharge), $_),
+								source: r.source,
+							},
+						})}
+					</small>
 				</div>
 			{/each}
 		</div>

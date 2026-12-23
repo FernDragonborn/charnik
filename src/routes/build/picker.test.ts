@@ -23,10 +23,22 @@ async function rows(): Promise<Map<string, LoadedRow>> {
 			'id,systems,source,name_en,hit_die,saves,caster,spell_ability',
 			`wizard,5.5e,${S},Wizard,d6,"int,wis",full,int`,
 		].join('\n'),
-		'species_srd.csv': ['id,systems,source,name_en,size,speed', `dwarf,5.5e,${S},Dwarf,medium,30`].join('\n'),
-		'backgrounds_srd.csv': ['id,systems,source,name_en,skills', `sage,5.5e,${S},Sage,"arcana,sleight_of_hand"`].join('\n'),
-		'feats_srd.csv': ['id,systems,source,name_en,category', `archery,5.5e,${S},Archery,fighting_style`].join('\n'),
-		'items_srd.csv': ['id,systems,source,name_en,category,rarity', `bag,5.5e,${S},Bag of Holding,wondrous,very_rare`].join('\n'),
+		'species_srd.csv': [
+			'id,systems,source,name_en,size,speed',
+			`dwarf,5.5e,${S},Dwarf,medium,30`,
+		].join('\n'),
+		'backgrounds_srd.csv': [
+			'id,systems,source,name_en,skills',
+			`sage,5.5e,${S},Sage,"arcana,sleight_of_hand"`,
+		].join('\n'),
+		'feats_srd.csv': [
+			'id,systems,source,name_en,category',
+			`archery,5.5e,${S},Archery,fighting_style`,
+		].join('\n'),
+		'items_srd.csv': [
+			'id,systems,source,name_en,category,rarity',
+			`bag,5.5e,${S},Bag of Holding,wondrous,very_rare`,
+		].join('\n'),
 	});
 	expect(graph.issues.filter((i) => i.level === 'error')).toEqual([]);
 	const types = ['class', 'species', 'background', 'feat', 'item'] as const;
@@ -93,11 +105,16 @@ describe('walkOptions · arrows highlight, Enter acts', () => {
 
 	it('leaves keys that are not its own alone', () => {
 		expect(press('KeyA', 'a')).toEqual({ handled: false });
-		expect(walkOptions({ code: 'ArrowDown', preventDefault: () => {} }, {
-			ids: [],
-			previewId: null,
-			onpreview: () => expect.fail('an empty list has nothing to walk'),
-			onenter: () => expect.fail('an empty list has nothing to enter'),
-		})).toBe(false);
+		expect(
+			walkOptions(
+				{ code: 'ArrowDown', preventDefault: () => {} },
+				{
+					ids: [],
+					previewId: null,
+					onpreview: () => expect.fail('an empty list has nothing to walk'),
+					onenter: () => expect.fail('an empty list has nothing to enter'),
+				},
+			),
+		).toBe(false);
 	});
 });

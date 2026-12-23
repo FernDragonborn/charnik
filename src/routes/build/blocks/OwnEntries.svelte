@@ -75,9 +75,10 @@
 				}}
 			/>
 		{:else}
-			<button class="pill-btn" onclick={() => (typing = true)}
-				><Icon name="plus" size={12} /> {$_('build.own.add')}</button
-			>
+			<button class="pill-btn" onclick={() => (typing = true)}>
+				<Icon name="plus" size={12} />
+				{$_('build.own.add')}
+			</button>
 		{/if}
 	</div>
 </div>

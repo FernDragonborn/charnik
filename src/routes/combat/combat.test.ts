@@ -1310,22 +1310,22 @@ describe('CombatVM · S2 split net', () => {
 	});
 
 	it('spell grouping: level mode yields a Cantrips group and a 1st-level group', () => {
-		const keys = combat.spellGroups.map((g) => g.key);
+		const keys = combat.spellList.spellGroups.map((g) => g.key);
 		expect(keys).toContain('0'); // Fire Bolt (cantrip)
 		expect(keys).toContain('1'); // Bless (1st level)
 	});
 
 	it('passive-senses skills persist onto the character ui, defaulting to the trio (D19)', () => {
-		expect(combat.passiveSkills).toEqual(['perception', 'investigation', 'insight']);
-		combat.togglePassive('arcana');
-		expect(combat.passiveSkills).toContain('arcana');
+		expect(combat.passive.passiveSkills).toEqual(['perception', 'investigation', 'insight']);
+		combat.passive.togglePassive('arcana');
+		expect(combat.passive.passiveSkills).toContain('arcana');
 		expect(character.ui.passiveSkills).toContain('arcana'); // written onto the character, not VM-local
-		combat.togglePassive('perception');
-		expect(combat.passiveSkills).not.toContain('perception');
+		combat.passive.togglePassive('perception');
+		expect(combat.passive.passiveSkills).not.toContain('perception');
 	});
 
 	it('ui.spellsHidden filters a spell out of the combat list (Issue #3)', () => {
-		const rowNames = () => combat.spellGroups.flatMap((g) => g.rows.map((r) => r.name));
+		const rowNames = () => combat.spellList.spellGroups.flatMap((g) => g.rows.map((r) => r.name));
 		expect(rowNames()).toContain('Fire Bolt');
 		character.ui.spellsHidden = [`spell:${S}:fire_bolt`]; // hidden via the spellbook eye
 		expect(rowNames()).not.toContain('Fire Bolt');
@@ -1335,7 +1335,7 @@ describe('CombatVM · S2 split net', () => {
 	it('level-up: the sheet says WHETHER you can, and the builder does the levelling', () => {
 		// the control navigates to the builder in level-up mode (Hero.svelte); the sheet only decides
 		// whether to offer it, because the new level asks questions only the builder can take answers to
-		expect(combat.canLevelUp).toBe(true);
+		expect(combat.heading.canLevelUp).toBe(true);
 	});
 
 	it('attacks: an equipped weapon + Unarmed Strike are offered; attackRoll logs a roll', () => {
@@ -1366,9 +1366,9 @@ describe('CombatVM · S2 split net', () => {
 			tokens: ['disadvantage:ability_checks'],
 			positive: false,
 		});
-		const hide = combat.actions.find((a) => a.id === 'hide')!;
+		const hide = combat.actionList.actions.find((a) => a.id === 'hide')!;
 		expect(hide.skill).toBe('stealth');
-		combat.actionClick(hide, noModifiers);
+		combat.actionList.actionClick(hide, noModifiers);
 		expect(combat.journal.log[0]!.advantage).toBe('disadvantage');
 	});
 

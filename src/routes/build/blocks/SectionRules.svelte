@@ -27,8 +27,10 @@
 	use:provenance={$_(isStrict ? 'build.rules.sectionStrict' : 'build.rules.sectionFree', {
 		values: { section: name },
 	})}
-	onclick={() => (b.draft.ruleOverrides = toggledOverrides(b.draft, section))}>{word}</button
+	onclick={() => (b.draft.ruleOverrides = toggledOverrides(b.draft, section))}
 >
+	{word}
+</button>
 
 <style>
 	.section-rules {

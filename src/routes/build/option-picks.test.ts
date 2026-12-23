@@ -44,12 +44,12 @@ describe('feature options · the builder asks for what the feature row says to c
 	it('asks nothing at level 1, two invocations at 2, a boon at 3, and follows the table', async () => {
 		await draftWarlock(1);
 		expect(build.optionPicks.choices).toEqual([]);
-		expect(build.todos.map((t) => t.kind)).not.toContain('options');
+		expect(build.owed.todos.map((t) => t.kind)).not.toContain('options');
 
 		await draftWarlock(2);
 		expect(build.optionPicks.choices.map((c) => [c.feature.id, c.cap])).toEqual([[INVOCATIONS, 2]]);
 		expect(choiceOf(INVOCATIONS).options).toHaveLength(32);
-		expect(build.todos.find((t) => t.kind === 'options')?.values).toEqual({ count: 2 });
+		expect(build.owed.todos.find((t) => t.kind === 'options')?.values).toEqual({ count: 2 });
 
 		await draftWarlock(3);
 		expect(choiceOf(BOON).cap).toBe(1);
@@ -58,7 +58,15 @@ describe('feature options · the builder asks for what the feature row says to c
 			'pact_of_the_blade',
 			'pact_of_the_tome',
 		]);
-		for (const [level, known] of [[5, 3], [7, 4], [9, 5], [12, 6], [15, 7], [18, 8], [20, 8]]) {
+		for (const [level, known] of [
+			[5, 3],
+			[7, 4],
+			[9, 5],
+			[12, 6],
+			[15, 7],
+			[18, 8],
+			[20, 8],
+		]) {
 			build.draft.classes = build.draft.classes.map((c) => ({ ...c, level: level ?? 1 }));
 			expect(choiceOf(INVOCATIONS).cap).toBe(known);
 		}
@@ -72,7 +80,7 @@ describe('feature options · the builder asks for what the feature row says to c
 			[INVOCATIONS]: ['beguiling_influence'],
 			[BOON]: ['pact_of_the_chain'],
 		});
-		expect(build.todos.find((t) => t.kind === 'options')?.values).toEqual({ count: 1 });
+		expect(build.owed.todos.find((t) => t.kind === 'options')?.values).toEqual({ count: 1 });
 		pick(BOON, 'pact_of_the_tome');
 		expect(choiceOf(BOON).picks).toEqual(['pact_of_the_tome']);
 		pick(BOON, 'pact_of_the_tome');
@@ -158,7 +166,17 @@ describe('feature options · the builder asks for what the feature row says to c
 		];
 		build.draft.classes = warlockAt(1);
 		expect(choiceOf(INVOCATIONS).options).toHaveLength(28);
-		for (const [level, known] of [[1, 1], [2, 3], [5, 5], [7, 6], [9, 7], [12, 8], [15, 9], [18, 10], [20, 10]]) {
+		for (const [level, known] of [
+			[1, 1],
+			[2, 3],
+			[5, 5],
+			[7, 6],
+			[9, 7],
+			[12, 8],
+			[15, 9],
+			[18, 10],
+			[20, 10],
+		]) {
 			build.draft.classes = warlockAt(level ?? 1);
 			expect(choiceOf(INVOCATIONS).cap, `level ${level}`).toBe(known);
 		}
@@ -244,8 +262,28 @@ describe('feature options · a 2014 Fighting Style is one row offered by several
  * choice … You gain two more options at Sorcerer level 10 and two more at Sorcerer level 17."
  */
 describe.each([
-	['srd-2014', '5e', 'SRD 5.1', 8, [[3, 2], [10, 3], [17, 4]]],
-	['srd-2024', '5.5e', 'SRD 5.2.1', 10, [[2, 2], [10, 4], [17, 6]]],
+	[
+		'srd-2014',
+		'5e',
+		'SRD 5.1',
+		8,
+		[
+			[3, 2],
+			[10, 3],
+			[17, 4],
+		],
+	],
+	[
+		'srd-2024',
+		'5.5e',
+		'SRD 5.2.1',
+		10,
+		[
+			[2, 2],
+			[10, 4],
+			[17, 6],
+		],
+	],
 ] as const)('feature options · Metamagic (%s)', (pack, system, source, offered, ladder) => {
 	it('asks the options the edition prints, as many as its sorcerer level allows', async () => {
 		for (const [level, cap] of ladder) {
@@ -311,12 +349,11 @@ describe('feature options · a 2024 invocation taken once per cantrip', () => {
 	it('asks nothing it cannot answer: no cantrip that fits, no answer to give', async () => {
 		await draftWarlock2024(['mage_hand']);
 		const invocations = choiceOf(INVOCATIONS);
-		expect(build.optionPicks.answersFor(invocations, optionOf(invocations, 'repelling_blast'))).toEqual(
-			[],
-		);
+		expect(
+			build.optionPicks.answersFor(invocations, optionOf(invocations, 'repelling_blast')),
+		).toEqual([]);
 	});
 });
-
 
 /*
  * SRD 5.2.1 ▸ Lessons of the First Ones: "You've received knowledge from an elder entity of the
@@ -342,7 +379,9 @@ describe('Lessons of the First Ones · each pick is an Origin feat, in a slot of
 	it('offers the Origin feats, opens a filled slot per pick, and takes it back with the pick', async () => {
 		await draftWarlock2024(5);
 		const choice = choiceOf(INVOCATIONS);
-		const offered = build.optionPicks.answersFor(choice, optionOf(choice, LESSONS)).map((f) => f.id);
+		const offered = build.optionPicks
+			.answersFor(choice, optionOf(choice, LESSONS))
+			.map((f) => f.id);
 		expect(offered).toEqual(expect.arrayContaining(['alert', 'magic_initiate', 'skilled']));
 		answer('alert');
 		answer('savage_attacker');

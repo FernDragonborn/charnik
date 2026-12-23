@@ -61,13 +61,15 @@
 				return at ? attackName(at, $_) : '';
 			}
 			case MINE_KIND.spell:
-				return combat.spellGroups.flatMap((g) => g.rows).find((r) => r.ref === id)?.name ?? '';
+				return (
+					combat.spellList.spellGroups.flatMap((g) => g.rows).find((r) => r.ref === id)?.name ?? ''
+				);
 			case MINE_KIND.action: {
-				const action = combat.visibleActions.find((a) => a.id === id);
+				const action = combat.actionList.visibleActions.find((a) => a.id === id);
 				if (action) return $_(action.nameKey);
-				const roll = combat.featureRolls.find((r) => `roll:${r.id}:${r.source}` === id);
+				const roll = combat.granted.featureRolls.find((r) => `roll:${r.id}:${r.source}` === id);
 				if (roll) return roll.label;
-				return combat.resourceOptions.find((o) => `spend:${o.id}` === id)?.name ?? '';
+				return combat.granted.resourceOptions.find((o) => `spend:${o.id}` === id)?.name ?? '';
 			}
 			case MINE_KIND.feature: {
 				const f = combat.featureView.visible.find((x) => featureKey(x) === id);
@@ -89,7 +91,7 @@
 		}
 	}
 
-	const spellRows = $derived(combat.spellGroups.flatMap((g) => g.rows));
+	const spellRows = $derived(combat.spellList.spellGroups.flatMap((g) => g.rows));
 	/** Pools a spell's own row already counts: a second row for one would say the same number twice. */
 	const countedOnSpells = $derived(
 		new Set(spellRows.flatMap((row) => combat.ownUses(row).map(({ pool }) => pool.id))),

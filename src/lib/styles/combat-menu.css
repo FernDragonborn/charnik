@@ -1,0 +1,123 @@
+/*
+ * What the combat menus share (src/routes/combat/menus/*): the heading, the row, the note, the fields.
+ * Every selector is confined under `.combat-menu`, which CombatMenus sets around a menu's body, so
+ * these generic names reach each menu's component and nothing else. What only one menu draws stays
+ * scoped in it.
+ */
+
+.combat-menu .popup-heading {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	font-size: var(--font-size-micro);
+	padding: var(--space-2-5) var(--space-3);
+	border-bottom: var(--border-thin) solid var(--color-border);
+}
+.combat-menu .menu-row {
+	display: flex;
+	align-items: center;
+	gap: var(--space-2);
+	width: 100%;
+	padding: var(--space-2) var(--space-2-5);
+	border: 0;
+	background: transparent;
+	border-radius: var(--radius);
+	cursor: pointer;
+	color: var(--color-text);
+	text-align: start;
+	font: inherit;
+}
+.combat-menu .menu-row:hover,
+.combat-menu .menu-row.is-active {
+	background: var(--color-surface-2);
+}
+.combat-menu .menu-row .main {
+	flex: 1;
+	display: inline-flex;
+	align-items: center;
+	gap: var(--space-2);
+	font-size: var(--font-size-sm);
+}
+.combat-menu .menu-row .meta {
+	font-family: var(--font-mono);
+	font-size: var(--font-size-micro);
+	color: var(--color-text-muted);
+}
+/* the coin-weight switch sits in the same row shape the menu's buttons use, minus the button */
+.combat-menu .coin-weight {
+	font-size: var(--font-size-sm);
+	display: flex;
+	align-items: center;
+	gap: var(--space-2);
+	padding: var(--space-1-5) var(--space-3);
+}
+/* visibility = open/closed eye (shared EyeIcon glyph in currentColor), teal when shown */
+.combat-menu .passive-eye {
+	display: inline-grid;
+	place-items: center;
+	width: var(--size-5-5);
+	height: var(--size-4);
+	flex: none;
+	color: var(--color-text-muted);
+	opacity: 0.55;
+}
+.combat-menu .passive-eye.on {
+	color: var(--color-good);
+	opacity: 1;
+}
+/* the presets, above the per-row eyes they write */
+.combat-menu .view-presets {
+	display: flex;
+	flex-wrap: wrap;
+	gap: var(--space-1-5);
+	padding: var(--space-1) var(--space-3) var(--space-2);
+}
+/* --- section label + search + divider (d-menus) --- */
+.combat-menu .section {
+	font-size: var(--font-size-micro);
+	padding: var(--space-2) var(--space-3) var(--space-1);
+}
+/* --- temp HP / custom modifier panel --- */
+.combat-menu .menu-panel {
+	padding: var(--space-3) var(--space-3);
+}
+.combat-menu .field {
+	display: flex;
+	gap: var(--space-2);
+	margin: var(--space-1-5) 0 var(--space-2);
+}
+.combat-menu .rest-choice {
+	align-items: center;
+	padding-inline: var(--space-3);
+}
+/* menu text inputs: the roll-builder field and the custom-modifier target share one style */
+.combat-menu .field input,
+.combat-menu .rest-choice select,
+.combat-menu .modifier-target {
+	flex: 1;
+	min-width: 0;
+	background: var(--color-surface-2);
+	border: var(--border-thin) solid var(--color-border);
+	border-radius: var(--radius);
+	color: var(--color-text);
+	font: inherit;
+	padding: var(--space-2) var(--space-2-5);
+}
+.combat-menu .submit-btn {
+	font-family: var(--font-display);
+	font-weight: 700;
+	background: var(--color-good-soft);
+	border: var(--border-thin) solid var(--color-good);
+	color: var(--color-good);
+	border-radius: var(--radius);
+	padding: var(--space-2) var(--space-3-5);
+	cursor: pointer;
+}
+.combat-menu .note {
+	font-size: var(--font-size-xs);
+	color: var(--color-text-muted);
+	margin: 0;
+}
+.combat-menu .note b {
+	color: var(--color-resource);
+}
