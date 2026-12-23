@@ -23,14 +23,14 @@
 </button>
 
 <style>
-	/* base .icon-toggle is global (components.css); the pinned state uses the crimson accent, local
+	/* base .icon-toggle is global (components.css); the pinned state uses the star's gold, local
 	   to Pin */
 	.icon-toggle {
 		font-size: var(--font-size-sm);
 	}
 	.icon-toggle.on {
-		color: var(--color-accent-bright);
-		border-color: var(--color-accent-deep);
-		background: var(--color-accent-soft);
+		color: var(--color-resource);
+		border-color: var(--color-resource-line);
+		background: var(--color-resource-soft);
 	}
 </style>

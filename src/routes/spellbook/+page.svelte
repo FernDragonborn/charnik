@@ -20,6 +20,7 @@
 	import { deriveSheet } from '#lib/character/derive.ts';
 	import { spellEntries } from '#lib/character/spellcasting.ts';
 	import { isRowActive } from '#lib/content/sources.svelte.ts';
+	import { MINE_KIND } from '#lib/combat/mine.ts';
 	import { preparedTalliesOf, canTogglePreparedFor } from '#lib/combat/helpers.ts';
 	import PreparedCaps from '#lib/components/PreparedCaps.svelte';
 	import { rowName, type LoadedRow } from '#lib/content/loader.ts';
@@ -213,10 +214,10 @@
 		if (e) e.prepared = !e.prepared;
 		if (character) void saveCharacterGuarded(character);
 	}
-	const isPinned = (id: string) => combat.pinned[id] === true;
+	const isPinned = (id: string) => combat.mine.isPinned(MINE_KIND.spell, id);
 	function togglePin(id: string) {
 		if (!character) return;
-		combat.togglePin(id);
+		combat.mine.togglePin(MINE_KIND.spell, id);
 		void saveCharacterGuarded(character);
 	}
 	/** Cast the selected spell the way Combat does: its row as Combat builds it, through Combat. */

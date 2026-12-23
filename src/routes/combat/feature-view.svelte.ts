@@ -1,6 +1,6 @@
 /*
  * The Features-panel subsystem of the Combat view-model: which of a character's features are shown,
- * which are lifted above the rest, and the presets that decide both in one press. Split out of
+ * which a preset must leave shown, and the presets that decide both in one press. Split out of
  * CombatVM the way the inventory and the panel layout are; CombatVM composes it as
  * `combat.featureView`, passing a getter for the reactive character and the gathered list.
  *
@@ -17,7 +17,7 @@ import {
 	type FeaturePreset,
 } from '#lib/character/features.ts';
 import type { Character } from '#lib/character/schema.ts';
-import { arrangementOf, editableArrangementOf } from '#lib/character/arrangement.ts';
+import { arrangementOf } from '#lib/character/arrangement.ts';
 import { playLayout } from './play-layout.svelte.ts';
 
 export class FeatureView {
@@ -38,14 +38,14 @@ export class FeatureView {
 	/** Keyed by the ROW, so a feature a multiclass holds twice is one entry: a player hiding "Ability
 	 *  Score Improvement" means all of them. */
 	hidden = $derived(new Set<string>(this.ui?.featuresHidden ?? []));
-	pinned = $derived(
+	/** What is in Mine; pinning itself is Mine's (`mine-view.svelte.ts`). */
+	private pinned = $derived(
 		new Set<string>(this.ui ? arrangementOf(this.ui, playLayout.screen).featuresPinned : []),
 	);
 	/** The highest class level first: what a player looks up is what they gained lately. What no level
 	 *  granted follows, in the order it was gathered. */
 	newestFirst = $derived(this.features.toSorted((a, b) => (b.at ?? 0) - (a.at ?? 0)));
 	isHidden = (id: string): boolean => this.hidden.has(id);
-	isPinned = (id: string): boolean => this.pinned.has(id);
 
 	private setHidden = (ids: readonly string[]) => {
 		const ui = this.ui;
@@ -56,14 +56,6 @@ export class FeatureView {
 		const cur = this.ui?.featuresHidden ?? [];
 		this.setHidden(cur.includes(id) ? cur.filter((x) => x !== id) : [...cur, id]);
 	};
-	togglePinned = (id: string) => {
-		const ui = this.ui;
-		if (!ui) return;
-		const arrangement = editableArrangementOf(ui, playLayout.screen);
-		const cur = arrangement.featuresPinned;
-		arrangement.featuresPinned = cur.includes(id) ? cur.filter((x) => x !== id) : [...cur, id];
-	};
-
 	/** The classes this character's features came from — what the menu offers to narrow to, and a
 	 *  list rather than the build's own classes because a feature with no class is not narrowable. */
 	classes = $derived([
@@ -92,8 +84,7 @@ export class FeatureView {
 		this.setHidden(features.filter((f) => !keeps(f)).map((f) => featureKey(f)));
 	};
 
-	/** What the panel renders: everything the player has not hidden. Pinning is a GROUPING and stays
-	 *  the panel's own job — this says what exists, not where it sits. */
+	/** What the panel renders: everything the player has not hidden. */
 	visible = $derived(this.newestFirst.filter((f) => !this.hidden.has(featureKey(f))));
 
 	/** Whose list stands unfolded — a character, so opening another one starts folded again. */

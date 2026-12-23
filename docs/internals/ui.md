@@ -280,10 +280,10 @@ Stylelint's `property-disallowed-list` holds the line. Bare `left`/`right` offse
 they anchor a `fixed`/`absolute` box to the viewport, and some are written from JS — where the side
 is a real choice, ask `getComputedStyle(el).direction`, as `card-placement.ts` does.
 
-**Semantic colours are fixed:** crimson is important or dangerous (a pinned row, a negative effect, a
+**Semantic colours are fixed:** crimson is important or dangerous (a negative effect, a
 destructive or primary action), teal is good or confirming (an available resource or slot pip, temp
 HP, a toggle that is on), gold is a neutral marker (proficiency and prepared dots, resource
-counters). An on/off dot is **filled when active and hollow when inactive** — never a dimmed fill,
+counters, the star of a row in Mine). An on/off dot is **filled when active and hollow when inactive** — never a dimmed fill,
 which reads as disabled rather than off. Visibility is an open/closed **eye** (teal means shown); state is a **toggle
 switch**. Avoid the templated look of cream and terracotta; the shipped theme is slate with heraldic
 crimson and gold, set in Onest for

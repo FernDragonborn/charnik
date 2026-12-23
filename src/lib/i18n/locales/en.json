@@ -1550,6 +1550,7 @@
 			"restoreAll": "Restore every {name}"
 		},
 		"mine": {
+			"pinRow": "Pin {name} to Mine",
 			"unpinRow": "Unpin {name} from Mine",
 			"pinned": "In Mine",
 			"starterTitle": "Pin what a fight most often needs?",

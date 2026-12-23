@@ -1,9 +1,10 @@
 # Changelog
 
-## Unreleased
+## 0.9.0
 
-The play screen in a small window and on a phone, the keyboard everywhere, the level 1–4 features
-that were still text, and a pass over every screen for what a player could not reach or read.
+**Play at one table, each on your own Charnik**: a GM invites, sees every sheet live and asks for rolls.
+The SRD's classes work through level 4 in both editions. The play screen, the builder and Settings are
+laid out anew for a wide window, a small one and a phone, and the whole app is reached from the keyboard.
 
 ### A table across your own apps
 
@@ -482,6 +483,11 @@ that were still text, and a pass over every screen for what a player could not r
 ### Not in this release
 
 - Song of Rest, Tactical Mind, Mystic Arcanum and the features of levels 11–20 remain open work.
+- **The table is new and tried on one machine**: a session between two home networks may still show faults. Tell
+  us with “Found a bug?”.
+- **A phone cannot translate content yet**, and the web version on an iPhone may lose its data after a week
+  without a visit: export your characters.
+- **The Windows installer is not signed**, so SmartScreen asks once. There is no macOS build to download.
 
 ## 0.8.3
 

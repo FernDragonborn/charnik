@@ -1,9 +1,10 @@
 # Charnik
 
 A free, self-hostable, standalone **D&D 5e (2014) + 5.5e (2024)** character **tracking**
-system — not just a generator. Three roles in one app: **build & level-up**, **play
-tracking** (HP, slots, resources, conditions, concentration, rests, optional XP), and a
-**compendium browser** over all loaded content. Built so non-technical users own and edit
+system — not just a generator. Four roles in one app: **build & level-up**, **play
+tracking** (HP, slots, resources, conditions, concentration, rests, optional XP), a
+**compendium browser** over all loaded content, and **one table** where a GM and players sit,
+each on their own Charnik, with no server of ours and no account. Built so non-technical users own and edit
 their data as plain CSV.
 
 Desktop app: **Tauri v2 + SvelteKit** (static SPA, TypeScript). No HTTP server — runs
@@ -75,10 +76,13 @@ builds simply don't auto-update.
 ## Privacy
 
 Charnik has no account, no telemetry and no analytics. Your characters and content stay in folders
-on your disk, and deleting the app leaves them there. The desktop app goes online for two things,
-both to GitHub: at launch it asks GitHub's release endpoint whether a newer version exists, and once
+on your disk, and deleting the app leaves them there. By itself the desktop app goes online for two
+things, both to GitHub: at launch it asks GitHub's release endpoint whether a newer version exists, and once
 a day it asks the repositories of your content packs what changed — which Settings ▸ Books & packs
 can turn off. GitHub sees each request as it sees any visit: your IP address and the request itself.
+A table is a third, and only once you open or join one and say yes in a window of its own: the apps talk
+to each other, encrypted, and the relay that introduces them sees network addresses and never what is
+sent (Settings ▸ Data & app has the choice of relay).
 The "Found a bug?" button builds a diagnostics bundle on your machine; nothing leaves it unless you
 attach it yourself. The web demo keeps everything in your browser.
 
