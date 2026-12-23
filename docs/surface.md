@@ -22,7 +22,7 @@ reused for genuinely different things) — judge, then either merge or leave.
 - `REPORT` ×12 — src/routes/dev/characters-write/+page.svelte · src/routes/dev/data-dir-kind/+page.svelte · src/routes/dev/durable-write/+page.svelte · src/routes/dev/locked-seed/+page.svelte · src/routes/dev/packs-live/+page.svelte · src/routes/dev/packs-write/+page.svelte · src/routes/dev/page-reach/+page.svelte · src/routes/dev/plugin-consent/+page.svelte · src/routes/dev/self-update/+page.svelte · src/routes/dev/storage-edges/+page.svelte · src/routes/dev/table-link/+page.svelte · src/routes/dev/table-live/+page.svelte
 - `check` ×11 — src/routes/dev/characters-write/+page.svelte · src/routes/dev/data-dir-kind/+page.svelte · src/routes/dev/durable-write/+page.svelte · src/routes/dev/locked-seed/+page.svelte · src/routes/dev/packs-write/+page.svelte · src/routes/dev/page-reach/+page.svelte · src/routes/dev/plugin-consent/+page.svelte · src/routes/dev/self-update/+page.svelte · src/routes/dev/storage-edges/+page.svelte · src/routes/dev/table-link/+page.svelte · src/routes/dev/table-live/+page.svelte
 - `open` ×9 — src/lib/actions/provenance.ts · src/lib/components/OwnWords.svelte · src/lib/effects/dependency-graph.ts · src/lib/storage/tab-sync.ts · src/routes/+page.svelte · src/routes/build/blocks/SheetAbilities.svelte · src/routes/build/blocks/SheetOrigin.svelte · src/routes/build/blocks/SheetSpells.svelte · src/routes/combat/blocks/panels/CoinPad.svelte
-- `place` ×7 — src/lib/actions/provenance.ts · src/lib/toast/notice-anchor.svelte.ts · src/routes/build/blocks/PickerCard.svelte · src/routes/build/blocks/PickerPeek.svelte · src/routes/build/blocks/RarityRange.svelte · src/routes/combat/CombatMenus.svelte · src/routes/dev/storage-edges/+page.svelte
+- `place` ×8 — src/lib/actions/provenance.ts · src/lib/components/CommandPalette.svelte · src/lib/toast/notice-anchor.svelte.ts · src/routes/build/blocks/PickerCard.svelte · src/routes/build/blocks/PickerPeek.svelte · src/routes/build/blocks/RarityRange.svelte · src/routes/combat/CombatMenus.svelte · src/routes/dev/storage-edges/+page.svelte
 - `add` ×6 — src/lib/components/UpcastBuilder.svelte · src/routes/build/ability-allocation.svelte.ts · src/routes/build/blocks/ItemInstanceAsk.svelte · src/routes/build/blocks/OwnEntries.svelte · src/routes/combat/blocks/CharacterJournal.svelte · src/routes/combat/blocks/NoteCardGrid.svelte
 - `close` ×6 — src/lib/actions/provenance.ts · src/lib/components/OwnWords.svelte · src/lib/dice/roller.ts · src/routes/combat/blocks/NoteCardGrid.svelte · src/routes/combat/narrow/NarrowHead.svelte · src/routes/table/CharacterPicker.svelte
 - `label` ×6 — src/lib/components/settings/ThemesSettings.svelte · src/lib/content/grouping.ts · src/lib/content/homebrew-fields.ts · src/routes/build/blocks/GuideSteps.svelte · src/routes/build/blocks/RarityRange.svelte · src/routes/build/rows.ts
@@ -394,7 +394,7 @@ A shared class lives in exactly ONE place. Reuse before making a scoped lookalik
 | **EditableTitle** | `value`, `placeholder` | The article title field shown in edit/translate mode. |
 | **EditContentForm** | `type`, `onsave`, `oncancel`, `resumeGuid`, `resumeDraft`, `editRow`, `ondelete` | Homebrew authoring — the compendium article, but its fields are editable. |
 | **EditContentFormHost.test-host** | `onsave` | The compendium's shape around the form: `onsave` flips the `{#if}` that holds it, so the form is |
-| **EntryList** | `groups`, `selectedId`, `onselect`, `searchValue`, `searchPlaceholder`, `showEdition`, `filters`, `leading`, `trailing` | Left-pane list (d-spellmgr design): search + optional filter chips + grouped rows. |
+| **EntryList** | `groups`, `selectedId`, `onselect`, `searchValue`, `searchPlaceholder`, `showEdition`, `emptyHint`, `filters`, `leading`, `trailing` | Left-pane list (d-spellmgr design): search + optional filter chips + grouped rows. |
 | **EyeIcon** | `on` | The open/closed eye glyph, in `currentColor` — shared by EyeToggle (the spellbook show-on-sheet |
 | **EyeToggle** | `on`, `title`, `onclick` | Show-on-sheet toggle (d-spellmgr `.ic.eye`): open eye = on the sheet, closed = hidden. |
 | **FileCompare** | `left`, `right`, `groups`, `keepsLabel`, `toggleLabel` | One side of a compared file: when it was written, and anything else worth a glance. |
@@ -1994,8 +1994,10 @@ A shared class lives in exactly ONE place. Reuse before making a scoped lookalik
 - `type ProseOverride` — A row's prose as the reader sees it — the caller supplies the override lookup, because a player * who rewrote a descr…
 - `const makeNameIndex`
 - `const makeTextIndex`
+- `function foldedNames` — Every article's names in every language, folded for search: what a list filtered as you type * matches against, so an…
+- `const mostlyUnnamedIn` — Are most of these entries named in another language than the reader's?
 - `interface SearchOpts`
-- `function searchContent` — name hits first, then text-only hits (deduped), post-filtered to active editions.
+- `function searchContent` — name hits first, the closest name at the top, then text-only hits (deduped), post-filtered to active editions.
 
 ### `src/lib/content/spellAccess.ts`
 
@@ -3283,4 +3285,4 @@ A shared class lives in exactly ONE place. Reuse before making a scoped lookalik
 - `function offerWebUpdates` — Offer the waiting version now and whenever one finishes installing; ask for one on every return.
 
 ---
-_69 tokens · 123 global classes · 70 components · 1958 exports across 293 modules · 166 duplicate suspects._
+_69 tokens · 123 global classes · 70 components · 1960 exports across 293 modules · 166 duplicate suspects._

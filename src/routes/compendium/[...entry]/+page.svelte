@@ -27,6 +27,7 @@
 		editionLabel,
 	} from '#lib/content/detail.ts';
 	import { toEntryGroups } from '#lib/content/entry-list.ts';
+	import { foldedNames, mostlyUnnamedIn } from '#lib/content/search.ts';
 	import { getSpellAccess } from '#lib/content/spellAccess.ts';
 	import { weaponPropertyRowsFor } from '#lib/content/weapon-properties.ts';
 	import {
@@ -226,6 +227,8 @@
 	// entry (no history spam), but the first entry opened from the bare list, and a linked row followed
 	// out of an article, each PUSH one: Back then returns to the list, or to the parent article, rather
 	// than out of the compendium.
+	/** An article of another section, opened out of this one's search: the list it came from stays. */
+	let openedFromList = '';
 	function openEntry(row: LoadedRow, { follow = false }: { follow?: boolean } = {}) {
 		if (!entryParam) {
 			const focus = document.activeElement;
@@ -290,7 +293,8 @@
 		const source = parts.slice(1, -1).join('/'); // "" for legacy type/id links
 		untrack(() => {
 			if (!types.includes(t as ContentType)) return;
-			if (selectedType !== t && !(trailDepth && (selected || browsePosition))) {
+			const fromList = openedFromList === `${t}:${source}:${id}`;
+			if (selectedType !== t && !fromList && !(trailDepth && (selected || browsePosition))) {
 				selectedType = t as ContentType;
 				groupBy = groupingsFor(selectedType)[0]?.key ?? groupBy;
 				sourceFilter = new Set();
@@ -326,6 +330,9 @@
 	const sources = $derived([...new Set(pool.map((r) => r.source))].sort());
 	const facetValues = $derived(facet ? distinctValues(pool, facet.key, graph) : []);
 
+	const searchNames = $derived(graph ? foldedNames(graph) : new Map<string, string[]>());
+	const nameHas = (r: LoadedRow, q: string) =>
+		searchNames.get(r.effectiveId)?.some((name) => name.includes(q)) ?? false;
 	const rows = $derived.by(() => {
 		const q = foldForSearch(query.trim());
 		return pool
@@ -335,7 +342,7 @@
 					// every value the row has: a `+1/+2/+3` weapon is found under each of its rarities
 					if (!fieldValues(r, facet.key, graph).some((v) => facetFilter.has(v))) return false;
 				}
-				return !q || foldForSearch(localName(r)).includes(q);
+				return !q || nameHas(r, q);
 			})
 			.sort(byDisplayName(localName, contentLocale));
 	});
@@ -356,12 +363,8 @@
 			: [],
 	);
 
-	const groups = $derived(
-		toEntryGroups(
-			groupRows(folded, groupBy, { type: selectedType, t: $_, graph }),
-			localName,
-			$_,
-		).map((group) => ({
+	const entryGroups = (grouped: { label: string; rows: LoadedRow[] }[]) =>
+		toEntryGroups(grouped, localName, $_).map((group) => ({
 			...group,
 			entries: group.entries.map((entry) => {
 				const editions = shownEditions(entry.row);
@@ -375,7 +378,40 @@
 						}
 					: entry;
 			}),
-		})),
+		}));
+	const openGroups = $derived(
+		entryGroups(groupRows(folded, groupBy, { type: selectedType, t: $_, graph })),
+	);
+	// the search answers for the whole compendium: the open section first, then every other one that has
+	// the word. A single letter would list half the books, so it stays inside the section.
+	const otherGroups = $derived.by(() => {
+		const q = foldForSearch(query.trim());
+		if (!graph || q.length < 2) return [];
+		return types
+			.filter((type) => type !== selectedType)
+			.flatMap((type) => {
+				const found = graph
+					.list(type)
+					.filter((r) => nameHas(r, q) && inEdition(r) && isRowActive(r))
+					.sort(byDisplayName(localName, contentLocale));
+				const label = $_('compendium.elsewhere', {
+					values: { type: $_(`contentType.${type}`) },
+				});
+				return found.length ? [{ label, rows: foldEditions(found, selected) }] : [];
+			});
+	});
+	const groups = $derived([
+		...(otherGroups.length && !openGroups.some((g) => g.entries.length)
+			? [{ label: '', entries: [] }]
+			: openGroups),
+		...entryGroups(otherGroups),
+	]);
+	const emptyHint = $derived(
+		query.trim() === ''
+			? ''
+			: $_(
+					mostlyUnnamedIn(pool, contentLocale) ? 'app.noMatchesTryEnglish' : 'app.noMatchesTryPart',
+				),
 	);
 	// spell "Available to" comes from the reverse UNION access index (inline classes ∪ spell_lists),
 	// NOT the raw column — so a class that gained the spell class-side still shows, with provenance.
@@ -761,11 +797,15 @@
 					{groups}
 					bind:searchValue={query}
 					{showEdition}
+					{emptyHint}
 					searchPlaceholder={$_('compendium.searchType', {
 						values: { type: $_(`contentType.${selectedType}`) },
 					})}
 					selectedId={selected?.effectiveId ?? null}
-					onselect={(e) => openEntry(e.row)}
+					onselect={(e) => {
+						openedFromList = e.row.effectiveId;
+						openEntry(e.row);
+					}}
 				>
 					{#snippet trailing(e)}
 						{#if isHomebrew(e.row)}<span class="homebrew-mark">

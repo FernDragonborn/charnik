@@ -31,6 +31,13 @@ that were still text, and a pass over every screen for what a player could not r
 - **A choice looks like what it is**: one of several is joined, several at once are checkboxes. Each way of
   rolling a critical hit has its example in numbers.
 
+### Search
+
+- **The compendium's search looks in every section**: the open one first, the others under it. It finds an
+  entry by its English name too, when the list shows a translation.
+- **`Ctrl+K` puts the entry called exactly that at the top.**
+- **An empty result says what to try**: the English name, where the books are not translated.
+
 ### Themes
 
 - **Themes stand in two galleries, dark and light**, each card drawn in its own colours. You pick one of
