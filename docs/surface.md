@@ -236,7 +236,7 @@ Style **only** through these — never hardcode a color/size. Names are semantic
 
 **the light a moving surface catches: a spark, a shaft, a bright edge** — `--color-overlay`, `--color-accent`, `--color-accent-bright`, `--color-accent-deep`, `--color-accent-soft`, `--color-resource`, `--color-good`, `--color-good-line`, `--color-resource-line`, `--color-warning-text`, `--color-danger-soft`, `--color-death`, `--color-glint`
 
-## Global CSS classes (129)
+## Global CSS classes (126)
 
 A shared class lives in exactly ONE place. Reuse before making a scoped lookalike.
 
@@ -260,7 +260,6 @@ A shared class lives in exactly ONE place. Reuse before making a scoped lookalik
 | `.combat-row-hint` | components.css |  |
 | `.combat-row-marker` | components.css |  |
 | `.count-pill` | components.css | The "N of M" counter beside a title — the GM's request prompt still carries one. |
-| `.d20-face` | components.css | the d20 as it fell: a hexagon with its result on it. |
 | `.danger` | components.css | what cannot be undone: crimson words, a frame on hover — never a filled crimson block, which reads as the button to p… |
 | `.defence-mark` | components.css | a damage type's defense, beside its glyph (`hit-line.ts` ▸ DEFENCE_MARK): the hit line, its menu and the number pad's… |
 | `.detail-body` | components.css | An article renders at very different widths — a compendium half-screen, a builder inspector — so its heads size again… |
@@ -315,8 +314,6 @@ A shared class lives in exactly ONE place. Reuse before making a scoped lookalik
 | `.monster-type` | components.css |  |
 | `.muted` | components.css |  |
 | `.name-button` | components.css | --- a row's NAME that is also the control asking about it (which +N, which kind): it reads as the name it is, and say… |
-| `.nat-1` | components.css |  |
-| `.nat-20` | components.css |  |
 | `.on` | components.css | the SELECTED chip. |
 | `.panel-head` | components.css | panel header: click the whole title area (chev + name) to collapse |
 | `.phone-drawer` | components.css | A phone's menu or popover: a drawer along the bottom edge, over the tab bar and, with the viewport resized by the key… |
@@ -372,7 +369,7 @@ A shared class lives in exactly ONE place. Reuse before making a scoped lookalik
 | `.visually-hidden` | app.css | Screen-reader-only content (labels, live regions). |
 | `.vulnerable` | components.css |  |
 
-## Shared components (75)
+## Shared components (76)
 
 | Component | Props | Purpose |
 | --- | --- | --- |
@@ -394,6 +391,7 @@ A shared class lives in exactly ONE place. Reuse before making a scoped lookalik
 | **ConfirmDialog** | `ask`, `title`, `message`, `confirmLabel`, `danger`, `onConfirm`, `onCancel` | The confirm dialog: an explicit yes before something that cannot be taken back. |
 | **ContentHealth** | — | Content-health diagnostics — surfaces the loader's findings to the USER (not just the dev |
 | **ContentMetaModal** | `issues`, `onFillAndSave`, `onSkip`, `onNeverAsk` | Full-screen, dark-backdrop modal that reviews content files with missing metadata (DATA-VER-1). |
+| **D20Face** | `total`, `tone`, `lands` |  |
 | **DamageIcon** | `type`, `size` | A damage type's glyph. |
 | **DataConflictDialog** | `rows`, `currentPath`, `targetPath`, `onPickAnother`, `onRepoint`, `onMerge`, `onclose` | Shown when the folder chosen for a data move ISN'T empty (an automatic move needs an empty one). |
 | **DataMigrationDialog** | `title`, `detail`, `note`, `newDir`, `left`, `reason`, `retrying`, `onRetry`, `onReveal`, `onclose` | The result of a data-folder move that did not simply succeed. |
@@ -2594,6 +2592,7 @@ A shared class lives in exactly ONE place. Reuse before making a scoped lookalik
 
 ### `src/lib/play/hit-points.ts`
 
+- `const CONCENTRATION_DC_FLOOR` — RAW's floor for a concentration save: DC 10, or half the damage taken if that is higher.
 - `const DEATH_SAVE_DC`
 - `const DEATH_SAVE_TRACK` — How many saves of one kind end the dying: the third failure kills, the third success stabilises.
 - `const concentrationSaveDc` — * The DC of the concentration save a hit of `damage` makes due: RAW's floor, or half the damage * when that is higher…
@@ -3346,4 +3345,4 @@ A shared class lives in exactly ONE place. Reuse before making a scoped lookalik
 - `function offerWebUpdates` — Offer the waiting version now and whenever one finishes installing; ask for one on every return.
 
 ---
-_69 tokens · 129 global classes · 75 components · 1991 exports across 298 modules · 170 duplicate suspects._
+_69 tokens · 126 global classes · 76 components · 1992 exports across 298 modules · 170 duplicate suspects._

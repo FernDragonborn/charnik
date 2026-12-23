@@ -83,9 +83,9 @@ describe('a volley on the last-roll strip', () => {
 		const screen = await render(RollRow, { model: single, layout: ROLL_LAYOUT.strip });
 		await expect.element(screen.getByText('Attack 1')).not.toBeInTheDocument();
 		const answers = [...screen.container.querySelectorAll('.strip-answer')];
-		expect(answers.map((answer) => answer.querySelector('.strip-sum')?.textContent.trim())).toEqual(
-			['19', '11'],
-		);
+		expect(
+			answers.map((answer) => answer.querySelector('.strip-sum, .d20-face')?.textContent.trim()),
+		).toEqual(['19', '11']);
 		// two types under one sum: each part says its own
 		expect(answers[1]?.querySelectorAll('.strip-dice .roll-damage-part')).toHaveLength(2);
 	});

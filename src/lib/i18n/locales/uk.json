@@ -1192,7 +1192,6 @@
 			"actionUsed": "{name} — дію витрачено",
 			"concentrationEnded": "Концентрацію припинено — {spell}",
 			"concentrationMoved": "Концентрацію на {lost} припинено, тепер тримаєте {spell}",
-			"concentrationHeld": "Концентрацію втримано — {total} ≥ СК {dc}",
 			"concentrationFailed": "Рятівний кидок на концентрацію провалено — {total} < СК {dc}",
 			"concentrationFailedBody": "Закляття завершується.",
 			"attunementFull": "Ви вже прив’язані до {cap} предметів",
@@ -1535,7 +1534,9 @@
 			"keep": "Утримати {spell}?",
 			"roll": "Кинути {mod}",
 			"saveOwed": "{spell} · належить кидок",
-			"dc": "СК"
+			"dc": "СК",
+			"held": "втримано",
+			"lost": "втрачено"
 		},
 		"bio": {
 			"about": "Про персонажа",

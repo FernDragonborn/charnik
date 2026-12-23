@@ -2149,6 +2149,18 @@ describe('CombatVM · death (UBUG-15: instant death, three failures, the exhaust
 		expect(combat.hp.lastDeathSave).toBeNull();
 	});
 
+	it.each([
+		{ dc: 1, held: true },
+		{ dc: 99, held: false },
+	])('answers a concentration save against DC $dc where it was asked', ({ dc, held }) => {
+		character.play.concentration = 'spell:Test:none';
+		combat.hp.owedConcentrationSaves = [{ spell: 'spell:Test:none', damage: 4, dc }];
+		combat.rollConcentrationSave();
+		expect(combat.hp.concentrationAnswer).toMatchObject({ dc, held });
+		expect(character.play.concentration !== null).toBe(held);
+		expect(combat.hp.owedConcentrationSaves).toEqual([]);
+	});
+
 	it('the top of the exhaustion ladder is lethal, and lower rungs are not', () => {
 		combat.effects.setExhaustion(5);
 		expect(character.play.death).toBeNull();

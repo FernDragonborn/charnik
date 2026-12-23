@@ -49,7 +49,7 @@ import {
 
 /** RAW's floor for a concentration save: DC 10, or half the damage taken if that is higher. It is
  *  also the whole DC when the app never saw the hit — a hazard, a shove, a GM call. */
-const CONCENTRATION_DC_FLOOR = 10;
+export const CONCENTRATION_DC_FLOOR = 10;
 /** The 2024 rules cap that DC; the 2014 rules state none. */
 const CONCENTRATION_DC_CAP_2024 = 30;
 
@@ -502,16 +502,23 @@ export function rollConcentrationSave(
 	return settled(
 		{
 			character: held ? character : { ...character, play: endConcentration(character.play) },
-			log: [{ name: { text: 'Concentration save', key: 'combat.roll.concentration' }, rolled: r }],
-			notices: [
-				held
-					? { text: { key: 'combat.notice.concentrationHeld', values } }
-					: {
+			// quiet, and a held save raises no notice: the line that asked says what came up
+			log: [
+				{
+					name: { text: 'Concentration save', key: 'combat.roll.concentration' },
+					rolled: r,
+					quiet: true,
+				},
+			],
+			notices: held
+				? []
+				: [
+						{
 							text: { key: 'combat.notice.concentrationFailed', values },
 							description: { key: 'combat.notice.concentrationFailedBody' },
 							kind: LOG_KIND.concentration,
 						},
-			],
+					],
 		},
 		ctx,
 	);

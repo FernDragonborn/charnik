@@ -10,6 +10,7 @@
 	// button and follow-up action bar, the log's per-row affordances, the Playbar's log cue. There is
 	// no `variant`/`compact` prop — a difference that needs one belongs in the chrome, not here.
 	// Density is decided from the model itself (a volley drops its per-type chips, see `multi`).
+	import D20Face, { D20_TONE } from './D20Face.svelte';
 	import Icon from './Icon.svelte';
 	import {
 		ROLL_LAYOUT,
@@ -119,6 +120,8 @@
 	 */
 	const critical = (a: RollToastAttack) =>
 		a.natural !== undefined && a.natural >= (a.critThreshold ?? CRIT_THRESHOLD_MAX);
+	const toneOfDie = (a: RollToastAttack) =>
+		critical(a) ? D20_TONE.natural20 : a.natural === 1 ? D20_TONE.natural1 : null;
 
 	/** Which chip of an attack is THE d20 that decided it — the first positive one, matching what
 	 *  `amendWithAdvantage` picks. -1 when the roll has no d20 to amend. */
@@ -295,7 +298,7 @@
 					<span class="visually-hidden">
 						{$_('roller.attackNumber', { values: { number: i + 1 } })}
 					</span>
-					<b class="d20-face">{a.subtotal}</b>
+					<D20Face total={a.subtotal} tone={toneOfDie(a)} />
 					<span class="visually-hidden">{volleyFormula(a)}</span>
 					{#if a.natural === 1}
 						<span class="volley-miss">{$_('roller.miss')}</span>
@@ -344,14 +347,11 @@
 				{#if model.tested || !model.damaging}
 					{#if Number.isFinite(a.subtotal)}
 						<span class="strip-answer">
-							<b
-								class="strip-sum"
-								class:d20-face={d20Index(a) >= 0}
-								class:nat-20={critical(a)}
-								class:nat-1={a.natural === 1}
-							>
-								{a.subtotal}
-							</b>
+							{#if d20Index(a) >= 0}
+								<D20Face total={a.subtotal} tone={toneOfDie(a)} />
+							{:else}
+								<b class="strip-sum">{a.subtotal}</b>
+							{/if}
 							<span class="strip-dice">{@render hitDice(a, i)}</span>
 						</span>
 					{/if}
@@ -572,14 +572,10 @@
 		min-height: 1.875rem;
 		font: 700 var(--font-size-md) var(--font-display);
 	}
-	.strip-sum.d20-face {
-		display: grid;
-		font-size: var(--font-size-body);
-	}
-	.strip-sum.nat-20:not(.d20-face) {
+	.strip-sum.nat-20 {
 		color: var(--color-resource);
 	}
-	.strip-answer .nat-1:not(.d20-face) {
+	.strip-answer .nat-1 {
 		color: var(--color-danger);
 	}
 	.strip-dice {

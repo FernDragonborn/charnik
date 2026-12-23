@@ -16,6 +16,7 @@ import type { SensitivityBucket } from '#lib/combat/helpers.ts';
 import type { Character, DeathCause } from '#lib/character/schema.ts';
 import type { CharacterSheet } from '#lib/character/derive.ts';
 import {
+	CONCENTRATION_DC_FLOOR,
 	concentrationSaveDc,
 	die,
 	heal,
@@ -46,11 +47,20 @@ export interface DamagePreview {
 export interface HitPointsHost {
 	character: Character | null;
 	sheet: CharacterSheet | null;
+	/** The spell being concentrated on, as the sheet names it. */
+	readonly conc: { label: string } | null;
 	overlay: OpenOverlay | null;
 	/** Carry out a play-state action on the open character. */
 	act(action: (character: Character, ctx: PlayContext) => PlayOutcome): void;
 }
 
+/** A concentration save answered: the spell at stake, what it came to and what it had to. */
+export interface ConcentrationAnswer {
+	spell: string;
+	total: number;
+	dc: number;
+	held: boolean;
+}
 /** A death save as it fell: what it came to, and the d20 itself, which decides a natural 1 or 20. */
 export interface DeathSaveFace {
 	total: number;
@@ -181,8 +191,15 @@ export class HitPoints {
 		const [owed, ...rest] = this.owedConcentrationSaves;
 		// answered either way, and before the roll: a miss ends the spell and takes the rest with it
 		this.owedConcentrationSaves = rest;
-		this.host().act((c, ctx) => rollConcentrationSave(c, owed ? { dc: owed.dc } : {}, ctx));
+		const spell = this.host().conc?.label ?? '';
+		const dc = owed?.dc ?? CONCENTRATION_DC_FLOOR;
+		let outcome: PlayOutcome | undefined;
+		this.host().act((c, ctx) => (outcome = rollConcentrationSave(c, { dc }, ctx)));
+		const total = outcome?.log[0]?.rolled?.total;
+		if (total !== undefined) this.concentrationAnswer = { spell, total, dc, held: total >= dc };
 	};
+	/** What the last concentration save came up as, while the line that asked for it says so. */
+	concentrationAnswer = $state<ConcentrationAnswer | null>(null);
 	/** Wave the first owed save off WITHOUT ending concentration: the player rolled it at the table,
 	 *  a feature ignores it, or they do not care. Surface, never force — a reminder is dismissable. */
 	dismissConcentrationSave = () => {
