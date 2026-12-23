@@ -2,8 +2,28 @@
 
 > Tracker. Screens, the builder, accessibility and UI copy. The contracts are
 > [`../internals/ui.md`](../internals/ui.md); the ORDER is [`plan.md`](../plan.md) ▸ Implementation order.
-> Every open item gates 0.9.0, except ONBOARD, which is the 0.10.0 release's, and RTL-READING and
-> PICK-CONTROL-STUDY, which no release waits for.
+> Every open item gates 0.9.0, except ONBOARD, which is the 0.10.0 release's; RTL-READING and
+> PICK-CONTROL-STUDY, which no release waits for; and UI-STUDY, whose entries are placed as they are picked.
+
+- [ ] **UI-STUDY · where the interface stands in a player's way.** The study is
+  `design-preview/ui-study.html` (Ukrainian, every entry with its marked screenshot, its fix, its price
+  and its source); `design-preview/compendium-phone-variants.html` holds three live variants of the
+  compendium on a phone. **Left:** pick what goes into 0.9.0, then the entries below, the first group first.
+  - **A path started and not finished:** the guided build's Next drops the option being read; the guided
+    build never asks for the name its Create waits for; `/translate` on a phone shows no text to translate.
+  - **Search and the compendium:** one search over every type, exact names first; spells filtered by class
+    and level; five sections in a player's words; the phone's list and article at full width; an empty
+    result that says the rules are in English.
+  - **The phone's play screen:** a way to the compendium, search and other characters; words on the tabs;
+    a roll line that says hit and damage; a dropped concentration said when a new spell takes it; the
+    spell's text in the held sheet; reaction and bonus-action spells named where the group says none.
+  - **Everywhere:** one Ukrainian glossary, held by a test; explanations of numbers without token text;
+    the system's language on the first launch.
+  - **The builder and Settings:** background before skills; steps named after chapters; the short-rest rule
+    out of the head and starting from the book; “Level up” in the roster's menu; the source tag as plain
+    text; one list of books; the health badge counting the player's own packs.
+  Four fixes change what `internals/ui.md` settles, and each says so in the study: the way out of the
+  play screen, the tab labels, the builder's fixed head and review bar, and Settings as a section list.
 
 - [ ] **RTL-READING · the app read right to left, once its interface is settled.** The interface
   is still moving, so mirroring it now is work the next layout change undoes — the maintainer's
