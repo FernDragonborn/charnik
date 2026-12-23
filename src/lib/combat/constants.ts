@@ -71,7 +71,7 @@ export function modTargetKey(target: string): string {
 	return `combat.modTarget.${target}`;
 }
 
-/** What a custom modifier is called when the player names it nothing: "+1 to AC", "+1 до КЗ". The
+/** What a custom modifier is called when the player names it nothing: "+1 to AC", "+1 до КБ". The
  *  label is theirs to edit afterwards, so it is written in the language they wrote it in — unlike a
  *  roll's name, which the log re-reads later and therefore keeps as a key. */
 export function modTargetLabel(target: string, translate?: Translate): string {

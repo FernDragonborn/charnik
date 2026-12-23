@@ -5,6 +5,7 @@
 	// files to write, a hand-edited file being kept, rows that would disappear with the characters
 	// that use them, and a pack that also ships plugins. Open /dev/packs.
 	import { onMount } from 'svelte';
+	import SourceManager from '#lib/components/settings/SourceManager.svelte';
 	import PackUpdatesSettings from '#lib/components/settings/PackUpdatesSettings.svelte';
 	import { loadContentStore } from '#lib/content/store.svelte.ts';
 	import { page } from '$app/state';
@@ -139,7 +140,10 @@
 </script>
 
 <h1>Dev preview · Settings ▸ Content updates</h1>
-{#if seeded}<PackUpdatesSettings />{/if}
+{#if seeded}
+	<SourceManager />
+	<PackUpdatesSettings />
+{/if}
 
 <style>
 	h1 {

@@ -48,12 +48,12 @@
 	<div class="detail-panel">
 		<div class="panel-header eyebrow">{$_('compendium.vitals')}</div>
 		<div class="value-row challenge-rating">
-			<span class="value-key">CR</span><span class="challenge-rating-value">
+			<span class="value-key">{$_('contentField.cr')}</span><span class="challenge-rating-value">
 				{monster.cr || '—'}
 			</span>
 		</div>
 		{#if monster.ac}<div class="value-row">
-				<span class="value-key">AC</span><span>{monster.ac}</span>
+				<span class="value-key">{$_('contentField.ac')}</span><span>{monster.ac}</span>
 			</div>{/if}
 		{#if monster.initiative}<div class="value-row">
 				<span class="value-key">{$_('contentField.initiative')}</span><span>
@@ -62,7 +62,7 @@
 			</div>{/if}
 		{#if monster.hp}
 			<div class="value-row">
-				<span class="value-key">HP</span>
+				<span class="value-key">{$_('contentField.hp')}</span>
 				<span>
 					{monster.hp}
 					{#if monster.hpFormula}<span class="dim">{monster.hpFormula}</span>

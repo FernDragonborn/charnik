@@ -49,6 +49,17 @@ that were still text, and a pass over every screen for what a player could not r
 - **Charnik opens in the system's language**, where it speaks it.
 - **The web demo starts with the characters**; what the demo lacks is one line under them.
 
+### Packs
+
+- **What you can do with a pack is on its row** in the list of books, behind ⋯: check, pin, undo an update, rename,
+  delete. A waiting update stands under the same row.
+
+### One name for one thing
+
+- **The Ukrainian interface calls each thing by one name**: КБ, ОЗ, РК, СК, РН, перешкода, довгий відпочинок,
+  передісторія, довідник. A monster's article says Armor Class, hit points and challenge in the app's language.
+- **A glossary for translators and content authors**, English and Ukrainian: `docs/guide/glossary.md`.
+
 ### Themes
 
 - **Themes stand in two galleries, dark and light**, each card drawn in its own colours. You pick one of

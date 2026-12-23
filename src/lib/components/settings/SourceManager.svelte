@@ -7,6 +7,13 @@
 	import { content } from '#lib/content/store.svelte.ts';
 	import { sourceLabel } from '#lib/content/detail.ts';
 	import Icon from '#lib/components/Icon.svelte';
+	import InstalledPack from './InstalledPack.svelte';
+	import PackProblems from './PackProblems.svelte';
+	import { readPacksOnDisk } from './packs-on-disk.svelte.ts';
+	import { packConfig } from '#lib/content/packs.svelte.ts';
+	import { updates } from '#lib/content/remote/updates.svelte.ts';
+	import { sayIfFails } from '#lib/toast/toast.ts';
+	import type { Snippet } from 'svelte';
 	import {
 		sourceConfig,
 		setFilesEnabled,
@@ -36,6 +43,16 @@
 			g.files.set(fp, (g.files.get(fp) ?? 0) + 1);
 			m.set(key, g);
 		}
+		// a registered pack whose tables gave no rows still has a folder to rename, check or delete
+		const withRows = new Set([...m.values()].map((g) => g.pack));
+		for (const pack of Object.keys(packConfig.packs))
+			if (!withRows.has(pack))
+				m.set(JSON.stringify([pack, '']), {
+					key: JSON.stringify([pack, '']),
+					pack,
+					source: '',
+					files: new Map(),
+				});
 		return [...m.values()]
 			.map((g) => ({
 				...g,
@@ -44,6 +61,14 @@
 					.sort((a, b) => a.path.localeCompare(b.path)),
 			}))
 			.sort((a, b) => a.pack.localeCompare(b.pack) || a.source.localeCompare(b.source));
+	});
+
+	/** The pack's own actions stand on its first row: a pack may publish under several sources. */
+	const packRows = $derived(
+		new Set(groups.filter((g, i) => groups[i - 1]?.pack !== g.pack).map((g) => g.key)),
+	);
+	$effect(() => {
+		if (updates.supported) sayIfFails($_('app.actionFailed'), readPacksOnDisk());
 	});
 
 	/** A group is OFF when every file in it is off — so the group switch reads the files it governs
@@ -82,20 +107,23 @@
 		<p class="muted">{$_('settings.health.loading')}</p>
 	{:else}
 		{#each groups as g (g.key)}
-			<div class="source" class:off={!shown(g)}>
+			{@const entry = packConfig.packs[g.pack]}
+			{#snippet row(menu?: Snippet)}
 				<div class="source-head">
 					<!-- governs THIS pack's files only; the source tag next to it is what the pack calls
 					     itself, and its own switch below still covers every pack that claims it -->
-					<button
-						class="toggle"
-						class:on={shown(g)}
-						role="switch"
-						aria-checked={shown(g)}
-						aria-label={$_('settings.sources.togglePack', { values: { pack: g.pack } })}
-						onclick={() => flip(g)}
-					>
-						<span class="knob"></span>
-					</button>
+					{#if g.files.length}
+						<button
+							class="toggle"
+							class:on={shown(g)}
+							role="switch"
+							aria-checked={shown(g)}
+							aria-label={$_('settings.sources.togglePack', { values: { pack: g.pack } })}
+							onclick={() => flip(g)}
+						>
+							<span class="knob"></span>
+						</button>
+					{/if}
 					<button
 						class="source-name"
 						aria-expanded={open[g.key] ?? false}
@@ -103,9 +131,14 @@
 					>
 						<span class="chevron">
 							<Icon name={open[g.key] ? 'chevron-down' : 'chevron-right'} size={13} />
-						</span>{sourceLabel(g.source)}
+						</span>{g.source ? sourceLabel(g.source) : g.pack}
 					</button>
-					<span class="source-tag">{g.pack}</span>
+					{#if g.source || entry?.pinned}
+						<span class="source-tags">
+							{#if g.source}<span class="source-tag">{g.pack}</span>{/if}
+							{#if entry?.pinned}<span class="source-tag">{$_('settings.packs.pinned')}</span>{/if}
+						</span>
+					{/if}
 					<span class="source-count">
 						{$_('settings.sources.fileCount', {
 							values: {
@@ -114,7 +147,17 @@
 							},
 						})}
 					</span>
+					{@render menu?.()}
 				</div>
+			{/snippet}
+			<div class="source" class:off={!shown(g)}>
+				{#if entry && updates.supported && packRows.has(g.key)}
+					<InstalledPack pack={g.pack} {entry} expanded={open[g.key] ?? false}>
+						{#snippet head(menu)}{@render row(menu)}{/snippet}
+					</InstalledPack>
+				{:else}
+					{@render row()}
+				{/if}
 				{#if open[g.key]}
 					<div class="files">
 						{#each g.files as f (f.path)}
@@ -138,6 +181,7 @@
 				{/if}
 			</div>
 		{/each}
+		{#if updates.supported}<PackProblems />{/if}
 	{/if}
 </section>
 
@@ -146,7 +190,6 @@
 		border: var(--border-thin) solid var(--color-border);
 		border-radius: var(--radius-md);
 		margin-bottom: var(--space-2-5);
-		overflow: hidden;
 	}
 	.source-head {
 		display: flex;
@@ -154,6 +197,7 @@
 		gap: var(--space-2-5);
 		padding: var(--space-2-5) var(--space-3);
 		background: var(--color-surface-2);
+		border-radius: var(--radius-md);
 	}
 	/* the name doubles as the expand/collapse control (same chev+label pattern as the play panels) */
 	.source-name {
@@ -173,6 +217,14 @@
 	.source-name:hover {
 		background: var(--color-surface);
 	}
+	.source-name,
+	.source-count {
+		white-space: nowrap;
+	}
+	.source-tags {
+		display: inline-flex;
+		gap: var(--space-2-5);
+	}
 	.source-tag {
 		font-family: var(--font-mono);
 		font-size: var(--font-size-micro);
@@ -182,6 +234,17 @@
 		margin-inline-start: auto;
 		font-size: var(--font-size-xs);
 		color: var(--color-text-muted);
+	}
+	/* a phone gives the pack's folder and its state a line of their own, under the name */
+	@media (max-width: 640px) {
+		.source-head {
+			flex-wrap: wrap;
+			row-gap: 0;
+		}
+		.source-tags {
+			order: 1;
+			flex-basis: 100%;
+		}
 	}
 	.source.off .source-name {
 		color: var(--color-text-muted);

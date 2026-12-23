@@ -23,6 +23,9 @@ pointer at it, not a second set of rules.
   [guide/effects.html](guide/effects.html) beside it — **the two are edited in one commit**, and the
   page is redeployed to the URL the guide names.
 
+- [The words Charnik uses](guide/glossary.md) — one name per thing, English and Ukrainian, for translators,
+  content authors and whoever adds a string; a test holds the Ukrainian catalog to it.
+
 ## How it works — and which file rules on what
 
 Open the one whose subject you are about to touch, before the recommendation and before the code

@@ -17,6 +17,9 @@ language, as a page you can read in a browser. Its source is
 [`docs/guide/effects.md`](docs/guide/effects.md), and the normative spec lives in
 [`docs/internals/effects.md`](docs/internals/effects.md).
 
+**Translating Charnik, or writing content in Ukrainian?** [`docs/guide/glossary.md`](docs/guide/glossary.md)
+holds the one name each thing goes by.
+
 ## Install
 
 Grab the latest build from the [Releases](https://github.com/FernDragonborn/charnik/releases) page:
