@@ -22,6 +22,12 @@ that were still text, and a pass over every screen for what a player could not r
 - **This is the table's first release.** Both sides need the same version of the table; an app that
   is older says so.
 
+### Themes
+
+- **Themes stand in two galleries, dark and light**, each card drawn in its own colours. You pick one of
+  each; under “Same as the system” the other waits for the system to turn. Editing, copying, exporting
+  and deleting a theme are in its card's ⋯ menu.
+
 ### The play screen at every width
 
 - **A dead character's sheet is dimmed and cannot act**: no roll, no cast, no rest. The inventory,

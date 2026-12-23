@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { resolve } from '$app/paths';
 	import { sayIfFails, toast } from '#lib/toast/toast.ts';
 	// Appearance & language settings: theme, UI locale, the compendium/search edition filter — and
 	// the one RULE option that lives here, because it is a table's house ruling rather than a
@@ -6,16 +7,11 @@
 	// All bind straight to the `app` store — which persists to localStorage and is mirrored onto
 	// <html> by the root layout — so a choice here is live AND survives a reload. (The system a NEW
 	// character is built under is chosen on the Build page, not here.)
-	import Icon, { type IconName } from '../Icon.svelte';
+	import Icon from '../Icon.svelte';
 	import { provenance } from '#lib/actions/provenance.ts';
 	import { app, type SystemId } from '#lib/stores/app.svelte.ts';
-	import {
-		BUILT_IN_THEME,
-		THEME_KIND,
-		THEME_MODES,
-		themeKindOf,
-		type ThemeMode,
-	} from '#lib/styles/theme-choice.ts';
+	import { THEME_KIND, type ThemeKind } from '#lib/styles/theme-choice.ts';
+	import ThemeModeSwitch from './ThemeModeSwitch.svelte';
 	import { SYSTEMS, SYSTEM_LABELS } from '#lib/rules/pipeline.ts';
 	import { _, type LocaleMeta } from '#lib/i18n/index.ts';
 	import {
@@ -35,25 +31,9 @@
 	// it, so a method is spelled in exactly one place (docs/internals/ui.md ▸ Strings live in the catalogs)
 	const CRIT_METHODS: CritMethod[] = [CRIT_METHOD.classic, CRIT_METHOD.loyal];
 
-	const MODE_ICON: Record<ThemeMode, IconName> = {
-		system: 'sun-moon',
-		light: 'sun',
-		dark: 'moon',
-	};
-	// each pick offers the built-in of its kind first, then every theme of that kind
-	const picks = $derived(
-		[THEME_KIND.light, THEME_KIND.dark].map((kind) => ({
-			kind,
-			field: kind === THEME_KIND.light ? ('lightTheme' as const) : ('darkTheme' as const),
-			themes: [
-				{
-					id: BUILT_IN_THEME[kind],
-					name: $_(`settings.theme${kind === THEME_KIND.light ? 'Light' : 'Dark'}`),
-				},
-				...app.customThemes.filter((t) => themeKindOf(t.id, app.customThemes) === kind),
-			],
-		})),
-	);
+	const nameOfPick = (id: string, kind: ThemeKind): string =>
+		app.customThemes.find((theme) => theme.id === id)?.name ??
+		$_(`settings.themes.builtInName.${kind}`);
 
 	let localeInput = $state<HTMLInputElement>();
 	let removing = $state<LocaleMeta | null>(null);
@@ -111,38 +91,17 @@
 <div class="setting-row">
 	<span class="setting-label">{$_('settings.theme')}</span>
 	<div class="setting-options">
-		{#each THEME_MODES as mode (mode)}
-			<button
-				class="pill-btn"
-				class:accent={app.themeMode === mode}
-				aria-pressed={app.themeMode === mode}
-				onclick={() => (app.themeMode = mode)}
-			>
-				<Icon name={MODE_ICON[mode]} size={13} />
-				{$_(`settings.general.themeMode.${mode}`)}
-			</button>
-		{/each}
+		<ThemeModeSwitch />
+		<a class="btn ghost" href={resolve('settings?tab=themes')}>
+			{$_('settings.general.themePicks', {
+				values: {
+					dark: nameOfPick(app.darkTheme, THEME_KIND.dark),
+					light: nameOfPick(app.lightTheme, THEME_KIND.light),
+				},
+			})}
+		</a>
 	</div>
 </div>
-
-{#each picks as pick (pick.kind)}
-	<div class="setting-row">
-		<label class="setting-label" for="theme-pick-{pick.kind}">
-			{$_(`settings.general.themePick.${pick.kind}`)}
-		</label>
-		<div class="setting-options">
-			<select
-				id="theme-pick-{pick.kind}"
-				class="text-field theme-pick"
-				bind:value={app[pick.field]}
-			>
-				{#each pick.themes as theme (theme.id)}
-					<option value={theme.id}>{theme.name}</option>
-				{/each}
-			</select>
-		</div>
-	</div>
-{/each}
 
 <div class="setting-row">
 	<span class="setting-label">{$_('settings.language')}</span>
@@ -280,15 +239,6 @@
 
 <style>
 	/* rows use the global .setting-row / .setting-label / .setting-options (components.css) */
-	.theme-pick {
-		font-size: var(--font-size-sm);
-		padding: var(--space-1) var(--space-2);
-		/* a fixed share of a wide row, never more than the row has: at 320px the label column leaves
-		   ~150px, and a 14rem floor pushed the box past the screen's edge */
-		inline-size: 14rem;
-		max-inline-size: 100%;
-		cursor: pointer;
-	}
 	.crit-note {
 		margin-top: var(--space-1-5);
 	}

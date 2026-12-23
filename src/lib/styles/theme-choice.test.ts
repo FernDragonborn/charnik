@@ -3,6 +3,7 @@ import type { CustomTheme } from './customThemes';
 import {
 	choiceAfterToggle,
 	choiceWithout,
+	choiceWithGalleryPick,
 	choiceWithPick,
 	DEFAULT_THEME_CHOICE,
 	migrateThemeChoice,
@@ -51,6 +52,13 @@ describe('the theme on screen', () => {
 		const pickedAgainstSystem = choiceWithPick(DEFAULT_THEME_CHOICE, 'latte', themes, true);
 		expect(pickedAgainstSystem.themeMode).toBe(THEME_MODE.light);
 		expect(shownTheme(pickedAgainstSystem, true)).toBe('latte');
+	});
+
+	it('chosen in the gallery under System, the other kind’s theme waits and System stays', () => {
+		const daytimePick = choiceWithGalleryPick(DEFAULT_THEME_CHOICE, 'latte', themes, true);
+		expect(daytimePick).toEqual({ ...DEFAULT_THEME_CHOICE, lightTheme: 'latte' });
+		const dark = { ...DEFAULT_THEME_CHOICE, themeMode: THEME_MODE.dark };
+		expect(choiceWithGalleryPick(dark, 'latte', themes, true).themeMode).toBe(THEME_MODE.light);
 	});
 
 	it('falls back to the built-in of the same kind when a picked theme is deleted', () => {
