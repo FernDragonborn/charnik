@@ -45,11 +45,13 @@
 	</div>
 
 	<footer class="dialog-foot">
-		<button class="btn" onclick={onCancel}>{$_('build.edition.keep', { values: { system: from } })}</button>
+		<button class="btn" onclick={onCancel}>
+			{$_('build.edition.keep', { values: { system: from } })}
+		</button>
 		<span class="dialog-spacer"></span>
-		<button class="btn primary" onclick={onConfirm}
-			>{$_('build.edition.switch', { values: { count: losing.length } })}</button
-		>
+		<button class="btn primary" onclick={onConfirm}>
+			{$_('build.edition.switch', { values: { count: losing.length } })}
+		</button>
 	</footer>
 </DialogShell>
 

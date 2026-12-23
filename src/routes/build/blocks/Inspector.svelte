@@ -30,7 +30,7 @@
 	import GuideSteps from './GuideSteps.svelte';
 	import FinishPane from './FinishPane.svelte';
 	import { provenance } from '#lib/actions/provenance.ts';
-	import { why } from '#lib/combat/effects-view.ts';
+	import { why } from '#lib/combat/provenance-text.ts';
 	import { toast } from '#lib/toast/toast.ts';
 	import { chapterNameKey, chapterOf, stepId, stepOnTarget } from '../guide-steps';
 	import { rulesOfTarget, specFor, targetForTodo } from '../inspector-specs';
@@ -113,7 +113,7 @@
 	// The walk is the page's own: /dev/inspector's extra panes show a target, not a walk.
 	const guiding = $derived(ins === build.inspector && b.guide.active);
 	$effect(() => {
-		const todos = b.todos;
+		const todos = b.owed.todos;
 		if (!b.guide.active) return;
 		untrack(() => {
 			// said out loud: a ticked step that opens again on its own reads as the app losing the choice
@@ -137,17 +137,15 @@
 	/** Spells and items: the pane is one list, and its height is what the player picks from. */
 	const longList = $derived(target?.id === 'spells' || target?.id === 'inventory');
 	/** Does the pane's list open articles? A narrow window keeps their place beside it. */
-	const readsArticles = $derived(
-		ins.pick !== null || longList || target?.id === 'masteries',
-	);
+	const readsArticles = $derived(ins.pick !== null || longList || target?.id === 'masteries');
 	const step = $derived(b.guide.step);
 	/** What the current step still asks, in the words of now rather than of when the walk started. */
 	const owedNow = $derived(
-		step ? (b.todos.find((todo) => stepId(todo) === stepId(step)) ?? null) : null,
+		step ? (b.owed.todos.find((todo) => stepId(todo) === stepId(step)) ?? null) : null,
 	);
 	/** Next waits for a choice only where the character does; what is merely worth doing is passed. */
 	const waitsFor = $derived(owedNow?.required ? owedNow : null);
-	const nextStep = $derived(b.guide.next(b.todos));
+	const nextStep = $derived(b.guide.next(b.owed.todos));
 	/** Another chapter by its name; another question of this one by the question's own title. */
 	const nextLabel = $derived.by(() => {
 		if (!step || !nextStep) return '';
@@ -179,12 +177,7 @@
 </script>
 
 <!-- svelte-ignore a11y_no_static_element_interactions -->
-<div
-	class="pane"
-	bind:this={pane}
-	onclick={clearOnBackground}
-	onkeydown={escapeOneLayer}
->
+<div class="pane" bind:this={pane} onclick={clearOnBackground} onkeydown={escapeOneLayer}>
 	{#if !spec || !target}
 		<!-- resting state: not empty space, but the shortest path to a finished character -->
 		<div class="head">
@@ -192,26 +185,28 @@
 		</div>
 		<h2>{$_('build.inspector.restingTitle')}</h2>
 		<p class="blurb">{$_('build.inspector.restingBody')}</p>
-		{#if ins === build.inspector && b.todos.length}
-			<button class="btn primary guide-start" onclick={b.startGuide}>{$_('build.guide.start')}</button>
+		{#if ins === build.inspector && b.owed.todos.length}
+			<button class="btn primary guide-start" onclick={b.owed.startGuide}>
+				{$_('build.guide.start')}
+			</button>
 		{/if}
-		{#if b.blocking.length}
+		{#if b.owed.blocking.length}
 			<div class="scroll-steady resting">
 				<span class="eyebrow">{$_('build.inspector.stillToDo')}</span>
 				<div class="todolist">
-					{#each b.blocking as todo (todo.key + JSON.stringify(todo.values ?? {}))}
-						{@const t = b.todoTarget(todo)}
+					{#each b.owed.blocking as todo (todo.key + JSON.stringify(todo.values ?? {}))}
+						{@const t = b.owed.todoTarget(todo)}
 						{#if t}
-							<button class="todo" onclick={() => b.openTodo(todo, ins)}>
+							<button class="todo" onclick={() => b.owed.openTodo(todo, ins)}>
 								<Icon name="chevron-right" size={12} />
 								{$_(`build.todo.${todo.key}`, { values: todo.values })}
 							</button>
 						{:else}
-							<span class="todo static"
-								><Icon name="chevron-right" size={12} />{$_(`build.todo.${todo.key}`, {
-									values: todo.values
-								})}</span
-							>
+							<span class="todo static">
+								<Icon name="chevron-right" size={12} />{$_(`build.todo.${todo.key}`, {
+									values: todo.values,
+								})}
+							</span>
 						{/if}
 					{/each}
 				</div>
@@ -220,18 +215,22 @@
 			<div class="scroll-steady resting done">
 				<span class="eyebrow ok">{$_('build.inspector.nothingMissing')}</span>
 				<p class="blurb">
-					{$_(b.edit ? 'build.inspector.nothingMissingEditBody' : 'build.inspector.nothingMissingBody')}
+					{$_(
+						b.edit
+							? 'build.inspector.nothingMissingEditBody'
+							: 'build.inspector.nothingMissingBody',
+					)}
 				</p>
 			</div>
 		{/if}
-		{#if b.nudges.length}
+		{#if b.owed.nudges.length}
 			<div class="scroll-steady resting">
 				<span class="eyebrow">{$_('build.inspector.worthDoing')}</span>
 				<div class="todolist">
-					{#each b.nudges as todo (todo.key + JSON.stringify(todo.values ?? {}))}
-						{@const t = b.todoTarget(todo)}
+					{#each b.owed.nudges as todo (todo.key + JSON.stringify(todo.values ?? {}))}
+						{@const t = b.owed.todoTarget(todo)}
 						{#if t}
-							<button class="todo nudge" onclick={() => b.openTodo(todo, ins)}>
+							<button class="todo nudge" onclick={() => b.owed.openTodo(todo, ins)}>
 								<Icon name="chevron-right" size={12} />
 								{$_(`build.todo.${todo.key}`, { values: todo.values })}
 							</button>
@@ -270,7 +269,9 @@
 
 		<!-- in a walk the step line already says what this is: the heading stays for a screen reader, and
 		     a long list takes the sentence's height as well -->
-		<h2 class:visually-hidden={guiding}>{$_(`build.spec.${spec.titleKey}`, { values: spec.values })}</h2>
+		<h2 class:visually-hidden={guiding}>
+			{$_(`build.spec.${spec.titleKey}`, { values: spec.values })}
+		</h2>
 		{#if !guiding || !longList}
 			<p class="blurb">{$_(`build.spec.${spec.blurbKey}`, { values: spec.values })}</p>
 		{/if}
@@ -310,22 +311,20 @@
 				{/if}
 				{#if guiding}
 					<span class="spacer"></span>
-					<button class="btn ghost" disabled={b.guide.current === 0} onclick={b.guideBack}
-						>{$_('build.guide.back')}</button
-					>
+					<button class="btn ghost" disabled={b.guide.current === 0} onclick={b.owed.guideBack}>
+						{$_('build.guide.back')}
+					</button>
 					{#if waitsFor && nextStep}
-						<button class="btn ghost" onclick={b.guideNext}>{$_('build.guide.skip')}</button>
+						<button class="btn ghost" onclick={b.owed.guideNext}>{$_('build.guide.skip')}</button>
 						<!-- says what is missing in place of where it leads, and stays pressable: a disabled button
 						     could not say how to answer, nor be found by a keyboard -->
-						<button
-							class="btn ghost next waits"
-							onclick={() => (isHinting = true)}
-							>{$_(`build.todo.${waitsFor.key}`, { values: waitsFor.values })}</button
-						>
+						<button class="btn ghost next waits" onclick={() => (isHinting = true)}>
+							{$_(`build.todo.${waitsFor.key}`, { values: waitsFor.values })}
+						</button>
 					{:else if nextStep}
-						<button class="btn primary next" onclick={b.guideNext}
-							>{$_('build.guide.next', { values: { step: nextLabel } })}</button
-						>
+						<button class="btn primary next" onclick={b.owed.guideNext}>
+							{$_('build.guide.next', { values: { step: nextLabel } })}
+						</button>
 					{/if}
 					<p class="hint" class:shown={isHinting} aria-live="polite">
 						{#if isHinting}{$_(ins.pick ? 'build.guide.howToPick' : 'build.guide.howToAnswer')}{/if}

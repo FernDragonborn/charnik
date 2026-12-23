@@ -13,8 +13,10 @@
 	import { _ } from '#lib/i18n/index.ts';
 	import { RARITY_BAND } from '../rarity';
 
-	let { from = $bindable(0), to = $bindable(RARITY_BAND.length - 1) }: { from?: number; to?: number } =
-		$props();
+	let {
+		from = $bindable(0),
+		to = $bindable(RARITY_BAND.length - 1),
+	}: { from?: number; to?: number } = $props();
 
 	const label = (i: number) => $_(`itemRarity.${RARITY_BAND[i]}`);
 	const last = RARITY_BAND.length - 1;

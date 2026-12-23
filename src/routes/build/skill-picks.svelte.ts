@@ -33,19 +33,10 @@ function fitSkillPick(
 
 /** What the pickers need from the build view-model around them. `import type` is erased, so picking
  *  the shape off the class costs no runtime cycle and cannot drift from it. */
-export type SkillPicksHost = Pick<
-	BuildVM,
-	| 'draft'
-	| 'edit'
-	| 'graph'
-	| 'sheet'
-	| 'backgroundRow'
-	| 'speciesRow'
-	| 'speciesOptionRow'
-> & {
+export type SkillPicksHost = Pick<BuildVM, 'draft' | 'edit' | 'graph' | 'sheet' | 'origin'> & {
 	/** Named structurally rather than picked off `BuildVM`: `FeatsHost` picks `skillPicks` off the same
 	 *  class, and two Picks naming each other are a circular mapped type. */
-	feats: { featSkillPicks: string[] };
+	feats: { proficiencies: { featSkillPicks: string[] } };
 };
 
 export class SkillPicks {
@@ -58,9 +49,14 @@ export class SkillPicks {
 		const classSlots = draft.classes.flatMap(({ classId }, index) => {
 			const row = classId ? graph?.get(classId) : undefined;
 			if (row?.type !== 'class') return [];
-			const allowed = splitList(row.data.skills_from).filter((id) => id.toLowerCase() !== ANY_OPTION);
+			const allowed = splitList(row.data.skills_from).filter(
+				(id) => id.toLowerCase() !== ANY_OPTION,
+			);
 			const count = index === 0 ? row.data.skills_choose : row.data.multiclass_skills_choose;
-			return Array.from({ length: Math.min(Object.keys(SKILL_ABILITY).length, count ?? 0) }, () => allowed);
+			return Array.from(
+				{ length: Math.min(Object.keys(SKILL_ABILITY).length, count ?? 0) },
+				() => allowed,
+			);
 		});
 		return [...classSlots, ...this.featureSlots('skill_slots')];
 	});
@@ -77,7 +73,7 @@ export class SkillPicks {
 		return graph ? featureSkillSlots(draft.classes, graph, draft.system, column) : [];
 	}
 	/** Skills granted for free by the background — always proficient, never a pick. */
-	autoSkills = $derived.by(() => splitList(this.host().backgroundRow?.data.skills));
+	autoSkills = $derived.by(() => splitList(this.host().origin.backgroundRow?.data.skills));
 	activeSkills = $derived.by(() => {
 		const { draft, edit } = this.host();
 		if (!isStrictIn(draft, 'skills') || !this.classSkillCount) return draft.skills;
@@ -93,8 +89,8 @@ export class SkillPicks {
 	 *  for the species it belongs to. */
 	speciesSkillCount = $derived.by(() =>
 		Number(
-			this.host().speciesOptionRow?.data.skill_choice ??
-				this.host().speciesRow?.data.skill_choice ??
+			this.host().origin.speciesOptionRow?.data.skill_choice ??
+				this.host().origin.speciesRow?.data.skill_choice ??
 				0,
 		),
 	);
@@ -114,7 +110,8 @@ export class SkillPicks {
 	/** Strict-mode guard, the same one a feat's grant uses: a skill already proficient from another
 	 *  source is a wasted pick — disabled in Strict, allowed in Free. */
 	speciesSkillTakenElsewhere = (skill: string): boolean =>
-		this.isProficientBeforeFeats(skill) || this.host().feats.featSkillPicks.includes(skill);
+		this.isProficientBeforeFeats(skill) ||
+		this.host().feats.proficiencies.featSkillPicks.includes(skill);
 
 	/** A FEATURE granted this one (Diamond Soul's kin, an item, a species trait): the sheet says a rung
 	 *  the draft never picked and no background gave, so the row is locked on — the alternative is a
@@ -180,7 +177,7 @@ export class SkillPicks {
 	 *  filters by it, so a narrower answer here silently drops expertise the sheet says you have. */
 	isProficient = (skill: string): boolean =>
 		this.isProficientBeforeFeats(skill) ||
-		this.host().feats.featSkillPicks.includes(skill) ||
+		this.host().feats.proficiencies.featSkillPicks.includes(skill) ||
 		this.speciesSkillPicks.includes(skill) ||
 		(this.host().edit?.featSkills ?? []).includes(skill);
 	/** A skill is pickable when Free, or (Strict) it is on the class list / the class has no list. */

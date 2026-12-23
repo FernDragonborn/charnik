@@ -8,7 +8,7 @@
 import type { Character, EffectInstance } from '#lib/character/schema.ts';
 import type { ContentGraph } from '#lib/content/loader.ts';
 import { LOG_KIND } from '#lib/character/log-kind.ts';
-import { remainingRounds } from '#lib/combat/effects-view.ts';
+import { remainingRounds } from '#lib/combat/effect-duration.ts';
 import { dropEffects, endConcentration } from './concentration';
 import { effectRow, withExhaustion, withoutEffects } from './effect-endings';
 import { quietly, type PlayContext, type PlayOutcome } from './outcome';

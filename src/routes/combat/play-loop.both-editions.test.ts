@@ -213,7 +213,7 @@ for (const { system, pack, source } of EDITIONS) {
 		it('Sneak Attack marks itself used where the roll lands, and the mark is the player’s to lift', async () => {
 			const character = await play('rogue', 5);
 			combat.toggleCombat();
-			const sneak = combat.featureRolls.find((r) => r.id === 'sneak_attack');
+			const sneak = combat.granted.featureRolls.find((r) => r.id === 'sneak_attack');
 			expect(sneak).toMatchObject({ formula: '3d6', limit: 'turn' });
 			if (!sneak) return;
 			expect(combat.economy.isRollUsed(sneak.id)).toBe(false);
@@ -233,7 +233,7 @@ for (const { system, pack, source } of EDITIONS) {
 		it('a roll its row does not limit marks nothing', async () => {
 			await play('bard', 5);
 			combat.toggleCombat();
-			const die = combat.featureRolls.find((r) => r.id === 'bardic_inspiration');
+			const die = combat.granted.featureRolls.find((r) => r.id === 'bardic_inspiration');
 			expect(die).toBeDefined();
 			expect(die?.limit).toBeUndefined();
 			if (!die) return;
@@ -281,7 +281,7 @@ for (const { system, pack, source } of EDITIONS) {
 			const pool = combat.sheet?.resources.find((r) => r.id === 'ki' || r.id === 'focus');
 			expect(pool, 'a level-5 monk has its pool').toBeDefined();
 			if (!pool) return;
-			const option = combat.resourceOptions.find((o) => o.resourceId === pool.id);
+			const option = combat.granted.resourceOptions.find((o) => o.resourceId === pool.id);
 			expect(option, `${pool.id} has a shipped spend-option`).toBeDefined();
 			if (!option) return;
 			combat.activateResourceOption(option);

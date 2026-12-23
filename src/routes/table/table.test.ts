@@ -465,9 +465,13 @@ describe("a GM's seat", () => {
 	it('holds a roll to its DC whether or not the player was told it', async () => {
 		const { table, heard, tellGm } = await hosting();
 		const request = { kind: TABLE_REQUEST.roll, roll: REQUESTED_ROLL.skill, id: 'stealth' };
-		await table.ask(['p-1'], request, 15);
+		await table.asking.ask(['p-1'], request, 15);
 		expect(heard.requests).toEqual([{ participant: 'p-1', request }]);
-		expect(table.asked[0]).toMatchObject({ name: 'Lira', dc: 15, status: ASK_STATUS.pending });
+		expect(table.asking.asked[0]).toMatchObject({
+			name: 'Lira',
+			dc: 15,
+			status: ASK_STATUS.pending,
+		});
 
 		const roll = { total: 17, natural: 14, advantage: 'neither', mod: 3 } as const;
 		// only the one who was asked answers
@@ -477,14 +481,14 @@ describe("a GM's seat", () => {
 			requestId: 'r-1',
 			answer: { outcome: TABLE_ANSWER.accepted, roll },
 		});
-		expect(table.asked[0]?.status).toBe(ASK_STATUS.pending);
+		expect(table.asking.asked[0]?.status).toBe(ASK_STATUS.pending);
 		tellGm({
 			kind: TABLE_EVENT.answer,
 			participant: 'p-1',
 			requestId: 'r-1',
 			answer: { outcome: TABLE_ANSWER.accepted, roll },
 		});
-		expect(table.asked[0]).toMatchObject({ status: ASK_STATUS.accepted, roll });
+		expect(table.asking.asked[0]).toMatchObject({ status: ASK_STATUS.accepted, roll });
 		// and only once
 		tellGm({
 			kind: TABLE_EVENT.answer,
@@ -492,13 +496,13 @@ describe("a GM's seat", () => {
 			requestId: 'r-1',
 			answer: { outcome: TABLE_ANSWER.declined },
 		});
-		expect(table.asked[0]?.status).toBe(ASK_STATUS.accepted);
+		expect(table.asking.asked[0]?.status).toBe(ASK_STATUS.accepted);
 	});
 
 	it('keeps no row for a request that reached nobody', async () => {
 		const { table } = await hosting();
-		await table.ask(['gone'], { kind: TABLE_REQUEST.heal, amount: 1 });
-		expect(table.asked).toEqual([]);
+		await table.asking.ask(['gone'], { kind: TABLE_REQUEST.heal, amount: 1 });
+		expect(table.asking.asked).toEqual([]);
 	});
 
 	/* audit-nov-17 T10: the page's own code could send a player away with no question asked */
@@ -537,7 +541,7 @@ describe('a page that loads again', () => {
 		expect(table.tableName).toBe('Thursday');
 		expect(table.invite).toBe('charnik-table:first');
 		// the log of asks was the page's own
-		expect(table.asked).toEqual([]);
+		expect(table.asking.asked).toEqual([]);
 
 		const view = tableViewOf(character, combat.sheet!);
 		tellGm({ kind: TABLE_EVENT.participantJoined, participant: lira });
@@ -545,7 +549,7 @@ describe('a page that loads again', () => {
 		expect(table.players).toEqual([{ ...lira, view, present: true }]);
 
 		// and it is a seat like any other: it asks, and it closes the table
-		await table.ask(['p-1'], { kind: TABLE_REQUEST.heal, amount: 2 });
+		await table.asking.ask(['p-1'], { kind: TABLE_REQUEST.heal, amount: 2 });
 		expect(heard.requests).toHaveLength(1);
 		await table.leave();
 		expect(heard.left).toBe(1);
@@ -584,12 +588,12 @@ describe('a page that loads again', () => {
 			await before.table.host('Thursday');
 			before.tellGm({ kind: TABLE_EVENT.participantJoined, participant: lira });
 			const request = { kind: TABLE_REQUEST.roll, roll: REQUESTED_ROLL.skill, id: 'stealth' };
-			await before.table.ask(['p-1'], request, 15);
+			await before.table.asking.ask(['p-1'], request, 15);
 
 			// the page goes and another loads over the same seat
 			const { table, tellGm } = tableOfOne(TABLE_ROLE.gm);
 			await table.resume();
-			expect(table.asked).toMatchObject([
+			expect(table.asking.asked).toMatchObject([
 				{ requestId: 'r-1', name: 'Lira', request, dc: 15, status: ASK_STATUS.pending },
 			]);
 			const roll = { total: 17, natural: 14, advantage: 'neither', mod: 3 } as const;
@@ -599,18 +603,18 @@ describe('a page that loads again', () => {
 				requestId: 'r-1',
 				answer: { outcome: TABLE_ANSWER.accepted, roll },
 			});
-			expect(table.asked[0]).toMatchObject({ status: ASK_STATUS.accepted, roll });
+			expect(table.asking.asked[0]).toMatchObject({ status: ASK_STATUS.accepted, roll });
 
 			// and the answer is kept too: a third page sees the row answered
 			const third = tableOfOne(TABLE_ROLE.gm);
 			await third.table.resume();
-			expect(third.table.asked[0]).toMatchObject({ status: ASK_STATUS.accepted, roll });
+			expect(third.table.asking.asked[0]).toMatchObject({ status: ASK_STATUS.accepted, roll });
 
 			// a table that is over leaves no log for the next one
 			await third.table.leave();
 			const after = tableOfOne(TABLE_ROLE.gm);
 			await after.table.resume();
-			expect(after.table.asked).toEqual([]);
+			expect(after.table.asking.asked).toEqual([]);
 		});
 	});
 
@@ -645,8 +649,10 @@ describe('a page that loads again', () => {
 		// only the player asked answers it
 		tellGm(answerBy('p-2', TABLE_ANSWER.accepted));
 		tellGm(answerBy('p-1', TABLE_ANSWER.declined));
-		expect(table.asked).toMatchObject([{ requestId: 'r-1', request, status: ASK_STATUS.declined }]);
-		expect(table.asked[0]?.dc).toBeUndefined();
+		expect(table.asking.asked).toMatchObject([
+			{ requestId: 'r-1', request, status: ASK_STATUS.declined },
+		]);
+		expect(table.asking.asked[0]?.dc).toBeUndefined();
 		expect(table.log.shown).toEqual([]);
 	});
 
@@ -657,7 +663,7 @@ describe('a page that loads again', () => {
 		expect(table.busy).toBe(false);
 
 		await table.host('Thursday');
-		await table.ask([], { kind: TABLE_REQUEST.heal, amount: 1 });
+		await table.asking.ask([], { kind: TABLE_REQUEST.heal, amount: 1 });
 		await table.resume();
 		expect(table.role).toBe(TABLE_ROLE.gm);
 	});
@@ -819,7 +825,7 @@ describe("the table's log", () => {
 
 	it('writes one press as one action, and an action past a record in more than one', async () => {
 		const { table, heard } = await askedOf({ kind: TABLE_REQUEST.heal, amount: 1 });
-		const stop = table.keepPublishing();
+		const stop = table.publishing.keepPublishing();
 		const line = (at: number) => ({
 			label: `Ray ${at}`,
 			expr: '',
@@ -841,11 +847,11 @@ describe("the table's log", () => {
 
 	it("writes the sheet's rolls to whom the person said, and only while seated", async () => {
 		const { table, heard } = await askedOf({ kind: TABLE_REQUEST.heal, amount: 1 });
-		const stop = table.keepPublishing();
+		const stop = table.publishing.keepPublishing();
 		combat.roll({ text: 'WIS save', key: 'combat.roll.save.wis' }, 3, new Event('tap'), 'save.wis');
-		table.rollsTo = AUDIENCE.gm;
+		table.publishing.rollsTo = AUDIENCE.gm;
 		combat.roll({ text: 'WIS save', key: 'combat.roll.save.wis' }, 3, new Event('tap'), 'save.wis');
-		table.rollsTo = AUDIENCE.table;
+		table.publishing.rollsTo = AUDIENCE.table;
 		expect(heard.records.map((body) => body.kind === LOG_BODY.roll && body.to)).toEqual([
 			AUDIENCE.table,
 			AUDIENCE.gm,

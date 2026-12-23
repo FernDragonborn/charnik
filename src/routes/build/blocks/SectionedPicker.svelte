@@ -62,7 +62,7 @@
 	} = $props();
 
 	const taken = $derived(new Set(takenIds));
-	const isTaken = (id: string) => playStack ? playStack.quantityOf(id) > 0 : taken.has(id);
+	const isTaken = (id: string) => (playStack ? playStack.quantityOf(id) > 0 : taken.has(id));
 	let list = $state<HTMLElement | null>(null);
 	// the opening state only: from here on the player opens and closes them
 	let openKeys = $state<string[]>(untrack(() => [...initiallyOpen]));
@@ -208,16 +208,16 @@
 
 <div class="jump">
 	<div class="jump-rail" use:wheelSideways>
-	{#each shown as section (section.key)}
-		{@const got = section.rows.filter((r) => isTaken(r.effectiveId)).length}
-		<button
-			class="jumpbtn"
-			class:here={section.key === hereKey}
-			onclick={() => jumpTo(section.key)}
-		>
-			{section.label}{#if got}<span class="gold">&nbsp;{got}</span>{/if}
-		</button>
-	{/each}
+		{#each shown as section (section.key)}
+			{@const got = section.rows.filter((r) => isTaken(r.effectiveId)).length}
+			<button
+				class="jumpbtn"
+				class:here={section.key === hereKey}
+				onclick={() => jumpTo(section.key)}
+			>
+				{section.label}{#if got}<span class="gold">&nbsp;{got}</span>{/if}
+			</button>
+		{/each}
 	</div>
 	<button class="jumpbtn all" onclick={() => (openKeys = allOpen ? [] : shown.map((s) => s.key))}>
 		{$_(allOpen ? 'build.picker.collapseAll' : 'build.picker.expandAll')}
@@ -253,9 +253,9 @@
 					<Icon name={open ? 'chevron-down' : 'chevron-right'} size={12} />
 					<span class="sname">{section.label}</span>
 					<span class="sof">
-						{#if got}<span class="gold"
-								>{$_('build.picker.sectionTaken', { values: { count: got } })}</span
-							> ·
+						{#if got}<span class="gold">
+								{$_('build.picker.sectionTaken', { values: { count: got } })}
+							</span> ·
 						{/if}{section.rows.length}
 					</span>
 				</button>
@@ -305,8 +305,10 @@
 										const next = event.currentTarget.previousElementSibling;
 										playStack?.removeOne(id);
 										if (quantity === 1 && next instanceof HTMLElement) next.focus();
-									}}><Icon name="minus" /></button
+									}}
 								>
+									<Icon name="minus" />
+								</button>
 							{/if}
 						{:else}
 							<button

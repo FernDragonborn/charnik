@@ -124,7 +124,9 @@
 				<span class="cname">{rowName(row)}</span>
 				<!-- the word as well as the colour: an outline alone is lost on an eye that does not tell it -->
 				{#if isTaken(row.effectiveId)}
-					<span class="cmeta chosen"><Icon name="check" size={11} />{$_('build.picker.chosen')}</span>
+					<span class="cmeta chosen">
+						<Icon name="check" size={11} />{$_('build.picker.chosen')}
+					</span>
 				{:else if meta}<span class="cmeta">{meta}</span>{/if}
 			</button>
 		{:else}

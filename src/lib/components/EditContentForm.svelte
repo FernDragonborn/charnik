@@ -25,7 +25,7 @@
 	import { slugify } from '#lib/util/slug.ts';
 	import type { LoadedRow } from '#lib/content/loader.ts';
 	import { content } from '#lib/content/store.svelte.ts';
-	import { classCasts } from '#lib/character/spellcasting.ts';
+	import { classCasts } from '#lib/character/caster-profile.ts';
 	import ClassPicker from './ClassPicker.svelte';
 	import { SYSTEMS, splitList, type ContentType } from '#lib/content/schemas.ts';
 	import { systemShortLabel } from '#lib/rules/pipeline.ts';

@@ -38,15 +38,9 @@ import {
 	charactersReferencing,
 	translatedRowsRemovedBy,
 } from './diff';
-import {
-	applyPackUpdate,
-	isStaged,
-	pluginsIn,
-	pluginsTouchedBy,
-	pruneCache,
-	stagePackUpdate,
-	type ApplyResult,
-} from './install';
+import { applyPackUpdate, type ApplyResult } from './install';
+import { pluginsIn, pluginsTouchedBy } from './pack-claims';
+import { isStaged, pruneCache, stagePackUpdate } from './pack-staging';
 import {
 	hasRollback,
 	rollbackPack,

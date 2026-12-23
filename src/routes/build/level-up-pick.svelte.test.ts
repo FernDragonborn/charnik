@@ -9,7 +9,9 @@ function setup() {
 		{ classId: 'warlock', subclassId: null, level: 5, rowId: 'a' },
 		{ classId: 'barbarian', subclassId: null, level: 3, rowId: 'b' },
 	];
-	const draft: { classes: { classId: string | null; subclassId: null; level: number; rowId: string }[] } = {
+	const draft: {
+		classes: { classId: string | null; subclassId: null; level: number; rowId: string }[];
+	} = {
 		classes: saved.map((c) => ({ ...c })),
 	};
 	const total = () => draft.classes.reduce((n, c) => n + (c.classId ? c.level : 0), 0);
@@ -30,14 +32,16 @@ function setup() {
 			},
 			addClass: () => draft.classes.push({ classId: null, subclassId: null, level: 1, rowId: 'c' }),
 		},
-		get todos(): BuildTodo[] {
-			const barbarian = draft.classes[1];
-			return barbarian && barbarian.level >= 4
-				? [{ kind: 'feat', key: 'featSlot', slotKey: 'barbarian:4', level: 4, required: true }]
-				: [];
+		owed: {
+			get todos(): BuildTodo[] {
+				const barbarian = draft.classes[1];
+				return barbarian && barbarian.level >= 4
+					? [{ kind: 'feat', key: 'featSlot', slotKey: 'barbarian:4', level: 4, required: true }]
+					: [];
+			},
+			openTodo,
+			startGuide,
 		},
-		openTodo,
-		startGuide,
 		inspector: { open: (t: unknown) => opened.push(t) },
 	} as unknown as LevelUpHost;
 	const pick = new LevelUpPick(() => host);
@@ -72,7 +76,9 @@ describe('the level a level-up places', () => {
 		pick.give(0);
 		expect(openTodo).not.toHaveBeenCalled();
 		pick.give(1);
-		expect(openTodo).toHaveBeenCalledWith(expect.objectContaining({ kind: 'feat', slotKey: 'barbarian:4' }));
+		expect(openTodo).toHaveBeenCalledWith(
+			expect.objectContaining({ kind: 'feat', slotKey: 'barbarian:4' }),
+		);
 	});
 
 	it('a new class takes the level back from the class that had it, and opens its picker', () => {

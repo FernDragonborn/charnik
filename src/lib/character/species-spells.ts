@@ -4,7 +4,7 @@ import { getSpellAccess } from '#lib/content/spellAccess.ts';
 import { parseToken, splitGuard } from '#lib/effects/token-parser.ts';
 import type { Ability } from '#lib/rules/core.ts';
 import type { Character } from './schema';
-import type { SpellcastingClass } from './spellcasting';
+import type { SpellcastingClass } from './spell-attribution';
 
 function originRows(character: Character, graph: ContentGraph) {
 	const species = graph.get(character.build.species ?? '');

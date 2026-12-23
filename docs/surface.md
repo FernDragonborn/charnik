@@ -17,7 +17,7 @@ reused for genuinely different things) — judge, then either merge or leave.
 
 **Same name, several files:**
 
-- `say` ×16 — src/lib/combat/effects-view.ts · src/lib/util/say.ts · src/routes/build/blocks/ChangeList.svelte · src/routes/dev/characters-write/+page.svelte · src/routes/dev/data-dir-kind/+page.svelte · src/routes/dev/durable-write/+page.svelte · src/routes/dev/locked-seed/+page.svelte · src/routes/dev/packs-live/+page.svelte · src/routes/dev/packs-write/+page.svelte · src/routes/dev/page-reach/+page.svelte · src/routes/dev/plugin-consent/+page.svelte · src/routes/dev/self-update/+page.svelte · src/routes/dev/storage-edges/+page.svelte · src/routes/dev/table-link/+page.svelte · src/routes/dev/table-live/+page.svelte · src/routes/dev/web-seat/+page.svelte
+- `say` ×16 — src/lib/combat/effect-words.ts · src/lib/util/say.ts · src/routes/build/blocks/ChangeList.svelte · src/routes/dev/characters-write/+page.svelte · src/routes/dev/data-dir-kind/+page.svelte · src/routes/dev/durable-write/+page.svelte · src/routes/dev/locked-seed/+page.svelte · src/routes/dev/packs-live/+page.svelte · src/routes/dev/packs-write/+page.svelte · src/routes/dev/page-reach/+page.svelte · src/routes/dev/plugin-consent/+page.svelte · src/routes/dev/self-update/+page.svelte · src/routes/dev/storage-edges/+page.svelte · src/routes/dev/table-link/+page.svelte · src/routes/dev/table-live/+page.svelte · src/routes/dev/web-seat/+page.svelte
 - `check` ×12 — src/lib/components/settings/InstalledPack.svelte · src/routes/dev/characters-write/+page.svelte · src/routes/dev/data-dir-kind/+page.svelte · src/routes/dev/durable-write/+page.svelte · src/routes/dev/locked-seed/+page.svelte · src/routes/dev/packs-write/+page.svelte · src/routes/dev/page-reach/+page.svelte · src/routes/dev/plugin-consent/+page.svelte · src/routes/dev/self-update/+page.svelte · src/routes/dev/storage-edges/+page.svelte · src/routes/dev/table-link/+page.svelte · src/routes/dev/table-live/+page.svelte
 - `probe` ×12 — src/routes/dev/characters-write/+page.svelte · src/routes/dev/data-dir-kind/+page.svelte · src/routes/dev/durable-write/+page.svelte · src/routes/dev/locked-seed/+page.svelte · src/routes/dev/packs-live/+page.svelte · src/routes/dev/packs-write/+page.svelte · src/routes/dev/page-reach/+page.svelte · src/routes/dev/plugin-consent/+page.svelte · src/routes/dev/self-update/+page.svelte · src/routes/dev/storage-edges/+page.svelte · src/routes/dev/table-link/+page.svelte · src/routes/dev/table-live/+page.svelte
 - `REPORT` ×12 — src/routes/dev/characters-write/+page.svelte · src/routes/dev/data-dir-kind/+page.svelte · src/routes/dev/durable-write/+page.svelte · src/routes/dev/locked-seed/+page.svelte · src/routes/dev/packs-live/+page.svelte · src/routes/dev/packs-write/+page.svelte · src/routes/dev/page-reach/+page.svelte · src/routes/dev/plugin-consent/+page.svelte · src/routes/dev/self-update/+page.svelte · src/routes/dev/storage-edges/+page.svelte · src/routes/dev/table-link/+page.svelte · src/routes/dev/table-live/+page.svelte
@@ -28,7 +28,7 @@ reused for genuinely different things) — judge, then either merge or leave.
 - `onKey` ×6 — src/lib/actions/detailsMenu.ts · src/lib/actions/toolbarKeys.ts · src/lib/stores/input-modality.svelte.ts · src/routes/build/+page.svelte · src/routes/combat/blocks/HpPanel/HitLine.svelte · src/routes/combat/blocks/HpPanel/HpActs.svelte
 - `onKeydown` ×6 — src/lib/actions/contextAct.ts · src/lib/actions/dismissOnEscape.ts · src/lib/actions/rowGrid.ts · src/lib/actions/submitOnEnter.ts · src/lib/actions/trapFocus.ts · src/lib/components/RollerLine.svelte
 - `pick` ×6 — src/routes/combat/blocks/EffectDurationMenu.svelte · src/routes/combat/blocks/HpPanel/HitLine.svelte · src/routes/combat/blocks/panels/SpellSlotCells.svelte · src/routes/compendium/[...entry]/+page.svelte · src/routes/table/AskComposer.svelte · src/routes/table/CharacterPicker.svelte
-- `take` ×6 — src/lib/stores/flash.ts · src/lib/stores/theme-on-screen.svelte.ts · src/routes/build/blocks/MasteriesPane.svelte · src/routes/build/blocks/SectionedPicker.svelte · src/routes/build/feat-slots.svelte.ts · src/routes/combat/blocks/HpPanel/HitLine.svelte
+- `take` ×6 — src/lib/stores/flash.ts · src/lib/stores/theme-on-screen.svelte.ts · src/routes/build/blocks/MasteriesPane.svelte · src/routes/build/blocks/SectionedPicker.svelte · src/routes/build/feat-proficiency-choices.svelte.ts · src/routes/combat/blocks/HpPanel/HitLine.svelte
 - `label` ×5 — src/lib/components/settings/ThemesSettings.svelte · src/lib/content/grouping.ts · src/lib/content/homebrew-fields.ts · src/routes/build/blocks/RarityRange.svelte · src/routes/build/rows.ts
 - `read` ×5 — src/lib/play/delta.ts · src/routes/build/blocks/ChangeList.svelte · src/routes/combat/blocks/panels/ActionsPanel.svelte · src/routes/combat/blocks/panels/AttacksPanel.svelte · src/routes/combat/blocks/panels/SpellsPanel.svelte
 - `says` ×5 — src/lib/character/derive-gather.ts · src/lib/combat/attack-properties.ts · src/routes/combat/blocks/panels/SpellsPanel.svelte · src/routes/combat/sheet-rolls.svelte.ts · src/routes/settings/settings-search.ts
@@ -41,7 +41,7 @@ reused for genuinely different things) — judge, then either merge or leave.
 - `files` ×4 — src/lib/character/draft-repository.ts · src/lib/components/settings/PackTranslationBackups.svelte · src/lib/content/review.svelte.ts · src/lib/storage/fetch.ts
 - `has` ×4 — src/lib/components/ClassPicker.svelte · src/lib/content/translate.ts · src/routes/combat/journal.ts · src/routes/dev/plugin-consent/+page.svelte
 - `nameOf` ×4 — src/routes/build/blocks/OptionsPane.svelte · src/routes/combat/blocks/panels/ActionsPanel.svelte · src/routes/combat/blocks/panels/FeaturesPanel.svelte · src/routes/combat/play-outcomes.ts
-- `num` ×4 — src/lib/build/sheet-diff.ts · src/lib/character/derive-stats.ts · src/lib/character/spellcasting.ts · src/lib/effects/expression-evaluator.ts
+- `num` ×4 — src/lib/build/sheet-diff.ts · src/lib/character/casting-tables.ts · src/lib/character/derive-stats.ts · src/lib/effects/expression-evaluator.ts
 - `persist` ×4 — src/lib/components/settings/ThemesSettings.svelte · src/lib/content/packs.svelte.ts · src/lib/content/sources.svelte.ts · src/lib/stores/app.svelte.ts
 - `rowName` ×4 — src/lib/components/OrphanDialog.svelte · src/lib/content/loader.ts · src/routes/build/rows.ts · src/routes/combat/delta-text.ts
 - `save` ×4 — src/lib/components/ContentMetaModal.svelte · src/lib/components/EditContentForm.svelte · src/lib/components/OwnWords.svelte · src/routes/translate/+page.svelte
@@ -51,7 +51,7 @@ reused for genuinely different things) — judge, then either merge or leave.
 - `cleanup` ×3 — src/routes/dev/characters-write/+page.svelte · src/routes/dev/packs-write/+page.svelte · src/routes/dev/storage-edges/+page.svelte
 - `countOf` ×3 — src/lib/components/settings/DataConflictDialog.svelte · src/lib/content/markdown.ts · src/routes/combat/delta-text.ts
 - `DIR` ×3 — src/routes/dev/characters-write/+page.svelte · src/routes/dev/data-dir-kind/+page.svelte · src/routes/dev/durable-write/+page.svelte
-- `fieldLabel` ×3 — src/lib/components/EditContentForm.svelte · src/lib/components/OrphanDialog.svelte · src/lib/content/detail.ts
+- `fieldLabel` ×3 — src/lib/components/EditContentForm.svelte · src/lib/components/OrphanDialog.svelte · src/lib/content/detail-cells.ts
 - `inEdition` ×3 — src/lib/content/search.ts · src/routes/compendium/[...entry]/+page.svelte · src/routes/translate/+page.svelte
 - `isOpen` ×3 — src/lib/play/option-activation.ts · src/lib/rules/spellcasting.ts · src/routes/build/blocks/SectionedPicker.svelte
 - `isPinned` ×3 — src/lib/combat/mine.ts · src/routes/combat/blocks/panels/SpellsPanel.svelte · src/routes/spellbook/+page.svelte
@@ -68,7 +68,7 @@ reused for genuinely different things) — judge, then either merge or leave.
 - `onTouchStart` ×3 — src/lib/actions/contextAct.ts · src/lib/actions/dragMotion.ts · src/lib/actions/takeByHold.ts
 - `rank` ×3 — src/routes/combat/blocks/panels/SpellSlotCells.svelte · src/routes/roster-order.ts · src/routes/table/sit-as-order.ts
 - `rather` ×3 — src/lib/dice/roll-lines.ts · src/lib/play/outcome.ts · src/lib/rules/proficiency.ts
-- `refusal` ×3 — src/lib/play/cast.ts · src/lib/play/option-activation.ts · src/lib/play/turn.ts
+- `refusal` ×3 — src/lib/play/cast-payment.ts · src/lib/play/option-activation.ts · src/lib/play/turn.ts
 - `refused` ×3 — src/routes/dev/page-reach/+page.svelte · src/routes/dev/self-update/+page.svelte · src/routes/dev/table-link/+page.svelte
 - `release` ×3 — src/lib/actions/provenance.ts · src/lib/actions/spendDismissingPress.ts · src/lib/toast/notice-anchor.svelte.ts
 - `remove` ×3 — src/lib/components/DraftsPane.svelte · src/lib/components/settings/ThemesSettings.svelte · src/routes/combat/blocks/NoteCardGrid.svelte
@@ -111,7 +111,7 @@ reused for genuinely different things) — judge, then either merge or leave.
 - `errText` ×2 — src/lib/effects/plugin-sandbox.ts · src/lib/util/format.ts
 - `finish` ×2 — src/lib/actions/contextAct.ts · src/lib/actions/takeByHold.ts
 - `fit` ×2 — src/lib/actions/growToFit.ts · src/lib/build/derive.ts
-- `flip` ×2 — src/lib/components/settings/SourceManager.svelte · src/routes/combat/combat-view-model.svelte.ts
+- `flip` ×2 — src/lib/components/settings/SourceManager.svelte · src/routes/combat/action-list.svelte.ts
 - `fold` ×2 — src/lib/character/spellcasting.ts · src/lib/rules/pipeline.ts
 - `follow` ×2 — src/lib/actions/anchored.ts · src/routes/combat/CombatMenus.svelte
 - `GAP` ×2 — src/lib/actions/anchored.ts · src/routes/build/card-placement.ts
@@ -156,7 +156,7 @@ reused for genuinely different things) — judge, then either merge or leave.
 - `record` ×2 — src/lib/diag/logger.ts · src/lib/effects/plugin-store.svelte.ts
 - `reflow` ×2 — src/lib/actions/anchored.ts · src/routes/combat/CombatMenus.svelte
 - `reorder` ×2 — src/routes/combat/blocks/panels/FeaturesPanel.svelte · src/routes/combat/blocks/panels/InventoryPanel.svelte
-- `resolutionLabel` ×2 — src/lib/content/detail.ts · src/routes/combat/blocks/panels/SpellsPanel.svelte
+- `resolutionLabel` ×2 — src/lib/content/detail-spell.ts · src/routes/combat/blocks/panels/SpellsPanel.svelte
 - `restoreDemo` ×2 — src/lib/components/NoCharacter.svelte · src/lib/components/settings/StorageSettings.svelte
 - `reveal` ×2 — src/lib/actions/dragMotion.ts · src/routes/combat/blocks/panels/FeaturesPanel.svelte
 - `root` ×2 — src/lib/components/LanguagePicker.svelte · src/routes/table/CharacterPicker.svelte
@@ -195,7 +195,7 @@ reused for genuinely different things) — judge, then either merge or leave.
 
 - `kinds` (src/lib/build/sheet-diff.ts) = `SENSITIVITIES` (src/routes/table/TableSeatCard.svelte)
 - `asked` (src/lib/character/feature-spells.ts) = `asked` (src/lib/character/features.ts)
-- `DEFAULT_PASSIVE_SKILLS` (src/routes/combat/combat-view-model.svelte.ts) = `PASSIVES` (src/routes/table/TableSeatCard.svelte)
+- `DEFAULT_PASSIVE_SKILLS` (src/routes/combat/passive-skills.svelte.ts) = `PASSIVES` (src/routes/table/TableSeatCard.svelte)
 
 ## Design tokens (`styles/tokens.css`)
 
@@ -706,7 +706,7 @@ A shared class lives in exactly ONE place. Reuse before making a scoped lookalik
 - `function simulateUpdateAvailable` — Dev-only: light the update chip without a published release, to preview its styling/states.
 - `function installUpdate` — Download + install the update the last check found, reporting progress; Rust restarts into the * new version when it …
 
-## Library functions & types (276 modules)
+## Library functions & types (296 modules)
 
 ### `src/lib/actions/anchored.ts`
 
@@ -851,7 +851,7 @@ A shared class lives in exactly ONE place. Reuse before making a scoped lookalik
 
 - `interface BuildTodo`
 - `interface BuildTodoInput` — An empty field is required in BOTH modes — Strict vs Free decides whether a CAP is enforced, not * whether a choice w…
-- `function buildTodos`
+- `function buildTodos` — * Everything still unfinished about a draft, in the order a player would fix it.
 
 ### `src/lib/build/derive.ts`
 
@@ -928,6 +928,18 @@ A shared class lives in exactly ONE place. Reuse before making a scoped lookalik
 
 - `interface AssembleWrapper` — The character-envelope fields that wrap an assembled build.
 - `function assembleCharacter` — * Validate an assembled build into a Character.
+
+### `src/lib/character/caster-profile.ts`
+
+- `const classCasts` — Does this class row cast spells at all?
+- `function castsAtItsLevel` — Does this caster class cast at its level?
+- `interface CasterProfile` — A build class normalized into "what casts, and how" — so the slot/DC/prepared pipeline is * source-agnostic.
+- `function casterProfileFor` — Resolve a build class into its caster profile, or null if it doesn't cast.
+
+### `src/lib/character/casting-tables.ts`
+
+- `function slotTable` — Build a slot table (charLevel → counts) for a `kind`, scoped to the character's edition.
+- `function castingCounts` — Cantrips-known + prepared/known-set size for a class at a level (from class_casting).
 
 ### `src/lib/character/character-transfer.ts`
 
@@ -1254,6 +1266,13 @@ A shared class lives in exactly ONE place. Reuse before making a scoped lookalik
 - `const originCantripOptions` — The cantrips an origin row lets the player choose once, at build, from a class's list * (`cantrip_choice` — the 2014 …
 - `function speciesCasterProfile`
 
+### `src/lib/character/spell-attribution.ts`
+
+- `interface SpellcastingClass`
+- `function canCastAsRitual` — * May this spell be cast as a ritual by the class it is cast AS?
+- `function casterForSpell` — The caster class a spell is cast AS — whose DC / attack / ability are actually used (RAW: a * multiclass caster has o…
+- `function canCastWithSlots`
+
 ### `src/lib/character/spellbook.ts`
 
 - `interface SpellbookCopyRate`
@@ -1264,12 +1283,7 @@ A shared class lives in exactly ONE place. Reuse before making a scoped lookalik
 - `re-export spellEntries`
 - `re-export featSpellGrants`
 - `re-export type FeatSpellGrant`
-- `interface SpellcastingClass`
-- `function canCastAsRitual` — * May this spell be cast as a ritual by the class it is cast AS?
-- `function casterForSpell` — The caster class a spell is cast AS — whose DC / attack / ability are actually used (RAW: a * multiclass caster has o…
-- `function canCastWithSlots`
 - `interface Spellcasting`
-- `const classCasts` — Does this class row cast spells at all?
 - `function castingAbilityByClass` — Casting ability per caster class id (`spell_ability`, default INT) — the cheap slice the * effects resolve needs BEFO…
 - `interface SpellcastingInput` — What the full casting derive needs.
 - `function deriveSpellcasting`
@@ -1349,30 +1363,38 @@ A shared class lives in exactly ONE place. Reuse before making a scoped lookalik
 - `type SensitivityBucket` — Which bucket, if any, a damage type hits.
 - `function applyDamageSensitivity` — * Apply resist/immune/vulnerable to a raw damage amount given its type (B20).
 
-### `src/lib/combat/effects-view.ts`
+### `src/lib/combat/effect-duration.ts`
 
-- `re-export EffectInstance` — A runtime effect instance — the character-schema type, re-exported for the combat views.
-- `function contributionText` — One contribution as a reader meets it: who, and what they did to the number.
-- `function why` — Provenance trace of a Computed, rendered in the reader's language.
-- `function whyHitPoints` — `why` for the hit-point number.
-- `function whyPassive` — * `why` for a passive score, with the sentence that says what THIS passive means on top of it.
-- `function effectTag` — A bounded-vocab effect token → a short readable tag for the effects panel: * flat_bonus → "AC +2" / "saves +1d4"; set…
-- `function effectTagResolved` — Panel tag for a token, preferring the DERIVE-RESOLVED value when the token's value is an L2 * EXPRESSION — `effectTag…
-- `function effectsCaption` — * What a row's effect tokens DO, as one short line — the caption of a spell that rolls no damage * ("AC = 15", "Fly s…
-- `interface DerivedEffectGroup` — One source's derived contributions, as short display tags (B14).
-- `function describeDerivedEffects` — * B14: the effects panel's read-only "from items & features" view.
-- `function noteText` — The display text of a `note:` token (a rules effect shown but NOT auto-applied — attacks against * you, auto-crit, se…
-- `function conditionIdOf` — The condition id an effect applies (its `apply_condition:<id>` token), or null — so the combat * panel can surface a …
-- `interface ResourceView` — A grant_resource effect, resolved for the Resources section (name + charges + recharge).
-- `function parseResourceEffect` — If an effect grants a fully-specified resource pool, resolve it — else null.
-- `function groupEffects` — Split active effects into the three panel sections.
-- `const rechargeLabel` — What a recharge chip SAYS: the boundary, plus the amount when it is not the whole pool.
 - `const remainingRounds` — Rounds an effect has left at the given round counter (null = indefinite, floor 0).
 - `const isEffectExpired` — A round-timed effect is expired once the counter has advanced past its duration.
 - `const ROUNDS_PER_UNIT` — Rounds in one of the units a duration is said in — 1 round = 6 seconds.
 - `function sayRounds` — * Rounds → the words a table uses: "30 days", "8 h", "10 min", "7 rds".
 - `function durationToRounds` — Spell duration text → rounds (1 round = 6 s): "1 minute" → 10, "Concentration, up to 1 hour" → * 600, "2 rounds" → 2.
 - `const EFFECT_DURATION_PRESETS` — The common effect durations offered in the duration dropdown (game terms, no round/minute dup).
+
+### `src/lib/combat/effect-tags.ts`
+
+- `function effectTag` — A bounded-vocab effect token → a short readable tag for the effects panel: * flat_bonus → "AC +2" / "saves +1d4"; set…
+- `function effectTagResolved` — Panel tag for a token, preferring the DERIVE-RESOLVED value when the token's value is an L2 * EXPRESSION — `effectTag…
+- `function effectsCaption` — * What a row's effect tokens DO, as one short line — the caption of a spell that rolls no damage * ("AC = 15", "Fly s…
+- `interface DerivedEffectGroup` — One source's derived contributions, as short display tags (B14).
+- `function describeDerivedEffects` — * B14: the effects panel's read-only "from items & features" view.
+
+### `src/lib/combat/effect-words.ts`
+
+- `function say` — Say one catalog key, falling back to the English it reads as when no translator was handed in.
+- `function targetLabel` — A bounded-vocab target key → a short readable label ("ac" → "AC", "save.dex" → "DEX save", * "skill.stealth" → "Steal…
+- `const OP_SYMBOL` — Ops that read as a comparison get a symbol; a plain addend or multiplier reads as its own sign.
+
+### `src/lib/combat/effects-view.ts`
+
+- `re-export EffectInstance` — A runtime effect instance — the character-schema type, re-exported for the combat views.
+- `function noteText` — The display text of a `note:` token (a rules effect shown but NOT auto-applied — attacks against * you, auto-crit, se…
+- `function conditionIdOf` — The condition id an effect applies (its `apply_condition:<id>` token), or null — so the combat * panel can surface a …
+- `interface ResourceView` — A grant_resource effect, resolved for the Resources section (name + charges + recharge).
+- `function parseResourceEffect` — If an effect grants a fully-specified resource pool, resolve it — else null.
+- `function groupEffects` — Split active effects into the three panel sections.
+- `const rechargeLabel` — What a recharge chip SAYS: the boundary, plus the amount when it is not the whole pool.
 
 ### `src/lib/combat/form-attacks.ts`
 
@@ -1402,6 +1424,13 @@ A shared class lives in exactly ONE place. Reuse before making a scoped lookalik
 - `function starterEntries` — What a character's empty Mine is offered: the attacks, the prepared spells a turn is most often spent * on, the highe…
 - `function mineEntries` — Mine's rows in the order it shows them.
 - `function mineRuns` — Consecutive rows of one kind, each drawn by its own panel.
+
+### `src/lib/combat/provenance-text.ts`
+
+- `function contributionText` — One contribution as a reader meets it: who, and what they did to the number.
+- `function why` — Provenance trace of a Computed, rendered in the reader's language.
+- `function whyHitPoints` — `why` for the hit-point number.
+- `function whyPassive` — * `why` for a passive score, with the sentence that says what THIS passive means on top of it.
 
 ### `src/lib/combat/reveal-row.ts`
 
@@ -1583,17 +1612,34 @@ A shared class lives in exactly ONE place. Reuse before making a scoped lookalik
 - `class DamagedCsvError` — A write refused because the file did not parse whole: writing the parse back would make the loss * permanent.
 - `function parseCsvForRewrite` — The table, or a refusal when writing it back would lose what the parse lost.
 
+### `src/lib/content/detail-cells.ts`
+
+- `const fieldLabel` — What a COLUMN is called, as a meta-cell heading: the `contentField` catalog, with the column's * own name title-cased…
+- `const meaningful` — skip noisy negative/placeholder values ("false", "none", "0") from the meta grid
+- `type MetaCell` — One k/v cell: what it is called (always a catalog entry) and what it says — a catalog entry when * the word is the ap…
+- `const withMetric` — A range cell with its metric beside it: a bare distance reads in the reader's units, anything * longer ("Self (15-foo…
+- `const distance`
+
+### `src/lib/content/detail-monster.ts`
+
+- `interface AbilityScore`
+- `interface MonsterModel` — A monster stat block (the two-table "C" layout), built when type === 'monster'.
+- `function buildMonster` — Build the dedicated monster stat block (vitals + abilities/saves + a derived band).
+
+### `src/lib/content/detail-spell.ts`
+
+- `interface SpellModel` — A spell article (the "strip" layout: fixed-size effect block + casting cells).
+- `function buildSpell`
+
 ### `src/lib/content/detail.ts`
 
 - `const localizedName` — A content row's display NAME in `locale`, falling back to EN then the id (AUDIT F9 — the one * localized-name reader).
-- `interface MonsterModel` — A monster stat block (the two-table "C" layout), built when type === 'monster'.
-- `interface SpellModel` — A spell article (the "strip" layout: fixed-size effect block + casting cells).
 - `function compendiumEntryPath` — Deep-link path to a compendium entry.
 - `function sourceLabel`
 - `function editionLabel` — Format a row's `systems` array as a short edition label.
 - `interface DetailModel`
 - `interface DetailContext` — What `buildDetail` is told beyond the row — each of it by a caller that has the graph.
-- `function buildDetail`
+- `function buildDetail` — Build the right-pane wiki detail model for a content row.
 
 ### `src/lib/content/disk.ts`
 
@@ -1905,22 +1951,14 @@ A shared class lives in exactly ONE place. Reuse before making a scoped lookalik
 
 ### `src/lib/content/remote/install.ts`
 
-- `const cachePath`
-- `interface StagedFile` — One file in hand, not yet on disk.
 - `interface ApplyResult`
 - `interface ApplyRequest`
 - `function applyPackUpdate` — * Fetch everything this diff wants, then write it.
-- `const stagingDir` — Where a replacement tree is built, and where the one it replaces is kept.
-- `const previousDir`
-- `const olderDir` — Where the undo copy waits while a swap makes a new one, so a swap that fails gives it back.
-- `function swapInNewTree` — * Build `<pack>.new` as a COMPLETE tree — every file the pack currently has, minus the ones being * removed, plus the…
-- `const isPackWriteInFlight`
-- `function duringPackWrite` — Run something that moves or deletes a pack folder, with the flag raised for its whole duration.
-- `function recoverInterruptedApply` — * Finish or undo an apply that was interrupted (crash, kill, power loss) — call at startup and on * every content reb…
-- `function removeStaging` — Delete a pack's staging folders.
-- `function stagePackUpdate` — * Pre-download an update's bytes into the cache, so applying it later is instant and works offline * (the `download` …
-- `function isStaged` — Is this whole update already downloaded?
-- `function pruneCache` — * Throw away staged bytes nothing is waiting for.
+
+### `src/lib/content/remote/pack-claims.ts`
+
+- `function sourceClash` — * Does the incoming pack claim a DIFFERENT `#content-source` than the one on disk?
+- `function sourceClaimedElsewhere` — * Is this pack about to publish rows under a `#content-source` that ANOTHER installed pack already * publishes under?
 - `function pluginsIn` — Does this pack ship executable code?
 - `function pluginsTouchedBy` — * Plugin namespaces whose CODE this update would rewrite — a much sharper thing to say than "this * pack contains plu…
 
@@ -1934,6 +1972,25 @@ A shared class lives in exactly ONE place. Reuse before making a scoped lookalik
 - `function installPack` — * Install one discovered pack.
 - `function renamePack` — * Move a pack into a different folder, files and bookkeeping together — the way a name chosen at * install time (or a…
 - `function uninstallPack` — * Uninstall a pack: revoke what its plugins were granted, delete its folder (which takes their code * with it — it li…
+
+### `src/lib/content/remote/pack-staging.ts`
+
+- `const cachePath`
+- `interface StagedFile` — One file in hand, not yet on disk.
+- `function gatherBytes` — * Get every wanted file's bytes: from the staging cache when a pre-download already fetched them, * off the network o…
+- `function stagePackUpdate` — * Pre-download an update's bytes into the cache, so applying it later is instant and works offline * (the `download` …
+- `function isStaged` — Is this whole update already downloaded?
+- `function pruneCache` — * Throw away staged bytes nothing is waiting for.
+
+### `src/lib/content/remote/pack-swap.ts`
+
+- `const stagingDir` — Where a replacement tree is built, and where the one it replaces is kept.
+- `const previousDir`
+- `function swapInNewTree` — * Build `<pack>.new` as a COMPLETE tree — every file the pack currently has, minus the ones being * removed, plus the…
+- `const isPackWriteInFlight`
+- `function duringPackWrite` — Run something that moves or deletes a pack folder, with the flag raised for its whole duration.
+- `function recoverInterruptedApply` — * Finish or undo an apply that was interrupted (crash, kill, power loss) — call at startup and on * every content reb…
+- `function removeStaging` — Delete a pack's staging folders.
 
 ### `src/lib/content/remote/rollback.ts`
 
@@ -2011,6 +2068,40 @@ A shared class lives in exactly ONE place. Reuse before making a scoped lookalik
 - `const EFFECT_TOKEN_SEPARATOR` — A `;`-separated list of effect tokens.
 - `const effectsField`
 
+### `src/lib/content/schema-character.ts`
+
+- `const speciesSchema`
+- `const SPECIES_OPTION_KINDS` — The kinds a species sub-choice can be (2014 subrace vs 2024 lineage/legacy/ancestry), plus * `variant` — a trait set …
+- `const speciesOptionSchema`
+- `const classSchema` — A class.
+- `const classFeatureSchema` — Linked table: a class feature granted at a level (incl.
+- `const subclassSchema` — A subclass (one per class in SRD 5.2.1).
+- `const backgroundSchema` — Background.
+- `const featSchema` — Feat.
+
+### `src/lib/content/schema-columns.ts`
+
+- `const baseRow`
+- `const Size`
+- `const Ability`
+- `const HitDie`
+- `const CasterType`
+- `const CasterShare` — Multiclass caster-level contribution + rounding, as DATA (so e.g.
+- `const PrepareStyle`
+- `const RitualSourceColumn`
+- `const School`
+- `const Resolution` — How a spell/attack resolves against a target.
+- `const ItemCategory`
+- `const Rarity`
+- `const namedRow` — Named, but carries no effect tokens of its own.
+
+### `src/lib/content/schema-lookup.ts`
+
+- `const spellSlotsSchema` — Spell-slot progression table, matrix form (row = character level, cols = slots per spell * level).
+- `const classCastingSchema` — Per-class-level casting counts (linked `class_id`+`level`).
+- `const advancementSchema` — The XP total at which a character reaches a level — one row per level of the edition's * Character Advancement table.
+- `const spellListsSchema` — Additive class→spell access join (`class_id`,`spell_id`), so a homebrew class grants access to * existing spells with…
+
 ### `src/lib/content/schemas.ts`
 
 - `re-export SYSTEMS`
@@ -2018,7 +2109,6 @@ A shared class lives in exactly ONE place. Reuse before making a scoped lookalik
 - `re-export splitList`
 - `re-export SIZES` — Option lists are exported (single source) so the homebrew authoring form renders identical selects — a value the form…
 - `re-export ABILITIES` — Option lists are exported (single source) so the homebrew authoring form renders identical selects — a value the form…
-- `const SPECIES_OPTION_KINDS` — The kinds a species sub-choice can be (2014 subrace vs 2024 lineage/legacy/ancestry), plus * `variant` — a trait set …
 - `const ROW_KIND` — What a state row IS.
 - `const VALENCE` — Whether a state is something you WANT.
 - `type Valence`
@@ -2274,11 +2364,13 @@ A shared class lives in exactly ONE place. Reuse before making a scoped lookalik
 - `re-export matchesTarget` — re-export the public facts contract so `#lib/effects/apply.ts` import sites are unchanged
 - `re-export EffectFacts`
 - `re-export NumericFact`
-- `re-export TargetValidator`
 - `re-export TargetCheck`
 - `re-export ResourceDef`
-- `function collectFacts` — * One pass over the RESOLVED effect list → the typed-facts object (D7).
 - `function applyEffects`
+
+### `src/lib/effects/collect-facts.ts`
+
+- `function collectFacts` — * One pass over the RESOLVED effect list → the typed-facts object (D7).
 
 ### `src/lib/effects/context.ts`
 
@@ -2360,6 +2452,10 @@ A shared class lives in exactly ONE place. Reuse before making a scoped lookalik
 ### `src/lib/effects/form-statements.ts`
 
 - `function collectFormStatement` — One `form` statement, added to what is already known of that form.
+
+### `src/lib/effects/granted-pools.ts`
+
+- `function grantedPools`
 
 ### `src/lib/effects/issues.ts`
 
@@ -2518,15 +2614,30 @@ A shared class lives in exactly ONE place. Reuse before making a scoped lookalik
 - `function languageSearchText` — All searchable text for a code (native + English + Ukrainian names + the code), lower-cased — so the * picker finds a…
 - `function addableLanguages` — Languages from {@link LANGUAGES} that aren't in `have` yet — the "add a language" menu, sorted by * native name.
 
-### `src/lib/play/cast.ts`
+### `src/lib/play/cast-effect.ts`
 
 - `interface UpcastSubject` — What a spell's `upcast` cell is read against: the row's ref, its own level and the cell.
 - `function upcastAt` — * A spell's `upcast` cell evaluated at a slot level — the ONE place the cast's context is built, so * the damage, dur…
 - `function enchantableWeapons` — What a magic-weapon buff can be laid on: each weapon the character attacks with, once.
-- `interface CastIntent` — How a cast is asked for.
-- `function spellcastingBlock`
+- `interface CastSpell` — A spell as a cast reads it: its row, what its upcast is read against, and its name.
+- `function weaponFor` — * The weapon a magic-weapon buff lands on, settled BEFORE anything is spent: with one weapon there * is nothing to as…
+- `const isMoved`
+- `function takeConcentration` — * A concentration spell becomes the concentration, and the prior spell's effect goes down with it * (5e: one at a tim…
+- `function leaveSpellEffect` — * The effect a cast leaves on the caster: the spell's own tokens, on the clock the spell states.
+
+### `src/lib/play/cast-payment.ts`
+
+- `const refusal`
 - `const poolAllowsSpell`
 - `const poolCastLevel`
+- `function payForCast` — * Pay for a cast, all of it or none: the pool or the slot, and the turn slot the casting time * costs.
+- `function poolCast` — A cast paid from a feature's pool: the pool must name the spell and have a use left — a spent one * says so as a use …
+- `function innateNeedsPool` — A leveled spell an origin teaches (a lineage's) is cast from its own pool unless this character * may pay for it with…
+
+### `src/lib/play/cast.ts`
+
+- `interface CastIntent` — How a cast is asked for.
+- `function spellcastingBlock`
 - `function castSpell` — * Cast a spell.
 
 ### `src/lib/play/changes.ts`
@@ -3353,4 +3464,4 @@ A shared class lives in exactly ONE place. Reuse before making a scoped lookalik
 - `function offerWebUpdates` — Offer the waiting version now and whenever one finishes installing; ask for one on every return.
 
 ---
-_69 tokens · 132 global classes · 76 components · 1991 exports across 298 modules · 173 duplicate suspects._
+_69 tokens · 132 global classes · 76 components · 2042 exports across 318 modules · 173 duplicate suspects._

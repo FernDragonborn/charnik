@@ -3,7 +3,7 @@ import { MemoryStorage } from '#lib/storage/memory.ts';
 import { forgetUninstalledPacks, seedShippedContent } from './provider';
 import { discoverContentRoots } from './disk';
 import { emptyPackConfig, orphanedTranslations, packConfig, registerPack } from './packs.svelte';
-import { duringPackWrite } from './remote/install';
+import { duringPackWrite } from './remote/pack-swap';
 import { type MetaKey } from './meta';
 import { stampWithHash } from './hash';
 import { saveTranslation } from './translate';

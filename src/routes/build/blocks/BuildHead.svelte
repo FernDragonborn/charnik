@@ -32,7 +32,7 @@
 		const file = input.files?.[0];
 		input.value = '';
 		if (!file) return;
-		if (!(await b.setPhoto(file)))
+		if (!(await b.portrait.setPhoto(file)))
 			toast($_('build.portrait.notReadable'), {
 				description: $_('build.portrait.notReadableBody'),
 			});
@@ -40,23 +40,37 @@
 </script>
 
 <header class="head" class:folded={isFolded}>
-	<h1>{$_(!b.edit ? 'build.titleNew' : b.levelUp.from === null ? 'build.titleEdit' : 'build.titleLevelUp')}</h1>
+	<h1>
+		{$_(
+			!b.edit
+				? 'build.titleNew'
+				: b.levelUp.from === null
+					? 'build.titleEdit'
+					: 'build.titleLevelUp',
+		)}
+	</h1>
 	<div class="portrait-slot">
 		<button
 			class="portrait-button"
-			use:provenance={b.portraitSource ? $_('build.portrait.replace') : $_('build.portrait.add')}
-			aria-label={b.portraitSource ? $_('build.portrait.replace') : $_('build.portrait.add')}
+			use:provenance={b.portrait.portraitSource
+				? $_('build.portrait.replace')
+				: $_('build.portrait.add')}
+			aria-label={b.portrait.portraitSource
+				? $_('build.portrait.replace')
+				: $_('build.portrait.add')}
 			onclick={() => photoInput?.click()}
 		>
-			<Portrait source={b.portraitSource} size={38} alt="" />
+			<Portrait source={b.portrait.portraitSource} size={38} alt="" />
 		</button>
-		{#if b.portraitSource}
+		{#if b.portrait.portraitSource}
 			<button
 				class="portrait-clear"
 				use:provenance={$_('build.portrait.remove')}
 				aria-label={$_('build.portrait.remove')}
-				onclick={b.clearPhoto}><Icon name="x" size={11} /></button
+				onclick={b.portrait.clearPhoto}
 			>
+				<Icon name="x" size={11} />
+			</button>
 		{/if}
 		<input
 			bind:this={photoInput}
@@ -69,12 +83,20 @@
 
 	<label class="namewrap">
 		<span class="name-label" aria-hidden="true">{nameLabel}</span>
-		<input id={NAME_FIELD_ID} class="nameinput" aria-label={nameLabel} placeholder={$_('build.namePlaceholder')} bind:value={b.draft.name} />
+		<input
+			id={NAME_FIELD_ID}
+			class="nameinput"
+			aria-label={nameLabel}
+			placeholder={$_('build.namePlaceholder')}
+			bind:value={b.draft.name}
+		/>
 	</label>
 
 	<span class="level" use:provenance={$_('build.levelTotal')}>
 		<b>{b.sheet?.level ?? b.classRows.totalLevel}</b>
-		<small>{$_('build.levelMeta', { values: { bonus: signed(b.sheet?.proficiencyBonus ?? 2) } })}</small>
+		<small>
+			{$_('build.levelMeta', { values: { bonus: signed(b.sheet?.proficiencyBonus ?? 2) } })}
+		</small>
 	</span>
 
 	<!-- the keyboard's Ctrl+Z has to have a face: every way in is doable from the UI, and a shortcut
@@ -85,15 +107,19 @@
 			disabled={!b.history.canUndo}
 			use:provenance={undoHint}
 			aria-label={undoHint}
-			onclick={build.history.undo}><Icon name="rotate-ccw" size={14} /></button
+			onclick={build.history.undo}
 		>
+			<Icon name="rotate-ccw" size={14} />
+		</button>
 		<button
 			class="icon-button"
 			disabled={!b.history.canRedo}
 			use:provenance={redoHint}
 			aria-label={redoHint}
-			onclick={build.history.redo}><Icon name="rotate-cw" size={14} /></button
+			onclick={build.history.redo}
 		>
+			<Icon name="rotate-cw" size={14} />
+		</button>
 	</div>
 
 	<TableRules />

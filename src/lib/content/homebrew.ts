@@ -203,6 +203,23 @@ export function upsertHomebrewRow(
 	return withFileLock(target.file, () => upsertHomebrewRowNow(storage, type, draft, target));
 }
 
+/** What an upsert leaves in the row's history: the cells an edit moved, or where a fork came from.
+ *  An edit that moved none, and a row of the user's own, leave nothing. */
+function changeOfUpsert(
+	was: Record<string, string> | null,
+	now: Record<string, string>,
+	mode: UpsertTarget['mode'],
+	forkedFrom: UpsertTarget['forkedFrom'],
+): RowChange | null {
+	const at = new Date().toISOString();
+	if (was) {
+		const cells = cellChanges(was, now);
+		return cells.length ? { at, by: ROW_CHANGE_BY.edit, cells } : null;
+	}
+	if (mode !== UPSERT_MODE.fork || !forkedFrom) return null;
+	return { at, by: ROW_CHANGE_BY.fork, from: forkedFrom, cells: [] };
+}
+
 async function upsertHomebrewRowNow(
 	storage: Storage,
 	type: ContentType,
@@ -235,15 +252,9 @@ async function upsertHomebrewRowNow(
 
 	await writeStampedHomebrew(storage, targetFile, { columns, rows: existing }, directives);
 	const key = effectiveIdOf(identityScope(type, finalRow.kind), finalRow.source ?? '', id);
-	const at = new Date().toISOString();
-	const change: RowChange | null = was
-		? { at, by: ROW_CHANGE_BY.edit, cells: cellChanges(was, existing[idx] ?? finalRow) }
-		: mode === UPSERT_MODE.fork && forkedFrom
-			? { at, by: ROW_CHANGE_BY.fork, from: forkedFrom, cells: [] }
-			: null;
+	const change = changeOfUpsert(was, existing[idx] ?? finalRow, mode, forkedFrom);
 	// best-effort, as the pack update's: the row is saved, and its history is the lesser record
-	if (change && (change.by !== ROW_CHANGE_BY.edit || change.cells.length))
-		await recordRowChanges(storage, [{ key, change }]).catch(() => undefined);
+	if (change) await recordRowChanges(storage, [{ key, change }]).catch(() => undefined);
 	return id !== asked && holder
 		? { ok: true, id, forkedBeside: { id: asked, systems: holder.systems ?? '' } }
 		: { ok: true, id };

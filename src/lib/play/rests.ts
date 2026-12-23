@@ -22,7 +22,7 @@ import {
 import { PACT_SLOT_KEY } from '#lib/rules/spellcasting.ts';
 import { RECHARGE_ALL, restRecharge } from '#lib/rules/recharge.ts';
 import { rechargeCount } from '#lib/effects/recharge-amount.ts';
-import { remainingRounds, ROUNDS_PER_UNIT } from '#lib/combat/effects-view.ts';
+import { remainingRounds, ROUNDS_PER_UNIT } from '#lib/combat/effect-duration.ts';
 import type { Character, CharacterPlay } from '#lib/character/schema.ts';
 import { withoutForm } from '#lib/character/forms.ts';
 import type { CharacterSheet } from '#lib/character/derive.ts';

@@ -10,11 +10,14 @@
 	import { build, rowName, rowOfType } from '../build-view-model.svelte';
 	import { ABILITIES } from '#lib/character/schema.ts';
 	import { abilityShortLabel, signed, titleCase } from '#lib/util/format.ts';
-	import { why } from '#lib/combat/effects-view.ts';
+	import { why } from '#lib/combat/provenance-text.ts';
 	import { provenance } from '#lib/actions/provenance.ts';
 	import DefenseStrip, { hasDefenseChips } from '#lib/components/DefenseStrip.svelte';
 	import { gatherProfGrants, withGrantedProfs, UNCONSTRAINED } from '#lib/rules/proficiency.ts';
-	import { classEquipmentColumn, grantedEquipmentProfs } from '#lib/character/granted-proficiency.ts';
+	import {
+		classEquipmentColumn,
+		grantedEquipmentProfs,
+	} from '#lib/character/granted-proficiency.ts';
 	const b = build;
 
 	const s = $derived(b.sheet);
@@ -55,7 +58,7 @@
 	/** Wherever the tool came from: background, class, a feat's choice, or the player's own pick. */
 	const tools = $derived(
 		[
-			...new Set([...b.ownedTools, ...b.feats.featToolPicks].map(toolName)),
+			...new Set([...b.tools.ownedTools, ...b.feats.proficiencies.featToolPicks].map(toolName)),
 			...b.draft.customTools,
 		].join(' · ') || DASH,
 	);
@@ -64,8 +67,8 @@
 	const languages = $derived(
 		[
 			...new Set([
-				...b.languagesGranted.granted
-					.filter((g) => !b.isLanguageDropped(g.row.effectiveId))
+				...b.languages.languagesGranted.granted
+					.filter((g) => !b.languages.isLanguageDropped(g.row.effectiveId))
 					.map((g) => rowName(g.row)),
 				...b.draft.selectedLanguages.map((ref) => rowName(b.row(ref))),
 				...b.draft.customLanguages,
@@ -82,11 +85,11 @@
 			<div class="card-head">
 				<span class="eyebrow">{$_('build.defenses.saves')}</span>
 				<span class="spacer"></span>
-				<span class="trail"
-					>{ABILITIES.filter((a) => s.abilities[a].saveProficient)
+				<span class="trail">
+					{ABILITIES.filter((a) => s.abilities[a].saveProficient)
 						.map((a) => abilityShortLabel(a, $_))
-						.join(' · ') || $_('build.defenses.noneProficient')}</span
-				>
+						.join(' · ') || $_('build.defenses.noneProficient')}
+				</span>
 			</div>
 			<div class="saves">
 				{#each ABILITIES as ab (ab)}
@@ -121,15 +124,15 @@
 			<div class="chips tags">
 				<!-- fly/swim/climb sit here rather than in the strip: they are movement, which the play
 				     sheet says on its Speed tile, and this card is the builder's only place for them -->
-				{#if s.flySpeed.value}<span class="tag gold"
-						>{$_('build.defenses.fly', { values: { feet: s.flySpeed.value } })}</span
-					>{/if}
-				{#if s.swimSpeed.value}<span class="tag gold"
-						>{$_('build.defenses.swim', { values: { feet: s.swimSpeed.value } })}</span
-					>{/if}
-				{#if s.climbSpeed.value}<span class="tag gold"
-						>{$_('build.defenses.climb', { values: { feet: s.climbSpeed.value } })}</span
-					>{/if}
+				{#if s.flySpeed.value}<span class="tag gold">
+						{$_('build.defenses.fly', { values: { feet: s.flySpeed.value } })}
+					</span>{/if}
+				{#if s.swimSpeed.value}<span class="tag gold">
+						{$_('build.defenses.swim', { values: { feet: s.swimSpeed.value } })}
+					</span>{/if}
+				{#if s.climbSpeed.value}<span class="tag gold">
+						{$_('build.defenses.climb', { values: { feet: s.climbSpeed.value } })}
+					</span>{/if}
 				{#if !hasDefenseChips(s)}
 					<span class="tag muted">{$_('build.defenses.noResistances')}</span>
 				{/if}
@@ -138,15 +141,17 @@
 					class:accent={b.inspector.isOpen({ id: 'languages' })}
 					data-inspected={b.inspector.isOpen({ id: 'languages' }) || undefined}
 					onclick={() => b.inspector.toggle({ id: 'languages' })}
-					>{$_('build.defenses.editLanguages')}</button
 				>
+					{$_('build.defenses.editLanguages')}
+				</button>
 				<button
 					class="pill-btn"
 					class:accent={b.inspector.isOpen({ id: 'tools' })}
 					data-inspected={b.inspector.isOpen({ id: 'tools' }) || undefined}
 					onclick={() => b.inspector.toggle({ id: 'tools' })}
-					>{$_('build.defenses.editTools')}</button
 				>
+					{$_('build.defenses.editTools')}
+				</button>
 			</div>
 		</div>
 	</div>

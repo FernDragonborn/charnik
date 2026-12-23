@@ -6,7 +6,8 @@ import {
 	EFFECT_KINDS,
 	type ActiveEffect,
 } from './token-parser';
-import { applyEffects, collectFacts } from './apply';
+import { applyEffects } from './apply';
+import { collectFacts } from './collect-facts';
 import { lintEffectTokens } from './lint-effect-tokens';
 import { makeExprContext, type BuildVars } from './context';
 import { EFFECT_KINDS as SCHEMA_EFFECT_KINDS } from '../content/schemas';

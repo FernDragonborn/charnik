@@ -45,18 +45,24 @@ describe.each([
 		expect(build.skillPicks.classSkillCount).toBe(5);
 		for (const skill of ['athletics', 'history', 'arcana', 'nature', 'stealth'] as const)
 			build.skillPicks.toggleSkill(skill);
-		expect(build.assembled.build.skills).toEqual(['athletics', 'history', 'arcana', 'nature', 'stealth']);
-		expect(build.todos.some((todo) => todo.key === 'classTools')).toBe(true);
-		expect(build.classToolSlots[0]?.options.map((tool) => tool.id)).toContain('lute');
-		build.setClassTool(ref('bard'), 0, 'lute');
-		expect(build.todos.some((todo) => todo.key === 'classTools')).toBe(false);
+		expect(build.assembled.build.skills).toEqual([
+			'athletics',
+			'history',
+			'arcana',
+			'nature',
+			'stealth',
+		]);
+		expect(build.owed.todos.some((todo) => todo.key === 'classTools')).toBe(true);
+		expect(build.tools.classToolSlots[0]?.options.map((tool) => tool.id)).toContain('lute');
+		build.tools.setClassTool(ref('bard'), 0, 'lute');
+		expect(build.owed.todos.some((todo) => todo.key === 'classTools')).toBe(false);
 		expect(build.sheet?.tools.map((tool) => tool.id)).toEqual(['lute', 'thieves_tools']);
 		const assembled = build.assembled;
 		build.classRows.removeClass(1);
 		expect(build.assembled.build.skills).not.toContain('arcana');
 		expect(build.sheet?.tools.map((tool) => tool.id)).toEqual(['thieves_tools']);
 		build.hydrate(assembled);
-		expect(build.classToolSlots[0]?.picked).toBe('lute');
+		expect(build.tools.classToolSlots[0]?.picked).toBe('lute');
 		expect(build.sheet?.tools.map((tool) => tool.id)).toEqual(['lute', 'thieves_tools']);
 	});
 });
@@ -68,14 +74,14 @@ describe('the languages a 5.5e character speaks', () => {
 		build.reset();
 		build.graph = await loadPacks('srd-2024');
 		build.draft.system = '5.5e';
-		const given = build.languagesGranted.granted[0]!.row.effectiveId;
-		for (const id of ['elvish', 'dwarvish', 'goblin']) build.toggleLanguage(ref(id));
+		const given = build.languages.languagesGranted.granted[0]!.row.effectiveId;
+		for (const id of ['elvish', 'dwarvish', 'goblin']) build.languages.toggleLanguage(ref(id));
 		expect(spoken()).toEqual([ref('elvish'), ref('dwarvish')]);
-		build.toggleLanguage(given);
-		expect(build.isLanguageDropped(given)).toBe(false);
+		build.languages.toggleLanguage(given);
+		expect(build.languages.isLanguageDropped(given)).toBe(false);
 		// a full list still lets go of a pick, and the place it leaves can be taken
-		build.toggleLanguage(ref('elvish'));
-		build.toggleLanguage(ref('goblin'));
+		build.languages.toggleLanguage(ref('elvish'));
+		build.languages.toggleLanguage(ref('goblin'));
 		expect(spoken()).toEqual([ref('dwarvish'), ref('goblin')]);
 	});
 	it('Free takes any number, drops a given one, and a saved character keeps both', async () => {
@@ -83,17 +89,17 @@ describe('the languages a 5.5e character speaks', () => {
 		build.graph = await loadPacks('srd-2024');
 		build.draft.system = '5.5e';
 		build.draft.strict = false;
-		const given = build.languagesGranted.granted[0]!.row.effectiveId;
-		for (const id of ['elvish', 'dwarvish', 'goblin']) build.toggleLanguage(ref(id));
-		build.toggleLanguage(given);
+		const given = build.languages.languagesGranted.granted[0]!.row.effectiveId;
+		for (const id of ['elvish', 'dwarvish', 'goblin']) build.languages.toggleLanguage(ref(id));
+		build.languages.toggleLanguage(given);
 		expect(spoken()).toHaveLength(3);
-		expect(build.isLanguageDropped(given)).toBe(true);
+		expect(build.languages.isLanguageDropped(given)).toBe(true);
 		const saved = build.assembled;
 		build.reset();
 		build.hydrate(saved);
 		expect(build.draft.droppedLanguages).toEqual([given]);
 		build.draft.strict = true; // Strict gives back what the rules give
-		expect(build.isLanguageDropped(given)).toBe(false);
+		expect(build.languages.isLanguageDropped(given)).toBe(false);
 	});
 });
 
@@ -479,24 +485,28 @@ describe('BuildVM · hydrate → assemble round-trip (behavioral)', () => {
 		build.hydrate(savedCharacter());
 		// the DECODE is a webview API (covered in photo.browser.test.ts); what is under test here is
 		// where the bytes go and what the save says about them
-		build.pickedPhoto = { bytes: new Uint8Array([3, 1, 4]), ext: 'webp', mime: 'image/webp' };
+		build.portrait.pickedPhoto = {
+			bytes: new Uint8Array([3, 1, 4]),
+			ext: 'webp',
+			mime: 'image/webp',
+		};
 		// creating is gated on the blocking todos, and this fixture character has two open ones
 		build.draft.backgroundId = `background:${S}:prodigy`;
 		build.draft.selectedSpells = [];
 		build.feats.setSlotFeatAbility(ORIGIN_SLOT_KEY, 'dex'); // the background's half-feat pick
-		expect(build.canCreate).toBe(true);
+		expect(build.owed.canCreate).toBe(true);
 
 		await build.save();
 		expect(Array.from(await readCharacterPhoto(storage, 'valen', 'photo.webp'))).toEqual([3, 1, 4]);
 		expect((await loadCharacter(storage, 'valen')).character?.build.photo).toBe('photo.webp');
-		expect(build.pickedPhoto).toBeNull(); // written, so no longer pending
+		expect(build.portrait.pickedPhoto).toBeNull(); // written, so no longer pending
 
 		// re-saving without picking again keeps the portrait — the draft carries its NAME
 		await build.save();
 		expect((await loadCharacter(storage, 'valen')).character?.build.photo).toBe('photo.webp');
 
 		// …and the way out takes the file with it, not just the reference
-		build.clearPhoto();
+		build.portrait.clearPhoto();
 		await build.save();
 		expect((await loadCharacter(storage, 'valen')).character?.build.photo).toBeUndefined();
 		expect((await storage.list('characters/valen')).some((e) => e.name.startsWith('photo.'))).toBe(
@@ -584,14 +594,22 @@ describe('BuildVM · hydrate → assemble round-trip (behavioral)', () => {
 	it('a picked portrait does not survive into the next build', () => {
 		// the VM is a singleton and `portraitSource` prefers a pick over the stored file, so bytes left
 		// behind by an abandoned build showed on the next character AND overwrote their own portrait
-		build.pickedPhoto = { bytes: new Uint8Array([1, 2, 3]), ext: 'webp', mime: 'image/webp' };
+		build.portrait.pickedPhoto = {
+			bytes: new Uint8Array([1, 2, 3]),
+			ext: 'webp',
+			mime: 'image/webp',
+		};
 		build.reset();
-		expect(build.pickedPhoto).toBeNull();
+		expect(build.portrait.pickedPhoto).toBeNull();
 
-		build.pickedPhoto = { bytes: new Uint8Array([1, 2, 3]), ext: 'webp', mime: 'image/webp' };
+		build.portrait.pickedPhoto = {
+			bytes: new Uint8Array([1, 2, 3]),
+			ext: 'webp',
+			mime: 'image/webp',
+		};
 		build.hydrate(savedCharacter());
-		expect(build.pickedPhoto).toBeNull();
-		expect(build.portraitSource?.kind).not.toBe('picked');
+		expect(build.portrait.pickedPhoto).toBeNull();
+		expect(build.portrait.portraitSource?.kind).not.toBe('picked');
 	});
 
 	it('a level set before the class does NOT lock that class out at 20', () => {
@@ -687,13 +705,15 @@ describe('BuildVM · hydrate → assemble round-trip (behavioral)', () => {
 		];
 		build.draft.backgroundId = `background:${S}:hedge`;
 		// the background pins the list, so the pane offers ONE and the question left is the ability
-		expect(build.feats.featSpellListsFor(ORIGIN_SLOT_KEY).map((r) => r.id)).toEqual(['wizard']);
-		expect(build.feats.featSpellAbilitiesFor(ORIGIN_SLOT_KEY)).toEqual(['int', 'wis']);
+		expect(build.feats.spells.featSpellListsFor(ORIGIN_SLOT_KEY).map((r) => r.id)).toEqual([
+			'wizard',
+		]);
+		expect(build.feats.spells.featSpellAbilitiesFor(ORIGIN_SLOT_KEY)).toEqual(['int', 'wis']);
 		expect(build.feats.originChoicesOwed).toBe(1); // unanswered, and the todo bar says so
 
 		// answering the ability settles the pinned list with it — no tap on a lone chip
-		build.feats.setFeatSpellAbility(ORIGIN_SLOT_KEY, 'wis');
-		expect(build.feats.featSpellChoiceFor(ORIGIN_SLOT_KEY)).toEqual({
+		build.feats.spells.setFeatSpellAbility(ORIGIN_SLOT_KEY, 'wis');
+		expect(build.feats.spells.featSpellChoiceFor(ORIGIN_SLOT_KEY)).toEqual({
 			list: 'wizard',
 			ability: 'wis',
 			spells: [],
@@ -720,7 +740,7 @@ describe('BuildVM · hydrate → assemble round-trip (behavioral)', () => {
 		build.reset();
 		build.graph = graph;
 		build.hydrate(saved);
-		expect(build.feats.featSpellChoiceFor(ORIGIN_SLOT_KEY)).toEqual({
+		expect(build.feats.spells.featSpellChoiceFor(ORIGIN_SLOT_KEY)).toEqual({
 			list: 'wizard',
 			ability: 'wis',
 			spells: [],
@@ -779,10 +799,10 @@ describe('BuildVM · hydrate → assemble round-trip (behavioral)', () => {
 		build.classRows.setClass(0, `class:${S}:wizard`);
 		build.draft.selectedSpells = [`spell:${S}:fireball`];
 
-		const losing = build.picksLostBySwitching('5e');
+		const losing = build.edition.picksLostBySwitching('5e');
 		expect(losing.map((p) => p.type).sort()).toEqual(['class', 'species', 'spell']);
 
-		build.switchSystem('5e');
+		build.edition.switchSystem('5e');
 		expect(build.draft.system).toBe('5e');
 		expect(build.draft.speciesId).toBeNull();
 		expect(build.draft.classes[0]?.classId).toBeNull();
@@ -793,8 +813,8 @@ describe('BuildVM · hydrate → assemble round-trip (behavioral)', () => {
 
 	it('switching edition carries a pick to its same-id row there', () => {
 		build.classRows.setClass(0, `class:${S}:rogue`);
-		expect(build.picksLostBySwitching('5e')).toEqual([]);
-		build.switchSystem('5e');
+		expect(build.edition.picksLostBySwitching('5e')).toEqual([]);
+		build.edition.switchSystem('5e');
 		expect(build.draft.classes[0]?.classId).toBe('class:SRD 5.1:rogue');
 	});
 
@@ -815,15 +835,15 @@ describe('BuildVM · hydrate → assemble round-trip (behavioral)', () => {
 
 	it("a feat's spells todo opens the feat's own list, not the class's", () => {
 		build.classRows.setClass(0, `class:${S}:wizard`);
-		build.pickBackground(`background:${S}:hedge`);
-		build.feats.setFeatSpellAbility(ORIGIN_SLOT_KEY, 'int');
-		const featKey = build.feats.featSpellPicks[0];
+		build.origin.pickBackground(`background:${S}:hedge`);
+		build.feats.spells.setFeatSpellAbility(ORIGIN_SLOT_KEY, 'int');
+		const featKey = build.feats.spells.featSpellPicks[0];
 		if (!featKey) throw new Error('the background grants no spell-choosing feat');
 		const featProfile = `${featKey.feat}.${featKey.key}`;
-		const todo = build.todos.find((t) => t.profileId === featProfile);
+		const todo = build.owed.todos.find((t) => t.profileId === featProfile);
 		if (!todo) throw new Error('no todo names the feat list');
 		build.spellPicks.profileId = `class:${S}:wizard`;
-		build.openTodo(todo);
+		build.owed.openTodo(todo);
 		expect(build.spellPicks.active?.profile.classEffectiveId).toBe(featProfile);
 		expect(build.inspector.target).toEqual({ id: 'spells' });
 	});
@@ -887,62 +907,66 @@ describe('BuildVM · hydrate → assemble round-trip (behavioral)', () => {
 		// Skilled grants three skills of the player's choice — unpicked, they are three choices owed,
 		// and the review bar says so instead of the grant quietly evaporating
 		expect(build.feats.originChoicesOwed).toBe(3);
-		expect(build.todos.map((t) => t.kind)).toContain('originFeat');
+		expect(build.owed.todos.map((t) => t.kind)).toContain('originFeat');
 
 		for (const skill of ['stealth', 'athletics', 'survival'])
-			build.feats.toggleSlotFeatSkill(ORIGIN_SLOT_KEY, skill, 3);
+			build.feats.proficiencies.toggleSlotFeatSkill(ORIGIN_SLOT_KEY, skill, 3);
 		expect(build.feats.originChoicesOwed).toBe(0);
 		expect(build.assembled.build.featSkills).toEqual(
 			expect.arrayContaining(['stealth', 'athletics', 'survival']),
 		);
-		expect(build.todos.map((t) => t.kind)).not.toContain('originFeat');
+		expect(build.owed.todos.map((t) => t.kind)).not.toContain('originFeat');
 	});
 
 	it("Skilled's choice reaches tools, counted against the same three", () => {
 		build.draft.backgroundId = `background:${S}:scholar`; // grants Skilled, and the quill
-		expect(build.feats.featChoiceOffersTools(build.feats.originFeatRef)).toBe(true);
-		expect(build.feats.featChoiceOffersTools(`feat:${S}:alert`)).toBe(false);
+		expect(build.feats.proficiencies.featChoiceOffersTools(build.feats.originFeatRef)).toBe(true);
+		expect(build.feats.proficiencies.featChoiceOffersTools(`feat:${S}:alert`)).toBe(false);
 
 		for (const pick of ['stealth', 'tool.lute', 'tool.drum'])
-			build.feats.toggleSlotFeatSkill(ORIGIN_SLOT_KEY, pick, 3);
+			build.feats.proficiencies.toggleSlotFeatSkill(ORIGIN_SLOT_KEY, pick, 3);
 		expect(build.feats.originChoicesOwed).toBe(0);
 		expect(build.assembled.build.featSkills).toEqual(['stealth']);
 		expect(build.assembled.build.tools).toEqual(expect.arrayContaining(['quill', 'lute', 'drum']));
 
 		// one cap over both kinds: a fourth pick replaces the oldest, whichever kind that was
-		build.feats.toggleSlotFeatSkill(ORIGIN_SLOT_KEY, 'tool.flute', 3);
+		build.feats.proficiencies.toggleSlotFeatSkill(ORIGIN_SLOT_KEY, 'tool.flute', 3);
 		expect(build.assembled.build.featSkills).toEqual([]);
 		expect(build.assembled.build.tools).toEqual(expect.arrayContaining(['lute', 'drum', 'flute']));
 
 		// Strict refuses a tool the character already holds — the background's own
-		build.feats.toggleSlotFeatSkill(ORIGIN_SLOT_KEY, 'tool.quill', 3);
-		expect(build.feats.slotFeatSkillsFor(ORIGIN_SLOT_KEY)).not.toContain('tool.quill');
+		build.feats.proficiencies.toggleSlotFeatSkill(ORIGIN_SLOT_KEY, 'tool.quill', 3);
+		expect(build.feats.proficiencies.slotFeatSkillsFor(ORIGIN_SLOT_KEY)).not.toContain(
+			'tool.quill',
+		);
 		// and the Languages pane cannot drop a tool the feat granted: it is un-picked on the feat
-		build.toggleTool('lute');
+		build.tools.toggleTool('lute');
 		expect(build.assembled.build.tools).toContain('lute');
 	});
 
 	it("a tool a feat granted comes back as the feat's pick, so un-picking it takes it off", () => {
 		build.draft.name = 'Tinker';
 		build.draft.backgroundId = `background:${S}:scholar`;
-		build.feats.toggleSlotFeatSkill(ORIGIN_SLOT_KEY, 'tool.lute', 3);
-		build.toggleTool('drum'); // a free pick of the player's own
+		build.feats.proficiencies.toggleSlotFeatSkill(ORIGIN_SLOT_KEY, 'tool.lute', 3);
+		build.tools.toggleTool('drum'); // a free pick of the player's own
 		build.hydrate(characterSchema.parse(build.assembled));
 		expect(build.draft.selectedTools).toEqual(['quill', 'drum']);
-		expect(build.feats.featToolPicks).toEqual(['lute']);
+		expect(build.feats.proficiencies.featToolPicks).toEqual(['lute']);
 
-		build.feats.toggleSlotFeatSkill(ORIGIN_SLOT_KEY, 'tool.lute', 3);
+		build.feats.proficiencies.toggleSlotFeatSkill(ORIGIN_SLOT_KEY, 'tool.lute', 3);
 		expect(build.assembled.build.tools).not.toContain('lute');
 		expect(build.assembled.build.tools).toContain('drum');
 	});
 
 	it('a feat-granted skill counts as proficient, so expertise on it is offered and survives assemble', () => {
 		build.draft.backgroundId = `background:${S}:scholar`; // grants Skilled
-		build.feats.toggleSlotFeatSkill(ORIGIN_SLOT_KEY, 'stealth', 3);
+		build.feats.proficiencies.toggleSlotFeatSkill(ORIGIN_SLOT_KEY, 'stealth', 3);
 		// the derive reads `build.skills` + `build.featSkills` as one set; the picker must agree
 		expect(build.skillPicks.isProficient('stealth')).toBe(true);
 		// …and the feat's OWN picker must not read its grant back as taken elsewhere
-		expect(build.feats.featSkillTakenElsewhere(ORIGIN_SLOT_KEY, 'stealth')).toBe(false);
+		expect(build.feats.proficiencies.featSkillTakenElsewhere(ORIGIN_SLOT_KEY, 'stealth')).toBe(
+			false,
+		);
 		build.draft.classes = [
 			{ ...newClassRow(), classId: `class:${S}:rogue`, subclassId: null, level: 1 },
 		];
@@ -1148,7 +1172,7 @@ describe('BuildVM · hydrate → assemble round-trip (behavioral)', () => {
 		build.skillPicks.toggleSkill('stealth'); // the species'
 		expect(build.draft.skills).toEqual([]);
 
-		build.toggleTool('quill');
+		build.tools.toggleTool('quill');
 		expect(build.draft.selectedTools).toEqual([]);
 		// a skill the player picked is theirs to drop, whatever else also grants it
 		build.skillPicks.toggleSkill('perception');
@@ -1194,7 +1218,7 @@ describe('BuildVM · hydrate → assemble round-trip (behavioral)', () => {
 		build.draft.classes = [
 			{ ...newClassRow(), classId: `class:${S}:fighter`, subclassId: null, level: 1 },
 		];
-		const owed = () => build.todos.map((t) => t.key);
+		const owed = () => build.owed.todos.map((t) => t.key);
 		expect(owed()).toEqual(expect.arrayContaining(['speciesFeat', 'speciesSkills']));
 
 		build.feats.setSlotFeat(SPECIES_SLOT_KEY, `feat:${S}:tough`);

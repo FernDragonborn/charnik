@@ -284,7 +284,7 @@
 		else if (reloaded) chipNote = CHIP_NOTE.reloaded;
 		void checkForUpdate(); // fire-and-forget; self-guards to desktop, never blocks the load
 		void table.checkAvailable(); // asks the build, opens nothing
-		stopPublishingToTable = table.keepPublishing();
+		stopPublishingToTable = table.publishing.keepPublishing();
 		// Dev preview of the update chip: `?dev-update` in the URL. No-op in production.
 		if (import.meta.env.DEV && page.url.searchParams.has('dev-update')) simulateUpdateAvailable();
 		if (detectPlatform() !== Platform.Desktop) {

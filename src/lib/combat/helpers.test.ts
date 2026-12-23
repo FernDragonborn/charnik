@@ -54,10 +54,10 @@ import {
 	type EffectInstance,
 } from './helpers';
 import { effectiveHpMax } from '#lib/rules/core.ts';
-import { collectFacts } from '#lib/effects/apply.ts';
+import { collectFacts } from '#lib/effects/collect-facts.ts';
 import { computed, type Translate } from '#lib/rules/pipeline.ts';
 import type { CharacterSheet } from '#lib/character/derive.ts';
-import type { SpellcastingClass } from '#lib/character/spellcasting.ts';
+import type { SpellcastingClass } from '#lib/character/spell-attribution.ts';
 
 // rollEffectsFor reads the sheet's typed-facts object (D7), built from the RESOLVED effect list
 // (never raw play.effects — B21); collectFacts is that one conversion.

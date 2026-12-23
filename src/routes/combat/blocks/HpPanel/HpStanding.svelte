@@ -3,7 +3,7 @@
 	import type { Snippet } from 'svelte';
 	import { _ } from '#lib/i18n/index.ts';
 	import { provenance } from '#lib/actions/provenance.ts';
-	import { whyHitPoints } from '#lib/combat/effects-view.ts';
+	import { whyHitPoints } from '#lib/combat/provenance-text.ts';
 	import type { Character } from '#lib/character/schema.ts';
 	import type { CharacterSheet } from '#lib/character/derive.ts';
 	import { combat } from '../../combat-view-model.svelte';

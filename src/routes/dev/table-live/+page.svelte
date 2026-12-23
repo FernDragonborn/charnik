@@ -129,12 +129,12 @@
 		check('…and the sheet they showed', lost === null, lost ?? '');
 
 		// --- 4. the GM asks, and what comes back is the answer to that ask ---------------------------
-		await table.ask(
+		await table.asking.ask(
 			[player.id],
 			{ kind: TABLE_REQUEST.roll, roll: REQUESTED_ROLL.savingThrow, id: 'dex', dc: 15 },
 			15,
 		);
-		const roll = () => table.asked.find((row) => row.request.kind === TABLE_REQUEST.roll);
+		const roll = () => table.asking.asked.find((row) => row.request.kind === TABLE_REQUEST.roll);
 		await until(
 			'a roll that was asked for comes back',
 			() => roll()?.status === ASK_STATUS.accepted,
@@ -156,8 +156,8 @@
 		if (line) table.log.hide(line);
 		await until('…and the GM can hide it', () => !logged());
 
-		await table.ask([player.id], { kind: TABLE_REQUEST.damage, amount: 9, type: 'fire' });
-		const hit = () => table.asked.find((row) => row.request.kind === TABLE_REQUEST.damage);
+		await table.asking.ask([player.id], { kind: TABLE_REQUEST.damage, amount: 9, type: 'fire' });
+		const hit = () => table.asking.asked.find((row) => row.request.kind === TABLE_REQUEST.damage);
 		await until('a hit the player declines says so', () => hit()?.status === ASK_STATUS.declined);
 
 		// --- the log on protocol 5: a roll kept to the GM can be shown the table afterwards ----------

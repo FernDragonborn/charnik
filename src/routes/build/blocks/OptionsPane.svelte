@@ -46,15 +46,17 @@
 					{@const taken = b.optionPicks.answersTaken(choice, option).length}
 					<button
 						class="pick-chip"
-						class:on={b.optionPicks.holds(choice, option)} aria-pressed={b.optionPicks.holds(choice, option)}
+						class:on={b.optionPicks.holds(choice, option)}
+						aria-pressed={b.optionPicks.holds(choice, option)}
 						aria-disabled={!b.optionPicks.canToggle(choice, option)}
 						aria-expanded={option.data.answer ? opened === option.effectiveId : undefined}
 						use:provenance={describedPlainProse(option, app.activeLocale)}
 						onclick={() => pressOption(choice, option)}
 					>
-						{localizedName(option, app.activeLocale)}{#if taken > 1}<span class="why">×{taken}</span
-							>{/if}{#if block !== null}<span class="why"
-								>{$_(`build.options.block.${block}`, {
+						{localizedName(option, app.activeLocale)}{#if taken > 1}<span class="why">
+								×{taken}
+							</span>{/if}{#if block !== null}<span class="why">
+								{$_(`build.options.block.${block}`, {
 									values: {
 										level: option.data.level ?? 0,
 										option: nameOf(option.data.requires),
@@ -63,8 +65,8 @@
 											app.activeLocale,
 										),
 									},
-								})}</span
-							>{/if}
+								})}
+							</span>{/if}
 					</button>
 				{/each}
 			</div>
@@ -81,7 +83,8 @@
 						{#each answers as spell (spell.effectiveId)}
 							<button
 								class="pick-chip"
-								class:on={taken.includes(spell.id)} aria-pressed={taken.includes(spell.id)}
+								class:on={taken.includes(spell.id)}
+								aria-pressed={taken.includes(spell.id)}
 								aria-disabled={!taken.includes(spell.id) &&
 									!b.optionPicks.canToggle(choice, option)}
 								onclick={() => b.optionPicks.toggleAnswer(choice, option, spell.id)}

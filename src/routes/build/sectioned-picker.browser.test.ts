@@ -47,7 +47,11 @@ function spell(id: string, name: string, level: number): LoadedRow {
 }
 
 const SECTIONS = [
-	{ key: '1', label: 'Level 1', rows: [spell('burning_hands', 'Burning Hands', 1), spell('shield', 'Shield', 1)] },
+	{
+		key: '1',
+		label: 'Level 1',
+		rows: [spell('burning_hands', 'Burning Hands', 1), spell('shield', 'Shield', 1)],
+	},
 	{ key: '2', label: 'Level 2', rows: [spell('shatter', 'Shatter', 2)] },
 ];
 
@@ -92,7 +96,9 @@ describe('SectionedPicker — the list is a one-column grid', () => {
 	it('aria-activedescendant names a GRIDCELL, never a row or a button', async () => {
 		const previewId = `spell:${SOURCE}:shatter`;
 		await picker({ previewId });
-		const active = document.querySelector('[aria-activedescendant]')?.getAttribute('aria-activedescendant');
+		const active = document
+			.querySelector('[aria-activedescendant]')
+			?.getAttribute('aria-activedescendant');
 		expect(active).toBeTruthy();
 		expect(document.getElementById(active ?? '')?.getAttribute('role')).toBe('gridcell');
 	});
@@ -106,7 +112,8 @@ describe('SectionedPicker — one row holds the tab stops', () => {
 		const previewId = `spell:${SOURCE}:shatter`;
 		await picker({ previewId });
 		const cell = document.getElementById(
-			document.querySelector('[aria-activedescendant]')?.getAttribute('aria-activedescendant') ?? '',
+			document.querySelector('[aria-activedescendant]')?.getAttribute('aria-activedescendant') ??
+				'',
 		);
 		// the section headers stay their own tab stops: collapsing a section by keyboard is otherwise
 		// unreachable, since the jump rail only ever expands
@@ -155,7 +162,9 @@ describe('SectionedPicker — a take names the row it was made on', () => {
 		const enter = () =>
 			document
 				.querySelector('input')
-				?.dispatchEvent(new KeyboardEvent('keydown', { code: 'Enter', key: 'Enter', bubbles: true }));
+				?.dispatchEvent(
+					new KeyboardEvent('keydown', { code: 'Enter', key: 'Enter', bubbles: true }),
+				);
 		enter();
 		await expect.poll(() => document.querySelector('.picker-card')).toBeTruthy();
 		enter();

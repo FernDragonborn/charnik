@@ -7,6 +7,8 @@
  * player's side keeps the connection's state, and `asks` (`PlayerRequests`) the requests waiting
  * for an answer — **a request never applies itself**.
  */
+import { TablePublishing } from './table-publishing.svelte';
+import { TableAsks } from './table-asks.svelte';
 import { toast } from '#lib/toast/toast.ts';
 import { t } from '#lib/i18n/index.ts';
 import { systemShortLabel, SYSTEMS, type System } from '#lib/rules/pipeline.ts';
@@ -15,16 +17,13 @@ import { getTableLink } from '#lib/table-link/provider.ts';
 import {
 	CLOSE_REASON,
 	CONNECTION,
-	DELIVERY,
 	LOG_BODY,
 	SEATING,
-	TABLE_ANSWER,
 	TABLE_EVENT,
 	TABLE_ROLE,
 	UNAVAILABLE,
 	type CloseReason,
 	type ConnectionState,
-	type Audience,
 	type GmEvent,
 	type GmSeat,
 	type ParticipantId,
@@ -32,31 +31,20 @@ import {
 	type PlayerSeat,
 	type RecordEvent,
 	type RememberedTable,
-	type RequestId,
-	type TableAnswer,
 	type TableId,
 	type TableLink,
-	type TableRequest,
 	type TableRole,
 	type VersionGap,
 	type UnavailableReason,
 	type Unsubscribe,
 } from '#lib/table-link/types.ts';
-import { tableViewOf } from '#lib/table-link/view.ts';
+
 import type { TableView } from '#lib/table-link/wire-schema.ts';
 import { combat } from '../combat/combat-view-model.svelte';
 import { PageJoinQuestion } from './page-join-question.svelte';
 import { PlayerRequests } from './player-requests.svelte';
 import { TableLog } from './table-log.svelte';
-import {
-	ASKED_MAX,
-	ASK_STATUS,
-	dropAskedLog,
-	keepAskedLog,
-	readAskedLog,
-	type AskStatus,
-	type AskedRow,
-} from './asked-log';
+import { ASK_STATUS, dropAskedLog, readAskedLog, type AskStatus, type AskedRow } from './asked-log';
 
 export { TABLE_ROLE, type TableRole };
 
@@ -76,8 +64,6 @@ export interface SeatedPlayer {
 	present: boolean;
 }
 
-/** How long the open character is left to settle before the table is told what it says now. */
-const PUBLISH_DEBOUNCE_MS = 150;
 export class TableVM {
 	constructor(private link: () => TableLink = getTableLink) {}
 
@@ -97,8 +83,9 @@ export class TableVM {
 	invite = $state<string | null>(null);
 	tableCode = $state('');
 	players = $state<SeatedPlayer[]>([]);
-	/** Newest first. */
-	asked = $state<AskedRow[]>([]);
+
+	/** What the GM asked of the players, and what came back — see table-asks.svelte.ts. */
+	asking: TableAsks = new TableAsks(() => this);
 
 	// --- a player's seat --------------------------------------------------------------------------
 	/** The digits to read to the GM. */
@@ -118,8 +105,8 @@ export class TableVM {
 		write: (body) => (this.gmSeat ?? this.playerSeat)?.record(body),
 	}));
 
-	private gmSeat: GmSeat | null = null;
-	private playerSeat: PlayerSeat | null = null;
+	gmSeat: GmSeat | null = null;
+	playerSeat: PlayerSeat | null = null;
 	private stopListening: Unsubscribe | null = null;
 
 	/** This build can open a table, not only sit at one. */
@@ -159,7 +146,7 @@ export class TableVM {
 		this.players = [];
 		// a table just opened has no log; one picked up again has the log its last page kept, and
 		// the answers that page missed are among what its first listener hears
-		this.asked = readAskedLog(seat.table);
+		this.asking.asked = readAskedLog(seat.table);
 		this.log.clear();
 		this.role = TABLE_ROLE.gm;
 		this.stopListening = await seat.subscribe(this.onGmEvent);
@@ -292,7 +279,7 @@ export class TableVM {
 		this.playerTable = null;
 		this.role = TABLE_ROLE.none;
 		this.players = [];
-		this.asked = [];
+		this.asking.asked = [];
 		this.asks.clear();
 		this.log.clear();
 		this.invite = null;
@@ -349,7 +336,7 @@ export class TableVM {
 				this.takeGmRecord(event);
 				break;
 			case TABLE_EVENT.answer:
-				this.takeAnswer(event.participant, event.requestId, event.answer);
+				this.asking.takeAnswer(event.participant, event.requestId, event.answer);
 				break;
 			case TABLE_EVENT.versionRefused:
 				toast.warning(
@@ -369,7 +356,7 @@ export class TableVM {
 		const { body } = record;
 		if (body.kind === LOG_BODY.ask) {
 			if (record.author !== record.table) return;
-			this.addAsk({
+			this.asking.addAsk({
 				requestId: body.requestId,
 				participant: body.participant,
 				name: body.name,
@@ -379,73 +366,10 @@ export class TableVM {
 			});
 		} else if (body.kind === LOG_BODY.answer) {
 			if (record.author !== record.table)
-				this.takeAnswer(record.author, body.requestId, body.answer);
+				this.asking.takeAnswer(record.author, body.requestId, body.answer);
 		} else {
 			this.log.take(event);
 		}
-	}
-
-	private takeAnswer(participant: ParticipantId, requestId: RequestId, answer: TableAnswer): void {
-		const row = this.asked.find(
-			(asked) => asked.requestId === requestId && asked.participant === participant,
-		);
-		if (row?.status !== ASK_STATUS.pending) return;
-		row.status =
-			answer.outcome === TABLE_ANSWER.accepted ? ASK_STATUS.accepted : ASK_STATUS.declined;
-		if (answer.roll) row.roll = answer.roll;
-		this.keepAsked();
-	}
-
-	private addAsk(row: AskedRow): void {
-		const existing = this.asked.find(
-			(asked) => asked.requestId === row.requestId && asked.participant === row.participant,
-		);
-		if (existing && row.dc !== undefined) existing.dc = row.dc;
-		if (existing && row.at !== undefined) existing.at = row.at;
-		this.asked = (existing ? [...this.asked] : [row, ...this.asked])
-			.sort((left, right) => (right.at ?? 0) - (left.at ?? 0))
-			.slice(0, ASKED_MAX);
-		this.keepAsked();
-	}
-
-	/**
-	 * Ask the same thing of several players. `heldTo` is the DC a roll is judged against on the GM's
-	 * side whether or not the request announces it — the request carries a DC only when the GM chose
-	 * to say it.
-	 */
-	ask = async (
-		participants: readonly ParticipantId[],
-		request: TableRequest,
-		heldTo?: number,
-	): Promise<void> => {
-		const seat = this.gmSeat;
-		if (!seat) return;
-		const unheard: string[] = [];
-		for (const participant of participants) {
-			const name = this.players.find((player) => player.id === participant)?.name ?? participant;
-			const sent = await seat.request(participant, request);
-			if (this.gmSeat !== seat) return;
-			if (sent.delivery !== DELIVERY.delivered) {
-				unheard.push(name);
-				continue;
-			}
-			this.addAsk({
-				requestId: sent.requestId,
-				participant,
-				name,
-				request,
-				at: Date.now(),
-				...(heldTo === undefined ? {} : { dc: heldTo }),
-				status: ASK_STATUS.pending,
-			});
-		}
-		if (unheard.length)
-			toast.warning(t('table.notice.notDelivered', { names: unheard.join(', ') }));
-	};
-
-	/** Keep the log for the page that loads next (`asked-log.ts`). */
-	private keepAsked(): void {
-		if (this.gmSeat) keepAskedLog(this.gmSeat.table, $state.snapshot(this.asked));
 	}
 
 	/** Take a player's seat away, and their way back in — when the GM says yes in the native
@@ -472,7 +396,7 @@ export class TableVM {
 			return;
 		}
 		this.connection = event.state;
-		if (event.state === CONNECTION.connected) void this.publish();
+		if (event.state === CONNECTION.connected) void this.publishing.publish();
 		if (event.state === CONNECTION.closed)
 			void this.endSeat(event.reason ?? CLOSE_REASON.lost, event.gmVersion ?? null);
 	};
@@ -482,49 +406,8 @@ export class TableVM {
 		await this.playerSeat?.redial();
 	};
 
-	/** Tell the table what the open character says now. */
-	publish = async (): Promise<void> => {
-		const { character, sheet } = combat;
-		if (this.playerSeat && character && sheet) await this.playerSeat.publish(character, sheet);
-	};
-
-	/** Who this app's rolls go to: each seat has its own setting, since a GM's rolls are kept and
-	 *  a player's shown unless the person says otherwise. */
-	get rollsTo(): Audience {
-		return this.role === TABLE_ROLE.gm ? app.tableGmRollsTo : app.tablePlayerRollsTo;
-	}
-	set rollsTo(to: Audience) {
-		if (this.role === TABLE_ROLE.gm) app.tableGmRollsTo = to;
-		else app.tablePlayerRollsTo = to;
-	}
-
-	/**
-	 * Keep the table told for as long as this app is seated: whenever what the table sees of the
-	 * open character changes, say so, and write every roll the sheet makes into the table's log.
-	 * Started once by the layout; answers the way to stop.
-	 */
-	keepPublishing = (): (() => void) => {
-		combat.journal.onRecorded = (entries) => {
-			if (this.role !== TABLE_ROLE.none) this.log.share(entries, this.rollsTo);
-		};
-		let settling: ReturnType<typeof setTimeout> | undefined;
-		const stop = $effect.root(() => {
-			$effect(() => {
-				if (this.role !== TABLE_ROLE.player || this.connection !== CONNECTION.connected) return;
-				const { character, sheet } = combat;
-				if (!character || !sheet) return;
-				// read what the table sees, so a change to any of it runs this again
-				tableViewOf(character, sheet);
-				clearTimeout(settling);
-				settling = setTimeout(() => void this.publish(), PUBLISH_DEBOUNCE_MS);
-			});
-		});
-		return () => {
-			combat.journal.onRecorded = undefined;
-			clearTimeout(settling);
-			stop();
-		};
-	};
+	/** Keeping the table told what the open character says — see table-publishing.svelte.ts. */
+	publishing: TablePublishing = new TablePublishing(() => this);
 }
 
 export const table = new TableVM();

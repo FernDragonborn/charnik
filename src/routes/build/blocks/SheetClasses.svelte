@@ -29,9 +29,9 @@
 					classes: b.draft.classes,
 					graph: b.graph,
 					system: b.draft.system,
-					nameOf: (r) => rowName(r)
+					nameOf: (r) => rowName(r),
 				})
-			: []
+			: [],
 	);
 	const gained = $derived(features.filter((f) => f.gained));
 	/** Brought by the level a level-up is placing — marked, so the player sees what the level did. */
@@ -49,7 +49,7 @@
 		return [...groups].map(([className, lines]) => ({
 			className,
 			gained: lines.filter((f) => f.gained),
-			upcoming: lines.filter((f) => !f.gained)
+			upcoming: lines.filter((f) => !f.gained),
 		}));
 	});
 	const multi = $derived(byClass.length > 1);
@@ -68,7 +68,9 @@
 		<span class="eyebrow">{$_('build.classes.title')}</span>
 		<SectionRules section="classes" />
 		<span class="spacer"></span>
-		<span class="trail">{$_('build.classes.featureCount', { values: { count: gained.length } })}</span>
+		<span class="trail">
+			{$_('build.classes.featureCount', { values: { count: gained.length } })}
+		</span>
 		{#if b.formPicks.cap > 0}
 			<!-- only where a feature has forms chosen ahead of time (2024 Wild Shape); the count is on
 			     the button because an unfinished grant is a choice nobody would go looking for -->
@@ -77,10 +79,11 @@
 				class:accent={b.inspector.isOpen({ id: 'forms' })}
 				data-inspected={b.inspector.isOpen({ id: 'forms' }) || undefined}
 				onclick={() => b.inspector.toggle({ id: 'forms' })}
-				>{$_('build.forms.picks', {
-					values: { chosen: b.formPicks.chosen, cap: b.formPicks.cap }
-				})}</button
 			>
+				{$_('build.forms.picks', {
+					values: { chosen: b.formPicks.chosen, cap: b.formPicks.cap },
+				})}
+			</button>
 		{/if}
 		{#if b.optionPicks.cap > 0}
 			<!-- only where a feature asks for a choice (a Pact Boon, the Eldritch Invocations); the
@@ -90,13 +93,19 @@
 				class:accent={b.inspector.isOpen({ id: 'options' })}
 				data-inspected={b.inspector.isOpen({ id: 'options' }) || undefined}
 				onclick={() => b.inspector.toggle({ id: 'options' })}
-				>{$_('build.options.picks', {
-					values: { chosen: b.optionPicks.chosen, cap: b.optionPicks.cap }
-				})}</button
 			>
+				{$_('build.options.picks', {
+					values: { chosen: b.optionPicks.chosen, cap: b.optionPicks.cap },
+				})}
+			</button>
 		{/if}
-		<button class="pill-btn" onclick={() => b.classRows.addClass()} disabled={!b.classRows.canRaiseLevel}>
-			<Icon name="plus" size={12} /> {$_('build.classes.multiclass')}
+		<button
+			class="pill-btn"
+			onclick={() => b.classRows.addClass()}
+			disabled={!b.classRows.canRaiseLevel}
+		>
+			<Icon name="plus" size={12} />
+			{$_('build.classes.multiclass')}
 		</button>
 	</div>
 
@@ -119,21 +128,21 @@
 				data-inspected={b.inspector.isOpen({ id: 'class', index: i }) || undefined}
 				onclick={() => b.inspector.toggle({ id: 'class', index: i })}
 			>
-				<b
-					>{clsRow
+				<b>
+					{clsRow
 						? rowName(clsRow)
-						: $_(i === 0 ? 'build.classes.chooseClass' : 'build.classes.chooseAnotherClass')}</b
-				>
-				<small
-					>{clsRow
+						: $_(i === 0 ? 'build.classes.chooseClass' : 'build.classes.chooseAnotherClass')}
+				</b>
+				<small>
+					{clsRow
 						? $_('build.classes.classMeta', {
 								values: {
 									die: String(clsRow.data.hit_die),
-									saves: savesLabel(clsRow.data.saves, $_)
-								}
+									saves: savesLabel(clsRow.data.saves, $_),
+								},
 							})
-						: $_('build.classes.classHint')}</small
-				>
+						: $_('build.classes.classHint')}
+				</small>
 			</button>
 
 			{#if subs.length}
@@ -145,16 +154,14 @@
 					onclick={() => b.inspector.toggle({ id: 'subclass', index: i })}
 				>
 					<b>{subRow ? rowName(subRow) : $_('build.classes.subclass')}</b>
-					<small
-						>{subRow
+					<small>
+						{subRow
 							? $_('build.classes.subclassChosen')
 							: $_(
-									cls.level >= subDue
-										? 'build.classes.subclassDue'
-										: 'build.classes.subclassOpens',
-									{ values: { level: subDue } }
-								)}</small
-					>
+									cls.level >= subDue ? 'build.classes.subclassDue' : 'build.classes.subclassOpens',
+									{ values: { level: subDue } },
+								)}
+					</small>
 				</button>
 			{/if}
 
@@ -167,20 +174,32 @@
 					aria-disabled={lowerBlocked ? true : undefined}
 					class:is-blocked={lowerBlocked}
 					use:provenance={lowerBlocked ? $_('build.strictSettled') : ''}
-					onclick={() => b.classRows.bumpClassLevel(i, -1)}><Icon name="minus" size={12} /></button
+					onclick={() => b.classRows.bumpClassLevel(i, -1)}
 				>
+					<Icon name="minus" size={12} />
+				</button>
 				<span class="base">{cls.level}</span>
-				<button aria-label={$_('build.classes.raiseLevel', named)} onclick={() => b.classRows.bumpClassLevel(i, 1)} disabled={!b.classRows.canRaiseLevel}><Icon name="plus" size={12} /></button>
+				<button
+					aria-label={$_('build.classes.raiseLevel', named)}
+					onclick={() => b.classRows.bumpClassLevel(i, 1)}
+					disabled={!b.classRows.canRaiseLevel}
+				>
+					<Icon name="plus" size={12} />
+				</button>
 			</span>
 			{#if i > 0}
 				<button
 					class="icon-button"
 					class:is-blocked={removeBlocked}
 					aria-disabled={removeBlocked ? true : undefined}
-					use:provenance={removeBlocked ? $_('build.strictSettled') : $_('build.classes.removeClass')}
+					use:provenance={removeBlocked
+						? $_('build.strictSettled')
+						: $_('build.classes.removeClass')}
 					aria-label={$_('build.classes.removeClass')}
-					onclick={() => b.classRows.removeClass(i)}><Icon name="x" size={12} /></button
+					onclick={() => b.classRows.removeClass(i)}
 				>
+					<Icon name="x" size={12} />
+				</button>
 			{/if}
 		</div>
 		{@const unmet = unmetPrereq(clsRow?.data.multiclass_prereq)}
@@ -200,12 +219,15 @@
 					use:provenance={$_('build.picker.readMore')}
 					onclick={() => readFeature(f.row.effectiveId)}
 				>
-					<span class="lvl" class:sub={f.fromSubclass && !isNew(f)} class:is-new={isNew(f)}>{f.level}</span>
+					<span class="lvl" class:sub={f.fromSubclass && !isNew(f)} class:is-new={isNew(f)}>
+						{f.level}
+					</span>
 					<span class="ftext">
-						<b
-							>{rowName(f.row)}{#if isNew(f)}<span class="new-tag">{$_('build.classes.new')}</span
-								>{/if}</b
-						>
+						<b>
+							{rowName(f.row)}{#if isNew(f)}<span class="new-tag">
+									{$_('build.classes.new')}
+								</span>{/if}
+						</b>
 						{#if prose}<span class="clamp-2">{prose}</span>{/if}
 					</span>
 				</button>
@@ -215,12 +237,11 @@
 					<span class="lvl">{f.level}</span>
 					<span class="ftext">
 						<b>{rowName(f.row)}</b>
-						<span class="clamp-2"
-							>{$_(
-								f.fromSubclass ? 'build.classes.arrivesFromSubclass' : 'build.classes.arrives',
-								{ values: { level: f.level } }
-							)}</span
-						>
+						<span class="clamp-2">
+							{$_(f.fromSubclass ? 'build.classes.arrivesFromSubclass' : 'build.classes.arrives', {
+								values: { level: f.level },
+							})}
+						</span>
 					</span>
 				</div>
 			{/each}
@@ -233,9 +254,9 @@
 				<div class="clsgroup">
 					<div class="clslabel">
 						<span class="eyebrow">{g.className}</span>
-						<span class="trail"
-							>{$_('build.classes.featureCount', { values: { count: g.gained.length } })}</span
-						>
+						<span class="trail">
+							{$_('build.classes.featureCount', { values: { count: g.gained.length } })}
+						</span>
 					</div>
 					{@render featureGrid(g.gained, g.upcoming)}
 				</div>

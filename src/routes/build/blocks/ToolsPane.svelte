@@ -9,10 +9,14 @@
 	const b = build;
 </script>
 
-{#each b.classToolSlots as slot (`${slot.row.effectiveId}:${slot.index}`)}
+{#each b.tools.classToolSlots as slot (`${slot.row.effectiveId}:${slot.index}`)}
 	<label>
 		{$_('build.tools.classChoice', { values: { class: rowName(slot.row) } })}
-		<select value={slot.picked} onchange={(event) => b.setClassTool(slot.row.effectiveId, slot.index, event.currentTarget.value)}>
+		<select
+			value={slot.picked}
+			onchange={(event) =>
+				b.tools.setClassTool(slot.row.effectiveId, slot.index, event.currentTarget.value)}
+		>
 			<option value="">{$_('build.tools.choose')}</option>
 			{#each slot.options as tool (tool.effectiveId)}
 				<option value={tool.id}>{rowName(tool)}</option>
@@ -21,10 +25,10 @@
 	</label>
 {/each}
 <div class="chips" role="group" aria-label={$_('build.tools.label')}>
-	{#each b.toolList as row (row.effectiveId)}
-		{@const fromBackground = b.backgroundTools.includes(row.id)}
-		{@const fromFeat = !fromBackground && b.feats.featToolPicks.includes(row.id)}
-		{@const fromClass = !fromBackground && !fromFeat && b.classTools.includes(row.id)}
+	{#each b.tools.toolList as row (row.effectiveId)}
+		{@const fromBackground = b.tools.backgroundTools.includes(row.id)}
+		{@const fromFeat = !fromBackground && b.feats.proficiencies.featToolPicks.includes(row.id)}
+		{@const fromClass = !fromBackground && !fromFeat && b.tools.classTools.includes(row.id)}
 		{@const granted = fromBackground || fromFeat || fromClass}
 		{@const on = granted || b.draft.selectedTools.includes(row.id)}
 		<!-- a background's tool is locked on, the way its skills are: it is not a pick. So is one a
@@ -39,9 +43,13 @@
 				? $_('build.tools.fromBackground')
 				: fromFeat
 					? $_('build.tools.fromFeat')
-					: fromClass ? $_('build.tools.fromClass') : ''}
-			onclick={() => b.toggleTool(row.id)}>{rowName(row)}</button
+					: fromClass
+						? $_('build.tools.fromClass')
+						: ''}
+			onclick={() => b.tools.toggleTool(row.id)}
 		>
+			{rowName(row)}
+		</button>
 	{:else}
 		<p class="subtext">{$_('build.tools.none')}</p>
 	{/each}

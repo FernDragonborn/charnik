@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { allSelectedRefs, blankDraft, newClassRow, remapRefs } from './draft';
+import { blankDraft, newClassRow } from './draft';
+import { allSelectedRefs, remapRefs } from './draft-refs';
 
 describe('remapRefs', () => {
 	it('rewrites every ref the draft holds, so the edition switch misses no field', () => {

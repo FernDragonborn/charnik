@@ -11,7 +11,7 @@
 	import { build } from '../build-view-model.svelte';
 	import { socialBars } from '#lib/build/social.ts';
 	import { skillLabel } from '../rows';
-	import { why } from '#lib/combat/effects-view.ts';
+	import { why } from '#lib/combat/provenance-text.ts';
 	import { provenance } from '#lib/actions/provenance.ts';
 	const b = build;
 
@@ -32,7 +32,7 @@
 				<div
 					class="bar"
 					use:provenance={`${$_('build.story.barHint', {
-						values: { skill: skillLabel(bar.via, $_), passive: bar.passive }
+						values: { skill: skillLabel(bar.via, $_), passive: bar.passive },
 					})} — ${why(bar.trace, $_)}`}
 				>
 					<span class="blabel">{$_(`build.social.${bar.id}`)}</span>
@@ -55,9 +55,9 @@
 				<span class="lines">
 					{#each bullets.slice(0, 4) as line, i (i)}<span class="line">{line}</span>{/each}
 				</span>
-				{#if bullets.length > 4}<span class="more"
-						>{$_('build.story.more', { values: { count: bullets.length - 4 } })}</span
-					>{/if}
+				{#if bullets.length > 4}<span class="more">
+						{$_('build.story.more', { values: { count: bullets.length - 4 } })}
+					</span>{/if}
 			{:else}
 				<span class="empty-note">{$_('build.story.empty')}</span>
 			{/if}

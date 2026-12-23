@@ -17,8 +17,7 @@
 		class="text-field notes"
 		rows="10"
 		placeholder={$_('build.story.notesPlaceholder')}
-		bind:value={b.draft.notes}
-	></textarea>
+		bind:value={b.draft.notes}></textarea>
 </label>
 
 <div class="chips">
@@ -26,7 +25,8 @@
 		{@const prompt = $_(`build.story.${key}`)}
 		<button
 			class="pick-chip"
-			onclick={() => (b.draft.notes = `${b.draft.notes.replace(/\n*$/, '')}\n${prompt} `.trimStart())}
+			onclick={() =>
+				(b.draft.notes = `${b.draft.notes.replace(/\n*$/, '')}\n${prompt} `.trimStart())}
 		>
 			{prompt}
 		</button>

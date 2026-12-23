@@ -32,7 +32,7 @@ function isRowOfType<T extends ContentType>(row: LoadedRow, type: T): row is Loa
  *  Lets the build derive read type-specific columns without a cast. */
 export function rowOfType<T extends ContentType>(
 	row: LoadedRow | undefined,
-	type: T
+	type: T,
 ): LoadedRowByType<T> | undefined {
 	return row && isRowOfType(row, type) ? row : undefined;
 }

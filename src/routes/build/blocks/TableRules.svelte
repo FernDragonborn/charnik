@@ -15,14 +15,14 @@
 
 	/** The edition the user asked for, while they confirm what it costs. */
 	let pendingSystem = $state<SystemId | null>(null);
-	const losing = $derived(pendingSystem ? b.picksLostBySwitching(pendingSystem) : []);
+	const losing = $derived(pendingSystem ? b.edition.picksLostBySwitching(pendingSystem) : []);
 
 	/** Switching outright when nothing is lost: a confirmation with an empty list is a dialog that
 	 *  only ever costs a click. */
 	function askSwitch(sys: SystemId) {
 		if (sys === b.draft.system) return;
-		if (b.picksLostBySwitching(sys).length) pendingSystem = sys;
-		else b.switchSystem(sys);
+		if (b.edition.picksLostBySwitching(sys).length) pendingSystem = sys;
+		else b.edition.switchSystem(sys);
 	}
 
 	const enforcement = $derived(b.draft.strict ? ENFORCEMENT.strict : ENFORCEMENT.free);
@@ -73,11 +73,11 @@
 				]}
 				onpick={(id) => (b.draft.shortRestMode = id)}
 			/>
-			<small
-				>{$_(
+			<small>
+				{$_(
 					b.draft.shortRestMode === 'dice' ? 'build.shortRestDiceHint' : 'build.shortRestHalfHint',
-				)}</small
-			>
+				)}
+			</small>
 		</div>
 	</div>
 </details>
@@ -88,7 +88,7 @@
 		from={SYSTEM_LABELS[b.draft.system]}
 		{losing}
 		onConfirm={() => {
-			if (pendingSystem) b.switchSystem(pendingSystem);
+			if (pendingSystem) b.edition.switchSystem(pendingSystem);
 			pendingSystem = null;
 		}}
 		onCancel={() => (pendingSystem = null)}

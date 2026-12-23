@@ -14,7 +14,12 @@ const { findDraftOf, listDrafts } = await import('#lib/character/draft-repositor
 describe('DraftSession', () => {
 	it('writes nothing for a build that became a character, under any identity', async () => {
 		const draft = { ...blankDraft(), name: 'Aria' };
-		const session = new DraftSession(() => ({ draft, classPicks: new Map(), editing: null, edited: false }));
+		const session = new DraftSession(() => ({
+			draft,
+			classPicks: new Map(),
+			editing: null,
+			edited: false,
+		}));
 		await session.persist();
 		expect(await listDrafts(storage)).toHaveLength(1);
 
@@ -31,7 +36,12 @@ describe('DraftSession', () => {
 
 	it('a write already on its way when Create lands does not leave the build behind as a draft', async () => {
 		const draft = { ...blankDraft(), name: 'Cora' };
-		const session = new DraftSession(() => ({ draft, classPicks: new Map(), editing: null, edited: false }));
+		const session = new DraftSession(() => ({
+			draft,
+			classPicks: new Map(),
+			editing: null,
+			edited: false,
+		}));
 		const inFlight = session.persist(); // the debounce fired a moment before Create
 		const created = session.guid;
 		await session.discard();
@@ -42,7 +52,12 @@ describe('DraftSession', () => {
 	it('keeps an edit as a draft of its character only once it differs, and drops it when undone', async () => {
 		const draft = { ...blankDraft(), name: 'Dain' };
 		let edited = false;
-		const session = new DraftSession(() => ({ draft, classPicks: new Map(), editing: 'dain', edited }));
+		const session = new DraftSession(() => ({
+			draft,
+			classPicks: new Map(),
+			editing: 'dain',
+			edited,
+		}));
 		await session.persist();
 		expect(await findDraftOf(storage, 'dain')).toBeNull();
 

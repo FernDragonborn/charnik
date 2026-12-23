@@ -14,14 +14,14 @@ import {
 	type CarryRun,
 } from '../translation-carry';
 import { localPath } from './diff';
+import type { StagedFile } from './pack-staging';
 import {
 	duringPackWrite,
 	previousDir,
 	recoverInterruptedApply,
 	stagingDir,
 	swapInNewTree,
-	type StagedFile,
-} from './install';
+} from './pack-swap';
 
 /** What happens to what the user changed in the pack since the update they are undoing.
  *  The dialog says each of the three. */

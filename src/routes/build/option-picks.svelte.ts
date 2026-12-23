@@ -124,7 +124,9 @@ export class OptionPicks {
 	 *  once ("You can't take a Fighting Style option more than once, even if you later get to choose
 	 *  again", SRD 5.1). */
 	blockOf = (choice: FeatureChoice, option: OptionRow): OptionBlock | null =>
-		this.takenElsewhere(choice, option) ? OPTION_BLOCK.taken : optionBlock(option, choice.classLevel, this.held);
+		this.takenElsewhere(choice, option)
+			? OPTION_BLOCK.taken
+			: optionBlock(option, choice.classLevel, this.held);
 
 	/** The other feature this option is already taken through, if one is. */
 	takenElsewhere = (choice: FeatureChoice, option: OptionRow): FeatureChoice | undefined =>
@@ -164,7 +166,8 @@ export class OptionPicks {
 		const { draft } = this.host();
 		const feats = this.answersFor(choice, option);
 		const slotFeats = { ...draft.slotFeats };
-		for (const answer of this.answersTaken(choice, option)) delete slotFeats[optionFeatSlotKey(choice, writePick({ id: option.id, answer }))];
+		for (const answer of this.answersTaken(choice, option))
+			delete slotFeats[optionFeatSlotKey(choice, writePick({ id: option.id, answer }))];
 		for (const pick of picks) {
 			const { id, answer } = readPick(pick);
 			const feat = feats.find((row) => row.id === answer);

@@ -14,7 +14,7 @@
 	import ItemInstanceAsk from './ItemInstanceAsk.svelte';
 	import { askAgain, type InstanceAsk } from '../item-instance-picking.svelte';
 	import type { DraftState } from '../draft';
-	import { why } from '#lib/combat/effects-view.ts';
+	import { why } from '#lib/combat/provenance-text.ts';
 	import { provenance } from '#lib/actions/provenance.ts';
 	import { kilograms } from '#lib/combat/constants.ts';
 	import { tagInt, ITEM_TAG } from '#lib/content/item-tags.ts';
@@ -34,7 +34,7 @@
 					? resolveItem(b.graph, row, entry.base ?? undefined, entry.choice).weightLb
 					: 0;
 			return lb + weight * entry.qty;
-		}, 0)
+		}, 0),
 	);
 	const capacity = $derived(s?.carryingCapacity.value ?? 0);
 	// the coins the taken kits hand over — the purse the character is created with
@@ -63,7 +63,9 @@
 		<span class="eyebrow">{$_('build.inventory.title')}</span>
 		<SectionRules section="equipment" />
 		<span class="spacer"></span>
-		<span class="trail">{$_('build.inventory.itemCount', { values: { count: b.draft.inventory.length } })}</span>
+		<span class="trail">
+			{$_('build.inventory.itemCount', { values: { count: b.draft.inventory.length } })}
+		</span>
 		{#if b.kit.kits.length}
 			<button
 				class="pill-btn"
@@ -80,7 +82,8 @@
 			data-inspected={b.inspector.isOpen({ id: 'inventory' }) || undefined}
 			onclick={() => b.inspector.toggle({ id: 'inventory' })}
 		>
-			<Icon name="plus" size={12} /> {$_('build.inventory.add')}
+			<Icon name="plus" size={12} />
+			{$_('build.inventory.add')}
 		</button>
 	</div>
 
@@ -101,8 +104,9 @@
 							use:provenance={$_('combat.inventory.reask', { values: { name } })}
 							onclick={(e) =>
 								reask(entry, rowName(b.row(entry.item)) || name, questions, e.currentTarget)}
-							>{name}</button
 						>
+							{name}
+						</button>
 					{:else}
 						<span class="iname">{name}</span>
 					{/if}
@@ -111,12 +115,27 @@
 						{#if item?.damage}{item.damage}{/if}
 					</span>
 					<span class="stepper qty">
-						<button aria-label={$_('build.inventory.fewer')} onclick={() => b.inventory.bumpQty(entry.iid, -1)}><Icon name="minus" size={11} /></button>
+						<button
+							aria-label={$_('build.inventory.fewer')}
+							onclick={() => b.inventory.bumpQty(entry.iid, -1)}
+						>
+							<Icon name="minus" size={11} />
+						</button>
 						<span class="base">{entry.qty}</span>
-						<button aria-label={$_('build.inventory.more')} onclick={() => b.inventory.bumpQty(entry.iid, 1)}><Icon name="plus" size={11} /></button>
+						<button
+							aria-label={$_('build.inventory.more')}
+							onclick={() => b.inventory.bumpQty(entry.iid, 1)}
+						>
+							<Icon name="plus" size={11} />
+						</button>
 					</span>
 					{#if b.inventory.equippable(entry.item)}
-						<button class="pick-chip" class:on={entry.equipped} aria-pressed={entry.equipped} onclick={() => b.inventory.toggleEquipped(entry.iid)}>
+						<button
+							class="pick-chip"
+							class:on={entry.equipped}
+							aria-pressed={entry.equipped}
+							onclick={() => b.inventory.toggleEquipped(entry.iid)}
+						>
 							{$_(entry.equipped ? 'build.inventory.equipped' : 'build.inventory.equip')}
 						</button>
 					{/if}
@@ -136,15 +155,17 @@
 		<div class="load">
 			<div class="card-head"><span class="eyebrow">{$_('build.inventory.load')}</span></div>
 			<div class="facts">
-				<b>{$_('build.inventory.carrying')}</b><span
-					>{$_('build.inventory.weight', {
-						values: { lb: Math.round(carried), kg: kilograms(carried) }
-					})}</span
-				>
+				<b>{$_('build.inventory.carrying')}</b><span>
+					{$_('build.inventory.weight', {
+						values: { lb: Math.round(carried), kg: kilograms(carried) },
+					})}
+				</span>
 				{#if purse}<b>{$_('build.inventory.purse')}</b><span>{purse}</span>{/if}
-				<b>{$_('build.inventory.capacity')}</b><span use:provenance={s ? why(s.carryingCapacity, $_) : ''}
-					>{$_('build.inventory.pounds', { values: { lb: capacity } })}</span
+				<b>{$_('build.inventory.capacity')}</b><span
+					use:provenance={s ? why(s.carryingCapacity, $_) : ''}
 				>
+					{$_('build.inventory.pounds', { values: { lb: capacity } })}
+				</span>
 			</div>
 			<div class="meter good" style:margin-top="8px">
 				<span style:width="{load * 100}%"></span>
@@ -152,7 +173,7 @@
 			<p class="subtext note">
 				{#if capacity && carried > capacity}{$_('build.inventory.overCapacity')}
 				{:else if capacity}{$_('build.inventory.encumbranceAt', {
-						values: { lb: Math.round(capacity / 3) }
+						values: { lb: Math.round(capacity / 3) },
 					})}
 				{:else}{$_('build.inventory.needBasics')}{/if}
 			</p>

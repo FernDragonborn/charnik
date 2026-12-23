@@ -38,7 +38,7 @@
 		for (let i = 0; i < 7; i++) build.classRows.bumpClassLevel(0, 1); // level 8 → subclass + two feat slots
 
 		const slot = build.feats.featSlots[0];
-		const lineage: Target[] = build.speciesOptions.length
+		const lineage: Target[] = build.origin.speciesOptions.length
 			? [{ label: 'lineage', target: { id: 'speciesOption' } }]
 			: [];
 		const featSlot: Target[] = slot

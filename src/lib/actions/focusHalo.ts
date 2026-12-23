@@ -11,6 +11,57 @@ const SHOWN = 'focusShown';
 const ARROWS = new Set(['ArrowLeft', 'ArrowRight']);
 const ANSWER = 'button:not([disabled]), a[href]';
 
+const marksIn = (footer: HTMLElement): { halo: HTMLElement; key: HTMLElement } => {
+	const found = (name: string): HTMLElement => {
+		const held = footer.querySelector<HTMLElement>(`:scope > .${name}`);
+		if (held) return held;
+		const made = document.createElement('span');
+		made.className = name;
+		made.setAttribute('aria-hidden', 'true');
+		footer.prepend(made);
+		return made;
+	};
+	return { halo: found(HALO), key: found(KEY) };
+};
+
+const answerOf = (element: Element | null): HTMLElement | null =>
+	element instanceof HTMLElement && element.matches(ANSWER) && element.closest('.dialog-foot')
+		? element
+		: null;
+
+/** The halo around the focused answer and its key under it. */
+function placeMarks(footer: HTMLElement, focused: HTMLElement, enterKey: string): void {
+	const { halo, key } = marksIn(footer);
+	key.textContent = enterKey;
+	// measured against the footer itself, whatever wraps the button inside it
+	const box = footer.getBoundingClientRect();
+	const at = focused.getBoundingClientRect();
+	for (const mark of [halo, key]) {
+		mark.style.left = `${at.left - box.left}px`;
+		mark.style.width = `${at.width}px`;
+	}
+	halo.style.top = `${at.top - box.top}px`;
+	halo.style.height = `${at.height}px`;
+	key.style.top = `${at.bottom - box.top}px`;
+}
+
+const isPlainArrow = (event: KeyboardEvent): boolean =>
+	ARROWS.has(event.code) && !event.altKey && !event.ctrlKey && !event.metaKey && !event.shiftKey;
+
+/** The answer beside this one as they stand on screen, whatever order the markup has them in. */
+function neighbourOf(
+	focused: HTMLElement,
+	footer: HTMLElement,
+	step: 1 | -1,
+): HTMLElement | undefined {
+	const answers = [...footer.querySelectorAll<HTMLElement>(ANSWER)]
+		.filter(
+			(answer) => answer.tabIndex >= 0 && answer.checkVisibility({ visibilityProperty: true }),
+		)
+		.sort((a, b) => a.getBoundingClientRect().left - b.getBoundingClientRect().left);
+	return answers[answers.indexOf(focused) + step];
+}
+
 /**
  * A dialog's answers carry their focus as a soft halo that TRAVELS between them, with the key that
  * presses the focused one under it — shown from the moment the dialog opens, because it says where
@@ -24,24 +75,6 @@ const ANSWER = 'button:not([disabled]), a[href]';
  */
 export const focusHalo: Action<HTMLElement, FocusHaloWords> = (node, words) => {
 	let enterKey = words.enterKey;
-
-	const marksIn = (footer: HTMLElement): { halo: HTMLElement; key: HTMLElement } => {
-		const found = (name: string): HTMLElement => {
-			const held = footer.querySelector<HTMLElement>(`:scope > .${name}`);
-			if (held) return held;
-			const made = document.createElement('span');
-			made.className = name;
-			made.setAttribute('aria-hidden', 'true');
-			footer.prepend(made);
-			return made;
-		};
-		return { halo: found(HALO), key: found(KEY) };
-	};
-
-	const answerOf = (element: Element | null): HTMLElement | null =>
-		element instanceof HTMLElement && element.matches(ANSWER) && element.closest('.dialog-foot')
-			? element
-			: null;
 
 	const hideAll = (): void => {
 		for (const footer of node.querySelectorAll<HTMLElement>('.dialog-foot'))
@@ -58,41 +91,16 @@ export const focusHalo: Action<HTMLElement, FocusHaloWords> = (node, words) => {
 		const footer = focused.closest<HTMLElement>('.dialog-foot');
 		if (!footer) return;
 		hideAll();
-		const { halo, key } = marksIn(footer);
-		key.textContent = enterKey;
-		// measured against the footer itself, whatever wraps the button inside it
-		const box = footer.getBoundingClientRect();
-		const at = focused.getBoundingClientRect();
-		for (const mark of [halo, key]) {
-			mark.style.left = `${at.left - box.left}px`;
-			mark.style.width = `${at.width}px`;
-		}
-		halo.style.top = `${at.top - box.top}px`;
-		halo.style.height = `${at.height}px`;
-		key.style.top = `${at.bottom - box.top}px`;
+		placeMarks(footer, focused, enterKey);
 		footer.dataset[SHOWN] = '';
 	};
 
 	const walk = (event: KeyboardEvent): void => {
-		if (
-			!ARROWS.has(event.code) ||
-			event.defaultPrevented ||
-			event.altKey ||
-			event.ctrlKey ||
-			event.metaKey ||
-			event.shiftKey
-		)
-			return;
+		if (!isPlainArrow(event) || event.defaultPrevented) return;
 		const focused = answerOf(document.activeElement);
 		const footer = focused?.closest<HTMLElement>('.dialog-foot');
 		if (!focused || !footer) return;
-		const answers = [...footer.querySelectorAll<HTMLElement>(ANSWER)]
-			.filter(
-				(answer) => answer.tabIndex >= 0 && answer.checkVisibility({ visibilityProperty: true }),
-			)
-			.sort((a, b) => a.getBoundingClientRect().left - b.getBoundingClientRect().left);
-		const at = answers.indexOf(focused);
-		const next = answers[at + (event.code === 'ArrowRight' ? 1 : -1)];
+		const next = neighbourOf(focused, footer, event.code === 'ArrowRight' ? 1 : -1);
 		if (!next) return;
 		event.preventDefault();
 		next.focus();

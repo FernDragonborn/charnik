@@ -13,9 +13,9 @@
 	import type { InspectorTarget } from '../inspector.svelte';
 	const b = build;
 
-	const species = $derived(b.speciesRow);
-	const lineage = $derived(b.speciesOptionRow);
-	const background = $derived(b.backgroundRow);
+	const species = $derived(b.origin.speciesRow);
+	const lineage = $derived(b.origin.speciesOptionRow);
+	const background = $derived(b.origin.backgroundRow);
 
 	const bgSkills = $derived(splitList(background?.data.skills).map((s) => skillLabel(s, $_)));
 	// a tool is an item id: its row's name in the reader's language ("Calligrapher's Supplies"), the id
@@ -61,7 +61,7 @@
 			{/if}
 		</button>
 
-		{#if b.speciesOptions.length}
+		{#if b.origin.speciesOptions.length}
 			<button
 				class="slot block"
 				class:empty={!lineage}
@@ -69,13 +69,13 @@
 				data-inspected={b.inspector.isOpen({ id: 'speciesOption' }) || undefined}
 				onclick={() => open({ id: 'speciesOption' })}
 			>
-				<span class="eyebrow">{b.speciesOptionLabel}</span>
+				<span class="eyebrow">{b.origin.speciesOptionLabel}</span>
 				<b class="pickname">{lineage ? rowName(lineage) : $_('build.notChosen')}</b>
-				<span class="mini"
-					>{$_(lineage ? 'build.origin.lineageChosen' : 'build.origin.lineageAsk', {
+				<span class="mini">
+					{$_(lineage ? 'build.origin.lineageChosen' : 'build.origin.lineageAsk', {
 						values: { species: rowName(species) },
-					})}</span
-				>
+					})}
+				</span>
 			</button>
 		{/if}
 
@@ -93,11 +93,11 @@
 					{#each bgSkills as s (s)}<span class="tag gold">{s}</span>{/each}
 					{#each bgTools as t (t)}<span class="tag muted">{t}</span>{/each}
 					{#if Number(background.data.languages) > 0}
-						<span class="tag muted"
-							>{$_('build.origin.backgroundLanguages', {
+						<span class="tag muted">
+							{$_('build.origin.backgroundLanguages', {
 								values: { count: Number(background.data.languages) },
-							})}</span
-						>
+							})}
+						</span>
 					{/if}
 					{#each bgBoosts as a (a)}<span class="tag gold">{a}</span>{/each}
 				</span>
@@ -116,23 +116,24 @@
 			{/if}
 		</button>
 	</div>
-	{#if b.speciesSpellAbilities.length > 1}
+	{#if b.origin.speciesSpellAbilities.length > 1}
 		<label class="origin-casting">
 			<span class="mini">{$_('build.origin.spellAbility')}</span>
 			<select
-				value={b.draft.speciesSpellAbility ?? b.speciesSpellAbilities[0]}
+				value={b.draft.speciesSpellAbility ?? b.origin.speciesSpellAbilities[0]}
 				onchange={(event) => {
 					const chosen = event.currentTarget.value;
-					b.draft.speciesSpellAbility = b.speciesSpellAbilities.find((a) => a === chosen) ?? null;
+					b.draft.speciesSpellAbility =
+						b.origin.speciesSpellAbilities.find((a) => a === chosen) ?? null;
 				}}
 			>
-				{#each b.speciesSpellAbilities as ability (ability)}
+				{#each b.origin.speciesSpellAbilities as ability (ability)}
 					<option value={ability}>{abilityShortLabel(ability, $_)}</option>
 				{/each}
 			</select>
 		</label>
 	{/if}
-	{#if b.speciesCantripOptions.length}
+	{#if b.origin.speciesCantripOptions.length}
 		<label class="origin-casting">
 			<span class="mini">{$_('build.origin.speciesCantrip')}</span>
 			<select
@@ -140,7 +141,7 @@
 				onchange={(event) => (b.draft.speciesCantrip = event.currentTarget.value || null)}
 			>
 				<option value="" disabled>{$_('build.origin.speciesCantripAsk')}</option>
-				{#each b.speciesCantripOptions as spell (spell.effectiveId)}
+				{#each b.origin.speciesCantripOptions as spell (spell.effectiveId)}
 					<option value={spell.effectiveId}>{rowName(spell)}</option>
 				{/each}
 			</select>

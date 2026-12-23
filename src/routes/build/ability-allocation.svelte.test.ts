@@ -5,6 +5,7 @@
  */
 import { describe, it, expect } from 'vitest';
 import { AbilityAllocation } from './ability-allocation.svelte';
+import { OriginPicks } from './origin-picks.svelte';
 import { FeatSlots } from './feat-slots.svelte';
 import { SkillPicks } from './skill-picks.svelte';
 import { blankDraft, type DraftState, type EditContext } from './draft';
@@ -42,26 +43,31 @@ const editing = (
  *  `undefined`, so the feat slots fall back to the default ASI levels — which is all `slotBoosts`
  *  needs from the graph. */
 function setup(over: Partial<DraftState> = {}, edit: EditContext | null = null) {
-	const draft = $state<DraftState>({ ...blankDraft(), ...over });
+	const draft = $state<DraftState>({
+		...blankDraft(),
+		speciesId: 'species',
+		backgroundId: 'background',
+		...over,
+	});
 	const rows = $state<{
 		background: LoadedRowByType<'background'> | undefined;
 		species: LoadedRowByType<'species'> | undefined;
 	}>({ background: undefined, species: undefined });
+	const origin: OriginPicks = new OriginPicks(() => ({
+		draft,
+		list: () => [],
+		row: (id: string | null) =>
+			id === 'species' ? rows.species : id === 'background' ? rows.background : undefined,
+	}));
 	const base = {
 		draft,
 		edit,
 		graph: null,
 		classRow: undefined,
-		speciesOptionRow: undefined,
 		row: () => undefined,
 		featList: [],
-		ownedTools: [],
-		get backgroundRow() {
-			return rows.background;
-		},
-		get speciesRow() {
-			return rows.species;
-		},
+		tools: { ownedTools: [] },
+		origin,
 	};
 	// annotated, and each host reads the OTHER lazily: the two know about each other, so an inferred
 	// type here is a cycle
@@ -109,7 +115,10 @@ describe('AbilityAllocation — generation methods', () => {
 	});
 
 	it('Strict keeps a played character on its method, whose switch would reset the scores', () => {
-		const { draft, abilities } = setup({ method: 'manual', abilities: { str: 17, dex: 8, con: 8, int: 8, wis: 8, cha: 8 } }, editing());
+		const { draft, abilities } = setup(
+			{ method: 'manual', abilities: { str: 17, dex: 8, con: 8, int: 8, wis: 8, cha: 8 } },
+			editing(),
+		);
 		abilities.setMethod('point_buy');
 		expect(draft.method).toBe('manual');
 		expect(draft.abilities.str).toBe(17);

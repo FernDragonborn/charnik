@@ -67,7 +67,9 @@ const CHAPTER_OF_KIND: Readonly<Record<BuildTodo['kind'], GuideChapter>> = {
 };
 
 export const chapterOf = (todo: BuildTodo): GuideChapter =>
-	todo.kind === 'feat' && todo.slotKey === SPECIES_SLOT_KEY ? 'species' : CHAPTER_OF_KIND[todo.kind];
+	todo.kind === 'feat' && todo.slotKey === SPECIES_SLOT_KEY
+		? 'species'
+		: CHAPTER_OF_KIND[todo.kind];
 
 /** The step a chapter stands on while it owes nothing, so it can be opened and looked over. */
 const RESTING_STEP: Readonly<Record<GuideChapter, BuildTodo>> = {
@@ -188,7 +190,11 @@ export function readChapters(
  * and spells, a second list a feat grants — so a current step already on that pane stays the step;
  * otherwise the first step on it. -1 when no step opens it.
  */
-export function stepOnTarget(steps: readonly BuildTodo[], current: number, target: InspectorTarget): number {
+export function stepOnTarget(
+	steps: readonly BuildTodo[],
+	current: number,
+	target: InspectorTarget,
+): number {
 	const now = steps[current];
 	if (now && sameTarget(targetForTodo(now), target)) return current;
 	return steps.findIndex((step) => sameTarget(targetForTodo(step), target));

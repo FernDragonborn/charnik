@@ -18,11 +18,8 @@
 	import { listFilesRecursive } from '#lib/storage/walk.ts';
 	import { FILE_CHANGE, type PackDiff } from '#lib/content/remote/diff.ts';
 	import { gitBlobSha } from '#lib/content/hash.ts';
-	import {
-		applyPackUpdate,
-		recoverInterruptedApply,
-		removeStaging,
-	} from '#lib/content/remote/install.ts';
+	import { applyPackUpdate } from '#lib/content/remote/install.ts';
+	import { recoverInterruptedApply, removeStaging } from '#lib/content/remote/pack-swap.ts';
 	import { hasRollback, rollbackPack } from '#lib/content/remote/rollback.ts';
 	import { stampWithHash } from '#lib/content/hash.ts';
 	import type { RemoteFetcher } from '#lib/content/remote/types.ts';

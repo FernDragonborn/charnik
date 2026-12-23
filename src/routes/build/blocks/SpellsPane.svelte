@@ -90,9 +90,11 @@
 		ritualOnly = false;
 	};
 	const profileName = (id: string, fallback: string) => {
-		const choice = b.feats.featSpellPicks.find((taken) => `${taken.feat}.${taken.key}` === id);
+		const choice = b.feats.spells.featSpellPicks.find(
+			(taken) => `${taken.feat}.${taken.key}` === id,
+		);
 		if (!choice) return rowName(b.row(id)) || fallback;
-		const list = b.feats.featSpellListsFor(choice.key).find((row) => row.id === choice.list);
+		const list = b.feats.spells.featSpellListsFor(choice.key).find((row) => row.id === choice.list);
 		return `${rowName(b.row(choice.feat))} · ${rowName(list)}`;
 	};
 </script>
@@ -106,12 +108,12 @@
 				aria-pressed={b.spellPicks.active?.profile.classEffectiveId === pc.profile.classEffectiveId}
 				onclick={() => selectProfile(pc.profile.classEffectiveId)}
 			>
-				<span class="eyebrow"
-					>{profileName(pc.profile.classEffectiveId, pc.profile.className)} · {abilityShortLabel(
+				<span class="eyebrow">
+					{profileName(pc.profile.classEffectiveId, pc.profile.className)} · {abilityShortLabel(
 						pc.profile.ability,
 						$_,
-					)}</span
-				>
+					)}
+				</span>
 				<span class="chips">
 					<!-- a count with nothing to pick ("known 0/0") is left out; one over its cap stays -->
 					{#if pc.profile.cantripCap || pc.cantripsChosen}
@@ -131,7 +133,9 @@
 					{#if pc.profile.preparedCap || pc.leveledChosen}
 						<span class="tag" class:accent={pc.leveledChosen < pc.profile.preparedCap}>
 							{$_(
-								pc.profile.prepareStyle === 'known' ? 'build.spells.known' : 'build.spells.prepared',
+								pc.profile.prepareStyle === 'known'
+									? 'build.spells.known'
+									: 'build.spells.prepared',
 								{ values: { chosen: pc.leveledChosen, cap: pc.profile.preparedCap } },
 							)}
 						</span>
@@ -143,9 +147,15 @@
 	{#if book}
 		{#each book.grants as grant, index (index)}
 			{#if grant.school}
-				<span class="subtext">{$_('build.spells.schoolBookGrant', {
-					values: { count: grant.count, level: grant.maxLevel, school: contentLabel('spellSchool', grant.school, $_) }
-				})}</span>
+				<span class="subtext">
+					{$_('build.spells.schoolBookGrant', {
+						values: {
+							count: grant.count,
+							level: grant.maxLevel,
+							school: contentLabel('spellSchool', grant.school, $_),
+						},
+					})}
+				</span>
 			{/if}
 		{/each}
 	{/if}
@@ -158,10 +168,20 @@
 	{/if}
 	{#snippet bookSwitch()}
 		<div class="chips" role="group" aria-label={$_('nav.spellbook')}>
-			<button class="pick-chip" class:on={!preparing} aria-pressed={!preparing} onclick={() => showPreparation(false)}>
+			<button
+				class="pick-chip"
+				class:on={!preparing}
+				aria-pressed={!preparing}
+				onclick={() => showPreparation(false)}
+			>
 				{$_('build.spells.learnForBook')}
 			</button>
-			<button class="pick-chip" class:on={preparing} aria-pressed={preparing} onclick={() => showPreparation(true)}>
+			<button
+				class="pick-chip"
+				class:on={preparing}
+				aria-pressed={preparing}
+				onclick={() => showPreparation(true)}
+			>
 				{$_('build.spells.prepareFromBook')}
 			</button>
 		</div>
@@ -186,22 +206,27 @@
 						class="pick-chip"
 						aria-pressed={schools.includes(school)}
 						class:on={schools.includes(school)}
-						onclick={() => toggleSchool(school)}>{contentLabel('spellSchool', school, $_)}</button
+						onclick={() => toggleSchool(school)}
 					>
+						{contentLabel('spellSchool', school, $_)}
+					</button>
 				{/each}
 				<button
 					class="pick-chip"
 					aria-pressed={concentrationOnly}
 					class:on={concentrationOnly}
 					onclick={() => (concentrationOnly = !concentrationOnly)}
-					>{$_('build.spells.concentration')}</button
 				>
+					{$_('build.spells.concentration')}
+				</button>
 				<button
 					class="pick-chip"
 					aria-pressed={ritualOnly}
 					class:on={ritualOnly}
-					onclick={() => (ritualOnly = !ritualOnly)}>{$_('build.spells.ritual')}</button
+					onclick={() => (ritualOnly = !ritualOnly)}
 				>
+					{$_('build.spells.ritual')}
+				</button>
 			</div>
 		{/snippet}
 	</SectionedPicker>

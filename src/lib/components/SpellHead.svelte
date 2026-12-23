@@ -6,7 +6,8 @@
 	import { _ } from '#lib/i18n/index.ts';
 	import { provenance } from '#lib/actions/provenance.ts';
 	import { say, sayText } from '#lib/util/say.ts';
-	import type { DetailModel, SpellModel } from '#lib/content/detail.ts';
+	import type { DetailModel } from '#lib/content/detail.ts';
+	import type { SpellModel } from '#lib/content/detail-spell.ts';
 	import type { WikiEditDraft } from './wikiEdit';
 	import DiceIcon from './DiceIcon.svelte';
 	import RollButton from './RollButton.svelte';

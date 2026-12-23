@@ -4,7 +4,7 @@
 	import { _ } from '#lib/i18n/index.ts';
 	import { build } from '../build-view-model.svelte';
 	import { signed } from '#lib/util/format.ts';
-	import { why } from '#lib/combat/effects-view.ts';
+	import { why } from '#lib/combat/provenance-text.ts';
 	import { provenance } from '#lib/actions/provenance.ts';
 	import { metres } from '#lib/combat/constants.ts';
 	const b = build;
@@ -15,17 +15,25 @@
 
 {#if s}
 	<div class="vitals">
-		<div class="tile" use:provenance={why(s.ac, $_)}><b>{s.ac.value}</b><small>{$_('build.vitals.ac')}</small></div>
-		<div class="tile" use:provenance={why(s.maxHp, $_)}><b>{s.maxHp.value}</b><small>{$_('build.vitals.maxHp')}</small></div>
-		<div class="tile" use:provenance={why(s.initiative, $_)}><b>{signed(s.initiative.value)}</b><small>{$_('build.vitals.initiative')}</small></div>
+		<div class="tile" use:provenance={why(s.ac, $_)}>
+			<b>{s.ac.value}</b><small>{$_('build.vitals.ac')}</small>
+		</div>
+		<div class="tile" use:provenance={why(s.maxHp, $_)}>
+			<b>{s.maxHp.value}</b><small>{$_('build.vitals.maxHp')}</small>
+		</div>
+		<div class="tile" use:provenance={why(s.initiative, $_)}>
+			<b>{signed(s.initiative.value)}</b><small>{$_('build.vitals.initiative')}</small>
+		</div>
 		<div class="tile" use:provenance={why(s.speed, $_)}>
-			<b>{s.speed.value}</b><small
-				>{$_('build.vitals.speed', { values: { metres: metres(s.speed.value) } })}</small
-			>
+			<b>{s.speed.value}</b><small>
+				{$_('build.vitals.speed', { values: { metres: metres(s.speed.value) } })}
+			</small>
 		</div>
 		{#if s.hitDice.length}
 			<div class="tile" use:provenance={$_('build.vitals.hitDiceHint')}>
-				<b>{s.hitDice.map((h) => `${h.max}${h.die}`).join(' · ')}</b><small>{$_('build.vitals.hitDice')}</small>
+				<b>{s.hitDice.map((h) => `${h.max}${h.die}`).join(' · ')}</b><small>
+					{$_('build.vitals.hitDice')}
+				</small>
 			</div>
 		{/if}
 		{#if caster}

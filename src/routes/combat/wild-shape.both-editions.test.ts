@@ -25,7 +25,7 @@ import { newCharacter, type Character, classRow } from '#lib/character/schema.ts
 import { combat } from './combat-view-model.svelte';
 import { startI18n, locale, waitLocale, _ } from '#lib/i18n/index.ts';
 import { get } from 'svelte/store';
-import { whyHitPoints } from '#lib/combat/effects-view.ts';
+import { whyHitPoints } from '#lib/combat/provenance-text.ts';
 
 const EDITIONS = {
 	'5e': { pack: 'srd-2014', source: 'SRD 5.1' },

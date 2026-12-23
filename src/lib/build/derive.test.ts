@@ -9,7 +9,7 @@ import {
 	openSubclassChoices,
 	halfFeatAbilities,
 	classFeatureLines,
-	buildSpellPicker
+	buildSpellPicker,
 } from './derive';
 import { buildTodos, type BuildTodoInput } from './build-todos';
 import { makeRow } from '../content/test-utils';
@@ -67,23 +67,25 @@ describe('countAtLevel (a ladder of counts by level — expertise, weapon master
 describe('expertiseBudget (drafted-class expertise cap)', () => {
 	const feat = (over: Record<string, unknown>) => ({
 		...makeRow('class_feature', { class_id: 'rogue', ...over }),
-		systems: ['5.5e']
+		systems: ['5.5e'],
 	});
 	const graph = {
 		get: (id: string) => (id === 'rogue' ? makeRow('class', { id: 'rogue' }) : undefined),
-		featuresForClass: () => [feat({ id: 'rogue_expertise', level: 1, expertise_slots: '2@1,2@6' })]
+		featuresForClass: () => [feat({ id: 'rogue_expertise', level: 1, expertise_slots: '2@1,2@6' })],
 	} as unknown as ContentGraph;
 
 	it("sums a class's active-feature grants at the class level", () => {
 		expect(expertiseBudget([{ classId: 'rogue', subclassId: null, level: 1 }], graph, '5.5e')).toBe(
-			2
+			2,
 		);
 		expect(expertiseBudget([{ classId: 'rogue', subclassId: null, level: 6 }], graph, '5.5e')).toBe(
-			4
+			4,
 		);
 	});
 	it('drops a feature of another system, and an unset class', () => {
-		expect(expertiseBudget([{ classId: 'rogue', subclassId: null, level: 6 }], graph, '5e')).toBe(0);
+		expect(expertiseBudget([{ classId: 'rogue', subclassId: null, level: 6 }], graph, '5e')).toBe(
+			0,
+		);
 		expect(expertiseBudget([{ classId: null, subclassId: null, level: 6 }], graph, '5.5e')).toBe(0);
 	});
 });
@@ -157,7 +159,7 @@ describe('buildTodos', () => {
 		originFeat: { name: '', owed: 0 },
 		kitsOwed: 0,
 		kitPicksOwed: 0,
-		spellPicker: []
+		spellPicker: [],
 	};
 	const kinds = (input: BuildTodoInput) => buildTodos(input).map((t) => t.kind);
 
@@ -185,7 +187,10 @@ describe('buildTodos', () => {
 	});
 	it('languages of choice are required of a new character, a reminder when editing', () => {
 		const owed = (required: boolean) =>
-			buildTodos({ ...done, languagesOwed: { count: 2, required } }).map((t) => [t.key, t.required]);
+			buildTodos({ ...done, languagesOwed: { count: 2, required } }).map((t) => [
+				t.key,
+				t.required,
+			]);
 		expect(owed(true)).toEqual([['languages', true]]);
 		expect(owed(false)).toEqual([['languages', false]]);
 	});
@@ -197,7 +202,7 @@ describe('buildTodos', () => {
 	});
 	it('flags every empty origin field', () => {
 		expect(
-			kinds({ ...done, name: '  ', hasSpecies: false, hasBackground: false, hasClass: false })
+			kinds({ ...done, name: '  ', hasSpecies: false, hasBackground: false, hasClass: false }),
 		).toEqual(['name', 'species', 'class', 'background']);
 	});
 	it('a level-up waits on the class that gains the level, until one has it', () => {
@@ -205,7 +210,7 @@ describe('buildTodos', () => {
 			{ kind: 'levelUp', key: 'levelUp', values: { level: 9 }, required: true },
 		]);
 	});
-		it('a species with lineages needs one chosen', () => {
+	it('a species with lineages needs one chosen', () => {
 		expect(kinds({ ...done, needsSpeciesOption: true })).toEqual(['speciesOption']);
 	});
 	it('unspent points only count in point-buy', () => {
@@ -218,7 +223,7 @@ describe('buildTodos', () => {
 			kind: 'skills',
 			key: 'skills',
 			values: { count: 2 },
-			required: true
+			required: true,
 		});
 	});
 	it('every open subclass and feat slot is its own line, and carries where it came from', () => {
@@ -227,8 +232,8 @@ describe('buildTodos', () => {
 			openSubclasses: [{ index: 0, className: 'Paladin', level: 3 }],
 			openFeatSlots: [
 				{ key: 'p-4', level: 4, className: 'Paladin' },
-				{ key: 'p-8', level: 8, className: 'Paladin' }
-			]
+				{ key: 'p-8', level: 8, className: 'Paladin' },
+			],
 		});
 		expect(todos.map((t) => t.kind)).toEqual(['subclass', 'feat', 'feat']);
 		expect(todos[0]).toMatchObject({ index: 0, level: 3 });
@@ -239,11 +244,11 @@ describe('buildTodos', () => {
 		// a REQUIRED todo would block Create on a choice with no options behind it
 		const profile = { className: 'Cleric', cantripCap: 4, preparedCap: 8 };
 		const emptyPicker = [
-			{ profile, groups: [], cantripsChosen: 0, leveledChosen: 0 }
+			{ profile, groups: [], cantripsChosen: 0, leveledChosen: 0 },
 		] as unknown as BuildTodoInput['spellPicker'];
 		expect(buildTodos({ ...done, spellPicker: emptyPicker }).map((t) => t.required)).toEqual([
 			false,
-			false
+			false,
 		]);
 		// …and with a pool it is required again, per tier: cantrips pickable, leveled not
 		const cantripsOnly = [
@@ -251,12 +256,12 @@ describe('buildTodos', () => {
 				profile,
 				groups: [{ level: 0, spells: [{}] }],
 				cantripsChosen: 0,
-				leveledChosen: 0
-			}
+				leveledChosen: 0,
+			},
 		] as unknown as BuildTodoInput['spellPicker'];
 		expect(buildTodos({ ...done, spellPicker: cantripsOnly }).map((t) => t.required)).toEqual([
 			true,
-			false
+			false,
 		]);
 	});
 	it('a granted origin feat that still asks something is one line, naming the feat', () => {
@@ -264,18 +269,17 @@ describe('buildTodos', () => {
 			kind: 'originFeat',
 			key: 'originFeat',
 			values: { feat: 'Skilled', count: 3 },
-			required: true
+			required: true,
 		});
 		// nothing left to choose — a granted feat is not a todo just for being granted
 		expect(kinds({ ...done, originFeat: { name: 'Alert', owed: 0 } })).toEqual([]);
 	});
 });
 
-
 describe('classFeatureLines', () => {
 	const feature = (over: Record<string, unknown>, system = '5.5e') => ({
 		...makeRow('class_feature', { class_id: 'cleric', ...over }),
-		systems: [system]
+		systems: [system],
 	});
 	const rows = [
 		feature({ id: 'channel_divinity', level: 2 }),
@@ -283,7 +287,7 @@ describe('classFeatureLines', () => {
 		feature({ id: 'blessed_strikes', level: 7 }),
 		feature({ id: 'warding_flare', level: 1, subclass_id: 'light' }),
 		feature({ id: 'radiance_of_dawn', level: 2, subclass_id: 'life' }),
-		feature({ id: 'older_edition_only', level: 1 }, '5e')
+		feature({ id: 'older_edition_only', level: 1 }, '5e'),
 	];
 	// the subclass gate matches the feature's bare `subclass_id` against the chosen row's own `id`,
 	// never against the ref the draft holds — the drift that made every subclass feature miss
@@ -294,21 +298,21 @@ describe('classFeatureLines', () => {
 				: id === 'subclass:SRD 5.2.1:light'
 					? makeRow('subclass', { id: 'light' })
 					: undefined,
-		featuresForClass: () => rows
+		featuresForClass: () => rows,
 	} as unknown as ContentGraph;
 	const lines = (over: Partial<{ subclassId: string | null; level: number }> = {}) =>
 		classFeatureLines({
 			classes: [{ classId: 'cleric', subclassId: null, level: 5, ...over }],
 			graph,
 			system: '5.5e',
-			nameOf: (row: LoadedRow) => String(row.data.id)
+			nameOf: (row: LoadedRow) => String(row.data.id),
 		});
 
 	it('marks what the level has reached as gained, and the look-ahead as not', () => {
 		expect(lines().map((l) => [String(l.row.data.id), l.level, l.gained])).toEqual([
 			['channel_divinity', 2, true],
 			['destroy_undead', 5, true],
-			['blessed_strikes', 7, false] // within the 3-level look-ahead
+			['blessed_strikes', 7, false], // within the 3-level look-ahead
 		]);
 	});
 
@@ -319,7 +323,7 @@ describe('classFeatureLines', () => {
 		expect(light.map((l) => String(l.row.data.id))).not.toContain('radiance_of_dawn');
 	});
 
-	it("drops a feature belonging to the other edition", () => {
+	it('drops a feature belonging to the other edition', () => {
 		expect(lines().map((l) => String(l.row.data.id))).not.toContain('older_edition_only');
 	});
 
@@ -329,7 +333,7 @@ describe('classFeatureLines', () => {
 			graph,
 			system: '5.5e',
 			nameOf: (row: LoadedRow) => String(row.data.id),
-			lookaheadLevels: 1
+			lookaheadLevels: 1,
 		});
 		expect(near.map((l) => l.level)).toEqual([2, 5]);
 	});
@@ -343,19 +347,14 @@ describe('buildSpellPicker', () => {
 	const wish = spell('wish', 9);
 	const allSpells = [fireBolt, cureWounds, fireball, wish];
 	const graph = {
-		get: (id: string) => allSpells.find((s) => s.effectiveId === id)
+		get: (id: string) => allSpells.find((s) => s.effectiveId === id),
 	} as unknown as ContentGraph;
-	const caster = (
-		classId: string,
-		access: LoadedRow[],
-		maxSpellLevel: number,
-		saveDC: number
-	) => ({
+	const caster = (classId: string, access: LoadedRow[], maxSpellLevel: number, saveDC: number) => ({
 		classId,
 		accessSpellIds: access.map((s) => s.effectiveId),
 		maxSpellLevel,
 		saveDC: { value: saveDC },
-		grantedSpells: [] as string[]
+		grantedSpells: [] as string[],
 	});
 	const sheetOf = (...classes: ReturnType<typeof caster>[]) =>
 		({ spellcasting: { classes } }) as unknown as CharacterSheet;
@@ -366,7 +365,7 @@ describe('buildSpellPicker', () => {
 			sheet: sheetOf(caster('wizard', [fireBolt, fireball, wish], 3, 15)),
 			graph,
 			strict: true,
-			selectedSpells: []
+			selectedSpells: [],
 		});
 		expect(picker[0]?.groups.map((g) => g.level)).toEqual([0, 3]); // wish is past maxSpellLevel
 		expect(picker[0]?.groups[1]?.spells.map((s) => s.id)).toEqual(['fireball']);
@@ -378,7 +377,7 @@ describe('buildSpellPicker', () => {
 			sheet: sheetOf(caster('wizard', [fireBolt, fireball, wish], 3, 15)),
 			graph,
 			strict: true,
-			selectedSpells: [cureWounds.effectiveId, wish.effectiveId, fireball.effectiveId]
+			selectedSpells: [cureWounds.effectiveId, wish.effectiveId, fireball.effectiveId],
 		});
 		expect(picker[0]?.outsideRules.map((s) => s.id)).toEqual(['cure_wounds', 'wish']);
 		expect(picker[0]?.groups.flatMap((g) => g.spells.map((s) => s.id))).not.toContain('wish');
@@ -390,7 +389,7 @@ describe('buildSpellPicker', () => {
 			sheet: sheetOf(caster('wizard', [fireBolt], 3, 15)),
 			graph,
 			strict: false,
-			selectedSpells: []
+			selectedSpells: [],
 		});
 		expect(picker[0]?.groups.map((g) => g.level)).toEqual([0, 1, 3, 9]);
 	});
@@ -402,11 +401,11 @@ describe('buildSpellPicker', () => {
 			allSpells,
 			sheet: sheetOf(
 				caster('cleric', [cureWounds], 3, 16),
-				caster('wizard', [cureWounds, fireBolt], 3, 14)
+				caster('wizard', [cureWounds, fireBolt], 3, 14),
 			),
 			graph,
 			strict: true,
-			selectedSpells: [cureWounds.effectiveId, fireBolt.effectiveId]
+			selectedSpells: [cureWounds.effectiveId, fireBolt.effectiveId],
 		});
 		expect(picker[0]?.leveledChosen).toBe(1); // the cleric holds Cure Wounds
 		expect(picker[1]?.leveledChosen).toBe(0);
@@ -415,7 +414,7 @@ describe('buildSpellPicker', () => {
 
 	it('a non-caster gets no picker at all', () => {
 		expect(
-			buildSpellPicker({ allSpells, sheet: sheetOf(), graph, strict: true, selectedSpells: [] })
+			buildSpellPicker({ allSpells, sheet: sheetOf(), graph, strict: true, selectedSpells: [] }),
 		).toEqual([]);
 	});
 });

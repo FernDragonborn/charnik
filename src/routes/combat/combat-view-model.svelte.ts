@@ -7,51 +7,35 @@
  * Methods are arrow-function fields so they can be destructured / passed to markup with the
  * correct `this`. Pure helpers live in #lib/combat/helpers.
  */
-import { sayIfFails, toast } from '#lib/toast/toast.ts';
-import { t } from '#lib/i18n/index.ts';
+import { GrantedActions } from './granted-actions.svelte';
+import { CharacterHeading } from './character-heading.svelte';
+import { PassiveSkills } from './passive-skills.svelte';
+import { SpellList } from './spell-list.svelte';
+import { ActionList } from './action-list.svelte';
 import { app } from '#lib/stores/app.svelte.ts';
-import { ensureActiveCharacter, saveCharacterGuarded } from '#lib/character/store.svelte.ts';
+import { ensureActiveCharacter } from '#lib/character/store.svelte.ts';
 import { content, loadContentStore } from '#lib/content/store.svelte.ts';
-import { deriveSheet, type CharacterSheet, type SkillId } from '#lib/character/derive.ts';
-import { localizedName } from '#lib/content/detail.ts';
+import { deriveSheet, type CharacterSheet } from '#lib/character/derive.ts';
+
 import { plugins } from '#lib/effects/plugin-store.svelte.ts';
-import { DEFAULT_SYSTEM } from '#lib/rules/pipeline.ts';
+
 import { CRIT_THRESHOLD_MAX } from '#lib/rules/core.ts';
-import { MAX_CHARACTER_LEVEL } from '#lib/build/rules.ts';
+
 import type { Character, ShortRestMode } from '#lib/character/schema.ts';
 import { characterFeatures } from '#lib/character/features.ts';
 import { MineView } from './mine-view.svelte.ts';
 import { InitiativeOffer } from './initiative-offer.svelte.ts';
 import { FeatureView } from './feature-view.svelte';
-import {
-	ACTION_COST,
-	ACTION_DEFAULT,
-	ATTACK_ACTION_ID,
-	actionsHiddenBy,
-	isActionHidden,
-	type ActionPreset,
-} from '#lib/combat/actions.ts';
-import {
-	GROUP_MODES,
-	type GroupMode,
-	standardActions,
-	buildSpellGroups,
-	preparedTalliesOf,
-	skillRollTarget,
-	type Attack,
-	type ExtraAttackRow,
-	type StandardAction,
-} from '#lib/combat/helpers.ts';
+
+import { type Attack, type ExtraAttackRow } from '#lib/combat/helpers.ts';
 import { RollJournal } from './roll-journal.svelte';
 import type { RollSwing } from '#lib/combat/row-menu.ts';
 import { snapshotCharacterOnLaunch } from '#lib/character/repository.ts';
-import { appendLog, reviseLog, readLog, logLineFor } from '#lib/character/log-repository.ts';
+import { keepRoll, keepRevision, pastRolls } from './roll-history';
 import { getUserStorage } from '#lib/storage/provider.ts';
-import { rehydrateLogEntry, rollEffectsFor } from '#lib/combat/roll.ts';
+import { rollEffectsFor } from '#lib/combat/roll.ts';
 import { afterAttackEffects, consumeAttackEffects } from '#lib/play/effects.ts';
-import { ROLL_LIMIT, type RollLimit } from '#lib/effects/token-words.ts';
-import type { RollLogEntry } from '#lib/combat/helpers.ts';
-import { openDiceTray } from '#lib/dice/tray.svelte.ts';
+
 import { isRowActive } from '#lib/content/sources.svelte.ts';
 import { EffectsEditor } from './effects-editor.svelte';
 import { SheetRolls } from './sheet-rolls.svelte';
@@ -68,40 +52,34 @@ import { Concentration } from './concentration';
 import { FormShift } from './form-shift.svelte';
 import { forgetCharacterState } from './forget-character-state';
 import { LOG_KIND } from '#lib/character/log-kind.ts';
-import { spendableLeft } from '#lib/play/resources.ts';
+
 import { Experience } from './experience.svelte';
 import { sheetAttacks } from '#lib/combat/form-attacks.ts';
 import { PlayOutcomes } from './play-outcomes';
 
-/** The passive-senses row's default skills when the character hasn't customized it (ui.passiveSkills). */
-const DEFAULT_PASSIVE_SKILLS: SkillId[] = ['perception', 'investigation', 'insight'];
-
 /**
- * D1 — under the 400-line lint because each unit with a name of its own is a subsystem beside it.
- * What is left is the character (load, sheet, level-up), the display derivations the panels read,
- * and one accessor per moved name.
+ * The character on the play screen: loading it, its sheet, levelling up, and one accessor per name the
+ * panels call. Each unit with a name of its own is a subsystem composed here (ui.md ▸ Splitting a
+ * large view has the index).
  *
  * **The accessors are the point, not clutter.** `hpMax` and `die` are declared on two sibling
  * subsystems' host interfaces, five panels destructure `openMenu`, the markup two-way binds
- * `healAmount`, and the behavioural tests drive every one of them from `combat.*`. Moving an
- * implementation is no reason to move the name people call (ui.md ▸ Splitting a large view) — so each carve leaves a
- * one-line forward here and nothing above this file has to know it happened.
+ * `healAmount`, and the behavioural tests drive every one of them from `combat.*`.
  *
- * A subsystem reads back through a `() => this` host thunk. A `$derived` field CANNOT use it: field
- * initialisers run before the constructor assigns `host`, so anything reading the host is a getter.
- * That is why `hitDice` and `hpBar` are getters and not `$derived` — they were
- * `$derived` here, where `this` was already whole.
+ * A subsystem reads back through a `() => this` host thunk, which is not assigned while its fields
+ * initialise: a field that reads the host is a getter or `$derived.by(() => …)`, both of which wait
+ * for the first read.
  *
- * Every carve ends with `shot.mjs`: a bound scalar moves fine, but only if its binding is retargeted
- * with it (`bind:value={combat.effects.newEffectDuration}`), and unit tests do not cover that seam.
+ * A bound scalar moves only with its binding (`bind:value={combat.effects.newEffectDuration}`), and
+ * unit tests do not cover that seam: `shot.mjs` does.
  */
 
-class CombatVM {
+export class CombatVM {
 	/** The roll RECORD: the log, its revisions, and the dice tray a roll is built in. Each completed
 	 *  roll is also persisted to the active character's `log.jsonl` (B4). */
 	journal = new RollJournal(
-		(e) => this.persistRoll(e),
-		(e) => this.persistRevision(e),
+		(e) => keepRoll(this.character?.id, e),
+		(e) => keepRevision(this.character?.id, e),
 		() => this.sheet?.critThreshold.value ?? CRIT_THRESHOLD_MAX,
 	);
 	/** Panel-layout subsystem (columns, collapse, drag) — persists the arrangement onto the character. */
@@ -120,9 +98,9 @@ class CombatVM {
 	resources = new ResourceTracker(() => this);
 	/** HP, damage/healing and death — see hit-points.svelte.ts. */
 	hp = new HitPoints(() => this);
-	/** Which features show, which are pinned, and the presets that set both — see feature-view.svelte.ts. */
 	/** What this screen pinned to Mine, and the one pin every row's menu offers — mine-view.svelte.ts. */
 	mine = new MineView(() => this.character);
+	/** Which features show, which are pinned, and the presets that set both — see feature-view.svelte.ts. */
 	featureView = new FeatureView(
 		() => this.character,
 		() => this.features,
@@ -217,8 +195,6 @@ class CombatVM {
 	openMenuAt = (...a: Parameters<MenuOverlay['openMenuAt']>) => this.menus.openMenuAt(...a);
 	openDice = (...a: Parameters<MenuOverlay['openDice']>) => this.menus.openDice(...a);
 	registerTray = () => this.menus.registerTray();
-	// read the shared reactive content store → a live content refresh (reloadContent) re-derives the
-	// sheet with no page reload, while the character's play-state is left untouched
 	/** Roll semantics (effect pickup, forced outcomes, the attack roll, Savage Attacker) — see
 	 *  rolls.svelte.ts. */
 	rolls = new SheetRolls(() => this);
@@ -296,32 +272,15 @@ class CombatVM {
 	 *  and went was a control the player could not ask for when they wanted it. */
 	hasDawnPool = $derived(this.resources.hasBoundaryPool('dawn'));
 	hasDuskPool = $derived(this.resources.hasBoundaryPool('dusk'));
-	/** Hidden standard actions, as the menu reads them. Backed by `ui.actionsHidden` (and
-	 *  `ui.actionsShown` for the rows a character starts without), so the answer survives a restart
-	 *  the way a hidden spell always did. */
-	hiddenActions = $derived.by(() => {
-		const ui = this.character?.ui;
-		return Object.fromEntries(this.actions.map((a) => [a.id, ui ? isActionHidden(a, ui) : false]));
-	});
-	toggleActionHidden = (id: string) => {
-		const ui = this.character?.ui;
-		const action = this.actions.find((a) => a.id === id);
-		if (!ui || !action) return;
-		const flip = (cur: string[]) => (cur.includes(id) ? cur.filter((x) => x !== id) : [...cur, id]);
-		if (action.byDefault === ACTION_DEFAULT.hidden) ui.actionsShown = flip(ui.actionsShown);
-		else ui.actionsHidden = flip(ui.actionsHidden);
-	};
-	/** Show one named set of actions by writing the same eyes `toggleActionHidden` does. */
-	applyActionPreset = (preset: ActionPreset) => {
-		const ui = this.character?.ui;
-		if (ui) ui.actionsHidden = actionsHiddenBy(this.actions, preset);
-	};
-	spellGroupBy = $state<GroupMode>('level');
-	// which skills show in the passive-senses row — PERSISTED per character in ui.passiveSkills
-	// (D19/D3), falling back to the default trio; toggling saves.
-	get passiveSkills(): SkillId[] {
-		return (this.character?.ui.passiveSkills as SkillId[] | undefined) ?? DEFAULT_PASSIVE_SKILLS;
-	}
+
+	/** The standard actions: which show, and what pressing one does — see action-list.svelte.ts. */
+	actionList: ActionList = new ActionList(() => this);
+
+	/** How the spells are listed — see spell-list.svelte.ts. */
+	spellList: SpellList = new SpellList(() => this);
+
+	/** The passive skills the player keeps in sight — see passive-skills.svelte.ts. */
+	passive: PassiveSkills = new PassiveSkills(() => this);
 
 	// true once `load` resolves with NO active character (empty roster / the user deleted the demo) →
 	// the page shows the shared <NoCharacter> empty state instead of the sheet. Distinct from the
@@ -350,61 +309,11 @@ class CombatVM {
 		this.layout.restore(c.ui.panelColumns);
 		this.layout.restoreCollapsed(c.ui.panelsCollapsed);
 		// restore the persisted roll history so the log isn't empty after a reload (B4)
-		const hist = await readLog(getUserStorage(), c.id);
-		// a line written since the record was unified carries the WHOLE roll; an older one carries only
-		// the flattened summary, which is all there ever was in it. Either way
-		// it goes through `rehydrateRoll`, which fills the per-die record from the rendered `expr` when
-		// the line predates it — the one place the legacy string is still read.
-		this.journal.seed(
-			hist.map((le) =>
-				rehydrateLogEntry(
-					le.roll ?? { label: le.label, expr: le.detail ?? '', total: le.result ?? NaN, at: le.t },
-				),
-			),
-		);
+		this.journal.seed(await pastRolls(c.id));
 	};
 
-	/** Persist one completed roll to the active character's `log.jsonl` (B4). Never awaited — a log
-	 *  write must not block or fail a roll — but said when it fails. */
-	private persistRoll = (e: RollLogEntry): void => {
-		const id = this.character?.id;
-		if (!id) return;
-		sayIfFails(t('combat.notice.logNotSaved'), appendLog(getUserStorage(), id, logLineFor(e)));
-	};
-
-	/** An amendment rewrites the line its roll already wrote — same roll, decided differently. */
-	private persistRevision = (e: RollLogEntry): void => {
-		const id = this.character?.id;
-		if (!id) return;
-		sayIfFails(t('combat.notice.logNotSaved'), reviseLog(getUserStorage(), id, logLineFor(e)));
-	};
-
-	/** EFX-ROLL: feature-granted named rollables (Sneak Attack, Bardic Inspiration die) — the derive
-	 *  already resolved each expr to a dice formula against this character's levels. */
-	featureRolls = $derived(this.sheet?.facts.rolls ?? []);
-	/** Roll a feature rollable through the tray seam (registered above → opens the rich tray). */
-	rollFeature = (r: { id: string; label: string; formula: string; limit?: RollLimit }) => {
-		if (r.limit === ROLL_LIMIT.turn && this.economy.isRollUsed(r.id)) {
-			this.notify({ text: { key: 'combat.notice.notAvailable', values: { name: r.label } } });
-			return;
-		}
-		openDiceTray({ label: r.label, formula: r.formula });
-	};
-
-	/** Piece 3: spend-options on granted resources (Ki → Flurry of Blows…), shown in the actions
-	 *  block with a cost chip. `left` is the pool remaining so the UI can disable an unaffordable one. */
-	resourceOptions = $derived(
-		(this.sheet?.resourceOptions ?? []).map((o) => ({
-			...o,
-			left:
-				this.character && this.sheet
-					? spendableLeft(this.character, this.sheet, {
-							resource: o.resourceId,
-							...(o.stack ? { stack: o.stack } : {}),
-						})
-					: 0,
-		})),
-	);
+	/** The rolls and spend-options features give — see granted-actions.svelte.ts. */
+	granted: GrantedActions = new GrantedActions(() => this);
 
 	/** The N2 action executor — spend-options, action verbs, and the two event boundaries. */
 	executor = new ActionExecutor(() => this);
@@ -420,31 +329,9 @@ class CombatVM {
 		this.initiative.noteToggled();
 	};
 	nextTurn = () => this.executor.nextTurn();
-	/** The catalog KEY for how the spell list is grouped — the panel header words it. */
-	groupByLabel = $derived(`combat.spells.groupBy.${this.spellGroupBy}`);
-	cycleGroupBy = () =>
-		(this.spellGroupBy =
-			GROUP_MODES[(GROUP_MODES.indexOf(this.spellGroupBy) + 1) % GROUP_MODES.length] ?? 'level');
 
-	className = $derived.by(() => {
-		if (!this.character || !this.graph) return '';
-		const graph = this.graph;
-		const classes = this.character.build.classes;
-		if (classes.length === 0) return `Level ${this.sheet?.level ?? ''}`;
-		// multiclass renders every class ("Wizard 2 / Fighter 3"), not just classes[0]
-		return classes
-			.map((c) => {
-				const row = graph.get(c.class);
-				return row ? `${localizedName(row, app.activeLocale)} ${c.level}` : `Level ${c.level}`;
-			})
-			.join(' / ');
-	});
-	speciesName = $derived.by(() => {
-		const row = this.character?.build.species
-			? this.graph?.get(this.character.build.species)
-			: undefined;
-		return row ? localizedName(row, app.activeLocale) : '';
-	});
+	/** Class, species and level as the head of the sheet says them — see character-heading.svelte.ts. */
+	heading: CharacterHeading = new CharacterHeading(() => this);
 	/** Which spell is held, and what ends it — see concentration.ts. */
 	concentration = new Concentration(() => this);
 	/* The concentration verbs stay ON the view-model: casting and HP declare them on their host
@@ -466,65 +353,10 @@ class CombatVM {
 		const c = this.character;
 		return c && this.graph ? characterFeatures(c, this.graph) : [];
 	});
-
-	// configurable passive-sense skills (Pin skills)
-	passives = $derived.by(() => {
-		const sheet = this.sheet;
-		if (!sheet) return [];
-		// the KEY only — the word for a skill is `skillName.<id>`, and a view-model has no locale to
-		// spend on it (docs/internals/ui.md ▸ Strings live in the catalogs)
-		return this.passiveSkills.map((k) => ({
-			key: k,
-			comp: sheet.passives[k], // effect-adjusted (adv/dis ±5, passive.<skill>), not bare 10+mod
-		}));
-	});
-	togglePassive = (k: SkillId) => {
-		const c = this.character;
-		if (!c) return;
-		const cur = this.passiveSkills;
-		c.ui.passiveSkills = cur.includes(k) ? cur.filter((x) => x !== k) : [...cur, k];
-		void saveCharacterGuarded(c);
-	};
-
-	/** Total character level across all classes. */
-	totalLevel = $derived(this.character?.build.classes.reduce((n, c) => n + c.level, 0) ?? 0);
-	/** Can still gain a level — what decides whether the sheet offers the control at all. */
-	canLevelUp = $derived(
-		this.totalLevel < MAX_CHARACTER_LEVEL && (this.character?.build.classes.length ?? 0) > 0,
-	);
-	/** Click a standard action (Dash, Hide, …). Spends an action; roll-type ones open their roll,
-	 *  no-roll ones just consume the slot. The "Attack" row is a pointer to the Attacks panel. */
-	actionClick = (a: StandardAction, input: Event | RollSwing) => {
-		if (a.id === ATTACK_ACTION_ID) return; // routes to the Attacks panel; not itself an action spend
-		if (a.cost === ACTION_COST.free) return toast(t(a.nameKey), { description: t(a.descKey) });
-		if (this.character?.play.inCombat && a.verbs)
-			return this.executor.takeStandard(t(a.nameKey), a.verbs);
-		if (!this.economy.trySpend('action')) return;
-		// the roll's NAME is a key: a standard action is a closed rules vocabulary, so its check reads
-		// in the language the log is READ in rather than the one it was made in. Its TARGET is the skill
-		// it checks — Hide is a Stealth check, and it must roll the way the skills panel's Stealth row
-		// does or the same check rolls two ways depending on which panel you tapped.
-		if (a.roll) {
-			const [key, mod] = a.roll;
-			const name = { text: t(key), key };
-			const target = a.skill ? skillRollTarget(a.skill, this.sheet) : undefined;
-			if (typeof input === 'number') this.rolls.rollSwung(name, mod, input, target);
-			else this.rolls.roll(name, mod, input, target);
-		} else if (this.character?.play.inCombat)
-			this.notify({
-				text: {
-					key: 'combat.notice.actionUsed',
-					values: { name: a.nameWord },
-				},
-			});
-		// out of combat nothing is charged, so the press says what the action does instead
-		else this.notify({ text: { key: a.nameKey }, description: { key: a.descKey } });
-	};
 	/** Spell casting (slots, upcast, the rolls a cast makes) — see spell-casting.svelte.ts. */
 	casting = new SpellCasting(this);
 	/* The casting API stays ON the view-model: it is the boundary the markup and the behavioural
-	   tests are written against (ui.md ▸ Splitting a large view), and moving 434 lines of implementation out is no reason to
-	   move the seam people call. */
+	   tests are written against (ui.md ▸ Splitting a large view), so the names people call stay here. */
 	cast = (...args: Parameters<SpellCasting['cast']>) => this.casting.cast(...args);
 	castAtSlot = (...args: Parameters<SpellCasting['castAtSlot']>) =>
 		this.casting.castAtSlot(...args);
@@ -560,41 +392,12 @@ class CombatVM {
 			: [],
 	);
 
-	// standard actions (from d-charnik); roll ones reference live skills — pure builder in helpers
-	actions = $derived.by<StandardAction[]>(() =>
-		standardActions(this.sheet, this.character?.system ?? DEFAULT_SYSTEM),
-	);
-	visibleActions = $derived(this.actions.filter((a) => !this.hiddenActions[a.id]));
-
-	spellGroups = $derived.by(() =>
-		this.character && this.graph
-			? buildSpellGroups({
-					character: this.character,
-					sheet: this.sheet,
-					graph: this.graph,
-					groupBy: this.spellGroupBy,
-					hidden: this.character.ui.spellsHidden,
-					locale: app.activeLocale,
-				})
-			: [],
-	);
-	// B9: worn non-proficient armor blocks spellcasting (RAW rule-block). Surfaced on the spells panel.
-	armorBlock = $derived(this.sheet?.spellcasting.armorBlock);
-	// A18-tail: per-class prepared accounting (each prepared spell attributed to the class that grants
-	// it). Drives the header (via PreparedCaps); the toggle gate uses canTogglePreparedFor directly.
-	preparedTallies = $derived(preparedTalliesOf(this.character, this.sheet, this.graph));
-
-	// conditions for THIS character's system (not a hardcoded edition). Carries the row `id` (not just
-	// the label) so applying one emits `apply_condition:<id>` — the DAG then expands the condition
-	// row's own `effects` tokens and registers the id in facts.conditions (what the economy + guards
 	/** Effects & conditions (catalog, durations, exhaustion) — see effects.svelte.ts. */
 	effects = new EffectsEditor(() => this);
 	/** Experience points, where this character counts them — see experience.svelte.ts. */
 	experience = new Experience(() => this);
 	/** The form the character is in, and assuming or leaving one — see form-shift.svelte.ts. */
 	forms = new FormShift(() => this);
-	// in a form that cannot cast, the Spells panel says so — the same kind of block as the armor one
-	formBlock = $derived(this.sheet?.spellcasting.formBlock);
 }
 
 /** The single shared Combat view-model instance. */

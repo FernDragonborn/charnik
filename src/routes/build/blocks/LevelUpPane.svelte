@@ -18,9 +18,9 @@
 					classes: b.draft.classes,
 					graph: b.graph,
 					system: b.draft.system,
-					nameOf: (r) => rowName(r)
+					nameOf: (r) => rowName(r),
 				})
-			: []
+			: [],
 	);
 
 	/** Each class row as the question shows it: the level it had, the one it would reach, and the
@@ -33,7 +33,7 @@
 			const from = taken ? saved : c.level;
 			const brings = lines.filter((f) => f.classId === c.classId && f.level === from + 1);
 			return [{ index, name: rowName(b.row(c.classId)), from, to: from + 1, taken, brings }];
-		})
+		}),
 	);
 
 	let open = $state(new Set<string>());
@@ -49,9 +49,9 @@
 		<div class="level" class:taken={r.taken}>
 			<button class="choice" aria-pressed={r.taken} onclick={() => pick.give(r.index)}>
 				<b>{r.name} {r.from} → {r.to}</b>
-				<span class="brings"
-					>{r.brings.map((f) => rowName(f.row)).join(' · ') || $_('build.levelUp.nothingNew')}</span
-				>
+				<span class="brings">
+					{r.brings.map((f) => rowName(f.row)).join(' · ') || $_('build.levelUp.nothingNew')}
+				</span>
 				{#if r.taken}<Icon name="check" size={14} />{/if}
 			</button>
 			{#if r.taken && r.brings.length}
@@ -76,7 +76,11 @@
 			{/if}
 		</div>
 	{/each}
-	<button class="choice" onclick={pick.giveToNewClass} disabled={!b.classRows.canRaiseLevel && !pick.owed}>
+	<button
+		class="choice"
+		onclick={pick.giveToNewClass}
+		disabled={!b.classRows.canRaiseLevel && !pick.owed}
+	>
 		<b>{$_('build.levelUp.newClass')}</b>
 		<span class="brings">{$_('build.levelUp.newClassSub')}</span>
 	</button>

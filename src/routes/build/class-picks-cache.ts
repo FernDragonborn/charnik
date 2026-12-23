@@ -11,7 +11,8 @@
 import { z } from 'zod';
 import { MAX_CHARACTER_LEVEL } from '#lib/build/rules.ts';
 import type { Ability } from '#lib/rules/core.ts';
-import { slotMapSchemas, spellbookDraftSchema, type AsiShape, type DraftState, type FeatSpellChoice } from './draft';
+import type { AsiShape, DraftState, FeatSpellChoice } from './draft';
+import { slotMapSchemas, spellbookDraftSchema } from './draft-schema';
 import { KIT_SOURCE } from '#lib/content/starting-equipment.ts';
 import { dropKit } from './starting-kit';
 
@@ -32,7 +33,12 @@ export interface ClassScopedPicks {
 	 * one pool fed by both, so restoring a snapshot of them would silently discard the other class's
 	 * picks — losing a little on a multiclass switch beats destroying someone else's list.
 	 */
-	shared: { skills: string[]; expertise: string[]; selectedSpells: string[]; spellbook: DraftState['spellbook'] } | null;
+	shared: {
+		skills: string[];
+		expertise: string[];
+		selectedSpells: string[];
+		spellbook: DraftState['spellbook'];
+	} | null;
 }
 
 /**
@@ -102,7 +108,9 @@ export function stashClassPicks(draft: DraftState, row: number): ClassScopedPick
 						skills: [...draft.skills],
 						expertise: [...draft.expertise],
 						selectedSpells: [...draft.selectedSpells],
-						spellbook: Object.fromEntries(Object.entries(draft.spellbook).map(([ref, entry]) => [ref, { ...entry }])),
+						spellbook: Object.fromEntries(
+							Object.entries(draft.spellbook).map(([ref, entry]) => [ref, { ...entry }]),
+						),
 					}
 				: null,
 	};
@@ -136,7 +144,9 @@ export function restoreClassPicks(draft: DraftState, row: number, picks: ClassSc
 		draft.skills = [...picks.shared.skills];
 		draft.expertise = [...picks.shared.expertise];
 		draft.selectedSpells = [...picks.shared.selectedSpells];
-		draft.spellbook = Object.fromEntries(Object.entries(picks.shared.spellbook).map(([ref, entry]) => [ref, { ...entry }]));
+		draft.spellbook = Object.fromEntries(
+			Object.entries(picks.shared.spellbook).map(([ref, entry]) => [ref, { ...entry }]),
+		);
 	}
 	draft.classes = draft.classes.map((c, i) =>
 		i === row ? { ...c, subclassId: picks.subclassId, level: picks.level } : c,

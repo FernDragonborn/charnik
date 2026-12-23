@@ -11,7 +11,11 @@
 import type { BuildTodo } from '#lib/build/build-todos.ts';
 import type { BuildVM } from './build-view-model.svelte';
 
-export type LevelUpHost = Pick<BuildVM, 'draft' | 'edit' | 'classRows' | 'todos' | 'openTodo' | 'startGuide' | 'inspector'>;
+export type LevelUpHost = Pick<BuildVM, 'draft' | 'edit' | 'classRows' | 'inspector'> & {
+	/** Structural, not picked: `OwedChoicesHost` picks `levelUp`, and two Picks naming each other are a
+	 *  circular mapped type. */
+	owed: { todos: BuildTodo[]; openTodo(todo: BuildTodo): void; startGuide(): void };
+};
 
 /** The picks a new level can owe that are worth opening straight away: each is one question. */
 const OPENS_NEXT: ReadonlySet<BuildTodo['kind']> = new Set(['feat', 'subclass']);
@@ -45,7 +49,7 @@ export class LevelUpPick {
 	begin = () => {
 		const loaded = this.host().edit?.loaded.classes ?? [];
 		this.from = loaded.reduce((n, c) => n + (c.classId ? c.level : 0), 0);
-		if (this.owed) this.host().startGuide();
+		if (this.owed) this.host().owed.startGuide();
 	};
 	end = () => {
 		this.from = null;
@@ -58,7 +62,7 @@ export class LevelUpPick {
 	give = (i: number) => {
 		const h = this.host();
 		if (this.from === null) return;
-		const before = new Set(h.todos.map(todoIdentity));
+		const before = new Set(h.owed.todos.map(todoIdentity));
 		if (this.owed) h.classRows.bumpClassLevel(i, 1);
 		else {
 			const raised = this.raisedIndex;
@@ -66,8 +70,8 @@ export class LevelUpPick {
 			h.classRows.bumpClassLevel(raised, -1);
 			h.classRows.bumpClassLevel(i, 1);
 		}
-		const next = h.todos.find((t) => OPENS_NEXT.has(t.kind) && !before.has(todoIdentity(t)));
-		if (next) h.openTodo(next);
+		const next = h.owed.todos.find((t) => OPENS_NEXT.has(t.kind) && !before.has(todoIdentity(t)));
+		if (next) h.owed.openTodo(next);
 	};
 
 	/** The level goes to a class the character does not have yet: a new row, and its class picker. */

@@ -7,20 +7,17 @@
  * is what a flattened boost list could not express (UBUG-13: a restored slot re-derived its own
  * boost a second time), and the row half of it is the row's own id, never its place in the list.
  */
-import { isStrictIn } from '#lib/character/rule-enforcement.ts';
+
+import { FeatSpellChoices } from './feat-spell-choices.svelte';
+import { FeatProficiencyChoices } from './feat-proficiency-choices.svelte';
 import type { LoadedRow } from '#lib/content/loader.ts';
 import type { BuildVM } from './build-view-model.svelte';
 import type { Ability } from '#lib/rules/core.ts';
 import { asiBoost, halfFeatAbilities } from '#lib/build/derive.ts';
-import { featSpellGrants, type FeatSpellGrant } from '#lib/character/spellcasting.ts';
+
 import { asiFeatLevels, EPIC_BOON_MIN_LEVEL } from '#lib/build/rules.ts';
-import {
-	ANY_OPTION,
-	FEAT_CATEGORY,
-	PROFICIENCY_CHOICE_KIND,
-	splitList,
-} from '#lib/content/schemas.ts';
-import { TOOL_PREFIX } from '#lib/character/granted-proficiency.ts';
+import { ANY_OPTION, FEAT_CATEGORY, splitList } from '#lib/content/schemas.ts';
+
 import { OPTION_ANSWER, optionsOf, writePick } from '#lib/content/options.ts';
 import {
 	activeClassFeatures,
@@ -31,13 +28,7 @@ import {
 import { optionFeatSlotKey } from './option-picks.svelte';
 import type { ContentGraph } from '#lib/content/loader.ts';
 import { isRowActive } from '#lib/content/sources.svelte.ts';
-import {
-	asiPickCount,
-	toggleCapped,
-	ORIGIN_SLOT_KEY,
-	SPECIES_SLOT_KEY,
-	type FeatSpellChoice,
-} from './draft';
+import { asiPickCount, toggleCapped, ORIGIN_SLOT_KEY, SPECIES_SLOT_KEY } from './draft';
 import { ASI, ASI_FEAT_ID, rowName, rowOfType } from './rows';
 import type { AsiShape } from './draft';
 
@@ -45,19 +36,13 @@ import type { AsiShape } from './draft';
  *  than re-described, so the two cannot drift apart. `import type` is erased, so no runtime cycle. */
 export type FeatsHost = Pick<
 	BuildVM,
-	| 'draft'
-	| 'graph'
-	| 'featList'
-	| 'backgroundRow'
-	| 'speciesRow'
-	| 'speciesOptionRow'
-	| 'row'
-	| 'ownedTools'
-	| 'sheet'
+	'draft' | 'graph' | 'featList' | 'origin' | 'row' | 'sheet'
 > & {
 	/** Named structurally, not picked: `SkillPicksHost` names `feats` and two Picks that name each
 	 *  other off the same class are a circular mapped type. This is the one member asked for here. */
 	skillPicks: { isProficientBeforeFeats(skill: string): boolean };
+	/** Structural for the same reason: `ToolPicksHost` picks `feats`. */
+	tools: { ownedTools: string[] };
 };
 
 /** A feat slot a CLASS FEATURE opens, and the feats it may hold (its `feat_choice`). */
@@ -143,8 +128,8 @@ export class FeatSlots {
 	 */
 	speciesFeatChoice = $derived.by<string[]>(() => {
 		const raw = String(
-			this.host().speciesOptionRow?.data.feat_choice ||
-				this.host().speciesRow?.data.feat_choice ||
+			this.host().origin.speciesOptionRow?.data.feat_choice ||
+				this.host().origin.speciesRow?.data.feat_choice ||
 				'',
 		);
 		return splitList(raw);
@@ -225,7 +210,7 @@ export class FeatSlots {
 
 	/** The background's granted origin feat (5.5e), resolved to a ref — auto, not a slot. */
 	originFeatRef = $derived.by<string | null>(() => {
-		const id = this.host().backgroundRow?.data.origin_feat;
+		const id = this.host().origin.backgroundRow?.data.origin_feat;
 		if (!id) return null;
 		return this.host().featList.find((f) => f.id === String(id))?.effectiveId ?? null;
 	});
@@ -255,7 +240,9 @@ export class FeatSlots {
 							key: SPECIES_SLOT_KEY,
 							level: 1,
 							className: '',
-							species: rowName(this.host().speciesOptionRow ?? this.host().speciesRow),
+							species: rowName(
+								this.host().origin.speciesOptionRow ?? this.host().origin.speciesRow,
+							),
 						},
 					]
 				: []),
@@ -365,80 +352,8 @@ export class FeatSlots {
 	 *  species' one, so the card's counter says the same total the list below it shows. */
 	filledSlots = $derived(this.choiceKeys.filter((key) => this.host().draft.slotFeats[key]).length);
 
-	// --- §C proficiency choice-grant (Skilled: pick N skills, or tools) ----------
-	// Data-driven off the feat's `skill_choice` column (author-set count, no feat-id hardcode), so a
-	// homebrew Skilled/Prodigy Just Works. `skill_choice_kinds` says whether the choice reaches tools
-	// too (SRD 5.2.1 Skilled: "any combination of three skills or tools").
-	//
-	// ONE ordered list per slot holds both kinds — a skill by its bare id, a tool as `tool.<id>`, the
-	// name `grant_proficiency` gives it. One list, because the cap is one number over both and a click
-	// at the cap replaces the OLDEST pick (ui.md ▸ rule 10), which two lists cannot order.
-	/** How many proficiencies a feat REF grants by choice (0 = not a choice-grant feat). */
-	featSkillCountOf = (ref: string | null | undefined): number => {
-		if (!ref || ref === ASI) return 0;
-		return Number(rowOfType(this.host().graph?.get(ref), 'feat')?.data.skill_choice ?? 0) || 0;
-	};
-	/** Does this feat's choice reach TOOLS as well as skills? */
-	featChoiceOffersTools = (ref: string | null | undefined): boolean => {
-		if (!ref || ref === ASI) return false;
-		const kinds = rowOfType(this.host().graph?.get(ref), 'feat')?.data.skill_choice_kinds;
-		return splitList(kinds).includes(PROFICIENCY_CHOICE_KIND.tool);
-	};
-	/** The chosen proficiencies for a choice-grant key (a feat slot key, or {@link ORIGIN_SLOT_KEY}). */
-	slotFeatSkillsFor = (key: string): string[] => this.host().draft.slotFeatSkills[key] ?? [];
-	/** Toggle a pick in a slot's §C list, capped at the feat's grant count. Strict refuses one the
-	 *  character already has from elsewhere; the refusal lives here, where every caller meets it. */
-	toggleSlotFeatSkill = (key: string, pick: string, cap: number) => {
-		const picks = this.slotFeatSkillsFor(key);
-		if (
-			isStrictIn(this.host().draft, 'feats') &&
-			!picks.includes(pick) &&
-			this.featSkillTakenElsewhere(key, pick)
-		)
-			return;
-		this.host().draft.slotFeatSkills = {
-			...this.host().draft.slotFeatSkills,
-			[key]: toggleCapped(picks, pick, cap),
-		};
-	};
-	/** Strict-mode guard: a proficiency already held from ANOTHER source (a class/background pick, a
-	 *  tool taken in the Languages pane, or a different feat's grant) is a wasted pick — blocked in
-	 *  Strict, allowed in Free. */
-	featSkillTakenElsewhere = (key: string, pick: string): boolean => {
-		const heldAlready = pick.startsWith(TOOL_PREFIX)
-			? this.host().ownedTools.includes(pick.slice(TOOL_PREFIX.length))
-			: this.host().skillPicks.isProficientBeforeFeats(pick);
-		if (heldAlready) return true;
-		return Object.entries(this.host().draft.slotFeatSkills).some(
-			([k, list]) => k !== key && list.includes(pick),
-		);
-	};
-	/** Every §C pick that still counts, across all slots + the origin feat: each slot capped to its
-	 *  feat's grant, and a tool dropped where the feat does not offer tools. Stale picks (feat or count
-	 *  changed) are trimmed here rather than lingering in the character. */
-	private featChoicePicks = $derived.by<string[]>(() => {
-		const out = new Set<string>();
-		const take = (key: string, ref: string | null | undefined) => {
-			const offersTools = this.featChoiceOffersTools(ref);
-			const valid = this.slotFeatSkillsFor(key).filter(
-				(pick) => offersTools || !pick.startsWith(TOOL_PREFIX),
-			);
-			for (const pick of valid.slice(0, this.featSkillCountOf(ref))) out.add(pick);
-		};
-		for (const key of this.choiceKeys) take(key, this.host().draft.slotFeats[key]);
-		take(ORIGIN_SLOT_KEY, this.originFeatRef);
-		return [...out];
-	});
-	/** The §C-granted SKILLS, folded into `build.featSkills` at assemble. */
-	featSkillPicks = $derived.by<string[]>(() =>
-		this.featChoicePicks.filter((pick) => !pick.startsWith(TOOL_PREFIX)),
-	);
-	/** The §C-granted TOOLS as bare tool ids, folded into `build.tools` at assemble. */
-	featToolPicks = $derived.by<string[]>(() =>
-		this.featChoicePicks
-			.filter((pick) => pick.startsWith(TOOL_PREFIX))
-			.map((pick) => pick.slice(TOOL_PREFIX.length)),
-	);
+	/** The skills and tools a feat lets the player choose — see feat-proficiency-choices.svelte.ts. */
+	proficiencies: FeatProficiencyChoices = new FeatProficiencyChoices(() => this.host(), this);
 	/**
 	 * How many choices the granted origin feat still owes — its unpicked skills, plus its +1 if the
 	 * background handed over a half-feat and nothing has been assigned.
@@ -450,7 +365,8 @@ export class FeatSlots {
 		const ref = this.originFeatRef;
 		if (!ref) return 0;
 		const skillsOwed = Math.max(
-			this.featSkillCountOf(ref) - this.slotFeatSkillsFor(ORIGIN_SLOT_KEY).length,
+			this.proficiencies.featSkillCountOf(ref) -
+				this.proficiencies.slotFeatSkillsFor(ORIGIN_SLOT_KEY).length,
 			0,
 		);
 		const abilityOwed =
@@ -460,104 +376,14 @@ export class FeatSlots {
 				: 0;
 		// §D asks two questions of a granted feat as well, and an unanswered one grants no spells at all
 		const spellOwed =
-			this.featSpellGrantsOf(ref).length && !this.featSpellChoiceFor(ORIGIN_SLOT_KEY) ? 1 : 0;
+			this.spells.featSpellGrantsOf(ref).length && !this.spells.featSpellChoiceFor(ORIGIN_SLOT_KEY)
+				? 1
+				: 0;
 		return skillsOwed + abilityOwed + spellOwed;
 	});
 
-	// --- §D spell choice-grant (Magic Initiate: a list, an ability, and N spells) ------
-	// The feat asks TWO questions here and the rest in the Spells pane: once a list is chosen the feat
-	// is a caster profile of its own (`character/spellcasting.ts`), so the ordinary picker offers its
-	// spells under its own caps. Data-driven off `spell_choice*`, so a homebrew feat of this shape
-	// works with no feat id anywhere in the code.
-	/** Does this feat REF teach spells at all? */
-	featSpellGrantsOf = (ref: string | null): FeatSpellGrant[] => {
-		if (!ref || ref === ASI) return [];
-		return featSpellGrants(rowOfType(this.host().graph?.get(ref), 'feat')?.data.spell_choice);
-	};
-	/**
-	 * The class spell LISTS a feat may draw from, as rows — so the pane shows each list's own name in
-	 * the player's language rather than a bare id. Scoped to the draft's edition.
-	 *
-	 * A background that grants the feat PINS the list ("Magic Initiate (Cleric)" — Acolyte), so there
-	 * is one row and no question. The pin lives in the background's own column, never in a rule about
-	 * which feat it is.
-	 */
-	featSpellListsFor = (key: string): LoadedRow[] => {
-		const ref = this.featRefFor(key);
-		if (!ref || ref === ASI) return [];
-		const spec = rowOfType(this.host().graph?.get(ref), 'feat')?.data.spell_choice_lists;
-		const pinned =
-			key === ORIGIN_SLOT_KEY ? this.host().backgroundRow?.data.origin_feat_spell_list : undefined;
-		const wanted = pinned ? [pinned] : splitList(spec);
-		// all three columns or none: without an ability there is nothing to cast these spells WITH, and
-		// picking one for the author would be inventing the rule. The shipped rows are pinned by
-		// `feats_content.test.ts`; this is what a half-written homebrew row gets.
-		if (!wanted.length || !this.featSpellAbilitiesFor(key).length) return [];
-		const classes = this.host().graph?.list('class', { system: this.host().draft.system }) ?? [];
-		return wanted.flatMap((id) => classes.filter((c) => c.id === id));
-	};
-	/** The abilities offered as the casting ability for a feat's spells (`spell_choice_ability`). */
-	featSpellAbilitiesFor = (key: string): Ability[] => {
-		const ref = this.featRefFor(key);
-		if (!ref || ref === ASI) return [];
-		return halfFeatAbilities(
-			rowOfType(this.host().graph?.get(ref), 'feat')?.data.spell_choice_ability,
-		);
-	};
-	featSpellChoiceFor = (key: string): FeatSpellChoice | undefined =>
-		this.host().draft.slotFeatSpells[key];
-	/** Choosing the list also settles the ability if the feat offers exactly one — a question with one
-	 *  answer is not a question. */
-	setFeatSpellList = (key: string, list: string) => {
-		const current = this.featSpellChoiceFor(key);
-		const abilities = this.featSpellAbilitiesFor(key);
-		const ability = current?.ability ?? abilities[0];
-		if (!ability) return;
-		const spells = current?.list === list ? current.spells : [];
-		this.host().draft.slotFeatSpells = {
-			...this.host().draft.slotFeatSpells,
-			[key]: { list, ability, ...(spells ? { spells: [...spells] } : {}) },
-		};
-	};
-	/** Picking the ability settles the LIST too when only one is on offer — a background's pinned list
-	 *  is not a question, and making the player tap a lone chip to confirm it is a trip for nothing. */
-	setFeatSpellAbility = (key: string, ability: Ability) => {
-		const current = this.featSpellChoiceFor(key);
-		const list = current?.list ?? this.featSpellListsFor(key)[0]?.id;
-		if (!list) return;
-		const spells = current ? current.spells : [];
-		this.host().draft.slotFeatSpells = {
-			...this.host().draft.slotFeatSpells,
-			[key]: { list, ability, ...(spells ? { spells: [...spells] } : {}) },
-		};
-	};
-	/** RAW for a repeatable spell feat: a second Magic Initiate must name a DIFFERENT list. Strict
-	 *  blocks the duplicate; Free allows it, like every other cap in the builder. */
-	featSpellListTakenElsewhere = (key: string, list: string): boolean => {
-		const ref = this.featRefFor(key);
-		return Object.entries(this.host().draft.slotFeatSpells).some(
-			([k, choice]) => k !== key && choice.list === list && this.featRefFor(k) === ref,
-		);
-	};
-	/** Every answered §D feat, flattened for `build.featSpells` — the derive's view of them. A slot
-	 *  whose feat no longer teaches spells drops out here rather than lingering in the character. */
-	featSpellPicks = $derived.by<(FeatSpellChoice & { feat: string; key: string })[]>(() => {
-		const keys = [...this.choiceKeys, ORIGIN_SLOT_KEY];
-		return keys.flatMap((key) => {
-			const ref = this.featRefFor(key);
-			const choice = this.host().draft.slotFeatSpells[key];
-			if (!ref || !choice || !this.featSpellGrantsOf(ref).length) return [];
-			return [
-				{
-					feat: ref,
-					key,
-					list: choice.list,
-					ability: choice.ability,
-					...(choice.spells ? { spells: [...choice.spells] } : {}),
-				},
-			];
-		});
-	});
+	/** The spell list and ability a feat asks for — see feat-spell-choices.svelte.ts. */
+	spells: FeatSpellChoices = new FeatSpellChoices(() => this.host(), this);
 
 	// --- per-slot ASI allocation (+2 to one ability, or +1 to two) --------------
 	asiBoostFor = (key: string): Partial<Record<Ability, number>> =>

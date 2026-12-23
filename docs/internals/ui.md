@@ -177,7 +177,7 @@ Combat is the view that has them. Which field to open first:
 | ------------- | ------------------ | ---------------------------------------------------------------- |
 | `hp`          | `hit-points`       | the hit being entered and the save it left owed; the rules are `#lib/play/hit-points.ts` |
 | `outcomes`    | `play-outcomes`    | carrying a `#lib/play` action out: the held character, the log, the notices |
-| `casting`     | `spell-casting`    | what a slot adds as panels and the roller read it, the slot / pool / weapon pickers, prepared; the cast is `#lib/play/cast`, its rolls `spell-cast-rolls` |
+| `casting`     | `spell-casting`    | what a slot adds as panels and the roller read it, the slot / pool / weapon pickers, prepared; the cast is `#lib/play/cast`, what it costs `cast-payment` and what it leaves `cast-effect` beside it, its rolls `spell-cast-rolls` |
 | `concentration` | `concentration`  | which spell is held, and the player ending it; what else ends it is `#lib/play/settle.ts` |
 | `executor`    | `action-executor`  | the names panels call to use a spend-option, enter combat, end a turn (`#lib/play/options`, `events`); the strikes and the form question an action asks for |
 | `rolls`       | `sheet-rolls`      | what a tap on a stat, save, skill or attack actually rolls        |
@@ -189,8 +189,21 @@ Combat is the view that has them. Which field to open first:
 | `effects`     | `effects-editor`   | the picker and forms for effects and conditions; the actions are `#lib/play/effects.ts` |
 | `inventory`   | `inventory`        | what is carried as the panel reads it, and firing a shot; equip, attune, count and use are `#lib/play/inventory.ts` |
 | `featureView` | `feature-view`     | which features are shown, which are pinned, and in what order     |
+| `actionList`  | `action-list`      | the standard actions: which show, and what pressing one does      |
+| `granted`     | `granted-actions`  | the named rolls and the spend-options features give               |
+| `spellList`   | `spell-list`       | how the spells are grouped, the prepared counts, what blocks casting |
+| `passive`     | `passive-skills`   | which passive skills stand on the sheet                           |
+| `heading`     | `character-heading`| class, species and level as the head of the sheet says them       |
 | `layout`      | `panel-layout`     | the two panel columns, their order, and what is collapsed         |
 | `menus`       | `menu-overlay`     | where a dropdown opens, and the one dice-tray seam every roll uses |
+
+The builder is split the same way (`BuildVM`): `origin`, `languages`, `tools`, `feats` with its
+`proficiencies` and `spells`, `abilities`, `kit`, `portrait`, `edition` for the edition switch, and
+`owed` for what is still to choose and the guided walk. `draft-character.ts` folds them into the
+character.
+
+**A menu's body is a component of its own** (`combat/menus/`); `CombatMenus` only places the popup and
+keeps its focus, and the look the menus share is `styles/combat-menu.css`, confined to `.combat-menu`.
 
 Each file's own header says why its contents are ONE unit and what it deliberately does not own. This
 table is the index, not the explanation.
@@ -540,7 +553,7 @@ the article it led to until the reader returns or opens a fresh one from the lis
   a facet, every facet together; the menu's button says how many entries are left, and the picks stand over
   the list. The compendium's menu also holds its books (`BookSwitches`), the very switches of Settings, in
   place of a source facet: a book in the way is put aside where it is in the way. A new list of articles takes the pair, not filters of its own.
-- **A state is a switch with one name** (`ItemSwitch`: equipped, attuned, worn by a form): a label that swaps to the opposite action reads as the
+- **A state is a switch with one name** (`ItemSwitch`: equipped, attuned, worn by a form; one mark in a narrow column, the same switch): a label that swaps to the opposite action reads as the
   state to half its readers.
 - **The shape says how many.** One of several is `SegmentedChoice`, several at once are checkboxes, and an
   action is a button on a line of its own, never the last segment.
@@ -597,7 +610,7 @@ good", so they are pinned here and every component follows them.
    anywhere outside its own box — a press inside is a selection, never a dismissal — on a second
    press of the trigger, or on Escape. Pinned is a state only that press enters, and while one is
    pinned no other value's popover opens over it. The trigger carries `aria-expanded`.
-   **The parts are what a reader adds up, not what the engine folded** (`combat/effects-view.ts` ▸
+   **The parts are what a reader adds up, not what the engine folded** (`combat/shown-trace.ts` ▸
    `shownTrace`): in fold order, a base before what adds to it; one part per carried item, by the
    trace's `origin` — Plate +3's own 18 and its +3 are "Plate +3 +21"; and neither a base a
    `set_base` replaced nor an addend of 0 is a part. The trace itself keeps all of it.

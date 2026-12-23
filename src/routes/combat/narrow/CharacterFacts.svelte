@@ -25,9 +25,9 @@
 	<dd>
 		<button
 			class="pill-btn"
-			onclick={() => openInBuilder(c, combat.canLevelUp ? 'levelup' : 'edit')}
+			onclick={() => openInBuilder(c, combat.heading.canLevelUp ? 'levelup' : 'edit')}
 		>
-			{s.level} · {combat.canLevelUp
+			{s.level} · {combat.heading.canLevelUp
 				? $_(xp?.levelDue ? 'combat.hero.levelEarned' : 'combat.hero.levelUpTo', {
 						values: { level: s.level + 1 },
 					})
@@ -36,8 +36,8 @@
 	</dd>
 	<dt>{$_('combat.hero.proficiency')}</dt>
 	<dd>{signed(s.proficiencyBonus)}</dd>
-	{#if combat.speciesName}<dt>{$_('combat.narrow.species')}</dt>
-		<dd>{combat.speciesName}</dd>{/if}
+	{#if combat.heading.speciesName}<dt>{$_('combat.narrow.species')}</dt>
+		<dd>{combat.heading.speciesName}</dd>{/if}
 	{#if backgroundName}<dt>{$_('combat.narrow.background')}</dt>
 		<dd>{backgroundName}</dd>{/if}
 	<dt>{$_('combat.narrow.rules')}</dt>

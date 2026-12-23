@@ -9,7 +9,7 @@
 	import { SKILL_ABILITY, type SkillId } from '#lib/character/skills.ts';
 	import { ABILITIES } from '#lib/character/schema.ts';
 	import { signed } from '#lib/util/format.ts';
-	import { why, whyPassive } from '#lib/combat/effects-view.ts';
+	import { why, whyPassive } from '#lib/combat/provenance-text.ts';
 	import { provenance } from '#lib/actions/provenance.ts';
 	import { rowGrid } from '#lib/actions/rowGrid.ts';
 	const b = build;
@@ -19,7 +19,7 @@
 	const SKILLS = Object.keys(SKILL_ABILITY) as SkillId[];
 	const groups = ABILITIES.map((ab) => ({
 		ab,
-		skills: SKILLS.filter((s) => SKILL_ABILITY[s] === ab)
+		skills: SKILLS.filter((s) => SKILL_ABILITY[s] === ab),
 	})).filter((g) => g.skills.length);
 </script>
 
@@ -54,22 +54,30 @@
 						use:provenance={lockedBy}
 						onclick={() => b.skillPicks.toggleSkill(skill)}
 					>
-						<i class="dot" class:prof={on} class:expert class:partial={comp?.prof === 'partial'}></i>
+						<i class="dot" class:prof={on} class:expert class:partial={comp?.prof === 'partial'}
+						></i>
 						<span>{skillLabel(skill, $_)}</span>
 					</button>
 					{#if b.skillPicks.expertiseOffered(skill)}
 						<button
 							class="x2"
-							class:on={expert} aria-pressed={expert}
+							class:on={expert}
+							aria-pressed={expert}
 							use:provenance={$_('build.skills.expertiseHint')}
-							onclick={() => b.skillPicks.toggleExpertise(skill)}>×2</button
+							onclick={() => b.skillPicks.toggleExpertise(skill)}
 						>
+							×2
+						</button>
 					{/if}
-					<b class="val" use:provenance={comp ? why(comp, $_) : ''}>{comp ? signed(comp.value) : ''}</b>
+					<b class="val" use:provenance={comp ? why(comp, $_) : ''}>
+						{comp ? signed(comp.value) : ''}
+					</b>
 					<!-- every skill has a passive score, not just the three the old card listed (derive.ts
 					     `passives` is keyed by SkillId) — so it reads here, next to the check it belongs to,
 					     instead of in a separate card that could only ever show three of them. -->
-					{#if pas}<span class="passive" use:provenance={whyPassive(pas, skill, $_)}>{pas.value}</span>{/if}
+					{#if pas}<span class="passive" use:provenance={whyPassive(pas, skill, $_)}>
+							{pas.value}
+						</span>{/if}
 				</div>
 			{/each}
 		</div>

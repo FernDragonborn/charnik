@@ -24,11 +24,15 @@
 	// feature — with what it teaches outright and how many it leaves to choose, so the count owed
 	// says whose it is.
 	const ledger = $derived.by(() => {
-		const { granted, choicesFrom } = b.languagesGranted;
-		const sources = [...new Set([...granted.map((g) => g.from), ...choicesFrom.map((c) => c.from)])];
+		const { granted, choicesFrom } = b.languages.languagesGranted;
+		const sources = [
+			...new Set([...granted.map((g) => g.from), ...choicesFrom.map((c) => c.from)]),
+		];
 		return sources.map((from) => ({
 			key: from?.effectiveId ?? '',
-			label: from ? $_('build.languages.from', { values: { source: rowName(from) } }) : $_('build.languages.everyoneSource'),
+			label: from
+				? $_('build.languages.from', { values: { source: rowName(from) } })
+				: $_('build.languages.everyoneSource'),
 			text: [
 				granted
 					.filter((g) => g.from === from)
@@ -52,7 +56,7 @@
 			onpreview: (id) => (highlighted = id),
 			// there is no article to open here, so Enter goes straight through to the toggle
 			onenter: (id) => {
-				b.toggleLanguage(id);
+				b.languages.toggleLanguage(id);
 			},
 		}),
 		pickerId,
@@ -66,10 +70,10 @@
 			<span>{line.text}</span>
 		</li>
 	{/each}
-	{#if b.languagesGranted.choices}
-		<li class="owed" class:done={!b.languagesOwed}>
+	{#if b.languages.languagesGranted.choices}
+		<li class="owed" class:done={!b.languages.languagesOwed}>
 			<span class="eyebrow">{$_('build.languages.stillToChoose')}</span>
-			<b>{b.languagesOwed}</b>
+			<b>{b.languages.languagesOwed}</b>
 		</li>
 	{/if}
 </ul>
@@ -94,11 +98,11 @@
 	onkeydown={picker.fromOptions}
 >
 	{#each shown as row (row.effectiveId)}
-		{@const grant = b.languagesGranted.granted.find((g) => g.row.id === row.id)}
-		{@const dropped = b.isLanguageDropped(row.effectiveId)}
+		{@const grant = b.languages.languagesGranted.granted.find((g) => g.row.id === row.id)}
+		{@const dropped = b.languages.isLanguageDropped(row.effectiveId)}
 		{@const on = grant ? !dropped : b.draft.selectedLanguages.includes(row.effectiveId)}
 		{@const locked = !!grant && isStrictIn(b.draft, 'languages')}
-		{@const full = !on && !grant && b.languagesFull}
+		{@const full = !on && !grant && b.languages.languagesFull}
 		<!-- a language the rules give is locked on in Strict, the way a background's tool is, and the
 		     chip says where it came from; Free may take it off -->
 		<button
@@ -117,8 +121,10 @@
 				: full
 					? $_('build.languages.full')
 					: ''}
-			onclick={() => b.toggleLanguage(row.effectiveId)}>{rowName(row)}</button
+			onclick={() => b.languages.toggleLanguage(row.effectiveId)}
 		>
+			{rowName(row)}
+		</button>
 	{:else}
 		<p class="subtext">{$_('build.inspector.noMatch', { values: { query } })}</p>
 	{/each}

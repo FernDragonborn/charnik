@@ -17,7 +17,7 @@
 {#if b.skillPicks.classSkillCount > 0}
 	<span class={[badge, b.skillPicks.chosenCount < b.skillPicks.classSkillCount && lit]}>
 		{$_('build.skills.classPicks', {
-			values: { chosen: b.skillPicks.chosenCount, cap: b.skillPicks.classSkillCount }
+			values: { chosen: b.skillPicks.chosenCount, cap: b.skillPicks.classSkillCount },
 		})}
 	</span>
 {/if}
@@ -35,13 +35,15 @@
 		{$_('build.skills.speciesPicks', {
 			values: {
 				chosen: b.skillPicks.speciesSkillPicks.length,
-				cap: b.skillPicks.speciesSkillCount
-			}
+				cap: b.skillPicks.speciesSkillCount,
+			},
 		})}
 	</span>
 {/if}
 {#if b.skillPicks.expertiseCap > 0}
 	<span class={badge}>
-		{$_('build.skills.expertise', { values: { used: b.skillPicks.expertiseUsed, cap: b.skillPicks.expertiseCap } })}
+		{$_('build.skills.expertise', {
+			values: { used: b.skillPicks.expertiseUsed, cap: b.skillPicks.expertiseCap },
+		})}
 	</span>
 {/if}

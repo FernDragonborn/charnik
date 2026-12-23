@@ -11,41 +11,49 @@
 
 	const who = $derived(
 		[
-			rowName(b.speciesRow),
-			...b.draft.classes.flatMap((c) => (c.classId ? [`${rowName(b.row(c.classId))} ${c.level}`] : [])),
-			rowName(b.backgroundRow),
+			rowName(b.origin.speciesRow),
+			...b.draft.classes.flatMap((c) =>
+				c.classId ? [`${rowName(b.row(c.classId))} ${c.level}`] : [],
+			),
+			rowName(b.origin.backgroundRow),
 		]
 			.filter(Boolean)
 			.join(' · '),
 	);
 	/** Everything but the name, which this pane asks for itself. */
-	const owed = $derived(b.blocking.filter((todo) => todo.kind !== 'name'));
+	const owed = $derived(b.owed.blocking.filter((todo) => todo.kind !== 'name'));
 </script>
 
 <form
 	class="finish"
 	onsubmit={(event) => {
 		event.preventDefault();
-		if (b.canCreate && !b.saving) create();
+		if (b.owed.canCreate && !b.saving) create();
 	}}
 >
 	<label class="name-label">
 		<span class="eyebrow">{$_('build.nameLabel')}</span>
 		<!-- svelte-ignore a11y_autofocus -->
-		<input class="name-input" type="text" autofocus bind:value={b.draft.name} placeholder={$_('build.namePlaceholder')} />
+		<input
+			class="name-input"
+			type="text"
+			autofocus
+			bind:value={b.draft.name}
+			placeholder={$_('build.namePlaceholder')}
+		/>
 	</label>
 	{#if who}<p class="who">{who}</p>{/if}
 	{#if owed.length}
 		<span class="eyebrow">{$_('build.inspector.stillToDo')}</span>
 		<div class="chips">
 			{#each owed as todo (todo.key + JSON.stringify(todo.values ?? {}))}
-				<button type="button" class="pill-btn" onclick={() => b.openTodo(todo)}
-					>{$_(`build.todo.${todo.key}`, { values: todo.values })}</button
-				>
+				<button type="button" class="pill-btn" onclick={() => b.owed.openTodo(todo)}>
+					{$_(`build.todo.${todo.key}`, { values: todo.values })}
+				</button>
 			{/each}
 		</div>
 	{/if}
-	<button class="btn primary make" type="submit" disabled={!b.canCreate || b.saving}>
+	<button class="btn primary make" type="submit" disabled={!b.owed.canCreate || b.saving}>
 		<Icon name="sparkles" size={14} />
 		{$_(b.saving ? 'build.review.saving' : b.edit ? 'build.review.save' : 'build.review.create')}
 	</button>

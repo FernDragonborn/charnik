@@ -35,7 +35,7 @@
 	import type { ContentGraph } from '#lib/content/loader.ts';
 	import type { System } from '#lib/rules/pipeline.ts';
 	import { damageTypeLabel, senseLabel } from '#lib/combat/attacks.ts';
-	import { why } from '#lib/combat/effects-view.ts';
+	import { why } from '#lib/combat/provenance-text.ts';
 	import { provenance } from '#lib/actions/provenance.ts';
 	import { metres, signed } from '#lib/util/format.ts';
 	import { stateLabel } from '#lib/content/states.ts';

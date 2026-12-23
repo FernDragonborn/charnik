@@ -105,9 +105,9 @@ describe('an item in a column', () => {
 		if (!s) throw new Error('The character must have a sheet');
 		const screen = await render(ColumnPlay, { c, s });
 		await screen.getByRole('tab', { name: 'Items', exact: true }).click();
-		const wield = screen.getByRole('button', { name: /^Training Dagger: / });
+		const wield = screen.getByRole('switch', { name: /^Training Dagger: / });
 		await wield.click();
-		await expect.element(wield).toHaveAttribute('aria-pressed', 'true');
+		await expect.element(wield).toHaveAttribute('aria-checked', 'true');
 		await expect.element(screen.getByText('2 gp')).not.toBeInTheDocument();
 		const name = screen.getByRole('button', { name: /^Training Dagger 1 lb/ });
 		await name.click();

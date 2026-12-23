@@ -25,7 +25,8 @@ const DOCK_PROPERTY = '--article-dock';
 
 function dockOf(picker: HTMLElement): HTMLElement | null {
 	const dock = picker.closest<HTMLElement>(DOCK_SELECTOR);
-	const isBeside = dock && getComputedStyle(dock).getPropertyValue(DOCK_PROPERTY).trim() === 'beside';
+	const isBeside =
+		dock && getComputedStyle(dock).getPropertyValue(DOCK_PROPERTY).trim() === 'beside';
 	return isBeside ? dock : null;
 }
 

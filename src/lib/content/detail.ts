@@ -9,22 +9,18 @@ import {
 	type LoadedRow,
 	type LoadedRowOf,
 } from '#lib/content/loader.ts';
-import { asText, metres, signed, titleCase } from '#lib/util/format.ts';
-import { ABILITY_IDS, abilityModifier } from '#lib/rules/core.ts';
+import { asText, titleCase } from '#lib/util/format.ts';
 import { costSaid } from '#lib/rules/currency.ts';
-import { PROSE_BASES, type ContentType, type RowColumn } from '#lib/content/schemas.ts';
+import { PROSE_BASES, type ContentType } from '#lib/content/schemas.ts';
 import { cellText, localizedCell } from './prose';
 import type { Said, SaidText } from '#lib/util/say.ts';
 import { packNameOf } from './disk';
 import { ITEM_TAG, parseBonusChoices, parseItemTags, type ItemTags } from './item-tags';
 import { resolveItem } from './resolved-item';
-import {
-	columnHidden,
-	columnLinks,
-	columnWords,
-	subclassFeatureWords,
-	type ColumnLink,
-} from './column-reading';
+import { columnHidden, columnLinks, columnWords, subclassFeatureWords } from './column-reading';
+import { fieldLabel, meaningful, type MetaCell, distance } from './detail-cells';
+import { type SpellModel, buildSpell } from './detail-spell';
+import { type AbilityScore, type MonsterModel, buildMonster } from './detail-monster';
 
 /** Columns never shown as a meta cell (identity / localization / rendered elsewhere). */
 const COMMON = new Set([
@@ -39,14 +35,6 @@ const COMMON = new Set([
 	'higher_level',
 	'instance_name',
 ]);
-
-/** What a COLUMN is called, as a meta-cell heading: the `contentField` catalog, with the column's
- *  own name title-cased as the fallback — a homebrew column reads as its author wrote it rather than
- *  as a missing key. The same catalog the homebrew form labels its inputs from. */
-const fieldLabel = (column: string): SaidText => ({
-	key: `contentField.${column}`,
-	fallback: titleCase(column),
-});
 
 /** Tags that keep a cell of their own, so folding eight item columns into one did not cost the
  *  detail view its vocabulary — an armour still says "STR min 15", not a word buried in a list.
@@ -116,9 +104,6 @@ function tagCells(
 		? [[fieldLabel('properties'), properties.join(', '), propertyRules], ...labelled]
 		: labelled;
 }
-const nonEmpty = (v: unknown) => v !== '' && v != null && !(Array.isArray(v) && v.length === 0);
-// skip noisy negative/placeholder values ("false", "none", "0") from the meta grid
-const meaningful = (v: unknown) => nonEmpty(v) && !/^(false|none|0)$/i.test(String(v));
 
 // Prose columns are localized `<base>_<loc>` — the read itself lives in `./prose`. PROSE_LOC matches
 // the suffixed variants so the meta grid can skip them (they're rendered as prose, not as k/v cells).
@@ -131,77 +116,6 @@ export const localizedName = (row: LoadedRow, locale: string): string =>
 	String(row.data[`name_${locale}`] || row.data.name_en || row.id);
 
 const PROSE_LOC = new RegExp(`^(?:${PROSE_BASES.join('|')})_${LOCALE_TAG}$`);
-
-/** One k/v cell: what it is called (always a catalog entry) and what it says — a catalog entry when
- *  the word is the app's own vocabulary, the row's own text when it is data — and, where the words
- *  in it are defined by rows of their own, those rows, for the view to explain the cell with. */
-type MetaCell = [label: SaidText, value: Said, explainedBy?: LoadedRow[], links?: ColumnLink[]];
-
-interface AbilityScore {
-	/** The ability id (`str`) — `abilityShortLabel` gives it the reader's word for it. */
-	ab: string;
-	score: number;
-	mod: string; // "+5" / "−1"
-	save?: string; // "+6" (monster saving throw), when present
-}
-
-/** A monster stat block (the two-table "C" layout), built when type === 'monster'. */
-export interface MonsterModel {
-	type: Said[]; // eyebrow, e.g. "Huge" + "Dragon (metallic)"
-	edition: string; // "5.5e"
-	cr: string;
-	ac: string;
-	initiative: string;
-	hp: string;
-	hpFormula: string; // "16d12 + 80" — for the dice roller
-	speed: string;
-	abilities: AbilityScore[];
-	hasSaves: boolean; // any save differs from its mod → show the save column
-	band: MetaCell[]; // Senses / Skills / Languages / Gear
-	defenses: MetaCell[]; // Resistances / Immunities / Vulnerabilities (accent)
-}
-
-/** A spell article (the "strip" layout: fixed-size effect block + casting cells). */
-export interface SpellModel {
-	edition: string;
-	ritual: boolean;
-	concentration: boolean;
-	resChip: 'hit' | 'save' | 'auto' | 'util'; // reuse the spell-list resolution pill colours
-	resLabel: SaidText; // "DEX save" | "Attack roll" | "Automatic" | "Utility"
-	dice: string; // "8d6" | "2d4" | "" (utility → grey "No roll")
-	dmgType: string; // "fire" | "healing" | ""
-	cells: MetaCell[]; // Casting / Range / Duration / Components
-	classes: string; // raw `classes` column (fallback when the access index isn't supplied)
-	/** Classes that can take the spell, from the reverse UNION access index (inline ∪ spell_lists),
-	 *  with provenance — `homebrew` = granted class-side (via spell_lists), not on the spell row. */
-	availableTo?: { name: string; homebrew: boolean }[];
-	higherLevel: string;
-	material: string;
-}
-
-/** A range cell with its metric beside it: a bare distance reads in the reader's units, anything
- *  longer ("Self (15-foot cone)") keeps its own words and gains the metres in parentheses. */
-const withMetric = (range: string): Said => {
-	const bare = /^\s*(\d+)\s*(?:feet|ft)\.?\s*$/i.exec(range);
-	if (bare) return distance(Number(bare[1]));
-	const m = range.match(/(\d+)\s*(?:feet|ft)\.?/i);
-	if (!m) return range;
-	const metric = metres(Number(m[1]));
-	return {
-		key: 'contentValue.rangeWithMetric',
-		values: { range, metres: metric },
-		fallback: `${range} (${metric} m)`,
-	};
-};
-
-const distance = (feet: number): SaidText => {
-	const metric = metres(feet);
-	return {
-		key: 'units.distance',
-		values: { feet, metres: metric },
-		fallback: `${feet} ft (${metric} m)`,
-	};
-};
 
 const RANGE_TAGS = [ITEM_TAG.range, ITEM_TAG.ammunition, ITEM_TAG.thrown];
 
@@ -223,77 +137,6 @@ function weaponRange(tags: ItemTags) {
 		[fieldLabel('long_range'), rangeValue(long)],
 	];
 	return { rangeTag, cells };
-}
-
-type SpellData = LoadedRowOf<'spell'>['data'];
-
-/** resolution → the short chip label (fallback "util"). */
-const RES_CHIP: Record<string, SpellModel['resChip']> = {
-	attack: 'hit',
-	save: 'save',
-	auto: 'auto',
-};
-
-/** resolution → the full label; a save shows its ability, through the key that already names it. */
-function resolutionLabel(res: string, saveAbility: string): SaidText {
-	if (res === 'save') return { key: `combat.roll.save.${saveAbility.toLowerCase()}` };
-	return { key: `spellResolution.${res === 'attack' || res === 'auto' ? res : 'utility'}` };
-}
-
-/** A spell's damage/heal dice + type, from the `damage` column ("8d6 fire") and nowhere else. Empty
- *  when the column is: a healing spell that never declares its die shows none, rather than the first
- *  die its prose happens to mention. */
-function spellDamage(d: SpellData): { dice: string; dmgType: string } {
-	const dm = (d.damage ?? '').match(/(\d+d\d+(?:\s*[+-]\s*\d+)?)\s*(.*)/);
-	if (!dm) return { dice: '', dmgType: '' };
-	return { dice: (dm[1] ?? '').replace(/\s/g, ''), dmgType: (dm[2] ?? '').trim() };
-}
-
-function buildSpell(
-	row: LoadedRowOf<'spell'>,
-	availableTo?: SpellModel['availableTo'],
-	locale = 'en',
-): SpellModel {
-	const d = row.data;
-	const res = d.resolution ?? 'none';
-	const { dice, dmgType } = spellDamage(d);
-	const components = (d.components ?? '').replace(/,/g, ' ').replace(/\s+/g, ' ').trim();
-	const conc = d.concentration ?? false;
-	return {
-		edition: (Array.isArray(d.systems) ? d.systems : [d.systems]).filter(Boolean).join('/'),
-		ritual: d.ritual ?? false,
-		concentration: conc,
-		resChip: RES_CHIP[res] ?? 'util',
-		resLabel: resolutionLabel(res, d.save_ability ?? ''),
-		dice,
-		dmgType,
-		cells: (
-			[
-				[fieldLabel('casting_time'), d.casting_time ?? ''],
-				[fieldLabel('range'), withMetric(d.range ?? '')],
-				[
-					fieldLabel('duration'),
-					conc && !/concentration/i.test(d.duration ?? '')
-						? {
-								key: 'contentValue.concentrationFor',
-								values: { duration: String(d.duration) },
-								fallback: `Concentration · ${String(d.duration)}`,
-							}
-						: (d.duration ?? ''),
-				],
-				[fieldLabel('components'), components],
-			] as MetaCell[]
-		).filter(([, v]) => v),
-		// the raw `classes` column: ids a pack wrote, so they are its words, not the app's
-		classes: (d.classes ?? '')
-			.split(',')
-			.map((c) => titleCase(c.trim()))
-			.filter(Boolean)
-			.join(', '),
-		...(availableTo ? { availableTo } : {}),
-		higherLevel: localized(d, 'higher_level', locale),
-		material: localized(d, 'material', locale),
-	};
 }
 
 /** Deep-link path to a compendium entry. `source` is IN the path (encoded) because a slug is unique
@@ -350,52 +193,6 @@ export interface DetailModel {
 	spell?: SpellModel; // present for type === 'spell' → dedicated spell layout
 }
 
-/** Build the dedicated monster stat block (vitals + abilities/saves + a derived band). */
-function buildMonster(row: LoadedRowOf<'monster'>): MonsterModel {
-	const d = row.data;
-	const s = (k: RowColumn<'monster'>) => (d[k] == null || d[k] === '' ? '' : String(d[k]));
-	const abilities: AbilityScore[] = ABILITY_IDS.map((a) => {
-		const score = Number(d[a]);
-		const raw = d[`${a}_save`];
-		const save = raw == null ? undefined : Number(raw);
-		return {
-			ab: a,
-			score,
-			mod: signed(abilityModifier(score)),
-			...(save == null ? {} : { save: signed(save) }),
-		};
-	});
-	const hasSaves = ABILITY_IDS.some((a) => {
-		const raw = d[`${a}_save`];
-		return raw != null && Number(raw) !== Math.floor((Number(d[a]) - 10) / 2);
-	});
-	const pair = (key: RowColumn<'monster'>): MetaCell[] =>
-		meaningful(d[key]) ? [[fieldLabel(key), cellText(d[key])]] : [];
-	return {
-		// a size is a closed vocabulary the app already names; a creature type is the row's own word
-		type: [
-			d.size ? { key: `creatureSize.${String(d.size)}`, fallback: titleCase(String(d.size)) } : '',
-			d.creature_type ? titleCase(String(d.creature_type)) : '',
-		].filter(Boolean),
-		edition: (Array.isArray(d.systems) ? d.systems : [d.systems]).filter(Boolean).join('/'),
-		cr: s('cr'),
-		ac: s('ac'),
-		initiative: s('initiative'),
-		hp: s('hp'),
-		hpFormula: s('hp_formula'),
-		speed: s('speed'),
-		abilities,
-		hasSaves,
-		band: [...pair('senses'), ...pair('skills'), ...pair('languages'), ...pair('gear')],
-		defenses: [
-			...pair('resistances'),
-			...pair('immunities'),
-			...pair('condition_immunities'),
-			...pair('vulnerabilities'),
-		],
-	};
-}
-
 /**
  * A `+1/+2/+3` row is one entry and three items, and its rarity is the rung's: the row's own
  * `rarity` can state only one of them, so where the ladder states each, the ladder is what is said —
@@ -424,7 +221,6 @@ export interface DetailContext {
 
 const NO_PROPERTY_ROWS: ReadonlyMap<string, LoadedRow> = new Map();
 
-/** Build the right-pane wiki detail model for a content row. */
 /** A subclass's features, as the one cell that says what the subclass is. */
 function subclassCells(
 	row: LoadedRow,
@@ -436,6 +232,64 @@ function subclassCells(
 	return words ? [[fieldLabel('features'), words]] : [];
 }
 
+/** "Level 3" + "Evocation", or "Cantrip". */
+const spellEyebrow = ({ level, school }: LoadedRowOf<'spell'>['data']): SaidText[] => [
+	Number(level) === 0
+		? { key: 'compendium.levelCantrip', fallback: 'Cantrip' }
+		: {
+				key: 'compendium.levelNth',
+				values: { level: Number(level) },
+				fallback: `Level ${String(level)}`,
+			},
+	...(school
+		? [
+				{
+					key: `spellSchool.${String(school).toLowerCase()}`,
+					fallback: titleCase(String(school)),
+				},
+			]
+		: []),
+];
+
+/** One column as a cell: its own words where the app has them, the raw value where it does not. */
+function columnCell(
+	column: string,
+	raw: unknown,
+	from: { from: LoadedRow; graph: ContentGraph | null | undefined; locale: string },
+): MetaCell {
+	const label = fieldLabel(column);
+	const value =
+		columnWords(column, raw, from) ??
+		(asText(raw) === 'true' ? { key: 'contentValue.yes', fallback: 'Yes' } : cellText(raw));
+	const links = columnLinks(column, raw, from);
+	return links ? [label, value, [], links] : [label, value];
+}
+
+/** Every column that is neither identity nor prose, as label and value. */
+function metaCells(
+	row: LoadedRow,
+	of: Required<Pick<DetailContext, 'locale' | 'propertyRows'>> & {
+		graph: DetailContext['graph'] | undefined;
+	},
+): MetaCell[] {
+	const { locale, propertyRows, graph } = of;
+	const rungCells = rarityRungCells(row.data);
+	const skip = new Set([...COMMON, ...(rungCells.length ? ['rarity', 'bonus_choice'] : [])]);
+	const range =
+		row.type === 'item' && row.data.category === 'weapon'
+			? weaponRange(graph ? resolveItem(graph, row).tags : parseItemTags(row.data.tags))
+			: undefined;
+	const cells = Object.entries(row.data)
+		.filter(([k, v]) => !skip.has(k) && !columnHidden(k) && !PROSE_LOC.test(k) && meaningful(v))
+		.flatMap(([k, v]): MetaCell[] => {
+			if (k === 'tags') return tagCells(v, propertyRows, locale, range);
+			if (k === 'cost') return [[fieldLabel(k), costSaid(v)]];
+			return [columnCell(k, v, { from: row, graph, locale })];
+		});
+	return [...cells, ...(range?.cells ?? []), ...rungCells, ...subclassCells(row, graph, locale)];
+}
+
+/** Build the right-pane wiki detail model for a content row. */
 export function buildDetail(
 	row: LoadedRow,
 	type: ContentType,
@@ -462,61 +316,15 @@ export function buildDetail(
 	};
 	if (row.type === 'monster')
 		return { ...common, eyebrow: [], meta: [], higherLevel: '', monster: buildMonster(row) };
-	if (row.type === 'spell') {
-		const spell = row.data;
+	if (row.type === 'spell')
 		return {
 			...common,
-			eyebrow: [
-				Number(spell.level) === 0
-					? { key: 'compendium.levelCantrip', fallback: 'Cantrip' }
-					: {
-							key: 'compendium.levelNth',
-							values: { level: Number(spell.level) },
-							fallback: `Level ${String(spell.level)}`,
-						},
-				...(spell.school
-					? [
-							{
-								key: `spellSchool.${String(spell.school).toLowerCase()}`,
-								fallback: titleCase(String(spell.school)),
-							},
-						]
-					: []),
-			],
+			eyebrow: spellEyebrow(row.data),
 			meta: [],
 			higherLevel: localized(d, 'higher_level', locale),
 			spell: buildSpell(row, availableTo, locale),
 		};
-	}
-	// generic types carry no ability-score columns (only monster does, handled above), so the meta
-	// grid is the whole story here — every non-identity, non-prose column becomes a k/v cell.
-	const rungCells = rarityRungCells(d);
-	const skip = new Set([...COMMON, ...(rungCells.length ? ['rarity', 'bonus_choice'] : [])]);
-	const range =
-		row.type === 'item' && row.data.category === 'weapon'
-			? weaponRange(graph ? resolveItem(graph, row).tags : parseItemTags(row.data.tags))
-			: undefined;
-	const meta = Object.entries(d)
-		.filter(([k, v]) => !skip.has(k) && !columnHidden(k) && !PROSE_LOC.test(k) && meaningful(v))
-		.flatMap(([k, v]): MetaCell[] =>
-			k === 'tags'
-				? tagCells(v, propertyRows, locale, range)
-				: k === 'cost'
-					? [[fieldLabel(k), costSaid(v)]]
-					: [
-							((): MetaCell => {
-								const label = fieldLabel(k);
-								const value =
-									columnWords(k, v, { from: row, graph, locale }) ??
-									(asText(v) === 'true'
-										? { key: 'contentValue.yes', fallback: 'Yes' }
-										: cellText(v));
-								const links = columnLinks(k, v, { from: row, graph, locale });
-								return links ? [label, value, [], links] : [label, value];
-							})(),
-						],
-		)
-		.concat(range?.cells ?? [], rungCells, subclassCells(row, graph, locale));
+	const meta = metaCells(row, { locale, propertyRows, graph });
 	return {
 		...common,
 		eyebrow: [{ key: `contentType.${type}`, fallback: titleCase(type) }],

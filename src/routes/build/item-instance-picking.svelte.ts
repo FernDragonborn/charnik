@@ -65,7 +65,12 @@ export interface InstanceAsk {
 /** The question asked AGAIN from a carried row: by the book's own name (`heading`) — the row's
  *  name carries the answer being changed — and holding the answers it has. */
 export function askAgain(
-	entry: { item: string; base?: string | undefined; bonus?: number | undefined; choice?: string | undefined },
+	entry: {
+		item: string;
+		base?: string | undefined;
+		bonus?: number | undefined;
+		choice?: string | undefined;
+	},
 	heading: string,
 	questions: InstanceQuestions,
 	anchor: HTMLElement,
@@ -103,7 +108,9 @@ export class InstancePicking {
 			const tiered = scope.graph
 				.list('item', { system: scope.system })
 				.filter((row) => scope.isActive(row) && parseBonusChoices(row.data.bonus_choice).length)
-				.sort((a, b) => localizedName(a, scope.locale).localeCompare(localizedName(b, scope.locale)));
+				.sort((a, b) =>
+					localizedName(a, scope.locale).localeCompare(localizedName(b, scope.locale)),
+				);
 			return tiered.length ? { key: INSTANCE_SECTION, label: labels.tiered, rows: tiered } : null;
 		}
 		const rows = instancesForQuery(scope, query).flatMap((match) => {

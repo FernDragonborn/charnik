@@ -15,7 +15,9 @@
 	/** What a filled slot did, in one line — an ASI names the abilities it raised. */
 	function asiSummary(key: string): string {
 		const boost = b.feats.asiBoostFor(key);
-		const parts = ABILITIES.filter((a) => boost[a]).map((a) => `${abilityShortLabel(a, $_)} +${boost[a]}`);
+		const parts = ABILITIES.filter((a) => boost[a]).map(
+			(a) => `${abilityShortLabel(a, $_)} +${boost[a]}`,
+		);
 		return parts.length ? parts.join(' · ') : $_('build.feats.asiNothing');
 	}
 </script>
@@ -29,7 +31,7 @@
 		{#if b.feats.choiceKeys.length}
 			<span class="trail" class:open={b.feats.filledSlots < b.feats.choiceKeys.length}>
 				{$_('build.feats.slotsFilled', {
-					values: { filled: b.feats.filledSlots, total: b.feats.choiceKeys.length }
+					values: { filled: b.feats.filledSlots, total: b.feats.choiceKeys.length },
 				})}
 			</span>
 		{/if}
@@ -47,9 +49,9 @@
 					class="slot featrow"
 					class:empty={!chosen}
 					class:active={b.inspector.isOpen({ id: 'feat', slotKey: SPECIES_SLOT_KEY, level: 1 })}
-					data-inspected={b.inspector.isOpen({ id: 'feat', slotKey: SPECIES_SLOT_KEY, level: 1 }) || undefined}
-					onclick={() =>
-						b.inspector.toggle({ id: 'feat', slotKey: SPECIES_SLOT_KEY, level: 1 })}
+					data-inspected={b.inspector.isOpen({ id: 'feat', slotKey: SPECIES_SLOT_KEY, level: 1 }) ||
+						undefined}
+					onclick={() => b.inspector.toggle({ id: 'feat', slotKey: SPECIES_SLOT_KEY, level: 1 })}
 				>
 					<span class="lvl" class:done={!!chosen}>{$_('build.feats.fromSpecies')}</span>
 					<span class="ftext">
@@ -96,12 +98,16 @@
 					class="slot featrow"
 					class:empty={!chosen}
 					class:active={b.inspector.isOpen({ id: 'feat', slotKey: slot.key, level: slot.level })}
-					data-inspected={b.inspector.isOpen({ id: 'feat', slotKey: slot.key, level: slot.level }) || undefined}
+					data-inspected={b.inspector.isOpen({
+						id: 'feat',
+						slotKey: slot.key,
+						level: slot.level,
+					}) || undefined}
 					onclick={() => b.inspector.toggle({ id: 'feat', slotKey: slot.key, level: slot.level })}
 				>
-					<span class="lvl" class:done={!!chosen}
-						>{multi ? `${slot.className.slice(0, 3)} ` : ''}L{slot.level}</span
-					>
+					<span class="lvl" class:done={!!chosen}>
+						{multi ? `${slot.className.slice(0, 3)} ` : ''}L{slot.level}
+					</span>
 					<span class="ftext">
 						{#if chosen === ASI}
 							<b>{$_('build.feats.asi')}</b>
@@ -111,9 +117,9 @@
 							<span class="clamp-2">{rowText(b.row(chosen))}</span>
 						{:else}
 							<b>{'feature' in slot ? slot.feature : $_('build.notChosen')}</b>
-							<span class="clamp-2"
-								>{$_('feature' in slot ? 'build.feats.grantHint' : 'build.feats.notChosenHint')}</span
-							>
+							<span class="clamp-2">
+								{$_('feature' in slot ? 'build.feats.grantHint' : 'build.feats.notChosenHint')}
+							</span>
 						{/if}
 					</span>
 				</button>

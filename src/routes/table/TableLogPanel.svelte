@@ -38,10 +38,10 @@
 				<button
 					type="button"
 					class="pill-btn"
-					class:accent={table.rollsTo === to}
+					class:accent={table.publishing.rollsTo === to}
 					role="radio"
-					aria-checked={table.rollsTo === to}
-					onclick={() => (table.rollsTo = to)}
+					aria-checked={table.publishing.rollsTo === to}
+					onclick={() => (table.publishing.rollsTo = to)}
 				>
 					{$_(`table.log.audience.${seat}.${to}`)}
 				</button>

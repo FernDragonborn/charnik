@@ -3,7 +3,7 @@ import { ISSUE_KEY } from '../effects/token-parser';
 import { MemoryStorage } from '../storage/memory';
 import { loadContent, type ContentGraph } from '../content/loader';
 import { deriveSheet } from './derive';
-import { canCastAsRitual, casterForSpell } from './spellcasting';
+import { canCastAsRitual, casterForSpell } from './spell-attribution';
 import { buildSpellGroups } from '../combat/spells';
 import { characterSchema, newCharacter, type Character, classRow } from './schema';
 import { loadPacks } from '../../test-support/real-content';

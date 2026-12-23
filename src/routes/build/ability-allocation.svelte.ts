@@ -40,8 +40,8 @@ import { signed } from '#lib/util/format.ts';
 import { toggleCapped, ORIGIN_SLOT_KEY } from './draft';
 import { ASI } from './rows';
 import type { DraftState, EditContext } from './draft';
+import type { OriginPicks } from './origin-picks.svelte';
 import type { FeatSlots } from './feat-slots.svelte';
-import type { LoadedRowByType } from '#lib/content/loader.ts';
 
 /** Where a single point in an ability came from — the parts of the provenance line an ability row
  *  shows. Numbers, not a sentence: the component translates it (the module stays locale-free). */
@@ -60,18 +60,19 @@ export interface AbilityProvenance {
  *  passes `$_`. Parts that contributed nothing are left out; a bare "base N" is the common case. */
 export function abilityProvenanceText(
 	p: AbilityProvenance,
-	t: (key: string, options?: { values?: Record<string, string | number> }) => string
+	t: (key: string, options?: { values?: Record<string, string | number> }) => string,
 ): string {
 	const parts = [t('build.abilities.provenanceBase', { values: { score: p.base } })];
-	if (p.boost) parts.push(t('build.abilities.provenanceBoost', { values: { amount: signed(p.boost) } }));
+	if (p.boost)
+		parts.push(t('build.abilities.provenanceBoost', { values: { amount: signed(p.boost) } }));
 	if (p.other)
 		parts.push(
 			t(
 				p.carrier === BOOST_CARRIER.species
 					? 'build.abilities.provenanceSpecies'
 					: 'build.abilities.provenanceOther',
-				{ values: { amount: signed(p.other) } }
-			)
+				{ values: { amount: signed(p.other) } },
+			),
 		);
 	return parts.join(' · ');
 }
@@ -89,9 +90,7 @@ export interface AbilityAllocationHost {
 	draft: DraftState;
 	edit: EditContext | null;
 	feats: FeatSlots;
-	backgroundRow: LoadedRowByType<'background'> | undefined;
-	speciesRow: LoadedRowByType<'species'> | undefined;
-	speciesOptionRow: LoadedRowByType<'species_option'> | undefined;
+	origin: OriginPicks;
 }
 
 export class AbilityAllocation {
@@ -148,7 +147,8 @@ export class AbilityAllocation {
 				return;
 			}
 		} else {
-			const bounds = MANUAL_SCORE_BOUNDS[isStrictIn(this.host().draft, 'abilities') ? 'strict' : 'free'];
+			const bounds =
+				MANUAL_SCORE_BOUNDS[isStrictIn(this.host().draft, 'abilities') ? 'strict' : 'free'];
 			if (cur + dir < bounds.min || cur + dir > bounds.max) {
 				toast(t('build.abilities.scoreBounds', bounds));
 				return;
@@ -184,7 +184,10 @@ export class AbilityAllocation {
 	get backgroundBoostsOwed(): number {
 		if (this.host().edit || this.boostCarrier !== BOOST_CARRIER.background) return 0;
 		if (!this.backgroundBoostChoices.length) return 0;
-		return Math.max(boostPickCount(this.host().draft.boostShape) - this.host().draft.boostPicks.length, 0);
+		return Math.max(
+			boostPickCount(this.host().draft.boostShape) - this.host().draft.boostPicks.length,
+			0,
+		);
 	}
 	/** ASI slots taken as an improvement with abilities still to choose: +2 asks for one, +1/+1 two. */
 	get asiPicksOwed(): { level: number; className: string; owed: number }[] {
@@ -194,7 +197,11 @@ export class AbilityAllocation {
 			.map((s) => {
 				const alloc = draft.slotAsi[s.key];
 				const wanted = alloc?.shape === '2' ? 1 : 2;
-				return { level: s.level, className: s.className, owed: wanted - (alloc?.picks.length ?? 0) };
+				return {
+					level: s.level,
+					className: s.className,
+					owed: wanted - (alloc?.picks.length ?? 0),
+				};
 			})
 			.filter((s) => s.owed > 0);
 	}
@@ -207,15 +214,20 @@ export class AbilityAllocation {
 	// --- the species' "+N to M of your choice" ASI (5e Half-Elf) ----------------
 	/** The free-choice shape the species or its sub-option offers, if any (e.g. `1x2`). */
 	get speciesBoostChoice(): { amount: number; count: number } | null {
-		const row = this.host().speciesOptionRow ?? this.host().speciesRow;
+		const row = this.host().origin.speciesOptionRow ?? this.host().origin.speciesRow;
 		return parseSpeciesBoostChoice(
-			String(this.host().speciesOptionRow?.data.boost_choice || row?.data.boost_choice || ''),
+			String(
+				this.host().origin.speciesOptionRow?.data.boost_choice || row?.data.boost_choice || '',
+			),
 		);
 	}
 	/** Abilities the species' FIXED ASI already raised — excluded from the choice, because 5e
 	 *  Half-Elf's +1/+1 goes to two abilities OTHER than the +2 CHA. */
 	get speciesFixedAbilities(): ReadonlySet<Ability> {
-		return speciesFixedAbilities([this.host().speciesRow, this.host().speciesOptionRow]);
+		return speciesFixedAbilities([
+			this.host().origin.speciesRow,
+			this.host().origin.speciesOptionRow,
+		]);
 	}
 	/** What the free choice may be spent on: all six minus the fixed-boosted ones. */
 	get speciesBoostAbilities(): Ability[] {
@@ -234,8 +246,8 @@ export class AbilityAllocation {
 		return boostCarrier(this.host().draft.system);
 	}
 	get backgroundBoostChoices(): Ability[] {
-		return splitList(this.host().backgroundRow?.data.ability_choices).filter((a): a is Ability =>
-			(ABILITIES as readonly string[]).includes(a),
+		return splitList(this.host().origin.backgroundRow?.data.ability_choices).filter(
+			(a): a is Ability => (ABILITIES as readonly string[]).includes(a),
 		);
 	}
 	/** JUST the 5.5e background boost allocation (for the background chips — so an ASI boost doesn't
@@ -317,7 +329,7 @@ export class AbilityAllocation {
 		this.host().draft.boostPicks = toggleCapped(
 			this.host().draft.boostPicks,
 			ab,
-			boostPickCount(this.host().draft.boostShape)
+			boostPickCount(this.host().draft.boostShape),
 		);
 	};
 
@@ -332,7 +344,7 @@ export class AbilityAllocation {
 			base,
 			boost,
 			other: (derivedTotal ?? base) - base - boost,
-			carrier: this.boostCarrier
+			carrier: this.boostCarrier,
 		};
 	};
 }

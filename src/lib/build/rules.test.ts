@@ -13,7 +13,7 @@ import {
 	baseAbilities,
 	POINT_BUY_BUDGET,
 	POINT_BUY_MIN,
-	POINT_BUY_MAX
+	POINT_BUY_MAX,
 } from './rules';
 import { ABILITIES } from '../character/schema';
 
@@ -50,13 +50,14 @@ describe('point_buy', () => {
 		const score = fc.integer({ min: POINT_BUY_MIN, max: POINT_BUY_MAX });
 		fc.assert(
 			fc.property(fc.tuple(score, score, score, score, score, score), (vals) => {
-				const a = Object.fromEntries(
-					ABILITIES.map((ab, i) => [ab, vals[i]])
-				) as Record<(typeof ABILITIES)[number], number>;
+				const a = Object.fromEntries(ABILITIES.map((ab, i) => [ab, vals[i]])) as Record<
+					(typeof ABILITIES)[number],
+					number
+				>;
 				// spent is a pure function of scores; it must be ≥0 and match the manual sum
 				const manual = ABILITIES.reduce((n, ab) => n + pointBuyCost(a[ab]), 0);
 				return pointsSpent(a) === manual && manual >= 0;
-			})
+			}),
 		);
 	});
 });

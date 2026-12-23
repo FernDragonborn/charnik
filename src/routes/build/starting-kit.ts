@@ -59,7 +59,11 @@ export type WieldKind = WornSlot | typeof WIELDED_CATEGORY;
 
 /** Equip what a kit just handed over: a weapon always, a suit or shield only into a free slot —
  *  a second suit is carried, not worn over the first. */
-function readyForUse(inventory: InventoryEntry[], added: readonly InventoryEntry[], scope: KitScope) {
+function readyForUse(
+	inventory: InventoryEntry[],
+	added: readonly InventoryEntry[],
+	scope: KitScope,
+) {
 	const slotOf = (entry: InventoryEntry) => {
 		const kind = scope.wieldAs(entry.item);
 		return kind === WIELDED_CATEGORY ? undefined : kind;
@@ -177,7 +181,10 @@ export function dropKit(draft: DraftState, source: KitSource): void {
 }
 
 /** The coins the taken alternatives hand over, by coin id. */
-export function takenCoins(kit: TakenKit | undefined, lines: readonly KitLine[]): Record<string, number> {
+export function takenCoins(
+	kit: TakenKit | undefined,
+	lines: readonly KitLine[],
+): Record<string, number> {
 	const out: Record<string, number> = {};
 	if (!kit) return out;
 	lines.forEach((line, l) => {

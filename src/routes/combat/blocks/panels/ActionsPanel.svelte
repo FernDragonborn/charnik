@@ -64,8 +64,8 @@
 		'shove',
 	];
 	const EXAMPLE_ACTION_IDS: readonly string[] = ['dash', 'dodge', 'hide'];
-	type FeatureRoll = (typeof combat.featureRolls)[number];
-	type SpendOption = (typeof combat.resourceOptions)[number];
+	type FeatureRoll = (typeof combat.granted.featureRolls)[number];
+	type SpendOption = (typeof combat.granted.resourceOptions)[number];
 	type ActionRow =
 		| { kind: typeof ROW_KIND.action; id: string; a: StandardAction }
 		| { kind: typeof ROW_KIND.roll; id: string; r: FeatureRoll }
@@ -78,21 +78,21 @@
 		combat.layout.ordered(
 			ROW_PANEL.actions,
 			[
-				...combat.visibleActions
+				...combat.actionList.visibleActions
 					.filter((a) => a.byDefault === ACTION_DEFAULT.shown)
 					.map((a): ActionRow => ({ kind: ROW_KIND.action, id: a.id, a })),
-				...combat.featureRolls.map((r): ActionRow => ({
+				...combat.granted.featureRolls.map((r): ActionRow => ({
 					kind: ROW_KIND.roll,
 					id: `roll:${r.id}:${r.source}`,
 					r,
 				})),
-				...combat.resourceOptions.map((o): ActionRow => ({
+				...combat.granted.resourceOptions.map((o): ActionRow => ({
 					kind: ROW_KIND.spend,
 					id: `spend:${o.id}`,
 					o,
 				})),
 				// a row the character starts without goes after everything the character actually has
-				...combat.visibleActions
+				...combat.actionList.visibleActions
 					.filter((a) => a.byDefault === ACTION_DEFAULT.hidden)
 					.map((a): ActionRow => ({ kind: ROW_KIND.action, id: a.id, a })),
 			],
@@ -154,7 +154,7 @@
 	let standardOpen = $state(false);
 	const closeStandard = () => (standardOpen = false);
 	const chooseStandard = (action: StandardAction, swing: RollSwing = ROLL_SWING.straight) => {
-		combat.actionClick(action, swing);
+		combat.actionList.actionClick(action, swing);
 		closeStandard();
 	};
 	const nameOf = (row: ActionRow) =>
@@ -167,7 +167,7 @@
 	/** The spells a bonus action or a reaction casts, by their group: what the character can do with
 	 *  one is asked here, and a caster's answer is mostly spells. Unprepared ones stay in Spells. */
 	const spellsOf = $derived.by(() => {
-		const ready = combat.spellGroups
+		const ready = combat.spellList.spellGroups
 			.flatMap((group) => group.rows)
 			.filter((row) => row.prepState || row.level === 0);
 		const refs = (icon: 'bonus' | 'react') => [
@@ -186,7 +186,7 @@
 				const check = a.skill ? combat.sheet?.skills[a.skill] : undefined;
 				const perform = (input: Event | RollSwing) => {
 					if (inStandardSheet) chooseStandard(a, typeof input === 'number' ? input : undefined);
-					else combat.actionClick(a, input);
+					else combat.actionList.actionClick(a, input);
 				};
 				spec = {
 					title,
@@ -203,7 +203,9 @@
 				spec = {
 					title,
 					why: [row.r.formula, row.r.source].join('\n'),
-					acts: [{ label: $_('combat.rowMenu.roll'), run: () => combat.rollFeature(row.r) }],
+					acts: [
+						{ label: $_('combat.rowMenu.roll'), run: () => combat.granted.rollFeature(row.r) },
+					],
 				};
 				break;
 			case ROW_KIND.spend:
@@ -233,8 +235,8 @@
 			: '';
 	};
 	const perform = (row: ActionRow, event: MouseEvent): void => {
-		if (row.kind === ROW_KIND.action) combat.actionClick(row.a, event);
-		else if (row.kind === ROW_KIND.roll) combat.rollFeature(row.r);
+		if (row.kind === ROW_KIND.action) combat.actionList.actionClick(row.a, event);
+		else if (row.kind === ROW_KIND.roll) combat.granted.rollFeature(row.r);
 		else combat.activateResourceOption(row.o);
 	};
 	const textOf = (row: ActionRow): string => {
