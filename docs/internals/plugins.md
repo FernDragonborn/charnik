@@ -3,7 +3,7 @@
 > **STATUS: IMPLEMENTED (`api: 1`, passive-only).** This document is the normative spec AND the
 > plugin-author documentation. Implementation: `src/lib/effects/plugin-registry.ts` (token
 > pre-pass + host-side validation), `plugin-sandbox.ts` (the QuickJS-ng sandbox),
-> `plugin-host.ts` (discovery + consent), Settings ▸ Plugins (lifecycle UI). The §9 examples run
+> `plugin-host.ts` (discovery + consent), Settings ▸ Books & packs (lifecycle UI). The §9 examples run
 > verbatim as integration tests (`plugin-sandbox.test.ts`). Where this document and code
 > disagree, THIS document wins — or gets amended first. Security requirements live in the
 > PLG-SEC checklist in plan.md; this spec restates the author-visible consequences.
@@ -47,7 +47,7 @@ naming each plugin the character's own tokens call for and are not getting, with
 says what stands in the way (`effects/plugin-needs.ts` ▸ `PLUGIN_NEED`): not installed, not
 reviewed, its code changed, disabled, every plugin switched off, its folder unloadable, it ran and
 gave nothing usable — or, on the web demo, that plugins run in the desktop app only. It is read off
-the derive's issues, so it is true of the character on screen, and it links to Settings ▸ Plugins
+the derive's issues, so it is true of the character on screen, and it links to Settings ▸ Books & packs
 wherever there is something there to do. `/dev/plugins` renders every state.
 
 A plugin token may carry an L2 condition guard like any other token
@@ -83,7 +83,7 @@ inside a pack grants nothing: consent (§6) is per-plugin and hash-pinned either
 
 **A namespace is globally unique**, because `plugin:<namespace>:<handlerName>` is how content
 refers to a handler (§1) and a token cannot name a pack. A second claimant is therefore *reported*
-as a broken entry in Settings ▸ Plugins, never silently shadowed — a plugin that mysteriously
+as a broken entry in Settings ▸ Books & packs, never silently shadowed — a plugin that mysteriously
 isn't running is worse than one that says why.
 
 `plugin.json` (validated strictly; unknown keys rejected):
@@ -368,7 +368,7 @@ down with it.
 1. **Install** = put the folder under `<dataDir>/plugins/`, or install a content pack that carries
    one in its own `plugins/` subfolder (§2). Discovery is automatic for both; uninstalling a pack
    takes its plugins with it, because they are inside it.
-2. **Everything is disabled by default.** Enabling happens per plugin in Settings → Plugins, in
+2. **Everything is disabled by default.** Enabling happens per plugin in Settings ▸ Books & packs, in
    two steps: a review dialog showing the manifest, then **the consent itself, which is a native
    dialog raised by Rust**. A modal the page draws can be pressed by the page, so the review is
    where a person reads and the native dialog is where permission is given. It names the namespace

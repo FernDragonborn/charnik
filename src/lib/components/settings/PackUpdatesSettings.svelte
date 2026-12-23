@@ -3,6 +3,7 @@
 	// only; APPLYING is always the button, never automatic (docs/internals/security.md §7). The manual check
 	// deliberately bypasses the once-a-day throttle, because "I want to test this one" is the real
 	// use. Desktop-only: the web build serves the content of its own deploy.
+	import SegmentedChoice from '../SegmentedChoice.svelte';
 	import { _ } from '#lib/i18n/index.ts';
 	import { toast, toastFailure, sayIfFails } from '#lib/toast/toast.ts';
 	import { submitOnEnter } from '#lib/actions/submitOnEnter.ts';
@@ -141,10 +142,7 @@
 		content.graph?.rows.filter((row) => row.root === `content/${pack}`).length ?? 0;
 </script>
 
-<section class="sec-head">
-	<h2>{$_('settings.packs.title')}</h2>
-	<p class="sec-note">{$_('settings.packs.desc')}</p>
-</section>
+<p class="sec-note">{$_('settings.packs.desc')}</p>
 
 {#if !updates.supported}
 	<p class="empty">{$_('settings.packs.desktopOnly')}</p>
@@ -152,15 +150,17 @@
 	<div class="setting-row">
 		<span class="setting-label">{$_('settings.packs.mode')}</span>
 		<div class="setting-options">
-			{#each modes as mode (mode)}
-				<button
-					class="pill-btn"
-					class:accent={packConfig.updates === mode}
-					onclick={() => setUpdateMode(mode)}
-				>
-					{$_(`settings.packs.modes.${mode}`)}
-				</button>
-			{/each}
+			<SegmentedChoice
+				label={$_('settings.packs.mode')}
+				value={packConfig.updates}
+				choices={modes.map((id) => ({ id, label: $_(`settings.packs.modes.${id}`) }))}
+				onpick={setUpdateMode}
+			/>
+		</div>
+	</div>
+	<div class="setting-row check-row">
+		<span class="setting-label"></span>
+		<div class="setting-options">
 			<button
 				class="pill-btn"
 				disabled={updates.checking}
@@ -575,6 +575,11 @@
 {/if}
 
 <style>
+	/* the action that belongs to the choice above it, so no line parts them */
+	.check-row {
+		border-top: 0;
+		padding-top: 0;
+	}
 	.list-label {
 		margin: var(--space-4) 0 0;
 		font-size: var(--font-size-xs);

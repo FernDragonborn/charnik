@@ -8,6 +8,8 @@
 	import Icon from '../Icon.svelte';
 	import { _ } from '#lib/i18n/index.ts';
 	import { toastFailure } from '#lib/toast/toast.ts';
+	import { concernsPlayer, isPlayersFile, isPlayersPack } from '#lib/content/problem-owner.ts';
+	import SegmentedChoice from '../SegmentedChoice.svelte';
 	import { sayText } from '#lib/util/say.ts';
 	import { content } from '#lib/content/store.svelte.ts';
 	import { deriveHealth } from '#lib/character/health.svelte.ts';
@@ -25,11 +27,18 @@
 	import { detectPlatform, Platform } from '#lib/storage/provider.ts';
 	import Switch from '#lib/components/Switch.svelte';
 
+	// a gap in a pack Charnik ships is not the player's to mend, so it waits behind the wider scope
+	const SCOPES = ['mine', 'all'] as const;
+	let scope = $state<(typeof SCOPES)[number]>('mine');
+	const all = $derived(scope === 'all');
+
 	const graph = $derived(content.graph);
-	const issues = $derived(graph?.issues ?? []);
+	const issues = $derived((graph?.issues ?? []).filter((i) => all || concernsPlayer(i)));
 	const errors = $derived(issues.filter((i) => i.level === 'error'));
 	const warnings = $derived(issues.filter((i) => i.level === 'warn'));
-	const metaIssues = $derived(graph?.metaIssues ?? []);
+	const metaIssues = $derived(
+		(graph?.metaIssues ?? []).filter((m) => all || isPlayersFile(m.file)),
+	);
 	const driftItems = $derived(graph?.driftItems ?? []);
 	const adoptedFiles = $derived(graph?.adoptedFiles ?? []);
 	// authoring-slip warnings in effect tokens (mixed-type if(), unusual die) — spec-promised soft
@@ -37,7 +46,7 @@
 	const tokenLints = $derived.by(() => {
 		if (!graph) return [];
 		const out: { id: string; message: string }[] = [];
-		for (const row of graph.rows)
+		for (const row of graph.rows.filter((r) => all || isPlayersPack(r.root)))
 			for (const w of lintEffectTokens(tokensOf(row))) out.push({ id: row.id, message: w });
 		return out;
 	});
@@ -56,7 +65,7 @@
 				...levelLadderIssues(graph, system),
 			])
 				seen.set(issue.file + issue.id + issue.key, issue);
-		return [...seen.values()];
+		return [...seen.values()].filter((j) => all || isPlayersFile(j.file));
 	});
 	const deriveIssues = $derived(deriveHealth.issues);
 	// a plugin token that degraded (broken/over-budget/auto-disabled) — offer a one-click retry that
@@ -113,6 +122,17 @@
 	const canEditContent = detectPlatform() === Platform.Desktop;
 </script>
 
+{#snippet scopeChoice()}
+	<div class="scope">
+		<SegmentedChoice
+			label={$_('settings.health.scopeLabel')}
+			value={scope}
+			choices={SCOPES.map((id) => ({ id, label: $_(`settings.health.scope.${id}`) }))}
+			onpick={(id) => (scope = id)}
+		/>
+	</div>
+{/snippet}
+
 <section class="health">
 	<header class="sec-head">
 		<h2>{$_('settings.health.title')}</h2>
@@ -136,11 +156,13 @@
 	{#if !graph}
 		<p class="muted">{$_('settings.health.loading')}</p>
 	{:else if total === 0}
+		{@render scopeChoice()}
 		<div class="all-clear">
 			<Icon name="check" size={13} />
-			{$_('settings.health.allClear')}
+			{$_(all ? 'settings.health.allClear' : 'settings.health.mineClear')}
 		</div>
 	{:else}
+		{@render scopeChoice()}
 		<div class="counts">
 			<span class="count err" class:zero={errors.length === 0}>
 				{$_('settings.health.countErrors', { values: { count: errors.length } })}
@@ -302,6 +324,9 @@
 </section>
 
 <style>
+	.scope {
+		margin-bottom: var(--space-3);
+	}
 	.editing-mode {
 		display: flex;
 		align-items: flex-start;

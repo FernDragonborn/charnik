@@ -154,10 +154,10 @@ const ROUTES = [
 	},
 	{ path: '/spellbook', wait: 'main', states: [{ name: 'spellbook' }] },
 	{ path: '/settings', wait: 'h1', states: [{ name: 'settings' }] },
-	// the source list is on the Content tab, which the base /settings shot never reaches — and `?tab=`
+	// the source list is in Books & packs, which the base /settings shot never reaches — and `?tab=`
 	// makes it a plain URL, so no interaction is needed to get there. Second state expands one pack,
 	// the only way the per-file switches are ever seen.
-	// the theme cards + the data pane, the two settings tabs with UI of their own and no dev route.
+	// the theme cards + the data pane, the two settings panels with UI of their own and no dev route.
 	// The other three (health, collisions, plugins) are deliberately NOT here: on real content they
 	// render an all-clear line or a "desktop only" note, and their populated shapes are already
 	// covered by /dev/health and /dev/plugins.

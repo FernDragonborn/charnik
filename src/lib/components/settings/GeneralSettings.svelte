@@ -1,18 +1,11 @@
 <script lang="ts">
-	import { resolve } from '$app/paths';
 	import { sayIfFails, toast } from '#lib/toast/toast.ts';
-	// Appearance & language settings: theme, UI locale, the compendium/search edition filter — and
-	// the one RULE option that lives here, because it is a table's house ruling rather than a
-	// character's: how a crit doubles damage.
-	// All bind straight to the `app` store — which persists to localStorage and is mirrored onto
-	// <html> by the root layout — so a choice here is live AND survives a reload. (The system a NEW
-	// character is built under is chosen on the Build page, not here.)
+	// Language, type size, movement and the finger's hold. All bind straight to the `app` store, which
+	// persists to localStorage and is mirrored onto <html> by the root layout, so a choice is live and
+	// survives a reload. The language file's own explanation stands in the window that adds one.
 	import Icon from '../Icon.svelte';
 	import { provenance } from '#lib/actions/provenance.ts';
-	import { app, type SystemId } from '#lib/stores/app.svelte.ts';
-	import { THEME_KIND, type ThemeKind } from '#lib/styles/theme-choice.ts';
-	import ThemeModeSwitch from './ThemeModeSwitch.svelte';
-	import { SYSTEMS, SYSTEM_LABELS } from '#lib/rules/pipeline.ts';
+	import { app } from '#lib/stores/app.svelte.ts';
 	import { _, type LocaleMeta } from '#lib/i18n/index.ts';
 	import {
 		addLocaleFile,
@@ -21,21 +14,15 @@
 		removeLocale,
 	} from '#lib/i18n/dropped-locales.svelte.ts';
 	import ConfirmDialog from '../ConfirmDialog.svelte';
+	import DialogShell from '../DialogShell.svelte';
+	import SegmentedChoice from '../SegmentedChoice.svelte';
 	import { getUserStorage } from '#lib/storage/provider.ts';
-	import { CRIT_METHOD, type CritMethod } from '#lib/rules/dice.ts';
 	import { REDUCE_MOTION_CHOICES } from '#lib/util/motion.ts';
 	import { TOUCH_HOLD_CHOICES } from '#lib/util/touch-hold.ts';
 	import { TEXT_SIZE_CHOICES } from '#lib/util/text-size.ts';
 
-	// a closed vocabulary: the id is the fact, and its name and hint are catalog entries derived from
-	// it, so a method is spelled in exactly one place (docs/internals/ui.md ▸ Strings live in the catalogs)
-	const CRIT_METHODS: CritMethod[] = [CRIT_METHOD.classic, CRIT_METHOD.loyal];
-
-	const nameOfPick = (id: string, kind: ThemeKind): string =>
-		app.customThemes.find((theme) => theme.id === id)?.name ??
-		$_(`settings.themes.builtInName.${kind}`);
-
 	let localeInput = $state<HTMLInputElement>();
+	let adding = $state(false);
 	let removing = $state<LocaleMeta | null>(null);
 
 	async function onLocaleFile(e: Event) {
@@ -43,6 +30,7 @@
 		const file = input.files?.[0];
 		input.value = ''; // the same file may be picked again after it is fixed
 		if (!file) return;
+		adding = false;
 		const added = await addLocaleFile(getUserStorage(), file.name, await file.text());
 		if (typeof added === 'string') {
 			toast($_('settings.languages.refused', { values: { file: file.name } }), {
@@ -67,41 +55,12 @@
 		if (gone)
 			sayIfFails($_('settings.languages.removeFailed'), removeLocale(getUserStorage(), gone.id));
 	}
-
-	// An edition may be toggled off to hide it from the compendium/search, but never the last one
-	// (that would blank all content) — keep at least one active.
-	function toggleEdition(id: SystemId) {
-		const on = app.activeEditions.includes(id);
-		if (on && app.activeEditions.length === 1) {
-			// the press is answered, not swallowed: it says why the last edition stays
-			toast($_('settings.editionLastKept'));
-			return;
-		}
-		app.activeEditions = on
-			? app.activeEditions.filter((e) => e !== id)
-			: [...app.activeEditions, id];
-	}
 </script>
 
 <section class="sec-head">
 	<h2>{$_('settings.general.title')}</h2>
 	<p class="sec-note">{$_('settings.general.blurb')}</p>
 </section>
-
-<div class="setting-row">
-	<span class="setting-label">{$_('settings.theme')}</span>
-	<div class="setting-options">
-		<ThemeModeSwitch />
-		<a class="btn ghost" href={resolve('settings?tab=themes')}>
-			{$_('settings.general.themePicks', {
-				values: {
-					dark: nameOfPick(app.darkTheme, THEME_KIND.dark),
-					light: nameOfPick(app.lightTheme, THEME_KIND.light),
-				},
-			})}
-		</a>
-	</div>
-</div>
 
 <div class="setting-row">
 	<span class="setting-label">{$_('settings.language')}</span>
@@ -127,8 +86,8 @@
 				</button>
 			{/if}
 		{/each}
-		<button class="btn ghost" onclick={() => localeInput?.click()}>
-			<Icon name="upload" size={13} />
+		<button class="btn ghost" onclick={() => (adding = true)}>
+			<Icon name="plus" size={13} />
 			{$_('settings.languages.add')}
 		</button>
 		<input
@@ -140,7 +99,23 @@
 		/>
 	</div>
 </div>
-<p class="sec-note crit-note">{$_('settings.languages.note')}</p>
+
+{#if adding}
+	<DialogShell
+		titleId="add-language-title"
+		title={$_('settings.languages.add')}
+		subtitle={$_('settings.languages.note')}
+		width="min(440px, calc(100vw - 2 * var(--space-4)))"
+		onDismiss={() => (adding = false)}
+	>
+		<div class="dialog-foot">
+			<button class="btn primary" onclick={() => localeInput?.click()}>
+				<Icon name="upload" size={13} />
+				{$_('settings.languages.pickFile')}
+			</button>
+		</div>
+	</DialogShell>
+{/if}
 
 {#if removing}
 	<ConfirmDialog
@@ -155,91 +130,55 @@
 {/if}
 
 <div class="setting-row">
-	<span class="setting-label">{$_('settings.general.editions')}</span>
-	<div class="setting-options">
-		{#each SYSTEMS as sys (sys)}
-			<button
-				class="pill-btn"
-				class:accent={app.activeEditions.includes(sys)}
-				aria-pressed={app.activeEditions.includes(sys)}
-				onclick={() => toggleEdition(sys)}
-			>
-				{SYSTEM_LABELS[sys]}
-			</button>
-		{/each}
-	</div>
-</div>
-
-<div class="setting-row">
-	<span class="setting-label">{$_('settings.general.crit')}</span>
-	<div class="setting-options">
-		{#each CRIT_METHODS as method (method)}
-			<button
-				class="pill-btn"
-				class:accent={app.critMethod === method}
-				use:provenance={$_(`settings.general.critHint.${method}`)}
-				onclick={() => (app.critMethod = method)}
-			>
-				{$_(`settings.general.critName.${method}`)}
-			</button>
-		{/each}
-	</div>
-</div>
-<p class="sec-note crit-note">{$_('settings.general.critNote')}</p>
-
-<div class="setting-row">
 	<span class="setting-label">{$_('settings.general.reduceMotion')}</span>
 	<div class="setting-options">
-		{#each REDUCE_MOTION_CHOICES as choice (choice)}
-			<button
-				class="pill-btn"
-				class:accent={app.reduceMotion === choice}
-				aria-pressed={app.reduceMotion === choice}
-				onclick={() => (app.reduceMotion = choice)}
-			>
-				{$_(`settings.general.reduceMotionName.${choice}`)}
-			</button>
-		{/each}
+		<SegmentedChoice
+			label={$_('settings.general.reduceMotion')}
+			value={app.reduceMotion}
+			choices={REDUCE_MOTION_CHOICES.map((id) => ({
+				id,
+				label: $_(`settings.general.reduceMotionName.${id}`),
+			}))}
+			onpick={(id) => (app.reduceMotion = id)}
+		/>
 	</div>
 </div>
-<p class="sec-note crit-note">{$_('settings.general.reduceMotionNote')}</p>
+<p class="sec-note row-note">{$_('settings.general.reduceMotionNote')}</p>
 
 <div class="setting-row text-size-row">
 	<span class="setting-label">{$_('settings.general.textSize')}</span>
 	<div class="setting-options">
-		{#each TEXT_SIZE_CHOICES as choice (choice)}
-			<button
-				class="pill-btn"
-				class:accent={app.textSize === choice}
-				aria-pressed={app.textSize === choice}
-				onclick={() => (app.textSize = choice)}
-			>
-				{$_(`settings.general.textSizeName.${choice}`)}
-			</button>
-		{/each}
+		<SegmentedChoice
+			label={$_('settings.general.textSize')}
+			value={app.textSize}
+			choices={TEXT_SIZE_CHOICES.map((id) => ({
+				id,
+				label: $_(`settings.general.textSizeName.${id}`),
+			}))}
+			onpick={(id) => (app.textSize = id)}
+		/>
 	</div>
 </div>
 
 <div class="setting-row">
 	<span class="setting-label">{$_('settings.general.touchHold')}</span>
 	<div class="setting-options">
-		{#each TOUCH_HOLD_CHOICES as choice (choice)}
-			<button
-				class="pill-btn"
-				class:accent={app.touchHold === choice}
-				aria-pressed={app.touchHold === choice}
-				onclick={() => (app.touchHold = choice)}
-			>
-				{$_(`settings.general.touchHoldName.${choice}`)}
-			</button>
-		{/each}
+		<SegmentedChoice
+			label={$_('settings.general.touchHold')}
+			value={app.touchHold}
+			choices={TOUCH_HOLD_CHOICES.map((id) => ({
+				id,
+				label: $_(`settings.general.touchHoldName.${id}`),
+			}))}
+			onpick={(id) => (app.touchHold = id)}
+		/>
 	</div>
 </div>
-<p class="sec-note crit-note">{$_('settings.general.touchHoldNote')}</p>
+<p class="sec-note row-note">{$_('settings.general.touchHoldNote')}</p>
 
 <style>
 	/* rows use the global .setting-row / .setting-label / .setting-options (components.css) */
-	.crit-note {
+	.row-note {
 		margin-top: var(--space-1-5);
 	}
 	/* under a finger the system's text size is the one that applies (`util/text-size.ts`) */

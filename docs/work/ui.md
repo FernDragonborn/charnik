@@ -18,10 +18,10 @@
   - **Everywhere:** one Ukrainian glossary, held by a test; explanations of numbers without token text;
     the system's language on the first launch.
   - **The builder and Settings:** background before skills; steps named after chapters; the short-rest rule
-    out of the head and starting from the book; the source tag as plain
-    text; one list of books; the health badge counting the player's own packs.
-  Four fixes change what `internals/ui.md` settles, and each says so in the study: the way out of the
-  play screen, the tab labels, the builder's fixed head and review bar, and Settings as a section list.
+    out of the head and starting from the book; a pack's own actions (pin, check, delete) in a ⋯ menu on
+    its row in the list of books.
+  Three fixes change what `internals/ui.md` settles, and each says so in the study: the way out of the
+  play screen, the tab labels, and the builder's fixed head and review bar.
 
 - [ ] **NAME-RANDOMIZER · a button that offers a character a name — 0.10.0.** **Left:** where the names
   come from (a licence that lets them ship, as data in a pack, never a list in code), how a name follows

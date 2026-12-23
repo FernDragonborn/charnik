@@ -360,7 +360,7 @@
 			"stillToDo": "Still to do — {count}",
 			"ready": "Ready",
 			"readyBody": "Everything required is filled in. Anything else can still be changed after they exist.",
-			"missingContent": "Referenced content Charnik couldn't find: {list}. Enable the pack it came from in Settings ▸ Content, or pick something else.",
+			"missingContent": "Referenced content Charnik couldn't find: {list}. Enable the pack it came from in Settings ▸ Books & packs, or pick something else.",
 			"create": "Create character",
 			"save": "Save changes",
 			"saving": "Saving…"
@@ -1633,7 +1633,7 @@
 		"savedEntry": "{name} saved to your homebrew",
 		"score": "score",
 		"searchType": "Search {type}…",
-		"settingsData": "Settings → Data",
+		"settingsData": "Settings ▸ Data & app",
 		"sourceLine": "Source: {source} · {pack}",
 		"types": "Content types",
 		"vitals": "Vitals",
@@ -1675,7 +1675,7 @@
 		"unknownDate": "date unknown",
 		"kept": "kept",
 		"toggle": "Record this file",
-		"explain": "Recording takes the versions on disk as yours: Charnik writes them a new fingerprint and today’s date. A pack’s file is then left as you made it by the pack’s updates — Settings ▸ Content health ▸ “Your versions of pack files” hands it back. Nothing is deleted. Press a file’s arrow to leave it out.",
+		"explain": "Recording takes the versions on disk as yours: Charnik writes them a new fingerprint and today’s date. A pack’s file is then left as you made it by the pack’s updates — Settings ▸ Books & packs ▸ “Your versions of pack files” hands it back. Nothing is deleted. Press a file’s arrow to leave it out.",
 		"update": "Yes, these are my changes — record",
 		"skip": "Skip for now",
 		"neverAsk": "Don’t ask again"
@@ -1907,7 +1907,7 @@
 	},
 	"dataFolderNotice": {
 		"text": "Charnik keeps your characters and content as plain files you can open and back up, in",
-		"change": "Change in Settings ▸ Data",
+		"change": "Change in Settings ▸ Data & app",
 		"dismiss": "Got it"
 	},
 	"demo": {
@@ -1960,7 +1960,7 @@
 		"dependencyCycle": "This effect needs its own result before it can work out its own result, so Charnik cannot apply it — it is left out of the sheet. Rewrite it so it depends on something else.",
 		"attackOnly": "This effect states a number about one attack, so it only works on a weapon property. Here there is no attack to state it for, and it is left out of the sheet.",
 		"misplacedWalkingSpeed": "This effect reads your walking speed somewhere Charnik cannot know it yet, so it is left out of the sheet. Only a movement speed (fly, swim, climb) can be set from your walking speed.",
-		"duplicateClassFeature": "Two content packs both provide this class feature. Charnik applied it once, not twice — pick which copy you want in Settings ▸ Content to make the choice explicit.",
+		"duplicateClassFeature": "Two content packs both provide this class feature. Charnik applied it once, not twice — pick which copy you want in Settings ▸ Books & packs to make the choice explicit.",
 		"noPreparedCount": "Charnik doesn’t know how many spells {class} prepares at level {level} in {system}, so it shows none — this edition gives no formula to work it out from. Add the count for that level to the class’s casting table in your content.",
 		"pluginFailed": "This part of the sheet is worked out by a plugin, and the plugin did not return a usable answer — so it contributes nothing. Nothing else on the sheet is affected. Fix the plugin, then press “Retry plugins”.",
 		"rolledAbilityScore": "An ability score changes by a fixed amount, never by a roll, so this effect was left out.",
@@ -2392,7 +2392,7 @@
 		"discardDraftConfirm": "Discard draft",
 		"level": "level {level}",
 		"cannotOpen": "“{name}” can’t be opened",
-		"cannotOpenBody": "Its save doesn’t read as a character, so nothing was opened in its place. Settings ▸ Data can put back one of its backups."
+		"cannotOpenBody": "Its save doesn’t read as a character, so nothing was opened in its place. Settings ▸ Data & app can put back one of its backups."
 	},
 	"senseName": {
 		"blindsight": "Blindsight",
@@ -2438,7 +2438,7 @@
 		},
 		"editionLastKept": "At least one edition stays shown: with none, the compendium would be empty.",
 		"general": {
-			"blurb": "Theme, language, and which rules edition the compendium shows. Saved on this device and restored next time you open Charnik.",
+			"blurb": "Saved on this device.",
 			"crit": "Critical hits",
 			"critHint": {
 				"classic": "By the book — roll the damage dice twice",
@@ -2476,7 +2476,10 @@
 				"large": "Large",
 				"larger": "Larger"
 			},
-			"themePicks": "{dark} · {light} — change…"
+			"critExample": {
+				"classic": "A hit for 1d8 + 3: roll 2d8 and add 3.",
+				"loyal": "A hit for 1d8 + 3: roll 1d8, add 8, then add 3."
+			}
 		},
 		"health": {
 			"allClear": "All loaded content is healthy — no problems found.",
@@ -2508,7 +2511,13 @@
 			"missingDirectives": "missing: {directives}",
 			"retryPlugins": "Retry plugins",
 			"title": "Content health",
-			"unknownDate": "unknown"
+			"unknownDate": "unknown",
+			"mineClear": "Nothing is wrong in your own packs.",
+			"scopeLabel": "Whose problems to show",
+			"scope": {
+				"mine": "Only mine",
+				"all": "All problems"
+			}
 		},
 		"language": "Language",
 		"migrate": {
@@ -2549,7 +2558,7 @@
 			"themeNothingToThemeBody": "It’s valid JSON, but none of it names a colour or size Charnik styles with. Export a theme from here to see the shape one has."
 		},
 		"packs": {
-			"title": "Content updates",
+			"title": "Add and update packs",
 			"desc": "Content packs are folders of spreadsheets — the shipped SRD is simply the one Charnik bundles. Charnik can check whether a pack’s repository has newer rules data, so a correction reaches you without a new app version. Only GitHub repository links work for now. Checking is one request per repository per day at most; APPLYING an update is always your click.",
 			"desktopOnly": "Content updates need storage that keeps what they download, and this page has none.",
 			"mode": "Checking for updates",
@@ -2659,7 +2668,7 @@
 			"forgetTitle": "Forget this plugin — enabling it again asks for your review",
 			"needs": {
 				"title": "{count, plural, one {This sheet counts on a plugin that is not running} other {This sheet counts on plugins that are not running}}",
-				"open": "Open Settings ▸ Plugins",
+				"open": "Open Settings ▸ Books & packs",
 				"state": {
 					"unsupported": "plugins run in the desktop app only",
 					"missing": "not installed",
@@ -2714,12 +2723,11 @@
 			}
 		},
 		"sources": {
-			"blurb": "Turn whole sources or individual files on and off. A row shows only when both its source and its file are enabled. This just hides them from browsing and creation — nothing is deleted, and flipping a switch back brings everything straight back.",
+			"blurb": "A book switched off leaves the compendium and character creation. Nothing is deleted: switch it on and it is back.",
 			"fileCount": "{on} / {total} files",
-			"title": "Content sources",
+			"title": "Books & packs",
 			"toggleFile": "Toggle file {file}",
-			"togglePack": "Toggle pack {pack}",
-			"turnOff": "Turn “{source}” off everywhere it appears"
+			"togglePack": "Toggle pack {pack}"
 		},
 		"transfer": {
 			"previewTitle": "Import characters",
@@ -2752,17 +2760,6 @@
 			"webNote": "On the web version your data lives in this browser’s storage — there’s no folder to move. Export your characters below to take a copy with you."
 		},
 		"system": "Game system",
-		"tab": {
-			"about": "About",
-			"collisions": "Collisions",
-			"data": "Data",
-			"general": "General",
-			"health": "Content health",
-			"plugins": "Plugins",
-			"sources": "Content",
-			"themes": "Themes",
-			"table": "Table"
-		},
 		"theme": "Theme",
 		"themes": {
 			"activate": "Activate & preview",
@@ -2888,7 +2885,23 @@
 			"removeAsk": "Remove language",
 			"removeBody": "Its file is removed from the data folder. A screen in this language turns back to English.",
 			"removeConfirm": "Remove",
-			"removeFailed": "The language was not removed"
+			"removeFailed": "The language was not removed",
+			"pickFile": "Pick a file…"
+		},
+		"section": {
+			"look": "Appearance",
+			"rules": "Rules",
+			"books": "Books & packs",
+			"app": "Data & app"
+		},
+		"sectionAbout": {
+			"look": "Language, themes, text size, motion",
+			"rules": "Editions and critical hits",
+			"books": "What is on, updates, collisions, plugins",
+			"app": "Data folder, backups, table, version"
+		},
+		"rules": {
+			"blurb": "What your table plays by. Saved on this device."
 		}
 	},
 	"skillName": {
@@ -3100,8 +3113,8 @@
 			"already_seated": "This app is already at a table. Leave that one first.",
 			"bad_name": "A table needs a name the players will recognise. Type one and try again.",
 			"bad_invite": "That is not an invitation this version of Charnik can follow. Ask the GM to copy it again — it starts with “charnik-table:” — and check that you both run the same version.",
-			"bad_relay": "The relay address in Settings ▸ Table is not a web address starting with https://. Nothing was opened.",
-			"relay_unreachable": "The relay server did not answer, so players could not have found this table. Check the connection, or choose another relay in Settings ▸ Table.",
+			"bad_relay": "The relay address in Settings ▸ Data & app is not a web address starting with https://. Nothing was opened.",
+			"relay_unreachable": "The relay server did not answer, so players could not have found this table. Check the connection, or choose another relay in Settings ▸ Data & app.",
 			"network": "Charnik could not open a network connection on this computer. Nothing was opened.",
 			"forgotten": "That table is no longer remembered — it was forgotten, or its key is gone from this computer's store. Join it again from a new invitation.",
 			"no_character": "There is no character open to sit down as. Open one from the roster, then join.",
@@ -3119,7 +3132,7 @@
 		},
 		"route": {
 			"title": "How will players reach your table?",
-			"subtitle": "Asked once on this device. The public relay works across the internet with nothing to set up; Settings ▸ Table changes it later."
+			"subtitle": "Asked once on this device. The public relay works across the internet with nothing to set up; Settings ▸ Data & app changes it later."
 		},
 		"host": {
 			"title": "Host a table",
