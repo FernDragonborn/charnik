@@ -25,7 +25,7 @@
 	aria-label={$_('combat.arrange.playControls')}
 	use:toolbarKeys
 >
-	<Controls {c} compact {phone} />
+	<Controls {c} compact />
 	{#if c.play.inCombat}<Turnbar {c} />
 	{:else if phone}
 		<button

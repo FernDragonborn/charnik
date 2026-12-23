@@ -8,16 +8,12 @@
 
 - [ ] **UI-STUDY · where the interface stands in a player's way.** The study is
   `design-preview/ui-study.html` (Ukrainian, every entry with its marked screenshot, its fix, its price
-  and its source). The open choices are rendered in
-  `design-preview/combat-third-round.html`, the rounds before it in `design-preview/archive/`
-  (`combat-variants.html`, `combat-second-round.html`); a variant is picked before it is built. **Left:** the entries below, the first group first.
-  - **The hit-point block:** redrawn, one press for a hit, no type asked of healing.
-  - **The roll line:** one attack read left to right, what hit and what it dealt.
-  - **A spell's text before it is cast:** the name reads and a press beside it casts, and that press has to look
-    like one.
-  - **Fewer presses in a fight:** the last roll again from its line; a concentration save offered where the
-    damage was taken; what a reaction can be spent on when the turn is over.
-  
+  and its source). The rounds of variants are in
+  `design-preview/archive/` (`combat-variants.html`, `combat-second-round.html`,
+  `combat-third-round.html`); a variant is picked before it is built. **Left:** the entries below.
+  - **The last roll again from its line:** a repeat of the same attack, or only a reroll something on the
+    sheet grants (Savage Attacker's stands there already); which of the two it is, is not settled.
+
 - [ ] **NUMBERS-IN-WORDS · an explanation without effect tokens — 0.10.0.** A number's trace reads in a player's
   words. **Left:** a phrase for every contribution the trace can carry, and the token text shown only in
   content-editing mode.

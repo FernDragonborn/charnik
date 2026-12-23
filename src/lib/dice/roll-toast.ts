@@ -86,11 +86,9 @@ export interface RollToastAttack {
 export const ROLL_LAYOUT = {
 	/** The full card: every die, captions, a row per attack. The toast and the dice tray. */
 	card: 'card',
-	/** One line of an already-crowded screen: bounded content, no captions. The Playbar. */
+	/** One line of an already-crowded screen: each answer over the dice that made it, and a volley a
+	 *  column per attack (`internals/ui.md` ▸ the last roll). The Playbar. */
 	strip: 'strip',
-	/** The phone's last roll: a strip, except that a volley is a d20 per attack with its damage
-	 *  under it and no total (`internals/ui.md` ▸ the phone's strip). */
-	boxes: 'boxes',
 	/** The log's row: attacks as a line or a grid of their answers, the dice behind a press
 	 *  (`AttackLog`); anything that dealt no damage, the card. */
 	log: 'log',

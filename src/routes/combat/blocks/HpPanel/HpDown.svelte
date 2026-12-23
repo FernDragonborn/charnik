@@ -76,7 +76,8 @@
 	});
 	const earned = $derived({
 		good: stable && covered ? DEATH_SAVE_TRACK : dead ? 0 : Math.min(saves.successes, 2),
-		bad: dead && covered ? DEATH_SAVE_TRACK : dead ? Math.min(saves.failures, 2) : saves.failures,
+		// the side that lost gives its ground up, so the verdict stands on one colour
+		bad: dead && covered ? DEATH_SAVE_TRACK : stable && covered ? 0 : Math.min(saves.failures, 2),
 	});
 	/** Only the save that ended it can be taken back, and only when a save did. */
 	const canTakeBack = $derived(stable || cause === 'death_saves');
@@ -174,9 +175,10 @@
 		{@render track('successes')}
 		<div class="middle">
 			<span class="eyebrow at">
-				{$_('combat.hp.hitPointsAt', {
-					values: { current: shown?.hitPoints ?? c.play.hp.current, max: combat.hpMax },
-				})}{@render pencil()}
+				<span class="at-words">{$_('combat.hp.hitPoints')}</span>
+				<span class="at-number">
+					<b>{shown?.hitPoints ?? c.play.hp.current}</b> / {combat.hpMax}
+				</span>{@render pencil()}
 			</span>
 			<div class="acts">
 				<button
@@ -225,6 +227,7 @@
 	.hp-face.down {
 		position: relative;
 		overflow: hidden;
+		--side-share: 0.32;
 		background: var(--color-surface);
 		border: var(--border-thin) solid var(--color-accent);
 		border-radius: var(--radius-lg);
@@ -415,11 +418,6 @@
 	.fingered {
 		padding: var(--space-2);
 	}
-	/* the roll keeps its words, so it takes its own width and the saves share what is left */
-	.fingered .line {
-		grid-template-columns: 1fr auto 1fr;
-		column-gap: var(--space-1);
-	}
 	.fingered .saves {
 		align-self: stretch;
 		align-items: stretch;
@@ -429,10 +427,6 @@
 		justify-content: center;
 		align-items: center;
 		min-height: var(--size-touch);
-	}
-	.fingered .save :global(svg) {
-		width: var(--size-5-5);
-		height: var(--size-5-5);
 	}
 	.fingered .take-back {
 		top: 0;
@@ -460,44 +454,91 @@
 		opacity: 1;
 	}
 
-	/* ---- a narrow block: the saves, and between them the roll and healing as icons ---- */
+	/* ---- a narrow block is two storeys: the six saves with the number between them, large enough to
+	   tell apart, and the roll under them with its words ---- */
 	@container hp-block (max-width: 26rem) {
-		/* the label is wider than the gap between the saves here, and it is said by the face anyway */
+		.hp-face.down {
+			--side-share: 0.4;
+		}
+		.line {
+			grid-template: 'good at bad' 1fr 'acts acts acts' auto / 40% 20% 40%;
+			gap: var(--space-1) 0;
+		}
+		.middle {
+			display: contents;
+		}
+		.saves {
+			align-self: stretch;
+			align-items: stretch;
+			justify-items: stretch;
+		}
+		.saves.good {
+			grid-area: good;
+		}
+		.saves.bad {
+			grid-area: bad;
+		}
+		.save {
+			justify-content: center;
+			align-items: center;
+		}
+		.save :global(svg) {
+			width: var(--size-5-5);
+			height: var(--size-5-5);
+			scale: 1.3;
+		}
 		.at {
-			font-size: var(--font-size-micro);
+			grid-area: at;
+			display: flex;
+			flex-direction: column;
+			align-items: center;
 			letter-spacing: 0;
 		}
-		.acts {
-			flex-direction: row;
-			gap: var(--space-2);
-		}
-		.roll,
-		.hp-heal {
-			justify-content: center;
-			min-width: 2.75rem;
-			min-height: 2.75rem;
-			padding: 0;
-			border-radius: var(--radius);
-		}
-		.roll-words,
-		.hp-heal-words {
+		.at-words {
 			position: absolute;
 			width: 1px;
 			height: 1px;
 			overflow: hidden;
 			clip-path: inset(50%);
-			white-space: nowrap;
 		}
-		.verdict .hp-heal,
-		.fingered .roll {
+		.at-number b {
+			font-family: var(--font-display);
+			font-size: var(--font-size-lg);
+			color: var(--color-text);
+		}
+		.acts {
+			grid-area: acts;
+			flex-direction: row;
+			align-items: stretch;
+			gap: var(--space-2);
+		}
+		.roll {
+			flex: 1 1 0;
+			min-width: 0;
+			justify-content: center;
+			min-height: var(--size-touch);
+		}
+		.roll-words {
+			overflow: hidden;
+			text-overflow: ellipsis;
+		}
+		.acts .hp-heal {
+			justify-content: center;
+			min-width: var(--size-touch);
+			min-height: var(--size-touch);
+			padding: 0;
+			border-radius: var(--radius);
+		}
+		.acts .hp-heal-words {
+			position: absolute;
+			width: 1px;
+			height: 1px;
+			overflow: hidden;
+			clip-path: inset(50%);
+		}
+		.verdict .hp-heal {
+			min-height: var(--size-touch);
 			padding-inline: var(--space-2-5);
-		}
-		.verdict .hp-heal-words,
-		.fingered .roll-words {
-			position: static;
-			width: auto;
-			height: auto;
-			clip-path: none;
 		}
 	}
 </style>

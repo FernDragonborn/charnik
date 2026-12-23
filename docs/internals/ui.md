@@ -388,12 +388,18 @@ on a phone, so arranging there never begins from nothing. Hidden tabs are kept p
 
 The two compact layouts share a fixed character block (`NarrowHead`), one line of controls and
 time or turn state (`PlayStrip`), and the last roll with the dice tray. The character block carries
-concentration, and the strip carries it while a save is owed. A phone's bonus-action and reaction groups
+concentration, and a save it owes stands right under the hit points. A phone's bonus-action and reaction groups
 list the prepared spells cast with one, as Spells draws them. In a fight the strip becomes the turn: the turn takes
 a line of its own at full width with the round on it, and the rests leave the strip. The narrow
 desktop's Actions tab opens on the attacks (D1). The root layout uses 800px for its
 compact chrome. A component's own floor, such as 640px for the combat stat grid and the settings sections,
 comes from the component's contents.
+
+**A spell's name reads it, the button beside it casts it.** The press on the name covers the whole row
+and opens the spell's facts and text over the play screen (`SpellSheet`), with the cast at its foot. The
+button is the one filled thing on the row and has no words, so no language widens it: a die where the
+caster rolls, a spark otherwise, and the attack bonus or the save's ability and DC. Its label and
+popover say it in full.
 
 In the desktop spell column, slot cells show what is left at each level. The selected cell opens
 the level's spend and restore pips. An empty pool leaves the reason on each affected spell row.
@@ -437,20 +443,21 @@ the character's name (`HeadExits`), whose arrow already says that something open
 the bar in sight (`app.playMenu`). The tab bar says each tab's name under its glyph, for the player who
 never opens Settings; one who has learnt the glyphs hides the names there (`app.tabNames`). The strip's steps of time wait behind the clock (P36), the
 effects stay one line with the way in pinned at its end — the count of what is out of sight beside
-it keeps its room while it is zero, so the row's length never changes under the finger — and the last roll is one line — except a
-volley (`ROLL_LAYOUT.boxes`): each attack its d20 as it fell, the to-hit on its face and the
-damage under it, a natural 20 a gold die and a natural 1 a red one saying "miss". It adds no total and
+it keeps its room while it is zero, so the row's length never changes under the finger — and the last roll is one line on every layout
+(`ROLL_LAYOUT.strip`), read left to right: what it came to hit with, on the d20's own hexagon, then what
+it dealt with its type's glyph, and under each number the dice that made it. Several types stand under
+one sum, each with its glyph; a big pool is named (`8d6`) rather than drawn. A volley is a column per
+attack, the to-hit over the damage, so five attacks are five columns and never five rows; a natural 20
+is a gold die and a natural 1 a red one saying "miss". A volley adds no total and
 calls no hit — the app does not know the target's AC, and a sum would count a 3 that surely missed —
 and nothing in it waits for a press, since the strip turns over with every roll. One damage type for
-the whole volley is its glyph once beside the count, the numbers bare; several put a glyph on each
-part, one over the other and never summed, since the DM applies a resistance per type. The dice keep
+the whole volley is its glyph once after the dice, the numbers bare; several put a glyph on each
+part, one over the other and never summed, since the DM applies a resistance per type. The columns keep
 one line, which scrolls sideways under a fading edge once it is full; the dice behind each are in the
 log. Every layout's last roll
 is the whole action, every line that shares its `group`, never only the last beam. Beside it the
 log's press is a scroll and the tray's is the dice, so the two are told apart at a glance. While a
-concentration save is owed the phone's line asks for it instead — "Keep Hex? · CON save DC 11" with
-Drop it and Roll — and the head's chip says the spell is at stake; the strip's own concentration chip
-stays away, so the save is asked in one place. An act that put a catalog effect on — Dodge's
+concentration save is owed the head's chip says the spell is at stake. An act that put a catalog effect on — Dodge's
 Dodging, Patient Defense's too — is said by the line in the effect row's own words, whole and
 wrapped, with an undo that takes that act back — the Action it spent included, since the Action and
 the state are one act. The head's effect chips run newest first: the line scrolls sideways, and
@@ -1145,19 +1152,26 @@ full-screen, a popover carries no `LangSwitcher`: the topbar's is still in reach
 
 `routes/combat/blocks/HpPanel/`. Two faces of ONE height — 117px, and 157px where the block is
 narrow — because the first rule it answers to is that its height never jumps: nothing appears inside
-it, no banner and no extra row. That is why the concentration save a hit owes is the concentration
-chip's to say (`characters.md` ▸ A tracker surfaces), and why 0 hit points is a face rather than a
-row added under the bar.
+it, no banner and no extra row. The concentration save a hit owes therefore stands UNDER the block
+(`OwedSave`), on every layout: the spell and the damage, the DC the player may overrule, the roll,
+the way to wave it off, and "one hit" when two are owed. On the phone it stays under the head
+however far the tab has scrolled. 0 hit points is a face rather than a row added under the bar.
 
 **The rules a change to it is checked against**, each learned from a drawn variant that broke it:
 room is scarce — no empty cell, no inflated button, no number said twice; damage types and healing
 never stand together, since a type beside a Heal reads as a kind of heal; red is the damage press
-and nothing else; the block is drawn for a sheet with no defense or one, and more is a load test
-whose overflow goes to a menu; one hit is one type and one press; the sheet holds one number field
-for the hit and healing costs no more steps than a press, a number and Enter; a damage type is its
-`DamageIcon` and its mark (`∅` immune, `½` resistant, `×2` vulnerable), never a word, with the name
-and what the type would take in the provenance popover; height is spent before width; temporary hit
-points do not blur with healing; the hit's type reaches the roll log.
+and nothing else; one hit is one type and one press; no act costs more than a press, a number and
+Enter; a word in a press never widens it — the presses share the row equally and a long word is cut;
+a damage type is its `DamageIcon` and its mark (`∅` immune, `½` resistant, `×2` vulnerable), never a
+word, with the name and what the type would take in the provenance popover; height is spent before
+width; temporary hit points do not blur with healing; the hit's type reaches the roll log.
+
+**First what happened, then how much, in the same place** (`HpActs`). At rest the block has three
+presses: Damage, Heal, Temp HP. One of them turns that row into its own line with the caret in the
+number, and saying it, Escape or the ✕ turns the row back with the focus on the press it came from.
+Only the hit's line asks for a type. In the narrow head's line the three are their signs alone. Under
+a finger a press opens the number pad drawn for that act (`HpPad` ▸ act); the phone's head opens the
+pad with all three acts on it, one press fewer.
 
 **The hit is said as the dice tray says a damage line** (`HitLine`): one field holding the amount
 and then the type that owns it — amount, type, press, the order a table says "12 fire" in, and one
@@ -1174,11 +1188,8 @@ chips before the amount, and a type joined to a factor `∅ ½ 1 ×2` the player
 at 0 hit points that were not built; every motion runs live in
 `design-preview/death-saves-motion.html`.
 
-**Healing and temporary hit points are one green control and one popover**: one number, Heal on
-Enter, Temp HP beside it. Under a finger the three stand together on the number pad instead
-(`HpPad`, ▸ A narrow window), where each press names itself, so one amount cannot be taken for the
-other. The caret is in that number, and the number selected, the moment it opens
-(`actions/takeFocus` — `autofocus` does not do this for a popover a press opened).
+At 0 hit points, and Stabilized, healing and temporary hit points are one green control and one
+popover: one number, Heal on Enter, Temp HP beside it.
 
 **At 0 hit points the whole block is the fight** (`HpDown`). Rescue pulls from one edge and death
 from the other at the colours' full strength, each ground a third further per save; a save is a
@@ -1199,7 +1210,7 @@ Liquid and Rays & Hellfire are the dearest, and `DEAR_MOTIONS` is the list of th
 `heavy`.
 
 **The third save ends it on one face, whatever motion led there.** The side that won crosses the
-block, still moving as itself, and only then does the word stand: `Stabilized` on rescue's own
+block as the other gives its ground up, still moving as itself, and only then does the word stand: `Stabilized` on rescue's own
 ground, `Dead` in `--color-death-text` on a block gone `--color-death`. A death the track did not
 cause — massive damage, exhaustion — is crossed the same way, from death's edge, before the verdict.
 Under `Dead` stand the cause and `I was revived`, since healing does not raise the dead; under
@@ -1241,9 +1252,10 @@ block shows its 0 hit points face playing what is picked, at one success against
 animation` stills the light at two failures as well.
 
 **A narrow block lays itself out** by its own container query, not the window's: the number, the
-bar, then one row of what is pressed — the hit's field, the minus, healing as a bare plus — with
-every press 44px, the pencil inside by the label, and at 0 hit points the roll and healing as icons
-between the saves. The block is a query container and so has no width of its own to insist on; its
+bar, then the row of acts, every press 44px, the pencil inside by the label. At 0 hit points it is two
+storeys: the six saves with the number between them, then the roll with its words across the block
+and healing as a plus — in one storey the saves and the presses ran together. The grounds follow the
+saves' share of the line (`--side-share`). The block is a query container and so has no width of its own to insist on; its
 `min-width` is what makes the block beside it wrap under rather than squeeze it.
 
 **On the narrow layouts' head, 0 hit points puts the block itself in the head** (`HpPanel

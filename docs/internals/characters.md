@@ -429,7 +429,7 @@ fire a rule and never picks between two readings, but once the player has fired 
 that rule states.
 
 **The concentration chip rolls; its ✕ ends the spell.** Pressing the chip is a save — against the
-oldest owed DC after damage, which the chip wears, against the RAW floor of 10 otherwise, which is the check a table calls for
+oldest owed DC after damage, against the RAW floor of 10 otherwise, which is the check a table calls for
 when the app never saw the trigger. Ending concentration deliberately is a separate control that
 drops out of the chip on hover or focus, so the common act is one press and the rare, irreversible
 one is a step further: a press on the chip itself never ends the spell, since every stray click would
@@ -455,7 +455,7 @@ slip heals back what was just taken.
 
 **The concentration saves hits leave owed are a QUEUE, and the player may merge it.** RAW owes one
 save per hit, at the DC that hit's damage sets, and the app cannot tell two blows from one hit
-entered as two presses. So each press owes its own, oldest first on the concentration chip, and one
+entered as two presses. So each press owes its own, oldest first under the hit points (`OwedSave`), and one
 control says "that was one hit": the queue becomes one save at the DC of the damage it sums to,
 which is why an owed save keeps its `damage` beside its `dc`. The queue is the screen's, not
 play-state — it does not survive a reload — and a save is dropped when the concentration it names

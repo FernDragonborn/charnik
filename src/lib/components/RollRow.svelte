@@ -65,18 +65,16 @@
 		onDiceToggle?: (() => void) | undefined;
 	} = $props();
 
-	/** The one place the layout is compared; everything below reads these two. A volley in boxes is
-	 *  the boxes; anything else in boxes is the strip it would be on any other one-line screen. */
+	/** The one place the layout is compared; everything below reads these. A volley on the one line is
+	 *  a column per attack, so five of them are five columns and never five rows. */
 	const volleyBoxes = $derived(
-		layout === ROLL_LAYOUT.boxes && model.attacks.length > 1 && model.damaging,
+		layout === ROLL_LAYOUT.strip && model.attacks.length > 1 && model.damaging,
 	);
 	/** An attack in the log is its answers, the dice behind a press; a check or a lone pool is a card. */
 	const attackLog = $derived(
 		layout === ROLL_LAYOUT.log && model.damaging && (model.tested || model.attacks.length > 1),
 	);
-	const strip = $derived(
-		layout === ROLL_LAYOUT.strip || (layout === ROLL_LAYOUT.boxes && !volleyBoxes),
-	);
+	const strip = $derived(layout === ROLL_LAYOUT.strip && !volleyBoxes);
 
 	/** What the row is called: the catalog key when the roll has one, its English otherwise. A roll a
 	 *  condition decided instead of the die says so around that name — the outcome is a fact on the
@@ -108,8 +106,6 @@
 	const oneDamageType = $derived(
 		new Set(attacks.flatMap((a) => a.damage.map((d) => d.type))).size === 1,
 	);
-	/** Both halves are present → the to-hit columns and the captions that name them. */
-	const twoPart = $derived(model.damaging && model.tested);
 	// a die that came up max reads as gold, a 1 as spent — the d20 says it loudest (it decides things)
 	const tone = (c: RolledDie) =>
 		c.value === c.sides ? 'max' : c.value === 1 ? 'min' : ('' as const);
@@ -182,6 +178,8 @@
 	const modTitle = (parts: FlatPart[] | undefined): string | undefined =>
 		parts?.map((p) => `${signed(p.amount)}${p.source ? ` ${p.source}` : ''}`).join(' · ');
 
+	/** How many dice of one pool the strip draws before it says the pool instead. */
+	const STRIP_DICE = 3;
 	const shownChips = (a: RollToastAttack) =>
 		strip ? a.chips.filter((c) => c.sides === 20) : a.chips;
 	const foldedDice = (a: RollToastAttack): string => (strip ? foldDice(a.chips) : '');
@@ -238,7 +236,10 @@
 			? rerollDamage
 			: undefined}
 	<span class="roll-damage-part" use:pointerHint={damageTypeLabel(d.type, $_) || undefined}>
-		<DamageIcon type={d.type} />
+		{#if !strip || attacks[attack]?.damage.length !== 1}<DamageIcon
+				type={d.type}
+				size={strip ? 12 : 14}
+			/>{/if}
 		<svelte:element
 			this={re ? 'button' : 'span'}
 			role={re ? 'button' : undefined}
@@ -250,11 +251,12 @@
 				: `${d.chips.map((c) => c.detail).join(' + ')}${d.mod ? ` ${signed(d.mod)}` : ''}`}
 			onclick={re ? () => re.run() : undefined}
 		>
-			{#if strip}
-				<!-- one line has no room for a die-by-die breakdown, and that breakdown is audit
-				     information: the same rule the design already applies to a volley's rows. The part's
-				     TOTAL is what a player reads here; the log, one tap away, renders every die. -->
-				<span class="roll-face">{d.total}</span>
+			{#if strip && (attacks[attack]?.damage.length !== 1 || d.chips.length > STRIP_DICE)}
+				<!-- one line has room for a few dice: several types say what each dealt, since a resistance is
+				     per type, and a big pool says what was thrown. The log, one tap away, has every die. -->
+				<span class="roll-face">
+					{attacks[attack]?.damage.length === 1 ? foldDice(d.chips) : d.total}
+				</span>
 			{:else if d.chips.length}
 				{#each d.chips as c, i (i)}
 					{#if i}<span class="roll-die-divider"></span>{/if}
@@ -265,7 +267,7 @@
 			{/if}
 			{#if re}<span class="roll-cue"><Icon name="rotate-ccw" size={9} /></span>{/if}
 		</svelte:element>
-		{#if d.mod && d.chips.length && !strip}<span
+		{#if d.mod && d.chips.length && (!strip || attacks[attack]?.damage.length === 1)}<span
 				class="roll-modifier"
 				use:pointerHint={modTitle(d.modParts)}
 			>
@@ -287,14 +289,6 @@
 	{#if volleyBoxes}
 		<!-- each attack its d20 as it fell, the damage under it. No total: the app does not know the
 		     target's AC, so a sum would count a 3 that surely missed — the DM says which landed. -->
-		<span class="volley-count">{$_('roller.attacks', { values: { count: attacks.length } })}</span>
-		<span class="volley-types">
-			{#each model.byType as t (t.type)}<span
-					use:pointerHint={damageTypeLabel(t.type, $_) || undefined}
-				>
-					<DamageIcon type={t.type} />
-				</span>{/each}
-		</span>
 		<div class="volley-dice" use:playFromStart use:wheelSideways>
 			{#each attacks as a, i (i)}
 				<div class="volley-die" class:nat-20={critical(a)} class:nat-1={a.natural === 1}>
@@ -317,6 +311,15 @@
 				</div>
 			{/each}
 		</div>
+		{#if oneDamageType}
+			<span class="volley-types">
+				{#each model.byType as t (t.type)}<span
+						use:pointerHint={damageTypeLabel(t.type, $_) || undefined}
+					>
+						<DamageIcon type={t.type} />
+					</span>{/each}
+			</span>
+		{/if}
 	{/if}
 	{#if attackLog}
 		<AttackLog
@@ -333,49 +336,41 @@
 		/>
 	{:else if volleyBoxes}
 		<!-- the boxes above are the whole answer -->
-	{:else if strip && multi}
-		<!-- a volley cannot flow inline: three attacks each with their own dice and damage types is a
-		     two-dimensional thing, and forcing it onto one line is exactly the overlap this layout
-		     exists to avoid. A strip says WHAT happened and how much; the card and the log carry the
-		     attack-by-attack breakdown. -->
-		<span class="roll-grid volley">
-			<span class="roll-modifier">
-				{$_('roller.attacks', { values: { count: attacks.length } })}
-			</span>
-			{#each model.byType as t, i (i)}
-				<span class="roll-type-sum" use:pointerHint={damageTypeLabel(t.type, $_) || undefined}>
-					<DamageIcon type={t.type} size={14} /><span>{t.total}</span>
-				</span>
-			{/each}
-			<span class="roll-total big-total">{shown(model.total)}</span>
-		</span>
 	{:else if strip}
-		<span
-			class="roll-grid"
-			class:damaging={twoPart}
-			class:damage-only={model.damaging && !model.tested}
-		>
+		<!-- read left to right: what it came to hit with, then what it dealt. The dice behind each number
+		     stand under it, so the line says its whole roll without growing past two lines of text -->
+		<span class="strip-answers">
 			{#each attacks as a, i (i)}
-				{#if model.tested}{@render hitDice(a, i)}{/if}
-				{#if twoPart}
-					<span class="roll-to-hit-total" class:nat-20={critical(a)} class:nat-1={a.natural === 1}>
-						{a.subtotal}
-					</span>
+				{#if model.tested || !model.damaging}
+					{#if Number.isFinite(a.subtotal)}
+						<span class="strip-answer">
+							<b
+								class="strip-sum"
+								class:volley-face={d20Index(a) >= 0}
+								class:nat-20={critical(a)}
+								class:nat-1={a.natural === 1}
+							>
+								{a.subtotal}
+							</b>
+							<span class="strip-dice">{@render hitDice(a, i)}</span>
+						</span>
+					{/if}
 				{/if}
 				{#if model.damaging}
-					<span class="roll-damage">
+					{@const only = a.damage.length === 1 ? a.damage[0] : undefined}
+					<span class="strip-answer">
 						{#if a.natural === 1}
-							<span class="roll-no-damage">—</span>
+							<span class="roll-miss nat-1">{$_('roller.miss')}</span>
 						{:else}
-							{#each a.damage as d, j (j)}{@render damagePart(d, i, j)}{/each}
+							<b class="strip-sum" class:nat-20={critical(a)}>
+								{a.damageTotal}{#if only}<DamageIcon type={only.type} size={15} />{/if}
+							</b>
+							<span class="strip-dice">
+								{#each a.damage as d, j (j)}{@render damagePart(d, i, j)}{/each}
+							</span>
 						{/if}
 					</span>
 				{/if}
-				<span class="roll-total big-total" class:nat-20={critical(a)} class:nat-1={a.natural === 1}>
-					{#if !model.damaging}{shown(a.subtotal)}{:else if a.natural === 1}<span class="roll-miss">
-							{$_('roller.miss')}
-						</span>{:else}{a.damageTotal}{/if}
-				</span>
 			{/each}
 		</span>
 	{:else}
@@ -470,33 +465,26 @@
 	   that no longer exist as a grid), and the totals stop being display-sized */
 	.roll-row.volley-boxes {
 		flex: 1;
-		display: grid;
-		grid-template-columns: minmax(0, 1fr) auto auto;
+		flex-direction: row;
 		align-items: center;
-		gap: var(--space-2);
-		padding: var(--space-2) var(--space-3);
+		gap: var(--space-2-5);
+		padding: var(--space-1) var(--space-3);
 	}
-	/* the strip grows into the boxes from the foot of the screen (ui.md ▸ A change of height never
-	   jumps) */
-	@keyframes volley-opens {
-		from {
-			max-height: 0;
-			opacity: 0;
-		}
-		to {
-			max-height: 20rem;
-		}
-	}
+	/* the name yields first and takes a second line before it is cut: the dice are what was asked */
 	.volley-boxes .roll-label {
-		font-weight: 700;
+		flex: 0 1 auto;
+		min-width: 4.5rem;
 		padding: 0;
 	}
-	.volley-count {
-		padding: var(--space-0-5) var(--space-2);
-		border: var(--border-thin) solid var(--color-border-strong);
-		border-radius: var(--radius-full);
-		font-size: var(--font-size-xs);
-		color: var(--color-text-muted);
+	.volley-boxes .roll-label,
+	.strip .roll-label {
+		display: -webkit-box;
+		-webkit-box-orient: vertical;
+		-webkit-line-clamp: 2;
+		line-clamp: 2;
+		white-space: normal;
+		font-size: var(--font-size-sm);
+		line-height: 1.2;
 	}
 	.volley-types {
 		display: flex;
@@ -507,16 +495,15 @@
 	   is more to see — a scroll-driven mask, so it leaves at the end and never shows on a line that
 	   fits. Where scroll timelines are not supported the 0s animation fills to its end: no fade. */
 	.volley-dice {
-		grid-column: 1 / -1;
+		flex: 0 1 auto;
+		min-width: 0;
 		display: flex;
 		align-items: flex-start;
 		gap: var(--space-2-5);
 		overflow-x: auto;
 		scrollbar-width: none;
-		animation:
-			volley-opens 160ms ease-out,
-			volley-cut-edge linear both;
-		animation-timeline: auto, scroll(self inline);
+		animation: volley-cut-edge linear both;
+		animation-timeline: scroll(self inline);
 	}
 	/* a mask's colour is an alpha ramp, not a colour anyone sees (components.css says why it takes no
 	   token) */
@@ -529,7 +516,7 @@
 		}
 	}
 	:global([dir='rtl']) .volley-dice {
-		animation-name: volley-opens, volley-cut-edge-rtl;
+		animation-name: volley-cut-edge-rtl;
 	}
 	@keyframes volley-cut-edge-rtl {
 		from {
@@ -549,18 +536,20 @@
 	/* the d20 as it fell: a hexagon with the to-hit on its face. A natural 20 and a natural 1 take the
 	   colours every roll gives them, here as the face itself */
 	.volley-face {
-		width: var(--size-8-5);
-		height: var(--size-8-5);
+		width: 1.875rem;
+		height: 1.875rem;
 		display: grid;
 		place-items: center;
 		clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%);
 		background: var(--color-border-strong);
 		font-size: var(--font-size-body);
 	}
+	.volley-face.nat-20,
 	.volley-die.nat-20 .volley-face {
 		background: var(--color-resource);
 		color: var(--color-bg);
 	}
+	.volley-face.nat-1,
 	.volley-die.nat-1 .volley-face {
 		background: var(--color-danger);
 		color: var(--color-bg);
@@ -579,28 +568,55 @@
 		align-items: center;
 	}
 	/* the label yields FIRST when the strip runs out of room: you just rolled it, and the log keeps it
-	   in full. Everything to its right is either a control or a number, and neither can be ellipsised. */
+	   in full. Everything to its right is either a control or a number, and neither can be cut. */
 	.strip .roll-label {
 		flex: 0 1 auto;
-		min-width: 3ch;
-		padding: var(--space-2) var(--space-1) var(--space-2) var(--space-3);
+		min-width: 4.5rem;
+		padding: 0 var(--space-1) 0 var(--space-3);
 	}
-	.strip .roll-to-hit,
-	.strip .roll-damage {
-		padding: 0;
-		border-inline-start: 0;
+	.strip-answers {
+		display: flex;
+		align-items: center;
+		gap: var(--space-3);
+		margin-inline-start: auto;
+		padding: var(--space-0-5) var(--space-3);
 	}
-	.strip .roll-to-hit-total {
-		padding-inline-end: 0;
+	.strip-answer {
+		display: grid;
+		justify-items: center;
+		min-width: 2.25rem;
+	}
+	.strip-sum {
+		display: inline-flex;
+		align-items: center;
+		gap: var(--space-1);
+		min-height: 1.875rem;
+		font: 700 var(--font-size-md) var(--font-display);
+	}
+	.strip-sum.volley-face {
+		display: grid;
+		font-size: var(--font-size-body);
+	}
+	.strip-sum.nat-20:not(.volley-face) {
+		color: var(--color-resource);
+	}
+	.strip-answer .nat-1:not(.volley-face) {
+		color: var(--color-danger);
+	}
+	.strip-dice {
+		display: flex;
+		gap: var(--space-1);
+		line-height: 1.2;
+	}
+	.strip-dice .roll-to-hit {
+		padding-block: 0;
+		padding-inline-start: 0;
+	}
+	.strip-dice .roll-face {
+		font-size: var(--font-size-xs);
 	}
 	.strip .roll-dice-group {
 		margin-inline-start: 0;
-	}
-	.strip .roll-total,
-	.strip .roll-total.big-total {
-		padding: 0 var(--space-2-5);
-		font-size: var(--font-size-body);
-		border-inline-start: var(--border-thin) solid var(--color-border);
 	}
 
 	.roll-label {
@@ -613,14 +629,6 @@
 		text-overflow: ellipsis;
 		white-space: nowrap;
 	}
-	/* the strip's row — the one layout that still flows its parts inline */
-	.roll-grid {
-		display: flex;
-		align-items: center;
-		gap: var(--space-2);
-		padding: 0 var(--space-1);
-	}
-
 	/* ---- the card: a lane per attack, an answer per box ---- */
 	.roll-lanes {
 		display: flex;
@@ -951,19 +959,6 @@
 		font-variant-numeric: tabular-nums;
 		white-space: nowrap;
 	}
-	/* what the to-hit came to — subordinate to the damage, which is the number being read */
-	.roll-to-hit-total {
-		display: flex;
-		align-items: center;
-		justify-content: flex-end;
-		gap: var(--space-1);
-		padding: 0 var(--space-3) 0 var(--space-2);
-		font-family: var(--font-display);
-		font-size: var(--font-size-body);
-		font-weight: 700;
-		color: var(--color-text);
-		font-variant-numeric: tabular-nums;
-	}
 	/* the damage half of the row: glyph-led chips, right-aligned against the total's rule, wrapping
 	   onto a second line when a crit doubles the types */
 	.roll-damage {
@@ -983,37 +978,8 @@
 		flex: none;
 		white-space: nowrap;
 	}
-	.roll-no-damage {
-		font-size: var(--font-size-xs);
-		color: var(--color-text-muted);
-	}
-	/* the summary column: same width whatever the height, so a stack lines its numbers up */
-	.roll-total {
-		align-self: stretch;
-		display: flex;
-		align-items: center;
-		justify-content: center;
-		gap: var(--space-1);
-		font-family: var(--font-display);
-		font-size: var(--font-size-body);
-		font-weight: 600;
-		line-height: 1;
-		color: var(--color-text-muted);
-		font-variant-numeric: tabular-nums;
-	}
-	.roll-total.big-total {
-		font-size: var(--font-size-h2);
-		font-weight: 700;
-		color: var(--color-text);
-	}
-	.roll-total.nat-20,
-	.roll-to-hit-total.nat-20,
 	.roll-attack-index.nat-20 {
 		color: var(--color-resource);
-	}
-	.roll-total.nat-1,
-	.roll-to-hit-total.nat-1 {
-		color: var(--color-danger);
 	}
 	.roll-miss {
 		font-size: var(--font-size-sm);

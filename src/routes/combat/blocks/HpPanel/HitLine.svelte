@@ -5,6 +5,7 @@
 	// two-column menu — or is typed without leaving the field (`12 f ↵`), found by the tray's own
 	// matcher (`hit-line.ts`). Amount, type, press: one pass, the order the table says "12 fire" in.
 	import { tick } from 'svelte';
+	import { takeFocus } from '#lib/actions/takeFocus.ts';
 	import Icon from '#lib/components/Icon.svelte';
 	import DamageIcon from '#lib/components/DamageIcon.svelte';
 	import { damageGlyph } from '#lib/components/damage-glyphs.ts';
@@ -16,14 +17,15 @@
 	import { damageTypeSources } from '#lib/dice/roller-sources.ts';
 	import { optionDomId, walkOptions } from '#lib/util/option-walk.ts';
 	import { combat } from '../../combat-view-model.svelte';
-	import { playLayout } from '../../play-layout.svelte';
-	import HitPadButton from './HitPadButton.svelte';
 	import { completionOf, DEFENCE_MARK, readTypedHit, typeRows, type TypeRow } from './hit-line';
 
 	/** The menu's id for the row that takes the type back off — a row needs one and `null` is not it. */
 	const UNTYPED = 'untyped';
 	const MENU = 'hit-type';
 	const AMOUNT = 'hit-amount';
+
+	// ondone: the hit is said, and whoever asked for it takes its place back
+	let { ondone }: { ondone?: () => void } = $props();
 
 	const hp = combat.hp;
 	let field: HTMLInputElement | undefined = $state();
@@ -75,6 +77,12 @@
 		field?.focus();
 	}
 
+	function take(event: Event) {
+		combat.damage();
+		rescueFocus(event, '.hp-face.down .roll');
+		ondone?.();
+	}
+
 	function onKey(event: KeyboardEvent) {
 		if (menuOpen) {
 			if (event.code === 'Escape') {
@@ -124,8 +132,7 @@
 			void openMenu();
 		} else if (event.code === 'Enter' || event.code === 'NumpadEnter') {
 			event.preventDefault();
-			combat.damage();
-			rescueFocus(event, '.hp-face.down .roll');
+			take(event);
 		} else if (event.code === 'Backspace' && said && !word && field?.selectionEnd === 0) {
 			// the caret at the start has nothing left to delete but the type, as on a tray line
 			event.preventDefault();
@@ -139,136 +146,130 @@
 	}
 </script>
 
-{#if playLayout.fingerScreen}
-	<HitPadButton />
-{:else}
-	<span class="hit-line" bind:this={line} onfocusout={leftLine}>
-		<span class="hit-field" class:open={menuOpen}>
-			<label class="hit-field-label" for={AMOUNT} aria-hidden="true"></label>
-			<input
-				bind:this={field}
-				id={AMOUNT}
-				class="hit-amount"
-				type="text"
-				inputmode="numeric"
-				autocomplete="off"
-				spellcheck="false"
-				size={Math.max(1, text.length)}
-				value={text}
-				role="combobox"
-				aria-label={$_('combat.hp.hitField')}
-				aria-expanded={menuOpen}
-				aria-controls={MENU}
-				aria-autocomplete="list"
-				aria-activedescendant={menuOpen && highlight ? optionDomId(MENU, highlight) : undefined}
-				oninput={(event) => typed(event.currentTarget.value)}
-				onclick={() => {
-					// a press on the field is a hit about to be said: its types are offered at once
-					if (!menuOpen) void openMenu();
-				}}
-				onkeydown={onKey}
-			/>{#if completion}<span class="hit-completion" aria-hidden="true">{completion}</span>{/if}
-			<button
-				type="button"
-				class="roller-pill type-pill hit-type"
-				class:said
-				aria-label={said ? damageTypeLabel(said, $_) : $_('combat.hp.damageTypeLabel')}
-				aria-haspopup="listbox"
-				aria-expanded={menuOpen}
-				use:provenance={said
-					? [
-							damageTypeLabel(said, $_),
-							preview
-								? $_(`combat.hp.damagePreview.${preview.bucket}`, {
-										values: { raw: preview.raw, final: preview.final },
-									})
-								: '',
-						]
-							.filter(Boolean)
-							.join('\n')
-					: $_('combat.hp.damageTypeLabel')}
-				onmousedown={(event) => {
-					// the caret stays in the field: WebKit focuses no pressed button, so the field's blur
-					// would close the menu and this press's click open it again
-					event.preventDefault();
-				}}
-				onclick={() => (menuOpen ? closeMenu() : void openMenu())}
-			>
-				{#if said}
-					{#if damageGlyph(said).length}
-						<DamageIcon type={said} size={14} />
-					{:else}
-						<span class="hit-type-word">{damageTypeLabel(said, $_)}</span>
-					{/if}
-					{#if saidDefence}
-						<b class="defence-mark {saidDefence}">{DEFENCE_MARK[saidDefence]}</b>
-					{/if}
-				{/if}
-				<Icon name="chevron-down" size={10} />
-			</button>
-		</span>
-		<!-- red is this press and nothing else; it says a number only when a defense changed it -->
+<span class="hit-line" bind:this={line} onfocusout={leftLine}>
+	<span class="hit-field" class:open={menuOpen}>
+		<label class="hit-field-label" for={AMOUNT} aria-hidden="true"></label>
+		<input
+			bind:this={field}
+			use:takeFocus
+			id={AMOUNT}
+			class="hit-amount"
+			type="text"
+			inputmode="numeric"
+			autocomplete="off"
+			spellcheck="false"
+			size={Math.max(1, text.length)}
+			value={text}
+			role="combobox"
+			aria-label={$_('combat.hp.hitField')}
+			aria-expanded={menuOpen}
+			aria-controls={MENU}
+			aria-autocomplete="list"
+			aria-activedescendant={menuOpen && highlight ? optionDomId(MENU, highlight) : undefined}
+			oninput={(event) => typed(event.currentTarget.value)}
+			onclick={() => {
+				// a press on the field is a hit about to be said: its types are offered at once
+				if (!menuOpen) void openMenu();
+			}}
+			onkeydown={onKey}
+		/>{#if completion}<span class="hit-completion" aria-hidden="true">{completion}</span>{/if}
 		<button
 			type="button"
-			class="hit-take"
-			onclick={(event) => {
-				combat.damage();
-				rescueFocus(event, '.hp-face.down .roll');
+			class="roller-pill type-pill hit-type"
+			class:said
+			aria-label={said ? damageTypeLabel(said, $_) : $_('combat.hp.damageTypeLabel')}
+			aria-haspopup="listbox"
+			aria-expanded={menuOpen}
+			use:provenance={said
+				? [
+						damageTypeLabel(said, $_),
+						preview
+							? $_(`combat.hp.damagePreview.${preview.bucket}`, {
+									values: { raw: preview.raw, final: preview.final },
+								})
+							: '',
+					]
+						.filter(Boolean)
+						.join('\n')
+				: $_('combat.hp.damageTypeLabel')}
+			onmousedown={(event) => {
+				// the caret stays in the field: WebKit focuses no pressed button, so the field's blur
+				// would close the menu and this press's click open it again
+				event.preventDefault();
 			}}
-			aria-label={$_('combat.hp.damageTitle')}
-			use:provenance={$_('combat.hp.damageTitle')}
+			onclick={() => (menuOpen ? closeMenu() : void openMenu())}
 		>
-			<Icon name="minus" size={16} />{#if preview}<b>{preview.final}</b>{/if}
+			{#if said}
+				{#if damageGlyph(said).length}
+					<DamageIcon type={said} size={14} />
+				{:else}
+					<span class="hit-type-word">{damageTypeLabel(said, $_)}</span>
+				{/if}
+				{#if saidDefence}
+					<b class="defence-mark {saidDefence}">{DEFENCE_MARK[saidDefence]}</b>
+				{/if}
+			{/if}
+			<Icon name="chevron-down" size={10} />
 		</button>
-		{#if menuOpen}
-			<div
-				class="roller-menu types hit-menu"
-				id={MENU}
-				role="listbox"
-				style:--type-rows={rowsPerColumn}
-			>
-				<div class="roller-menu-rows">
-					{#each rows as row (idOf(row))}
-						{@const defence = row.key ? hp.defenceAgainst(row.key) : null}
-						<button
-							type="button"
-							tabindex="-1"
-							id={optionDomId(MENU, idOf(row))}
-							role="option"
-							aria-selected={row.key === said}
-							class="roller-menu-row"
-							class:on={idOf(row) === highlight}
-							onmousedown={(event) => {
-								// the press must not take the caret out of the field
-								event.preventDefault();
-								pick(idOf(row));
-							}}
-						>
-							<span class="roller-menu-glyph">
-								{#if row.key && damageGlyph(row.key).length}<DamageIcon type={row.key} />{/if}
-							</span>
-							<span class="roller-menu-name">
-								{#if row.at >= 0}{row.label.slice(0, row.at)}<b>
-										{row.label.slice(row.at, row.at + row.length)}
-									</b>{row.label.slice(row.at + row.length)}{:else}{row.label}{/if}
-							</span>
-							{#if defence}<b class="defence-mark {defence}">{DEFENCE_MARK[defence]}</b>{/if}
-							<span
-								class="roller-menu-key"
-								class:inactive-key={idOf(row) !== highlight}
-								aria-hidden="true"
-							>
-								↵
-							</span>
-						</button>
-					{:else}
-						<span class="hit-menu-empty">{$_('combat.hp.noSuchType')}</span>
-					{/each}
-				</div>
-			</div>
-		{/if}
 	</span>
-{/if}
+	<!-- red is this press and nothing else; it says a number only when a defense changed it -->
+	<button
+		type="button"
+		class="hit-take"
+		onclick={take}
+		aria-label={$_('combat.hp.damageTitle')}
+		use:provenance={$_('combat.hp.damageTitle')}
+	>
+		<Icon name="minus" size={16} />{#if preview}<b>{preview.final}</b>{/if}
+	</button>
+	{#if menuOpen}
+		<div
+			class="roller-menu types hit-menu"
+			id={MENU}
+			role="listbox"
+			style:--type-rows={rowsPerColumn}
+		>
+			<div class="roller-menu-rows">
+				{#each rows as row (idOf(row))}
+					{@const defence = row.key ? hp.defenceAgainst(row.key) : null}
+					<button
+						type="button"
+						tabindex="-1"
+						id={optionDomId(MENU, idOf(row))}
+						role="option"
+						aria-selected={row.key === said}
+						class="roller-menu-row"
+						class:on={idOf(row) === highlight}
+						onmousedown={(event) => {
+							// the press must not take the caret out of the field
+							event.preventDefault();
+							pick(idOf(row));
+						}}
+					>
+						<span class="roller-menu-glyph">
+							{#if row.key && damageGlyph(row.key).length}<DamageIcon type={row.key} />{/if}
+						</span>
+						<span class="roller-menu-name">
+							{#if row.at >= 0}{row.label.slice(0, row.at)}<b>
+									{row.label.slice(row.at, row.at + row.length)}
+								</b>{row.label.slice(row.at + row.length)}{:else}{row.label}{/if}
+						</span>
+						{#if defence}<b class="defence-mark {defence}">{DEFENCE_MARK[defence]}</b>{/if}
+						<span
+							class="roller-menu-key"
+							class:inactive-key={idOf(row) !== highlight}
+							aria-hidden="true"
+						>
+							↵
+						</span>
+					</button>
+				{:else}
+					<span class="hit-menu-empty">{$_('combat.hp.noSuchType')}</span>
+				{/each}
+			</div>
+		</div>
+	{/if}
+</span>
 
 <style>
 	.hit-line {

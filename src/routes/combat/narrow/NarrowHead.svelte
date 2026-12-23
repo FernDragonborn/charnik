@@ -23,7 +23,8 @@
 	import HeadPopover from './HeadPopover.svelte';
 	import CharacterFacts from './CharacterFacts.svelte';
 	import HeadExits from './HeadExits.svelte';
-	import HitLine from '../blocks/HpPanel/HitLine.svelte';
+	import HpActs from '../blocks/HpPanel/HpActs.svelte';
+	import OwedSave from '../blocks/OwedSave.svelte';
 	import HpPad from '../blocks/HpPanel/HpPad.svelte';
 	import { playLayout } from '../play-layout.svelte';
 	import PanelCard from '../blocks/PanelCard.svelte';
@@ -78,11 +79,6 @@
 	$effect(() => {
 		if (down && open?.what === OPEN.hp) close();
 	});
-	function healFromHead(): void {
-		const anchor = open?.anchor;
-		close();
-		if (anchor) combat.openMenuAt('restore', anchor);
-	}
 
 	const hp = $derived(c.play.hp);
 	/** At 0 hit points, or dead: the hit-point popover is the whole block with its saves. */
@@ -197,18 +193,7 @@
 
 		{#if roomForTheField.current && !down}
 			<!-- D6: at half the screen the hit has room to stand open in the block itself -->
-			<div class="hp-inline">
-				<HitLine />
-				<button
-					type="button"
-					class="hp-heal"
-					aria-label={$_('combat.hp.healOrTemp')}
-					use:provenance={$_('combat.hp.healOrTemp')}
-					onclick={(event) => combat.openMenu('restore', event)}
-				>
-					<Icon name="plus" size={13} />
-				</button>
-			</div>
+			<div class="hp-inline"><HpActs glyphs /></div>
 		{/if}
 
 		<div class="stats">
@@ -247,6 +232,8 @@
 			</span>
 		</div>
 	</div>
+	<!-- the phone's stands under the head, in sight however far the tab has scrolled -->
+	{#if !phone}<div class="owed-line"><OwedSave /></div>{/if}
 	<!-- what is on the character, one chip each — concentration first, with its way out — and the way
 	     in last, so the row never disappears (the mock's chips line) -->
 	<div class="chips" role="toolbar" aria-label={$_('combat.panel.effects')} use:toolbarKeys>
@@ -398,8 +385,7 @@
 	</HeadPopover>
 {:else if open?.what === OPEN.hp}
 	<HeadPopover anchor={open.anchor} label={$_('combat.hp.hitPoints')} onclose={close}>
-		<!-- D5: the hit on one line — amount, type, the red press — healing and temporary hit points
-			     behind the green one, and exhaustion as a stepper -->
+		<!-- D5: what happened to the hit points, and exhaustion as a stepper -->
 		{#if playLayout.fingerScreen}
 			<!-- P7: under a finger the hit points are the number pad, and Heal and Temp HP stand in it -->
 			<HpPad
@@ -412,12 +398,7 @@
 			{#if exhaustionMax > 0}{@render exhaustionStepper()}{/if}
 		{:else}
 			<div class="hp-quick">
-				<HitLine />
-				<!-- one popover at a time on a narrow screen: the hit points step aside for healing,
-				     which opens under the same hit-point block -->
-				<button type="button" class="hp-heal" onclick={healFromHead}>
-					<Icon name="plus" size={13} />{$_('combat.hp.healOrTemp')}
-				</button>
+				<HpActs />
 				{#if exhaustionMax > 0}{@render exhaustionStepper()}{/if}
 			</div>
 		{/if}
@@ -571,6 +552,9 @@
 		font-size: var(--font-size-micro);
 		color: var(--color-text-muted);
 	}
+	.owed-line:not(:empty) {
+		margin-top: var(--space-2);
+	}
 	.chips {
 		display: flex;
 		flex-wrap: wrap;
@@ -647,20 +631,6 @@
 		flex-direction: column;
 		gap: var(--space-2);
 		min-width: 15rem;
-	}
-	.hp-heal {
-		align-self: flex-start;
-		display: inline-flex;
-		align-items: center;
-		justify-content: center;
-		gap: var(--space-1);
-		padding: var(--space-1-5) var(--space-2-5);
-		border: var(--border-thin) solid var(--color-good);
-		border-radius: var(--radius-full);
-		background: var(--color-good-soft);
-		color: var(--color-good);
-		font-weight: 600;
-		cursor: pointer;
 	}
 	.hp-inline {
 		display: flex;

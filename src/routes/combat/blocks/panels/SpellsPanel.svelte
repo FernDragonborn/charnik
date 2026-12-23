@@ -2,8 +2,9 @@
 	import { contextAct } from '#lib/actions/contextAct.ts';
 	import { articleHref, type RollSwing } from '#lib/combat/row-menu.ts';
 	// Spells panel body: per-class cast line (save DC / attack), an armor-block warning, then spell
-	// groups with slot pips and rows (prepare toggle, pin, ritual-cast badge, cast on click).
+	// groups with slot pips and rows (prepare toggle, pin, ritual-cast badge; the name reads, the button beside it casts).
 	import Icon from '#lib/components/Icon.svelte';
+	import DiceIcon from '#lib/components/DiceIcon.svelte';
 	import SlotPips from '#lib/components/SlotPips.svelte';
 	import SpellSlotCells from './SpellSlotCells.svelte';
 	import { formatDamageParts } from '#lib/combat/damage-parts.ts';
@@ -20,6 +21,7 @@
 	import { atHand, type SpellGroup } from '#lib/combat/spells.ts';
 	import { sayText } from '#lib/util/say.ts';
 	import { playLayout } from '../../play-layout.svelte.ts';
+	import SpellSheet from './SpellSheet.svelte';
 	import PoolStepper from '../PoolStepper.svelte';
 
 	let {
@@ -112,6 +114,36 @@
 					? 'combat.spells.prepared'
 					: 'combat.spells.notPrepared',
 		);
+	/** What stands on the cast's button beside its glyph: the number the roll or the save turns on and,
+	 *  for a save, its ability's short name. No words, so no language makes the row wider. */
+	const castMark = (r: Row): { ability: string; number: string; why: string } => {
+		const caster = casterForSpell(s, r.ref);
+		if (caster && r.resolution === 'hit')
+			return {
+				ability: '',
+				number: signed(caster.attack.value),
+				why: why(caster.attack, $_),
+			};
+		if (caster && r.resolutionAbility)
+			return {
+				ability: abilityShortLabel(r.resolutionAbility, $_),
+				number: String(caster.saveDC.value),
+				why: why(caster.saveDC, $_),
+			};
+		return { ability: '', number: '', why: '' };
+	};
+	/** The spell being read: its name opens its text, and the button beside it casts. */
+	let reading = $state<{ spell: Row; anchor: HTMLElement } | null>(null);
+	function read(spell: Row, event: MouseEvent): void {
+		if (event.currentTarget instanceof HTMLElement)
+			reading = { spell, anchor: event.currentTarget };
+	}
+	function castRead(event: MouseEvent): void {
+		if (!reading || blockedReason || refusals.get(reading.spell)) return;
+		const { spell, anchor } = reading;
+		reading = null;
+		cast(spell, event, { anchor });
+	}
 	const resolutionLabel = (r: Row): string =>
 		r.resolutionLabelKey
 			? $_(
@@ -269,12 +301,11 @@
 						/>{/if}
 				</div>
 				{#each g.rows as r (g.key + r.id)}
-					{@const caster = compact && multi ? casterForSpell(s, r.ref) : undefined}
 					<!-- the row is a DIV and each control on it is a real `<button>`: they used to be spans and
 					     `<i>`s inside one row-button, which is invalid nested interactive content and the reason
 					     Tab went row, row, out — prepare, pin, ritual cast and the cast-time note were
 					     reachable by mouse only, and ritual casting by nothing else anywhere in the app. The
-					     NAME is the cast button, so the widest cell of the row still casts on a click. -->
+					     NAME reads the spell, over the whole row; the button at its end casts it. -->
 					{@const refusal = refusals.get(r)}
 					<div
 						class="spell-row"
@@ -296,7 +327,7 @@
 							</span>
 							{#if isPreparing}
 								<button
-									class="name-cast"
+									class="name-press"
 									aria-pressed={!!r.prepState}
 									aria-disabled={r.level === 0 || r.prepState === 'always'}
 									onclick={() => togglePrepared(r)}
@@ -305,11 +336,10 @@
 								</button>
 							{:else}
 								<button
-									class="name-cast"
-									data-row-tray
-									aria-disabled={!!blockedReason || !!refusal}
-									use:provenance={blockedReason || (refusal ? sayText(refusal, $_) : '')}
-									onclick={(e) => cast(r, e)}
+									class="name-press"
+									aria-haspopup="dialog"
+									aria-expanded={reading?.spell.ref === r.ref}
+									onclick={(e) => read(r, e)}
 								>
 									<span class="name-main">{r.name}</span>
 								</button>
@@ -357,15 +387,32 @@
 						<!-- a `title` for the one thing rule 3 leaves it: the cell's own text, where the
 						     column cuts it short (Haste says three things) -->
 						<span class="spell-summary" title={saysWhere(r)}>{says(r)}</span>
-						{#if r.resolution}
-							<span class="resolution-tag {r.resolution}">
-								{resolutionLabel(r)}
-								{#if caster && r.resolutionAbility}
-									<b use:provenance={why(caster.saveDC, $_)}>{caster.saveDC.value}</b>
-								{:else if caster && r.resolution === 'hit'}
-									<b use:provenance={why(caster.attack, $_)}>{signed(caster.attack.value)}</b>
-								{/if}
-							</span>
+						{#if !isPreparing}
+							{@const said = castMark(r)}
+							<button
+								class="cast-press {r.resolution}"
+								data-row-tray
+								aria-label={[
+									$_('combat.spells.castName', { values: { name: r.name } }),
+									resolutionLabel(r),
+									said.number,
+								]
+									.filter(Boolean)
+									.join(' · ')}
+								aria-disabled={!!blockedReason || !!refusal}
+								use:provenance={blockedReason ||
+									(refusal
+										? sayText(refusal, $_)
+										: [resolutionLabel(r), said.why].filter(Boolean).join('\n'))}
+								onclick={(e) => cast(r, e)}
+							>
+								{#if r.resolution === 'hit'}<DiceIcon size={14} />{:else}<Icon
+										name="sparkles"
+										size={14}
+									/>{/if}{#if said.ability}<span>{said.ability}</span>{/if}{#if said.number}<b>
+										{said.number}
+									</b>{/if}
+							</button>
 						{:else}<span></span>{/if}
 						<span class="spell-level">
 							<!-- the casting time is a mark, not a press: it is said on hover and in the row's menu,
@@ -385,15 +432,28 @@
 									onclick={(e) => combat.openUpcast(r, e)}
 								>
 									<Icon name="arrow-up" size={12} />
-								</button>{/if}{$_(r.levelTagKey, {
-								...(r.levelTagValues ? { values: r.levelTagValues } : {}),
-							})}
+								</button>{/if}<span class="level-word">
+								{$_(r.levelTagKey, {
+									...(r.levelTagValues ? { values: r.levelTagValues } : {}),
+								})}
+							</span>
 						</span>
 					</div>
 				{/each}
 			</div>
 		{/each}
 	</div>
+{/if}
+
+{#if reading}
+	{@const refusal = refusals.get(reading.spell)}
+	<SpellSheet
+		spell={reading.spell}
+		anchor={reading.anchor}
+		refusal={blockedReason || (refusal ? sayText(refusal, $_) : '')}
+		onclose={() => (reading = null)}
+		oncast={castRead}
+	/>
 {/if}
 
 <style>
@@ -467,7 +527,7 @@
 		   track that sized to content would line up with nothing — hence the pixels.
 		   The level track holds a WORD, not a number ("cantrip", «замовляння»), and 46px fit the
 		   English one only; the name track is the 1fr and gives the difference up without noticing. */
-		grid-template-columns: minmax(0, 1fr) 76px 74px 62px;
+		grid-template-columns: minmax(0, 1fr) 76px 80px 62px;
 		align-items: center;
 		gap: var(--space-2);
 		padding: var(--space-1-5) var(--space-1-5);
@@ -492,10 +552,10 @@
 		font-weight: 600;
 		font-size: var(--font-size-sm);
 	}
-	/* the cast target. It takes its CONTENT's width and no more: the pin star sits immediately after
-	   the name (ui.md §11 — a row's own state hugs the name it belongs to), and a cast button that
-	   stretched pushed the star to the far side of the cell. */
-	.spell-row .name-cast {
+	/* It takes its CONTENT's width and no more: the pin star sits immediately after the name (ui.md §11
+	   — a row's own state hugs the name it belongs to), and a button that stretched pushed the star to
+	   the far side of the cell. */
+	.spell-row .name-press {
 		min-width: 0;
 		padding: 0;
 		border: 0;
@@ -505,17 +565,15 @@
 		text-align: start;
 		cursor: pointer;
 	}
-	/* …and its CLICK still covers the whole row. Casting used to be a press anywhere on the row, and
-	   making the row a div — the fix for nested interactive content — left every part of it but the
-	   name dead. An overlay owned by the cast button gives that area back without a second control:
-	   it paints UNDER the row's other buttons (they carry `z-index: 1`), so prepare, pin, ritual and
-	   upcast keep their own presses, and the keyboard still meets exactly one cast target. */
-	.spell-row .name-cast::after {
+	/* …and its press covers the whole row: an overlay the name owns, painted UNDER the row's other
+	   buttons (they carry `z-index: 1`), so cast, prepare, pin, ritual and upcast keep their own. */
+	.spell-row .name-press::after {
 		content: '';
 		position: absolute;
 		inset: 0;
 		z-index: 0;
 	}
+	.spell-row .cast-press,
 	.spell-row .pin-star,
 	.spell-row .ritual-cast,
 	.spell-row .spell-level .cast-icon,
@@ -542,29 +600,38 @@
 		overflow: hidden;
 		text-overflow: ellipsis;
 	}
-	.spell-row .resolution-tag {
-		font-family: var(--font-mono);
-		font-size: var(--font-size-micro);
-		border-radius: var(--radius-sm);
-		padding: var(--space-0-5) var(--space-1);
-		border: var(--border-thin) solid var(--color-border);
-		color: var(--color-text-muted);
+	/* the one filled thing on the row, so it is what looks pressed: the colour is how the spell
+	   resolves, the glyph a die where the caster rolls */
+	.cast-press {
+		--cast: var(--color-text);
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		gap: var(--space-1);
+		min-height: var(--size-7);
+		padding: 0 var(--space-1);
+		border: var(--border-thin) solid color-mix(in srgb, var(--cast) 60%, transparent);
+		border-radius: var(--radius);
+		background: color-mix(in srgb, var(--cast) 14%, transparent);
+		color: var(--cast);
+		font-family: var(--font-display);
+		font-weight: 600;
+		font-size: var(--font-size-xs);
 		white-space: nowrap;
-		text-align: center;
-		overflow: hidden;
-		text-overflow: ellipsis;
+		cursor: pointer;
 	}
-	.spell-row .resolution-tag.hit {
-		color: var(--color-resource);
-		border-color: var(--color-resource-line);
+	.cast-press.hit {
+		--cast: var(--color-resource);
 	}
-	.spell-row .resolution-tag.save {
-		color: var(--color-accent-bright);
-		border-color: var(--color-accent);
+	.cast-press.save {
+		--cast: var(--color-accent-bright);
 	}
-	.spell-row .resolution-tag.auto {
-		color: var(--color-good);
-		border-color: var(--color-good);
+	.cast-press.auto,
+	.cast-press.temp {
+		--cast: var(--color-good);
+	}
+	.cast-press:hover {
+		background: color-mix(in srgb, var(--cast) 26%, transparent);
 	}
 	.spell-row .spell-level {
 		font-family: var(--font-mono);
@@ -712,12 +779,15 @@
 	   is cast on top, what it rolls and how it resolves under it */
 	@container (max-width: 380px) {
 		.spell-row {
-			grid-template-columns: minmax(0, 1fr) auto;
+			grid-template-columns: minmax(0, 1fr) auto 80px;
 			row-gap: var(--space-0);
+		}
+		.spell-row .row-name {
+			grid-column: 1 / 3;
 		}
 		.spell-row .spell-level {
 			grid-column: 2;
-			grid-row: 1;
+			grid-row: 2;
 		}
 		/* under the name, where the eye already is, rather than pushed to the far edge with the left
 		   half of the line empty (PHONE-ROWS); indented as the name is, past the prepared dot (its
@@ -731,9 +801,17 @@
 		.preparing .spell-row .spell-summary {
 			padding-inline-start: calc(var(--size-5) + var(--space-2) + var(--space-1-5));
 		}
-		.spell-row .resolution-tag {
-			grid-column: 2;
-			grid-row: 2;
+		.cast-press {
+			grid-column: 3;
+			grid-row: 1 / 3;
+			min-height: var(--size-9);
+		}
+	}
+	/* narrower still the dice need the room: the level is the group's heading, and the casting-time mark
+	   stays */
+	@container (max-width: 300px) {
+		.level-word {
+			display: none;
 		}
 	}
 </style>
