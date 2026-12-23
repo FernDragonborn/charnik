@@ -2,10 +2,10 @@
 	// DEV-ONLY LIVE PROBE — character persistence on a real filesystem.
 	//
 	// Its sibling `/dev/packs-write` proves the pack APPLY path over a real OS; this one proves the
-	// half beside it that reading the code reasons about and never RUNS
-	// (`internals/testing.md` ▸ Auditing a subsystem by reading): the portrait write, the rotating backup rings and the
-	// restore that reads them, `readCharacterFiles`, the draft filename encoding — which is the
-	// one that failed outright on Windows, because `encodeURIComponent` leaves `*` alone and Windows
+	// half beside it that reading the code reasons about and never RUNS (`internals/testing.md` ▸
+	// Auditing a subsystem by reading): the portrait write, the rotating backup rings and the
+	// restore that reads them, `readCharacterFiles`, the draft filename encoding — which is the one
+	// that can fail outright on Windows, because `encodeURIComponent` leaves `*` alone and Windows
 	// refuses it in a name — and the watcher on `characters/`, which has to tell somebody else's
 	// write from the events the app's own temp → rename save produces.
 	//
@@ -181,7 +181,8 @@
 			(await loadCharacter(s, ID)).character?.build.name === 'Probe',
 		);
 
-		// --- 4. `readCharacterFiles`, which no test has ever driven ---------------------------------
+		// --- 4. `readCharacterFiles`, which only a real folder can drive
+		// ---------------------------------
 		const raw = await readCharacterFiles(s);
 		const mine = raw.find((f) => f.slug === ID);
 		check('every saved character is read as raw json', mine !== undefined);

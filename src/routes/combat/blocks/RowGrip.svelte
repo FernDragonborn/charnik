@@ -73,19 +73,16 @@
 </span>
 
 <style>
-	/* INVISIBLE at rest. A list of things you own is not a list of handles, and a mark on every
-	   row is a mark on every line of the panel for an act most players do once. Its box stays —
-	   the target and the layout are the same — and the spine appears where a hand or the keyboard
-	   already is.
+	/* INVISIBLE at rest: a handle on every row would mark every line of the panel for an act most
+	   players do once. Its box stays, so the target and the layout are the same, and the spine
+	   appears where a hand or the keyboard already is.
 
-	   OUT OF FLOW, because the gutter is smaller than it looks: the card's padding is 17px but the row
-	   bleeds 8px of it (`.combat-row` in components.css), so a handle in the flex flow can only clear
-	   the row by pushing it — the margin that keeps the row still is exactly `width + gap`, which puts
-	   the handle back under the row's own hover fill. Absolute takes the handle out of that arithmetic:
-	   the row does not move and the 6px that are genuinely free are the handle's alone.
+	   OUT OF FLOW, because the gutter is narrow: the card's padding is 17px and the row bleeds 8px
+	   of it (`.combat-row` in components.css). In the flex flow the handle would either push the
+	   row or lie under its hover fill; absolute, it takes the 6px that are free and the row does
+	   not move.
 
-	   DRAWN, never typed: a font character is at the mercy of whatever font resolves it, brings
-	   its own metrics and sits off the baseline. A 2px rule needs no glyph anyway. */
+	   DRAWN, never typed: a font character brings its own metrics and sits off the baseline. */
 	.row-grip {
 		position: absolute;
 		/* just outside the row's visible edge — `--row-bleed` is how far that edge overhangs its box */

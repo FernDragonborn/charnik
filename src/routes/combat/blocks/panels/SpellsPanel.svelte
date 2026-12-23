@@ -520,8 +520,9 @@
 		/* fixed columns so effect/tag/timing line up across rows even when a row has no
 		   resolution pill (its cell stays empty but keeps its width). Each row is its OWN grid, so a
 		   track that sized to content would line up with nothing — hence the pixels.
-		   The level track holds a WORD, not a number ("cantrip", «замовляння»), and 46px fit the
-		   English one only, as the damage track holds «1d10 некротична»; the name track is the 1fr and gives the difference up without noticing. */
+		   The level track holds a WORD, not a number ("cantrip", «замовляння»), and 46px fits the
+		   English one only, as the damage track holds «1d10 некротична»; the name track is the 1fr
+		   and gives the difference up without noticing. */
 		grid-template-columns: minmax(0, 1fr) 96px 80px 62px;
 		align-items: center;
 		gap: var(--space-2);
@@ -548,8 +549,8 @@
 		font-size: var(--font-size-sm);
 	}
 	/* It takes its CONTENT's width and no more: the pin star sits immediately after the name
-	   (ui.md — a row's own state hugs the name it belongs to), and a button that stretched pushed
-	   the star to the far side of the cell. */
+	   (ui.md — a row's own state hugs the name it belongs to), and a button that stretches would
+	   push the star to the far side of the cell. */
 	.spell-row .name-press {
 		min-width: 0;
 		padding: 0;

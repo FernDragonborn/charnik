@@ -284,16 +284,13 @@ export async function renamePack(from: string, to: string): Promise<boolean> {
 }
 
 /**
- * Uninstall a pack: revoke what its plugins were granted, delete its folder (which takes their
- * code with it — it lives inside the pack, plugins.md §2) and drop the registry entry. The shipped
- * SRD is deliberately NOT special-cased here; the caller decides, and the bundled floor re-seeds
- * it on next launch anyway.
+ * Uninstall a pack: delete its folder, its plugins' code included (plugins.md §2), revoke what
+ * those plugins were granted, and drop the registry entry. A bundled pack is not treated
+ * differently here; whether to offer it is the caller's decision.
  *
- * The revoke belongs HERE, not in the button: consent lives outside the data dir, so it outlives
- * the files, and an invariant that depends on one component calling two functions in the right
- * order is one caller away from being false. It runs AFTER the delete succeeds — `discoverPlugins`
- * reads the registry rather than the folder, and revoking first meant a failed delete left the
- * pack installed with its permission already gone.
+ * The revoke belongs here and not in the button, because consent lives outside the data folder and
+ * outlives the files. It runs AFTER the delete succeeds: revoking first would leave a pack whose
+ * delete failed installed with its permission gone.
  */
 export async function uninstallPack(pack: string): Promise<void> {
 	// This deletes a folder recursively, so a name that is not one pack's folder reaching it is the
@@ -304,19 +301,17 @@ export async function uninstallPack(pack: string): Promise<void> {
 		forgetPack(pack);
 		return;
 	}
-	// The folder goes first and the entry second, so a reload in between sees a pack that is gone
-	// and forgets it — harmless here (that is what we are doing anyway), except that it would race
-	// the very write that removes it. One flag, one order, one writer. Guarded, because a delete
-	// that throws would skip everything below it and say nothing: the pack still installed with its
-	// consent revoked, and the confirm row reporting success by silence.
+	// The folder goes first and the entry second, under the one write flag: a reload in between
+	// would see the pack gone and forget it, racing the write below. Guarded, because a delete
+	// that throws would otherwise skip the rest in silence and the confirm row would look like
+	// success.
 	const removed = await guardedDisk(false, () =>
 		duringPackWrite(async () => {
 			const storage = getUserStorage();
 			await storage.remove(`content/${pack}`);
-			// …and the staging folders WITH it. A `<pack>.prev` left behind is not inert: startup recovery
-			// reads a lone `.prev` as an apply that died between its two renames and renames it back, so an
-			// uninstall that leaves one uninstalls nothing — the pack (and its plugin code) is on disk again
-			// at the next launch, and only the revoke below keeps that code from running.
+			// The staging folders go with it: a later install of the same name would inherit a
+			// `<pack>.prev` left behind as its own undo, and a rollback would put the removed
+			// pack's files back.
 			await removeStaging(storage, pack);
 			forgetPack(pack);
 			return true;
@@ -324,8 +319,7 @@ export async function uninstallPack(pack: string): Promise<void> {
 	);
 	if (!removed) return;
 	logger.info('packs: uninstalled', { pack });
-	// …and the consent LAST: it outlives the files, so revoking before a delete that then failed
-	// left the pack installed and its permission gone.
+	// Consent goes last, once the files are really gone.
 	await revokePackPlugins(pack);
 	delete updates.pending[pack];
 }

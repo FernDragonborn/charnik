@@ -381,9 +381,10 @@ export interface EditContext {
 	featSkills: string[];
 	/** Spells / skills the character already had — can't be undone in Strict edit. */
 	spells: Set<string>;
-	/** …and the prepared flags each of those spells was SAVED with. The build cannot re-derive them:
-	 *  whether a spell is prepared is the player's answer and `alwaysPrepared` is the class's grant,
-	 *  and recomputing both from the spell's level undid every one of those decisions on a level-up. */
+	/** …and the prepared flags each of those spells was SAVED with. The build cannot re-derive
+	 *  them: whether a spell is prepared is the player's answer and `alwaysPrepared` is the class's
+	 *  grant, and recomputing both from the spell's level would undo every one of those decisions
+	 *  on a level-up. */
 	spellFlags: Map<string, { prepared: boolean; alwaysPrepared: boolean }>;
 	skills: Set<string>;
 	/**

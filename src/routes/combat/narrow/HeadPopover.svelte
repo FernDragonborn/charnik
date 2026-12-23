@@ -29,8 +29,8 @@
 
 	let box = $state<HTMLDivElement>();
 	/** On the phone it drops from the head across the screen's width, where the finger that opened
-	 *  it already is — a drawer from the bottom edge sent the thumb back down for a choice made up
-	 *  top — and the system Back closes it first. */
+	 *  it already is — a drawer from the bottom edge would send the thumb back down for a choice
+	 *  made up top — and the system Back closes it first. */
 	const phone = playLayout.current === PLAY_LAYOUT.phone;
 	const sheet = $derived(phone && !drawer);
 	$effect(() => {

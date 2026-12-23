@@ -114,10 +114,10 @@ describe('install a pack from a pasted URL', () => {
 		expect(await getUserStorage().exists('content/dark-sun/classes_srd.csv')).toBe(false);
 	});
 
-	/* The failure this pins: the ETag is recorded when the repo answers, so a relaunch replays it,
-	   gets a 304 and returns before it looks at any pack. If the pending set only lived in memory,
-	   an update found today would be invisible tomorrow — and nothing would bring it back, not
-	   even the manual button, until some later upstream commit changed the tree again. */
+	/* The ETag is recorded when the repo answers, so a relaunch replays it, gets a 304 and returns
+	   before it looks at any pack. If the pending set only lived in memory, an update found today
+	   would be invisible tomorrow — and nothing would bring it back, not even the manual button,
+	   until some later upstream commit changed the tree again. */
 	it('an update found before a restart is still offered after one', async () => {
 		await discoverPacks(REPO, { fetcher: fetcher(ALL) });
 		await installPack('dark-sun', { fetcher: fetcher(ALL) });
@@ -158,9 +158,9 @@ describe('install a pack from a pasted URL', () => {
 	});
 
 	/* The offer is described once — at the check, or at launch — and applied whenever the click
-	   comes. Saving a translation in between moves the file under it, the apply rightly refuses, and
-	   nothing re-read the disk afterwards: a manual check answers 304 before it looks at any pack, so
-	   the same refusal met every later click until a restart. */
+	   comes. Saving a translation in between moves the file under it, the apply rightly refuses,
+	   and the offer must then be read off the disk again: a manual check answers 304 before it
+	   looks at any pack, so the same refusal would meet every later click until a restart. */
 	it('an offer the disk moved under is refused once, then applies', async () => {
 		await discoverPacks(REPO, { fetcher: fetcher(ALL) });
 		await installPack('dark-sun', { fetcher: fetcher(ALL) });
@@ -213,9 +213,10 @@ describe('install a pack from a pasted URL', () => {
 	});
 });
 
-/* Folder names are not the publisher's to reserve: two repos can both publish `dark-sun`, and the
-   registry keyed by folder name alone let the second silently re-point the first's entry — so one
-   repo's files landed in the other repo's folder and every later check compared the wrong pair. */
+/* Folder names are not the publisher's to reserve: two repos can both publish `dark-sun`, and a
+   registry keyed by folder name alone would let the second silently re-point the first's entry —
+   one repo's files landing in the other repo's folder and every later check comparing the wrong
+   pair. */
 describe('two repos publishing the same folder name', () => {
 	const OTHER = 'https://github.com/rival/dark-sun';
 
@@ -270,9 +271,9 @@ describe('two repos publishing the same folder name', () => {
 		expect(packConfig.packs['dark-sun']?.repo).toBe(REPO); // still the first repo's
 	});
 
-	/* A folder can exist with NO registry entry — the user copied one in by hand. `renamePack` and
-	   the suggested name both ask the disk; the typed-in install name asked only the registry, so it
-	   ran the diff against a stranger's folder and swapped it away to `.prev`. */
+	/* A folder can exist with NO registry entry — the user copied one in by hand. `renamePack`,
+	   the suggested name and the typed-in install name all ask the disk: asking only the registry
+	   would run the diff against a stranger's folder and swap it away to `.prev`. */
 	it('refuses a folder name the registry does not claim but the DISK holds', async () => {
 		await getUserStorage().write('content/handmade/classes_srd.csv', 'id\nmine');
 		await discoverPacks(REPO, { fetcher: fetcher(ALL) });
@@ -315,10 +316,10 @@ describe('two repos publishing the same folder name', () => {
 		expect(await getUserStorage().exists('content/dark-sun/classes_srd.csv')).toBe(false);
 	});
 
-	/* The window this closes: between `rename` and `renamePackEntry` the OLD folder is gone and the
-	   new one has no entry, and the watcher's debounced reload rebuilds the graph right there. It
-	   concluded "uninstalled", dropped the entry — repo URL, pin and all — and the rename then wrote
-	   nothing and still reported success. */
+	/* The window this closes: between `rename` and `renamePackEntry` the OLD folder is gone and
+	   the new one has no entry, and the watcher's debounced reload rebuilds the graph right there.
+	   Read as "uninstalled", that drops the entry — repo URL, pin and all — and the rename then
+	   writes nothing and still reports success. */
 	it('survives a content reload landing mid-rename, when neither folder is a whole pack', async () => {
 		await discoverPacks(REPO, { fetcher: fetcher(ALL) });
 		await installPack('dark-sun', { fetcher: fetcher(ALL) });
@@ -429,12 +430,12 @@ describe('the check runs alone', () => {
 		expect(log).toEqual(['start 1', 'end 1', 'start 2', 'end 2']);
 	});
 
-	/* The ETag means "I have seen this remote state", and what makes that claim true is the pending
-	   offer written from it. Recorded FIRST, a check that died in between (a quit, or a throw from
-	   the pre-download it does in `download` mode) left the claim on disk with nothing behind it: the
-	   next launch replays the ETag, gets a 304, and returns before it looks at a single pack. The
-	   update is then invisible until some later upstream commit moves the tree — the exact failure
-	   `PendingRemote` exists to prevent, one layer down. */
+	/* The ETag means "I have seen this remote state", and what makes that claim true is the
+	   pending offer written from it. Recorded FIRST, a check that dies in between (a quit, or a
+	   throw from the pre-download it does in `download` mode) leaves the claim on disk with
+	   nothing behind it: the next launch replays the ETag, gets a 304, and returns before it looks
+	   at a single pack. The update is then invisible until some later upstream commit moves the
+	   tree — the exact failure `PendingRemote` exists to prevent, one layer down. */
 	it('does not claim to have seen a repo whose packs it never got through', async () => {
 		packConfig.packs['dark-sun'] = { repo: REPO };
 		packConfig.updates = UPDATE_MODE.download; // …so the check itself reaches the network for bytes
@@ -489,9 +490,10 @@ describe('the check runs alone', () => {
 		expect(packConfig.repos[REPO]?.lastCheckedAt).toBeDefined();
 	});
 
-	/* A pack over the size ceiling is refused — but the refusal was recorded alongside the ETag that
-	   says "I have seen this remote state", so every later check answered 304 and returned before it
-	   looked at a pack. The user was told once, ever, and the pack quietly stopped updating. */
+	/* A pack over the size ceiling is refused — but a refusal recorded alongside the ETag that
+	   says "I have seen this remote state" would make every later check answer 304 and return
+	   before it looks at a pack: the user told once, ever, and the pack quietly no longer
+	   updating. */
 	it('does not bury a pack it refused for size behind an ETag', async () => {
 		packConfig.packs['dark-sun'] = { repo: REPO };
 		packConfig.repos[REPO] = { etag: 'W/"from an earlier, smaller version"' };

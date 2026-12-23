@@ -124,7 +124,7 @@ const isError = (t: ParsedUpcastToken | UpcastParseError): t is UpcastParseError
 
 /** Normalize an ExprValue into pool + flat (a number → an empty pool + that flat). Both branches
  *  floor: the field is declared floored (5e round-down), and a dice-carrying formula that divides
- *  (`damage:per_slot(1d6)+slot/2`) otherwise rolled `2d6 + 1.5`. */
+ *  (`damage:per_slot(1d6)+slot/2`) would otherwise roll `2d6 + 1.5`. */
 function toPoolFlat(v: ExprValue): { pool: Record<number, number>; flat: number } {
 	if (v.type === 'dice') return { pool: { ...v.dice.pool }, flat: Math.floor(v.dice.flat) };
 	return { pool: {}, flat: Math.floor(v.value) };
@@ -145,8 +145,8 @@ export function evalUpcast(
 		if (tok.guard) {
 			const g = evalExpression(tok.guard, ctx);
 			if (!g.ok) return { error: `upcast guard failed: ${g.error}`, raw: tok.raw };
-			// the same rule the resolver applies to a token guard: a value that is not a number is not a
-			// yes/no condition, so it is REPORTED rather than read as true (`1d4 ? …` used to apply)
+			// the same rule the resolver applies to a token guard: a value that is not a number is
+			// not a yes/no condition, so it is REPORTED rather than read as true
 			if (g.value.type !== 'number')
 				return {
 					error: `the guard "${tok.guard}" is not a yes/no condition`,

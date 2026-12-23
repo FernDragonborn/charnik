@@ -28,7 +28,7 @@ describe('content schemas — unit', () => {
 	it('reads a blank defaulted-enum cell as the default, not as a bad value', () => {
 		// a CSV has no missing keys — every column of every row exists, and says "not provided" by
 		// being empty. A bare `.default()` fires only for a MISSING key, so without `enumDefault`
-		// nothing the authoring form writes (it fills every column) could be saved at all.
+		// nothing the authoring form writes (it fills every column) can be saved at all.
 		const option = parseRow('resource_option', {
 			id: 'whirlwind_kick',
 			systems: '5.5e',

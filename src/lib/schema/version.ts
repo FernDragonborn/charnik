@@ -11,8 +11,8 @@
 
 // v2: eight sparse item columns fold into `tags`, and `base_item_id` replaces the prose
 // parenthetical `item_type` used to name a base weapon in. See content/migrations.ts.
-// v3 (CONDEFF): conditions and runtime effects are ONE type, so a state row carries `kind` and the
-// `valence` open enum in place of `negative` — a boolean whose default was inverted between the two.
+// v3: conditions and runtime effects are ONE type, so a state row carries `kind` and the `valence`
+// open enum in place of `negative` — a boolean whose default was inverted between the two.
 export const CONTENT_SCHEMA_VERSION = 3;
 // Desktop content SEED version — bump whenever the shipped SRD CSVs change (data, ids, headers). On
 // update, a desktop install whose on-disk seed version is older is RE-SEEDED (untouched shipped

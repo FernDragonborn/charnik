@@ -125,9 +125,10 @@ export class BrowserStorage implements Storage {
 		const db = await this.#db;
 		const keys = await db.getAllKeys(STORE);
 		// A flat keyspace re-keys happily, so without these two the web build is the one
-		// implementation that neither refuses nor reports a bad move: a missing source succeeded as a
-		// no-op, and an occupied destination MERGED the two trees. Both real filesystems throw, and
-		// `types.ts` promises exactly that — "overwriting an existing target is not promised".
+		// implementation that neither refuses nor reports a bad move: a missing source would
+		// succeed as a no-op, and an occupied destination would MERGE the two trees. Both real
+		// filesystems throw, and `types.ts` promises exactly that — "overwriting an existing target
+		// is not promised".
 		const under = (root: string) => (k: IDBValidKey) =>
 			k === root || (typeof k === 'string' && k.startsWith(`${root}/`));
 		if (!keys.some(under(src))) throw new Error(`no such path: ${src}`);

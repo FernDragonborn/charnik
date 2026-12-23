@@ -7,7 +7,7 @@ export type CharacterTab = (typeof CHARACTER_TABS)[number];
 export const NOTES_TAB = { journal: 'journal', cards: 'cards' } as const;
 export const NOTES_TABS = Object.values(NOTES_TAB);
 
-/** The one panel that holds what is read about the character, where Features and Notes stood. */
+/** The one panel that holds what is read about the character. */
 export const CHARACTER_PANEL = 'character';
 /** The panel ids a stored layout may still hold, and the panel that took their place. */
 export const PANEL_RENAMED: Readonly<Record<string, string>> = {

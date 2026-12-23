@@ -19,8 +19,9 @@ describe('content file hashing', () => {
 		expect(await hashFile(stamped)).toBe(await hashFile(restamped));
 	});
 
-	// the reason the rule changed: `#content-source` is the identity half of `source:id` and decides
-	// whether an incoming pack is the same pack, but body-only hashing left it outside the hash
+	// why the hash covers the header: `#content-source` is the identity half of `source:id` and
+	// decides whether an incoming pack is the same pack, but body-only hashing would leave it
+	// outside the hash
 	it('DOES change when a header directive changes — source above all', async () => {
 		expect(await hashFile('#content-source: SRD\nid\nx\n')).not.toBe(
 			await hashFile('#content-source: Homebrew\nid\nx\n'),

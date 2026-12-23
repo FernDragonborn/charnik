@@ -1,9 +1,10 @@
 /*
  * Custom themes as user-owned files — one JSON per theme, named after the theme, under `themes/`
- * in the data dir via the `Storage` seam (real files on desktop, OPFS/IndexedDB on web). This is the
+ * in the data dir via the `Storage` seam (real files on desktop, IndexedDB on web). This is the
  * portability layer: a theme is a plain file you can copy out, share, drop back in, or hand-edit —
- * exactly like the CSV content packs. The runtime injector (`customThemes.ts`) still applies whatever
- * is in `app.customThemes`; this module just loads that array from files and writes it back.
+ * exactly like the CSV content packs. The runtime injector (`customThemes.ts`) still applies
+ * whatever is in `app.customThemes`; this module just loads that array from files and writes it
+ * back.
  *
  * SECURITY: an imported/on-disk file is untrusted → every load runs through `sanitizeThemeTokens`
  * (known token names + safe values only) and `isSafeThemeId`, so a hostile file can't inject CSS.

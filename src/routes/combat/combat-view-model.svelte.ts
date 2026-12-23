@@ -296,7 +296,8 @@ export class CombatVM {
 			forgetCharacterState(this);
 			this.layout.arranging = false;
 		}
-		// set even when null: a kept previous object is what the autosave wrote back after a delete
+		// set even when null: a kept previous object is what the autosave would write back after a
+		// delete
 		this.character = c;
 		if (!c) {
 			this.noCharacter = true;

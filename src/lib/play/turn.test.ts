@@ -153,7 +153,7 @@ describe.each(['5e', '5.5e'] as const)('turn actions · %s', (system) => {
 		});
 		const passed = advanceTime(c, { rounds: 10 }, ctx);
 		const play = passed.character.play;
-		// ROUND-BACK: the step is its own line, naming the rounds, for a step back to take back
+		// the step is its own line, naming the rounds, for a step back to take back
 		expect(passed.log[0]).toMatchObject({
 			kind: LOG_KIND.time,
 			name: { key: TIME_PASSED_KEY, values: { rounds: 10 } },

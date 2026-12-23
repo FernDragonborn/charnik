@@ -103,8 +103,9 @@
 		<ChangeButton what={$_('combat.panel.actions')} onclick={(e) => openMenu('showhide', e)} />
 	{:else if pid === 'effects'}
 		<span class="head-btns">
-			<!-- ONE button: a condition and a buff are the same content type and the same act, so two
-			     "+"s beside each other were asking the player to know a distinction the data dropped -->
+			<!-- ONE button: a condition and a buff are the same content type and the same act, so
+			     two "+"s beside each other would ask the player to know a distinction the data does
+			     not make -->
 
 			<button class="pill-btn" onclick={(e) => openMenu('addstate', e)}>
 				<Icon name="plus" size={13} />
@@ -178,16 +179,14 @@
 			{$_('nav.spellbook')}
 		</a>
 	{/if}
-	<!-- The grip. Armed by the library's own `dragHandle`, not by a flag of ours, for three reasons.
-	     It `preventDefault()`s the press, so finishing a drag leaves behind no click that collapses
-	     the panel you just moved. It arms the zone through the library's own store, which updates
-	     synchronously, where a flag of ours would update on a microtask and so land after the very
-	     press it is meant to allow. And the zone releases it on `finalize`, where a window
-	     `pointerup` would race the drop, and a drag could work once and then stop.
-	     NOT a <button>, either: the library discards a press whose target "is a nested input element",
-	     and its test for that is `e.target.value !== undefined` — which every <button> passes, because
-	     `HTMLButtonElement.value` is `""`. `dragHandle` sets `role="button"` and owns the tab stop; the
-	     arrow keys, which move a panel without a pointer, stay ours. -->
+	<!-- The grip is armed by the library's own `dragHandle`. It prevents the press's default, so
+	     finishing a drag leaves no click that collapses the panel just moved; it arms the zone at
+	     once, where a flag of ours would land a microtask after the press it is meant to allow; and
+	     the zone releases it on `finalize`, where a window `pointerup` would race the drop.
+
+	     NOT a <button>: the library discards a press whose target carries a `value`, and every
+	     <button> does (`HTMLButtonElement.value` is `""`). `dragHandle` sets `role="button"` and
+	     owns the tab stop; the arrow keys, which move a panel without a pointer, are ours. -->
 	{#if !asTab}<span
 			id="panel-grip-{pid}"
 			class="drag-handle"
@@ -232,7 +231,7 @@
 {/if}
 
 <style>
-	/* a wrapper for the keyboard, not for the layout: the panel lays itself out as it did */
+	/* a wrapper for the keyboard, not for the layout: the panel lays itself out */
 	.panel-body {
 		display: contents;
 	}
@@ -245,8 +244,9 @@
 		--row-grip-icon: grid;
 		--row-grip-spine: none;
 	}
-	/* The grip keeps the head's own corner: in the row it went down to the second line with whatever
-	   button came last, and a grip that is somewhere else in every panel reads as missing. */
+	/* The grip keeps the head's own corner: in the row it would go down to the second line with
+	   whatever button comes last, and a grip that is somewhere else in every panel reads as
+	   missing. */
 	.movable {
 		position: relative;
 		padding-inline-end: var(--space-6);

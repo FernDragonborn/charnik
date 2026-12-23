@@ -6,8 +6,8 @@
 	import { resolve } from '$app/paths';
 	import { recreateDemoCharacter } from '#lib/character/store.svelte.ts';
 
-	// `/dev` has no trailing slash, so a RELATIVE href resolved to `/<page>` and 404'd — these are
-	// absolute, through `resolve` like every other internal link.
+	// `/dev` has no trailing slash, so a RELATIVE href would resolve to `/<page>` and 404 — these
+	// are absolute, through `resolve` like every other internal link.
 
 	let busy = $state(false);
 	async function recreateDemo() {

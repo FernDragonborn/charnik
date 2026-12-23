@@ -257,7 +257,7 @@ A shared class lives in exactly ONE place. Reuse before making a scoped lookalik
 | `.card` | components.css | --- card + panel header --- |
 | `.chevron` | components.css |  |
 | `.chip` | components.css | A plain grey chip is easy to miss in a dialog corner — give the language switcher a teal outline so it reads as an of… |
-| `.combat-bar` | components.css | NEVER wraps: a status strip that grew a second row moved every control below it and read as two unrelated bars. |
+| `.combat-bar` | components.css | NEVER wraps: a status strip that grows a second row moves every control below it and reads as two unrelated bars. |
 | `.combat-row` | components.css | a row that reads: with its number on the press beside it, the name has the first line to itself |
 | `.combat-row-desc` | components.css | a row that reads: with its number on the press beside it, the name has the first line to itself |
 | `.combat-row-hint` | components.css |  |
@@ -421,7 +421,7 @@ A shared class lives in exactly ONE place. Reuse before making a scoped lookalik
 | **GeneralSettings** | — |  |
 | **GenericHead** | `detail`, `editable`, `draft`, `titleAside` |  |
 | **HashDriftModal** | `items`, `onUpdate`, `onSkip`, `onNeverAsk` | The DATA-DRIFT question: a file's body no longer matches its recorded #content-hash, i.e. |
-| **Icon** | `name`, `size`, `fill`, `label` | The app's icon set: Lucide (ISC), one component so a caller writes `<Icon name="x" />` and never |
+| **Icon** | `name`, `size`, `fill`, `label` | The app's icon set: Lucide (ISC), one component, so a caller writes `<Icon name="x" />` and |
 | **InstalledPack** | `pack`, `entry`, `expanded`, `head` | An installed pack on its row in the list of books: its own actions behind ⋯, and under the row |
 | **LangSwitcher** | — | The one canonical language switcher — reused everywhere (topbar, dialogs) so it looks and behaves |
 | **LanguagePicker** | `value`, `locales`, `allowAdd`, `accent` |  |
@@ -551,7 +551,7 @@ A shared class lives in exactly ONE place. Reuse before making a scoped lookalik
 - `function setPinned` — Freeze / unfreeze a pack.
 - `function setUpdateMode`
 - `function setRepoBranch` — Remember which branch this repo's listing came off (see {@link RepoEntry.branch}).
-- `function recordCheck` — * Remember that we asked this repo — including a `304`, which is exactly the case worth recording * (it cost nothing …
+- `function recordCheck` — * Remember that this repo was asked, a `304` included: it means "still current".
 - `function forgetRepoListing` — * Forget the listing a repo was last seen at, for when the DISK moved back under it — an update * undone, a file put …
 
 ### `src/lib/content/remote/pack-update-state.svelte.ts`
@@ -573,7 +573,7 @@ A shared class lives in exactly ONE place. Reuse before making a scoped lookalik
 
 ### `src/lib/content/remote/updates.svelte.ts`
 
-- `re-export updates` — re-exported: `updates` is the state every panel and test reads, and moving its implementation is no reason to move th…
+- `re-export updates` — re-exported: every panel and test reads `updates` from here.
 - `function checkNow` — * Ask the repos what they have.
 - `function applyUpdate` — * Apply ONE pack's pending update.
 - `function restorePendingUpdates` — * Rebuild the pending set at launch from what the last check remembered — no network, no throttle, * no update-mode g…
@@ -596,7 +596,7 @@ A shared class lives in exactly ONE place. Reuse before making a scoped lookalik
 
 ### `src/lib/content/sources.svelte.ts`
 
-- `const KEEP_ALL` — A collision group's resolution: `KEEP_ALL` = keep every source (default), else the one source tag * to keep.
+- `const KEEP_ALL` — A collision group's resolution: `KEEP_ALL` = keep every source (default), else the one source * tag to keep.
 - `type CollisionChoice`
 - `function parseSourceConfig` — Parse a stored JSON blob into a config, merged over empty defaults (a missing/corrupt snapshot → * all-active).
 - `const sourceConfig` — Reactive, persisted config.
@@ -841,7 +841,7 @@ A shared class lives in exactly ONE place. Reuse before making a scoped lookalik
 ### `src/lib/actions/trapFocus.ts`
 
 - `const FOCUSABLE` — Elements that can hold keyboard focus — the tab ring a trapped dialog cycles within, and the * question `provenance` …
-- `const trapFocus` — * Trap keyboard focus inside a modal dialog — the accessibility half the `.dialog` shell leaves * open: backdrop-clic…
+- `const trapFocus` — * Keeps the keyboard's focus inside a modal dialog.
 
 ### `src/lib/actions/wheelSideways.ts`
 
@@ -1646,7 +1646,7 @@ A shared class lives in exactly ONE place. Reuse before making a scoped lookalik
 - `const CONTENT_DIR` — Where content packs live.
 - `const packNameOf` — `content/srd-2024` → `srd-2024`: the folder IS the pack, so its name is its last segment.
 - `function discoverContentRoots` — * Every installed content pack, discovered by SCANNING `content/` — a pack is a folder, so the * folder listing is th…
-- `function isProtectedFromOverwrite` — * May the app overwrite this on-disk file, or is it the user's now?
+- `function isProtectedFromOverwrite` — * May the app overwrite this file, or is it the user's now?
 - `function isProtectedText` — The same question asked of bytes already in hand — for a caller that has just read the file for * another reason (the…
 
 ### `src/lib/content/edition-pairs.ts`
@@ -1895,7 +1895,7 @@ A shared class lives in exactly ONE place. Reuse before making a scoped lookalik
 
 - `function getContentGraph` — Load (once) and return the merged content graph (SRD ∪ user homebrew).
 - `function recoverInterruptedApplies` — * Settle any pack left mid-apply (crash, kill, power loss).
-- `function forgetUninstalledPacks` — * The registry describes what is INSTALLED, and a folder can leave without asking it: deleting the * pack in a file m…
+- `function forgetUninstalledPacks` — * Drop the registry entry of a pack whose folder is gone: deleting a pack in a file manager is a * supported way to d…
 - `function restoreBundledPacks` — * Put a bundled pack back, from the copy inside the app — the undo for a deletion, offered both at * launch (when the…
 - `function seedShippedContent` — * Seed / UPDATE the shipped SRD roots on disk (desktop).
 - `function resetContentGraph` — Drop the cache (e.g.
@@ -1928,7 +1928,7 @@ A shared class lives in exactly ONE place. Reuse before making a scoped lookalik
 - `function diffPack` — * Compare one remote pack against what is on disk.
 - `const isContentCsv` — Would the loader read this file as content?
 - `function sourcesIn` — Every source a CSV's rows are read under: the one its header declares, and each a row's own `source` * column names, …
-- `function localPackSources` — * The source tags this pack currently claims ON DISK — the identity half of `source:id`.
+- `function localPackSources` — * The source tags this pack claims ON DISK, the identity half of `source:id`.
 - `function rowsRemovedBy` — The content rows that would DISAPPEAR if this diff were applied — every row the loader read from * a file the update …
 - `function rowsDroppedFromFile` — * The rows a CHANGED file would drop: present in the graph for that file, absent from the incoming * bytes.
 - `function translatedRowsDropped` — * The rows among those whose TRANSLATION goes with them.
@@ -1942,7 +1942,7 @@ A shared class lives in exactly ONE place. Reuse before making a scoped lookalik
 - `const treeUrl` — The ONE request that answers for a whole repo.
 - `const rawUrl` — Where one file's bytes live.
 - `interface RemotePack` — A remote pack: a TOP-LEVEL folder holding content files — the same test as the local * `discoverContentRoots`, applie…
-- `const isPackFile` — A file a pack actually ships: content CSVs, plus the plugin files a pack may carry (§ PLUGINS 2).
+- `const isPackFile` — A file a pack actually ships: content CSVs, plus the plugin files a pack may carry (plugins.md * §2).
 - `function packsFromTree` — * Group a GitHub tree response into packs.
 - `function packTooLarge` — * Is this pack too big to touch?
 - `function packSizeRefusal` — The refusal as the UI states it: which pack, how big it is, and what the ceiling was.
@@ -1971,7 +1971,7 @@ A shared class lives in exactly ONE place. Reuse before making a scoped lookalik
 - `function discoverPacks` — * Ask a pasted repo URL what packs it holds.
 - `function installPack` — * Install one discovered pack.
 - `function renamePack` — * Move a pack into a different folder, files and bookkeeping together — the way a name chosen at * install time (or a…
-- `function uninstallPack` — * Uninstall a pack: revoke what its plugins were granted, delete its folder (which takes their * code with it — it li…
+- `function uninstallPack` — * Uninstall a pack: delete its folder, its plugins' code included (plugins.md §2), revoke what * those plugins were g…
 
 ### `src/lib/content/remote/pack-staging.ts`
 
@@ -1989,7 +1989,7 @@ A shared class lives in exactly ONE place. Reuse before making a scoped lookalik
 - `function swapInNewTree` — * Build `<pack>.new` as a COMPLETE tree — every file the pack currently has, minus the ones being * removed, plus the…
 - `const isPackWriteInFlight`
 - `function duringPackWrite` — Run something that moves or deletes a pack folder, with the flag raised for its whole duration.
-- `function recoverInterruptedApply` — * Finish or undo an apply that was interrupted (crash, kill, power loss) — call at startup and on * every content reb…
+- `function recoverInterruptedApply` — * Finish or undo an apply that was interrupted (crash, kill, power loss).
 - `function removeStaging` — Delete a pack's staging folders.
 
 ### `src/lib/content/remote/rollback.ts`
@@ -2009,10 +2009,10 @@ A shared class lives in exactly ONE place. Reuse before making a scoped lookalik
 - `type FetchResult` — A conditional GET result.
 - `interface RemoteFetcher`
 - `const MAX_REMOTE_BYTES` — Bytes above this are refused rather than buffered — a content CSV is measured in hundreds of KB, * and an unbounded r…
-- `const MAX_PACK_FILES` — * …and the same question asked of a whole PACK, which `MAX_REMOTE_BYTES` cannot answer: it bounds one * response, so …
+- `const MAX_PACK_FILES` — * The same question asked of a whole PACK.
 - `const MAX_PACK_BYTES`
 - `const MAX_REPO_PACKS` — * …and the same question asked of the REPO, which the per-pack caps cannot answer: they are applied * pack by pack, s…
-- `const MAX_PREFETCH_BYTES` — * …and what ONE automatic check may pre-download IN TOTAL, which none of the caps above bound.
+- `const MAX_PREFETCH_BYTES` — * What ONE automatic check may pre-download IN TOTAL, across packs and repos.
 - `interface PrefetchBudget` — What is left of {@link MAX_PREFETCH_BYTES} for this check.
 - `type UpdateError` — * A failure the UI can show.
 
@@ -2361,7 +2361,7 @@ A shared class lives in exactly ONE place. Reuse before making a scoped lookalik
 
 ### `src/lib/effects/apply.ts`
 
-- `re-export matchesTarget` — re-export the public facts contract so `#lib/effects/apply.ts` import sites are unchanged
+- `re-export matchesTarget` — the public facts contract, importable from beside the seam
 - `re-export EffectFacts`
 - `re-export NumericFact`
 - `re-export TargetCheck`
@@ -2929,7 +2929,7 @@ A shared class lives in exactly ONE place. Reuse before making a scoped lookalik
 - `interface RolledDie` — * ONE die, as it was actually rolled.
 - `interface Rolled` — Result of a roll: the total, the dice it was made of, and how its d20 were read.
 - `function keptD20` — The d20 that counts: the highest at advantage, the lowest at disadvantage, and otherwise the one * that was drawn first.
-- `const droppedD20s` — The d20 that were rolled and did not count — rendered struck through beside the one that did.
+- `const droppedD20s` — The d20 that were rolled and did not count — rendered dimmed beside the one that did.
 - `const naturalOf` — The NATURAL face of the d20 that counted — after a reroll, BEFORE a `min_die` floor, before * modifiers.
 - `interface DieMods` — Roll-manipulation effects a roll carries (L1 `reroll:`/`min_die:` facts — the roll path is * their consumer).
 - `const MAX_DICE_PER_TERM` — Cost caps (not game balance): a dice term drives a roll loop + a string build, so an untrusted * formula (shared cont…
@@ -2946,10 +2946,10 @@ A shared class lives in exactly ONE place. Reuse before making a scoped lookalik
 - `function rollPool` — * Roll a dice pool + flat mod.
 - `function summarizeRoll` — Give already-rolled dice their total and display formula without drawing again.
 - `const totalOf` — What a roll comes to: its dice, the one d20 that counts, and the flat modifier.
-- `function parseLegacyExpr` — * Read an `expr` back into dice + the trailing flat modifier.
+- `function parseLegacyExpr` — * Read an `expr` back into dice and the trailing flat modifier.
 - `type StoredRoll` — A roll as it may come back off disk: everything a `Rolled` has, except that the parts added since * it was written ma…
 - `function rehydrateRoll` — * A stored roll → a roll in the shape the roller produces today: per-die record, d20 candidates, * advantage as a mode.
-- `function setAdvantage` — * Read a roll that ALREADY happened at a different advantage.
+- `function setAdvantage` — * Read a roll that already happened at a different advantage.
 - `function cycleAdvantage` — * One tap on the d20, cycling **advantage → disadvantage → neither**.
 - `function rollFormula` — Roll a dice formula string ("16d12 + 80", "8d6", "2d6+1d4-1"): parse the pool + the flat mod, * then `rollPool`.
 
@@ -2964,7 +2964,7 @@ A shared class lives in exactly ONE place. Reuse before making a scoped lookalik
 
 - `const SYSTEMS` — The two supported rule systems — the ONE owner.
 - `type System`
-- `const SYSTEM_LABELS` — What a system is CALLED to a user — never the raw id in prose (AGENTS.md ▸ A small glossary (source)).
+- `const SYSTEM_LABELS` — What a system is CALLED to a user — never the raw id in prose (AGENTS.md ▸ A small glossary * (source)).
 - `const SYSTEM_SHORT_LABELS` — The same name where the full one will not fit — a roster badge, a segmented switch.
 - `function systemShortLabel` — …for the callers holding a plain `string`: a draft summary reads its system out of a file the * user can edit, so an …
 - `const DEFAULT_SYSTEM` — The system a NEW character/draft starts in when nothing says otherwise.
@@ -3062,7 +3062,7 @@ A shared class lives in exactly ONE place. Reuse before making a scoped lookalik
 
 - `function readConfigFile` — The whole file as a plain object — `{}` when it is missing, unreadable, or not a JSON object.
 - `function readConfigSection` — One section, or `undefined` when absent.
-- `function writeConfigSection` — * Replace one section, preserving every other key in the file.
+- `function writeConfigSection` — * Replace one section, keeping every other key in the file.
 - `function configWritesSettled` — Resolves when every queued write has landed — for one file, or (no argument) for all of them.
 
 ### `src/lib/storage/logged.ts`
@@ -3098,8 +3098,8 @@ A shared class lives in exactly ONE place. Reuse before making a scoped lookalik
 
 ### `src/lib/storage/provider.ts`
 
-- `re-export Platform` — Re-exported: "where am I running" is asked from everywhere and the answer moved to a leaf so the logger could reach i…
-- `re-export detectPlatform` — Re-exported: "where am I running" is asked from everywhere and the answer moved to a leaf so the logger could reach i…
+- `re-export Platform` — Re-exported: "where am I running" is asked from everywhere, and the answer lives in a leaf so the logger can reach it…
+- `re-export detectPlatform` — Re-exported: "where am I running" is asked from everywhere, and the answer lives in a leaf so the logger can reach it…
 - `function getUserStorage`
 - `function resetUserStorage` — Drop the cached storage instance so the next `getUserStorage()` re-resolves the data root — used * when the user chan…
 

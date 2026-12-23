@@ -107,16 +107,13 @@ export function clearErrors(): void {
 
 /**
  * Everything that rebuilds the pending set or sweeps the pre-download cache runs ONE AT A TIME.
+ * Both a check and an apply finish by pruning the cache against `updates.pending`, so two at once
+ * would have the first to finish prune against a half-built set and delete bytes the other had
+ * just downloaded.
  *
- * Serialised, not deduplicated: the startup check and a click on "check now" are two different
- * questions — the manual one may name a repo the automatic one skipped — so neither may be dropped
- * in favour of the other. But they must not interleave, because both a check and an apply finish by
- * pruning the cache against `updates.pending`, and that set is only authoritative when nothing else
- * is mid-way through rebuilding it. Two at once means whichever finishes first prunes against a
- * half-built set and deletes bytes the other had just downloaded — an "already staged" update that
- * silently has to fetch itself again.
- *
- * `updates.checking` stays what it always was, a spinner; this is the actual mutual exclusion.
+ * Queued, not deduplicated: the startup check and a click on "check now" are different questions,
+ * and the manual one may name a repo the automatic one skipped. `updates.checking` is only a
+ * spinner; this is the lock.
  */
 let packQueue: Promise<unknown> = Promise.resolve();
 
@@ -173,8 +170,8 @@ export function fetchRepo(repoUrl: string): GithubRepo | null {
 /**
  * The disk half of an apply can THROW where the network half returns a value: a full disk, `EBUSY`
  * from a content CSV someone left open in Excel, a folder the OS refuses. Every one of those is an
- * ordinary failure the panel should state, and without this they surfaced as an unhandled rejection
- * and a silent no-op — the one shape of failure the user cannot even see.
+ * ordinary failure the panel should state, and without this they would surface as an unhandled
+ * rejection and a silent no-op — the one shape of failure the user cannot even see.
  *
  * The disk is left consistent by `swapInNewTree`, which settles a half-done swap before rethrowing;
  * this only decides how the failure READS.

@@ -50,23 +50,19 @@ export async function discoverContentRoots(storage: Storage): Promise<string[]> 
 }
 
 /**
- * May the app overwrite this on-disk file, or is it the user's now? The ONE rule behind both the
- * shipped re-seed and a pack update — reuse it rather than invent a second merge strategy.
+ * May the app overwrite this file, or is it the user's now? The one rule behind the shipped
+ * re-seed and a pack update alike.
  *
- * A file is protected when its body no longer matches its own `#content-hash` (the app re-stamps
- * every edit it makes itself — a saved translation, an adopted hand-edit — so a mismatch means an
- * edit nobody has acknowledged) **and equally when it carries no hash at all**: "I cannot verify
- * this" and "I verified it changed" are the same instruction to a writer. Answering `false` for
- * unstamped would quietly mean "overwrite anything you can't check" — the exact case a user's own
- * file added to a pack folder falls into.
+ * A file is the user's when its body does not match its own `#content-hash`: the app re-stamps
+ * every edit it makes itself, so a mismatch is an edit from outside. It is equally the user's when
+ * it carries no hash at all, as a file they dropped into a pack folder does: what cannot be
+ * verified must not be overwritten.
  *
- * ONE exception, by path: a pack's `plugins/` subtree is always overwritable. Code has a stronger
- * guarantee than this one — new bytes void the consent hash, so nothing runs unapproved
- * (plugins.md §6.3) — and the alternative is worse than the risk: an unstamped `main.js` can never
- * carry a hash (a `plugin.json` cannot either; its schema rejects unknown keys), so protecting it
- * would freeze every pack-shipped plugin at the version it was installed at, forever. Editing a
- * plugin in place is not the supported path anyway: `<dataDir>/plugins/<ns>/` exists for that and
- * WINS the namespace.
+ * One exception, by path: a pack's `plugins/` subtree is always overwritable. Its files cannot
+ * carry a hash (`main.js` has no header, and the `plugin.json` schema rejects unknown keys), so
+ * protecting them would freeze every pack-shipped plugin at its first version. Nothing unapproved
+ * can run because of it: new bytes void the plugin's consent (plugins.md §6.3). A plugin edited by
+ * hand belongs in `<dataDir>/plugins/<ns>/`, which wins the namespace.
  */
 export async function isProtectedFromOverwrite(store: Storage, path: string): Promise<boolean> {
 	try {

@@ -460,7 +460,7 @@ describe('deriveSheet aggregator', () => {
 			inventoryRow({ item: `item:${S}:greataxe`, qty: 1, equipped: true, attuned: false }), // melee
 			inventoryRow({ item: `item:${S}:longbow`, qty: 1, equipped: true, attuned: false }), // ranged
 		];
-		// the two things the qualifier slot could never say: a whole CATEGORY, and ONE weapon
+		// the two things a qualifier slot cannot say: a whole CATEGORY, and ONE weapon
 		c.play.effects = [
 			{ iid: 'rage', label: 'Rage', effects: ['flat_bonus:damage.melee+2'], positive: true },
 			{ iid: 'axe', label: 'Axe Song', effects: ['flat_bonus:damage.greataxe+1'], positive: true },
@@ -615,7 +615,7 @@ describe('deriveSheet aggregator', () => {
 		// level 4 → prof +2. STR 10(+0), CON 14(+2 w/ Hardy), INT 16(+3), WIS 10(+0)
 		expect(s.abilities.str.save.value).toBe(2); // Fighter proficient: 0 + 2
 		expect(s.abilities.con.save.value).toBe(4); // Fighter proficient: +2 + 2
-		expect(s.abilities.int.save.value).toBe(3); // NOT proficient (Wizard is 2nd) — was 5 with the bug
+		expect(s.abilities.int.save.value).toBe(3); // NOT proficient (Wizard is 2nd): 5 would mean it was counted
 		expect(s.abilities.wis.save.value).toBe(0); // NOT proficient
 	});
 
@@ -1027,7 +1027,7 @@ describe('deriveSheet aggregator', () => {
 		expect(s.senses.blindsight).toBeUndefined();
 	});
 
-	/* `??=` on a plain object found the prototype's `constructor` and kept it */
+	/* `??=` on a plain object would find the prototype's `constructor` and keep it */
 	it('a homebrew sense named like an object method is a sense like any other', () => {
 		const c = wizard();
 		c.play.effects = [
@@ -1361,8 +1361,9 @@ describe('deriveSheet · guard ctx is fail-closed (two-pass resolve)', () => {
 	});
 
 	it('does NOT expand a condition row from the OTHER edition (A16(a) edition filter)', async () => {
-		// `marked` here is a 5e row (+5 AC); a 5.5e character applying it must find NOTHING — before
-		// the edition filter, both-roots-loaded would wrongly apply the 5e condition to the 5e char.
+		// `marked` here is a 5e row (+5 AC); a 5.5e character applying it must find NOTHING —
+		// without the edition filter, both roots loaded would apply the 5e condition to the 5.5e
+		// character.
 		const g = await makeTempContentRoot({
 			'classes_srd.csv': [
 				'id,systems,source,name_en,hit_die,saves',
@@ -1782,9 +1783,10 @@ describe('deriveSheet · L3 plugin pre-pass (stage 3½)', () => {
 });
 
 describe('B26: class features attach across sources (homebrew extends an SRD class)', () => {
-	// A user adds a PHB/homebrew feature for the SHIPPED SRD wizard — it carries their OWN source tag,
-	// not "SRD 5.2.1". The old source-pin (f.source === classRow.source) dropped it; now the feature
-	// query matches on class_id + edition, so it attaches. This is the whole-PHB support contract.
+	// A user adds a PHB/homebrew feature for the SHIPPED SRD wizard — it carries their OWN source
+	// tag, not "SRD 5.2.1". Pinning the source (f.source === classRow.source) would drop it; the
+	// feature query matches on class_id + edition, so it attaches. This is the whole-PHB support
+	// contract.
 	const HB = 'My Homebrew';
 	async function graphWithHomebrewFeature(): Promise<ContentGraph> {
 		return makeTempContentRoot({

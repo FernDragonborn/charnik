@@ -219,10 +219,11 @@ export class DiceTray {
 	/** `↓` moves the caret out of the line and into the menu; `↑` off the top row brings it back. One
 	 *  selection, never a line selection and a menu selection at once. */
 	selectDown = (): void => {
-		// from the HIGHLIGHTED row, not from `selected`: a typed menu highlights its top row from the
-		// start (that is what the ghost is previewing), so stepping from `selected` spent the first ↓
-		// re-selecting the row that already looked selected. A picker highlights nothing until you
-		// arrive, and there `highlight` is IN_LINE — so the same expression still enters at row 0.
+		// from the HIGHLIGHTED row, not from `selected`: a typed menu highlights its top row from
+		// the start (that is what the ghost is previewing), so stepping from `selected` would spend
+		// the first ↓ re-selecting the row that already looked selected. A picker highlights
+		// nothing until you arrive, and there `highlight` is IN_LINE — so the same expression still
+		// enters at row 0.
 		if (this.menu.length) this.selected = Math.min(this.highlight + 1, this.menu.length - 1);
 	};
 	selectUp = (): void => {
@@ -277,11 +278,11 @@ export class DiceTray {
 		this.selected = IN_LINE;
 	};
 
-	/** Commit a finished token into a line, WHERE THE CARET IS. The line is split at the caret and the
-	 *  token added to the head, so everything `addToken` decides from context — a bound landing on the
-	 *  last die, a type closing the group — reads the tokens to the LEFT of the caret, which is what
-	 *  "insert here" has to mean. With the caret at the end (the usual case) the head is the whole
-	 *  line and this is exactly what it always did. */
+	/** Commit a finished token into a line, WHERE THE CARET IS. The line is split at the caret and
+	 *  the token added to the head, so everything `addToken` decides from context — a bound landing
+	 *  on the last die, a type closing the group — reads the tokens to the LEFT of the caret, which
+	 *  is what "insert here" has to mean. With the caret at the end (the usual case) the head is
+	 *  the whole line. */
 	private commitText(index: number, text: string): void {
 		const line = this.lineAt(index);
 		if (!line || !text.trim()) return;
@@ -368,8 +369,8 @@ export class DiceTray {
 	 * matter how many times it is pressed.
 	 *
 	 * Answers whether it actually MOVED. The caller re-places the text caret inside the token it
-	 * arrived in, and doing that on a step that went nowhere is how ← at the head of a line threw you
-	 * back to the end of the token you were already editing.
+	 * arrived in, and doing that on a step that went nowhere would make ← at the head of a line
+	 * throw you back to the end of the token you were already editing.
 	 */
 	caretLeft = (index: number): boolean => {
 		// where the draft stands, read BEFORE folding it: the fold puts a pill there and moves the caret
@@ -433,10 +434,10 @@ export class DiceTray {
 			index,
 			normalizeLine({ ...line, pills: line.pills.filter((_, i) => i !== pillIndex) }),
 		);
-		// a pill taken out from the LEFT of the caret would otherwise shift the caret one token right.
-		// Asked of the STORED caret, not of `caretAt`: that clamps `AT_END` down to the line's length,
-		// so a caret nobody has ever moved reported "in front of the last pill", the guard fired, and
-		// the sentinel that exists to keep the caret at the end was materialised one place short of it.
+		// a pill taken out from the LEFT of the caret would otherwise shift the caret one token
+		// right. Asked of the STORED caret, not of `caretAt`: that clamps `AT_END` down to the
+		// line's length, so a caret nobody has moved would report "in front of the last pill", and
+		// the sentinel that keeps the caret at the end would be materialised one place short of it.
 		const caret = this.carets[index] ?? AT_END;
 		if (caret !== AT_END && pillIndex < caret) this.setCaret(index, caret - 1);
 	};

@@ -305,7 +305,7 @@ describe.each(['5e', '5.5e'] as const)('hit-point actions · %s', (system) => {
 		// lowered further than that, a revival does not put a level back
 		const rested = { ...died, play: { ...died.play, exhaustion: 2 } };
 		expect(revive(rested).character.play.exhaustion).toBe(2);
-		// a death recorded before the level was kept still loses one
+		// a recorded death that names no level still loses one
 		const old = { ...died, play: { ...died.play, death: { cause: 'exhaustion' as const } } };
 		expect(revive(old).character.play.exhaustion).toBe(top - 1);
 	});

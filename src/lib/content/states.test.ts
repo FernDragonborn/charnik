@@ -1,9 +1,9 @@
 /*
- * CONDEFF — conditions and runtime effects as ONE content type.
+ * Conditions and runtime effects as ONE content type (`docs/internals/content.md` ▸ CONDEFF).
  *
- * What is worth pinning is not the merge itself but the four things it must not have cost: a pack
+ * What is worth pinning is not the merge itself but the four things it must not cost: a pack
  * author's file keeps working untouched, the two kinds stay distinguishable, a slug that exists as
- * both keeps two identities, and a row written before the merge still says what it meant.
+ * both keeps two identities, and a row written as its own kind still says what it means.
  */
 import { describe, it, expect } from 'vitest';
 import { MemoryStorage } from '../storage/memory';

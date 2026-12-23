@@ -41,10 +41,10 @@
 		onkeydown={walkStates}
 	/>
 </div>
-<!-- ONE list, ONE row shape: a condition the rules name and a buff a player adds are one
-     content type, one act, and — since neither can be held twice — one control. The duration is
-     NOT set here: it belongs to the effect once it is on you, where the panel already edits it,
-     and a second owner here is what put "10 rds" on a row that ships none. -->
+<!-- ONE list, ONE row shape: a condition the rules name and a buff a player adds are one content
+     type, one act, and — since neither can be held twice — one control. The duration is NOT set
+     here: it belongs to the effect once it is on you, where the panel already edits it, and a second
+     owner here would put "10 rds" on a row that ships none. -->
 <!-- The menu never closes on a flip. Putting two states on yourself is one visit, and a click
      that dismissed the surface it had just changed would make the same control behave two
      ways. A row held from elsewhere is `aria-disabled`, never `disabled`: it has to take hover

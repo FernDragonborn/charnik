@@ -38,10 +38,10 @@
 
 	// Opening a picker puts the caret HERE. The whole contract is built on it — `option-walk.ts`:
 	// "the walk happens from the search box", and with focus that never moves the box's
-	// `aria-activedescendant` is the only thing a screen reader has to go on — but nothing moved focus
-	// in, and the pane is the last column in the DOM: 89 Tab stops from the card that opened it.
-	// …except after a finger's press: there a focused box is a keyboard thrown over the list on every
-	// entry, and search is one tap away instead.
+	// `aria-activedescendant` is the only thing a screen reader has to go on — and the pane is the
+	// last column in the DOM, a long walk of Tab stops from the card that opened it. Except after a
+	// finger's press: there a focused box is a keyboard thrown over the list on every entry, and
+	// search is one tap away instead.
 	// read once, on entry: a mouse that moves later must not pull the caret back here
 	$effect(() => {
 		if (!untrack(() => inputModality.byFinger)) element?.focus();

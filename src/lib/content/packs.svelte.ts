@@ -56,8 +56,7 @@ export interface PackEntry {
 	 * the identity everywhere in the app (it is what `content/` scanning finds, what a character's
 	 * rows are attributed to, and what a pin names), and this records what to ask the repo for.
 	 *
-	 * Absent means the two agree, which is the normal case and what every pre-existing entry says —
-	 * so nothing migrates.
+	 * Absent means the two agree, which is the normal case.
 	 */
 	remotePack?: string;
 }
@@ -86,14 +85,12 @@ export interface RepoEntry {
 /**
  * An update that was FOUND and not yet applied, in the smallest form that survives a restart: the
  * remote file list. Everything the panel shows is derived from it against the local disk, so a
- * relaunch rebuilds the whole picture with no network at all.
+ * relaunch rebuilds the picture with no network.
  *
- * **Why it must be persisted.** The `ETag` is recorded the moment a repo answers, and it means "I
- * have seen this remote state" — but the pending set lived only in memory. So: find an update,
- * close the app, relaunch → the check replays the `ETag`, gets `304`, returns before it ever looks
- * at the pack, and the update is invisible until some LATER upstream commit changes the tree again.
- * Nothing recovered it, not even the manual button. Keeping the file list is what makes the two
- * halves agree about what "already seen" means.
+ * **It must be persisted**, because the repo's `ETag` is. The `ETag` means "I have seen this
+ * remote state": with the pending set only in memory, the check after a relaunch would get a `304`
+ * and return before looking at the pack, and the update would stay invisible until a later
+ * upstream commit.
  */
 export interface PendingRemote {
 	repo: string;
@@ -140,18 +137,15 @@ export const CHECK_INTERVAL_MS = 24 * 60 * 60 * 1000;
 export const SHIPPED_PACK_REPO = 'https://github.com/FernDragonborn/charnik-content-srd';
 
 /**
- * Folder names under `content/` that a remote pack may NOT claim.
+ * Folder names under `content/` that a remote pack may NOT claim. Every folder is a pack, so each
+ * one the app treats specially is defended here.
  *
- * "A pack is a folder" is the whole model, and it has no exceptions anywhere else — so every folder
- * we treat specially has to be defended HERE rather than filtered in the one place that happens to
- * know about it. `homebrew` is the sharp one: it is the user's own authoring root, so a repo
- * publishing a folder by that name would install straight into it, and uninstalling "that pack"
- * would delete everything the user ever wrote. The update staging folders are reserved for the
- * opposite reason — they exist for milliseconds during an apply, and a content load that caught
- * them mid-swap would load every row twice.
+ * `homebrew` is the user's own authoring root: a repo publishing a folder by that name would
+ * install into it, and uninstalling "that pack" would delete everything the user wrote. The update
+ * staging folders exist for moments during an apply, and a content load that took one for a pack
+ * would load every row twice.
  *
- * Compared case-INSENSITIVELY: on Windows `Homebrew/` and `homebrew/` are the same folder, so a
- * case-sensitive check would be a bypass rather than a check.
+ * Compared without regard to case: on Windows `Homebrew/` and `homebrew/` are the same folder.
  */
 const RESERVED_PACK_NAMES = new Set([HOMEBREW_ROOT.slice(HOMEBREW_ROOT.lastIndexOf('/') + 1)]);
 /** Staging suffixes used by an apply (`<pack>.new` → swap → `<pack>.prev`, the undo copy it
@@ -509,15 +503,12 @@ export function setRepoBranch(repo: string, branch: string): void {
 }
 
 /**
- * Remember that we asked this repo — including a `304`, which is exactly the case worth recording
- * (it cost nothing and means "still current").
+ * Remember that this repo was asked, a `304` included: it means "still current".
  *
- * The `etag` argument has three states, because the caller has three things to say: a string is a
- * new listing to remember, `undefined` keeps whatever we had (the `304` path — the stored one is
- * still the current one), and **`null` throws it away**. That last one is for a listing that
- * arrived and was NOT fully acted on: the ETag means "I have seen this remote state", and while it
- * is on disk the next check is a free `304` that returns before it looks at a single pack. So a
- * refusal recorded alongside one is a refusal the user is told about exactly once, ever.
+ * `etag` has three states. A string is a new listing to remember. `undefined` keeps the stored
+ * one, which after a `304` is still right. **`null` throws it away**, for a listing that arrived
+ * and was NOT fully acted on: with the ETag kept, the next check would get a `304` and return
+ * before looking at a pack, so a refusal would be said once and never again.
  */
 export function recordCheck(repo: string, at: Date, etag?: string | null): void {
 	const next = { ...(packConfig.repos[repo] ?? {}), lastCheckedAt: at.toISOString() };

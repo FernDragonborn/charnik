@@ -1,20 +1,15 @@
 <script lang="ts" module>
-	// The app's icon set: Lucide (ISC), one component so a caller writes `<Icon name="x" />` and never
-	// touches an import per glyph — and so a name that comes from DATA (a dialog's `badge`, a draft's
-	// kind, a translate status) can pick an icon the same way a literal does.
-	//
-	// Why icons are DRAWN and never typed as a font character: a glyph is at the mercy of whatever
-	// font resolves it. Three failure modes — a small filled glyph with no vertical stem rasterises
-	// to a blob (`◆` at cue size), a glyph missing from the app's fonts is substituted by the OS
-	// (so the same button is a line drawing on one machine and a colour emoji on another), and a
-	// substituted glyph brings its own metrics, so it sits off the text baseline.
-	//
-	// Keep the keys spelled as Lucide spells them: one name per fact, and the icon is then findable at
-	// lucide.dev without a translation table. THREE glyphs stay hand-drawn and are NOT here, because
-	// no set has them — `DamageIcon` (the thirteen damage types), `DiceIcon` (a d20 with a d4) and
-	// `EyeIcon` (its open/closed pair is the toggle). Each carries `class="hand-drawn"`, which is what
-	// the global baseline rule in components.css looks for: a drawn glyph that misses it sits on the
-	// text baseline and floats above its own label.
+	// The app's icon set: Lucide (ISC), one component, so a caller writes `<Icon name="x" />` and
+	// a name that comes from DATA (a dialog's `badge`, a draft's kind, a translate status) picks
+	// an icon the same way a literal does. Keys are spelled as Lucide spells them, so an icon is
+	// findable at lucide.dev.
+	// Icons are DRAWN and never typed as a font character. A character depends on whatever font
+	// resolves it: the OS may substitute a colour emoji, and its metrics put it off the text
+	// baseline.
+	// Three glyphs are hand-drawn and NOT here, because no set has them: `DamageIcon` (the damage
+	// types), `DiceIcon` (a d20 with a d4) and `EyeIcon` (its open/closed pair is the toggle).
+	// Each carries `class="hand-drawn"`, which the baseline rule in components.css looks for:
+	// without it a glyph floats above its own label.
 	import ArrowLeft from '@lucide/svelte/icons/arrow-left';
 	import ArrowLeftRight from '@lucide/svelte/icons/arrow-left-right';
 	import ArrowUp from '@lucide/svelte/icons/arrow-up';

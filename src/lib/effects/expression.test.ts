@@ -492,7 +492,7 @@ describe('EXPR · dice-operator `d` disambiguation', () => {
 		errs('2dex_mod');
 	});
 	it('a variable operand before `d` IS the dice count (rule widened, decisions doc 2026-07-21)', () => {
-		// `level d6` needs no parens; the operand rule now covers variable identifiers too
+		// `level d6` needs no parens; the operand rule covers variable identifiers too
 		expect(dice('level d6', ctx({ numbers: { level: 4 } }))).toEqual({ pool: { 6: 4 }, flat: 0 });
 	});
 	it('dice still cannot nest or chain', () => {
@@ -769,7 +769,7 @@ describe('EXPR · per_slot() upcast sugar (UPCAST §2)', () => {
 });
 
 describe('EXPR · names an object already has', () => {
-	/* `constructor(1)` and `__proto__` parsed, and failed only at evaluation */
+	/* `constructor(1)` and `__proto__` must fail at parsing, not only at evaluation */
 	it('are no function and no variable', () => {
 		for (const src of [
 			'constructor(1)',

@@ -358,7 +358,7 @@ function callPlugin(
 	playJson: string,
 ): PluginCallOutcome {
 	// context recycled after a limit trip: rebuild lazily, and charge the rebuild to this call — a
-	// reboot paid for by nothing let a plugin that tripped cost seconds on every derive
+	// reboot charged to nothing would let a plugin that trips cost seconds on every derive
 	let rebootSteps = 0;
 	if (!p.context) {
 		const err = (p.loadError = bootPlugin(getModuleSync(), p));

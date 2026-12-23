@@ -72,8 +72,8 @@ const BOOLEAN_VARS: ReadonlySet<string> = new Set<string>([
 
 /** Sugar boolean flags that are pure aliases for `has_condition.<id>`. The ONE hardcoded
  *  flag→condition-id table — kept in a single place so no bare id string scatters through the
- *  engine (was `RAGE_CONDITION_ID` in three files). Homebrew can skip the sugar entirely and guard
- *  on `has_condition.<id>` directly, so adding a rage-like state needs a CSV row, not code. */
+ *  engine. Homebrew can skip the sugar entirely and guard on `has_condition.<id>` directly, so
+ *  adding a rage-like state needs a CSV row, not code. */
 export const CONDITION_FLAG_ALIASES: Readonly<{ is_raging: string } & Record<string, string>> = {
 	is_raging: 'rage',
 };
@@ -265,8 +265,7 @@ function tokenize(src: string): { ok: true; toks: Tok[] } | { ok: false; error: 
 class ParseError extends Error {}
 
 /** Recursive-descent parser over a token list. The cursor (`pos`) and nesting counter (`depth`) are
- *  fields so every precedence rule is a small method sharing them (they were closures over one
- *  `parse()` before — same grammar, one method per rung of the ladder now). */
+ *  fields so every precedence rule is a small method sharing them. */
 class Parser {
 	private pos = 0;
 	private depth = 0;
@@ -465,7 +464,7 @@ function varNode(name: string): Node {
 	if (Object.hasOwn(ENUM_VARS, name)) return { t: 'enumvar', name };
 	if (ENUM_LITERALS.has(name)) return { t: 'enumlit', name };
 	// a KNOWN variable glued straight onto a die (`leveld6`) is indivisible by design — hint the
-	// supported spelling instead of guessing a split (NEVER-support, decisions doc)
+	// supported spelling instead of guessing a split
 	const glued = /^(.+?)d(\d+)$/.exec(name);
 	if (glued && glued[1] && isKnownVarName(glued[1]))
 		throw new ParseError(
@@ -494,9 +493,9 @@ function tokText(t: Tok | undefined): string {
 }
 
 /** Parse results memoized by source string: expressions live in content rows and re-evaluate on
- *  EVERY derive (each HP click), so re-parsing the same string per stat per derive is pure waste
- *  (D7 perf note). ASTs are never mutated by evaluation, so sharing is safe. Bounded: content has a
- *  finite token set; the clear-at-cap guards against a pathological generator. */
+ *  EVERY derive (each HP click), so re-parsing the same string per stat per derive is pure waste.
+ *  ASTs are never mutated by evaluation, so sharing is safe. Bounded: content has a finite token
+ *  set; the clear-at-cap guards against a pathological generator. */
 const PARSE_CACHE = new Map<string, ParseResult>();
 const PARSE_CACHE_MAX = 2000;
 

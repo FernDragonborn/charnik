@@ -3,8 +3,8 @@
  *
  * Two axes, because one word could not hold both. The rest policies (`short`, `long`) say when and
  * imply "all of it"; a magic item says "regains 1d6+1 expended charges daily at dawn", which is a
- * different boundary AND a partial amount. Bending that into a rest enum would have made `dawn` a
- * kind of rest, and the amount unsayable.
+ * different boundary AND a partial amount. Bending that into a rest enum would make `dawn` a kind
+ * of rest, and the amount unsayable.
  *
  * The one-word policies ON DISK (`grant_resource:ki:2:short`) are sugar for a `{trigger, amount}`
  * here. `short_one` is the pattern that proves the model: "one use back" is `short` + an amount of
@@ -81,16 +81,12 @@ const triggerOnly = (word: string): RechargePolicy | undefined => {
 /**
  * What a rest gives this pool back: `'all'`, an amount expression, or `null` for nothing.
  *
- * A long rest is the bigger boundary for a SHORT-rest pool — it refills in full what a short rest
- * refills in part, which is what makes `short_one` regain one use on a short rest and the whole
- * pool on a long one. That is RAW's own sentence ("you regain one expended use on a Short Rest,
- * and all of them on a Long Rest"), and it is about the short-rest pool, not about every pool: a
- * pool whose OWN boundary is the long rest pays out its own amount there, because that amount IS
- * what its author said a long rest gives back. An amount read for one trigger and ignored for the
- * other would have `long(2)` give all of them back.
+ * A long rest refills in full what a short rest refills in part, so `short_one` regains one use on
+ * a short rest and the whole pool on a long one, RAW's own sentence. A pool whose OWN boundary is
+ * the long rest pays out its own amount there: `long(2)` gives two back, not all.
  *
- * A pool that comes back at dawn does NOT come back because you slept: RAW ties it to the hour, and
- * a rest taken at noon is not dawn.
+ * A pool that comes back at dawn does not come back because you slept: RAW ties it to the hour,
+ * and a rest taken at noon is not dawn.
  */
 export function restRecharge(
 	policy: RechargePolicy,

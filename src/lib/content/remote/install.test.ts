@@ -92,8 +92,8 @@ describe('diffPack', () => {
 	});
 
 	it('preserves a file with NO hash at all — "I cannot verify this" is not "overwrite it"', async () => {
-		// the case this closes: a CSV the user dropped into a pack folder themselves, which an update
-		// then happens to ship under the same name
+		// a CSV the user dropped into a pack folder themselves, which an update then happens to
+		// ship under the same name
 		const s = new MemoryStorage();
 		await s.writeBytes('content/p/mine.csv', enc('id\nMY OWN FILE'));
 		const diff = await diffPack(s, { pack: 'p', files: [{ path: 'p/mine.csv', sha: 'upstream' }] });
@@ -860,7 +860,7 @@ describe('pluginsIn — the installer must disclose code before installing', () 
 });
 
 /** A translation is saved INTO the pack file and re-stamped, so the overwrite guard reads the file
- *  as untouched — and an update that replaced it whole took every translated cell with it. */
+ *  as untouched — and an update that replaced it whole would take every translated cell with it. */
 describe('an update over a file that holds translations', () => {
 	const FILE = 'content/p/spells.csv';
 	const HEAD = 'id,name_en,name_uk,text_en,text_uk';
@@ -997,8 +997,8 @@ describe('an update over a file that holds translations', () => {
 	});
 });
 
-/** undoing an update once dropped every translation, edit and note made after it,
- *  in one click. Each of the three ways out is said in the dialog and held here. */
+/** undoing an update can drop every translation, edit and note made after it, in one click. Each of
+ *  the three ways out is said in the dialog and held here. */
 describe('undoing an update: what becomes of the changes made since', () => {
 	const HEAD = 'id,name_en,name_uk';
 	async function updatedPack(): Promise<MemoryStorage> {

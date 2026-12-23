@@ -62,8 +62,7 @@ import {
 	fetchRepo,
 	type PendingUpdate,
 } from './pack-update-state.svelte';
-// re-exported: `updates` is the state every panel and test reads, and moving its implementation is
-// no reason to move the import everyone writes (§6.1).
+// re-exported: every panel and test reads `updates` from here.
 export { updates };
 import { packFetcher } from './pack-fetcher';
 import { MAX_PREFETCH_BYTES, type PrefetchBudget, type RemoteFetcher } from './types';
@@ -148,10 +147,11 @@ async function checkOneRepo(
 		const entry = pack === undefined ? undefined : packConfig.packs[pack];
 		// only packs this user actually installed FROM THIS REPO, and not ones they froze
 		if (pack === undefined || entry === undefined || entry.pinned === true) continue;
-		// A pack over the size ceiling is REFUSED, not "up to date" — and the refusal must survive the
-		// bookkeeping below. `describeUpdate` would raise it too, but only its caller can tell the two
-		// apart, and treating them alike buried this: the offer was dropped and the ETag recorded, so
-		// every later check answered 304 and the user saw the message exactly once, ever.
+		// A pack over the size ceiling is REFUSED, not "up to date" — and the refusal must survive
+		// the bookkeeping below. `describeUpdate` would raise it too, but only its caller can tell
+		// the two apart, and treating them alike would bury this: with the offer dropped and the
+		// ETag recorded, every later check answers 304 and the user sees the message exactly once,
+		// ever.
 		const oversized = packSizeRefusal(remote);
 		if (oversized) {
 			fail(oversized);
@@ -190,19 +190,15 @@ async function checkOneRepo(
 	}
 
 	/*
-	 * LAST, not first. The `ETag` means "I have seen this remote state", and everything above is what
-	 * that claim certifies — a diff over the whole pack, and in `download` mode the byte transfer
-	 * itself. Recorded up front, a quit or a throw anywhere in that window left the claim on disk with
-	 * no pending offer behind it: the next launch replays the `ETag`, gets `304`, returns before it
-	 * looks at a single pack, and the update is invisible until some LATER upstream commit moves the
-	 * tree again. The manual button replays it too, so nothing recovers it.
+	 * LAST, not first. The `ETag` means "I have seen this remote state", and everything above is
+	 * what makes that true: the diff over the pack and, in `download` mode, the bytes. Recorded up
+	 * front, a quit or a throw in between would leave the claim on disk with no pending offer
+	 * behind it, and every later check, the manual button included, would get a `304` and return
+	 * before looking at a pack. Not recording is the safe side: the repo stays due and the next
+	 * check asks again.
 	 *
-	 * This is the failure `PendingRemote` exists to prevent, one layer down. Not recording is the safe
-	 * side of the trade: the repo simply stays due and the next check asks again.
-	 *
-	 * A pack refused for size is the same shape of claim and the same fix: `null` drops the stored
-	 * ETag, so the next check re-lists the repo and refuses out loud again instead of being answered
-	 * `304` before it ever looks.
+	 * A pack refused for its size works the same way: `null` drops the stored ETag, so the next
+	 * check lists the repo again and says the refusal again.
 	 */
 	recordCheck(repo, new Date(), refused ? null : res.etag);
 }

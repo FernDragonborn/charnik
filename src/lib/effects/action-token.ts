@@ -2,11 +2,11 @@
  * The executor ACTION token as data: the bounded verbs of docs/internals/actions.md §2 (`heal:`,
  * `roll:`, `attack:`, `rest:` …), and the L2 formula some of them carry.
  *
- * Resolving that formula happens ONCE, at derive time — the same treatment a resource max gets — so
- * the executor only ever rolls what it is handed and a malformed formula surfaces as a deriveIssue
- * on the sheet instead of failing under the player's finger. It lives here rather than beside either
- * caller because BOTH reach it now: a resource-option's `action` column (derive-resource-options)
- * and an `on_event` token's action (the effect fold).
+ * Resolving that formula happens ONCE, at derive time — the same treatment a resource max gets —
+ * so the executor only ever rolls what it is handed and a malformed formula surfaces as a
+ * deriveIssue on the sheet instead of failing under the player's finger. It lives here rather than
+ * beside either caller because both reach it: a resource-option's `action` column
+ * (derive-resource-options) and an `on_event` token's action (the effect fold).
  */
 import { ISSUE_KEY, type EffectIssue } from './token-parser';
 import { evalExpression, diceToFormula, type ExprContext } from './expression-evaluator';

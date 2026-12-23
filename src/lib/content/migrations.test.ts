@@ -23,10 +23,10 @@ describe('migrateRows', () => {
 		expect(migrateRows('spell', input, CONTENT_SCHEMA_VERSION)).toEqual({ rows: input });
 	});
 
-	/* The reason this is wired up before any migration exists: a pack built by a newer app would
-	   otherwise load in silence and render whatever its columns happen to mean here. */
-	/* the declared version sets the length of the step loop — -20000000 ran out of memory — so
-	   anything but a whole version from 1 up is refused before the loop */
+	/* Without this a pack built by a newer app would load in silence and render whatever its
+	   columns happen to mean here. */
+	/* the declared version sets the length of the step loop — -20000000 would run out of memory —
+	   so anything but a whole version from 1 up is refused before the loop */
 	it('refuses a version that is no version, at once', () => {
 		for (const from of [-20_000_000, 0, 1.5]) {
 			const started = performance.now();

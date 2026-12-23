@@ -6,9 +6,8 @@ import DialogShell from './DialogShell.svelte';
 import { startI18n, locale, waitLocale } from '#lib/i18n/index.ts';
 
 // The shell owns the way OUT of every attention dialog — Escape and the backdrop — for six
-// components. It used to be tested through whichever consumer happened to have a test
-// (ContentMetaModal, HashDriftModal), which left the other four unguarded and duplicated the same
-// assertion twice; the dismissal contract belongs where the code is.
+// components. It is tested here rather than through a consumer: the dismissal contract belongs
+// where the code is.
 beforeAll(async () => {
 	await startI18n('uk'); // the header renders a LangSwitcher
 	void locale.set('uk');
@@ -48,8 +47,8 @@ describe('DialogShell — the way out', () => {
 		expect(onDismiss).toHaveBeenCalledOnce();
 	});
 
-	// The reverse state: a dialog with no `onDismiss` is one the user MUST resolve (
-	// the first-run modal). Neither exit may fire, or a stray click closes the only way back.
+	// The reverse state: a dialog with no `onDismiss` is one the user MUST resolve (the first-run
+	// modal). Neither exit may fire, or a stray click closes the only way back.
 	it('without onDismiss neither Escape nor the backdrop does anything', async () => {
 		const screen = await shell();
 		pressEscape();

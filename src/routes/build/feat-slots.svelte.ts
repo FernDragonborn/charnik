@@ -4,7 +4,7 @@
  * reads back the few results the assembled character needs.
  *
  * The slot KEY (`<rowId>:<level>`) is the identity everything here hangs off — the per-slot
- * mapping is what a flattened boost list could not express (a restored slot re-derived its own
+ * mapping is what a flattened boost list cannot express (a restored slot would re-derive its own
  * boost a second time), and the row half of it is the row's own id, never its place in the list.
  */
 

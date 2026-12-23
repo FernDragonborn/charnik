@@ -1,18 +1,14 @@
 /*
- * Where the SRD content lives — the ONE resolver for it.
+ * Where the SRD content lives, stated in exactly one place. The content is its own repository
+ * (`charnik-content-srd`), so rules data can be corrected and released without an app build
+ * (docs/internals/content.md ▸ The content repo). Everything that reads the shipped CSVs from disk
+ * comes through here: the vendoring step, the tools, the content tests.
  *
- * The content is its OWN repository (`charnik-content-srd`) so rules data can be corrected and
- * released WITHOUT shipping an app build (docs/internals/content.md ▸ The content repo). Clone it
- * beside this repo and nothing needs configuring; anything else is a config or an env var.
- * Everything that reads the shipped CSVs from disk — the static-content vendoring step, the SRD
- * converters, the content tests — comes through here, so the location is stated in exactly one
- * place.
+ * Resolution order: `$CHARNIK_CONTENT` (CI), then `contentRepo` in `charnik.dev.json`, then a
+ * clone beside this repo, which needs no configuration.
  *
- * Resolution order: `$CHARNIK_CONTENT` (CI) → `charnik.dev.json` `contentRepo` → the sibling.
- *
- * The dev pointer is `charnik.dev.json` and NOT `charnik.config.json`: that is the name of the
- * app's RUNTIME config in the user's data folder, with a completely different schema. One name for
- * two unrelated files is a question ("which one do you mean?") that gets asked forever.
+ * The dev pointer is `charnik.dev.json` and NOT `charnik.config.json`: that is the app's runtime
+ * config in the user's data folder, a different file with a different schema.
  */
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { resolve, dirname, join } from 'node:path';

@@ -252,8 +252,8 @@ describe('castableSlotLevels — the upcast picker options', () => {
 
 describe('prepared cap helpers (D13 — shared by combat + spellbook)', () => {
 	// Deliberately asymmetric — two that count against one that does not. With one of each the
-	// expected number is 1 whether the exclusion works or is inverted, which is what a mutation
-	// dropping the `!` proved: the test's own name was the only thing asserting it.
+	// expected number is 1 whether the exclusion works or is inverted, and only the test's own name
+	// would assert it.
 	const spells = [
 		{ prepared: true, alwaysPrepared: false }, // counts
 		{ prepared: true, alwaysPrepared: false }, // counts

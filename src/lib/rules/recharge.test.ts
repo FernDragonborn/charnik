@@ -1,9 +1,9 @@
 /*
  * The recharge model: what a cell means, and what a boundary gives back.
  *
- * The one-word policies are the ones on disk today, so the first thing worth proving is that they
- * still mean exactly what they meant — a sugar map that drifts silently changes every shipped class
- * feature at once.
+ * The one-word policies are the ones on disk, so the first thing worth proving is that each means
+ * exactly what it says — a sugar map that drifts silently changes every shipped class feature at
+ * once.
  */
 import { describe, it, expect } from 'vitest';
 import { parseRecharge, restRecharge, rechargeRank } from './recharge';

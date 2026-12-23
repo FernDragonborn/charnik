@@ -1,17 +1,17 @@
 /*
- * L3 plugin reactive store — discovery results + consent/enable prefs + the live evaluator wiring.
- * The pure logic lives in plugin-host.ts; this file owns the $state the Settings UI binds to and
- * the ONE place the sandbox evaluator is (re)built and handed to the registry.
+ * The reactive half of plugins: what discovery found, what the user consented to and enabled, and
+ * the ONE place the sandbox evaluator is built and handed to the registry. The pure logic is
+ * plugin-host.ts; the Settings UI binds to the state here.
  *
- * Desktop-only: on web/headless `supported` stays false, nothing is discovered, and the QuickJS
- * sandbox module is never imported (dynamic import below) — the web bundle ships no live sandbox
- * path. Consent/enable prefs are Rust's (`PluginPrefsStore`): OUTSIDE the dataDir, so an imported
- * data folder can carry plugin code but never its permission, and outside the webview's reach, so
- * `plugins.prefs` is a copy of the record and never the record.
+ * Desktop only: on the web `supported` stays false, nothing is discovered, and the QuickJS module,
+ * imported dynamically below, is never loaded.
  *
- * `version` bumps whenever the evaluator set changes — sheet-deriving VMs read it so enabling /
- * disabling a plugin recomputes stats LIVE (no reload), matching the everything-from-the-UI
- * invariant.
+ * Consent is Rust's to keep (`PluginPrefsStore`): outside the data folder, so an imported folder
+ * can carry plugin code but never its permission, and outside the webview's reach. `plugins.prefs`
+ * is a copy of that record, never the record.
+ *
+ * `version` moves whenever the evaluator set changes; view-models that derive a sheet read it, so
+ * switching a plugin recomputes the numbers live.
  */
 import { detectPlatform, Platform, getUserStorage } from '../storage/provider';
 import {
@@ -113,11 +113,11 @@ export async function refreshPlugins(): Promise<void> {
  * Drop consent + enablement for namespaces the scan no longer finds — the same rule
  * `revokePackPlugins` applies to a pack, for a folder the user deleted by hand.
  *
- * Consent lives outside the data dir and is keyed by the code hash, so it OUTLIVES the files it was
- * granted for: without this, deleting a plugin folder and later dropping the same bytes back started
- * running it immediately, with no dialog and nothing said. "I deleted that folder" is the clearest
- * possible statement that the permission is over. A failed scan never reaches here — `discoverPlugins`
- * throws rather than answering with an empty list.
+ * Consent lives outside the data dir and is keyed by the code hash, so it OUTLIVES the files it
+ * was granted for: without this, deleting a plugin folder and later dropping the same bytes back
+ * would start running it immediately, with no dialog and nothing said. "I deleted that folder" is
+ * the clearest possible statement that the permission is over. A failed scan never reaches here —
+ * `discoverPlugins` throws rather than answering with an empty list.
  */
 async function forgetUndiscovered(): Promise<void> {
 	const present = new Set(plugins.discovered.map((p) => p.namespace));

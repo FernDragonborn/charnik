@@ -1,9 +1,8 @@
 /*
  * The roll-toast view model + the ONE way to toast a completed roll. Every roll site (combat's
- * pushRoll, the RollButton, the no-tray fallback) went through its own `toast(string)` template, so
- * the same roll rendered three different ways. They now all call `toastRoll`, which hands the model
- * built here to the toast gate (`#lib/toast/toast`) — the roll's card, joined by whatever else the
- * same action says.
+ * pushRoll, the RollButton, the no-tray fallback) calls `toastRoll`, so one roll looks one way; it
+ * hands the model built here to the toast gate (`#lib/toast/toast`) — the roll's card, joined by
+ * whatever else the same action says.
  *
  * The shape is the final toast design (design-preview/toast-update): the card shrinks to its
  * content, one grid row per ATTACK, and the damage half of the row only exists when something was
@@ -48,7 +47,7 @@ export interface RollToastDamage {
  *  same line with an empty `damage` — the toast then simply has no damage half. */
 export interface RollToastAttack {
 	chips: RolledDie[];
-	/** The adv/disadv d20 that lost — shown struck through next to the kept one. */
+	/** The adv/disadv d20 that lost — shown dimmed next to the kept one. */
 	dropped?: number;
 	/** How the pair was read — the one thing about a roll you can't read off the numbers (two 12s look
 	 *  identical either way). Shown as the green/red cue in the d20 itself, and on a toast also as the

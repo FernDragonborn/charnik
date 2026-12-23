@@ -1,15 +1,11 @@
 /*
- * The seeded demo character — a warlock × barbarian multiclass, built to be the WIDEST
- * single-sheet coverage of the system so first-run shows the scope at a glance: pact-magic pool, a
- * real data-driven class resource (Rage, from `barbarian_rage`'s grant_resource token), CON/STR
- * meets CHA casting across two classes, a multiclass save set (first class only), an attuned magic
- * item, a feat with a live effect token (Alert), an active concentration, a mixed Hit-Dice pool,
- * and runtime buffs/conditions on top. It references REAL shipped SRD 5.2.1 content only (no
- * hand-authored data), so the whole pipeline runs against the actual content graph.
+ * The seeded demo character: a warlock and barbarian multiclass, chosen so that the first run
+ * shows as much of a sheet as one character can — pact magic beside a class resource (Rage),
+ * casting on CHA, saves from the first class only, an attuned magic item, a feat with a live
+ * effect (Alert), a concentration, two sizes of Hit Dice, and buffs and conditions on top.
  *
- * It is just a normal seeded character, NOT a separate code path: it's saved to storage on first run
- * and edited/persisted like any other, so a user can freely play with it in the builder — and
- * `recreateDemoCharacter()` restores it to this canonical state (the "Restore demo" action).
+ * It references shipped SRD 5.2.1 content only. It is an ordinary character, saved to storage on
+ * the first run and edited like any other; `recreateDemoCharacter()` puts it back as it was.
  */
 import {
 	characterSchema,

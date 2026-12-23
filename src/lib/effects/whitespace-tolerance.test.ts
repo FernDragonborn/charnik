@@ -2,10 +2,10 @@
  * Spacing an effect token must never change what it means.
  *
  * `advantage:attack` and `advantage: attack` are the same rule; so are `min_die:damage:two_handed,
- * melee:3` and its tight form. Before `tightenDelimiters`, only six of the tokens in shipped content
- * survived being spaced — the rest either fell to `unknown` (the mechanic silently stopped applying)
- * or kept a leading space in the target, which then matched no stat key. Both failures are invisible:
- * the row loads, the sheet just quietly misses a number.
+ * melee:3` and its tight form. Without `tightenDelimiters` most tokens would not survive being
+ * spaced — they either fall to `unknown` (the mechanic silently stops applying) or keep a leading
+ * space in the target, which then matches no stat key. Both failures are invisible: the row loads,
+ * the sheet just quietly misses a number.
  *
  * The corpus is the shipped content itself, so a kind parser added later is covered the day content
  * uses it, without anyone remembering to extend a literal list. The literals below keep the test

@@ -1,11 +1,11 @@
 <script lang="ts">
-	// The band of item rarities a picker shows: two handles over one ladder, from mundane gear up to
-	// an artifact. A starting character shops among things with no rarity at all, and the SRD's magic
-	// rows outnumber them 234 to 149 — so the list a player needs was buried under items no level-1
+	// The band of item rarities a picker shows: two handles over one ladder, from mundane gear up
+	// to an artifact. A starting character shops among things with no rarity at all, and the SRD's
+	// magic rows outnumber them — so the list a player needs would be buried under items no level-1
 	// character will ever hold.
 	//
-	// Rarity, not price: magic rows carry no cost in either edition (0 of 234 and 0 of 251), so it is
-	// the only axis the shipped content can actually support.
+	// Rarity, not price: magic rows carry no cost in either edition, so it is the only axis the
+	// shipped content can actually support.
 	//
 	// Two native range inputs, not a hand-rolled drag: the keyboard, the screen reader and the
 	// touch target all come with them. They overlap on one track, each owning its own handle.
@@ -21,9 +21,9 @@
 	const label = (i: number) => $_(`itemRarity.${RARITY_BAND[i]}`);
 	const last = RARITY_BAND.length - 1;
 	/* Each handle keeps its own position and may pass the other; the band is whatever lies between
-	   them. Clamping one handle at its partner left the input standing where it was dragged while the
-	   band stayed put — and two handles parked on the same end, the upper one on top, could not be
-	   moved at all. Nothing to clamp is nothing to get stuck on. */
+	   them. Clamping one handle at its partner would leave the input standing where it was dragged
+	   while the band stays put — and two handles parked on the same end, the upper one on top,
+	   could not be moved at all. Nothing to clamp is nothing to get stuck on. */
 	let first = $state(untrack(() => from));
 	let second = $state(untrack(() => to));
 	const place = () => {

@@ -199,8 +199,8 @@ export function upsertHomebrewRow(
 	draft: Record<string, string>,
 	target: UpsertTarget = { file: homebrewFile(type), mode: UPSERT_MODE.edit },
 ): Promise<SaveResult> {
-	// read, change, write back whole: two saves into one file at once each read the same rows, and
-	// the later write erased the earlier save's row
+	// read, change, write back whole: two saves into one file at once would each read the same
+	// rows, and the later write would erase the earlier save's row
 	return withFileLock(target.file, () => upsertHomebrewRowNow(storage, type, draft, target));
 }
 

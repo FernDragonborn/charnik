@@ -149,7 +149,8 @@ describe('UPCAST · evalUpcast — evaluation against a cast ctx', () => {
 	});
 
 	it('reports a guard that is not a yes/no condition, as the resolver does', () => {
-		// `1d4 ? …` must not fall through as TRUE: the zero check only looked at numbers
+		// `1d4 ? …` must not fall through as TRUE: a zero check that looks only at numbers misses
+		// it
 		expect(evalUpcast('1d4 ? damage:per_slot(1d6)', at(3, 1))[0]).toMatchObject({
 			error: expect.stringContaining('yes/no'),
 		});

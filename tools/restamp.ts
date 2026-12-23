@@ -1,18 +1,12 @@
 /*
- * Re-stamp a content CSV's `#content-hash` (+ `updated_at`) after a HAND-EDIT — in place, WITHOUT
- * regenerating rows. Use this instead of re-running a converter when you've edited a content CSV
- * by hand (e.g. added an effect token to a feat): a converter re-run rewrites every row of every
- * file it owns, so it churns files you did not mean to touch and moves their `updated_at`, whereas
- * this touches only the two hash/date directive lines of the files you name. The converters LOSE
- * nothing on a re-run — each preserves what the source does not state — but that is not a reason
- * to regenerate a file to change two lines.
+ * Re-stamp a content CSV's `#content-hash` and `updated_at` after a hand edit, in place: only
+ * those two header lines change, never a row.
  *
- * The stamping itself is the APP's own `restampText` (src/lib/content/restamp.ts) — the same function
- * the in-app drift pop-up calls — so a file stamped from the terminal and one stamped from the UI are
- * byte-identical, and the drift check that recomputes at load agrees with both. The original BOM +
- * line endings survive (shipped content/ is LF/no-BOM, app-written homebrew is CRLF/BOM).
+ * The stamping is the app's own `restampText` (src/lib/content/restamp.ts), the function the
+ * in-app drift question calls, so a file stamped here and one stamped there are byte-identical and
+ * the check at load agrees with both. The file keeps its own BOM and line endings.
  *
- * Usage: npx tsx tools/restamp.ts <file.csv> [<file.csv> ...]   (or: pnpm restamp <file.csv>)
+ * Usage: pnpm restamp <file.csv> [<file.csv> ...]
  */
 import { readFileSync, writeFileSync } from 'node:fs';
 import { restampText } from '../src/lib/content/restamp';

@@ -5,26 +5,18 @@ import { touchHoldLengthMs } from '#lib/util/touch-hold.ts';
 import { app } from '#lib/stores/app.svelte.ts';
 
 /*
- * The weight of a dragged block: the two beats `svelte-dnd-action` does not animate.
+ * The weight of a dragged block: the two beats `svelte-dnd-action` does not animate. The library
+ * slides the other rows (its FLIP) and lifts a clone under the pointer, but the gap the row will
+ * drop into appears at full height at once, and a released row simply stops. So here the gap GROWS
+ * to meet the block, moving the neighbours below it, and on release the block spreads back out
+ * from the squash its clone was carried in (that part is CSS).
  *
- * The library moves the OTHER rows for us (its FLIP), and it lifts a clone under the pointer. What
- * it does not do is give the drag any mass — the clone keeps the row's own size, and the gap it
- * will drop into appears at full height the instant the drag starts, so a row arrives in a hole
- * that was already waiting for it. Both read as a diagram of a drag rather than a drag.
+ * Applied to a dnd ZONE, not to a row: the element the library marks as the gap is read back out
+ * of the DOM (`data-is-dnd-shadow-item-internal`), so no panel has to mark its own rows.
  *
- * So: the gap GROWS to meet the block (the neighbours below it move because the gap moved them, not
- * because a placeholder was allocated), and on release the block settles — it is carried squashed
- * (that part is CSS on the clone) and spreads back out as it lands. Squash and stretch, which is how
- * a physical thing reports its own mass.
- *
- * Applied to a dnd ZONE, not to a row: the element the library marks as the gap is its business, and
- * this reads it back out of the DOM (`data-is-dnd-shadow-item-internal`) rather than asking every
- * panel to mark its own rows.
- *
- * Heights are measured rather than written in CSS because a row is not one height — a feature row is
- * 36px and an action row 53 — and because the collapse must work whatever `display` the row uses: a
- * `grid-template-rows: 0fr` trick would have to make an inventory row a grid, which rearranges its
- * insides mid-drag.
+ * Heights are measured rather than written in CSS because rows differ in height and in `display`:
+ * a `grid-template-rows: 0fr` trick would make an inventory row a grid and rearrange its insides
+ * mid-drag.
  */
 
 /*

@@ -74,8 +74,8 @@ describe('i18n catalogs', () => {
 		// value legitimately appears a different number of times.
 		const placeholders = (s: string) =>
 			[...new Set([...s.matchAll(/\{(\w+)\s*[},]/g)].map((m) => m[1] ?? ''))].sort();
-		// each catalog walked ONCE: a walk per English string made this quadratic in the catalog's
-		// size, and slow enough to time out when the whole suite runs beside it
+		// each catalog walked ONCE: a walk per English string would make this quadratic in the
+		// catalog's size, and slow enough to time out when the whole suite runs beside it
 		const others = Object.entries(CATALOGS)
 			.filter(([id]) => id !== 'en')
 			.map(([id, catalog]) => [id, new Map(leafValues(catalog))] as const);

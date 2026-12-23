@@ -38,8 +38,8 @@ export class SpellList {
 	});
 	// worn non-proficient armor blocks spellcasting (RAW rule-block). Surfaced on the spells panel.
 	armorBlock = $derived.by(() => this.host().sheet?.spellcasting.armorBlock);
-	// A18-tail: per-class prepared accounting (each prepared spell attributed to the class that grants
-	// it). Drives the header (via PreparedCaps); the toggle gate uses canTogglePreparedFor directly.
+	// Per-class prepared accounting (each prepared spell attributed to the class that grants it).
+	// Drives the header (via PreparedCaps); the toggle gate uses canTogglePreparedFor directly.
 	preparedTallies = $derived.by(() =>
 		preparedTalliesOf(this.host().character, this.host().sheet, this.host().graph),
 	);

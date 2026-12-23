@@ -970,7 +970,7 @@
 		/* no page title — pull the type tabs up under the nav for max content room */
 		margin: calc(-1 * var(--space-3)) 0 var(--space-3);
 	}
-	/* the chip's own colour, lighter in weight: a faded count failed contrast */
+	/* the chip's own colour, lighter in weight: a faded count fails contrast */
 	.types .count {
 		font-weight: 400;
 	}

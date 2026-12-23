@@ -13,10 +13,10 @@
 export const SYSTEMS = ['5e', '5.5e'] as const;
 export type System = (typeof SYSTEMS)[number];
 
-/** What a system is CALLED to a user — never the raw id in prose (AGENTS.md ▸ A small glossary (source)). It
- *  lives beside the id list so a third system is one row here and every picker follows, instead of
- *  the four hardcoded `['5e','5.5e']` literals this replaced (`docs/internals/compatibility.md` §🟠). Distinct
- *  from `sourceLabel()` in `content/detail.ts`, which names a SOURCE TAG (`SRD 5.1`), not a system. */
+/** What a system is CALLED to a user — never the raw id in prose (AGENTS.md ▸ A small glossary
+ *  (source)). It lives beside the id list so a third system is one row here and every picker
+ *  follows. Distinct from `sourceLabel()` in `content/detail.ts`, which names a SOURCE TAG (`SRD
+ *  5.1`), not a system. */
 export const SYSTEM_LABELS: Record<System, string> = {
 	'5e': '5e (2014)',
 	'5.5e': '5.5e (2024)',
@@ -221,38 +221,32 @@ const LAYER_SEQUENCE: Layer[] = [
 ];
 
 /**
- * Fold contributions into a final value in pipeline order AND independent of the order the
- * contributions were gathered — so two effects that both `set` the same key (two items, or two
- * community plugins) can never get a different result from file-scan / namespace-sort luck.
+ * Fold contributions into the final value. The result never depends on the order they were
+ * gathered in, so two items or two plugins that both `set` one stat give the same number on every
+ * machine.
  *
- * Within a layer the ops fold in a fixed sub-order — set → floor → add: `set` takes the most
- * potent, i.e. HIGHEST, of the sets competing for one TARGET (identical in 5e and 5.5e). That is
- * our reading, not a quoted rule: RAW states how two castings of the same SPELL combine
- * (`effects.md` ▸ Two of the same thing) and says nothing general about two differently named
- * sources setting one stat, so the loser is surfaced as a note rather than silently stomped.
- * `floor` raises the running value to at least its amount ("INT is 19 unless already higher" —
- * Headband, fold = max); `add` accumulates. Across layers the fixed base→…→override order still
- * holds, so an override-layer `set` beats an item-layer one.
+ * Layers fold in order, base → … → override, so an override-layer `set` beats an item-layer one.
+ * Inside a layer the order is set → floor → add. `set` takes the highest of the sets competing for
+ * the target: that is our reading, since RAW only says how two castings of one spell combine
+ * (`effects.md` ▸ Two of the same thing), so the loser is surfaced as a note. `floor` raises the
+ * running value to at least its amount ("INT is 19 unless already higher"). `add` accumulates.
  *
- * `mult` folds AFTER every layer, as one product floored once, and before the caps. The rules say
- * what a doubling or a halving is OF — "the target's speed is doubled" (Haste), "speed halved" (2014
- * exhaustion) — and it is the speed the creature has, its other bonuses included; SRD 5.1 and 5.2.1
- * state no order beyond rounding down, so this is RAI. Folded inside its own layer, Haste's ×2 landed
- * before Longstrider's +10 and doubled 30 into 70 rather than 40 into 80.
+ * Three ops fold outside that order:
  *
- * `base` folds BETWEEN layers rather than inside one: after the base and ability layers — the base
- * the core worked out — the value becomes the most potent of that and every `base`, and the layers
- * after it add as usual. It is how "your base Armor Class equals…" keeps a shield.
+ * `base` folds after the base and ability layers: the most potent of the core's own base and every
+ * `base` wins, and later layers add to it. That is how "your base Armor Class equals…" keeps a
+ * shield.
  *
- * `cap` is the exception and folds LAST, across every layer and after every add, because RAW's caps
- * are ceilings on the finished value rather than on a running total: "your Constitution increases by
- * 2, to a maximum of 20" (Belt of Dwarvenkind) is +2 and THEN a ceiling. A cap inside its own layer
- * could only clamp what happened to be counted so far, which no rule ever means. `floor` stays in
- * the layer because it is the opposite kind of statement — "this source sets it to at least N" —
- * and competes with the other sources at its own layer.
+ * `mult` folds after every layer, as one product rounded down once. A doubled speed is the speed
+ * the creature has, other bonuses included; the SRDs state no order beyond rounding down, so this
+ * is RAI. Inside its own layer Haste's ×2 would land before Longstrider's +10 and give 70 where 80
+ * is meant.
  *
- * `ineffectiveNotes` (if given) collects an explanation for any floor/cap that did NOT change the
- * value ("already ≥ N") — the explainability invariant: nothing folds silently.
+ * `cap` folds last. "Increases by 2, to a maximum of 20" (Belt of Dwarvenkind) is +2 and THEN a
+ * ceiling on the finished value, never on a running total.
+ *
+ * `ineffectiveNotes`, if given, collects why a floor or a cap did not change the value ("already ≥
+ * N"), so nothing folds silently.
  */
 function fold(contribs: Contribution[], clamp?: Clamp, ineffectiveNotes?: Note[]): number {
 	let value = 0;

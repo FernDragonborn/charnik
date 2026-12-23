@@ -106,6 +106,6 @@ export function walkInlineOptions(event: KeyboardEvent, options: OptionWalk): bo
  */
 export const optionDomId = (picker: string, effectiveId: string): string =>
 	// only whitespace is replaced, because only whitespace is illegal in an id — flattening every
-	// other character made `srd:fire bolt` and `srd_fire:bolt` the same DOM id, and this one feeds
-	// `aria-activedescendant`
+	// other character would make `srd:fire bolt` and `srd_fire:bolt` the same DOM id, and this one
+	// feeds `aria-activedescendant`
 	`${picker}-${effectiveId.replace(/\s+/g, '_')}`;

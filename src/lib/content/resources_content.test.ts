@@ -47,8 +47,8 @@ describe('shipped resource names · every granted pool has one', () => {
 	it('the whole shipped graph resolves the names the class features grant', async () => {
 		const graph = await loadPacks('srd-2024', 'srd-2014');
 		const names = resourceNames(graph, '5.5e', () => true);
-		// the case the id could never have produced: the feature is "Monk's Focus", the id is `focus`,
-		// and the pool is "Focus Points"
+		// the case the id cannot produce: the feature is "Monk's Focus", the id is `focus`, and the
+		// pool is "Focus Points"
 		expect(names.get('focus')).toBe('Focus Points');
 		// and the token that grants it is still a valid one — the row names a pool that exists
 		const monk = graph

@@ -1,11 +1,12 @@
 /*
  * The big picker's ARIA shape and its tab stops (ui.md ▸ the picker contract).
  *
- * Browser, because both are facts about the rendered tree: what a row IS, and which of the 1316
- * controls an open spell list renders are reachable by Tab. A `listbox` cannot express this picker
- * — a row carries two independent controls and `option` is Children-Presentational — so the
- * invariant worth freezing is that the grid stays a grid and that `aria-activedescendant` names a
- * GRIDCELL, which is the one thing NVDA drops out of forms mode over (nvaccess/nvda#16414).
+ * Browser, because both are facts about the rendered tree: what a row IS, and which of the
+ * hundreds of controls an open spell list renders are reachable by Tab. A `listbox` cannot express
+ * this picker — a row carries two independent controls and `option` is Children-Presentational —
+ * so the invariant worth freezing is that the grid stays a grid and that `aria-activedescendant`
+ * names a GRIDCELL, which is the one thing NVDA drops out of forms mode over
+ * (nvaccess/nvda#16414).
  */
 import { describe, it, expect, beforeAll } from 'vitest';
 import { render } from 'vitest-browser-svelte';

@@ -1,6 +1,6 @@
 /*
- * "At a level" is `<what>@<level>` (`level-gate.ts`): `2@3,2@10` is two at level 3 and two more at 10.
- * The form the ladder columns had before, `level:count`, grants nothing and is said with its new step.
+ * "At a level" is `<what>@<level>` (`level-gate.ts`): `2@3,2@10` is two at level 3 and two more at
+ * 10. The other order, `level:count`, grants nothing and is said with its new step.
  */
 import { describe, it, expect } from 'vitest';
 import {

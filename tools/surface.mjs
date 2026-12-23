@@ -1,22 +1,16 @@
 #!/usr/bin/env node
 /*
- * Reuse-surface index generator — writes docs/surface.md.
+ * Reuse-surface index generator: writes docs/surface.md, a grouped catalog of everything in
+ * src/lib MEANT to be reused — design tokens, global CSS classes, shared components, stores,
+ * library functions and types — so that "is this already here?" is one cheap read before writing
+ * code. A static scan by regex, well under a second (`pnpm surface`). Route-local code and tests
+ * are left out, and it lists without judging.
  *
- * WHY: the agent (and humans) keep re-creating CSS classes / TS helpers that already exist,
- * because the shared surface isn't discoverable at a glance. This scans src/lib and emits a
- * compact, grouped catalog of everything MEANT to be reused — design tokens, global CSS classes,
- * shared components, stores, and library functions/types — so "is this already here?" is one
- * cheap read instead of a hopeful re-implementation. Pure static scan (regex, no build, no deps);
- * sub-second on this repo, so it's meant to be run on demand (`pnpm surface`) before writing code.
- *
- * Deliberately covers ONLY src/lib (the reuse surface). Route-local code (src/routes) and tests
- * are noise here and excluded. Not a linter — it lists, it doesn't judge.
- *
- * EXCEPTION: the "Duplicate suspects" section scans ALL of src (lib + routes, incl. .svelte
- * script blocks) — semantic duplicates hide precisely in route-local code, invisible to jscpd
- * (different shapes) and knip (all used). Three cheap detectors: same-name definitions in 2+
- * files; identical param-normalized one-liner arrow bodies; identical literal arrays. A review
- * list, not a gate — false positives are acceptable, silence about a real dup is not.
+ * One section, "Duplicate suspects", scans ALL of src, because semantic duplicates hide in
+ * route-local code, where neither jscpd (different shapes) nor knip (all used) sees them. Three
+ * detectors: the same name defined in two files or more, identical one-line arrow bodies with
+ * parameters normalized, identical literal arrays. It is a list to review, not a gate, so a false
+ * positive costs less than a missed duplicate.
  */
 import { readFileSync, writeFileSync, readdirSync, statSync } from 'node:fs';
 import { join, relative, basename } from 'node:path';

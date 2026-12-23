@@ -215,7 +215,7 @@
 			},
 		},
 		{
-			// the legacy seam: a row written before the provenance became facts still renders its prose
+			// the legacy seam: a row whose provenance is prose, not facts, still renders it
 			title: 'a pre-2026-09-05 row, whose note is English on disk',
 			entry: {
 				label: 'Fireball',

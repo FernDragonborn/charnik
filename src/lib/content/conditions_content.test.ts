@@ -5,9 +5,9 @@ import { parseToken, splitGuard } from '../effects/token-parser';
 import { readPackFile } from '../../test-support/real-content';
 
 /*
- * Guards the SHIPPED condition data (CONDITIONS-1 authoring): the `effects` column we filled must
- * load cleanly, re-hash without drift, and contain only KNOWN effect tokens — a typo'd token would
- * silently become an inert note, so pin it here. Reads the real shipped files, not a fixture.
+ * Guards the SHIPPED condition data: the `effects` column must load cleanly, re-hash without
+ * drift, and contain only KNOWN effect tokens — a typo'd token would silently become an inert
+ * note, so pin it here. Reads the real shipped files, not a fixture.
  */
 const EDITIONS = [
 	['5.5e', 'srd-2024'],
@@ -41,12 +41,13 @@ describe('shipped conditions · effects column is engine-valid', () => {
 			});
 
 			/* The engine expands `apply_condition` exactly ONE level and says so three times
-			   (`effects.md` — "no cascade"), which is a deliberate guard against a cycle. So a shipped
-			   row that nests two deep is a CONTENT bug: `unconscious` listed `prone`, and `prone`'s own
-			   `disadvantage:attack` reached nobody — the condition was named, queryable by every guard
-			   and every `is_*` flag, and inert. Flatten the parent instead of widening the engine.
-			   `note:` is exempt: it is display-only, the panel already tags the implied condition by
-			   name, and hoisting every child note would duplicate the whole reference text. */
+			   (`effects.md` — "no cascade"), which is a deliberate guard against a cycle. So a
+			   shipped row that nests two deep is a CONTENT bug: were `unconscious` only to list
+			   `prone`, `prone`'s own `disadvantage:attack` would reach nobody — the condition
+			   named, queryable by every guard and every `is_*` flag, and inert. Flatten the parent
+			   instead of widening the engine. `note:` is exempt: it is display-only, the panel
+			   already tags the implied condition by name, and hoisting every child note would
+			   duplicate the whole reference text. */
 			it('nests no MECHANIC a parent does not also carry (the engine expands one level)', async () => {
 				const g = await loadEdition(path);
 				const effectsOf = (id: string) =>

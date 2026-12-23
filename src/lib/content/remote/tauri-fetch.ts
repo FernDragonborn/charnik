@@ -16,8 +16,8 @@ import type { FetchResult, RemoteFetcher } from './types';
 
 /** Refuse anything that isn't plain `https:` before it reaches the client — Rust refuses it too,
  *  but failing here gives a message that names the address.
- *  An EXACT scheme match: `startsWith` also accepted `httpsx:`, in the one function whose whole job
- *  is to be the second line of defence. */
+ *  An EXACT scheme match: `startsWith` would also accept `httpsx:`, in the one function whose whole
+ *  job is to be the second line of defence. */
 function assertHttps(url: string): void {
 	if (parseUrl(url)?.protocol !== 'https:') throw new Error(`not an https URL: ${url}`);
 }

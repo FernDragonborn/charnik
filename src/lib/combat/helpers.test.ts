@@ -127,7 +127,7 @@ const contentWithCantrip = () =>
 		],
 	});
 
-describe('A18-tail · preparedTalliesByClass (per-class prepared accounting)', () => {
+describe('preparedTalliesByClass (per-class prepared accounting)', () => {
 	it('attributes each prepared spell to the class that grants it, counting per class', () => {
 		const sheet = sheetOf(
 			cls({
@@ -192,7 +192,7 @@ describe('A18-tail · preparedTalliesByClass (per-class prepared accounting)', (
 	});
 });
 
-describe('A18-tail · canTogglePreparedFor (the shared toggle seam — combat + spellbook)', () => {
+describe('canTogglePreparedFor (the shared toggle seam — combat + spellbook)', () => {
 	const entry = { prepared: false, alwaysPrepared: false };
 
 	it('enforces the cap PER class — a full Wizard blocks a Wizard spell but not a Cleric one', () => {
@@ -226,7 +226,8 @@ describe('A18-tail · canTogglePreparedFor (the shared toggle seam — combat + 
 		expect(wiz.ok).toBe(false);
 		// the refusal is a catalog KEY, not a sentence — the toast says it where the translator is
 		expect(wiz.ok === false && wiz.message?.key).toBe('combat.notice.preparedFull');
-		// …but a Cleric spell still toggles (its own cap has room) — the classes[0] bug would block it
+		// …but a Cleric spell still toggles (its own cap has room) — reading classes[0] would block
+		// it
 		expect(
 			canTogglePreparedFor({
 				spells,
@@ -938,10 +939,10 @@ describe('standardActions — edition-aware terms (D5)', () => {
 });
 
 /*
- * The amendment sentence on a roll's note. It is prose we write and then have to find again, so the
- * case that matters is a full lap of the cycle: each amendment must REPLACE the last one and leave
- * the provenance the roll already carried untouched. It used to leave a "· kept 19 over 7" fragment
- * behind on every lap, because the pattern could only eat as far as the next separator.
+ * The amendment sentence on a roll's note. It is prose we write and then have to find again, so
+ * the case that matters is a full lap of the cycle: each amendment must REPLACE the last one and
+ * leave the provenance the roll already carried untouched. A pattern that eats only as far as the
+ * next separator would leave a "· kept 19 over 7" fragment behind on every lap.
  */
 describe('rollFormulaEntry (a CONTENT formula, and what it could not read)', () => {
 	const rng = () => 0.5;

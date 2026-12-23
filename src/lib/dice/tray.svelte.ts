@@ -20,9 +20,9 @@ interface QueuedDamage {
 
 /**
  * A request to open the tray. `label` + `formula` are the minimal, stable core every caller uses
- * (RollButton, the compendium). The rich combat tray (D8) grows it behind the SAME seam with
- * optional extras — a pre-split pool, advantage, roll-manipulation mods, an attack→damage chain —
- * which a formula-only caller simply omits (the fallback + the adapter read `formula`).
+ * (RollButton, the compendium). The rich combat tray grows it behind the SAME seam with optional
+ * extras — a pre-split pool, advantage, roll-manipulation mods, an attack→damage chain — which a
+ * formula-only caller simply omits (the fallback + the adapter read `formula`).
  */
 export interface DiceTrayRequest {
 	/** Human label for the roll ("Fireball", "Acid Splash — to hit", "HP rolled"). */

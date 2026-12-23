@@ -104,8 +104,8 @@ interface NotePill extends PillCommon {
 interface RawPill extends PillCommon {
 	kind: typeof PILL_KIND.raw;
 	/** The fragment is a name the vocabulary knows TWICE — two packs shipping a Bless. It stays raw
-	 *  (and so stops the roll) even on a damage line, where a plain word would become a damage type:
-	 *  "bless" silently becoming a damage type named bless is how the `+1d4` went missing. */
+	 *  (and so stops the roll) even on a damage line, where a plain word would become a damage
+	 *  type: "bless" silently becoming a damage type named bless would lose the `+1d4`. */
 	ambiguous?: true;
 }
 

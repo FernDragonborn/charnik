@@ -2,9 +2,9 @@
  * What each inspector target IS: the table of `edit` panes, and the descriptor every `pick` target
  * is driven by.
  *
- * Split from the `Inspector` class because none of it is reactive — it is a pure function of
- * `(target, host) → Spec`, which is the half worth unit-testing and the half the class kept it from
- * being. What is left next door needs runes; this does not.
+ * Apart from the `Inspector` class because none of it is reactive — it is a pure function of
+ * `(target, host) → Spec`, which is the half worth unit-testing. What is next door needs runes;
+ * this does not.
  */
 import type { ContentType } from '#lib/content/schemas.ts';
 import type { LoadedRow } from '#lib/content/loader.ts';

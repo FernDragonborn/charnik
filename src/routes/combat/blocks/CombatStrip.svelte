@@ -76,8 +76,9 @@
 			>
 				<div class="tile-key">{$_('combat.section.armorClass')}</div>
 				<div class="tile-value">{s.ac.value}</div>
-				<!-- one piece per contribution, never broken inside: a source's own name carries spaces, commas
-			     and plus signs ("Cloak of Protection +1"), so a run of them joined by spaces read as one -->
+				<!-- one piece per contribution, never broken inside: a source's own name carries
+				     spaces, commas and plus signs ("Cloak of Protection +1"), so a run of them
+				     joined by spaces reads as one -->
 				<div class="tile-text">
 					{#each shownTrace(s.ac) as part, index (index)}<span class="tile-part">
 							{contributionText(part, $_)}
@@ -221,10 +222,11 @@
 	}
 
 	.tile {
-		/* a <button> centres its content vertically whatever its display is, so the tiles with less text
-		   than their neighbours (Initiative, one line) floated 8px below the ones with more (AC, two).
-		   An explicit flex column replaces the UA's centring with our own alignment, and the plain-div
-		   tile lays out the same way, so the row reads off one top edge. */
+		/* a <button> centres its content vertically whatever its display is, so the tiles with
+		   less text than their neighbours (Initiative, one line) would float 8px below the ones
+		   with more (AC, two). An explicit flex column replaces the UA's centring with our own
+		   alignment, and the plain-div tile lays out the same way, so the row reads off one top
+		   edge. */
 		display: flex;
 		flex-direction: column;
 		align-items: stretch;

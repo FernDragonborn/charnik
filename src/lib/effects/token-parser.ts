@@ -185,7 +185,7 @@ export interface ParsedEffect {
 	amount?: number;
 	/** Dice bonus (e.g. "1d4" / "-1d4") — a roll modifier, not a flat number. */
 	dice?: string;
-	/** flat_bonus:damage:<type> — the damage-type slot (D9-tail). A flaming weapon's
+	/** flat_bonus:damage:<type> — the damage-type slot. A flaming weapon's
 	 *  `flat_bonus:damage:fire+1d6` carries `damageType: 'fire'`; a weapon folds it into its OWN
 	 *  extra typed damage part (rolled + shown separately), never onto the base type. */
 	damageType?: string;
@@ -200,8 +200,7 @@ export interface ParsedEffect {
 	 * `flat_bonus:attack:<category>` (Archery, shipped) says the same thing in the older qualifier
 	 * slot and normalizes to this field, so there is one shape downstream and one meaning.
 	 * Comma-separated means ALL of them — `damage.melee,str` is 2014 Rage: a melee attack, AND one
-	 * that resolved from Strength. The roll path already matched a list this way
-	 * (`scope.split(',').every(...)`); the target grammar admits it too.
+	 * that resolved from Strength.
 	 */
 	scope?: string;
 	/** set_override comparison mode: `floor` = "unless already higher" (Headband → INT ≥ 19), `cap`
@@ -251,8 +250,8 @@ export interface ParsedEffect {
 	raw: string;
 }
 
-/** Parse results memoized by token string — consumers scan tokens per stat per derive (D7 perf),
- *  and a `ParsedEffect` is read-only by contract. Bounded like the expression parser's cache. */
+/** Parse results memoized by token string — consumers scan tokens per stat per derive, and a
+ *  `ParsedEffect` is read-only by contract. Bounded like the expression parser's cache. */
 const EFFECT_CACHE = new Map<string, ParsedEffect>();
 const EFFECT_CACHE_MAX = 4000;
 
@@ -293,10 +292,10 @@ type KindParser = (rest: string, raw: string, kind: EffectKind) => ParsedEffect;
  *  bonus is never damage-typed → the qualifier is a weapon-category `scope`; any other target keeps
  *  the qualifier as a `damageType` (flaming-weapon extra part). Absent → {}.
  *
- *  On `attack` the qualifier and a dotted scope land in the SAME slot, so they are JOINED rather than
- *  one overwriting the other: `attack.melee:versatile` is a bonus on melee versatile weapons, and a
- *  comma list is already read as "all of these" by the roll path and by `scopedAttackBonus`. Letting
- *  the qualifier win widened the token instead of narrowing it. */
+ *  On `attack` the qualifier and a dotted scope land in the SAME slot, so they are JOINED rather
+ *  than one overwriting the other: `attack.melee:versatile` is a bonus on melee versatile weapons,
+ *  and a comma list is already read as "all of these" by the roll path and by `scopedAttackBonus`.
+ *  Letting the qualifier win would widen the token instead of narrowing it. */
 function qualifierSlot(
 	target: string,
 	slot: string | undefined,
@@ -353,8 +352,8 @@ function scopedTarget(target: string): { target: string; scope?: string } {
 const parseFlatBonus: KindParser = (rest, raw, kind) => {
 	// literal fast path — ONE target grammar with the expression path below (snake, single optional
 	// dot; `-` is the L2 minus operator): a literal amount/dice never needs a ctx optional
-	// `:<type>` slot between target and sign (D9-tail flaming damage): `damage:fire+1d6`. `:` is
-	// structural (never inside an L2 expression), so this is unambiguous ahead of the `[+-]`.
+	// `:<type>` slot between target and sign (flaming damage): `damage:fire+1d6`. `:` is structural
+	// (never inside an L2 expression), so this is unambiguous ahead of the `[+-]`.
 	const lit =
 		/^([a-z][a-z0-9_]*(?:\.[a-z0-9_]+(?:,[a-z0-9_]+)*)?)(?::([a-z][a-z0-9_]*))?\s*([+-])\s*(\d+d\d+|\d+)$/i.exec(
 			rest,
@@ -490,12 +489,12 @@ const parseDamageSensitivity: KindParser = (rest, raw, kind) => {
 };
 
 const parseGrantProficiency: KindParser = (rest, raw, kind) => {
-	// `grant_proficiency:[<level>:]<target>` — the LADDER RUNG is an optional leading word, defaulting
-	// to `proficient` so every token written before the rung existed keeps parsing. `partial` is a
-	// lesser rung: half the proficiency bonus on a check you are NOT proficient in, rounded DOWN as
-	// Jack of All Trades says. `partial_up` is the same rung rounding the other way, which 2014
-	// Remarkable Athlete's own text asks for — the ROUNDING rides beside the rung rather than being a
-	// second one, because the two sit at the same tier and differ by at most 1.
+	// `grant_proficiency:[<level>:]<target>` — the LADDER RUNG is an optional leading word,
+	// defaulting to `proficient`. `partial` is a lesser rung: half the proficiency bonus on a check
+	// you are NOT proficient in, rounded DOWN as Jack of All Trades says. `partial_up` is the same
+	// rung rounding the other way, which 2014 Remarkable Athlete's own text asks for — the ROUNDING
+	// rides beside the rung rather than being a second one, because the two sit at the same tier
+	// and differ by at most 1.
 	// NOT `half` — a rung is written BEFORE its target, so `half:skills` reads as "half the skills",
 	// and "half" reads as a reduction when this rung is a GAIN. The rungs combine
 	// by max, so a skill you are already proficient in keeps proficiency — which is RAW's "that
@@ -532,8 +531,8 @@ const parsePlugin: KindParser = (rest, raw, kind) => {
 const parseRollMod: KindParser = (rest, raw, kind) => {
 	// `reroll:<target>:<threshold>` / `min_die:<target>:<floor>` — a target plus one integer the
 	// roll path reads. Target may be a group (`d20_tests`) or a specific key (`skill.stealth`).
-	// adds an OPTIONAL middle weapon-category scope list (ALL tags required, comma-separated) for a
-	// per-weapon damage manip: GWF `min_die:damage:two_handed,melee:3` (floors dice only on a
+	// An OPTIONAL middle slot is a weapon-category scope list (ALL tags required, comma-separated)
+	// for a per-weapon damage rule: GWF `min_die:damage:two_handed,melee:3` (floors dice only on a
 	// two-handed melee weapon). The trailing int always anchors the end.
 	const m = /^([a-z0-9_.]+)(?::([a-z0-9_,]+))?:(\d+)$/i.exec(rest.trim());
 	if (!m?.[1]) return { kind: 'unknown', raw };

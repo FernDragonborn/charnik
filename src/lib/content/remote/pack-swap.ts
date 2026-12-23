@@ -86,24 +86,22 @@ async function buildAndSwap(
 }
 
 /**
- * Is a pack folder being written RIGHT NOW — swapped in, renamed, rolled back or deleted? Anything
- * that DRAWS CONCLUSIONS FROM THE `content/` LISTING must stand back while one is.
+ * Is a pack folder being written right now — swapped in, renamed, rolled back or deleted?
  *
- * The listing is the only record of what is installed (there is no manifest, docs/internals/content.md ▸ No manifests),
- * and every one of these operations makes a pack folder briefly absent — between the two renames of
- * a swap, between `rename` and `renamePackEntry`, for the length of a rollback. The watcher reloads
- * throughout. Two readers act on that listing and both do damage with it:
+ * Each of those makes the folder briefly absent, and the listing of `content/` is the only record
+ * of what is installed (docs/internals/content.md ▸ No manifests). The watcher keeps reloading
+ * meanwhile, so whatever draws conclusions from that listing must stand back while this is true.
+ * Two readers do:
  *
- *  - `recoverInterruptedApply` reads `<pack>.new` beside a live folder as "the swap never started,
- *    this tree is junk" and deletes it — true between runs, fatal during one. Reachable in
- *    production, not theoretical: an apply's own writes fire the watcher (28 events for a
- *    three-file pack), whose debounced reload rebuilds the graph, which is where recovery runs.
- *  - `forgetUninstalledPacks` reads a missing folder as "the user deleted this pack" and drops its
- *    registry entry — the repo URL and the pin with it. A bundled pack re-adopts itself; a
- *    third-party one has nothing left to say where it came from.
+ * - `recoverInterruptedApply` takes `<pack>.new` beside a live folder for a dead run's litter and
+ *   deletes it. During a run it is the tree about to be swapped in, and an apply's own writes are
+ *   enough to fire the watcher.
  *
- * So the flag is raised by every pack WRITE, not only by apply, and it is a counter rather than a
- * boolean because two of them can legitimately overlap.
+ * - `forgetUninstalledPacks` takes a missing folder for a deleted pack and drops its registry
+ *   entry, the repo URL and the pin with it. A bundled pack registers itself again; a third-party
+ *   one cannot.
+ *
+ * A counter rather than a boolean, because two pack writes can overlap.
  */
 let packWrites = 0;
 export const isPackWriteInFlight = (): boolean => packWrites > 0;
@@ -119,25 +117,22 @@ export async function duringPackWrite<T>(run: () => Promise<T>): Promise<T> {
 }
 
 /**
- * Finish or undo an apply that was interrupted (crash, kill, power loss) — call at startup and on
- * every content rebuild, never while one is in flight. The staging folders say where it stopped:
+ * Finish or undo an apply that was interrupted (crash, kill, power loss). Called at startup and on
+ * every content rebuild, never while a write is in flight. The staging folders say where it
+ * stopped:
  *
- *  - live + `.new`      → the swap never started; the half-built tree is junk.
- *  - `.prev` + `.new`   → it died between the two renames; the pack is intact under `.prev`.
- *  - `.new` only        → it died before there was ever a live folder (a first install); promote it.
- *  - `.prev` only       → NOT an interruption. See below.
+ * - live + `.new`: the swap never started; the half-built tree is junk.
  *
- * `.prev` alongside a live folder is NOT a leftover either — that is the deliberate one-generation
- * undo.
+ * - `.prev` + `.new`: it died between the two renames; the pack is intact under `.prev`.
  *
- * **Why a lone `.prev` cannot be an interrupted run.** Both writers build the replacement tree
- * FIRST and rename it in LAST (`buildAndSwap`: `.prev`→`.old` → live→`.prev` → `.new`→live;
- * `rollbackPack`: live→`.new` → `.prev`→live), so at the only moment the pack is missing, BOTH
- * staging folders exist. A `.prev` on its own therefore means the live folder left by some other
- * route — deleted in a file manager, or by an older build's uninstall, which did not clean up
- * after itself. Renaming it back would "restore" a pack the user had deleted (plugin code
- * included, one launch later), so it is dropped instead: an undo copy for a pack that is gone has
- * nothing left to undo.
+ * - `.new` only: a first install died before there was a live folder; promote it.
+ *
+ * - live + `.prev`: nothing is wrong; `.prev` is the one-generation undo.
+ *
+ * - `.prev` only: the pack was deleted some other way, by hand in a file manager. Both writers
+ *   build the replacement first and rename it in last, so an interrupted run always leaves `.new`
+ *   as well. Renaming `.prev` back would bring back a pack the user deleted, plugin code included,
+ *   so it is dropped.
  */
 export async function recoverInterruptedApply(storage: Storage, pack: string): Promise<void> {
 	await recoverSwap(storage, pack);

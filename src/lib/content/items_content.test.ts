@@ -12,9 +12,9 @@ import { parseItemTags, ITEM_TAG } from './item-tags';
 import { TOOL_ITEM_CATEGORY } from './schemas';
 
 /*
- * Guards the SHIPPED magic-item data (MAGIC-ITEM-EFX authoring): the `effects` tokens we filled must
- * load cleanly, re-hash without drift, and be KNOWN kinds — a typo'd token silently degrades to an
- * inert note, which is exactly the failure this data is meant to fix. Reads the real shipped files.
+ * Guards the SHIPPED magic-item data: the `effects` tokens must load cleanly, re-hash without
+ * drift, and be KNOWN kinds — a typo'd token silently degrades to an inert note, which is exactly
+ * the failure this data is meant to fix. Reads the real shipped files.
  *
  * The VALUES are hand-checked against each edition's own SRD text, so they're asserted literally: a
  * converter re-run that wipes the column (the class_features/conditions failure mode) fails here.
@@ -40,10 +40,10 @@ async function loadEdition(pack: string) {
 }
 
 /*
- * Shipped TOOLS (TOOLS). Both packs carry the rows a tool proficiency can name, and they differ in
- * exactly one way that is the SOURCE's, not ours: 5.2.1 prints an Ability entry per tool, 5.1 says
- * "Tool use is not tied to a single ability" and prints none. Asserted literally, because a
- * converter re-run that stopped reading the Ability column would leave the sheet guessing.
+ * Shipped TOOLS. Both packs carry the rows a tool proficiency can name, and they differ in exactly
+ * one way that is the SOURCE's, not ours: 5.2.1 prints an Ability entry per tool, 5.1 says "Tool
+ * use is not tied to a single ability" and prints none. Asserted literally, because a converter
+ * re-run that stopped reading the Ability column would leave the sheet guessing.
  */
 /*
  * Shipped AMMUNITION. The two editions are asymmetric because their SOURCES are: 5.2.1 prints the
@@ -239,7 +239,7 @@ describe('shipped magic items · effects column is engine-valid', () => {
 				const plain = climbWith([]);
 				expect(plain.climb).toBe(plain.walk);
 				expect(plain.walk).toBeGreaterThan(0);
-				// the species' figure would have been wrong here: the effect moves the walking speed
+				// the species' figure would be wrong here: the effect moves the walking speed
 				const faster = climbWith(['flat_bonus:speed+10']);
 				expect(faster).toEqual({ walk: plain.walk + 10, climb: plain.walk + 10 });
 			});

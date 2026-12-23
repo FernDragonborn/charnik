@@ -16,9 +16,8 @@ import { withWriteLog } from './logged';
 import { Platform, detectPlatform } from './platform';
 import type { Storage } from './types';
 
-// Re-exported: "where am I running" is asked from everywhere and the answer moved to a leaf so the
-// logger could reach it without importing this file back. Moving the implementation is no reason to
-// move the import every caller already writes.
+// Re-exported: "where am I running" is asked from everywhere, and the answer lives in a leaf so the
+// logger can reach it without importing this file back.
 export { Platform, detectPlatform };
 
 let cache: Storage | null = null;

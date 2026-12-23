@@ -1,8 +1,8 @@
 /*
  * Reading one `form` token into what it says about a form (`facts.ts` ▸ `FormRules`), and adding
- * that to what the facts already know. Split from the collector in apply.ts, which only routes the
- * kind here: the words, which of them carry an expression, and the one value that is read exact are
- * this kind's own business.
+ * that to what the facts already know. Apart from the collector (collect-facts.ts), which only
+ * routes the kind here: the words, which of them carry an expression, and the one value that is
+ * read exact are this kind's own business.
  */
 import { evalExpression, type ExprContext } from './expression-evaluator';
 import { addFormStatement, type FormRules, type FormStatement } from './facts';

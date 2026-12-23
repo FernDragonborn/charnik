@@ -114,9 +114,8 @@ export function savingThrow(args: {
  * granting feature's own text says.
  *
  * One object rather than a boolean, because the rung is not one fact: 2014's Remarkable Athlete
- * rounds UP where Jack of All Trades rounds down, and it is a different feature. A boolean forced
- * both to be spent as Jack of All Trades' — the wrong number under another feature's name, which is
- * two defects for the price of one.
+ * rounds UP where Jack of All Trades rounds down, and it is a different feature. A boolean would
+ * spend both as Jack of All Trades' — the wrong number under another feature's name.
  *
  * `source` is the granting row's own word and so is already in the player's language, which is why it
  * carries no catalog key (`pipeline.ts` ▸ `Contribution.key`: a content row's name is DATA).
@@ -493,8 +492,8 @@ function sizeContribution(base: number, size: Size, source?: string): Contributi
  *  null → the sheet's fully-computed max. Otherwise the manual value REPLACES the base/ability
  *  layers but hp_max EFFECTS still stack on top (Aid; a 2014-exhaustion `halve`): re-fold `{Manual
  *  max}` (base) + the sheet trace's item/feature/condition/override contributions through the SAME
- *  pipeline, so set/floor/cap/mult semantics survive. Never re-sum from facts (double-count + a D7
- *  violation) — the effect layers are read straight off `sheetMaxHp.trace`. */
+ *  pipeline, so set/floor/cap/mult semantics survive. Never re-sum from facts (that double-counts)
+ *  — the effect layers are read straight off `sheetMaxHp.trace`. */
 const HP_EFFECT_LAYERS = new Set<Layer>(['item', 'feature', 'condition', 'override']);
 export function effectiveHpMax(manualMax: number | null, sheetMaxHp: Computed): number {
 	if (manualMax === null) return sheetMaxHp.value;

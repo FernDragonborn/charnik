@@ -97,8 +97,7 @@ describe('renderContentMarkdown', () => {
 });
 
 describe('renderContentMarkdownInline', () => {
-	// The bug this exists for: interpolated as plain text, both of these cells would print the
-	// syntax verbatim.
+	// Interpolated as plain text, both of these cells would print the syntax verbatim.
 	it('renders emphasis that used to show literally', () => {
 		expect(renderContentMarkdownInline('animate four **Ghouls**')).toContain(
 			'<strong>Ghouls</strong>',
@@ -128,7 +127,7 @@ describe('renderContentMarkdownInline', () => {
 	});
 });
 
-/* prose a pack ships that hung or crashed the screen showing it */
+/* prose a pack could ship to hang or crash the screen showing it */
 describe('prose the renderer cannot be trusted with', () => {
 	const fast = (render: () => string, limit = 1500): string => {
 		// the best of three: a busy machine slows one run, a hang is slow in every one

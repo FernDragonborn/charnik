@@ -2,9 +2,9 @@
  * A space at the edge of a tag's text is not rendered.
  *
  * Svelte 5 trims whitespace at the start and end of an element's children, so `<span> +{n}</span>`
- * renders "+1" glued to whatever precedes the span — "STR+1", "Weapon2", "38/ 73". The markup reads
- * right and the page does not, which is why it went unseen at seven sites. `&#32;` does not survive
- * either (it is decoded before the trim), and `{' '}` is what `svelte/no-useless-mustaches` autofixes
+ * renders "+1" glued to whatever precedes the span — "STR+1", "Weapon2", "38/ 73". The markup
+ * reads right and the page does not, which is why it goes unseen. `&#32;` does not survive either
+ * (it is decoded before the trim), and `{' '}` is what `svelte/no-useless-mustaches` autofixes
  * back into the bug. `&nbsp;` survives, and keeps the number on its label's line.
  *
  * Line-based on purpose, like `prose-is-not-data.test.ts`: it catches the one-line shape that gets

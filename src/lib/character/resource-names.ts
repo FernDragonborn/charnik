@@ -1,16 +1,7 @@
 /*
- * What a resource pool is CALLED.
- *
- * `grant_resource:<id>:…` names a pool by ID, and the id is identity: the key in
- * `play.resourcesSpent` on disk and what `resource_option.resource_id` joins to. It is NOT a name
- * — title-casing it is wrong the moment the two differ, and in the shipped SRD they do: 2024's
- * monk pool is granted as `focus` by the feature "Monk's Focus" and the rules call it **Focus
- * Points**; `bardic_inspiration` is granted by two different features, so no granting feature can
- * own the name either.
- *
- * So the name comes from a `resource` content row, which also makes it translatable — a name
- * computed inside the engine never could be. The engine keeps its `titleCase(id)` as the fallback,
- * so a pool with no row still displays: content ADDS a name, it is not required to have one.
+ * What a resource pool is CALLED, looked up from its `resource` content row by the id
+ * `grant_resource:<id>:…` names it with. Why the name is content and not made from the id is said
+ * at that schema (`content/schemas.ts`). A pool with no row falls back to `titleCase(id)`.
  */
 import type { ContentGraph, LoadedRow } from '../content/loader';
 import { rowName } from '../content/loader';

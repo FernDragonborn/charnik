@@ -101,9 +101,9 @@
 			<!-- the double-click takes it outright, the same gesture the sectioned list uses. It skips
 			     the diff, which is the one thing this pane exists to show — so it is a shortcut for
 			     someone who already knows what they want, and Ctrl+Z is the way back.
-			     A double-click delivers its two clicks first, and `read` toggles: without the `detail`
-			     guard and the close below, the same gesture left the card open or shut depending on
-			     which row you happened to be reading when you started. -->
+			     A double-click delivers its two clicks first, and `read` toggles: without the
+			     `detail` guard and the close below, the same gesture would leave the card open or
+			     shut depending on which row was being read when it started. -->
 			<button
 				class="cell"
 				id={picker.optionId(row.effectiveId)}

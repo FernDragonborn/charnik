@@ -6,11 +6,11 @@ import { ROW_KIND, TYPE_ALIASES, type ContentType } from './schemas';
 /**
  * What scopes a row's slug inside its source — the first segment of `type:source:id`.
  *
- * It is the TYPE for every type but one. The merged state type (CONDEFF) carries two KINDS whose
- * slugs were unique per kind and never globally: `rage` is both a condition (the mechanics) and a
- * catalog entry that applies it, exactly the way `shield` is both a spell and an item. So the kind
- * scopes it — which is also what keeps every saved reference resolving verbatim, since a kind is
- * spelled the way the type it replaced was.
+ * It is the TYPE for every type but one. The state type carries two KINDS whose slugs are unique
+ * per kind and not across them: `rage` is both a condition (the mechanics) and a catalog entry
+ * that applies it, exactly the way `shield` is both a spell and an item. So the kind scopes it —
+ * which is also what keeps every saved reference resolving verbatim, since a kind is spelled the
+ * way those references spell it.
  */
 export const identityScope = (type: ContentType, kind: string | undefined): string =>
 	(MERGED_TYPES.has(type) && kind?.trim()) || type;

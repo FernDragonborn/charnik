@@ -2,9 +2,9 @@ import { describe, it, expect, vi } from 'vitest';
 import { render } from 'vitest-browser-svelte';
 import Pin from './Pin.svelte';
 
-// The pinned/unpinned difference is now a FILLED vs outline star icon rather than ★/☆ text, so the
-// assertion is on what the control reports (aria-pressed) and what the icon draws (fill), not on a
-// character that a font may or may not have.
+// The pinned/unpinned difference is a FILLED vs outline star icon, so the assertion is on what the
+// control reports (aria-pressed) and what the icon draws (fill), not on a character that a font may
+// or may not have.
 const starFill = (button: HTMLElement) => button.querySelector('svg')?.getAttribute('fill');
 
 describe('Pin (browser)', () => {

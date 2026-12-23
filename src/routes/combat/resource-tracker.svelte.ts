@@ -91,13 +91,13 @@ export class ResourceTracker {
 		const open = this.open;
 		return open ? resourceLeft(open.c, open.sheet, resourceId) : 0;
 	};
-	/** Piece 3: can this option be paid for right now? (`x` = a player-picked `amount`, ≥1.) */
+	/** Can this option be paid for right now? (`x` = a player-picked `amount`, ≥1.) */
 	canAffordOption = (opt: ResourceOption, amount = 1): boolean => {
 		const open = this.open;
 		return !!open && canAfford(open.c, open.sheet, optionSpend(opt, amount));
 	};
-	/** Piece 3: spend on an option — afford-check, deduct the cost, say what it does. Returns whether
-	 *  it went through. */
+	/** Spend on an option — afford-check, deduct the cost, say what it does. Returns whether it
+	 *  went through. */
 	spendOption = (opt: ResourceOption, amount = 1): boolean =>
 		this.act((c, ctx) => spendOnOption(c, optionSpend(opt, amount), ctx));
 
@@ -125,9 +125,9 @@ export class ResourceTracker {
 	private windowWas = new Map<string, boolean>();
 	/**
 	 * Say so when a conditional ability's window OPENS — Persistent Rage at combat start, Uncanny
-	 * Metabolism on the first initiative. The panel greys a closed one, which is the "never hidden"
-	 * half; nothing announced the moment it stopped being closed, which is the half a player needs to
-	 * notice it at all (`docs/internals/characters.md` ▸ a tracker surfaces, it never decides).
+	 * Metabolism on the first initiative. The panel greys a closed one, which is the "never
+	 * hidden" half; this announces the moment it opens, which is the half a player needs to notice
+	 * it at all (`docs/internals/characters.md` ▸ a tracker surfaces, it never decides).
 	 *
 	 * It notices, and stops there: no spend, no pre-selection. The first pass only records — otherwise
 	 * opening the sheet would announce every ability the character has.

@@ -1,5 +1,5 @@
 /*
- * PLG performance guarantees. The philosophy: assert WORK DONE (sandbox-call counts, re-compute
+ * Plugin performance guarantees. The philosophy: assert WORK DONE (sandbox-call counts, re-compute
  * counts), not wall-clock — work-count is what actually drives cost and is stable in CI, whereas a
  * ms threshold is flaky. A real QuickJS call is measured in the sandbox's own unit, interpreter
  * steps, which do not move with load. Numbers-for-eyeballing live in plugin.bench.ts (run with

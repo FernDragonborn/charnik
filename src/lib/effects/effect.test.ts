@@ -93,7 +93,7 @@ describe('parseToken (bounded vocabulary)', () => {
 		expect(parseToken('flat_bonus:attack+1').scope).toBeUndefined();
 	});
 	it('SCOPED-BONUS: a dotted attack/damage target is a SCOPE, and every other dot is a target', () => {
-		// what the qualifier slot could never say: a damage bonus for melee only (Dueling, Rage)
+		// what a qualifier slot cannot say: a damage bonus for melee only (Dueling, Rage)
 		expect(parseToken('flat_bonus:damage.melee+2')).toMatchObject({
 			kind: 'flat_bonus',
 			target: 'damage',
@@ -236,8 +236,8 @@ describe('parseToken (bounded vocabulary)', () => {
 		});
 		// saves keep their prefix (derive tells them apart by it)
 		expect(parseToken('grant_proficiency:save.con')).toMatchObject({ target: 'save.con' });
-		// the rung is an optional leading word; `partial` is Jack of All Trades, and a token written
-		// before the rung existed still reads as `proficient`
+		// the rung is an optional leading word; `partial` is Jack of All Trades, and a token
+		// without a rung reads as `proficient`
 		expect(parseToken('grant_proficiency:partial:skills')).toMatchObject({
 			target: 'skills',
 			proficiency: 'partial',
@@ -416,7 +416,7 @@ describe('A9 · set_override floor/cap modes + block_bonus (grapple family) + D1
 		expect(scoreOf(14)).toBe(16); // the ceiling is nowhere near — the +2 lands whole
 		expect(scoreOf(19)).toBe(20); // +2 would be 21; the ceiling takes it to 20
 		expect(scoreOf(20)).toBe(20); // already there, so the belt changes nothing
-		// and a ceiling that never bit says so, rather than folding silently
+		// and a ceiling that never bites says so, rather than folding silently
 		expect(
 			applyEffects('con', computed([{ source: 'Base', layer: 'base', op: 'set', amount: 10 }]), [
 				belt,

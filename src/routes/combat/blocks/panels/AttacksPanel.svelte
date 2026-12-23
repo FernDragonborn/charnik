@@ -121,10 +121,11 @@
 	   the order lives on `ui.rowOrder` and is reconciled against the live rows on every read. The
 	   zone's own list stands in mid-drag; the drop is what the character hears about. */
 	let dragging = $state<{ id: string; at: Attack }[] | null>(null);
-	/* The item carries its ROW. `svelte-dnd-action` inserts a copy of the dragged item as its shadow,
-	   and a copy brings the row with it — where a lookup by id found nothing for the shadow, rendered
-	   no child for it, and left the library marking a NEIGHBOUR as the placeholder: the row beside the
-	   one you picked up went invisible for the length of the drag. */
+	/* The item carries its ROW. `svelte-dnd-action` inserts a copy of the dragged item as its
+	   shadow, and a copy brings the row with it — where a lookup by id would find nothing for the
+	   shadow, render no child for it, and leave the library marking a NEIGHBOUR as the
+	   placeholder: the row beside the one you picked up would go invisible for the length of the
+	   drag. */
 	const keys = $derived(uniqueRowKeys(attacks.map((at) => at.id)));
 	const items = $derived(dragging ?? attacks.map((at, n) => ({ id: keys[n] ?? at.id, at })));
 	// one Attack action, N attacks — a property of the character, so it is stated once above the

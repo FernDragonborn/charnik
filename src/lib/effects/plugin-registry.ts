@@ -164,8 +164,8 @@ function validateResult(
 	// arrays (never `obj[key] =`), so an unknown key folds onto nothing
 	if (keys.length > 20) return { ok: false, reason: 'invalid result: too many contribution keys' };
 	for (const k of keys)
-		// §4.4, asked of the one module that owns the target vocabulary — a second copy of it here is
-		// what let eight documented keys be rejected
+		// §4.4, asked of the one module that owns the target vocabulary — a second copy of it here
+		// would drift, and reject keys the docs promise
 		if (!isPluginContributionTarget(k))
 			return { ok: false, reason: `invalid result: bad target key "${k}"` };
 	return { ok: true, result: r.data };

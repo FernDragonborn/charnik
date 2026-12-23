@@ -151,8 +151,8 @@ function parseBounded(md: string, parse: (md: string) => string): string {
 // inside/right after an HTML block, so: force blank lines around <table> (so the following text
 // parses as Markdown), then mop up emphasis left literal inside table cells.
 export function renderContentMarkdown(md: string): string {
-	// the lookbehind starts a run of newlines only at its first one: without it every newline of a long
-	// run started a scan to the run's end, quadratic in its length
+	// the lookbehind starts a run of newlines only at its first one: without it every newline of a
+	// long run would start a scan to the run's end, quadratic in its length
 	const spaced = md.replace(/(?<!\n)\n*(<table>)/g, '\n\n$1').replace(/(<\/table>)\n*/g, '$1\n\n');
 	// breaks: a single newline → <br>. CSV cells (condition/item/feat text) use `•` + hard newlines
 	// for line-per-bullet layout that isn't Markdown list syntax; without this they'd collapse to one

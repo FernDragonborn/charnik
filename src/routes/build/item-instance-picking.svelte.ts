@@ -136,7 +136,7 @@ export class InstancePicking {
 	rowIdOf = (id: string): string => parseInstanceRowId(id)?.ref ?? id;
 
 	/** Taking a row. An answered instance is carried at once; a row with a question open asks it
-	 *  first, beside `anchor`; anything else toggles as it always did. */
+	 *  first, beside `anchor`; anything else toggles. */
 	take = (id: string, anchor: HTMLElement): void => {
 		const instance = parseInstanceRowId(id);
 		if (instance) return this.host.addInstance(instance.ref, instance.answers);
@@ -149,8 +149,8 @@ export class InstancePicking {
 				this.asking = { ref: id, name, questions, anchor };
 				return;
 			}
-			// a mundane item already carried is put back, as before; one not yet carried may be the
-			// magic version of itself
+			// a mundane item already carried is put back; one not yet carried may be the magic
+			// version of itself
 			const upgrade = this.host.carried().includes(id) ? null : bonusRowFor(scope, row);
 			if (upgrade) {
 				this.asking = {

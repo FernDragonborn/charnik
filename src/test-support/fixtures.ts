@@ -1,9 +1,9 @@
 /*
  * The two fixture builders for any suite that needs a content graph or a character.
  *
- * Hand-rolling `new MemoryStorage()` → `st.write('c/<table>_srd.csv', …)` → `loadContent(st, ['c'])`
- * per case is the largest source of duplication this suite is capable of growing — it reached ~1 000
- * lines once. Reach for these instead (docs/internals/testing.md ▸ Fixtures = contract).
+ * Hand-rolling `new MemoryStorage()` → `st.write('c/<table>_srd.csv', …)` → `loadContent(st,
+ * ['c'])` per case is the largest source of duplication this suite is capable of growing. Reach
+ * for these instead (docs/internals/testing.md ▸ Fixtures = contract).
  */
 import { MemoryStorage } from '#lib/storage/memory.ts';
 import { loadContent, type ContentGraph } from '#lib/content/loader.ts';

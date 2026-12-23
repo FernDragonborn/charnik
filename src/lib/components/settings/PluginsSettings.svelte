@@ -99,7 +99,7 @@
 	{:else}
 		<div class="plugin-list">
 			<!-- keyed by origin TOO: a namespace claimed by two providers is listed twice on purpose
-			     (the loser carries the conflict), so the namespace alone is no longer unique -->
+			     (the loser carries the conflict), so the namespace alone is not unique -->
 			{#each plugins.discovered as p (`${p.origin}/${p.namespace}`)}
 				{@const status = pluginStatus(p, plugins.prefs)}
 				{@const loadErr = plugins.loadErrors[p.namespace]}

@@ -27,13 +27,13 @@ export function lintEffectTokens(tokens: string[]): string[] {
 		// common author typo (an unusual die size in the fast-path form) would silently skip the warning
 		if (p.dice) exprs.push(p.dice);
 		if (p.resource?.maxExpr) exprs.push(p.resource.maxExpr);
-		// a wand's `dawn(1d6+1)` is an expression like any other, and the typo that hits it is the same
-		// one — it was the single L2 slot nothing looked at, one segment over from the max that is lit
+		// a wand's `dawn(1d6+1)` is an expression like any other, and the typo that hits it is the
+		// same one
 		if (p.resource && p.resource.recharge.amount !== RECHARGE_ALL)
 			exprs.push(p.resource.recharge.amount);
 		if (p.form?.value && formWordTakesExpression(p.form.word)) exprs.push(p.form.value);
-		// an `on_event` action's own formula (`heal:5+con_mod`) is an L2 expression too — the fifth slot,
-		// asked through the same function the evaluator uses so the two cannot drift apart again
+		// an `on_event` action's own formula (`heal:5+con_mod`) is an L2 expression too, asked
+		// through the same function the evaluator uses so the two cannot drift apart
 		if (p.action) exprs.push(...actionFormulas(p.action));
 		for (const e of exprs) for (const w of lintExpression(e)) warns.push(`${raw} — ${w}`);
 	}

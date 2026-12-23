@@ -2,10 +2,10 @@
  * The typed-facts CONTRACT for the L1 effect seam. `EffectFacts` is the one object every derive
  * builds once and every consumer reads — stat folds, the roll path, proficiency/defense/resource
  * scans, the action economy. The fact types + the `emptyFacts` seed + `matchesTarget` (the
- * target-fan-out predicate) live here as a leaf so both the collector (apply.ts) and any consumer
- * can import them without a cycle. `collectFacts` / `applyEffects` (the seam functions) stay in
- * apply.ts; `mergeFacts` sits here beside the seed, because adding a field to the object means
- * adding it to both.
+ * target-fan-out predicate) live here as a leaf so both the collector (collect-facts.ts) and any
+ * consumer can import them without a cycle. `collectFacts` is in collect-facts.ts and
+ * `applyEffects` in apply.ts; `mergeFacts` sits here beside the seed, because adding a field to
+ * the object means adding it to both.
  */
 import type { Layer, Op } from '../rules/pipeline';
 import { rechargeRank } from '../rules/recharge';
@@ -181,8 +181,8 @@ export interface FactRef {
 	target: string;
 	source: string;
 	/** What NARROWS this flag, when it applies to one case rather than to every roll on the target:
-	 *  Spellguard Shield's `advantage:attacked.spell` is about a SPELL attack aimed at you, not every
-	 *  attack. Absent means "always", which is what every flag was before the qualifier existed. */
+	 *  Spellguard Shield's `advantage:attacked.spell` is about a SPELL attack aimed at you, not
+	 *  every attack. Absent means "always". */
 	scope?: string;
 }
 interface ProficiencyFact {

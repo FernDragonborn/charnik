@@ -110,10 +110,11 @@ describe('character schema', () => {
 	});
 
 	it('accepts a snake_case id — what slugify makes of any multi-word name (E3 regression)', () => {
-		// slugify('Bob the Brave') → 'bob_the_brave'; the schema refusing `_` made saving impossible
+		// slugify('Bob the Brave') → 'bob_the_brave'; a schema refusing `_` would make saving
+		// impossible
 		const c = newCharacter('bob_the_brave', 'Bob the Brave', '5e');
 		expect(characterSchema.safeParse(c).success).toBe(true);
-		// pre-E3 kebab ids in existing saves stay loadable
+		// kebab ids in existing saves stay loadable
 		expect(characterSchema.safeParse(newCharacter('elf-1', 'Aria', '5e')).success).toBe(true);
 	});
 });
@@ -166,7 +167,7 @@ describe('character migration v1→v2 (E3 kebab→snake refs)', () => {
 					{ item: 'item:SRD 5.2.1:studded-leather', qty: 1, equipped: true, attuned: false },
 				],
 				spells: [{ spell: 'spell:SRD 5.2.1:fire-bolt', prepared: true, alwaysPrepared: false }],
-				// refs too, and present in v1 twelve days BEFORE the rename that made this migration
+				// refs too: v1 saves carry them
 				languages: ['language:SRD 5.2.1:deep-speech', 'language:SRD 5.2.1:common'],
 			},
 			play: { hp: { current: 20, temp: 0 }, concentration: 'spell:SRD 5.2.1:hold-person' },
@@ -193,7 +194,7 @@ describe('character migration v1→v2 (E3 kebab→snake refs)', () => {
 
 	it('v2→v3 re-snakes refs a v2 save still carried in kebab (the seeded demo)', async () => {
 		const s = new MemoryStorage();
-		// the pre-fix seeded demo: written AT v2 (so v1→v2 never ran) with kebab refs
+		// a seeded demo written AT v2 (so v1→v2 never ran) with kebab refs
 		const v2 = {
 			schemaVersion: 2,
 			id: 'valen',

@@ -130,7 +130,7 @@ describe('folder names the app can actually create', () => {
 		expect(isUsablePackFolderName('srd-2024')).toBe(true);
 		expect(isUsablePackFolderName('My Homebrew Pack')).toBe(true);
 	});
-	// a name keys the config's plain objects, and `__proto__` set their prototype
+	// a name keys the config's plain objects, and `__proto__` would set their prototype
 	it('refuses a name an object already has', () => {
 		for (const bad of ['__proto__', 'constructor', 'toString'])
 			expect(isUsablePackFolderName(bad)).toBe(false);

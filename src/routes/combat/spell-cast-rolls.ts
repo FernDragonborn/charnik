@@ -140,9 +140,9 @@ export class SpellCastRolls {
 		const toHit = caster.attack.value + fx.flat;
 		const parts = this.spellDamageParts(r, dmgFx, up.deltas);
 		const hasDmg = dealsDamage(parts);
-		// The spell's own name and nothing appended: the card already says TO HIT above the number, so
-		// "(spell attack)" restated in the label what the row's own captions say — and it said it twice
-		// over on an action that throws more than once. A weapon attack has always logged just its name.
+		// The spell's own name and nothing appended: the card already says TO HIT above the number,
+		// so "(spell attack)" in the label would only restate the row's own captions — twice over
+		// on an action that throws more than once. A weapon attack logs just its name too.
 		const label = { text: r.name };
 		if (wantsTray(e)) {
 			this.host.openRoll(

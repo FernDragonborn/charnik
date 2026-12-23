@@ -63,9 +63,10 @@
 		font-size: var(--font-size-sm);
 		color: var(--color-text-muted);
 	}
-	/* what you are BUILDING and what you already ROLLED are two things, so they are two cards with a
-	   gap — one continuous sheet made the Roll tab between them look like it was floating in the
-	   middle of nothing. The gap is the room the tab hangs into (`.roller`'s own bottom margin). */
+	/* what you are BUILDING and what you already ROLLED are two things, so they are two cards with
+	   a gap — one continuous sheet would make the Roll tab between them look like it is floating
+	   in the middle of nothing. The gap is the room the tab hangs into (`.roller`'s own bottom
+	   margin). */
 	.tray {
 		display: flex;
 		flex-direction: column;
@@ -81,9 +82,9 @@
 	   the card instead of a whole tab-height away from it. The negative margin takes back most of the
 	   room `.roller` reserves for the tab, which it still needs where nothing sits beside it. */
 	.roll-history {
-		/* positioned so it paints ABOVE the builder: `.roller-panel` is `position: relative` for its
-		   Roll tab, and a positioned element paints over an unpositioned sibling whatever the order —
-		   which dropped the builder's shadow across the readout that comes after it. */
+		/* positioned so it paints ABOVE the builder: `.roller-panel` is `position: relative` for
+		   its Roll tab, and a positioned element paints over an unpositioned sibling whatever the
+		   order — which would drop the builder's shadow across the readout that comes after it. */
 		position: relative;
 		margin-top: -30px;
 		margin-inline-end: var(--roll-tab-reserve);

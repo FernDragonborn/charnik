@@ -140,7 +140,7 @@ describe('the tokens dialect (§4.3) — returned L1 tokens ride the content mac
 		const out = expandPluginEffects([carrier('plugin:ns1:fn1')], ctx(), []);
 		expect(out?.syntheticEffects[0]?.tokens).toEqual(['flat_bonus:ac+1']);
 	});
-	/* ability scores fold before any plugin runs, so these vanished in silence */
+	/* ability scores fold before any plugin runs, so these would vanish in silence */
 	it('a returned token that writes an ability score is said, and the rest still apply', () => {
 		registerPluginEvaluator(
 			fakeEvaluator({ 'ns1:fn1': () => ({ tokens: ['flat_bonus:str+2', 'flat_bonus:ac+1'] }) }),
@@ -299,8 +299,8 @@ describe('fail-closed (§5) — 3 consecutive failures disable the plugin for th
 		expect(issues.at(-1)?.detail).toMatch(/disabled after repeated failures/);
 	});
 
-	/* successes between limit trips wiped the streak, so each trip's reboot was
-	 * paid for ever */
+	/* were successes between limit trips to wipe the streak, each trip's reboot would be paid for
+	 * ever */
 	it('three limit trips disable the handler even with successes between them', () => {
 		let n = 0;
 		const ev: PluginEvaluator = {
@@ -336,8 +336,9 @@ describe('fail-closed (§5) — 3 consecutive failures disable the plugin for th
 	});
 
 	it("a sibling handler's success does not clear the failing one's strikes", () => {
-		// one counter per plugin meant a healthy handler wiped the hanging one's streak on every
-		// derive, so "3 consecutive failures" never arrived and the hang was paid for for ever
+		// with one counter per plugin a healthy handler would wipe the hanging one's streak on
+		// every derive, so "3 consecutive failures" would never arrive and the hang would be paid
+		// for ever
 		const calls: string[] = [];
 		const ev: PluginEvaluator = {
 			has: () => true,

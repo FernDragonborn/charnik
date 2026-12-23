@@ -28,16 +28,14 @@ export interface RemoteFetcher {
 export const MAX_REMOTE_BYTES = 8 * 1024 * 1024;
 
 /**
- * …and the same question asked of a whole PACK, which `MAX_REMOTE_BYTES` cannot answer: it bounds one
- * response, so fifty thousand small files pass it fifty thousand times over. `download` mode fetches
- * without asking, so a repo like that is an automatic unbounded download — the cap has to be read off
- * the tree listing, which arrives in one request and states every path and size, and it has to be
- * read BEFORE the first file is asked for.
+ * The same question asked of a whole PACK. `MAX_REMOTE_BYTES` bounds one response, so fifty
+ * thousand small files pass it one by one, and `download` mode fetches without asking. So this cap
+ * is read off the tree listing, which states every path and size before the first file is asked
+ * for.
  *
- * Sized against the thing we ship: the SRD pack is 15 files and about 2 MB, so this leaves roughly a
- * factor of thirty for a large third-party compendium with illustrations or plugins. Raise them here
- * if a legitimate pack ever hits one — they are a guard against a runaway, not a statement about how
- * big content is allowed to be.
+ * The shipped SRD pack is some fifteen files and 2 MB, which leaves plenty of room for a large
+ * compendium with illustrations or plugins. It guards against a runaway repo and says nothing
+ * about how big content may be: raise it if a legitimate pack ever hits it.
  */
 export const MAX_PACK_FILES = 200;
 export const MAX_PACK_BYTES = 50 * 1024 * 1024;
@@ -54,16 +52,12 @@ export const MAX_PACK_BYTES = 50 * 1024 * 1024;
 export const MAX_REPO_PACKS = 50;
 
 /**
- * …and what ONE automatic check may pre-download IN TOTAL, which none of the caps above bound.
+ * What ONE automatic check may pre-download IN TOTAL, across packs and repos. The caps above are
+ * per pack and per repo, so a check that walks several repos could clear every one of them and
+ * still fetch gigabytes nobody asked for.
  *
- * They are per pack (200 files / 50 MB) and per repo (50 packs), so a check that walks several repos
- * can legitimately clear every one of them and still fetch multiple gigabytes — with nobody asked,
- * because `download` mode's whole promise is fetching ahead of the click. A per-pack ceiling READS
- * like a total and is not one.
- *
- * Spent across packs and repos within a single check. Running out is not an error: the update is
- * still found, still offered, and still applies — it just fetches its bytes at that point instead of
- * in advance. Sized as "a few big packs", well above the shipped 2 MB and well below "my evening".
+ * Running out is not an error: the update is still found, offered and applied, and fetches its
+ * bytes at that point instead of in advance.
  */
 export const MAX_PREFETCH_BYTES = 100 * 1024 * 1024;
 

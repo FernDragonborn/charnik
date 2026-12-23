@@ -71,9 +71,8 @@
 		| { kind: typeof ROW_KIND.roll; id: string; r: FeatureRoll }
 		| { kind: typeof ROW_KIND.spend; id: string; o: SpendOption };
 
-	/* A standard action keeps its bare id, so an order saved before the other two joined it still
-	   applies; the newcomers carry their kind, since nothing guarantees a resource option and an
-	   action do not share a name. */
+	/* A standard action keeps its bare id, as the saved orders hold it; the other two carry their
+	   kind, since nothing guarantees a resource option and an action do not share a name. */
 	const allRows = $derived(
 		combat.layout.ordered(
 			ROW_PANEL.actions,
