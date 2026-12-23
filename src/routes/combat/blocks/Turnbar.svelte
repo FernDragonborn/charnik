@@ -82,7 +82,8 @@
 	>
 		<Icon name="footprints" size={13} /> <span class="slot-label">{$_('combat.turn.move')}</span>
 		<b class:spent={combat.economy.moveLeft === 0}>{combat.economy.moveLeft}</b>
-		/ {combat.economy.moveMax} <span class="slot-label">{$_('combat.turn.feet')}</span>
+		<span class="move-max">/ {combat.economy.moveMax}</span>
+		<span class="slot-label">{$_('combat.turn.feet')}</span>
 	</button>
 	<button
 		type="button"
@@ -155,6 +156,19 @@
 		/* the spend button is empty without its word, and a gap beside it would push the pips off centre */
 		.turnbar div.turn-slot {
 			gap: 0;
+		}
+	}
+	/* the rail of a small desktop window: what the speed is stands on the sheet and in the button's name,
+	   so only what is left of it stays */
+	@container (max-width: 380px) {
+		:global(.rail-status) .turnbar {
+			gap: var(--space-1);
+		}
+		:global(.rail-status) .turnbar .move-max {
+			display: none;
+		}
+		:global(.rail-status) .turnbar .spacer {
+			min-width: 0;
 		}
 	}
 	/* every pill in this bar is a button; they all signal it the same way (hover + pointer + the

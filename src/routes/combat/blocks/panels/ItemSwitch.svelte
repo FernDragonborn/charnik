@@ -1,27 +1,32 @@
 <script lang="ts">
-	// Worn or in hand, said the same way at every width: the name never turns into the opposite action,
-	// the track shows which it is.
-	import { _ } from '#lib/i18n/index.ts';
+	// What an item can be on this character — equipped, attuned, worn by the form — said the same way for
+	// each and at every width: the word never turns into the opposite action, the track shows which it is.
 	import { provenance } from '#lib/actions/provenance.ts';
 
-	let { on, name, onflip }: { on: boolean; name: string; onflip: () => void } = $props();
+	let {
+		on,
+		item,
+		state,
+		hint,
+		onflip,
+	}: { on: boolean; item: string; state: string; hint: string; onflip: () => void } = $props();
 </script>
 
 <button
 	type="button"
 	role="switch"
-	class="equip-switch"
+	class="item-switch"
 	aria-checked={on}
-	aria-label={`${name}: ${$_('combat.inventory.equipped')}`}
-	use:provenance={$_(on ? 'combat.inventory.unequipHint' : 'combat.inventory.equipHint')}
+	aria-label={`${item}: ${state}`}
+	use:provenance={hint}
 	onclick={onflip}
 >
 	<span class="toggle-track" class:on aria-hidden="true"></span>
-	{$_('combat.inventory.equipped')}
+	{state}
 </button>
 
 <style>
-	.equip-switch {
+	.item-switch {
 		display: inline-flex;
 		align-items: center;
 		gap: var(--space-2);
@@ -36,7 +41,7 @@
 		font-size: var(--font-size-xs);
 		cursor: pointer;
 	}
-	.equip-switch[aria-checked='true'] {
+	.item-switch[aria-checked='true'] {
 		color: var(--color-text);
 	}
 </style>

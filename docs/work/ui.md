@@ -2,13 +2,17 @@
 
 > Tracker. Screens, the builder, accessibility and UI copy. The contracts are
 > [`../internals/ui.md`](../internals/ui.md); the ORDER is [`plan.md`](../plan.md) ▸ Implementation order.
-> Every open item gates 0.9.0, except ONBOARD, NAME-RANDOMIZER, NUMBERS-IN-WORDS, SPELL-SETS, TRANSLATE-PHONE and
+> Every open item gates 0.9.0, except ONBOARD, NAME-RANDOMIZER, NUMBERS-IN-WORDS, SLOT-MARK, SPELL-SETS, TRANSLATE-PHONE and
 > COMPENDIUM-REDESIGN, which are the 0.10.0 release's, and RTL-READING and
 > PICK-CONTROL-STUDY, which no release waits for.
 
 - [ ] **NUMBERS-IN-WORDS · an explanation without effect tokens — 0.10.0.** A number's trace reads in a player's
   words. **Left:** a phrase for every contribution the trace can carry, and the token text shown only in
   content-editing mode.
+
+- [ ] **SLOT-MARK · a spell slot and the main action told apart — 0.10.0.** Both are a filled teal circle, so a
+  slot reads as an action to spend. **Left:** a shape of its own for one of the two, on every surface that draws it
+  (the turn bar, the action groups, the slot rows, the phone's cells), offered as rendered variants first.
 
 - [ ] **TRANSLATE-PHONE · the translate page on a phone — 0.10.0.** A press on an article shows nothing: the
   original and the translation stand past the list's edge. **Left:** one pane at a time, as the compendium.

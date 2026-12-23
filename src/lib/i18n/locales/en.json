@@ -961,12 +961,10 @@
 			"actBack": "Back"
 		},
 		"inventory": {
-			"formMerged": "Merged",
 			"formMergedHint": "Merged into the form: it does nothing until you leave it. Press if the form wears it.",
 			"formWorn": "Worn by form",
 			"formWornHint": "The form wears it, so it works as normal. Press if it merged into the form instead.",
 			"addItem": "Add an item",
-			"attune": "Attune",
 			"attuneHint": "Attune to it",
 			"attuned": "attuned {count}/{cap}",
 			"attunedOn": "Attuned",
@@ -1008,7 +1006,6 @@
 			"quantity": "Quantity",
 			"damage": "Damage",
 			"weightValue": "Weight · value",
-			"unattune": "Unattune",
 			"coinPad": {
 				"holds": "{name}: {count} held",
 				"spend": "Spend {amount}",
