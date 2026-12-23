@@ -53,7 +53,7 @@ pub fn describe(invite: String) -> Result<String, JsValue> {
         .map_err(|_| refused(Unavailable::BadInvite))?;
     Ok(json(&Described {
         table: table_link::wire::plain_text(&invite.name),
-        code: table_link::wire::join_code(gm.as_bytes()),
+        code: table_link::wire::table_code(gm.as_bytes()),
         relay,
     }))
 }

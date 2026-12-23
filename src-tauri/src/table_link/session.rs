@@ -16,9 +16,11 @@ use std::sync::{Arc, Mutex, MutexGuard};
 use std::time::Duration;
 use web_time::Instant;
 
-use iroh::endpoint::{presets, BeforeConnectOutcome, Connection, EndpointHooks, RecvStream};
+use iroh::endpoint::{
+    presets, BeforeConnectOutcome, Connection, EndpointHooks, QuicTransportConfig, RecvStream,
+};
 use iroh::{Endpoint, EndpointAddr, EndpointId, RelayMode, RelayUrl, SecretKey, TransportAddr};
-use n0_future::time::{sleep, timeout};
+use n0_future::time::{sleep, sleep_until, timeout};
 use serde::{Deserialize, Serialize};
 use serde_json::{Map, Value};
 use tokio::sync::{mpsc, Notify, Semaphore};
@@ -51,6 +53,16 @@ fn reconnect_pause(failed: usize) -> Duration {
 /// The least time between two frames read from one peer — a ceiling on what one seat can make
 /// the other app do.
 const FRAME_PACE: Duration = Duration::from_millis(10);
+
+/// The least time between two views of one seat told to the GM's page. A view is up to 256 KiB and
+/// goes over whole, so a seat sending one a frame would hand the page tens of megabytes a second;
+/// what arrives sooner is merged, and the last of it is told when the time is up.
+const VIEW_PACE: Duration = Duration::from_millis(250);
+
+/// Bytes a peer may have sent that nobody has read yet, on its one stream and so on the connection.
+const UNREAD_MAX: u32 = 256 * 1024;
+/// Bytes this app holds for a peer that has not taken them.
+const UNSENT_MAX: u64 = 1024 * 1024;
 
 pub(crate) const MAX_SEATS: usize = 12;
 /// How many strangers may wait for the GM's answer at once; the rest are told the table is full.
@@ -333,6 +345,24 @@ enum EndpointRole {
     Player(EndpointId),
 }
 
+/// What one connection may hold in memory. The protocol is one stream the player opens, so nobody is
+/// allowed another: the library's own limits, two hundred streams of a megabyte each, are open to a
+/// peer from its handshake, before the GM has said yes to it.
+fn transport_limits(role: &EndpointRole) -> QuicTransportConfig {
+    let streams_a_peer_opens: u32 = match role {
+        EndpointRole::Gm => 1,
+        EndpointRole::Player(_) => 0,
+    };
+    QuicTransportConfig::builder()
+        .max_concurrent_bidi_streams(streams_a_peer_opens.into())
+        .max_concurrent_uni_streams(0u32.into())
+        .stream_receive_window(UNREAD_MAX.into())
+        .receive_window(UNREAD_MAX.into())
+        .send_window(UNSENT_MAX)
+        .datagram_receive_buffer_size(None)
+        .build()
+}
+
 /// An endpoint for one table, under a key made for it and kept nowhere. No address lookup is
 /// configured: nothing about the endpoint is published, and the invitation is how it is found.
 // a browser binds no socket, so the addresses and the builder's rebinding go unused there
@@ -343,6 +373,7 @@ async fn bind(
     role: EndpointRole,
     bind_addrs: &[SocketAddr],
 ) -> Result<Endpoint, Unavailable> {
+    let limits = transport_limits(&role);
     let (alpns, only_dial) = match role {
         EndpointRole::Gm => (vec![ALPN.to_vec()], None),
         EndpointRole::Player(gm) => (vec![], Some(gm)),
@@ -351,6 +382,7 @@ async fn bind(
         .secret_key(key)
         .relay_mode(relay)
         .alpns(alpns)
+        .transport_config(limits)
         .hooks(DialPolicy { only: only_dial });
     // the addresses named are the ones bound: iroh's own default sockets would add IPv6 to a table
     // kept to IPv4
@@ -437,6 +469,8 @@ struct GmShared {
     /// The keys the GM said no to at this door: one knocks again without being asked about, and is
     /// refused. A door opened again forgets them, since its invitation is a new one the GM handed out.
     declined: Mutex<HashSet<EndpointId>>,
+    /// The keys whose other version the GM was told of at this door: once each is news.
+    version_told: Mutex<HashSet<EndpointId>>,
     seats: Mutex<HashMap<EndpointId, SeatHandle>>,
     generations: AtomicU64,
     waiting: Semaphore,
@@ -596,7 +630,8 @@ impl GmShared {
         if protocol != PROTOCOL {
             // only somebody let in or holding the invitation: a stranger's hello is not the GM's
             // to read about
-            if locked(&self.allowed).contains(&player) || self.knocks(secret) {
+            let may_be_told = locked(&self.allowed).contains(&player) || self.knocks(secret);
+            if may_be_told && locked(&self.version_told).insert(player) {
                 let name = self
                     .name_of(&player.to_string())
                     .unwrap_or_else(|| name.to_string());
@@ -628,6 +663,10 @@ impl GmShared {
         // the door may have shut while this one waited its turn
         if !self.knocks(secret) {
             return Err(Refusal::Invite);
+        }
+        // and the last seat may have gone to the one asked about before it
+        if locked(&self.allowed).len() >= MAX_SEATS {
+            return Err(Refusal::Full);
         }
         let asked = JoinRequest {
             table: self.name.clone(),
@@ -762,10 +801,15 @@ async fn seat_player(
     let welcome = GmFrame::Welcome {
         table: shared.name.clone(),
     };
-    if wire::write_frame(&mut send, &welcome, GM_FRAME_CAP)
-        .await
-        .is_err()
-    {
+    // a peer that takes no bytes would otherwise wait here, let in and not seated, for as long as it likes
+    if !matches!(
+        timeout(
+            HELLO_WAIT,
+            wire::write_frame(&mut send, &welcome, GM_FRAME_CAP)
+        )
+        .await,
+        Ok(Ok(()))
+    ) {
         return;
     }
 
@@ -776,14 +820,22 @@ async fn seat_player(
         have: locked(&shared.log).have_for(|record| visible_to(record, &participant)),
     });
     let generation = shared.generations.fetch_add(1, Ordering::Relaxed);
-    let replaced = locked(&shared.seats).insert(
-        player,
-        SeatHandle {
-            generation,
-            outbound,
-            conn: conn.clone(),
-        },
-    );
+    let replaced = {
+        let mut seats = locked(&shared.seats);
+        // the GM may have sent this key away since `admit` said yes. Asked with the seats held, which
+        // is where `dismiss` looks after it takes the key off: one of the two always sees the other
+        if !locked(&shared.allowed).contains(&player) {
+            return;
+        }
+        seats.insert(
+            player,
+            SeatHandle {
+                generation,
+                outbound,
+                conn: conn.clone(),
+            },
+        )
+    };
     if let Some(older) = replaced {
         older.conn.close(0u32.into(), b"");
     }
@@ -797,8 +849,20 @@ async fn seat_player(
 
     let (mut frames, _reading) = read_frames::<PlayerFrame>(recv, VIEW_CAP);
     let mut view = Map::new();
+    // when the next view may be told, and whether one is waiting for it
+    let mut view_turn = n0_future::time::Instant::now();
+    let mut view_waits = false;
     let goodbye = loop {
         tokio::select! {
+            () = sleep_until(view_turn), if view_waits => {
+                view_waits = false;
+                view_turn = n0_future::time::Instant::now() + VIEW_PACE;
+                (shared.emit)(TableEvent::View {
+                    table: shared.table.clone(),
+                    participant: participant.clone(),
+                    view: Value::Object(view.clone()),
+                });
+            }
             frame = frames.recv() => match frame {
                 Some(Ok(PlayerFrame::View { set, unset })) => {
                     let before = view.clone();
@@ -806,14 +870,9 @@ async fn seat_player(
                         break None;
                     }
                     // a frame that changed nothing tells the page nothing
-                    if view == before {
-                        continue;
+                    if view != before {
+                        view_waits = true;
                     }
-                    (shared.emit)(TableEvent::View {
-                        table: shared.table.clone(),
-                        participant: participant.clone(),
-                        view: Value::Object(view.clone()),
-                    });
                 }
                 Some(Ok(PlayerFrame::Clock { now })) => {
                     let skew = i64::try_from(i128::from(records::now_ms()) - i128::from(now))
@@ -984,6 +1043,7 @@ pub async fn host(
         door: Mutex::new(again.is_none().then(|| secret.clone())),
         allowed: Mutex::default(),
         declined: Mutex::default(),
+        version_told: Mutex::default(),
         connections: Mutex::default(),
         seats: Mutex::default(),
         generations: AtomicU64::new(0),
@@ -1089,7 +1149,7 @@ impl GmTable {
     /// The digits that name this table's key — what the GM reads to a player, who compares them with
     /// the digits their own join question shows for the invitation it follows.
     pub fn code(&self) -> String {
-        wire::join_code(self.shared.gm.as_bytes())
+        wire::table_code(self.shared.gm.as_bytes())
     }
 
     /// The key this table is opened under: kept, it opens the same table again.
@@ -1213,6 +1273,7 @@ impl GmTable {
         let secret = if open { wire::new_secret().ok() } else { None };
         *locked(&self.shared.door) = secret.clone();
         locked(&self.shared.declined).clear();
+        locked(&self.shared.version_told).clear();
         secret.map(|secret| self.shared.invite(secret))
     }
 
@@ -3364,6 +3425,112 @@ mod tests {
         .await
         .expect("the stream ends in time");
         assert!(read, "a seat sent away was handed a roll made after");
+        table.close().await;
+    }
+
+    #[tokio::test(flavor = "multi_thread")]
+    async fn a_seat_sent_away_while_its_second_connection_waits_is_not_seated_by_it() {
+        let (table, invite, mut gm_events) = open_table().await;
+        let (gm, _) = address_of(&invite).expect("an address");
+        let key = knocking_key(&invite.secret, &gm.id);
+        let me = key.public().to_string();
+        let hello = PlayerFrame::Hello {
+            protocol: PROTOCOL,
+            secret: invite.secret.clone(),
+            name: "Mal".into(),
+            version: APP_VERSION.into(),
+        };
+        let dial = |limits: QuicTransportConfig| {
+            let (key, gm) = (key.clone(), gm.clone());
+            async move {
+                let endpoint = Endpoint::builder(presets::Minimal)
+                    .secret_key(key)
+                    .relay_mode(RelayMode::Disabled)
+                    .transport_config(limits)
+                    .bind()
+                    .await
+                    .expect("an endpoint");
+                let conn = timeout(EVENT_WAIT, endpoint.connect(gm, ALPN))
+                    .await
+                    .expect("in time")
+                    .expect("a connection");
+                (endpoint, conn)
+            }
+        };
+        let (_first, conn) = dial(QuicTransportConfig::default()).await;
+        let (mut send, _recv) = conn.open_bi().await.expect("a stream");
+        wire::write_frame(&mut send, &hello, HELLO_CAP)
+            .await
+            .expect("hello");
+        assert_eq!(joined_name(&mut gm_events).await, "Mal");
+
+        // the same key again, taking two bytes of the welcome until it chooses to read
+        let narrow = QuicTransportConfig::builder()
+            .stream_receive_window(2u32.into())
+            .build();
+        let (_second, waiting) = dial(narrow).await;
+        let (mut send, mut recv) = waiting.open_bi().await.expect("a stream");
+        wire::write_frame(&mut send, &hello, HELLO_CAP)
+            .await
+            .expect("hello");
+        sleep(Duration::from_millis(300)).await;
+        table.dismiss(&me);
+        sleep(GOODBYE_WAIT * 3).await;
+        let handed = timeout(EVENT_WAIT, async {
+            let mut frames = 0;
+            while wire::read_frame::<GmFrame>(&mut recv, GM_FRAME_CAP)
+                .await
+                .is_ok()
+            {
+                frames += 1;
+            }
+            frames
+        })
+        .await
+        .expect("the connection ends in time");
+        // the welcome it had been written, and nothing a seat gets after it
+        assert!(handed <= 1, "a key sent away was seated: {handed} frames");
+        assert!(locked(&table.shared.seats).is_empty());
+        table.close().await;
+    }
+
+    #[tokio::test(flavor = "multi_thread")]
+    async fn a_peer_gets_one_stream_and_views_reach_the_page_at_their_pace() {
+        let (table, invite, mut gm_events) = open_table().await;
+        let (_endpoint, conn) = by_hand(&invite).await;
+        let (mut send, _recv) = conn.open_bi().await.expect("a stream");
+        let short = Duration::from_millis(500);
+        assert!(timeout(short, conn.open_bi()).await.is_err(), "a second");
+        assert!(timeout(short, conn.open_uni()).await.is_err(), "one way");
+        let hello = PlayerFrame::Hello {
+            protocol: PROTOCOL,
+            secret: invite.secret.clone(),
+            name: "Mal".into(),
+            version: APP_VERSION.into(),
+        };
+        wire::write_frame(&mut send, &hello, HELLO_CAP)
+            .await
+            .expect("hello");
+        assert_eq!(joined_name(&mut gm_events).await, "Mal");
+        let started = Instant::now();
+        for hp in 0..40 {
+            let set = json!({ "hp": hp }).as_object().expect("an object").clone();
+            let frame = PlayerFrame::View { set, unset: vec![] };
+            wire::write_frame(&mut send, &frame, VIEW_CAP)
+                .await
+                .expect("a view");
+        }
+        let mut told = 0;
+        loop {
+            if let TableEvent::View { view, .. } = next(&mut gm_events).await {
+                told += 1;
+                if view["hp"] == json!(39) {
+                    break;
+                }
+            }
+        }
+        let paces = started.elapsed().as_millis() / VIEW_PACE.as_millis() + 2;
+        assert!(told <= paces, "{told} views in {paces} paces");
         table.close().await;
     }
 }

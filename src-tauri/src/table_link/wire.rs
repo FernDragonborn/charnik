@@ -464,6 +464,34 @@ pub fn join_code(player_key: &[u8; 32]) -> String {
     format!("{:03}-{:03}", digits / 1000, digits % 1000)
 }
 
+/// How many times the GM's key is hashed on the way to its table's code: a few milliseconds for each
+/// side to show one, paid again for every key somebody tries in search of a table that shows the same.
+const TABLE_CODE_ROUNDS: u32 = 1 << 15;
+const TABLE_CODE_DOMAIN: &[u8] = b"charnik/table/code/1";
+
+/// The digits that name a table: what a player's join question shows for the invitation it follows,
+/// and the GM reads out. Unlike a player's code nothing else stands behind it — whoever swaps an
+/// invitation for their own needs only a key that shows the same digits — so it is nine of them, off
+/// a hash made slow on purpose.
+pub fn table_code(gm_key: &[u8; 32]) -> String {
+    let mut hash = *blake3::Hasher::new()
+        .update(TABLE_CODE_DOMAIN)
+        .update(gm_key)
+        .finalize()
+        .as_bytes();
+    for _ in 0..TABLE_CODE_ROUNDS {
+        hash = *blake3::hash(&hash).as_bytes();
+    }
+    let [a, b, c, d, e, f, g, h, ..] = hash;
+    let digits = u64::from_be_bytes([a, b, c, d, e, f, g, h]) % 1_000_000_000;
+    format!(
+        "{:03}-{:03}-{:03}",
+        digits / 1_000_000,
+        digits / 1000 % 1000,
+        digits % 1000
+    )
+}
+
 /// What a GM hands a player: where the table is, the key it must answer with, and the secret that
 /// gets a join request as far as the GM's eyes. An address and a knock — not a seat.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
@@ -675,5 +703,17 @@ mod tests {
         let code = join_code(&[0xFF; 32]);
         assert_eq!(code.len(), 7);
         assert!(code.chars().all(|c| c.is_ascii_digit() || c == '-'));
+    }
+
+    #[test]
+    fn a_table_code_is_nine_digits_no_byte_of_the_key_gives_away() {
+        let code = table_code(&[7; 32]);
+        assert_eq!(code.len(), 11);
+        assert!(code.chars().all(|c| c.is_ascii_digit() || c == '-'));
+        assert_eq!(code, table_code(&[7; 32]));
+        // two keys alike in every byte a cut of the key would read
+        let mut near = [7; 32];
+        near[31] = 8;
+        assert_ne!(code, table_code(&near));
     }
 }
