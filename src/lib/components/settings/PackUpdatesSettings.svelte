@@ -651,7 +651,7 @@
 	}
 	.add-url {
 		flex: 1;
-		min-width: 280px;
+		min-width: min(280px, 100%);
 		font-family: var(--font-mono);
 		font-size: var(--font-size-sm);
 		padding: var(--space-1-5) var(--space-2-5);
@@ -675,9 +675,11 @@
 		min-width: 0;
 		width: 18ch;
 	}
+	/* the buttons keep their line until they would take most of the row, then stack */
 	.pack-actions {
 		display: flex;
 		flex-shrink: 0;
+		max-width: 60%;
 		flex-wrap: wrap;
 		justify-content: flex-end;
 		gap: var(--space-2);
