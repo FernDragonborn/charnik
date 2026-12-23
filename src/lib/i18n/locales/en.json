@@ -741,7 +741,6 @@
 			"hideRoll": "Hide (Stealth)",
 			"cry": "Cry",
 			"cryDesc": "It's a free action.",
-			"markerAttacks": "→ Attacks",
 			"ready": "Ready",
 			"readyDesc": "prepare a trigger",
 			"search": "Search",
@@ -776,7 +775,9 @@
 			"bonus": "Bonus action",
 			"usePress": "Use: {name}",
 			"rollPress": "Roll: {name}",
-			"use": "Use"
+			"use": "Use",
+			"toAttacks": "To attacks",
+			"toAttacksName": "Go to the attacks"
 		},
 		"attacks": {
 			"extraAttack": "{name}: an extra attack with {weapon}",

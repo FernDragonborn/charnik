@@ -418,9 +418,10 @@ the whole row and opens what the row does over the play screen, with the act at 
 spell, `RowSheet` for an attack, an extra attack and an action, in the words the row's menu says. The button
 (`.row-press`) is the one filled thing on the row and says what will happen: a die and its
 bonus or formula where the player rolls, the save's ability and DC, a spark for a spell with neither, “Use” for an
-action with neither. What an action costs is never on it: every row says that itself, the turn strip's mark and its
-word together, in one place. Its label and popover say it in full. The Attack action has no press, since
-an attack is made from its own row. A picker is not such a list: in the phone's standard actions, as while
+action with neither. What an action costs is never on it and not on
+the row either: the rows stand in groups by cost, as on the phone, and the group's heading says it once, with the
+turn strip's mark. Only a row standing alone, in Mine, says its cost in a word. Its label and popover say it in full. The Attack action's press goes to the
+attacks, since an attack is made from its own row. A picker is not such a list: in the phone's standard actions, as while
 preparing, the whole row is the choice.
 
 **What a block shows is changed by one control** (`ChangeButton`): a pencil and one word on the spells, actions,

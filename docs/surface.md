@@ -8,7 +8,7 @@ BEFORE writing a CSS class or a TS helper, so existing ones get reused instead o
 Regenerate with `pnpm surface`. Covers `src/lib` only (routes/tests excluded),
 EXCEPT the duplicate-suspects section, which scans all of `src`.
 
-## Duplicate suspects (171)
+## Duplicate suspects (172)
 
 Review list, NOT a gate: same names / identical bodies / identical literal arrays in
 2+ files. Before adding to it, check whether the shared home already exists; before
@@ -114,6 +114,7 @@ reused for genuinely different things) — judge, then either merge or leave.
 - `fold` ×2 — src/lib/character/spellcasting.ts · src/lib/rules/pipeline.ts
 - `follow` ×2 — src/lib/actions/anchored.ts · src/routes/combat/CombatMenus.svelte
 - `GAP` ×2 — src/lib/actions/anchored.ts · src/routes/build/card-placement.ts
+- `groupOf` ×2 — src/lib/components/CommandPalette.svelte · src/routes/combat/blocks/panels/ActionsPanel.svelte
 - `heal` ×2 — src/lib/play/hit-points.ts · src/routes/combat/blocks/HpPanel/HpPad.svelte
 - `inChapter` ×2 — src/routes/build/guide-steps.ts · src/routes/build/guide.svelte.ts
 - `inScope` ×2 — src/lib/combat/attack-properties.ts · src/lib/combat/roll.ts
@@ -3352,4 +3353,4 @@ A shared class lives in exactly ONE place. Reuse before making a scoped lookalik
 - `function offerWebUpdates` — Offer the waiting version now and whenever one finishes installing; ask for one on every return.
 
 ---
-_69 tokens · 132 global classes · 76 components · 1992 exports across 298 modules · 171 duplicate suspects._
+_69 tokens · 132 global classes · 76 components · 1992 exports across 298 modules · 172 duplicate suspects._
