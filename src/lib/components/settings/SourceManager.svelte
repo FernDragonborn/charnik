@@ -53,6 +53,10 @@
 	const groupOff = (files: { path: string }[]) => files.every((f) => fileOff(f.path));
 
 	const sourceOff = (s: string) => sourceConfig.disabledSources.includes(s);
+	/** What the pack's switch shows: on only while its rows are really shown, whichever of the two
+	 *  switches hid them. */
+	const shown = (g: { source: string; files: { path: string }[] }) =>
+		!sourceOff(g.source) && !groupOff(g.files);
 	const fileOff = (p: string) => sourceConfig.disabledFiles.includes(p);
 	const shortFile = (p: string) => p.split('/').pop() ?? p;
 
@@ -76,15 +80,15 @@
 		<p class="muted">{$_('settings.health.loading')}</p>
 	{:else}
 		{#each groups as g (g.key)}
-			<div class="source" class:off={sourceOff(g.source) || groupOff(g.files)}>
+			<div class="source" class:off={!shown(g)}>
 				<div class="source-head">
 					<!-- governs THIS pack's files only; the source tag next to it is what the pack calls
 					     itself, and its own switch below still covers every pack that claims it -->
 					<button
 						class="toggle"
-						class:on={!groupOff(g.files)}
+						class:on={shown(g)}
 						role="switch"
-						aria-checked={!groupOff(g.files)}
+						aria-checked={shown(g)}
 						aria-label={$_('settings.sources.togglePack', { values: { pack: g.pack } })}
 						disabled={sourceOff(g.source)}
 						onclick={() =>
@@ -115,7 +119,7 @@
 					<span class="source-count">
 						{$_('settings.sources.fileCount', {
 							values: {
-								on: g.files.filter((f) => !fileOff(f.path)).length,
+								on: sourceOff(g.source) ? 0 : g.files.filter((f) => !fileOff(f.path)).length,
 								total: g.files.length,
 							},
 						})}

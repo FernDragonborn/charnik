@@ -45,7 +45,7 @@ const DEMO_EFFECTS: Character['play']['effects'] = [
 	{
 		iid: 'bless',
 		label: 'Bless',
-		effects: ['flat_bonus:saves+1d4'],
+		effects: ['flat_bonus:attack+1d4', 'flat_bonus:saves+1d4'],
 		positive: true,
 		durationRounds: 10,
 		startedRound: 0,
@@ -53,7 +53,7 @@ const DEMO_EFFECTS: Character['play']['effects'] = [
 	{
 		iid: 'bane',
 		label: 'Bane',
-		effects: ['flat_bonus:saves-1d4'],
+		effects: ['flat_bonus:attack-1d4', 'flat_bonus:saves-1d4'],
 		positive: false,
 		durationRounds: 10,
 		startedRound: 0,

@@ -107,6 +107,7 @@ that were still text, and a pass over every screen for what a player could not r
   Ukrainian heading no longer comes out in another face than an English one.
 - **A list scrolls under a message.** A finger drawn on a message, or the wheel over it, moves the
   list beneath, where it used to stop; a swipe sideways puts the message away.
+- **On a phone the concentration question keeps a line of its own** above its two answers.
 
 ### The keyboard
 
@@ -259,6 +260,11 @@ that were still text, and a pass over every screen for what a player could not r
 - **The question a magic item asks opens beside its row**, however the item was taken; taken from its
   article, it used to open in the window's corner. Taking a row from the keyboard closes its article.
 - **The demo character is complete at its level.**
+- **The sheet lists every tool you are trained with**, from a class, a feat or your own pick; it named
+  only the background's.
+- **On a phone a class stands on its own line** with its name whole.
+- **Editing a character is titled as editing**; “Level up” is the title of a level up.
+- **Taking an option by keyboard keeps your place**, so Escape still closes the pane.
 
 ### The compendium, translate and Settings
 
@@ -277,6 +283,8 @@ that were still text, and a pass over every screen for what a player could not r
   colour.
 - **In Ukrainian, distances and weights read in metres and kilograms** with the reader's decimal
   mark, and sizes, creature types, tools, spell schools and damage types are said in Ukrainian.
+- **Settings fit a phone**: a label stands above its controls, and the open tab is scrolled into view.
+- **A content pack hidden by its source shows as off**, with none of its files counted as shown.
 
 ### Questions that say what happens
 

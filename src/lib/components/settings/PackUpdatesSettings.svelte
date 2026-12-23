@@ -684,4 +684,13 @@
 		justify-content: flex-end;
 		gap: var(--space-2);
 	}
+	@media (max-width: 640px) {
+		.pack-row {
+			flex-direction: column;
+		}
+		.pack-actions {
+			max-width: none;
+			justify-content: flex-start;
+		}
+	}
 </style>

@@ -293,6 +293,21 @@
 		font-size: var(--font-size-micro);
 		color: var(--color-text-muted);
 	}
+	/* a phone's row holds the class name whole: subclass, level and removal go on the line under it */
+	@media (max-width: 640px) {
+		.classrow {
+			flex-wrap: wrap;
+		}
+		.pickbtn:not(.sub) {
+			flex-basis: 100%;
+		}
+		.pickbtn.sub {
+			flex: 1 1 0;
+		}
+		.stepper {
+			margin-inline-start: auto;
+		}
+	}
 	.features {
 		display: grid;
 		grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
