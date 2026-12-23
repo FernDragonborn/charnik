@@ -32,6 +32,7 @@ reused for genuinely different things) — judge, then either merge or leave.
 - `onKey` ×5 — src/lib/actions/detailsMenu.ts · src/lib/actions/toolbarKeys.ts · src/lib/stores/input-modality.svelte.ts · src/routes/build/+page.svelte · src/routes/combat/blocks/HpPanel/HitLine.svelte
 - `SKILLS` ×5 — src/lib/content/column-reading.ts · src/routes/build/blocks/FeatSubChoices.svelte · src/routes/build/blocks/SkillRows.svelte · src/routes/build/blocks/SkillsPane.svelte · src/routes/combat/narrow/PhonePlay.svelte
 - `cell` ×4 — src/lib/components/UpcastBuilder.svelte · src/lib/content/edition-pairs.ts · src/lib/content/locale-merge.ts · src/lib/content/migrations.ts
+- `closeMenu` ×4 — src/lib/components/settings/ThemePicker.svelte · src/routes/+page.svelte · src/routes/combat/CombatMenus.svelte · src/routes/combat/blocks/HpPanel/HitLine.svelte
 - `fileOf` ×4 — src/lib/character/draft-repository.ts · src/lib/character/repository.ts · src/lib/i18n/dropped-locales.svelte.ts · src/lib/styles/themeFiles.ts
 - `files` ×4 — src/lib/character/draft-repository.ts · src/lib/components/settings/PackTranslationBackups.svelte · src/lib/content/review.svelte.ts · src/lib/storage/fetch.ts
 - `has` ×4 — src/lib/components/ClassPicker.svelte · src/lib/content/translate.ts · src/routes/combat/journal.ts · src/routes/dev/plugin-consent/+page.svelte
@@ -44,8 +45,8 @@ reused for genuinely different things) — judge, then either merge or leave.
 - `show` ×4 — src/lib/actions/focusHalo.ts · src/lib/actions/provenance.ts · src/routes/dev/storage/+page.svelte · src/routes/table/CharacterPicker.svelte
 - `take` ×4 — src/lib/stores/flash.ts · src/lib/stores/theme-on-screen.svelte.ts · src/routes/build/blocks/SectionedPicker.svelte · src/routes/build/feat-slots.svelte.ts
 - `ask` ×3 — src/lib/components/settings/BrowserStorageKeeping.svelte · src/lib/table-link/web.ts · src/routes/dev/plugin-consent/+page.svelte
+- `choose` ×3 — src/lib/components/LanguagePicker.svelte · src/lib/components/settings/TableSettings.svelte · src/lib/components/settings/ThemePicker.svelte
 - `cleanup` ×3 — src/routes/dev/characters-write/+page.svelte · src/routes/dev/packs-write/+page.svelte · src/routes/dev/storage-edges/+page.svelte
-- `closeMenu` ×3 — src/routes/+page.svelte · src/routes/combat/CombatMenus.svelte · src/routes/combat/blocks/HpPanel/HitLine.svelte
 - `countOf` ×3 — src/lib/components/settings/DataConflictDialog.svelte · src/lib/content/markdown.ts · src/routes/combat/delta-text.ts
 - `DIR` ×3 — src/routes/dev/characters-write/+page.svelte · src/routes/dev/data-dir-kind/+page.svelte · src/routes/dev/durable-write/+page.svelte
 - `fieldLabel` ×3 — src/lib/components/EditContentForm.svelte · src/lib/components/OrphanDialog.svelte · src/lib/content/detail.ts
@@ -87,7 +88,6 @@ reused for genuinely different things) — judge, then either merge or leave.
 - `CASES` ×2 — src/routes/dev/roller/+page.svelte · src/routes/dev/rolltoast/+page.svelte
 - `CELLS` ×2 — src/lib/actions/rowGrid.ts · src/routes/combat/blocks/RowGrip.svelte
 - `change` ×2 — src/lib/play/changes.ts · src/lib/play/delta.ts
-- `choose` ×2 — src/lib/components/LanguagePicker.svelte · src/lib/components/settings/TableSettings.svelte
 - `closeOnOutside` ×2 — src/lib/actions/anchored.ts · src/routes/combat/CombatMenus.svelte
 - `COMMANDS` ×2 — src/lib/components/CommandPalette.svelte · src/routes/dev/table-link/+page.svelte
 - `CONFIG_PATH` ×2 — src/lib/content/packs.svelte.ts · src/lib/content/sources.svelte.ts
@@ -360,7 +360,7 @@ A shared class lives in exactly ONE place. Reuse before making a scoped lookalik
 | `.visually-hidden` | app.css | Screen-reader-only content (labels, live regions). |
 | `.vulnerable` | components.css |  |
 
-## Shared components (66)
+## Shared components (68)
 
 | Component | Props | Purpose |
 | --- | --- | --- |
@@ -431,6 +431,8 @@ A shared class lives in exactly ONE place. Reuse before making a scoped lookalik
 | **StorageSettings** | — | Where Charnik keeps your data (characters + content). |
 | **Switch** | `on`, `lock`, `title`, `onclick` |  |
 | **TableSettings** | `embedded` | Settings ▸ Table: which relay servers a table THIS app opens is reached through. |
+| **ThemeModeSwitch** | — | System, Light or Dark: which of the player's two picked themes is on screen. |
+| **ThemePicker** | `onclone`, `onedit`, `onduplicate`, `onexport`, `ondelete` | The themes as two galleries, dark and light, because a player has two picks: one theme of each |
 | **ThemesSettings** | — | Settings ▸ Themes — author custom colour themes without a rebuild. |
 | **UpcastBuilder** | `value` | The `upcast` cell, built rather than typed. |
 | **WikiDetail** | `detail`, `actions`, `footer`, `titleAside`, `replaceBody`, `editable`, `draft` | Right-pane wiki detail: a thin DISPATCHER. |
@@ -3011,6 +3013,7 @@ A shared class lives in exactly ONE place. Reuse before making a scoped lookalik
 - `const shownTheme`
 - `function choiceAfterToggle` — The topbar's moon/sun: show the OTHER pick, which makes the mode explicit.
 - `function choiceWithPick` — Activating a theme makes it its kind's pick and puts it on screen — leaving System alone when the * system already sh…
+- `function choiceWithGalleryPick` — Choosing a theme in the gallery.
 - `const choiceWithout` — A deleted theme's pick falls back to the built-in of the same kind.
 - `function migrateThemeChoice` — A save from before the mode existed held one `theme`: it becomes the pick of its kind, with that * mode, so a player …
 
@@ -3269,4 +3272,4 @@ A shared class lives in exactly ONE place. Reuse before making a scoped lookalik
 - `function offerWebUpdates` — Offer the waiting version now and whenever one finishes installing; ask for one on every return.
 
 ---
-_69 tokens · 123 global classes · 66 components · 1953 exports across 292 modules · 164 duplicate suspects._
+_69 tokens · 123 global classes · 68 components · 1954 exports across 292 modules · 164 duplicate suspects._

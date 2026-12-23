@@ -7,7 +7,8 @@
 	// Dracula/Catppuccin presets are worked examples you can add.
 	import { downloadFile } from '#lib/util/download-file.ts';
 	import { BUNDLED_THEMES } from '#lib/styles/presetThemes.ts';
-	import Icon, { type IconName } from '../Icon.svelte';
+	import Icon from '../Icon.svelte';
+	import ThemePicker from './ThemePicker.svelte';
 	import ConfirmDialog from '../ConfirmDialog.svelte';
 	import { sayIfFails, toast } from '#lib/toast/toast.ts';
 	import { _ } from '#lib/i18n/index.ts';
@@ -154,15 +155,6 @@
 	// the TOKEN's own name, deliberately untranslated: it is the key the user writes in their theme
 	// JSON, so a translated label would name something they cannot find in the file they hand-edit
 	const label = (token: ThemeableToken) => token.replace(/^color-/, '').replace(/-/g, ' ');
-
-	// dark/light are the only truly built-in themes (from tokens.css) — always present, not deletable.
-	// The bundled palettes (Dracula/Catppuccin) are seeded as ordinary custom themes, so they live in
-	// the list below with everything else (editable + deletable; the only difference is they ship).
-	const BUILT_INS: { id: string; name: string; clean: string; icon: IconName }[] = [
-		{ id: 'dark', name: 'Dark', clean: 'Dark', icon: 'moon' },
-		{ id: 'light', name: 'Light', clean: 'Light', icon: 'sun' },
-	];
-	const SWATCHES = ['color-bg', 'color-surface', 'color-accent', 'color-resource', 'color-good'];
 </script>
 
 <section class="sec-head">
@@ -171,6 +163,24 @@
 </section>
 
 {#if mode.view === 'list'}
+	<ThemePicker
+		onclone={cloneTheme}
+		onedit={(theme) => (mode = { view: 'edit', id: theme.id })}
+		onduplicate={duplicate}
+		onexport={exportTheme}
+		ondelete={(theme) => (deleting = { id: theme.id, name: theme.name })}
+	/>
+	{#if deletedBundled.length}
+		<!-- a shipped palette deleted is one press from back: a delete is not a one-way door -->
+		<div class="themes-restore">
+			{#each deletedBundled as t (t.id)}
+				<button class="btn ghost" onclick={() => addTheme(structuredClone(t))}>
+					<Icon name="plus" size={13} />
+					{$_('settings.themes.restore', { values: { name: t.name } })}
+				</button>
+			{/each}
+		</div>
+	{/if}
 	<div class="themes-toolbar">
 		<button class="btn ghost" onclick={() => fileInput?.click()}>
 			<Icon name="upload" size={13} />
@@ -184,69 +194,6 @@
 			onchange={onImportFile}
 		/>
 	</div>
-	<div class="theme-grid">
-		<!-- dark / light: the only non-deletable themes (they live in tokens.css) -->
-		{#each BUILT_INS as b (b.id)}
-			<div class="theme-card" class:active={themeOnScreen.id === b.id}>
-				<button
-					class="theme-pick"
-					aria-pressed={themeOnScreen.id === b.id}
-					onclick={() => activate(b.id)}
-				>
-					<span class="theme-name"><Icon name={b.icon} size={13} /> {b.name}</span>
-					<span class="theme-tag eyebrow">{$_('settings.themes.builtIn')}</span>
-				</button>
-				<div class="theme-actions">
-					<button class="btn ghost" onclick={() => cloneTheme(b.id, b.clean)}>
-						{$_('settings.themes.clone')}
-					</button>
-				</div>
-			</div>
-		{/each}
-
-		<!-- every other theme: the seeded bundled palettes + the user's own — all editable + deletable -->
-		{#each app.customThemes as t (t.id)}
-			<div class="theme-card" class:active={themeOnScreen.id === t.id}>
-				<button
-					class="theme-pick"
-					aria-pressed={themeOnScreen.id === t.id}
-					onclick={() => activate(t.id)}
-				>
-					<span class="theme-name">{t.name}</span>
-					<span class="theme-swatches">
-						{#each SWATCHES as s (s)}
-							<span class="swatch" style="background: {t.tokens[s] ?? 'transparent'}"></span>
-						{/each}
-					</span>
-				</button>
-				<div class="theme-actions">
-					<button class="btn ghost" onclick={() => (mode = { view: 'edit', id: t.id })}>
-						{$_('settings.themes.edit')}
-					</button>
-					<button class="btn ghost" onclick={() => duplicate(t)}>
-						{$_('settings.themes.duplicate')}
-					</button>
-					<button class="btn ghost" onclick={() => exportTheme(t)}>
-						{$_('settings.themes.export')}
-					</button>
-					<button class="btn ghost danger" onclick={() => (deleting = { id: t.id, name: t.name })}>
-						{$_('settings.themes.delete')}
-					</button>
-				</div>
-			</div>
-		{/each}
-	</div>
-	{#if deletedBundled.length}
-		<!-- a shipped palette deleted is one press from back: a delete is not a one-way door -->
-		<div class="themes-restore">
-			{#each deletedBundled as t (t.id)}
-				<button class="btn ghost" onclick={() => addTheme(structuredClone(t))}>
-					<Icon name="plus" size={13} />
-					{$_('settings.themes.restore', { values: { name: t.name } })}
-				</button>
-			{/each}
-		</div>
-	{/if}
 {:else if editing}
 	<!-- editor -->
 	<div class="editor-head">
@@ -328,71 +275,10 @@
 	}
 	.themes-toolbar {
 		display: flex;
-		justify-content: flex-end;
-		margin-bottom: var(--space-3);
+		margin-top: var(--space-4-25);
 	}
 	.hidden-file {
 		display: none;
-	}
-	.theme-grid {
-		display: grid;
-		grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
-		gap: var(--space-3);
-	}
-	.theme-card {
-		display: flex;
-		flex-direction: column;
-		gap: var(--space-2);
-		background: var(--color-surface-2);
-		border: var(--border-thin) solid var(--color-border);
-		border-radius: var(--radius);
-		padding: var(--space-3);
-		position: relative;
-	}
-	.theme-card.active {
-		border-color: var(--color-accent);
-	}
-	/* the name is the card's one control, stretched over all of it, so a press anywhere picks the
-	   theme while the actions stay buttons of their own beside it rather than inside it */
-	.theme-pick::after {
-		content: '';
-		position: absolute;
-		inset: 0;
-		border-radius: inherit;
-	}
-	.theme-pick:focus-visible {
-		outline: none;
-	}
-	.theme-card:has(.theme-pick:focus-visible) {
-		outline: var(--focus-ring);
-		outline-offset: var(--focus-offset);
-	}
-	.theme-pick {
-		padding: 0;
-		background: none;
-		border: 0;
-		font: inherit;
-		text-align: start;
-		cursor: pointer;
-		display: flex;
-		flex: 1;
-		width: 100%;
-		flex-direction: column;
-		align-items: flex-start;
-		gap: var(--space-2);
-		color: var(--color-text);
-	}
-	.theme-name {
-		font-family: var(--font-display);
-		font-weight: 600;
-		font-size: var(--font-size-body);
-	}
-	.theme-tag {
-		font-size: var(--font-size-micro);
-	}
-	.theme-swatches {
-		display: flex;
-		gap: var(--space-1);
 	}
 	.swatch {
 		width: var(--size-4-5);
@@ -404,12 +290,6 @@
 		width: var(--size-7-5);
 		height: var(--size-6-5);
 		flex: none;
-	}
-	.theme-actions {
-		position: relative;
-		display: flex;
-		flex-wrap: wrap;
-		gap: var(--space-1-5);
 	}
 	.editor-head {
 		display: flex;

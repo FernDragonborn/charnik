@@ -230,8 +230,11 @@ theme of that kind, and the mode chooses between them: System (the default, foll
 `prefers-color-scheme` live, which WebKitGTK answers from the GTK preference), Light or Dark. A theme
 declares its `kind` in its file, an open enum; one without it is read off its page colour, so a file
 written by hand still lands on the right side. The topbar's moon or sun names the kind on screen, and
-a press shows the other pick, which makes the mode explicit; activating a theme in Themes makes it its
-kind's pick and keeps System when the system already shows that kind. A deleted pick falls back to
+a press shows the other pick, which makes the mode explicit. Settings ▸ Themes is two galleries, dark
+and light, each a radio group with its own pick; a card is drawn in its theme's colours and what is done
+to a theme waits in the card's ⋯. Choosing under System sets the kind's pick and leaves System on: a
+theme of the other kind waits for the system to turn, and a toast says so. Under Light or Dark it goes on
+screen. A copied or imported theme goes on screen at once, since it is there to be edited. A deleted pick falls back to
 the built-in of its kind, and a save from before the mode keeps its one theme as the pick of its kind
 in that mode. The first paint reads the saved mode in `static/theme-first-paint.js` — a file, because
 the desktop's CSP refuses an inline script — so a light desktop never flashes dark; a picked custom

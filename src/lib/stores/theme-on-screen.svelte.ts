@@ -8,9 +8,11 @@ import { app } from '#lib/stores/app.svelte.ts';
 import {
 	choiceAfterToggle,
 	choiceWithout,
+	choiceWithGalleryPick,
 	choiceWithPick,
 	shownKind,
 	shownTheme,
+	themeKindOf,
 	SYSTEM_PREFERS_DARK,
 	type ThemeChoice,
 	type ThemeKind,
@@ -38,6 +40,12 @@ export const themeOnScreen = {
 	},
 	activate(id: string): void {
 		take(choiceWithPick(app, id, app.customThemes, systemPrefersDark));
+	},
+	/** Choose `id` in the gallery. Answers the kind the system still has to turn to before it shows, or
+	 *  null when it is on screen now. */
+	pick(id: string): ThemeKind | null {
+		take(choiceWithGalleryPick(app, id, app.customThemes, systemPrefersDark));
+		return themeOnScreen.id === id ? null : themeKindOf(id, app.customThemes);
 	},
 	forget(id: string): void {
 		take(choiceWithout(app, id));

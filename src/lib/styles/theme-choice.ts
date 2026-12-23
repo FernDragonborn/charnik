@@ -102,6 +102,21 @@ export function choiceWithPick(
 	};
 }
 
+/** Choosing a theme in the gallery. Under System a theme of the other kind becomes that kind's pick and
+ *  waits for the system to turn: a pick for the daytime made at night does not end following the
+ *  system. Under Light or Dark it goes on screen, as activating does. */
+export function choiceWithGalleryPick(
+	choice: ThemeChoice,
+	id: string,
+	themes: readonly CustomTheme[],
+	systemPrefersDark: boolean,
+): ThemeChoice {
+	const picked = choiceWithPick(choice, id, themes, systemPrefersDark);
+	return choice.themeMode === THEME_MODE.system
+		? { ...picked, themeMode: THEME_MODE.system }
+		: picked;
+}
+
 /** A deleted theme's pick falls back to the built-in of the same kind. */
 export const choiceWithout = (choice: ThemeChoice, id: string): ThemeChoice => ({
 	...pickOf(choice),
