@@ -97,6 +97,9 @@ that were still text, and a pass over every screen for what a player could not r
   casts the spell or rolls the attack underneath — and a menu stops above the phone's tabs.
 - **The small presses are finger-sized under a finger**, and a narrow head shows the whole name.
 
+- **A list scrolls under a message.** A finger drawn on a message, or the wheel over it, moves the
+  list beneath, where it used to stop; a swipe sideways puts the message away.
+
 ### The keyboard
 
 - **F6 and Shift+F6 walk the regions** of the play screen and the compendium.

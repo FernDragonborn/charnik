@@ -268,7 +268,7 @@ position and are given per wave, because most of them were learned the hard way.
   The order is dependency order: a later entry builds on what an earlier one settles.
   Every entry of this queue gates 0.9.0, whichever tracker files it — `roller.md` and `release.md`
   ones included: the playtest's reports close before the release.
-  1. **PICK-CONTROL-STUDY**.
+  1. **UKRAINIAN-TYPE**, then **SAVE-RESULTS**, which waits for the player's own word.
   2. **APPIMAGE-UPDATE-INFO** and **CATALOG-SCREENSHOT**, which the AppImage catalog requires.
 
   **The maintainer's checks** — what no harness reaches, collected so a session does not wait on
@@ -342,6 +342,7 @@ position and are given per wave, because most of them were learned the hard way.
   rule is still only text. A17's tail sits here too: a Tome warlock casts rituals, and the Book of
   Shadows' own two are still text. So do Mystic Arcanum, SCOPED-BONUS's class and school scopes and E4.
 - **Deliberately in no wave:** RTL-READING, which waits until the screens stop changing;
+  PICK-CONTROL-STUDY, which waits for five players while the shipped rendering stands;
   DISTRIBUTION-EXPANSION (the 1.0.0 pre-release, its own session, blocked on
   accounts, not on code), WEB-DEMO-ORIGIN (asked of the maintainer before the 1.0.0 release),
   ANY-HOST-PACKAGE-DISTRIBUTION (post-1.0), COMPANION (four design answers
