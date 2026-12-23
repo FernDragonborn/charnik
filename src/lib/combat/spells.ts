@@ -117,21 +117,29 @@ export interface PreparedClassTally {
 export const preparedTalliesOf = (
 	character: Character | null | undefined,
 	sheet: CharacterSheet | null,
-) => preparedTalliesByClass(character ? spellEntries(character, sheet) : [], sheet);
+	graph: ContentGraph | null,
+) => preparedTalliesByClass(character ? spellEntries(character, sheet) : [], sheet, graph);
+
+/** A cantrip is known, never prepared, whatever its entry's flag says: an entry written by hand or by
+ *  an older app may carry it as prepared, and it must not take a prepared spell's place. */
+const isCantripRef = (graph: ContentGraph | null, ref: string): boolean => {
+	const row = graph?.get(ref);
+	return row?.type === 'spell' && Number(row.data.level) === 0;
+};
 
 /** Per-class prepared tallies (A18-tail): attribute each prepared leveled spell to the caster class
  *  that grants it — via `casterForSpell`, the SAME access-map binding the builder's picker uses — and
  *  count within that class, so a multiclass caster's prepared limit is enforced PER class instead of
- *  all against `classes[0]`. Always-prepared/cantrip entries never count (they carry `prepared=false`
- *  or `alwaysPrepared`). One tally per caster profile, in profile order. */
+ *  all against `classes[0]`. Always-prepared entries and cantrips never count. One tally per caster profile, in profile order. */
 export function preparedTalliesByClass(
 	spells: readonly { spell: string; prepared: boolean; alwaysPrepared: boolean }[],
 	sheet: CharacterSheet | null,
+	graph: ContentGraph | null,
 ): PreparedClassTally[] {
 	const classes = sheet?.spellcasting.classes ?? [];
 	const counts = new Map<string, number>();
 	for (const s of spells) {
-		if (!s.prepared || s.alwaysPrepared) continue;
+		if (!s.prepared || s.alwaysPrepared || isCantripRef(graph, s.spell)) continue;
 		const cls = casterForSpell(sheet, s.spell);
 		if (cls) counts.set(cls.classId, (counts.get(cls.classId) ?? 0) + 1);
 	}
@@ -153,25 +161,27 @@ export function preparedTalliesByClass(
 export interface PrepareToggleInput {
 	spells: readonly { spell: string; prepared: boolean; alwaysPrepared: boolean }[];
 	sheet: CharacterSheet | null;
+	graph: ContentGraph | null;
 	entry: PreparableSpell | undefined;
 	spellRef: string;
-	isCantrip: boolean;
 }
 
 export function canTogglePreparedFor({
 	spells,
 	sheet,
+	graph,
 	entry,
 	spellRef,
-	isCantrip,
 }: PrepareToggleInput): PrepareAttempt {
 	const cls = casterForSpell(sheet, spellRef);
 	const tally = cls
-		? preparedTalliesByClass(spells, sheet).find((t) => t.classId === cls.classId)
+		? preparedTalliesByClass(spells, sheet, graph).find((t) => t.classId === cls.classId)
 		: undefined;
 	const cap = tally?.cap ?? sheet?.spellcasting.classes[0]?.preparedCap ?? 0;
-	const count = tally?.count ?? preparedLeveledCount(spells);
-	return canTogglePrepared(entry, isCantrip, cap, count);
+	const count =
+		tally?.count ??
+		preparedLeveledCount(spells.filter((entry) => !isCantripRef(graph, entry.spell)));
+	return canTogglePrepared(entry, isCantripRef(graph, spellRef), cap, count);
 }
 
 /** A castable spell paired with its rendered row — the working unit of the grouping helpers. */

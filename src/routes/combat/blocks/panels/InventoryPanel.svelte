@@ -630,46 +630,50 @@
 				<Icon name="plus" size={11} />
 			</button>
 		</span>
-		{#if row.acts.length && !column}
-			{@render actButtons(row)}
-		{:else if row.consumable && !column}
-			<button class="pill-btn" onclick={() => consume(row)}>{$_('combat.inventory.use')}</button>
-		{/if}
-		{#if row.equippable && !column}
-			<ItemSwitch
-				on={row.entry.equipped}
-				item={row.name}
-				state={$_('combat.inventory.equipped')}
-				hint={$_(
-					row.entry.equipped ? 'combat.inventory.unequipHint' : 'combat.inventory.equipHint',
-				)}
-				onflip={() => inv.equip(row.entry.iid)}
-			/>
-		{/if}
-		<!-- In a form whose rules say so, what is carried works only where the form WEARS it.
+		<!-- everything after the count shares one column, so the counts stand under each other whatever
+		     the word beside them, and two switches stack in it -->
+		<span class="item-states" class:in-column={!phone && !column}>
+			{#if row.acts.length && !column}
+				{@render actButtons(row)}
+			{:else if row.consumable && !column}
+				<button class="pill-btn" onclick={() => consume(row)}>{$_('combat.inventory.use')}</button>
+			{/if}
+			{#if row.equippable && !column}
+				<ItemSwitch
+					on={row.entry.equipped}
+					item={row.name}
+					state={$_('combat.inventory.equipped')}
+					hint={$_(
+						row.entry.equipped ? 'combat.inventory.unequipHint' : 'combat.inventory.equipHint',
+					)}
+					onflip={() => inv.equip(row.entry.iid)}
+				/>
+			{/if}
+			<!-- In a form whose rules say so, what is carried works only where the form WEARS it.
 					     Which pieces a wolf can wear is the player's and the GM's to say, so each is
 					     asked, and until it is answered the item has merged into the form. -->
-		{#if combat.forms.wornOnly && (row.entry.equipped || row.entry.attuned)}
-			{@const worn = combat.forms.isWorn(row.entry.iid)}
-			<ItemSwitch
-				on={worn}
-				item={row.name}
-				state={$_('combat.inventory.formWorn')}
-				hint={$_(worn ? 'combat.inventory.formWornHint' : 'combat.inventory.formMergedHint')}
-				onflip={() => combat.forms.setWorn(row.entry.iid, !worn)}
-			/>
-		{/if}
-		{#if row.attunable && (row.equippable || !column)}
-			<ItemSwitch
-				on={row.entry.attuned}
-				item={row.name}
-				state={$_('combat.inventory.attunedOn')}
-				hint={$_(
-					row.entry.attuned ? 'combat.inventory.unattuneHint' : 'combat.inventory.attuneHint',
-				)}
-				onflip={() => inv.attune(row.entry.iid)}
-			/>
-		{/if}
+			{#if combat.forms.wornOnly && (row.entry.equipped || row.entry.attuned)}
+				{@const worn = combat.forms.isWorn(row.entry.iid)}
+				<ItemSwitch
+					on={worn}
+					item={row.name}
+					state={$_('combat.inventory.formWorn')}
+					hint={$_(worn ? 'combat.inventory.formWornHint' : 'combat.inventory.formMergedHint')}
+					onflip={() => combat.forms.setWorn(row.entry.iid, !worn)}
+				/>
+			{/if}
+			{#if row.attunable && (row.equippable || !column)}
+				<ItemSwitch
+					on={row.entry.attuned}
+					item={row.name}
+					state={$_('combat.inventory.attunedOn')}
+					hint={$_(
+						row.entry.attuned ? 'combat.inventory.unattuneHint' : 'combat.inventory.attuneHint',
+					)}
+					onflip={() => inv.attune(row.entry.iid)}
+				/>
+			{/if}
+		</span>
 	</span>
 {/snippet}
 
@@ -1024,6 +1028,15 @@
 		align-items: center;
 		margin-inline-start: auto;
 		gap: var(--space-1);
+	}
+	.item-states {
+		display: contents;
+	}
+	.item-states.in-column {
+		display: flex;
+		flex-direction: column;
+		align-items: flex-start;
+		min-width: 7.5rem;
 	}
 	.stepper button {
 		width: var(--size-5-5);

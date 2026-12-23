@@ -31,6 +31,8 @@
 		align-items: center;
 		gap: var(--space-2);
 		flex: none;
+		/* the longest of its words in a shipped language, so the tracks of a list stand in a column */
+		min-width: 7.5rem;
 		min-height: var(--size-8);
 		padding: 0 var(--space-1);
 		border: 0;
@@ -43,5 +45,11 @@
 	}
 	.item-switch[aria-checked='true'] {
 		color: var(--color-text);
+	}
+	/* the words are larger under a finger */
+	@media (--finger) {
+		.item-switch {
+			min-width: 8.5rem;
+		}
 	}
 </style>

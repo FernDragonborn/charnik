@@ -1734,7 +1734,7 @@ describe('spells a feature always has prepared', () => {
 		const sheet = deriveSheet(at3, g);
 		const entries = spellEntries(at3, sheet);
 		expect(entries.every((e) => e.alwaysPrepared)).toBe(true);
-		expect(preparedTalliesByClass(entries, sheet)[0]?.count ?? 0).toBe(0);
+		expect(preparedTalliesByClass(entries, sheet, g)[0]?.count ?? 0).toBe(0);
 	});
 
 	it('2014: the Fiend adds its spells to the warlock list without preparing them', async () => {
