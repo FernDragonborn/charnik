@@ -20,6 +20,10 @@
 	/** A slot's word. Its id IS the catalog key, so a new slot needs no table here. */
 	const slotLabel = (slot: (typeof SLOTS)[number]) => $_(`combat.turn.${slot}`);
 
+	// the arrow reads as "undo the turn"; pressed with nothing to give back, it says beside itself what
+	// it is for and where the rest is taken back
+	const nothingToReset = $derived(combat.economy.moveLeft >= combat.economy.moveMax);
+
 	// the narrow bar drops the words, so the readout can't be the accessible name any more
 	const moveLabel = $derived(
 		$_('combat.turn.moveReading', {
@@ -84,7 +88,9 @@
 		type="button"
 		class="action-economy-reset"
 		onclick={combat.economy.resetMove}
-		use:provenance={$_('combat.turn.resetMove')}
+		use:provenance={nothingToReset
+			? { markdown: $_('combat.turn.resetMoveFull'), pin: true }
+			: $_('combat.turn.resetMove')}
 		aria-label={$_('combat.turn.resetMove')}
 	>
 		<Icon name="rotate-ccw" size={13} />
