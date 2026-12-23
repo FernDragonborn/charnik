@@ -19,14 +19,12 @@ const candidates = rollerCandidates(
 	'en',
 );
 const ORDER = ['fire', 'cold', 'force', 'slashing'];
-const menu = (defended: string[] = []) => ({
+const menu = () => ({
 	candidates,
 	order: ORDER,
-	defended: new Set(defended),
 	untyped: 'untyped',
 });
-const keys = (word: string, defended: string[] = []) =>
-	typeRows(word, menu(defended)).map((row) => row.key);
+const keys = (word: string) => typeRows(word, menu()).map((row) => row.key);
 
 describe('the hit line · what is typed', () => {
 	it('reads an amount, then the start of a type after it', () => {
@@ -49,10 +47,6 @@ describe('the hit line · the type menu', () => {
 	it('a typed word finds types by name, and never offers "untyped"', () => {
 		expect(keys('f')).toEqual(['fire', 'force']);
 		expect(keys('zz')).toEqual([]);
-	});
-
-	it('a type the sheet defends leads the types that only match', () => {
-		expect(keys('f', ['force'])).toEqual(['force', 'fire']);
 	});
 
 	it('finds a type by its name in another language, with nothing to embolden', () => {

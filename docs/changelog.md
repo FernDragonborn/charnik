@@ -103,6 +103,8 @@ that were still text, and a pass over every screen for what a player could not r
   tap in a fight changes nothing.
 - **Hit points ask what happened first**: Damage, Heal or Temp HP, then the number in the same place. Only
   damage asks for a type.
+- **Damage types keep one order** on every sheet, with your resistances marked in place, and the menu is as wide
+  as its words.
 - **Death saves have room**: the wings and skulls stand apart, larger, over the roll.
 - **A concentration save is asked right under the hit points** the damage was taken from, with its DC and the
   roll.

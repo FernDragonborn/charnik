@@ -14,7 +14,6 @@
 import type { SensitivityBucket } from '#lib/combat/helpers.ts';
 import type { Character, DeathCause } from '#lib/character/schema.ts';
 import type { CharacterSheet } from '#lib/character/derive.ts';
-import { DAMAGE_TYPES } from '#lib/components/damage-glyphs.ts';
 import {
 	concentrationSaveDc,
 	die,
@@ -109,18 +108,6 @@ export class HitPoints {
 		const { character, sheet } = this.host();
 		if (!character || !sheet) return character?.play.hp.max ?? 0;
 		return hitPointMaximum(character, sheet);
-	}
-	/** The damage types a hit can be said to be: the ones this character has a defense for first —
-	 *  those change the number — then the rest of the game's types, which change only what the log
-	 *  records the damage as. */
-	get damageTypeOptions(): string[] {
-		const defended = this.defendedTypes;
-		return [...defended, ...DAMAGE_TYPES.filter((type) => !defended.includes(type))];
-	}
-	/** The damage types this sheet has a defense for, in a stable order. */
-	get defendedTypes(): string[] {
-		const d = this.host().sheet?.damageSensitivities;
-		return d ? [...new Set([...d.resist, ...d.immune, ...d.vulnerable])].sort() : [];
 	}
 	/** The defense this sheet has against a type, or null — what the type's mark is drawn from. */
 	defenceAgainst = (type: string | null): SensitivityBucket => {

@@ -6,6 +6,7 @@
 	// here the three presses stand together and name themselves.
 	import { untrack } from 'svelte';
 	import DamageIcon from '#lib/components/DamageIcon.svelte';
+	import { DAMAGE_TYPES } from '#lib/components/damage-glyphs.ts';
 	import NumberPad from '#lib/components/NumberPad.svelte';
 	import { padAmount } from '#lib/components/number-pad.ts';
 	import { damageTypeLabel } from '#lib/combat/damage-parts.ts';
@@ -59,7 +60,7 @@
 			role="group"
 			aria-label={$_('combat.hp.damageTypeLabel')}
 		>
-			{#each hp.damageTypeOptions as option (option)}
+			{#each DAMAGE_TYPES as option (option)}
 				{@const defence = hp.defenceAgainst(option)}
 				{@const mark = defence ? DEFENCE_MARK[defence] : ''}
 				<button

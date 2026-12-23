@@ -3,16 +3,8 @@
 > Tracker. Screens, the builder, accessibility and UI copy. The contracts are
 > [`../internals/ui.md`](../internals/ui.md); the ORDER is [`plan.md`](../plan.md) ▸ Implementation order.
 > Every open item gates 0.9.0, except ONBOARD, NAME-RANDOMIZER, NUMBERS-IN-WORDS, SPELL-SETS, TRANSLATE-PHONE and
-> COMPENDIUM-REDESIGN, which are the 0.10.0 release's; RTL-READING and
-> PICK-CONTROL-STUDY, which no release waits for; and UI-STUDY, whose entries are placed as they are picked.
-
-- [ ] **UI-STUDY · where the interface stands in a player's way.** The study is
-  `design-preview/ui-study.html` (Ukrainian, every entry with its marked screenshot, its fix, its price
-  and its source). The rounds of variants are in
-  `design-preview/archive/` (`combat-variants.html`, `combat-second-round.html`,
-  `combat-third-round.html`); a variant is picked before it is built. **Left:** the entries below.
-  - **The last roll again from its line:** a repeat of the same attack, or only a reroll something on the
-    sheet grants (Savage Attacker's stands there already); which of the two it is, is not settled.
+> COMPENDIUM-REDESIGN, which are the 0.10.0 release's, and RTL-READING and
+> PICK-CONTROL-STUDY, which no release waits for.
 
 - [ ] **NUMBERS-IN-WORDS · an explanation without effect tokens — 0.10.0.** A number's trace reads in a player's
   words. **Left:** a phrase for every contribution the trace can carry, and the token text shown only in

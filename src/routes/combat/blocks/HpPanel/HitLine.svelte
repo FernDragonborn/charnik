@@ -8,7 +8,7 @@
 	import { takeFocus } from '#lib/actions/takeFocus.ts';
 	import Icon from '#lib/components/Icon.svelte';
 	import DamageIcon from '#lib/components/DamageIcon.svelte';
-	import { damageGlyph } from '#lib/components/damage-glyphs.ts';
+	import { DAMAGE_TYPES, damageGlyph } from '#lib/components/damage-glyphs.ts';
 	import { _ } from '#lib/i18n/index.ts';
 	import { app } from '#lib/stores/app.svelte.ts';
 	import { provenance } from '#lib/actions/provenance.ts';
@@ -39,8 +39,7 @@
 	const rows = $derived(
 		typeRows(word, {
 			candidates,
-			order: hp.damageTypeOptions,
-			defended: new Set(hp.defendedTypes),
+			order: DAMAGE_TYPES,
 			untyped: $_('combat.hp.untyped'),
 		}),
 	);
@@ -362,13 +361,15 @@
 	.hit-take:hover {
 		filter: brightness(1.12);
 	}
-	/* the menu hangs off the line and is wider than it: a type's name needs more room than its pill */
+	/* the menu hangs off the line and is wider than it: a type's name needs more room than its pill.
+	   Its own content sets the width, so no locale's words stand past its ground */
 	.hit-menu {
 		position: absolute;
 		z-index: 3;
 		top: calc(100% + var(--space-1));
 		inset-inline-end: 0;
-		width: 17rem;
+		width: max-content;
+		min-width: max(17rem, 100%);
 		padding: var(--space-1-5) var(--space-2);
 		background: var(--color-surface);
 		border: var(--border-thin) solid var(--color-text-muted);
@@ -429,10 +430,6 @@
 		}
 		.hit-take {
 			min-width: 2.75rem;
-		}
-		.hit-menu {
-			inset-inline: 0;
-			width: auto;
 		}
 	}
 </style>

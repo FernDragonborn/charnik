@@ -113,13 +113,3 @@ describe('healing · the record it leaves', () => {
 		expect(recorded()).toEqual([]);
 	});
 });
-
-describe('damage · the types on offer', () => {
-	it('lists what the character has a defense for first, then every other type', () => {
-		const options = combat.damageTypeOptions;
-		expect(options[0]).toBe('fire');
-		expect(options).toContain('slashing');
-		expect(options).toContain('psychic');
-		expect(new Set(options).size).toBe(options.length);
-	});
-});
