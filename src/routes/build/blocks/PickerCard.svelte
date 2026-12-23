@@ -5,6 +5,7 @@
 	//
 	// Taking is repeated here because this is where the eyes are once you have read the thing. It is
 	// the same act as the toggle in the list, not a confirm step over it.
+	import { tick } from 'svelte';
 	import Icon from '#lib/components/Icon.svelte';
 	import { _ } from '#lib/i18n/index.ts';
 	import WikiDetail from '#lib/components/WikiDetail.svelte';
@@ -39,6 +40,17 @@
 	} = $props();
 
 	let card = $state<HTMLElement | null>(null);
+
+	/** A press that puts this card away takes the pressed button with it, and focus would fall to the
+	 *  page, where Escape no longer reaches the pane: it goes back to the entry the card was about. */
+	async function returnFocusAfter(act: () => void): Promise<void> {
+		const from = picker;
+		const entry = entryId;
+		act();
+		await tick();
+		if (document.activeElement && document.activeElement !== document.body) return;
+		entryElement(from, entry)?.focus({ preventScroll: true });
+	}
 
 	// Re-placed whenever the card moves to another entry: ↑/↓ walk the list with the card open, and a
 	// card left behind at the old row would be pointing at the wrong thing.
@@ -109,7 +121,7 @@
 	     the whole app, this card included. -->
 	<div class="corner">
 		<LangSwitcher />
-		<button class="close icon-button" aria-label={$_('build.picker.close')} onclick={onclose}>
+		<button class="close icon-button" aria-label={$_('build.picker.close')} onclick={() => void returnFocusAfter(onclose)}>
 			<Icon name="x" size={14} />
 		</button>
 	</div>
@@ -127,7 +139,7 @@
 				aria-disabled={blocked ? true : undefined}
 				use:provenance={blocked}
 				onclick={() => {
-					if (!blocked) ontake?.();
+					if (!blocked && ontake) void returnFocusAfter(ontake);
 				}}
 			>
 				<Icon name={taken && !blocked ? 'minus' : taken ? 'check' : 'plus'} size={13} />

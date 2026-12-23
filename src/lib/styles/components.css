@@ -623,6 +623,17 @@ svg.hand-drawn {
 	min-width: 0;
 	gap: var(--space-2);
 }
+/* beside a label column a phone leaves its controls half a screen; the label goes above them */
+@media (max-width: 640px) {
+	.setting-row {
+		flex-direction: column;
+		align-items: stretch;
+		gap: var(--space-2);
+	}
+	.setting-label {
+		flex: none;
+	}
+}
 /* a filesystem path shown inline (settings Data row) — mono, muted, ellipsized */
 .mono-path {
 	flex: 1;

@@ -515,6 +515,7 @@
 		"strict": "Strict",
 		"strictHint": "Rules only — class skill lists, nothing picked twice, scores 3–20, multiclassing at 13, and a choice already settled stays settled.",
 		"strictSettled": "Strict keeps what this character has already played. Switch to Free to change it.",
+		"titleEdit": "Edit character",
 		"titleLevelUp": "Level up",
 		"titleNew": "New character",
 		"todo": {

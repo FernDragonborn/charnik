@@ -422,6 +422,8 @@
 		flex: 1;
 		min-width: 0;
 		display: flex;
+		/* the question keeps a line of its own; the two answers share the one under it */
+		flex-wrap: wrap;
 		align-items: center;
 		gap: var(--space-2);
 		padding: var(--space-2) var(--space-3);
@@ -435,6 +437,12 @@
 			opacity: 0;
 			translate: 0 var(--space-3);
 		}
+	}
+	.owed-save .owed-said {
+		flex: 1 1 calc(100% - var(--size-8));
+	}
+	.owed-save button {
+		flex: 1;
 	}
 	.initiative-offer {
 		flex: 1;

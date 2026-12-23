@@ -50,6 +50,10 @@
 	onMount(loadContentStore);
 
 	const tabDomId = (id: string) => `settings-tab-${id}`;
+	// the strip scrolls sideways on a phone, and a link or a reload may open a tab past its edge
+	$effect(() => {
+		document.getElementById(tabDomId(tab))?.scrollIntoView({ block: 'nearest', inline: 'center' });
+	});
 	// the open tab is in the address, so a reload and a shared link land on it
 	function pick(id: Tab): void {
 		tab = id;

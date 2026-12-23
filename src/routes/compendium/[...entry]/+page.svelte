@@ -1133,6 +1133,10 @@
 	.results-pane {
 		display: contents;
 	}
+	/* the pull under the nav is for a page that opens with the chips; here a button stands above them */
+	.phone .types {
+		margin-block-start: 0;
+	}
 	.types[hidden],
 	.controls[hidden] {
 		display: none;

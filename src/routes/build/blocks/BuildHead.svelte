@@ -53,7 +53,7 @@
 </script>
 
 <header class="head">
-	<h1>{b.edit ? $_('build.titleLevelUp') : $_('build.titleNew')}</h1>
+	<h1>{$_(!b.edit ? 'build.titleNew' : b.levelUp.from === null ? 'build.titleEdit' : 'build.titleLevelUp')}</h1>
 	<div class="portrait-slot">
 		<button
 			class="portrait-button"

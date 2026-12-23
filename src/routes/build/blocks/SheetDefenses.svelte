@@ -15,7 +15,6 @@
 	import DefenseStrip, { hasDefenseChips } from '#lib/components/DefenseStrip.svelte';
 	import { gatherProfGrants, withGrantedProfs, UNCONSTRAINED } from '#lib/rules/proficiency.ts';
 	import { classEquipmentColumn, grantedEquipmentProfs } from '#lib/character/granted-proficiency.ts';
-	import { splitList } from '#lib/content/schemas.ts';
 	const b = build;
 
 	const s = $derived(b.sheet);
@@ -49,14 +48,16 @@
 			granted.weapons,
 		),
 	);
+	const toolName = (id: string): string => {
+		const row = b.kit.itemRow(id);
+		return row ? rowName(row) : titleCase(id);
+	};
+	/** Wherever the tool came from: background, class, a feat's choice, or the player's own pick. */
 	const tools = $derived(
 		[
-			...splitList(b.backgroundRow?.data.tools).map((id) => {
-				const row = b.kit.itemRow(id);
-				return row ? rowName(row) : titleCase(id);
-			}),
+			...new Set([...b.ownedTools, ...b.feats.featToolPicks].map(toolName)),
 			...b.draft.customTools,
-		].join(' · '),
+		].join(' · ') || DASH,
 	);
 	// what the content granted and what the player typed read as ONE list: the sheet is asked "what do
 	// I speak", and where the word came from is not part of that answer

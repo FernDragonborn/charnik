@@ -781,6 +781,10 @@
 		align-items: center;
 		justify-content: center;
 	}
+	/* a word, not an icon, while it closes the arranging */
+	.phone .arranging .narrow-arrange-toggle {
+		padding-inline: var(--space-3);
+	}
 	.phone .narrow-title {
 		justify-content: flex-start;
 	}
