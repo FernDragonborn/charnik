@@ -1,6 +1,6 @@
 /*
- * The inventory subsystem of the Combat view-model: what the character is carrying mid-session, and
- * the four things play does to it — equip, attune, change how many, use one up. Split out of
+ * The inventory subsystem of the Combat view-model: what the character is carrying mid-session,
+ * and the four things play does to it — equip, attune, change how many, use one up. Apart from
  * CombatVM the way the resource tracker and the turn economy are; CombatVM composes it as
  * `combat.inventory`, passing getters for the reactive character / graph / sheet.
  *
@@ -74,8 +74,8 @@ export interface InventoryRow {
 	equippable: boolean;
 	consumable: boolean;
 	attunable: boolean;
-	/** What the player can do with THIS entry (ITEM-ACTS): its item's options, paid with the entry
-	 *  itself or with this copy's own pool. */
+	/** What the player can do with THIS entry: its item's options, paid with the entry itself or
+	 *  with this copy's own pool. */
 	acts: ResourceOption[];
 	/** What the row can be asked — which item a template is, which +N, which kind — empty for a row
 	 *  that asks nothing. It stays offered after an answer: which one you found is yours to correct,
@@ -305,10 +305,10 @@ export class InventoryTracker {
 	reanswer = (row: string, answers: InstanceAnswers) =>
 		this.act((c, ctx) => setItemAnswers(c, { row, answers }, ctx));
 
-	/** FINESSE-ABILITY: which ability a finesse weapon is swung with, the fifth play-time verb on
-	 *  something carried. Keyed by the weapon KIND, so a +1 Rapier and a plain one answer together —
-	 *  they are one weapon as far as the choice goes. RAW offers this every swing; storing it per kind
-	 *  is the tracker remembering what you keep saying, not deciding for you. */
+	/** Which ability a finesse weapon is swung with, the fifth play-time verb on something carried.
+	 *  Keyed by the weapon KIND, so a +1 Rapier and a plain one answer together — they are one
+	 *  weapon as far as the choice goes. RAW offers this every swing; storing it per kind is the
+	 *  tracker remembering what you keep saying, not deciding for you. */
 	setFinesseAbility = (kindId: string, ability: 'str' | 'dex') => {
 		const build = this.getCharacter()?.build;
 		if (build) build.finesseAbility[kindId] = ability;

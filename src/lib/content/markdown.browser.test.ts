@@ -97,8 +97,8 @@ describe('renderContentMarkdown', () => {
 });
 
 describe('renderContentMarkdownInline', () => {
-	// The bug this exists for: both of these cells were interpolated as plain text, so every spell
-	// that used emphasis outside its body printed the syntax verbatim.
+	// The bug this exists for: interpolated as plain text, both of these cells would print the
+	// syntax verbatim.
 	it('renders emphasis that used to show literally', () => {
 		expect(renderContentMarkdownInline('animate four **Ghouls**')).toContain(
 			'<strong>Ghouls</strong>',

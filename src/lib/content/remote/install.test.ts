@@ -1,8 +1,7 @@
 /*
- * REL-4 slice 3 — diff and apply, over MemoryStorage and a fake fetcher. The properties worth
- * pinning are the ones that would cost a user real data: a hand-edited file is never overwritten,
- * a failed download writes NOTHING, and a removal is reported (with its blast radius) rather than
- * silently applied.
+ * diff and apply, over MemoryStorage and a fake fetcher. The properties worth pinning are the ones
+ * that would cost a user real data: a hand-edited file is never overwritten, a failed download
+ * writes NOTHING, and a removal is reported (with its blast radius) rather than silently applied.
  */
 import { describe, it, expect } from 'vitest';
 import { MemoryStorage } from '#lib/storage/memory.ts';
@@ -104,9 +103,10 @@ describe('diffPack', () => {
 	});
 
 	it('but plugin CODE is always overwritable — it can never carry a hash to be verified by', async () => {
-		// `main.js`/`plugin.json` have nowhere to put a `#content-hash`, so the rule above would freeze
-		// every pack-shipped plugin at its installed version forever. Code has a stronger guarantee
-		// instead: new bytes void the consent hash, so nothing runs unapproved (PLUGINS §6.3).
+		// `main.js`/`plugin.json` have nowhere to put a `#content-hash`, so the rule above would
+		// freeze every pack-shipped plugin at its installed version forever. Code has a stronger
+		// guarantee instead: new bytes void the consent hash, so nothing runs unapproved
+		// (plugins.md §6.3).
 		const s = new MemoryStorage();
 		await s.writeBytes('content/p/plugins/ns/main.js', enc('globalThis.x = 1;'));
 		const diff = await diffPack(s, {
@@ -601,7 +601,7 @@ describe('recovering an interrupted apply', () => {
 	/* A lone `.prev` is NOT reachable from either writer: both keep the replacement tree on disk
 	   until the very last rename, so at the only moment the pack is missing BOTH staging folders
 	   exist. On its own it means the live folder left by another route — a file-manager delete —
-	   and renaming it back handed the user a pack they had deleted, one launch later. */
+	   and renaming it back would hand the user a pack they had deleted, one launch later. */
 	it('drops an orphaned .prev instead of resurrecting a pack the user deleted', async () => {
 		const s = new MemoryStorage();
 		await s.writeBytes('content/p.prev/a.csv', enc('id\nold'));
@@ -621,10 +621,10 @@ describe('recovering an interrupted apply', () => {
 		expect(await s.read('content/p/a.csv')).toBe('id\nnew');
 	});
 
-	/* Found on a real desktop once the file watcher was fixed: an apply's OWN writes make the watcher
-	   fire (28 events for a three-file pack), whose debounced reload rebuilds the content graph — and
-	   that is where recovery runs from. Reading `<pack>.new` as a dead run's litter is only true
-	   BETWEEN runs; during one it is the tree the next rename is about to promote. */
+	/* On a real desktop an apply's OWN writes make the watcher fire (28 events for a three-file
+	   pack), whose debounced reload rebuilds the content graph — and that is where recovery runs
+	   from. Reading `<pack>.new` as a dead run's litter is only true BETWEEN runs; during one it
+	   is the tree the next rename is about to promote. */
 	it('says an apply is in flight, so a rebuild triggered by its own writes leaves it alone', async () => {
 		const s = new MemoryStorage();
 		await s.writeBytes('content/p/a.csv', enc('id\nold'));

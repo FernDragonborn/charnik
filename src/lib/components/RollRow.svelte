@@ -2,9 +2,7 @@
 	// The rendering of ONE roll — the label, the grid (a line per attack), and the provenance note.
 	// This is the whole of what a roll looks like, and it is deliberately the SAME component
 	// everywhere a roll is shown: the toast, the Playbar's last-roll chip, the roll log, the dice
-	// tray. Those four used to print the roller's internal `expr` in four different shapes, so one
-	// roll read four ways and the log — the surface you go to precisely to re-read a roll — was the
-	// worst of them.
+	// tray. One component, so one roll reads one way on all four.
 	//
 	// Everything a surface does AROUND the roll is chrome and stays outside: the toast's dismiss
 	// button and follow-up action bar, the log's per-row affordances, the Playbar's log cue. There is
@@ -47,11 +45,11 @@
 		onDiceToggle,
 	}: {
 		model: RollToastModel;
-		/** Present → the d20 pill becomes a control that applies advantage AFTER the fact (UX-3): tap
-		 *  it and a second d20 joins the first. Absent → every pill is inert, which is how the toast
+		/** Present → the d20 pill becomes a control that applies advantage AFTER the fact: tap it
+		 *  and a second d20 joins the first. Absent → every pill is inert, which is how the toast
 		 *  mounts it (a toast expires mid-decision, so it announces and the Playbar/log control).
-		 *  It names the attack it was made on: what a volley is ROLLED with is one choice, what one of
-		 *  its throws turned out to have is that throw's. */
+		 *  It names the attack it was made on: what a volley is ROLLED with is one choice, what one
+		 *  of its throws turned out to have is that throw's. */
 		onAdvantage?: ((attack: number) => void) | undefined;
 		/** The ONE damage pill that can be rerolled right now, and what taking it does. Names the pill
 		 *  by position because that is the RAW unit — "reroll the weapon's damage dice" is one damage
@@ -130,10 +128,11 @@
 	 *  is the toggle: tapping again switches advantage and disadvantage. */
 	const canAmend = (a: RollToastAttack) => !!onAdvantage && d20Index(a) >= 0;
 	/** The cue says what the roll IS, not what a tap would make it: a triangle pointing the way the
-	 *  advantage goes, or a diamond when neither applies. In the neutral state the diamond is also the
-	 *  only thing marking the pill as a control, since there is no frame yet. Drawn in CSS rather than
-	 *  set as a character — at cue size a font glyph has no stem to snap to and the rasteriser turns
-	 *  its diagonals to mush (`◆` came out a blob, `⇈` drew its two arrows at different heights). */
+	 *  advantage goes, or a diamond when neither applies. In the neutral state the diamond is also
+	 *  the only thing marking the pill as a control, since there is no frame yet. Drawn in CSS
+	 *  rather than set as a character — at cue size a font glyph has no stem to snap to and the
+	 *  rasteriser turns its diagonals to mush (`◆` comes out a blob, `⇈` draws its two arrows at
+	 *  different heights). */
 	const cueShape = (a: RollToastAttack) => ADVANTAGE_CUE[a.advantageMode ?? ADVANTAGE_MODE.neither];
 	const CUE_TITLE: Record<AdvantageMode, string> = {
 		[ADVANTAGE_MODE.advantage]: 'roller.cue.advantage',
@@ -172,7 +171,7 @@
 	 * design already applies to a volley's rows.
 	 */
 	/** A die's hover story: what it showed, and which effect gave it when the roll recorded one.
-	 *  `source` is the provenance the fold now carries through — a Bless d4 reads as a Bless d4. */
+	 *  `source` is the provenance the fold carries through — a Bless d4 reads as a Bless d4. */
 	const dieTitle = (c: RolledDie): string =>
 		`d${c.sides} · ${c.detail}${c.source ? ` · ${c.source}` : ''}`;
 
@@ -374,11 +373,10 @@
 			{/each}
 		</span>
 	{:else}
-		<!-- Each ANSWER gets a box that names it and holds the arithmetic that produced it, dimmed, on
-		     its own baseline. The card used to print both totals at different weights with the captions
-		     a row above the numbers they named, and the first playtest read it as one undifferentiated
-		     wall of numbers: which of the two do you say to the DM. A box is the smallest thing that
-		     binds a caption, a sum and its formula into one object the eye can take at once. -->
+		<!-- Each ANSWER gets a box that names it and holds the arithmetic that produced it, dimmed,
+		     on its own baseline. Without the boxes two totals and their captions read as one wall of
+		     numbers: which of the two do you say to the DM. A box is the smallest thing that binds a
+		     caption, a sum and its formula into one object the eye can take at once. -->
 		<div class="roll-lanes">
 			{#each attacks as a, i (i)}
 				<div class="roll-lane">
@@ -454,7 +452,7 @@
 </div>
 
 <style>
-	/* the roll owns its own stacking now — a mounting surface just gives it a box, it doesn't have to
+	/* the roll owns its own stacking — a mounting surface just gives it a box, it doesn't have to
 	   know that a roll is three sibling spans */
 	.roll-row {
 		display: flex;
@@ -706,13 +704,13 @@
 	.roll-caption {
 		font-size: var(--font-size-micro);
 	}
-	/* A damage part is ONE bracket and normally short, so it is laid out as an unbreakable run — but a
-	   crit on a big pool is sixteen dice in that one bracket, and unbreakable meant it ran straight out
-	   of the card. Inside a card's formula a DAMAGE part may wrap and its bracket with it.
-	   Deliberately not the test's bracket (`.roll-to-hit` above stays `nowrap`): that one grows by a
-	   few pixels when the dropped die slides out, and in a toast — narrower than the log — those pixels
-	   were enough to fold the bracket into a second line mid-animation. The strip is untouched either
-	   way, since it prints a part's total and never its dice. */
+	/* A damage part is ONE bracket and normally short, so it is laid out as an unbreakable run —
+	   but a crit on a big pool is sixteen dice in that one bracket, and unbreakable meant it ran
+	   straight out of the card. Inside a card's formula a DAMAGE part may wrap and its bracket
+	   with it. Deliberately not the test's bracket (`.roll-to-hit` above stays `nowrap`): that one
+	   grows by a few pixels when the dropped die slides out, and in a toast — narrower than the
+	   log — those pixels are enough to fold the bracket into a second line mid-animation. The
+	   strip is untouched either way, since it prints a part's total and never its dice. */
 	.roll-formula .roll-damage-part,
 	.roll-formula .roll-dice-group {
 		flex-wrap: wrap;
@@ -723,9 +721,9 @@
 		flex: 0 1 auto;
 		min-width: 0;
 	}
-	/* …except the ONE bracket whose width animates. The dropped die adds ~10px when it slides out, and
-	   in a toast — narrower than the log — those pixels were enough to fold the bracket into a second
-	   line for the length of the reveal. A pair of d20s has nothing to wrap anyway. */
+	/* …except the ONE bracket whose width animates. The dropped die adds ~10px when it slides out,
+	   and in a toast — narrower than the log — those pixels are enough to fold the bracket into a
+	   second line for the length of the reveal. A pair of d20s has nothing to wrap anyway. */
 	.roll-formula .roll-dice-group:has(.roll-dropped) {
 		flex-wrap: nowrap;
 	}

@@ -1,7 +1,7 @@
 /*
- * REL-4 slice 1 — the installed-pack registry. The parts worth pinning are the ones a wrong answer
- * costs something: the repo/pack split (one throttle per REPO, one pin per PACK), the once-a-day
- * gate, and a corrupt config degrading to "nothing installed" instead of throwing at startup.
+ * the installed-pack registry. The parts worth pinning are the ones a wrong answer costs
+ * something: the repo/pack split (one throttle per REPO, one pin per PACK), the once-a-day gate,
+ * and a corrupt config degrading to "nothing installed" instead of throwing at startup.
  */
 import { describe, it, expect } from 'vitest';
 import {

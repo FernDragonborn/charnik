@@ -64,11 +64,11 @@ export function withRuleDie(
  * and a finesse weapon is the PLAYER's call — `chosen` is what they said, and with nothing said the
  * bigger modifier is the default, which is what they would pick almost every time.
  *
- * The ANSWER is also an effect scope, because RAW keys some bonuses off the ability rather than off
- * the weapon — Rage pays out on "an attack using Strength", so the same rapier is or is not eligible
- * depending on this call. That is exactly why the default cannot simply stand: at STR 14 / DEX 16 a
- * raging barbarian's rapier does MORE damage swung with the smaller modifier, and the app used to
- * take the bigger one silently and never say a choice existed.
+ * The ANSWER is also an effect scope, because RAW keys some bonuses off the ability rather than
+ * off the weapon — Rage pays out on "an attack using Strength", so the same rapier is or is not
+ * eligible depending on this call. That is exactly why the default cannot simply stand: at STR 14
+ * / DEX 16 a raging barbarian's rapier does MORE damage swung with the smaller modifier, so the
+ * sheet says a choice exists.
  */
 export function attackAbility(
 	tags: ItemTags,

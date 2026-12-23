@@ -2,17 +2,17 @@
  * Where the SRD content lives — the ONE resolver for it.
  *
  * The content is its OWN repository (`charnik-content-srd`) so rules data can be corrected and
- * released WITHOUT shipping an app build (docs/plan.md · REL-4 slice 0). Clone it beside this repo
- * and nothing needs configuring; anything else is a config or an env var. Everything that reads the
- * shipped CSVs from disk — the static-content vendoring step, the SRD converters, the content tests
- * — comes through here, so the location is stated in exactly one place.
+ * released WITHOUT shipping an app build (docs/internals/content.md ▸ The content repo). Clone it
+ * beside this repo and nothing needs configuring; anything else is a config or an env var.
+ * Everything that reads the shipped CSVs from disk — the static-content vendoring step, the SRD
+ * converters, the content tests — comes through here, so the location is stated in exactly one
+ * place.
  *
  * Resolution order: `$CHARNIK_CONTENT` (CI) → `charnik.dev.json` `contentRepo` → the sibling.
  *
- * The dev pointer is `charnik.dev.json` and NOT `charnik.config.json`, even though this key used to
- * live there: `charnik.config.json` is also the name of the app's RUNTIME config in the user's data
- * folder, with a completely different schema. One name for two unrelated files is a question
- * ("which one do you mean?") that gets asked forever; renaming the dev-only one costs nothing.
+ * The dev pointer is `charnik.dev.json` and NOT `charnik.config.json`: that is the name of the
+ * app's RUNTIME config in the user's data folder, with a completely different schema. One name for
+ * two unrelated files is a question ("which one do you mean?") that gets asked forever.
  */
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { resolve, dirname, join } from 'node:path';
@@ -66,8 +66,8 @@ export function packDir(pack) {
  *  determinism: nothing may read meaning into pack order.
  *
  *  A pack qualifies on holding a CSV **or** a `plugins/` subtree, matching what the remote side
- *  counts as a pack (`packsFromTree`): a pack may be code only (PLUGINS §2), and a rule that only
- *  the bundling step disagrees with would make such a pack installable but not shippable. */
+ *  counts as a pack (`packsFromTree`): a pack may be code only (plugins.md §2), and a rule that
+ *  only the bundling step disagrees with would make such a pack installable but not shippable. */
 export function contentPacks() {
 	const dir = requireContentRepo();
 	return readdirSync(dir, { withFileTypes: true })

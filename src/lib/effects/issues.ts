@@ -30,14 +30,15 @@ export const ISSUE_KEY = {
 	featSpellOwnershipMissing: 'effectIssue.featSpellOwnershipMissing',
 } as const;
 
-/** A derive-time problem with one token — the SPEC10 shape ({token, reason} + the carrying source)
- *  content-health merges with loader issues. */
+/** A derive-time problem with one token — {token, reason} + the carrying source — content-health
+ *  merges with loader issues. */
 export interface EffectIssue extends SaidText {
 	source: string;
 	token: string;
-	/** What went wrong and what it means for the sheet, in the words of whoever wrote the CSV row, as
-	 *  the catalog KEY and its values (`SaidText`) — the derive has no locale and the panel showing it
-	 *  is re-read after a language switch. The parser's own phrasing belongs in `detail` (UX-1). */
+	/** What went wrong and what it means for the sheet, in the words of whoever wrote the CSV row,
+	 *  as the catalog KEY and its values (`SaidText`) — the derive has no locale and the panel
+	 *  showing it is re-read after a language switch. The parser's own phrasing belongs in
+	 *  `detail`. */
 	key: string;
 	/** The technical particulars (the parser's complaint, a plugin's error) — shown demoted, so the
 	 *  homebrew author still gets the exact fault the sentence summarizes. */

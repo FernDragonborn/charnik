@@ -1,7 +1,7 @@
 /*
  * The Combat "Effects & conditions" panel view-model: turn a Computed's trace into a "why" string,
  * turn effect tokens / typed facts into short display tags, split active effects into buffs /
- * debuffs / resources, and duration math. Pure. Split out of the old combat/helpers.ts junk-drawer.
+ * debuffs / resources, and duration math. Pure.
  */
 import { parseToken, EFFECT_KIND, type RechargePolicy } from '#lib/effects/token-parser.ts';
 import type { EffectInstance } from '#lib/character/schema.ts';

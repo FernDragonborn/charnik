@@ -25,9 +25,9 @@ export class SpellPicks {
 	profileId = $state<string | null>(null);
 	preparing = $state(false);
 
-	/** Does this character cast at all? Asked of the PROFILES rather than of the class rows, because a
-	 *  Fighter who took Magic Initiate casts and no class row says so (§D). The class test survives as
-	 *  the answer before a sheet exists — the profiles are derived from one. */
+	/** Does this character cast at all? Asked of the PROFILES rather than of the class rows,
+	 *  because a Fighter who took Magic Initiate casts and no class row says so. The class test
+	 *  survives as the answer before a sheet exists — the profiles are derived from one. */
 	isCaster = $derived.by(() => {
 		const host = this.host();
 		if ((host.sheet?.spellcasting.classes.length ?? 0) > 0) return true;

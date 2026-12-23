@@ -3,10 +3,9 @@
  *
  * A LEAF module on purpose: it knows about Storage, hashes and reserved names, and about nothing
  * above itself. These two questions are asked from opposite ends of the app — the desktop seed and
- * the graph loader (`provider.ts`) on one side, the pack diff/installer (`remote/*`) on the other —
- * and while they lived in `provider.ts` the second group had to import the orchestrator that
- * imports it, so `provider → remote/install → remote/diff → provider` was a cycle and the remote
- * module could not be lifted out or tested on its own.
+ * the graph loader (`provider.ts`) on one side, the pack diff/installer (`remote/*`) on the other
+ * — and in `provider.ts` they would make the second group import the orchestrator that imports it:
+ * `provider → remote/install → remote/diff → provider` is a cycle.
  */
 import type { Storage } from '#lib/storage/types.ts';
 import { HASH_STATE, parseContentDirectives } from './meta';
@@ -26,10 +25,10 @@ export const packNameOf = (root: string): string => root.slice(root.lastIndexOf(
  * (loaded separately as the user's own source).
  *
  * Sorted only so the scan is deterministic — nothing downstream is allowed to MEAN anything by the
- * order. The fold is order-independent by construction (`rules/pipeline.ts`), a character filters to
- * its own edition, and the one place that did inherit this order (the compendium list) now sorts by
- * name itself. An exact `type:source:id` clash is first-wins, but that can only happen inside a single
- * source, so pack order can't decide it.
+ * order. The fold is order-independent by construction (`rules/pipeline.ts`), a character filters
+ * to its own edition, and the compendium list sorts by name itself. An exact `type:source:id`
+ * clash is first-wins, but that can only happen inside a single source, so pack order can't decide
+ * it.
  */
 export async function discoverContentRoots(storage: Storage): Promise<string[]> {
 	let entries;
@@ -56,17 +55,18 @@ export async function discoverContentRoots(storage: Storage): Promise<string[]> 
  *
  * A file is protected when its body no longer matches its own `#content-hash` (the app re-stamps
  * every edit it makes itself — a saved translation, an adopted hand-edit — so a mismatch means an
- * edit nobody has acknowledged) **and equally when it carries no hash at
- * all**: "I cannot verify this" and "I verified it changed" are the same instruction to a writer.
- * The old boolean said `false` for unstamped, which quietly meant "overwrite anything you can't
- * check" — the exact case a user's own file added to a pack folder falls into.
+ * edit nobody has acknowledged) **and equally when it carries no hash at all**: "I cannot verify
+ * this" and "I verified it changed" are the same instruction to a writer. Answering `false` for
+ * unstamped would quietly mean "overwrite anything you can't check" — the exact case a user's own
+ * file added to a pack folder falls into.
  *
  * ONE exception, by path: a pack's `plugins/` subtree is always overwritable. Code has a stronger
- * guarantee than this one — new bytes void the consent hash, so nothing runs unapproved (PLUGINS
- * §6.3) — and the alternative is worse than the risk: an unstamped `main.js` can never carry a hash
- * (a `plugin.json` cannot either; its schema rejects unknown keys), so protecting it would freeze
- * every pack-shipped plugin at the version it was installed at, forever. Editing a plugin in place
- * is not the supported path anyway: `<dataDir>/plugins/<ns>/` exists for that and WINS the namespace.
+ * guarantee than this one — new bytes void the consent hash, so nothing runs unapproved
+ * (plugins.md §6.3) — and the alternative is worse than the risk: an unstamped `main.js` can never
+ * carry a hash (a `plugin.json` cannot either; its schema rejects unknown keys), so protecting it
+ * would freeze every pack-shipped plugin at the version it was installed at, forever. Editing a
+ * plugin in place is not the supported path anyway: `<dataDir>/plugins/<ns>/` exists for that and
+ * WINS the namespace.
  */
 export async function isProtectedFromOverwrite(store: Storage, path: string): Promise<boolean> {
 	try {

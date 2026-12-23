@@ -1,9 +1,9 @@
 <script lang="ts">
 	import type { Snippet } from 'svelte';
-	// The "shapka" for every non-spell, non-monster article (species, class, feat, item, …): eyebrow,
-	// title, an optional ability grid, and the generic key/value meta grid. Only the title is editable
-	// (translate); the meta cells are read-only. Play-mode `actions` (Spellbook) render in the
-	// dispatcher below the title, not here.
+	// The head of every non-spell, non-monster article (species, class, feat, item, …): eyebrow,
+	// title, an optional ability grid, and the generic key/value meta grid. Only the title is
+	// editable (translate); the meta cells are read-only. Play-mode `actions` (Spellbook) render in
+	// the dispatcher below the title, not here.
 	import { abilityShortLabel } from '#lib/util/format.ts';
 	import { _ } from '#lib/i18n/index.ts';
 	import { say, sayText } from '#lib/util/say.ts';

@@ -14,10 +14,10 @@ import type { ClassScopedPicks } from './class-picks-cache';
 /**
  * One undoable state.
  *
- * The class stash travels with the draft because the two are one fact: the stash holds what a class
- * owned before it was switched away from, so an undo that moved only the draft left a cache
- * describing a swap that no longer happened — and taking that class again handed back picks the
- * player had just taken back. The autosave already writes the pair as one record.
+ * The class stash travels with the draft because the two are one fact: the stash holds what a
+ * class owned before it was switched away from, so an undo that moved only the draft would leave a
+ * cache describing a swap that no longer happened — and taking that class again would hand back
+ * picks the player had just taken back. The autosave already writes the pair as one record.
  */
 export interface DraftStep {
 	draft: DraftState;

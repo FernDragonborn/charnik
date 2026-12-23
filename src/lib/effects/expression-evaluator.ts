@@ -25,16 +25,16 @@ export interface DiceValue {
 	flat: number;
 }
 
-/** The result of evaluating an expression: a plain number OR a dice quantity (PLAN: "int OR dice
- *  formula"). Booleans are represented as the numbers 0/1. */
+/** The result of evaluating an expression: a plain number OR a dice quantity. Booleans are
+ *  represented as the numbers 0/1. */
 export type ExprValue = { type: 'number'; value: number } | { type: 'dice'; dice: DiceValue };
 
 /* ─────────────────────────── the context the evaluator reads ─────────────────────────── */
 
-/** How the evaluator resolves variables. EXPR-2/3 implement this over the real derive ctx; tests
- *  implement it from plain maps. An ABSENT whitelisted numeric var resolves to 0 and an absent
- *  boolean to false (PLAN SPEC4) — so shared-pack content (`class_level.rogue` on a non-rogue)
- *  degrades to a benign 0, not a broken token. Only an UNKNOWN name (rejected at parse) fails. */
+/** How the evaluator resolves variables. `context.ts` implements this over the real derive ctx;
+ *  tests implement it from plain maps. An ABSENT whitelisted numeric var resolves to 0 and an
+ *  absent boolean to false — so shared-pack content (`class_level.rogue` on a non-rogue) degrades
+ *  to a benign 0, not a broken token. Only an UNKNOWN name (rejected at parse) fails. */
 export interface ExprContext {
 	/** Numeric / dotted-numeric variable → its value; undefined ⇒ treated as 0. */
 	number(name: string): number | undefined;
@@ -235,8 +235,8 @@ function evalEnumCompare(op: BinOp, l: Node, r: Node, ctx: ExprContext): ExprVal
 	if (op !== '==' && op !== '!=' && !ORDERED_ENUMS.has(varNode.name))
 		throw new EvalError(`${varNode.name} is unordered; only == and != apply`);
 	const current = ctx.enum(varNode.name);
-	// absent enum var → NO comparison matches (SPEC4 fail-closed) — `!=` included, else a missing
-	// play ctx would satisfy every negative guard
+	// absent enum var → NO comparison matches (fail-closed) — `!=` included, else a missing play
+	// ctx would satisfy every negative guard
 	if (current === undefined) return num(0);
 	if (op === '==') return num(current === litNode.name ? 1 : 0);
 	if (op === '!=') return num(current !== litNode.name ? 1 : 0);
@@ -248,7 +248,7 @@ function evalEnumCompare(op: BinOp, l: Node, r: Node, ctx: ExprContext): ExprVal
 
 function evalCall(n: { fn: string; args: Node[] }, ctx: ExprContext): ExprValue {
 	// `if` is special: it must NOT eagerly evaluate both branches (only the taken branch's type
-	// decides the result type, PLAN SPEC5), and a dead branch may legitimately be dice.
+	// decides the result type), and a dead branch may legitimately be dice.
 	if (n.fn === 'if') {
 		const cond = truthy(evalNode(n.args[0] as Node, ctx));
 		return evalNode((cond ? n.args[1] : n.args[2]) as Node, ctx);
@@ -335,7 +335,7 @@ export function evalExpression(src: string, ctx: ExprContext): EvalResult {
 	return evaluate(p.ast, ctx);
 }
 
-/* ─────────────────────────── static lint (authoring warnings, PLAN SPEC5/dice-note) ─────────────────────────── */
+/* ─────────────────────────── static lint (authoring warnings) ─────────────────────────── */
 
 /** D&D's standard dice; anything else is legal homebrew but soft-warned (`d7` is usually a typo). */
 const STANDARD_SIDES = new Set([2, 3, 4, 6, 8, 10, 12, 20, 100]);
@@ -402,10 +402,9 @@ function walkAst(node: Node, visit: (n: Node) => void): void {
 	}
 }
 
-/** Authoring-slip warnings the spec promises content-health (PLAN EXPR): a mixed-type `if()`
- *  (dice in one branch, number in the other — legal but usually an accident) and a non-standard
- *  LITERAL die size (`1d7`). Returns [] for an unparseable expression — parse errors are the
- *  eval path's job, not the linter's. */
+/** Authoring-slip warnings for content-health: a mixed-type `if()` (dice in one branch, number in
+ *  the other — legal but usually an accident) and a non-standard LITERAL die size (`1d7`). Returns
+ *  [] for an unparseable expression — parse errors are the eval path's job, not the linter's. */
 export function lintExpression(src: string): string[] {
 	const p = parseExpression(src);
 	if (!p.ok) return [];

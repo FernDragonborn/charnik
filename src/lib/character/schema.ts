@@ -1,7 +1,7 @@
 /*
  * The character model (`characters/<slug>/character.json`).
  *
- * Two hard separations, per docs/plan.md:
+ * Two hard separations (docs/internals/characters.md):
  *   - **build/definition** (what the character IS — chosen at build/level-up) vs
  *     **runtime/play-state** (what changes during play — HP, slots, conditions…).
  *     Resetting play never touches the build; a long rest only edits `play`.
@@ -37,7 +37,8 @@ const mintedId = z
 	.min(1)
 	.default(() => crypto.randomUUID());
 // underscore REQUIRED: `slugify` emits snake_case — without `_` here every multi-word character
-// name failed validation and refused to save; hyphens stay accepted for pre-E3 saves
+// name would fail validation and refuse to save; hyphens stay accepted for the slugs older saves
+// carry
 const slug = z
 	.string()
 	.regex(/^[a-z0-9][a-z0-9_-]*$/, 'slug: lowercase, digits, underscores/hyphens');
@@ -114,7 +115,7 @@ const featSpellChoice = z.object({
 /** Per-slot ASI/feat picks, keyed by slot key (`"<classIndex>:<level>"`, plus `"origin"` for the
  *  background feat's skill grant). Mirrors the builder's draft maps so a level-up can RESTORE the
  *  slots it already filled (shown filled, applied once) instead of re-offering + double-applying
- *  them. Absent on pre-UBUG-13 saves → slots open blank and boosts stay carried flat (old path). */
+ *  them. Absent on older saves → slots open blank and boosts stay carried flat. */
 const slotPicksSchema = z.object({
 	/** slot key → feat ref, or the `__asi__` sentinel for a plain ASI. */
 	feats: z.record(z.string(), z.string()).default({}),
@@ -127,10 +128,10 @@ const slotPicksSchema = z.object({
 		.default({}),
 	/** slot key → the half-feat +1 ability choice (Grappler STR/DEX, Epic Boon any). */
 	featAbility: z.record(z.string(), z.enum(ABILITIES)).default({}),
-	/** slot key → §C feat proficiency-grant picks (Skilled), in the order they were made: a skill by
+	/** slot key → feat proficiency-grant picks (Skilled), in the order they were made: a skill by
 	 *  its bare id, a tool as `tool.<id>`. */
 	featSkills: z.record(z.string(), z.array(z.string())).default({}),
-	/** slot key → §D feat spell-grant answers (Magic Initiate's list + casting ability). */
+	/** slot key → feat spell-grant answers (Magic Initiate's list + casting ability). */
 	featSpells: z.record(z.string(), featSpellChoice).default({}),
 });
 
@@ -148,22 +149,22 @@ const buildSchema = z.object({
 	abilities: abilityScores,
 	/** Proficient skill ids (e.g. "athletics"). */
 	skills: z.array(z.string()).default([]),
-	/** Skill proficiencies granted by a feat's §C choice-grant (Skilled), kept SEPARATE from `skills`
-	 *  (class/background picks) so the builder's class-skill cap counter isn't inflated on edit. Merged
-	 *  into skill proficiency at derive, exactly like a class-chosen skill. */
+	/** Skill proficiencies granted by a feat's choice-grant (Skilled), kept SEPARATE from `skills`
+	 *  (class/background picks) so the builder's class-skill cap counter isn't inflated on edit.
+	 *  Merged into skill proficiency at derive, exactly like a class-chosen skill. */
 	featSkills: z.array(z.string()).default([]),
 	/** Skill proficiencies granted by the SPECIES' own choice-grant, kept separate from both lists
 	 *  above for the same reason `featSkills` is: the class-skill cap counts class picks, and a
 	 *  species grant that inflated it would quietly cost the player a proficiency. */
 	speciesSkills: z.array(z.string()).default([]),
-	/** §D: every spell-granting feat this character has TAKEN, with the two answers it asked for. One
+	/** Every spell-granting feat this character has TAKEN, with the two answers it asked for. One
 	 *  entry per instance — Magic Initiate is repeatable and each instance is its own list, its own
 	 *  ability and its own caster profile. Flat for the derive, exactly like `featSkills`; the
 	 *  per-slot copy under `slotPicks.featSpells` is what a level-up restores from. */
 	featSpells: z.array(featSpellChoice.extend({ feat: ref, key: z.string() })).default([]),
-	/** MASTERY-HALF: the weapon KINDS whose mastery property this character may use, as bare weapon
-	 *  ids — the same vocabulary `grant_proficiency:weapon.<id>` names. A 2024-only rule: 2014 has no
-	 *  weapon mastery and ships no grant, so this stays empty there. Re-chosen at level-up like every
+	/** The weapon KINDS whose mastery property this character may use, as bare weapon ids — the
+	 *  same vocabulary `grant_proficiency:weapon.<id>` names. A 2024-only rule: 2014 has no weapon
+	 *  mastery and ships no grant, so this stays empty there. Re-chosen at level-up like every
 	 *  other picked option (RAW swaps one on a Long Rest, which is the same edit). */
 	masteries: z.array(z.string()).default([]),
 	/** The forms this character KNOWS, as monster refs keyed by the form's id (`wild_shape`) — for a
@@ -174,12 +175,12 @@ const buildSchema = z.object({
 	 *  Invocations), as bare `option` ids keyed by the feature's bare id — bare like every content →
 	 *  content link, so a homebrew option of a shipped feature is held the same way. */
 	options: z.record(z.string(), z.array(z.string())).default({}),
-	/** FINESSE-ABILITY: which ability a finesse weapon is swung with, keyed by weapon KIND — a +1
-	 *  Rapier is a Rapier, the same key `masteries` uses. RAW hands the player this choice; the app
-	 *  defaults to the bigger modifier and only stores an entry once they have said otherwise, so an
-	 *  absent key means "whichever is higher" and no save has to be migrated. It matters beyond the
-	 *  modifier itself: the answer is an effect SCOPE, so Rage pays out on a rapier swung with Strength
-	 *  and not on the same rapier swung with Dexterity. */
+	/** Which ability a finesse weapon is swung with, keyed by weapon KIND — a +1 Rapier is a
+	 *  Rapier, the same key `masteries` uses. RAW hands the player this choice; the app defaults to
+	 *  the bigger modifier and only stores an entry once they have said otherwise, so an absent key
+	 *  means "whichever is higher" and no save has to be migrated. It matters beyond the modifier
+	 *  itself: the answer is an effect SCOPE, so Rage pays out on a rapier swung with Strength and
+	 *  not on the same rapier swung with Dexterity. */
 	finesseAbility: z.record(z.string(), z.enum(['str', 'dex'])).default({}),
 	/** Skill ids with **expertise** (double proficiency — Rogue/Bard). Subset of `skills`. */
 	expertise: z.array(z.string()).default([]),
@@ -353,7 +354,7 @@ const playSchema = z.object({
 		.nullable()
 		.default(null),
 	/** Effects-auto engine on. Off → derived stats drop their effect layers (flat bonuses,
-	 *  advantage, conditions) and show base values only (docs/plan.md effects global toggle). */
+	 *  advantage, conditions) and show base values only. */
 	autoCalc: z.boolean().default(true),
 	deathSaves: z
 		.object({ successes: z.number().int().min(0).max(3), failures: z.number().int().min(0).max(3) })
@@ -517,8 +518,7 @@ const uiSchema = z
 		 *  a counter nobody asked for is one more thing on the sheet. */
 		levelingMode: z.enum(LEVELING_MODES).default('milestone'),
 		/** Standard actions hidden from the Actions panel, by action id. Stored here and not on the
-		 *  view-model: a hidden row that came back on the next launch was a preference the app kept
-		 *  forgetting, while a hidden SPELL had always survived — one question, two answers. */
+		 *  view-model, so a hidden row stays hidden on the next launch, as a hidden spell does. */
 		actionsHidden: z.array(z.string()).default([]),
 		/** The reverse list, for the actions a character starts WITHOUT (`ACTION_DEFAULT.hidden`):
 		 *  the ones the player opened. Its own list rather than a default in `actionsHidden`, because a

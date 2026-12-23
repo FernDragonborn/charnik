@@ -32,9 +32,9 @@ interface FoldCtx {
 	notes: Note[];
 }
 
-/** Fold one target-matched numeric fact into the trace (or a degrade note): honors the A9 bonus-block
- *  (effect-borne POSITIVE adds/dice dropped with a note, penalties kept), D12 layering (the fact's own
- *  layer, sets no longer forced to `override`), and the dice/error degrade-to-note paths. */
+/** Fold one target-matched numeric fact into the trace (or a degrade note): honors the bonus-block
+ *  (effect-borne POSITIVE adds/dice dropped with a note, penalties kept), layering (the fact's own
+ *  layer, a set included), and the dice/error degrade-to-note paths. */
 function foldNumericFact(f: NumericFact, block: FactRef | undefined, acc: FoldCtx): void {
 	const { targetKey, contribs, notes } = acc;
 	if (f.amount !== undefined) {
@@ -103,8 +103,8 @@ export function applyEffects(
 ): Computed {
 	const facts = Array.isArray(effects) ? collectFacts(effects, ctx) : effects;
 	const acc: FoldCtx = { targetKey, contribs: [...base.trace], notes: [...(base.notes ?? [])] };
-	// A9 speed-bonus block: while a block_bonus matches this target, effect-borne POSITIVE bonuses
-	// are dropped (RAW). Negative adds (penalties) survive; the BASE trace is never touched.
+	// Speed-bonus block: while a block_bonus matches this target, effect-borne POSITIVE bonuses are
+	// dropped (RAW). Negative adds (penalties) survive; the BASE trace is never touched.
 	const block = facts.blockedBonuses.find((b) => matchesTarget(b.target, targetKey));
 	// A QUALIFIED fact is not about this stat, it is about this stat IN A CASE: "+2 AC against ranged
 	// attacks" is not +2 AC, and folding it here would be a wrong number wearing the right label. The

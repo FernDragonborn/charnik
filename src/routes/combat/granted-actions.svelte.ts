@@ -13,8 +13,8 @@ export type GrantedActionsHost = Pick<CombatVM, 'character' | 'economy' | 'notif
 export class GrantedActions {
 	constructor(private host: () => GrantedActionsHost) {}
 
-	/** EFX-ROLL: feature-granted named rollables (Sneak Attack, Bardic Inspiration die) — the derive
-	 *  already resolved each expr to a dice formula against this character's levels. */
+	/** feature-granted named rollables (Sneak Attack, Bardic Inspiration die) — the derive already
+	 *  resolved each expr to a dice formula against this character's levels. */
 	featureRolls = $derived.by(() => this.host().sheet?.facts.rolls ?? []);
 	/** Roll a feature rollable through the tray seam (registered above → opens the rich tray). */
 	rollFeature = (r: { id: string; label: string; formula: string; limit?: RollLimit }) => {

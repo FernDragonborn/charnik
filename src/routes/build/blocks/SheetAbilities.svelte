@@ -39,10 +39,10 @@
 			<span class="score">
 				<b>{score}</b>
 				<span class="edit-mark"><Icon name="pencil" size={12} /></span>
-				<!-- What the score gained from OUTSIDE what you rolled or bought, said as a number. The
-				     crimson tint alone marked that something happened without saying what, and the first
-				     playtest never noticed a species' +1 at all — the popover held the only answer, and a
-				     popover is a thing you open once you already suspect there is something to open. -->
+				<!-- What the score gained from OUTSIDE what you rolled or bought, said as a number.
+				     The crimson tint alone marks that something happened without saying what, and
+				     the popover is no place for the only answer: a popover is a thing you open once
+				     you already suspect there is something to open. -->
 				{#if boosted}<span class="bump">{signed(score - b.draft.abilities[ab])}</span>{/if}
 			</span>
 			<span class="mod">{block ? signed(block.mod) : ''}</span>

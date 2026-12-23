@@ -1,5 +1,5 @@
 <script lang="ts" generics="T">
-	// Left-pane list (d-spellmgr design): search + optional filter chips + grouped rows.
+	// Left-pane list: search + optional filter chips + grouped rows.
 	// Each row shows a name + meta sub-line; `leading`/`trailing` snippets add per-row controls
 	// (Spellbook: eye/pin + prepare toggle). Compendium passes none → a plain browsable list.
 	import Icon from './Icon.svelte';
@@ -35,11 +35,12 @@
 	} = $props();
 
 	/*
-	 * The list is operated from the SEARCH BOX (ui.md §5, and the command palette's own shape): the
+	 * The list is operated from the SEARCH BOX (ui.md, and the command palette's own shape): the
 	 * caret stays where the typing is, ↑/↓ move a highlight the input names through
-	 * `aria-activedescendant`, and Enter does what a left click on the highlighted row does. The rows
-	 * are not tab stops — a roving one over five hundred of them is a worse answer than the combobox
-	 * contract, and the per-row controls a Spellbook row carries stay tabbable on their own.
+	 * `aria-activedescendant`, and Enter does what a left click on the highlighted row does. The
+	 * rows are not tab stops — a roving one over five hundred of them is a worse answer than the
+	 * combobox contract, and the per-row controls a Spellbook row carries stay tabbable on their
+	 * own.
 	 */
 	const uid = $props.id();
 	const listId = `${uid}-rows`;

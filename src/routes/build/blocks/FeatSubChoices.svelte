@@ -4,9 +4,9 @@
 	// three are driven by the feat's own columns (`ability_choice`, `skill_choice`, `spell_choice*`),
 	// so a homebrew feat asking any of them just works.
 	//
-	// ONE component for both keys a choice can hang off — a level's slot, and the background's granted
-	// origin feat. The questions a feat asks do not depend on how it arrived, and written twice they
-	// drift: the origin feat's copy did not exist at all, so Skilled granted nothing.
+	// ONE component for both keys a choice can hang off — a level's slot, and the background's
+	// granted origin feat. The questions a feat asks do not depend on how it arrived, and written
+	// twice they drift.
 	import { isStrictIn } from '#lib/character/rule-enforcement.ts';
 	import { _ } from '#lib/i18n/index.ts';
 	import { abilityShortLabel } from '#lib/util/format.ts';
@@ -28,9 +28,9 @@
 		ref && ref !== ASI ? b.feats.proficiencies.featChoiceOffersTools(ref) : false,
 	);
 	const picks = $derived(b.feats.proficiencies.slotFeatSkillsFor(choiceKey));
-	/* §D. Only the two questions the feat itself asks — WHICH list and WHICH ability. The spells then
-	   come off the Spells pane, because a chosen list makes this feat a caster profile like any other
-	   and a second spell picker here would be the same list twice. */
+	/* Only the two questions the feat itself asks — WHICH list and WHICH ability. The spells then
+	   come off the Spells pane, because a chosen list makes this feat a caster profile like any
+	   other and a second spell picker here would be the same list twice. */
 	const spellLists = $derived(b.feats.spells.featSpellListsFor(choiceKey));
 	const spellAbilities = $derived(b.feats.spells.featSpellAbilitiesFor(choiceKey));
 	const spellChoice = $derived(b.feats.spells.featSpellChoiceFor(choiceKey));

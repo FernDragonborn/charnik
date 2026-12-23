@@ -1,8 +1,8 @@
 /*
- * PLG-T1 store tests — the `pluginStatus` state machine (broken / needs_consent / code_changed /
- * disabled / enabled), the user-facing trust surface the Settings list renders. Pure over
- * (DiscoveredPlugin × PluginPrefs); the async evaluator rebuild (gen-guard) is exercised by the
- * sandbox integration suite + tsc, not here (it needs the QuickJS module + a Desktop platform).
+ * Store tests — the `pluginStatus` state machine (broken / needs_consent / code_changed / disabled
+ * / enabled), the user-facing trust surface the Settings list renders. Pure over (DiscoveredPlugin
+ * × PluginPrefs); the async evaluator rebuild (gen-guard) is exercised by the sandbox integration
+ * suite + tsc, not here (it needs the QuickJS module + a Desktop platform).
  */
 import { describe, it, expect } from 'vitest';
 import {

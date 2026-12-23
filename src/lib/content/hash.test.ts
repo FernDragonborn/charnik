@@ -79,7 +79,7 @@ describe('stamping and verifying agree by construction', () => {
 	// a file stamped by an older build must not read as hand-edited: under the overwrite guard that
 	// would freeze it on disk forever, so the pre-header-hashing rule still verifies
 	it('a legacy body-only stamp still verifies', async () => {
-		// a directive-less file hashes over exactly what the OLD rule hashed: the body alone
+		// a directive-less file hashes over exactly what a body-only rule hashes: the body alone
 		const legacyHash = await hashFile('id\nx');
 		expect(await fileHashState(`#content-source: SRD\n#content-hash: ${legacyHash}\nid\nx`)).toBe(
 			HASH_STATE.match,

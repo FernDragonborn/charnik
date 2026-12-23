@@ -59,8 +59,8 @@ export class ResourceTracker {
 	slotClick = (key: string, full: number, spent: number, index: number) =>
 		this.act((c, ctx) => setSlotPip(c, { key, full, spent, index }, ctx));
 
-	/** What a pool is CALLED — never its id (UX-1). Public because the action executor blocks a spend
-	 *  with the same sentence. */
+	/** What a pool is CALLED — never its id. Public because the action executor blocks a spend with
+	 *  the same sentence. */
 	resourceName = (id: string): string => {
 		const sheet = this.getSheet();
 		return sheet ? resourceName(sheet, id) : titleCase(poolIdOfKey(id));

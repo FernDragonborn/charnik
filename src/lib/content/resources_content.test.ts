@@ -6,10 +6,10 @@ import { readPackFile, loadPacks } from '../../test-support/real-content';
 import { resourceNames } from '../character/resource-names';
 
 /*
- * Guards the SHIPPED resource names (RES-NAME): every pool a class feature grants must be NAMED by a
+ * Guards the SHIPPED resource names: every pool a class feature grants must be NAMED by a
  * `resource` row, in both editions. The fallback for an unnamed pool is a title-cased id, which is
- * silently plausible for most of them and wrong for exactly the ones that matter — `focus` is called
- * "Focus Points" and `ki` "Ki Points" in the SRD's own text, and neither is derivable.
+ * silently plausible for most of them and wrong for exactly the ones that matter — `focus` is
+ * called "Focus Points" and `ki` "Ki Points" in the SRD's own text, and neither is derivable.
  *
  * Names are asserted literally because they were read off each edition's shipped text: a converter
  * re-run that drops the file, or a rename, fails here rather than quietly reverting to `titleCase`.

@@ -89,9 +89,9 @@
 		toast($_('settings.snapshots.done', { values: { name: asked.name } }));
 	}
 
-	// A failed move is important — it must NOT be a toast that flashes past. It goes in this persistent
-	// dialog (stays until the user closes it), with a reassurance line about the original data. `then`
-	// runs on close (used to reload after a move that succeeded-with-a-caveat).
+	// A failed move is important — it must NOT be a toast that flashes past. It goes in this
+	// persistent dialog (stays until the user closes it), with a reassurance line about the
+	// original data. `then` runs on close (a reload after a move that succeeded with a caveat).
 	type MigrationNotice = {
 		title: string;
 		detail: string;

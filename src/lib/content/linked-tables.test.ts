@@ -4,9 +4,9 @@ import { linksOf, linkedLevel, linkedPrefill, linkedRowsOf } from './linked-tabl
 import type { ContentGraph, LoadedRow } from './loader';
 
 /*
- * HOMEBREW-LINKED: the join rules an article's linked list and its Add button run on. Read against
- * the REAL packs, because the failure worth catching is a column renamed in the schema and left
- * behind here — which a fixture would happily agree with.
+ * the join rules an article's linked list and its Add button run on. Read against the REAL packs,
+ * because the failure worth catching is a column renamed in the schema and left behind here —
+ * which a fixture would happily agree with.
  */
 const rowOf = (
 	graph: ContentGraph,

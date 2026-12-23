@@ -23,8 +23,8 @@ export const SYSTEM_LABELS: Record<System, string> = {
 };
 
 /** The same name where the full one will not fit — a roster badge, a segmented switch. It is a ROW
- *  here rather than a raw id read at the call site, which is the state that had four screens giving
- *  four different answers to "which edition is this". */
+ *  here rather than a raw id read at the call site, so every screen gives one answer to "which
+ *  edition is this". */
 export const SYSTEM_SHORT_LABELS: Record<System, string> = {
 	'5e': '5e',
 	'5.5e': '5.5e',

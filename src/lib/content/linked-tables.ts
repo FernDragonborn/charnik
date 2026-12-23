@@ -1,9 +1,9 @@
 /*
  * Which article owns which LINKED TABLE. A class, a subclass, a species and a resource say almost
  * nothing on their own row — their mechanical content lives in a second table joined by a foreign
- * key (`content.md` ▸ nested data uses linked tables, not JSON in a cell). So authoring one of these
- * from the UI and stopping there leaves a row that can never be given any content, which is the
- * shape of unfinished a user only discovers after doing the work (HOMEBREW-LINKED).
+ * key (`content.md` ▸ nested data uses linked tables, not JSON in a cell). So authoring one of
+ * these from the UI and stopping there leaves a row that can never be given any content, which is
+ * the shape of unfinished a user only discovers after doing the work.
  *
  * Pure: the table of links, the query over it, and the draft a new child row starts from.
  * `LinkedRows` is the markup over these — so the join rules are node-testable without a component.
@@ -41,8 +41,8 @@ export interface LinkSpec {
 /** An item's varieties and a class feature's options are one table, `option`. */
 const OPTIONS: LinkSpec = { child: 'option', fk: 'option_of', typed: true };
 
-/** What a player does with an item or a variety of one (ITEM-ACTS): an option it grants, paid with
- *  one of the item unless its author says otherwise. */
+/** What a player does with an item or a variety of one: an option it grants, paid with one of the
+ *  item unless its author says otherwise. */
 const ITEM_ACTS: LinkSpec = {
 	child: 'resource_option',
 	fk: 'granted_by',

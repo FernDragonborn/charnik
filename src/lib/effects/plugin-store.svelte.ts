@@ -3,11 +3,11 @@
  * The pure logic lives in plugin-host.ts; this file owns the $state the Settings UI binds to and
  * the ONE place the sandbox evaluator is (re)built and handed to the registry.
  *
- * Desktop-only (PLG-SEC 21): on web/headless `supported` stays false, nothing is discovered, and
- * the QuickJS sandbox module is never imported (dynamic import below) — the web bundle ships no
- * live sandbox path. Consent/enable prefs are Rust's (`PluginPrefsStore`): OUTSIDE the dataDir —
- * PLG-SEC 12 — so an imported data folder can carry plugin code but never its permission, and
- * outside the webview's reach, so `plugins.prefs` is a copy of the record and never the record.
+ * Desktop-only: on web/headless `supported` stays false, nothing is discovered, and the QuickJS
+ * sandbox module is never imported (dynamic import below) — the web bundle ships no live sandbox
+ * path. Consent/enable prefs are Rust's (`PluginPrefsStore`): OUTSIDE the dataDir, so an imported
+ * data folder can carry plugin code but never its permission, and outside the webview's reach, so
+ * `plugins.prefs` is a copy of the record and never the record.
  *
  * `version` bumps whenever the evaluator set changes — sheet-deriving VMs read it so enabling /
  * disabling a plugin recomputes stats LIVE (no reload), matching the everything-from-the-UI

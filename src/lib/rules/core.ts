@@ -195,9 +195,9 @@ export function attacksPerAction(): Computed {
  * which is also what keeps the two features from stacking into 17.
  *
  * It decides a HIGHLIGHT and never an outcome. Whether a hit crits stays the player's call
- * (`RollerLine.crit`), because a natural 20 is not always a crit and a crit happens without one — so
- * this says "that face is as good as a 20 for you", which is the sentence a Champion's sheet owes them
- * and the one it could not previously form.
+ * (`RollerLine.crit`), because a natural 20 is not always a crit and a crit happens without one —
+ * so this says "that face is as good as a 20 for you", which is the sentence a Champion's sheet
+ * owes them.
  */
 export const CRIT_THRESHOLD_MAX = 20;
 export function critThreshold(): Computed {

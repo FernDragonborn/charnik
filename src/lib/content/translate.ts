@@ -2,12 +2,12 @@
  * Translation write-path + localization-status derivation: save a content row's localized PROSE and its
  * tracked per-locale STATUS into its own CSV file, in place.
  *
- * Translations live IN the content file (the `<base>_<loc>` columns — name_uk, text_uk, material_uk, …),
- * NOT in a separate overlay: the file is rewritten with the one row's localized columns filled, and its
- * `#content-hash` is RE-STAMPED so the app's own edit isn't flagged as external drift (DATA-VER-1). Only
- * the matching row's touched columns change; every other row + column is preserved. The tracked status
- * rides the same mechanic in a `loc_status_<loc>` column. Storage-agnostic (same path serves desktop
- * Tauri fs + web IndexedDB); no Svelte/Tauri.
+ * Translations live IN the content file (the `<base>_<loc>` columns — name_uk, text_uk,
+ * material_uk, …), NOT in a separate overlay: the file is rewritten with the one row's localized
+ * columns filled, and its `#content-hash` is RE-STAMPED so the app's own edit isn't flagged as
+ * external drift. Only the matching row's touched columns change; every other row + column is
+ * preserved. The tracked status rides the same mechanic in a `loc_status_<loc>` column.
+ * Storage-agnostic (same path serves desktop Tauri fs + web IndexedDB); no Svelte/Tauri.
  */
 import Papa from 'papaparse';
 import type { Storage } from '#lib/storage/types.ts';

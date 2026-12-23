@@ -3,9 +3,9 @@
 	// pane is deliberately just the chips and a count.
 	//
 	// It still opens with the SAME search row as every other picker and walks with the same keys:
-	// thirty-five rows is a list, and a list the keyboard cannot reach is one ui.md §5 does not
-	// allow. Enter takes or drops the highlighted language, because here reading and taking are the
-	// same act — a language has nothing to read.
+	// thirty-five rows is a list, and a list the keyboard cannot reach is one ui.md does not allow.
+	// Enter takes or drops the highlighted language, because here reading and taking are the same
+	// act — a language has nothing to read.
 	import { isStrictIn } from '#lib/character/rule-enforcement.ts';
 	import { _ } from '#lib/i18n/index.ts';
 	import { build, rowName } from '../build-view-model.svelte';

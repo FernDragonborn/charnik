@@ -14,7 +14,7 @@ export class FeatProficiencyChoices {
 		private feats: FeatSlots,
 	) {}
 
-	// --- §C proficiency choice-grant (Skilled: pick N skills, or tools) ----------
+	// --- proficiency choice-grant (Skilled: pick N skills, or tools) ----------
 	// Data-driven off the feat's `skill_choice` column (author-set count, no feat-id hardcode), so a
 	// homebrew Skilled/Prodigy Just Works. `skill_choice_kinds` says whether the choice reaches tools
 	// too (SRD 5.2.1 Skilled: "any combination of three skills or tools").
@@ -35,7 +35,7 @@ export class FeatProficiencyChoices {
 	};
 	/** The chosen proficiencies for a choice-grant key (a feat slot key, or {@link ORIGIN_SLOT_KEY}). */
 	slotFeatSkillsFor = (key: string): string[] => this.host().draft.slotFeatSkills[key] ?? [];
-	/** Toggle a pick in a slot's §C list, capped at the feat's grant count. Strict refuses one the
+	/** Toggle a pick in a slot's list, capped at the feat's grant count. Strict refuses one the
 	 *  character already has from elsewhere; the refusal lives here, where every caller meets it. */
 	toggleSlotFeatSkill = (key: string, pick: string, cap: number) => {
 		const picks = this.slotFeatSkillsFor(key);
@@ -62,9 +62,9 @@ export class FeatProficiencyChoices {
 			([k, list]) => k !== key && list.includes(pick),
 		);
 	};
-	/** Every §C pick that still counts, across all slots + the origin feat: each slot capped to its
-	 *  feat's grant, and a tool dropped where the feat does not offer tools. Stale picks (feat or count
-	 *  changed) are trimmed here rather than lingering in the character. */
+	/** Every pick that still counts, across all slots + the origin feat: each slot capped to its
+	 *  feat's grant, and a tool dropped where the feat does not offer tools. Stale picks (feat or
+	 *  count changed) are trimmed here rather than lingering in the character. */
 	private featChoicePicks = $derived.by<string[]>(() => {
 		const out = new Set<string>();
 		const take = (key: string, ref: string | null | undefined) => {
@@ -78,11 +78,11 @@ export class FeatProficiencyChoices {
 		take(ORIGIN_SLOT_KEY, this.feats.originFeatRef);
 		return [...out];
 	});
-	/** The §C-granted SKILLS, folded into `build.featSkills` at assemble. */
+	/** The SKILLS a feat granted, folded into `build.featSkills` at assemble. */
 	featSkillPicks = $derived.by<string[]>(() =>
 		this.featChoicePicks.filter((pick) => !pick.startsWith(TOOL_PREFIX)),
 	);
-	/** The §C-granted TOOLS as bare tool ids, folded into `build.tools` at assemble. */
+	/** The TOOLS a feat granted as bare tool ids, folded into `build.tools` at assemble. */
 	featToolPicks = $derived.by<string[]>(() =>
 		this.featChoicePicks
 			.filter((pick) => pick.startsWith(TOOL_PREFIX))

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { affectsContent } from './watcher';
 
-/* B24. Every `true` here costs a full graph rebuild (~90 ms) plus a full re-render, and editors emit
+/* Every `true` here costs a full graph rebuild (~90 ms) plus a full re-render, and editors emit
    several of these per save — which is the whole reason the filter exists. */
 describe('affectsContent', () => {
 	it('takes the files a pack actually ships', () => {

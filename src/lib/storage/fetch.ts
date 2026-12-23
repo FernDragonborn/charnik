@@ -66,8 +66,8 @@ export class FetchStorage implements Storage {
 			isDir: false,
 		}));
 		// HTTP has no directory listing, so the manifest's KEYS stand in for one: a root that sits
-		// under `dir` reports as a SUBDIRECTORY. Without this, listing `content/` came back empty and
-		// pack discovery (which scans for folders) saw nothing on the web build.
+		// under `dir` reports as a SUBDIRECTORY. Without this, listing `content/` would come back
+		// empty and pack discovery (which scans for folders) would see nothing on the web build.
 		const prefix = dir === '' ? '' : `${dir}/`;
 		const subdirs = new Set<string>();
 		for (const root of Object.keys(m.roots)) {

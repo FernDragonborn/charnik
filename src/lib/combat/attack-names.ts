@@ -12,7 +12,7 @@ import { attackName, type Attack, type ExtraAttackRow } from './attacks';
  *  a log written today still reads on a build that has lost the catalog entry.
  *
  *  Why a key at all: `log.jsonl` outlives the language it was written in, and the one attack whose
- *  name is not data was frozen into whatever language rolled it. */
+ *  name is not data would be frozen into whatever language rolled it. */
 export const attackRollName = (attack: Attack, t: (key: string) => string): RollName =>
 	attack.nameKey ? { text: t(attack.nameKey), key: attack.nameKey } : { text: attack.name };
 

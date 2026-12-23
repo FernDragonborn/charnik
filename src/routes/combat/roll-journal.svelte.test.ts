@@ -1,10 +1,10 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 
 /*
- * The journal seam: what a roll site asks for, and what the dice tray becomes. These are the paths
- * UBUG-21 was about — a prefilled attack's damage used to be a queue the tray could neither show nor
- * edit — plus the routing that decides whether a request is a d20 TEST or a QUANTITY at all.
- * The toast is mocked because recording a roll must not need a DOM.
+ * The journal seam: what a roll site asks for, and what the dice tray becomes. A prefilled
+ * attack's damage is a line the tray shows and edits, plus the routing that decides whether a
+ * request is a d20 TEST or a QUANTITY at all. The toast is mocked because recording a roll must
+ * not need a DOM.
  */
 const toastRoll = vi.fn();
 vi.mock('#lib/dice/roll-toast.ts', () => ({ toastRoll }));
@@ -118,8 +118,8 @@ describe('logMarker', () => {
 
 		expect(marking.log).toHaveLength(1);
 		expect(marking.log[0]).toMatchObject({ outcome: 'fail', labelKey: 'combat.log.save' });
-		// a paralysed character's auto-failed save is part of the record — it used to live only until
-		// the page reloaded, while the log claimed to be the history of the session
+		// a paralysed character's auto-failed save is part of the record, and survives a reload
+		// with it
 		expect(persisted).toHaveLength(1);
 		expect(persisted[0]?.outcome).toBe('fail');
 		expect(Number.isNaN(persisted[0]?.total)).toBe(true); // no die decided it
@@ -202,8 +202,8 @@ describe('recordRolls', () => {
 
 /*
  * CRIT-THRESHOLD. The roll RECORDS what face was as good as a 20 when it was thrown, so a log line
- * re-read after the Champion levels up still says what happened — and so the five places the view
- * used to compare `=== 20` have one fact to read instead of a rule to re-derive.
+ * re-read after the Champion levels up still says what happened — and so the view has one fact to
+ * read instead of a rule to re-derive.
  */
 describe('crit threshold', () => {
 	/** A d20 that landed on `face`, with damage when it was an attack. */

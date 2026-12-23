@@ -1,7 +1,7 @@
 /*
- * A pack's LIFE OUTSIDE the update cycle: arriving, being renamed, leaving. Split from
- * `updates.svelte.ts`, which had grown to hold both — an update is a pack that already lives here
- * changing, and these four are the ones that decide whether it lives here at all.
+ * A pack's LIFE OUTSIDE the update cycle: arriving, being renamed, leaving. Apart from
+ * `updates.svelte.ts`: an update is a pack that already lives here changing, and these four are
+ * the ones that decide whether it lives here at all.
  *
  * Installing deliberately runs the SAME diff+apply path as an update rather than a "just write the
  * files" shortcut, which is why the two halves stay neighbours: the guarantees a hand-edited file
@@ -126,8 +126,8 @@ export async function installPack(
 	opts: { fetcher?: RemoteFetcher; localName?: string; acceptSourceClaim?: boolean } = {},
 ): Promise<ApplyResult> {
 	clearErrors();
-	// Every refusal below reports; two of them used to answer a bare `null`, so the click did nothing
-	// and said nothing — the one failure the user cannot see (§2.7, NULL-1).
+	// Every refusal below reports; a bare `null` would make a click that does nothing and says
+	// nothing — the one failure the user cannot see.
 	const found = updates.discovered.find((d) => d.pack === pack);
 	if (!found) return refuse({ kind: 'i18n', key: 'settings.packs.installGone', values: { pack } });
 	const typed = (opts.localName ?? found.localName).trim();
@@ -284,16 +284,16 @@ export async function renamePack(from: string, to: string): Promise<boolean> {
 }
 
 /**
- * Uninstall a pack: revoke what its plugins were granted, delete its folder (which takes their code
- * with it — it lives inside the pack, PLUGINS §2) and drop the registry entry. The shipped SRD is
- * deliberately NOT special-cased here; the caller decides, and the bundled floor re-seeds it on next
- * launch anyway.
+ * Uninstall a pack: revoke what its plugins were granted, delete its folder (which takes their
+ * code with it — it lives inside the pack, plugins.md §2) and drop the registry entry. The shipped
+ * SRD is deliberately NOT special-cased here; the caller decides, and the bundled floor re-seeds
+ * it on next launch anyway.
  *
- * The revoke belongs HERE, not in the button: consent lives outside the data
- * dir (PLG-SEC 12), so it outlives the files, and an invariant that depends on one component calling
- * two functions in the right order is one caller away from being false. It runs AFTER the delete
- * succeeds — `discoverPlugins` reads the registry rather than the folder, and revoking first meant a
- * failed delete left the pack installed with its permission already gone.
+ * The revoke belongs HERE, not in the button: consent lives outside the data dir, so it outlives
+ * the files, and an invariant that depends on one component calling two functions in the right
+ * order is one caller away from being false. It runs AFTER the delete succeeds — `discoverPlugins`
+ * reads the registry rather than the folder, and revoking first meant a failed delete left the
+ * pack installed with its permission already gone.
  */
 export async function uninstallPack(pack: string): Promise<void> {
 	// This deletes a folder recursively, so a name that is not one pack's folder reaching it is the
@@ -306,9 +306,9 @@ export async function uninstallPack(pack: string): Promise<void> {
 	}
 	// The folder goes first and the entry second, so a reload in between sees a pack that is gone
 	// and forgets it — harmless here (that is what we are doing anyway), except that it would race
-	// the very write that removes it. One flag, one order, one writer. Guarded, because a delete that
-	// throws used to skip everything below it and say nothing: the pack stayed installed with its
-	// consent revoked, and the confirm row sat there reporting success by silence.
+	// the very write that removes it. One flag, one order, one writer. Guarded, because a delete
+	// that throws would skip everything below it and say nothing: the pack still installed with its
+	// consent revoked, and the confirm row reporting success by silence.
 	const removed = await guardedDisk(false, () =>
 		duringPackWrite(async () => {
 			const storage = getUserStorage();
@@ -324,8 +324,8 @@ export async function uninstallPack(pack: string): Promise<void> {
 	);
 	if (!removed) return;
 	logger.info('packs: uninstalled', { pack });
-	// …and the consent LAST: it outlives the files (PLG-SEC 12), so revoking before a delete that then
-	// failed left the pack installed and its permission gone.
+	// …and the consent LAST: it outlives the files, so revoking before a delete that then failed
+	// left the pack installed and its permission gone.
 	await revokePackPlugins(pack);
 	delete updates.pending[pack];
 }

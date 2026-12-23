@@ -68,8 +68,8 @@
 		<div class="effect-main">
 			<span class="effect-name">{e.label}</span>
 			{#if isConc}
-				<!-- CONCENTRATION-PLAN §4: the concentration carrier (often token-less: Hold Person, Web)
-				     reads as a "Concentration" marker, not a blank buff. Tap to drop it. -->
+				<!-- the concentration carrier (often token-less: Hold Person, Web) reads as a
+				     "Concentration" marker, not a blank buff. Tap to drop it. -->
 				<button
 					class="conc-badge"
 					use:provenance={$_('combat.effects.concentrating')}
@@ -298,8 +298,8 @@
 		</div>
 	{/if}
 	{#if s.facts.pluginNotes.length}
-		<!-- L3 plugin notes (plugins.md §4.3) — PLAIN TEXT only (PLG-SEC 3), attributed to
-		     the carrying effect · plugin namespace, styled like the display-only rules notes -->
+		<!-- L3 plugin notes (plugins.md §4.3) — PLAIN TEXT only, attributed to the carrying effect ·
+		     plugin namespace, styled like the display-only rules notes -->
 		<div class="effect-section">
 			<div class="section-head">
 				<Icon name="settings" size={13} />
@@ -322,7 +322,7 @@
 {/if}
 
 <style>
-	/* --- effects panel: Buffs / Debuffs / Resources sections (see effects-block-SPEC.md) --- */
+	/* --- effects panel: Buffs / Debuffs / Resources sections --- */
 	.section-head {
 		display: flex;
 		align-items: center;

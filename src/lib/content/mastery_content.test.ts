@@ -1,9 +1,9 @@
 /*
- * Weapon mastery, against the shipped packs (MASTERY-HALF).
+ * Weapon mastery, against the shipped packs.
  *
- * `mastery:<name>` has been on every 2024 weapon since the pack was written and was read by nothing.
- * This is the half that reads it: the ladder each class grants, and the rule that the property does
- * NOTHING until one of those picks unlocks that kind of weapon.
+ * `mastery:<name>` is on every 2024 weapon. This is the half that reads it: the ladder each class
+ * grants, and the rule that the property does NOTHING until one of those picks unlocks that kind
+ * of weapon.
  *
  * The ladders are the SRD's own — the Weapon Mastery column of the Barbarian and Fighter Features
  * tables, and a flat two for the three classes whose feature names no table.

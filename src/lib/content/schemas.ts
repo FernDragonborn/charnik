@@ -1,10 +1,10 @@
 /*
  * Per-type content schemas (CSV row shapes), validated with zod.
  *
- * One schema per content type, SHARED by: the CSV loader, the content-editor forms, and
- * the content-health view (docs/plan.md "Data model (CSV)"). CSV cells are all strings;
- * schemas coerce numeric/boolean columns and treat empty cells as "absent" (EN fallback,
- * optional mechanics). Bad rows are flagged by the loader, never crashed on.
+ * One schema per content type, SHARED by: the CSV loader, the content-editor forms, and the
+ * content-health view (docs/internals/content.md). CSV cells are all strings; schemas coerce
+ * numeric/boolean columns and treat empty cells as "absent" (EN fallback, optional mechanics). Bad
+ * rows are flagged by the loader, never crashed on.
  *
  * Columns common to every type: id, systems, source, name_en/uk, text_en/uk, effects.
  * Localization is L2 suffixed columns (name_xx / text_xx); only en/uk are seeded, more can
@@ -133,8 +133,8 @@ const spellSchema = baseRow.extend({
 /** Item / equipment. Weapon, armor, shield, gear, tool, pack, ammunition.
  *
  *  Everything that applies to SOME items rides in `tags` (`martial, melee, versatile:1d10` /
- *  `armor:heavy, ac:18, dex_cap:0, str_min:15`) — see `item-tags.ts` and the column-or-tag rule in
- *  docs/plan.md. What stays a column applies to every item, or has grown its own grammar. */
+ *  `armor:heavy, ac:18, dex_cap:0, str_min:15`) — see `item-tags.ts` and docs/internals/content.md
+ *  ▸ A column, or a tag. What stays a column applies to every item, or has grown its own grammar. */
 const itemSchema = baseRow.extend({
 	category: ItemCategory,
 	/** `name` / `name:value`, comma-separated. The only place the app learns what an item IS. */
@@ -167,17 +167,15 @@ const languageSchema = baseRow.extend({
 });
 
 /** What a state row IS. Poisoned and Bless are the same fact — something currently modifying the
- *  character — and were two content types only because they were authored at different times, which
- *  is a distinction the person writing a pack should never have had to learn (CONDEFF). One type
- *  now, with the kind naming the two UIs that still differ: a condition is a binary (or levelled)
- *  toggle the rules name, an effect is a "+" catalog entry carrying a duration.
+ *  character — and are one content type: a second would be a distinction the person writing a pack
+ *  has no use for. One type now, with the kind naming the two UIs that still differ: a condition is
+ *  a binary (or levelled) toggle the rules name, an effect is a "+" catalog entry carrying a
+ *  duration.
  *  OPEN, like every other kind column: a pack may name a third and it reaches the panel as itself. */
 export const ROW_KIND = { condition: 'condition', effect: 'effect' } as const;
 
-/** Whether a state is something you WANT. It replaced `negative`, a boolean whose default was
- *  inverted between the two old types — so merging them meant picking whose default won for every
- *  row of the other, a question with no right answer. It also says more: Bless and a cover bonus
- *  were both "not negative", which is not the same fact as Poisoned being harmful. Blank reads
+/** Whether a state is something you WANT. An enum rather than a `negative` boolean, because it says
+ *  more: Bless and a cover bonus are both "not negative", which is not one fact. Blank reads
  *  `neutral`. OPEN — a pack may name its own and it renders as the neutral case. */
 export const VALENCE = { harmful: 'harmful', helpful: 'helpful', neutral: 'neutral' } as const;
 export type Valence = (typeof VALENCE)[keyof typeof VALENCE];
@@ -202,10 +200,10 @@ const effectSchema = baseRow.extend({
 	ends_if: optStr,
 	exhaustion_on_end: optInt,
 	expires_after: z.preprocess(blankToUndef, z.literal('attack').optional()),
-	// ponytail: `derived_when` (a predicate that auto-activates a state, e.g. bloodied = hp_percent<50)
-	// is deliberately NOT added yet — `is_bloodied` already works as a computed flag exposed via the
-	// unified read vocab, and a derived predicate would need DAG-ordering against hp_max with no second
-	// consumer to justify it. Add the column when a second derived state actually needs it (A2 defer).
+	// `derived_when` (a predicate that auto-activates a state, e.g. bloodied = hp_percent<50) is
+	// deliberately NOT a column — `is_bloodied` is a computed flag exposed via the unified read
+	// vocab, and a derived predicate would need DAG-ordering against hp_max with no second consumer
+	// to justify it. Add the column when a second derived state actually needs it.
 });
 
 /** Monster / NPC stat block (compendium). Headline stats are structured columns; the
@@ -244,11 +242,10 @@ const monsterSchema = baseRow.extend({
 	senses: optStr,
 	languages: optStr,
 	skills: optStr,
-	/** The stat block's attacks, as `<name>:<to hit>:<reach or range>:<dice> <type>[, <dice> <type>]`
-	 *  joined by `; ` — a compound column with its own grammar, like `damage`. Every other combat
-	 *  number a creature has was already a column; this was the one that lived only in `text_en`, and
-	 *  a form that replaces your attacks (Wild Shape) cannot read prose. Written by the converters,
-	 *  which are the only things allowed to read a value out of the SRD's sentences. */
+	/** The stat block's attacks, as `<name>:<to hit>:<reach or range>:<dice> <type>[, <dice>
+	 *  <type>]` joined by `; ` — a compound column with its own grammar, like `damage`. A column,
+	 *  because a form that replaces your attacks (Wild Shape) cannot read prose. Written by the
+	 *  converters, which are the only things allowed to read a value out of the SRD's sentences. */
 	attacks: optStr,
 });
 
@@ -288,10 +285,10 @@ const resourceOptionSchema = namedRow
 	});
 
 /**
- * A resource POOL, by name (RES-NAME). `grant_resource:<id>:…` names the pool by id — the id is the
- * identity: the key in `play.resourcesSpent` on disk and what `resource_option.resource_id` joins to.
- * This row is where the pool is CALLED something, and it exists because the name cannot be derived
- * from the id: 2024's monk pool is granted as `focus` by the feature "Monk's Focus" and is called
+ * A resource POOL, by name. `grant_resource:<id>:…` names the pool by id — the id is the identity:
+ * the key in `play.resourcesSpent` on disk and what `resource_option.resource_id` joins to. This
+ * row is where the pool is CALLED something, and it exists because the name cannot be derived from
+ * the id: 2024's monk pool is granted as `focus` by the feature "Monk's Focus" and is called
  * **Focus Points**, and `bardic_inspiration` is granted by two different features, so no granting
  * feature can own the name either. Carrying it as content also makes it translatable, which a name
  * computed inside the engine never could be.
@@ -422,9 +419,9 @@ export * from './loc-status';
  *  LocStatus at read via isLocStatus); reads come back `string | undefined` (noUncheckedIndexedAccess). */
 type LocStatusColumns = Partial<Record<`${typeof LOC_STATUS_COL_BASE}_${string}`, string>>;
 
-/** The validated, coerced data a loaded row of type `T` carries: the zod-inferred model for `T` PLUS
- *  the re-attached prose-locale + tracked-status columns. This is what replaces the old
- *  `Record<string, unknown>` bag — reads like `spell.data.level` are now `number`, not `unknown`. */
+/** The validated, coerced data a loaded row of type `T` carries: the zod-inferred model for `T`
+ *  PLUS the re-attached prose-locale + tracked-status columns. A read like `spell.data.level` is a
+ *  `number`, not `unknown`. */
 export type RowData<T extends ContentType> = z.infer<(typeof CONTENT_TYPES)[T]['schema']> &
 	ProseLocaleColumns &
 	LocStatusColumns;

@@ -102,7 +102,7 @@ export const sameTarget = (a: InspectorTarget | null, b: InspectorTarget | null)
  *
  * `ownsScroll` marks a picker whose list scrolls under a fixed search box and section rail. For
  * everything else the shell's body is the scroll region, which is how a pane ends up with exactly
- * one either way (ui.md §1: never a scroll container around another).
+ * one either way (ui.md: never a scroll container around another).
  */
 export const EDIT_PANES = {
 	// an `edit` pane: the answer is a class ROW of this character, not a content row to pick
@@ -159,7 +159,7 @@ export interface PickSpec extends SpecCopy {
 	 *
 	 * An option nothing can be done with is shown and explained rather than dropped from the list:
 	 * a feat quietly missing from the menu is a player searching for it and concluding the app has
-	 * lost it (ui.md §10 — dimmed and disabled is a statement, an absence is a silence).
+	 * lost it (ui.md — dimmed and disabled is a statement, an absence is a silence).
 	 */
 	blockedKey?: (id: string) => string | null;
 	/** The scores a class option falls short of, for `blockedKey`'s sentence to name. */

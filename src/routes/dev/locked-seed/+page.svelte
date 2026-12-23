@@ -1,7 +1,7 @@
 <script lang="ts">
 	// DEV-ONLY LIVE PROBE — a pack file another program holds open while the app refreshes its
-	// shipped content. Excel holds the CSV it shows; Windows then refuses the
-	// rename a write ends in, and the seed used to throw out of the whole content load.
+	// shipped content. Excel holds the CSV it shows; Windows then refuses the rename a write ends
+	// in, and the seed must not throw out of the whole content load.
 	//
 	// The FIXTURE is made from a shell before the app starts, because a webview cannot hold a file
 	// open from another process (`docs/internals/tooling.md` ▸ Verifying on the real desktop app):

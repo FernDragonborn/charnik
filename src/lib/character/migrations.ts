@@ -17,9 +17,9 @@ const snakeRef = (ref: unknown): unknown => {
 const snakeRefs = (arr: unknown): unknown => (Array.isArray(arr) ? arr.map(snakeRef) : arr);
 
 /**
- * E3 migration (v1→v2): content ids became snake_case, so a saved character's REFS are rewritten.
- * Build refs (species/classes/subclass/feats/inventory/spells/background/languages) + skill/expertise
- * arrays + the concentration ref are snaked. Runtime `play.effects` tokens are left as-is (user-entered,
+ * v1→v2: content ids are snake_case, so a saved character's REFS are rewritten. Build refs
+ * (species/classes/subclass/feats/inventory/spells/background/languages) + skill/expertise arrays
+ * + the concentration ref are snaked. Runtime `play.effects` tokens are left as-is (user-entered,
  * ambiguous with the `-` minus operator; the user re-adds them) — a pragmatic, safe scope.
  */
 const migrateV1toV2: Migration<Versioned> = (data) => {
@@ -28,8 +28,8 @@ const migrateV1toV2: Migration<Versioned> = (data) => {
 	const play = (d.play ?? {}) as Record<string, unknown>;
 	for (const key of ['species', 'speciesOption', 'background'] as const)
 		if (typeof build[key] === 'string') build[key] = snakeRef(build[key]);
-	// `languages` holds `language:src:id` refs and predates the rename by twelve days — left out of
-	// this list, a v1 save silently lost every language whose id was kebab-cased
+	// `languages` holds `language:src:id` refs: left out of this list, a v1 save would silently
+	// lose every language whose id is kebab-cased
 	for (const key of ['feats', 'skills', 'expertise', 'languages'] as const)
 		build[key] = snakeRefs(build[key]);
 	// spells are `{spell: ref, …}` objects, not bare refs
@@ -58,10 +58,10 @@ const migrateV1toV2: Migration<Versioned> = (data) => {
 };
 
 /**
- * v2→v3: re-run the SAME ref-snaking. Why: the seeded DEMO character was written at v2 with
- * kebab refs (demo/sheet.ts predated the E3 id rename but was never migrated — it is built fresh,
- * so migrateV1toV2 never saw it). snakeRef is idempotent on already-snake ids, so re-running is
- * safe for every legitimate v2 save; only stale kebab refs change.
+ * v2→v3: re-run the SAME ref-snaking. Why: a seeded DEMO character may sit on disk at v2 with
+ * kebab refs, built fresh and so never seen by migrateV1toV2. snakeRef is idempotent on
+ * already-snake ids, so re-running is safe for every legitimate v2 save; only stale kebab refs
+ * change.
  */
 const migrateV2toV3: Migration<Versioned> = (data) => ({
 	...(migrateV1toV2(data) as unknown as Record<string, unknown>),
@@ -110,7 +110,7 @@ const migrateV3toV4: Migration<Versioned> = (data) => {
 	return { uid: crypto.randomUUID(), ...d, build, schemaVersion: 4 } as unknown as Versioned;
 };
 
-/** The two shipped Adventuring Gear potions that are now the common variety of an article. */
+/** The two shipped Adventuring Gear potions that are the common variety of an article. */
 const GEAR_POTION_OF_HEALING = [
 	'item:SRD 5.1:potion_of_healing',
 	'item:SRD 5.2.1:potion_of_healing',

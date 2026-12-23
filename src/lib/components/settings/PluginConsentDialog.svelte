@@ -1,11 +1,11 @@
 <script lang="ts">
-	// Plugin consent: asked before a plugin is FIRST enabled, and again whenever its code hash changed
-	// (docs/internals/plugins.md §6). It answers, in this order, what the plugin gives (its author's
-	// words, in the reader's language where written), what needs it (the rows of the enabled packs
-	// whose tokens name it — a fact the app knows whether or not the author wrote a word), and what a
-	// plugin is and what leaving it off costs. The technical record waits under Details. Every
-	// manifest field renders as PLAIN TEXT (PLG-SEC 15) and the url is display-only — never a
-	// clickable in-app link (PLG-SEC 7).
+	// Plugin consent: asked before a plugin is FIRST enabled, and again whenever its code hash
+	// changed (docs/internals/plugins.md §6). It answers, in this order, what the plugin gives (its
+	// author's words, in the reader's language where written), what needs it (the rows of the
+	// enabled packs whose tokens name it — a fact the app knows whether or not the author wrote a
+	// word), and what a plugin is and what leaving it off costs. The technical record waits under
+	// Details. Every manifest field renders as PLAIN TEXT and the url is display-only — never a
+	// clickable in-app link.
 	import { _ } from '#lib/i18n/index.ts';
 	import DialogShell from '../DialogShell.svelte';
 	import { app } from '#lib/stores/app.svelte.ts';

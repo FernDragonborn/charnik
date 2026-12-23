@@ -120,9 +120,9 @@ export const classSchema = baseRow.extend({
 	/** Bare tool ids granted outright, and a tool tag for each choice. */
 	multiclass_tools: optStr,
 	multiclass_tool_choices: optStr,
-	/** Proficiency grants (EFX-A7). Comma lists of normalized categories: weapons =
-	 *  simple/martial (+ specific weapon ids for the Rogue/Bard/Wizard picks); armor =
-	 *  light/medium/heavy/shield. BLANK = unconstrained (lenient — proficient with all). */
+	/** Proficiency grants. Comma lists of normalized categories: weapons = simple/martial (+
+	 *  specific weapon ids for the Rogue/Bard/Wizard picks); armor = light/medium/heavy/shield.
+	 *  BLANK = unconstrained (lenient — proficient with all). */
 	weapon_profs: optStr,
 	armor_profs: optStr,
 	/** What the class hands over when it is NOT the character's first (SRD ▸ Multiclassing): same
@@ -152,11 +152,11 @@ export const classFeatureSchema = baseRow.extend({
 	 *  2014 `"2@3,2@10"`). Curated onto the row like `effects` (not in the prose); empty → 0. */
 	expertise_slots: optStr,
 	skill_slots: optStr,
-	/** MASTERY-HALF: weapon-mastery CHOICES this feature unlocks, in the same ladder `expertise_slots`
-	 *  uses and summed by the same reader — 2024 Barbarian `"2@1,1@4,1@10"` is two
-	 *  kinds at 1st and one more at 4th and 10th. Only two SRD classes grow it (the Weapon Mastery
-	 *  column of their Features table); the other three say a flat two and name no table. Curated onto
-	 *  the row like `effects`; empty → 0. */
+	/** weapon-mastery CHOICES this feature unlocks, in the same ladder `expertise_slots` uses and
+	 *  summed by the same reader — 2024 Barbarian `"2@1,1@4,1@10"` is two kinds at 1st and one more
+	 *  at 4th and 10th. Only two SRD classes grow it (the Weapon Mastery column of their Features
+	 *  table); the other three say a flat two and name no table. Curated onto the row like
+	 *  `effects`; empty → 0. */
 	mastery_slots: optStr,
 	/** How many of this feature's OPTIONS the character picks — the rows of the `option` type that
 	 *  name it in `option_of` (a Pact Boon's three, the Eldritch Invocations). The same ladder as the
@@ -243,24 +243,28 @@ export const featSchema = baseRow.extend({
 	 *  comma list (`str,dex` — Grappler) or `any` (all six — Epic Boons). Empty = not a half-feat.
 	 *  The builder shows an ability picker and folds the +1 into `abilityBoosts`. */
 	ability_choice: optStr,
-	/** §C choice-grant: how many proficiencies of the player's choice this feat grants (Skilled = 3).
+	/** choice-grant: how many proficiencies of the player's choice this feat grants (Skilled = 3).
 	 *  The builder shows a "pick N" chooser; skills fold into `build.featSkills`. */
 	skill_choice: optInt,
-	/** What §C's choice may be answered with, as a comma list of `PROFICIENCY_CHOICE_KIND` words.
-	 *  Blank = skills only; `skill,tool` is Skilled's "any combination of three skills or tools",
-	 *  where a picked tool lands in `build.tools`. A list, so a third kind is a word and not a column. */
+	/** What the proficiency choice may be answered with, as a comma list of
+	 *  `PROFICIENCY_CHOICE_KIND` words. Blank = skills only; `skill,tool` is Skilled's "any
+	 *  combination of three skills or tools", where a picked tool lands in `build.tools`. A list,
+	 *  so a third kind is a word and not a column. */
 	skill_choice_kinds: optStr,
-	/** §D choice-grant: the spells this feat teaches, as `spell level:count` pairs (Magic Initiate =
-	 *  `0:2,1:1` — two cantrips and one level-1 spell). The feat becomes a caster profile of its own,
-	 *  so the counts ARE its cantrip/known caps and the ordinary spell picker asks the question. */
+	/** choice-grant: the spells this feat teaches, as `spell level:count` pairs (Magic Initiate =
+	 *  `0:2,1:1` — two cantrips and one level-1 spell). The feat becomes a caster profile of its
+	 *  own, so the counts ARE its cantrip/known caps and the ordinary spell picker asks the
+	 *  question. */
 	spell_choice: optStr,
-	/** Which class spell LISTS §D may draw from, as a comma list of class ids (`cleric,druid,wizard`).
+	/** Which class spell LISTS may draw from, as a comma list of class ids (`cleric,druid,wizard`).
 	 *  The player picks one; a repeatable feat must pick a different one each time. */
 	spell_choice_lists: optStr,
-	/** Which abilities may cast §D's spells, as a comma list (`int,wis,cha`) or `any` — the same
-	 *  grammar `ability_choice` uses. The pick drives this profile's save DC and attack. */
+	/** Which abilities may cast the spells this feat teaches, as a comma list (`int,wis,cha`) or
+	 *  `any` — the same grammar `ability_choice` uses. The pick drives this profile's save DC and
+	 *  attack. */
 	spell_choice_ability: optStr,
-	/** Which of §D's spells this feat casts as rituals (`RITUAL_SOURCE`); blank = none. A feat is a
-	 *  caster profile of its own, so it answers for its own spells the way a class does for its. */
+	/** Which of the spells this feat teaches it casts as rituals (`RITUAL_SOURCE`); blank = none. A
+	 *  feat is a caster profile of its own, so it answers for its own spells the way a class does
+	 *  for its. */
 	ritual_source: RitualSourceColumn,
 });

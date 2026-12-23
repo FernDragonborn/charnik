@@ -156,8 +156,8 @@ describe('diffSheets', () => {
 			'build.vitals.spellAttack',
 			'build.diff.spellDcFor',
 			'build.diff.spellAttackFor',
-			// the `{ keys: [...] }` form, which the enumeration used to skip entirely — a resistance row
-			// names its damage types, and every SHIPPED type has to have a word
+			// the `{ keys: [...] }` form, which an enumeration of plain tokens skips entirely — a
+			// resistance row names its damage types, and every SHIPPED type has to have a word
 			...DAMAGE_TYPES.map((d) => `damageType.${d}`),
 		];
 		expect(keys.filter((k) => typeof at(k) !== 'string')).toEqual([]);

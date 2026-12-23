@@ -1,6 +1,6 @@
 <script lang="ts">
 	// The two big pickers — spells (658) and items (773). Their grouping key (spell level, item
-	// category) is STRUCTURE, not a filter (ui.md §4): collapsible sticky sections, every header
+	// category) is STRUCTURE, not a filter (ui.md): collapsible sticky sections, every header
 	// always visible with its counts, everything collapsed by default. A filter that hides the rest
 	// reads as being cut off from the list; a section does not, because nothing went anywhere.
 	//
@@ -85,9 +85,8 @@
 	/**
 	 * Expand/collapse-all reads what the USER opened, not what the query forced open.
 	 *
-	 * Off the rendered state, any query made this true: the button read "Collapse all", clicking it
-	 * changed nothing on screen — and threw away every section the user had opened, so clearing the
-	 * query collapsed the lot.
+	 * Off the rendered state, any query would make this true: the button would read "Collapse
+	 * all", change nothing on screen, and throw away every section the user had opened.
 	 */
 	const allOpen = $derived(shown.length > 0 && shown.every((s) => openKeys.includes(s.key)));
 	/** The rows the keyboard can reach — only what is actually rendered. */
@@ -95,7 +94,7 @@
 	/**
 	 * The ONE row whose controls are tab stops (roving tabindex).
 	 *
-	 * Every rendered row used to be two of them, so Tab through an open spell picker was 1316 stops
+	 * Two on every rendered row would make Tab through an open spell picker over a thousand stops
 	 * before the pane after it. The highlighted row holds them instead, and with no highlight the
 	 * first row does — a grid nothing can be tabbed into is the other way to make the take toggle
 	 * unreachable.
@@ -525,8 +524,8 @@
 		border-color: var(--color-border-strong);
 		background: var(--color-surface-2);
 	}
-	/* one cell per row (the grid is one column), so the cell is where the row's two controls sit side
-	   by side — the layout the row itself carried while it was a plain box */
+	/* one cell per row (the grid is one column), so the cell is where the row's two controls sit
+	   side by side */
 	.scell {
 		display: flex;
 		align-items: stretch;

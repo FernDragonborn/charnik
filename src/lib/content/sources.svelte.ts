@@ -1,16 +1,16 @@
 /*
- * Source & collision configuration — the user's browse-layer filtering of loaded content, persisted
- * across sessions as a FILE in the data root via the Storage seam (ARCH-2 / B6). On desktop & mobile
- * (Tauri) that's a real `collisions.json` in dataDir — portable with the data folder and surviving a
- * webview cache wipe; on the web build the same seam backs it with IndexedDB (no filesystem there).
- * The invariant names `collisions.json`; it carries the source/file toggles too (one browse-config,
- * no reason to split). This does NOT touch the loader/core graph: the full graph always loads, and
- * `isRowActive` filters what the compendium / search / creation pickers SHOW. So toggling a source or
- * resolving a collision is live (a reactive `$state`), needs no reload, and never drops data.
+ * Source & collision configuration — the user's browse-layer filtering of loaded content,
+ * persisted across sessions as a FILE in the data root via the Storage seam. On desktop & mobile
+ * (Tauri) that's a real `collisions.json` in dataDir — portable with the data folder and surviving
+ * a webview cache wipe; on the web build the same seam backs it with IndexedDB (no filesystem
+ * there). `collisions.json` carries the source/file toggles too (one browse-config, no reason to
+ * split). This does NOT touch the loader/core graph: the full graph always loads, and
+ * `isRowActive` filters what the compendium / search / creation pickers SHOW. So toggling a source
+ * or resolving a collision is live (a reactive `$state`), needs no reload, and never drops data.
  *
- * Two-dimensional source filtering (PLAN invariant): a row is shown iff its FILE is enabled AND its
- * SOURCE tag is enabled. Plus collision resolution: when the same `type:id` exists in several sources
- * that overlap an edition, the user can keep just one source (keep-one) or show them all (keep-all).
+ * Two-dimensional source filtering: a row is shown iff its FILE is enabled AND its SOURCE tag is
+ * enabled. Plus collision resolution: when the same `type:id` exists in several sources that
+ * overlap an edition, the user can keep just one source (keep-one) or show them all (keep-all).
  */
 import { HOMEBREW_SOURCE } from './homebrew';
 import { rowName, type ContentGraph, type LoadedRow } from './loader';
@@ -20,7 +20,8 @@ import { announceConfigWrite, onConfigWrittenElsewhere } from '#lib/storage/tab-
 
 /** The browse-config file in the data root (Tauri fs on desktop/mobile; IndexedDB on web). */
 const CONFIG_PATH = 'collisions.json';
-/** The pre-ARCH-2 localStorage key; read once to migrate an existing config into the file. */
+/** The localStorage key an older build kept this in; read once to migrate an existing config into
+ *  the file. */
 const LEGACY_KEY = 'charnik:sources';
 
 /** A collision group's resolution: `KEEP_ALL` = keep every source (default), else the one source tag
@@ -82,7 +83,8 @@ export async function initSourceConfig(): Promise<void> {
 		/* no file yet */
 	}
 	if (raw === null) {
-		// one-time migration from the pre-ARCH-2 localStorage blob (desktop users keep their config)
+		// one-time migration from an older build's localStorage blob (desktop users keep their
+		// config)
 		const legacy = readStored<Partial<SourceConfigData>>(LEGACY_KEY);
 		if (legacy) {
 			adoptConfig({ ...emptyConfig(), ...legacy });
@@ -120,8 +122,8 @@ export function toggleFile(path: string): void {
 /**
  * A pack moved to another folder, so every one of its files has a new path — and the per-file
  * toggles are stored BY PATH. Without this a rename silently switches back on every file the user
- * had switched off, which is the fourth thing keyed by the folder name (`renamePack` already moves
- * the registry entry, the `.prev` undo copy and any pending offer).
+ * had switched off(`renamePack` moves the registry entry, the `.prev` undo copy and any pending
+ * offer).
  */
 export function renameFileRoot(fromRoot: string, toRoot: string): void {
 	const within = (path: string) => path === fromRoot || path.startsWith(`${fromRoot}/`);

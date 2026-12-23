@@ -40,8 +40,8 @@ describe('makeExprContext · build variables', () => {
 	});
 
 	it('does NOT hand back inherited Object.prototype members for hostile dotted ids', () => {
-		// `class_level.constructor` etc. — a bare index would return a FUNCTION, which reads
-		// truthy in guards and NaN→0 in arithmetic; own-property-or-absent keeps SPEC4 honest
+		// `class_level.constructor` etc. — a bare index would return a FUNCTION, which reads truthy
+		// in guards and NaN→0 in arithmetic; own-property-or-absent keeps "absent ⇒ 0/false" honest
 		expect(ctx.number('class_level.constructor')).toBe(0);
 		expect(ctx.number('class_level.__proto__')).toBe(0);
 		expect(ctx.number('resource.toString')).toBe(0);

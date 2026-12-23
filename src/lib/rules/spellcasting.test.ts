@@ -195,9 +195,9 @@ describe('slotToSpend — which slot a cast consumes (A17)', () => {
 		// a warlock spell of any level ≤ the pact slot level spends one pact slot
 		expect(slotToSpend(1, [pact], {})).toEqual({ key: 'pact' });
 		expect(slotToSpend(3, [pact], {})).toEqual({ key: 'pact' });
-		// exhausted → blocked; above the pact slot level → blocked
-		// the WORDING is copy (UX-1) — what the test pins is that each case blocks, and that the block
-		// names the level the player has to reason about
+		// exhausted → blocked; above the pact slot level → blocked the WORDING is copy — what the
+		// test pins is that each case blocks, and that the block names the level the player has to
+		// reason about
 		expect(slotToSpend(1, [pact], { pact: 2 })).toMatchObject({ block: /Pact Magic/ });
 		expect(slotToSpend(4, [pact], {})).toMatchObject({ block: /3rd level/ });
 	});

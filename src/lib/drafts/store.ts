@@ -207,8 +207,8 @@ export async function repointDraft(
 }
 
 /** Every draft file on disk, split into the ones that parse and the ones that do NOT. Unreadable
- *  files are not dropped on the floor: a draft is the user's unfinished work, and a file that can no
- *  longer be read is the same loss as a stale-schema one — it just has a different cause (NULL-1). */
+ *  files are not dropped on the floor: a draft is the user's unfinished work, and a file that can
+ *  no longer be read is the same loss as a stale-schema one — it just has a different cause. */
 async function scanDrafts(
 	storage: Storage,
 ): Promise<{ drafts: DraftEnvelope[]; unreadable: string[] }> {
@@ -248,9 +248,9 @@ export async function listDrafts(storage: Storage): Promise<DraftEnvelope[]> {
 	return (await listAllDrafts(storage)).filter((e) => e.schemaVersion === CONTENT_SCHEMA_VERSION);
 }
 
-/** Drafts saved under a DIFFERENT content-schema version — ephemeral WIP that can't be migrated, so it
- *  will be discarded. Surfaced (before removal) so the user is WARNED their unsaved work is being
- *  dropped, rather than it vanishing silently on the next read (PLAN DRAFT-CACHE backlog). */
+/** Drafts saved under a DIFFERENT content-schema version — ephemeral WIP that can't be migrated, so
+ *  it will be discarded. Surfaced (before removal) so the user is WARNED their unsaved work is
+ *  being dropped, rather than it vanishing silently on the next read. */
 export async function findStaleDrafts(storage: Storage): Promise<DraftEnvelope[]> {
 	return (await listAllDrafts(storage)).filter((e) => e.schemaVersion !== CONTENT_SCHEMA_VERSION);
 }

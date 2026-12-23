@@ -206,9 +206,9 @@ export class DiceTray {
 	caretToEnd = (index: number): void => this.setCaret(index, AT_END);
 
 	/** Type into a line. Whitespace is what parses a token — feedback BEFORE the roll rather than
-	 *  after it (§4) — so the field's whole content splits on it: everything before the last gap is
-	 *  finished, and the tail is still being typed. Pasting a whole formula therefore lands as pills
-	 *  by the same rule, without a second path. */
+	 *  after it — so the field's whole content splits on it: everything before the last gap is
+	 *  finished, and the tail is still being typed. Pasting a whole formula therefore lands as
+	 *  pills by the same rule, without a second path. */
 	type = (index: number, text: string): void => {
 		const tokens = text.split(/\s+/);
 		const tail = tokens.pop() ?? '';
@@ -314,8 +314,8 @@ export class DiceTray {
 		this.setCaret(index, at + 1);
 	}
 
-	/** Take a suggestion: the pill lands in the line and the caret comes out the far side of it, which
-	 *  is what Tab, Enter and a click all do (§6 — they are one act, not three). */
+	/** Take a suggestion: the pill lands in the line and the caret comes out the far side of it,
+	 *  which is what Tab, Enter and a click all do (they are one act, not three). */
 	pick = (index: number, candidate: RollerCandidate): void => {
 		const line = this.lineAt(index);
 		if (!line) return;
@@ -363,9 +363,9 @@ export class DiceTray {
 	 * the token now before the caret opens as text. ←, Backspace on an empty draft and Ctrl+Z are all
 	 * this one move — a line is a row of tokens, and this is how you reach one that is not the last.
 	 *
-	 * An INHERITED type is stepped over: it is derived, not typed, so `normalizeLine` re-creates it the
-	 * instant it is removed — which used to make Backspace unable to ever reach the die in front of it,
-	 * no matter how many times it was pressed.
+	 * An INHERITED type is stepped over: it is derived, not typed, so `normalizeLine` re-creates
+	 * it the instant it is removed — and Backspace would never reach the die in front of it, no
+	 * matter how many times it is pressed.
 	 *
 	 * Answers whether it actually MOVED. The caller re-places the text caret inside the token it
 	 * arrived in, and doing that on a step that went nowhere is how ← at the head of a line threw you
@@ -441,8 +441,8 @@ export class DiceTray {
 		if (caret !== AT_END && pillIndex < caret) this.setCaret(index, caret - 1);
 	};
 
-	/** Nudge a pill's quantity — the −/+ that appear on hover. They exist because a pill has no caret
-	 *  to click into, so without them a mouse could add a die and never change how many (§4).
+	/** Nudge a pill's quantity — the −/+ that appear on hover. They exist because a pill has no
+	 *  caret to click into, so without them a mouse could add a die and never change how many.
 	 *  A dice pill counts dice; a flat pill counts itself. */
 	bumpPill = (index: number, pillIndex: number, delta: number): void => {
 		const line = this.lineAt(index);
@@ -452,8 +452,8 @@ export class DiceTray {
 		if (pill?.kind === PILL_KIND.dice) {
 			const count = pill.count + delta;
 			if (count < 1) return this.removePill(index, pillIndex);
-			// through the shared builder, so the token keeps the SIGN a penalty die is spelled with: a
-			// nudged Bane die used to read `2d4`, and unfolding that made it a bonus
+			// through the shared builder, so the token keeps the SIGN a penalty die is spelled
+			// with: a nudged Bane die that read `2d4` would unfold into a bonus
 			next = { ...pill, count, text: dicePillToken({ ...pill, count }) };
 		} else if (pill?.kind === PILL_KIND.flat) {
 			const amount = pill.amount + delta;
@@ -463,7 +463,7 @@ export class DiceTray {
 		this.replace(index, { ...line, pills: line.pills.map((p, i) => (i === pillIndex ? next : p)) });
 	};
 
-	/** Move a pill between lines — the whole of drag-and-drop's model (§4). */
+	/** Move a pill between lines — the whole of drag-and-drop's model. */
 	movePill = (from: number, pillIndex: number, to: number): void => {
 		const source = this.lineAt(from);
 		const target = this.lineAt(to);
@@ -489,8 +489,8 @@ export class DiceTray {
 	/** A die button in the header: it lands in the line the caret is in. The header has no role of its
 	 *  own precisely so it never has to ask which half you meant. */
 	addDie = (sides: number): void => this.commitText(this.focus, `1d${sides}`);
-	/** The `±mod` button. It exists for VISIBILITY, not speed: typing "+2" is a thing you know how to
-	 *  do and a new player does not (§8). */
+	/** The `±mod` button. It exists for VISIBILITY, not speed: typing "+2" is a thing you know how
+	 *  to do and a new player does not. */
 	addMod = (): void => this.commitText(this.focus, '+1');
 	/** The number pad's modifier under a finger: an amount the player chose, into the lit line. */
 	addModAmount = (amount: number): void =>
@@ -531,8 +531,8 @@ export class DiceTray {
 		this.retyping = null;
 	};
 
-	/** Build the tray for a roll the app already knows about. The second line exists only when there
-	 *  IS damage — which is the whole rule for when a roller has two lines (§3). */
+	/** Build the tray for a roll the app already knows about. The second line exists only when
+	 *  there IS damage — which is the whole rule for when a roller has two lines. */
 	prefill = (spec: RollerPrefill): void => {
 		this.reset();
 		this.label = spec.label;
@@ -563,11 +563,11 @@ export class DiceTray {
 	};
 
 	/**
-	 * Give the dice tray its damage half — the second line, built from the parts a roll site already
-	 * knows. Separate from `prefill` because an attack arrives in two calls (the to-hit opens the
-	 * tray, the damage is queued right after), and because THIS is what closes UBUG-21: the damage
-	 * used to be queued out of sight and unadjustable, so a "+1d6" typed for a damage rider landed on
-	 * the d20 and the card resolved a silently-wrong number.
+	 * Give the dice tray its damage half — the second line, built from the parts a roll site
+	 * already knows. Separate from `prefill` because an attack arrives in two calls (the to-hit
+	 * opens the tray, the damage is queued right after), and because damage queued out of sight
+	 * could not be adjusted: a "+1d6" typed for a damage rider would land on the d20, and the card
+	 * would resolve a silently-wrong number.
 	 */
 	setDamage = (parts: DamagePartSpec[]): void => {
 		const line = damageLineOf(parts);

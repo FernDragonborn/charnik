@@ -1,9 +1,10 @@
 /*
- * The one way anything reaches a toast. One action says one toast: everything said in the same task
- * — a roll and the notice the cast left, a failed save and its card — is gathered and shown as ONE
- * card, and the next thing said replaces it. Two toasts on screen at once was a stack where the older
- * stood collapsed behind the newer, unreadable until hovered (ui.md ▸ rule 20). Imports of
- * `svelte-sonner` anywhere else are refused by the linter, so the rule cannot be walked around.
+ * The one way anything reaches a toast. One action says one toast: everything said in the same
+ * task — a roll and the notice the cast left, a failed save and its card — is gathered and shown
+ * as ONE card, and the next thing said replaces it. Two toasts on screen at once would be a stack
+ * where the older stands collapsed behind the newer, unreadable until hovered (ui.md ▸ rule 20).
+ * Imports of `svelte-sonner` anywhere else are refused by the linter, so the rule cannot be walked
+ * around.
  */
 import { toast as sonner } from 'svelte-sonner';
 import RollToast from '#lib/components/RollToast.svelte';

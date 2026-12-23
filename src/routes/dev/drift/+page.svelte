@@ -1,6 +1,6 @@
 <script lang="ts">
-	// DEV-ONLY preview of the hash-drift pop-up (DATA-VER-1). Open /dev/drift to see it live.
-	// Remove once the drift detection is wired into the real load flow.
+	// DEV-ONLY preview of the hash-drift pop-up. Open /dev/drift to see it live. Remove once the
+	// drift detection is wired into the real load flow.
 	import HashDriftModal from '#lib/components/HashDriftModal.svelte';
 	import type { DriftItem } from '#lib/content/meta.ts';
 

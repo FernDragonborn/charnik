@@ -75,7 +75,7 @@ export function sourceClaimedElsewhere(
 	return null;
 }
 
-/** Does this pack ship executable code? A pack may carry plugins (PLUGINS §2), and the installer
+/** Does this pack ship executable code? A pack may carry plugins (plugins.md §2), and the installer
  *  owes the user that fact BEFORE it installs — arriving inside a pack grants nothing, but it must
  *  never be a surprise either. Returns the namespaces it would add. */
 export function pluginsIn(remote: RemotePack): string[] {
@@ -85,9 +85,9 @@ export function pluginsIn(remote: RemotePack): string[] {
 /**
  * Plugin namespaces whose CODE this update would rewrite — a much sharper thing to say than "this
  * pack contains plugins", and the one the user has to hear: new bytes void the consent hash
- * (PLUGINS §6.3), so an enabled plugin STOPS running the moment this is applied and stays stopped
- * until the user approves it again. Sheet numbers change with it. Silence there would read as the
- * app breaking by itself.
+ * (plugins.md §6.3), so an enabled plugin STOPS running the moment this is applied and stays
+ * stopped until the user approves it again. Sheet numbers change with it. Silence there would read
+ * as the app breaking by itself.
  */
 export function pluginsTouchedBy(diff: PackDiff): string[] {
 	return namespacesOf(
@@ -97,7 +97,8 @@ export function pluginsTouchedBy(diff: PackDiff): string[] {
 	);
 }
 
-/** `<pack>/plugins/<namespace>/…` — the packaging layout (PLUGINS §2), read off repo-relative paths. */
+/** `<pack>/plugins/<namespace>/…` — the packaging layout (plugins.md §2), read off repo-relative
+ *  paths. */
 function namespacesOf(paths: string[]): string[] {
 	const namespaces = new Set<string>();
 	for (const path of paths) {

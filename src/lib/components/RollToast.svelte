@@ -4,8 +4,7 @@
 	// toast, the Playbar, the roll log and the dice tray all show a roll identically. What lives
 	// here is what only a toast has: the card is the dismiss target and sonner needs its own
 	// sizing. It mounts RollRow with NO action props, so every pill is inert: a toast announces,
-	// the Playbar and the log control (UX-3) — which is also why it no longer has to stay open
-	// indefinitely.
+	// the Playbar and the log control — which is also why it need not stay open indefinitely.
 	import { rollNameOf, sayRollName } from '#lib/combat/roll.ts';
 	import type { RollToastModel } from '#lib/dice/roll-toast.ts';
 	import { _ } from '#lib/i18n/index.ts';

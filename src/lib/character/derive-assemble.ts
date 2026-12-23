@@ -3,8 +3,8 @@
  * scores, the facts and the ctx; this turns them into the `CharacterSheet` the UI renders — the stat
  * phases, the armor/condition corrections that read what the fold produced, and the assembly itself.
  *
- * Split from `derive.ts` for size: the orchestrator there is now gather → prepare → resolve →
- * assemble, and this file is the last step.
+ * The orchestrator in `derive.ts` is gather → prepare → resolve → assemble, and this file is the
+ * last step.
  */
 import type { SaidText } from '#lib/util/say.ts';
 import { ISSUE_KEY } from '#lib/effects/token-parser.ts';
@@ -96,7 +96,6 @@ function flagPhantomConditions(
 			issues.push({
 				source: 'apply_condition',
 				token: `apply_condition:${id}`,
-				// PLG-9
 				...conditionSaid(id, conditionIds),
 				detail: `apply_condition: unknown condition "${id}"`,
 			});
@@ -259,14 +258,14 @@ export function assembleSheet(input: AssembleInput): CharacterSheet {
 	const system = character.system;
 	const poolNames = resourceNames(graph, system, isActive);
 
-	applyStealthDisadvantage(equippedArmor, facts); // A4
-	flagPhantomConditions(facts, graph, system, issues); // A16
+	applyStealthDisadvantage(equippedArmor, facts);
+	flagPhantomConditions(facts, graph, system, issues);
 
 	// spellcasting AFTER the resolve, so DCs/attacks read the EFFECTIVE scores (a Headband of
 	// Intellect moves the wizard's DC, as it should) — and `spell_dc`/`spell_attack` effects fold in.
 	const spellcasting = deriveSpellcasting({ character, graph, scores, facts, issues });
 
-	applyArmorSpellBlock({ spellcasting, equippedArmor, build, graph, facts, issues }); // B9
+	applyArmorSpellBlock({ spellcasting, equippedArmor, build, graph, facts, issues });
 
 	// stat phases — each reads the shared computed inputs (build/scores/level/facts); see the pure
 	// helpers in derive-stats.ts.
@@ -290,8 +289,8 @@ export function assembleSheet(input: AssembleInput): CharacterSheet {
 
 	// the base L2 ctx (a bare synthetic effect — no per-effect spellcasting scoping):
 	// resource-option formulas resolve against it here, AND it's the post-derive snapshot the cast
-	// layer wraps for upcast. Always present now — built from base state even with auto-calc off
-	// (the toggle gates effect LAYERS, not spell mechanics like upcast).
+	// layer wraps for upcast. Always present — built from base state even with auto-calc off (the
+	// toggle gates effect LAYERS, not spell mechanics like upcast).
 	const baseCtx = ctxOf(effCtx, { source: '', layer: 'feature', tokens: [] });
 
 	const { carryingCapacity, carriedLb, speed } = deriveLoadAndSpeed(input, statInputs);

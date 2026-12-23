@@ -1,12 +1,12 @@
 /**
- * Content-file hashing for the change/drift detector (DATA-VER-1, docs/work/content.md).
+ * Content-file hashing for the change/drift detector (docs/work/content.md).
  *
  * We hash the WHOLE FILE — header directives included — minus two lines that are stamps ABOUT the
- * file rather than part of it (see `UNHASHED_DIRECTIVE`). Hashing only the body, as this did
- * originally, left `#content-source` outside the hash: the identity half of `source:id`, editable
- * with no drift reported, and the value the pack-update guard compares to decide whether an incoming
- * pack is the same pack. A field that decides identity has to be covered by the thing that says
- * "this file was edited".
+ * file rather than part of it (see `UNHASHED_DIRECTIVE`). Hashing only the body would leave
+ * `#content-source` outside the hash: the identity half of `source:id`, editable with no drift
+ * reported, and the value the pack-update guard compares to decide whether an incoming pack is the
+ * same pack. A field that decides identity has to be covered by the thing that says "this file was
+ * edited".
  *
  * Normalisation (LF newlines, no BOM, trimmed trailing whitespace/blank lines) makes the hash
  * survive an Excel re-save that only touched line endings — but row ORDER is preserved, so a genuine
@@ -101,10 +101,10 @@ export async function fileHashState(csv: string): Promise<HashState> {
 
 /**
  * Assemble a content file and stamp its `#content-hash` in one step — the only supported way to
- * write one, because the hash now covers the header and computing it by hand is a two-step dance
- * every caller would get subtly differently. The stamp is emitted FIRST (`stampDirectives` orders
- * it), and the input is the same file with the stamp lines absent, so writing and verifying agree
- * by construction.
+ * write one, because the hash covers the header and computing it by hand is a two-step dance every
+ * caller would get subtly differently. The stamp is emitted FIRST (`stampDirectives` orders it),
+ * and the input is the same file with the stamp lines absent, so writing and verifying agree by
+ * construction.
  */
 export async function stampWithHash(
 	directives: Map<MetaKey, string>,

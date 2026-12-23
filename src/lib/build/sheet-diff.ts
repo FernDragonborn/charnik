@@ -2,9 +2,9 @@
  * "What changes on the sheet" — the diff behind the builder's inspector. Take the sheet as it
  * stands, take the sheet a candidate pick would produce, and say what actually moves.
  *
- * This is what stops a choice from being made blind (docs/work/ui.md ▸ N3): the compendium prose says
- * what a background IS, this says what taking it DOES to these six numbers. Only changed rows come
- * back — an unchanged AC is not information.
+ * This is what stops a choice from being made blind: the compendium prose says what a background
+ * IS, this says what taking it DOES to these six numbers. Only changed rows come back — an
+ * unchanged AC is not information.
  *
  * Pure: two sheets in, rows out. No content graph, no draft, no runes — and no locale, which is why
  * every word it produces leaves here as a catalog KEY and is read by the component that renders it.
@@ -144,9 +144,9 @@ function skillChanges(before: CharacterSheet, after: CharacterSheet): SheetChang
  *
  * `spellcasting.classes` is the character's caster rows in row order, so `classes[0]` on the two
  * sheets is not the same class the moment a pick adds, removes or reorders one: highlighting a
- * Fighter for row 0 of a Cleric 5 / Wizard 3 read as "the Wizard's DC got worse", and the Cleric
- * losing spellcasting altogether was never reported. A class present on one side only reads as `—`,
- * because a save DC of 0 is not a number anybody had.
+ * Fighter for row 0 of a Cleric 5 / Wizard 3 would read as "the Wizard's DC got worse", and the
+ * Cleric losing spellcasting altogether would go unreported. A class present on one side only
+ * reads as `—`, because a save DC of 0 is not a number anybody had.
  */
 function spellcastingChanges(before: CharacterSheet, after: CharacterSheet): SheetChange[] {
 	const casters = [...before.spellcasting.classes, ...after.spellcasting.classes];

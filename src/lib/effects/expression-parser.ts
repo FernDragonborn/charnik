@@ -48,7 +48,7 @@ const NUMERIC_VARS: ReadonlySet<string> = new Set<string>([
 	// var.
 	'slot',
 	'spell_level',
-	// play-state numbers (read by guards; EXPR-3 resolves them, EXPR-1 just accepts the names)
+	// play-state numbers (read by guards)
 	'hp',
 	'hp_max',
 	'hp_percent',
@@ -120,10 +120,10 @@ const FUNCTIONS: Readonly<Record<string, { min: number; max: number }>> = {
 	// identity — pure readability sugar (`var(class_level.rogue)d6` reads better glued than bare
 	// parens); passes dice and `inf` through untouched.
 	var: { min: 1, max: 1 },
-	// UPCAST sugar (§2 "Синтаксичний цукор"): `per_slot(amount[, step])` = amount × the number of slot
-	// levels above the spell's base level (`floor((slot - spell_level) / step)`, step defaults to 1).
-	// `amount` may be dice (`per_slot(1d6)`) — it scales the pool. Reads the cast-ephemeral slot vars;
-	// outside a cast both are 0, so it degrades to a 0 delta.
+	// Upcast sugar: `per_slot(amount[, step])` = amount × the number of slot levels above the
+	// spell's base level (`floor((slot - spell_level) / step)`, step defaults to 1). `amount` may
+	// be dice (`per_slot(1d6)`) — it scales the pool. Reads the cast-ephemeral slot vars; outside a
+	// cast both are 0, so it degrades to a 0 delta.
 	per_slot: { min: 1, max: 2 },
 };
 
@@ -258,9 +258,10 @@ function tokenize(src: string): { ok: true; toks: Tok[] } | { ok: false; error: 
 
 /* ─────────────────────────── parser (recursive descent, precedence ladder) ─────────────────────────── */
 
-/** Precedence, loosest→tightest, matches PLAN: or → and → not → comparison → +/- → * / % →
- *  unary(-) → dice → primary. `not` is a low-precedence prefix; unary `-` is high (just above dice).
- *  A `ParseError` is thrown INTERNALLY and caught at the entry point — it never escapes the module. */
+/** Precedence, loosest→tightest (`internals/effects.md` ▸ Grammar): or → and → not → comparison →
+ *  +/- → * / % → unary(-) → dice → primary. `not` is a low-precedence prefix; unary `-` is high
+ *  (just above dice). A `ParseError` is thrown INTERNALLY and caught at the entry point — it never
+ *  escapes the module. */
 class ParseError extends Error {}
 
 /** Recursive-descent parser over a token list. The cursor (`pos`) and nesting counter (`depth`) are
@@ -471,7 +472,7 @@ function varNode(name: string): Node {
 			`unknown variable '${name}' — did you mean '${glued[1]} d${glued[2]}'? (a variable needs a space or parens before the dice operator)`,
 		);
 	// A bare ability name (`wis`) with no _mod/_score suffix is a deliberate parse error — never
-	// leave "mod or score?" ambiguous (PLAN).
+	// leave "mod or score?" ambiguous.
 	throw new ParseError(`unknown variable '${name}'`);
 }
 

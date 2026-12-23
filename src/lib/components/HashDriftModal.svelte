@@ -1,9 +1,9 @@
 <script lang="ts">
-	// The DATA-DRIFT question (DATA-VER-1): a file's body no longer matches its recorded
-	// #content-hash, i.e. it was edited outside the app. The files are laid side by side as the folder
-	// clash lays them — as Charnik last wrote each, as it is on disk now, the arrow at the version a
-	// "record" keeps — grouped by whose they are; pressing a file's arrow leaves it out. Presentation
-	// only — the detection and the atomic write-back live in the loader/provider (thin-component rule).
+	// The DATA-DRIFT question: a file's body no longer matches its recorded #content-hash, i.e. it
+	// was edited outside the app. The files are laid side by side as the folder clash lays them —
+	// as Charnik last wrote each, as it is on disk now, the arrow at the version a "record" keeps —
+	// grouped by whose they are; pressing a file's arrow leaves it out. Presentation only — the
+	// detection and the atomic write-back live in the loader/provider (thin-component rule).
 	import { untrack } from 'svelte';
 	import { _ } from '#lib/i18n/index.ts';
 	import DialogShell from './DialogShell.svelte';

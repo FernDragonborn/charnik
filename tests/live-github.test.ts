@@ -1,5 +1,5 @@
 /*
- * The ONE test that talks to the real internet — REL-4's "unverified end to end" item.
+ * The ONE test that talks to the real internet.
  *
  * Everything else in the pack updater runs against a fake fetcher, which proves the logic and
  * proves nothing about GitHub. This drives the real API through the real adapter: the tree call,
@@ -51,7 +51,7 @@ describe.runIf(process.env.CHARNIK_LIVE_NETWORK)('the live GitHub path', () => {
 		expect(first.kind).toBe('packs');
 		if (first.kind !== 'packs') return;
 
-		// one repo, several packs (PLAN · REL-4: a pack is a folder, a repo is where folders live)
+		// one repo, several packs (a pack is a folder, a repo is where folders live)
 		expect(first.packs.map((p) => p.pack)).toEqual(['srd-2014', 'srd-2024']);
 		expect(first.packs[0]?.files.length).toBeGreaterThan(10);
 		expect(first.etag).toBeTruthy();

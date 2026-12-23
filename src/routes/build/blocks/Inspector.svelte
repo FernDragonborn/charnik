@@ -337,8 +337,8 @@
 </div>
 
 <style>
-	/* The pane owns the column's height and nothing above the body scrolls, so the wheel has exactly
-	   one place to go wherever the pointer is (ui.md §1). */
+	/* The pane owns the column's height and nothing above the body scrolls, so the wheel has
+	   exactly one place to go wherever the pointer is (ui.md). */
 	.pane {
 		display: flex;
 		flex-direction: column;

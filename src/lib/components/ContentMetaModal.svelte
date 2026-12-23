@@ -1,8 +1,9 @@
 <script lang="ts">
-	// Full-screen, dark-backdrop modal that reviews content files with missing metadata (DATA-VER-1).
-	// Required human fields (source / license) + offered optional fields (systems / url / author…) get
-	// inline widgets; machine-fillable keys (id / hash / updated-at / schema) are a reassuring "we'll
-	// add these" FYI. Presentation only — detection + write-back live in the loader (thin-component).
+	// Full-screen, dark-backdrop modal that reviews content files with missing metadata. Required
+	// human fields (source / license) + offered optional fields (systems / url / author…) get
+	// inline widgets; machine-fillable keys (id / hash / updated-at / schema) are a reassuring
+	// "we'll add these" FYI. Presentation only — detection + write-back live in the loader
+	// (thin-component).
 	import { untrack } from 'svelte';
 	import { _ } from '#lib/i18n/index.ts';
 	import { submitOnEnter } from '#lib/actions/submitOnEnter.ts';

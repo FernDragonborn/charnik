@@ -1,11 +1,11 @@
 /*
- * What an update WOULD do, computed before anything is written (REL-4 slice 3).
+ * What an update WOULD do, computed before anything is written.
  *
  * Two rules from the plan land here, and both are about not surprising the user:
- *  - **A hand-edited file is never overwritten.** That rule already exists and is unit-tested for
- *    the shipped-content re-seed (REL-3), so this reuses that rule (`isProtectedText`, the same one
- *    behind `isProtectedFromOverwrite`) rather than inventing a merge strategy: a file whose body no
- *    longer matches its own `#content-hash` was edited by the user, and their version wins.
+ * - **A hand-edited file is never overwritten.** That rule already exists and is unit-tested for
+ *   the shipped-content re-seed, so this reuses that rule (`isProtectedText`, the same one behind
+ *   `isProtectedFromOverwrite`) rather than inventing a merge strategy: a file whose body no
+ *   longer matches its own `#content-hash` was edited by the user, and their version wins.
  *  - **Removals are listed BEFORE applying, with what they would break.** Additions can't hurt
  *    anyone; a removed row can orphan a reference inside a character that is mid-campaign.
  *
@@ -125,10 +125,11 @@ export async function diffPack(
 			changes.push({ path: file.path, kind: FILE_CHANGE.changed, sha: file.sha, expectLocal });
 	}
 
-	// The local side is walked RECURSIVELY: a pack's plugins live in `plugins/<ns>/` (PLUGINS §2), so
-	// a flat listing would never notice upstream deleting executable code — it would sit there forever.
-	// Only files the PACK FORMAT covers can be "removed": anything else in that folder is the user's,
-	// not the update's business (a README, notes, a leftover from an older layout).
+	// The local side is walked RECURSIVELY: a pack's plugins live in `plugins/<ns>/` (plugins.md
+	// §2), so a flat listing would never notice upstream deleting executable code — it would sit
+	// there forever. Only files the PACK FORMAT covers can be "removed": anything else in that
+	// folder is the user's, not the update's business (a README, notes, a leftover from an older
+	// layout).
 	const localRoot = localPath(localPack);
 	for (const path of await listFilesRecursive(storage, localRoot)) {
 		if (seen.has(path) || !isPackFile(path)) continue;
@@ -284,9 +285,9 @@ function rowKeysIn(graph: ContentGraph, localFilePath: string, ids: string[]): s
  * the form `type:source:id` (`"class:SRD 5.2.1:barbarian"`), so a quoted match cannot collide with
  * a longer id the way a bare substring search could.
  *
- * ponytail: string scan over the saved JSON rather than a second reference walker — the derive
- * pipeline already owns "what does this character reference" (its `missing` list). If this ever
- * needs to report WHERE in the sheet the reference sits, derive against a filtered graph instead.
+ * A string scan over the saved JSON rather than a second reference walker — the derive pipeline
+ * already owns "what does this character reference" (its `missing` list). If this ever needs to
+ * report WHERE in the sheet the reference sits, derive against a filtered graph instead.
  */
 export function charactersReferencing(
 	characters: { slug: string; json: string }[],

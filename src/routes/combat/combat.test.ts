@@ -306,8 +306,8 @@ describe('CombatVM · concentration ends on 0 HP / damage reminder (CONCENTRATIO
 		expect(combat.hp.owedConcentrationSaves).toEqual([]);
 	});
 
-	/* a rest had no way back. Its log line now carries what it moved, and the
-	 * Undo its toast offers applies that in reverse. */
+	/* a rest has a way back. Its log line carries what it moved, and the Undo its toast offers
+	 * applies that in reverse. */
 	it('a long rest leaves what it moved on its log line, and taking it back restores the sheet', () => {
 		character.play.hp = { current: 7, max: 30, temp: 0 };
 		combat.resources.rest('long');
@@ -337,7 +337,7 @@ describe('CombatVM · concentration ends on 0 HP / damage reminder (CONCENTRATIO
 });
 
 /** A caster graph (wizard with a full slot table) + a level-1 damage spell that upcasts, so an
- *  end-to-end cast folds the structured `upcast` delta into the rolled dice (UPCAST slice 1). */
+ *  end-to-end cast folds the structured `upcast` delta into the rolled dice. */
 async function casterGraphOf(): Promise<ContentGraph> {
 	return makeTempContentRoot({
 		'classes_srd.csv': [
@@ -371,25 +371,29 @@ async function casterGraphOf(): Promise<ContentGraph> {
 			`dominate,5.5e,${S},Dominate,4,enchantment,action,60 ft,"Concentration, up to 1 minute",V S,true,save,wis,,"duration:step(slot, 5->100, 7->4800)"`,
 			// a duration that ends permanent at the top slot (Geas)
 			`geas,5.5e,${S},Geas,5,enchantment,1 minute,60 ft,30 days,V,false,save,wis,,"duration:step(slot, 7->5256000, 9->inf)"`,
-			// a MULTI-TYPE attack spell (Ice Knife): 1d10 piercing base + 2d6 cold base; upcast scales ONLY
-			// the cold sub-slot (item 2) — the delta must route to the cold part, not a typeless pool
+			// a MULTI-TYPE attack spell (Ice Knife): 1d10 piercing base + 2d6 cold base; upcast
+			// scales ONLY the cold sub-slot — the delta must route to the cold part, not a typeless
+			// pool
 			`ice_knife,5.5e,${S},Ice Knife,1,conjuration,action,60 ft,Instantaneous,S M,false,attack,,1d10 piercing; 2d6 cold,damage:cold:per_slot(1d6)`,
-			// a FLAT heal (Heal-style): 70 hit points, +10 per slot, NO dice → no spellcasting mod (item 6)
+			// a FLAT heal (Heal-style): 70 hit points, +10 per slot, NO dice → no spellcasting mod
 			`flat_heal,5.5e,${S},Flat Heal,1,evocation,action,Touch,Instantaneous,V S,false,auto,,70,heal:per_slot(10),`,
 			// a COUNT spell (Scorching Ray-style): its ray count scales as an absolute total (items 1/8)
 			`scorch,5.5e,${S},Scorch,2,evocation,action,120 ft,Instantaneous,V S,false,attack,,2d6 fire,count:slot+1,`,
 			// a count a pack typo makes a hundred million
 			`flood,5.5e,${S},Flood,2,evocation,action,120 ft,Instantaneous,V S,false,attack,,2d6 fire,count:100000000,`,
-			// a COUNT cantrip (Eldritch Blast): scales BEAMS not die size → must not die-multiply (item 9)
+			// a COUNT cantrip (Eldritch Blast): scales BEAMS not die size → must not die-multiply
 			`blast,5.5e,${S},Blast,0,evocation,action,120 ft,Instantaneous,V S,false,attack,,1d10 force,"count:step(level, 1->1, 5->2, 11->3, 17->4)",`,
-			// a DIE-scaling cantrip (Fire Bolt): its die DOES multiply at 5/11/17 (unchanged, item 9)
+			// a DIE-scaling cantrip (Fire Bolt): its die DOES multiply at 5/11/17
 			`fbolt,5.5e,${S},FBolt,0,evocation,action,120 ft,Instantaneous,V S,false,attack,,1d10 fire,,`,
-			// an hp_max spell (Aid): base +5 hp_max token, upcast adds +5 per slot as ANOTHER fold token (item 3)
+			// an hp_max spell (Aid): base +5 hp_max token, upcast adds +5 per slot as ANOTHER fold
+			// token
 			`aid,5.5e,${S},Aid,2,abjuration,action,30 ft,8 hours,V S M,false,none,,,hp_max:per_slot(5),flat_bonus:hp_max+5`,
-			// a temp-HP spell (False Life): rolls its dice + upcast delta, NEVER adds the spellcasting mod (item 3)
+			// a temp-HP spell (False Life): rolls its dice + upcast delta, NEVER adds the
+			// spellcasting mod
 			`false_life,5.5e,${S},False Life,1,necromancy,action,Self,1 hour,V S M,false,temp,,1d4 +4,temp_hp:per_slot(5),`,
-			// a magic-weapon buff (Magic Weapon): an `enhancement` upcast is the WHOLE +n bonus by slot (item 7),
-			// spawned as weapon-scoped attack+damage effect tokens (base +1 at slot 2, +2 at 4, +3 at 6)
+			// a magic-weapon buff (Magic Weapon): an `enhancement` upcast is the WHOLE +n bonus by
+			// slot, spawned as weapon-scoped attack+damage effect tokens (base +1 at slot 2, +2 at
+			// 4, +3 at 6)
 			`magic_weapon,5.5e,${S},Magic Weapon,2,transmutation,bonus,Touch,"Concentration, up to 1 hour",V S,true,none,,,"enhancement:step(slot, 2->1, 4->2, 6->3)",`,
 		].join('\n'),
 	});
@@ -520,8 +524,8 @@ describe('CombatVM · structured upcast folds into the cast roll (UPCAST slice 1
 	});
 
 	it('Aid: what the slot bought reaches the sheet, not only the carrier', () => {
-		// the carrier names its SPELL as the source, and the derive used to read that row's tokens
-		// instead of the carrier's — so the upcast +5 sat in the carrier and folded nowhere
+		// the carrier names its SPELL as the source, and the derive reads the carrier's tokens, not
+		// that row's — or the upcast +5 would sit in the carrier and fold nowhere
 		const before = combat.sheet?.maxHp.value ?? 0;
 		character.play.spellSlotsSpent = { '2': 3 }; // spill to slot 3 → +5 base, +5 upcast
 		combat.cast(spellRow(graph, `spell:${S}:aid`, 'on')!, noModifiers);
@@ -761,8 +765,8 @@ describe('CombatVM · effect lifecycle (EFX-4)', () => {
 	});
 
 	it('B19: passing time is offered whether or not anything is ticking', () => {
-		// the bar used to appear and vanish with the player's buffs, which is a control they could not
-		// ask for. Passing time always moves the round counter, so it is never a no-op.
+		// a bar that appeared and vanished with the player's buffs would be a control they could
+		// not ask for. Passing time always moves the round counter, so it is never a no-op.
 		character.play.effects = [{ iid: 'x', label: 'X', effects: [], positive: false }];
 		character.play.round = 0;
 		combat.economy.advanceTime(10);
@@ -1101,10 +1105,10 @@ describe('CombatVM · incapacitated zeroes the action economy (G3)', () => {
 });
 
 /*
- * S2 SPLIT NET — pins the behavior of every area CombatVM is about to be split into (roll/log, HP,
- * action economy, rests, spell grouping, level-up, attacks). Asserts behavior (state in → state out),
- * not internal shape, so the split can regroup methods freely as long as these survive. RNG is not
- * seeded here → assert structure/labels/ranges, never exact rolled totals.
+ * Pins the behavior of every area CombatVM is composed of (roll/log, HP, action economy, rests,
+ * spell grouping, level-up, attacks). Asserts behavior (state in → state out), not internal shape,
+ * so methods can be regrouped freely as long as these survive. RNG is not seeded here → assert
+ * structure/labels/ranges, never exact rolled totals.
  */
 describe('CombatVM · S2 split net', () => {
 	let graph: ContentGraph;
@@ -1398,7 +1402,7 @@ describe('CombatVM · S2 split net', () => {
 		const row = combat.attacks.find((a) => a.id === 'dagger')!;
 		combat.attackRoll(row, noModifiers);
 		const rolled = combat.journal.log[0]!.damage![0]!;
-		// the number on the row IS the number the roll used — the row was two lower before
+		// the number on the row IS the number the roll used
 		expect(rolled.mod).toBe(row.damageParts[0]!.mod);
 		expect(attackNotes(row)).toContain('damage (Rage)');
 	});
@@ -1435,7 +1439,7 @@ describe('CombatVM · S2 split net', () => {
 			positive: true,
 		});
 		// a damage-riding effect die (Bless-shaped): RAW it is not the weapon's die, so the reroll
-		// must not touch it — before this it was rerolled along with the weapon's
+		// must not touch it
 		combat.effects.addEffect({
 			label: 'Hex',
 			tokens: ['flat_bonus:damage+1d6'],
@@ -1560,7 +1564,7 @@ describe('CombatVM · S2 split net', () => {
 		combat.effects.addEffect({ label: 'Hex', tokens: [], ref: `spell:${S}:hex` });
 		character.play.concentration = `spell:${S}:hex`;
 		combat.effects.removeEffect(character.play.effects.at(-1)!.iid);
-		// the ✕ used to leave the indicator at the top of the sheet naming a spell that was gone
+		// the ✕ must not leave the indicator at the top of the sheet naming a spell that is gone
 		expect(character.play.concentration).toBeNull();
 	});
 
@@ -1587,10 +1591,11 @@ describe('CombatVM · S2 split net', () => {
 });
 
 /*
- * N2 executor — activateResourceOption composes resource + turn-slot spend + the action token,
- * ALL-OR-NOTHING (actions.md). Drives the real VM (economy + HP + resources). RNG unseeded → the heal
- * asserts a range, never an exact total. A `second_wind`/`action_surge` pool is granted via a play
- * effect (the same path the shipped fighter feature uses), so canAfford reads a real sheet resource.
+ * The executor — activateResourceOption composes resource + turn-slot spend + the action token,
+ * ALL-OR-NOTHING (actions.md). Drives the real VM (economy + HP + resources). RNG unseeded → the
+ * heal asserts a range, never an exact total. A `second_wind`/`action_surge` pool is granted via a
+ * play effect (the same path the shipped fighter feature uses), so canAfford reads a real sheet
+ * resource.
  */
 describe('CombatVM · N2 executor (activateResourceOption)', () => {
 	const grant = (token: string): Character => {
@@ -1677,8 +1682,8 @@ describe('CombatVM · N2 executor (activateResourceOption)', () => {
 		expect(combat.resources.resourceSpent('action_surge')).toBe(1);
 	});
 
-	// RAW it grants an action; it does not un-spend one. Surging FIRST used to decrement a
-	// zero spent-counter, so the use was burnt for nothing (PLAN · UBUG-11 tail).
+	// RAW it grants an action; it does not un-spend one. So surging FIRST, with nothing spent yet,
+	// still buys an action instead of burning the use.
 	it('gain_action is worth a full extra action even when nothing has been spent yet', async () => {
 		const graph = await graphOf();
 		const character = grant('grant_resource:action_surge:1:short');
@@ -1772,7 +1777,7 @@ describe('CombatVM · N2 executor (activateResourceOption)', () => {
 			available: true,
 		});
 		expect(combat.resources.resourceSpent('rage')).toBe(0); // all rage back
-		expect(combat.resources.resourceSpent('persistent_rage')).toBe(1); // the gate is now used
+		expect(combat.resources.resourceSpent('persistent_rage')).toBe(1); // the gate is used
 
 		// gate exhausted → activating again is a no-op (can't afford), rage stays as-is
 		character.play.resourcesSpent = { rage: 2, persistent_rage: 1 };
@@ -2023,7 +2028,7 @@ describe('CombatVM · Hit Dice', () => {
 			combat.rests.startLongRest(noModifiers);
 			// the press opens the picker (a DOM overlay, so not visible to a node test) and takes NO rest
 			expect(c.play.hitDiceSpent).toEqual({ d12: 3, d6: 3 });
-			expect(combat.rests.hdRecover).toEqual({ d12: 3 }); // what it used to do unasked
+			expect(combat.rests.hdRecover).toEqual({ d12: 3 }); // what it must not do unasked
 
 			combat.rests.hdRecoverInc('d6', 1);
 			expect(combat.rests.hdRecover.d6 ?? 0).toBe(0); // the budget of 3 is already chosen
@@ -2384,8 +2389,8 @@ describe('PanelLayout · a saved layout is reconciled with the panels that exist
 	});
 
 	it('moves a panel by keyboard, within a column and across to the other, and persists it', () => {
-		// the drag was the only way to arrange the screen; a keyboard user could not get back out of a
-		// layout they did not choose
+		// a drag must not be the only way to arrange the screen; a keyboard user could not get back
+		// out of a layout they did not choose
 		const saved: string[][] = [];
 		const layout = new PanelLayout((cols) => saved.push(cols.flat()));
 		const ids = () => layout.columns.map((col) => col.map((p) => p.id));
@@ -2420,8 +2425,8 @@ describe('PanelLayout · a saved layout is reconciled with the panels that exist
 	});
 
 	it('round-trips a collapsed panel — and a sheet SECTION, which is not a panel at all', () => {
-		// PANEL-COLLAPSE-PERSIST: collapse was the one third of "collapses, reorders and hides" that
-		// lived in view-model state, so a panel a player folded away opened itself on the next launch
+		// collapse is saved with the character: in view-model state, a panel a player folded away
+		// would open itself on the next launch
 		const saved: string[][] = [];
 		const layout = new PanelLayout(
 			() => {},
@@ -2528,8 +2533,8 @@ describe('CombatVM · an action that attacks (UBUG-11)', () => {
 	});
 });
 
-/** UBUG-11 against the REAL content: the shipped Flurry row must actually carry the attack verb, in
- *  BOTH editions. A synthetic option proves the executor; only this proves the feature. */
+/** Against the REAL content: the shipped Flurry row must actually carry the attack verb, in BOTH
+ *  editions. A synthetic option proves the executor; only this proves the feature. */
 describe.each([
 	['srd-2024', '5.5e' as const, 'SRD 5.2.1'],
 	['srd-2014', '5e' as const, 'SRD 5.1'],
@@ -2661,8 +2666,8 @@ describe('CombatVM · the concentration saves hits leave owed are a queue', () =
 	});
 });
 
-// ITEM-ACTS: a pool that never refills, spent to its end, marks its item as used — derived, so
-// giving a charge back takes the mark away
+// a pool that never refills, spent to its end, marks its item as used — derived, so giving a charge
+// back takes the mark away
 describe('CombatVM · an item used up', () => {
 	it('shows "(used)" after the name while its consumable pool is empty, and not after', async () => {
 		const graph = await loadPacks('srd-2024');

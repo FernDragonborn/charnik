@@ -4,11 +4,10 @@
 	// kind, a translate status) can pick an icon the same way a literal does.
 	//
 	// Why icons are DRAWN and never typed as a font character: a glyph is at the mercy of whatever
-	// font resolves it. Three failure modes hit for real here — a small filled glyph with no
-	// vertical stem rasterises to a blob (`◆` at cue size), a glyph missing from the app's fonts is
-	// substituted by the OS (so the same button is a line drawing on one machine and a colour emoji
-	// on another), and a substituted glyph brings its own metrics, so it sits off the text
-	// baseline.
+	// font resolves it. Three failure modes — a small filled glyph with no vertical stem rasterises
+	// to a blob (`◆` at cue size), a glyph missing from the app's fonts is substituted by the OS
+	// (so the same button is a line drawing on one machine and a colour emoji on another), and a
+	// substituted glyph brings its own metrics, so it sits off the text baseline.
 	//
 	// Keep the keys spelled as Lucide spells them: one name per fact, and the icon is then findable at
 	// lucide.dev without a translation table. THREE glyphs stay hand-drawn and are NOT here, because
@@ -117,8 +116,8 @@
 		download: Download,
 		flag: Flag,
 		'scroll-text': ScrollText,
-		/* a short rest is an hour by the fire, a long one is making camp — the two used to share the
-		   moon, which said "rest" for both and told them apart not at all */
+		/* a short rest is an hour by the fire, a long one is making camp: one moon for both would
+		   not tell them apart */
 		'flame-kindling': FlameKindling,
 		folder: Folder,
 		'grip-vertical': GripVertical,

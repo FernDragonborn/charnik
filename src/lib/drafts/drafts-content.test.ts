@@ -1,5 +1,5 @@
-/** A draft of a shipped 2024 condition is not an orphan — audit-dec-18 M1, where it read as one and
- *  either answer of the orphan dialog deleted it. */
+/** A draft of a shipped 2024 condition is not an orphan: read as one, either answer of the orphan
+ *  dialog would delete it. */
 import { describe, expect, it } from 'vitest';
 import { loadPacks } from '../../test-support/real-content';
 import { MemoryStorage } from '../storage/memory';

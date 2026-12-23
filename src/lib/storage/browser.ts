@@ -18,15 +18,15 @@ interface Node {
 }
 
 /** The store's shape, declared to `idb` rather than left to inference: without it every `get` is a
- *  `Promise<any>` and every key list an `any[]`, so the one boundary where the browser hands us back
- *  whatever it stored is also the one place nothing is checked (LINT-1's `no-unsafe-*` pass). */
+ *  `Promise<any>` and every key list an `any[]`, so the one boundary where the browser hands us
+ *  back whatever it stored is also the one place nothing is checked. */
 interface CharnikDB extends DBSchema {
 	[STORE]: { key: string; value: Node };
 }
 
 /** The seam's sandbox, then the flat-keyspace form IndexedDB is keyed by. The traversal check is
- *  not theoretical here — `types.ts` promises every implementation enforces it, and this one used to
- *  strip slashes and nothing else. */
+ *  not theoretical here — `types.ts` promises every implementation enforces it, and stripping
+ *  slashes alone does not. */
 const norm = (p: string) => sandboxRelative(p);
 const name = (p: string) => (p.includes('/') ? p.slice(p.lastIndexOf('/') + 1) : p);
 
@@ -137,8 +137,7 @@ export class BrowserStorage implements Storage {
 			if (key !== src && !key.startsWith(`${src}/`)) continue;
 			const value = await tx.store.get(key);
 			// a key listed a moment ago with nothing behind it is not a node to move — writing the
-			// `undefined` through (which the untyped store used to allow) would plant an entry that
-			// every later read treats as a real file
+			// `undefined` through would plant an entry that every later read treats as a real file
 			if (value === undefined) continue;
 			await tx.store.delete(key);
 			await tx.store.put(value, dst + key.slice(src.length));

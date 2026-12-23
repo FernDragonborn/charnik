@@ -3,10 +3,10 @@
  * (5.5e background / 5e species). No Svelte, no content graph: just numbers and rules, so it's
  * unit-testable. The Build VM drives these; the components render the result.
  *
- * Both editions share the same 27-point buy (scores 8–15 before boosts). The divergence the
- * app cares about is WHERE the ability boost sits: 5.5e puts it on the background, 5e on the
- * species (see docs/plan.md). Species boosts flow through the effects engine automatically;
- * the background boost (5.5e) is a build-time choice, allocated here into `abilityBoosts`.
+ * Both editions share the same 27-point buy (scores 8–15 before boosts). The divergence the app
+ * cares about is WHERE the ability boost sits: 5.5e puts it on the background, 5e on the species.
+ * Species boosts flow through the effects engine automatically; the background boost (5.5e) is a
+ * build-time choice, allocated here into `abilityBoosts`.
  */
 import type { Ability } from '../rules/core';
 import { ABILITIES } from '../character/schema';
@@ -115,10 +115,10 @@ export function boostPickCount(shape: BoostShape): number {
 
 /**
  * The ASI-or-feat-slot levels a class grants up to `level`. `asiLevels` is the class's own
- * progression (the `asi_levels` content column, derived from the SRD by the converters — e.g.
- * Fighter 4,6,8,12,14,16,19; Rogue 4,8,10,12,16,19; most classes 4,8,12,16,19). Data-driven, NOT a
- * class-name switch. Falls back to the common progression when a (homebrew) class omits the column.
- * Lenient: this drives the *count* of feat slots, it doesn't hard-gate anything.
+ * progression (the `asi_levels` content column — e.g. Fighter 4,6,8,12,14,16,19; Rogue
+ * 4,8,10,12,16,19; most classes 4,8,12,16,19). Data-driven, NOT a class-name switch. Falls back to
+ * the common progression when a (homebrew) class omits the column. Lenient: this drives the
+ * *count* of feat slots, it doesn't hard-gate anything.
  */
 export function asiFeatLevels(level: number, asiLevels?: readonly number[]): number[] {
 	const levels = asiLevels && asiLevels.length ? asiLevels : [4, 8, 12, 16, 19];

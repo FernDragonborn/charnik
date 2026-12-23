@@ -203,10 +203,9 @@
 						</span>
 					</button>
 					<MinePin kind={MINE_KIND.attack} id={at.id} name={attackName(at, $_)} />
-					<!-- FINESSE-ABILITY: RAW hands the player this choice every swing, and the app used to take
-					     it silently. Rendered only where there IS a choice, and BESIDE the row rather than
-					     inside it — a control nested in a row-wide button is what cost the keyboard its walk
-					     the last time this shape was built. -->
+					<!-- RAW hands the player this choice every swing. Rendered only where there IS a
+					     choice, and BESIDE the row rather than inside it — a control nested in a
+					     row-wide button costs the keyboard its walk. -->
 					{#if at.finesse}
 						{@const fin = at.finesse}
 						{@const other = fin.ability === 'str' ? 'dex' : 'str'}
@@ -220,8 +219,8 @@
 								values: { other: $_(`abilityName.${other}`) },
 							})}
 						>
-							<!-- BOTH abilities stand, the live one lit: showing only the current
-							     one made the control read as one more meta tag, and a player who
+							<!-- BOTH abilities stand, the live one lit: showing only the current one
+							     would make the control read as one more meta tag, and a player who
 							     never pressed it would never learn a choice was there. -->
 							<span class="fin-ab" class:on={fin.ability === 'str'}>
 								{$_('abilityShort.str')}

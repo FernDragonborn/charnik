@@ -1,5 +1,5 @@
 /*
- * Reading an option and walking to one — the keyboard contract both pickers share (ui.md §5/§6).
+ * Reading an option and walking to one — the keyboard contract both pickers share (ui.md/§6).
  *
  * Browser, because the walk IS a `KeyboardEvent` and the reveal is a DOM scroll: driven from a
  * hand-rolled key object it would test a different function than the one the picker wires up.
@@ -148,9 +148,10 @@ describe('PickerReading — the walk from an option that holds focus', () => {
 	});
 
 	it('…including on a host that HAS an onenter — the languages pane, where it mattered', () => {
-		// a language has no article to read, so `LanguagesPane` supplies `onenter` for the walk from
-		// the search box. Passed through to `fromOptions` it cancelled the focused chip's own click
-		// and toggled the HIGHLIGHTED language instead — ui.md §5, "Enter is identical to a left click"
+		// a language has no article to read, so `LanguagesPane` supplies `onenter` for the walk
+		// from the search box. Passed through to `fromOptions` it cancelled the focused chip's own
+		// click and toggled the HIGHLIGHTED language instead — ui.md, "Enter is identical to a left
+		// click"
 		const toggled: string[] = [];
 		const { state, reading } = picker({ onenter: (id) => toggled.push(id) });
 		state.previewId = IDS[0] ?? null;

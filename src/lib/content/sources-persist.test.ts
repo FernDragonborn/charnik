@@ -3,11 +3,11 @@ import type { LoadedRow } from './loader';
 
 /*
  * the source/collision config PERSISTENCE round-trip (sources.test.ts covers the pure isRowActive
- * / detectCollisions). ARCH-2 moved persistence from localStorage to a FILE via the Storage seam,
- * so we mock the storage provider with an in-memory Storage: the toggle helpers mutate the live
- * config + WRITE the file, and initSourceConfig READS the file back (merged over defaults; corrupt
- * → all-active, plus a one-time migration from the old localStorage blob). We reset the shared
- * singleton between tests so one test's toggles don't leak into the next.
+ * / detectCollisions). The config is a FILE behind the Storage seam, so we mock the storage
+ * provider with an in-memory Storage: the toggle helpers mutate the live config + WRITE the file,
+ * and initSourceConfig READS the file back (merged over defaults; corrupt → all-active, plus a
+ * one-time migration from the old localStorage blob). We reset the shared singleton between tests
+ * so one test's toggles don't leak into the next.
  */
 import { MemoryStorage } from '../storage/memory';
 

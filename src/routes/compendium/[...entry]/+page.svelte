@@ -1,6 +1,6 @@
 <script lang="ts">
-	// Compendium — the same two-pane shape as the Spellbook (d-spellmgr), read-only: a grouped
-	// list of every content row + the wiki detail from its CSV. Reuses EntryList + WikiDetail.
+	// Compendium — the same two-pane shape as the Spellbook, read-only: a grouped list of every
+	// content row + the wiki detail from its CSV. Reuses EntryList + WikiDetail.
 	import { detailsMenu } from '#lib/actions/detailsMenu.ts';
 	import { rowGrid } from '#lib/actions/rowGrid.ts';
 	import { differingColumns, editionsOf, foldEditions } from '#lib/content/edition-pairs.ts';
@@ -133,7 +133,7 @@
 		const storage = getUserStorage();
 		staleDrafts = await findStaleDrafts(storage);
 		// a damaged file is the same news to the user as an unmigratable one: unfinished work that
-		// cannot come back. It used to be skipped in silence (NULL-1).
+		// cannot come back.
 		unreadableDrafts = await findUnreadableDrafts(storage);
 	}
 	async function discardStale() {
@@ -561,9 +561,9 @@
 		openEntry(row);
 		toast.success($_('compendium.savedEntry', { values: { name: rowName(row) } }));
 	}
-	// HOMEBREW-LINKED: author a row of the linked table the article being read owns (a subclass's
-	// features, a species' lineages). The join columns are ids nobody can guess, so the form opens
-	// with them filled — without this a homebrew subclass is a row that can never be given a feature.
+	// author a row of the linked table the article being read owns (a subclass's features, a
+	// species' lineages). The join columns are ids nobody can guess, so the form opens with them
+	// filled — without this a homebrew subclass is a row that can never be given a feature.
 	function addLinkedRow(type: ContentType, prefill: Record<string, string>) {
 		pick(type);
 		resumeAdd = { guid: crypto.randomUUID(), data: prefill };

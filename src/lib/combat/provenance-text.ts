@@ -72,8 +72,8 @@ export function whyHitPoints(
 }
 
 /** What a passive score IS, said before the arithmetic of one. The sheet shows a passive beside
- *  every skill and never said what the number is FOR, which is the one thing a player new to it asks.
- *  Carries its own English for the translator-less callers, the same contract `why` keeps. */
+ *  every skill, and what the number is FOR is the one thing a player new to it asks. Carries its
+ *  own English for the translator-less callers, the same contract `why` keeps. */
 /** The locale-free fallback, for a caller that hands this module no translator. The app never sees
  *  it: every passive the UI renders is a skill, and each skill has its own sentence in the catalog. */
 const PASSIVE_MEANING_EN =

@@ -1,7 +1,6 @@
 /*
- * Static display data + small formatters for the Combat view: the overlay-menu union, panel titles,
- * ability names, the custom-modifier target list, and unit conversions. Split out of the old
- * combat/helpers.ts junk-drawer.
+ * Static display data + small formatters for the Combat view: the overlay-menu union, panel
+ * titles, ability names, the custom-modifier target list, and unit conversions.
  */
 import { ABILITY_IDS, type Ability } from '#lib/rules/core.ts';
 import { titleCase } from '#lib/util/format.ts';
@@ -37,11 +36,11 @@ export const DEATH_CAUSE_LABEL: Record<DeathCause, string> = {
 	exhaustion: 'combat.deathCause.exhaustion',
 };
 
-/** Re-export of the ONE ability-id list — importers keep using `ABIL`. */
+/** Re-export of the ONE ability-id list, as `ABIL`. */
 export const ABIL: readonly Ability[] = ABILITY_IDS;
 /** The 18 SRD skills (id order) — for the custom-modifier target picker. */
-// the 18 skill ids from the ONE owner — snake-case post-E3, so the target values below are
-// `skill.animal_handling` (a stale kebab list here silently produced unmatched targets).
+// the 18 skill ids from the ONE owner — snake_case, so the target values below are
+// `skill.animal_handling` (a second list here could drift and name targets nothing matches).
 const SKILL_IDS = Object.keys(SKILL_ABILITY) as SkillId[];
 
 /** Targets a custom "+N" modifier can point at, grouped for a native <select> with optgroups. The

@@ -130,9 +130,9 @@
 			{#each diceTray.lines as line, index (index)}
 				<RollerLine {diceTray} {index} {line} roll={fire} />
 			{/each}
-			<!-- what belongs to the LINES rather than to the dice: a second line exists only when there
-			     IS damage (§3). How a crit DOUBLES is not here — it is a table's house rule, set once in
-			     Settings ▸ General, not something anyone clicks back and forth mid-roll. -->
+			<!-- what belongs to the LINES rather than to the dice: a second line exists only when
+			     there IS damage. How a crit DOUBLES is not here — it is a table's house rule, set
+			     once in Settings ▸ General, not something anyone clicks back and forth mid-roll. -->
 			{#if !hasDamage}
 				<div class="roller-extras">
 					<button type="button" class="roller-extra" onclick={diceTray.addDamageLine}>
@@ -142,10 +142,10 @@
 			{/if}
 		</div>
 
-		<!-- what the line can't answer for, as a band rather than a tooltip: the Roll button going muted
-		     says "you can't", and this says why (§10). A missing damage type reads the same way — the
-		     wavy underline says WHICH group, and a hover is no way to learn what an underline means —
-		     but muted and without the badge, because it stops nothing. -->
+		<!-- what the line can't answer for, as a band rather than a tooltip: the Roll button going
+		     muted says "you can't", and this says why. A missing damage type reads the same way —
+		     the wavy underline says WHICH group, and a hover is no way to learn what an underline
+		     means — but muted and without the badge, because it stops nothing. -->
 		{#if issue}
 			<div class="roller-blocked" class:warn={!issue.blocking}>
 				{#if issue.blocking}<span class="roller-blocked-badge">!</span>{/if}
@@ -157,9 +157,9 @@
 			</div>
 		{/if}
 
-		<!-- muted, never `disabled`: `roll()` commits the half-typed token first, and a disabled button
-		     takes no pointer events and moves no focus — so the blur that would have committed `2d6`
-		     never fired and no number of clicks could ever roll it. The band above says why when the
+		<!-- muted, never `disabled`: `roll()` commits the half-typed token first, and a disabled
+		     button takes no pointer events and moves no focus — so the blur that commits `2d6` would
+		     never fire and no number of clicks could ever roll it. The band above says why when the
 		     click genuinely cannot, which is a message a keyboard can reach; a `title` on a dead
 		     control is not. -->
 		<button

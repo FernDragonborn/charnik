@@ -4,7 +4,7 @@
 	// would do to the sheet underneath it.
 	//
 	// The article is not a third block down the column: it opens beside the grid, over the sheet,
-	// where it costs this column no height and leaves the diff visible while you read (ui.md §8). It
+	// where it costs this column no height and leaves the diff visible while you read (ui.md). It
 	// is the SAME WikiDetail the compendium renders — one article renderer, never a builder-only
 	// summary.
 	//

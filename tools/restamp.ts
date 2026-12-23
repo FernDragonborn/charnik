@@ -1,11 +1,11 @@
 /*
  * Re-stamp a content CSV's `#content-hash` (+ `updated_at`) after a HAND-EDIT — in place, WITHOUT
- * regenerating rows. Use this instead of re-running a converter when you've edited a content CSV by
- * hand (e.g. added an effect token to a feat): a converter re-run rewrites every row of every file it
- * owns, so it churns files you did not mean to touch and moves their `updated_at`, whereas this
- * touches only the two hash/date directive lines of the files you name. The converters no longer LOSE
- * anything on a re-run — each preserves what the source does not state (CONDEFF, BEAST-DATA) — but
- * "no longer loses" is not a reason to regenerate a file to change two lines.
+ * regenerating rows. Use this instead of re-running a converter when you've edited a content CSV
+ * by hand (e.g. added an effect token to a feat): a converter re-run rewrites every row of every
+ * file it owns, so it churns files you did not mean to touch and moves their `updated_at`, whereas
+ * this touches only the two hash/date directive lines of the files you name. The converters LOSE
+ * nothing on a re-run — each preserves what the source does not state — but that is not a reason
+ * to regenerate a file to change two lines.
  *
  * The stamping itself is the APP's own `restampText` (src/lib/content/restamp.ts) — the same function
  * the in-app drift pop-up calls — so a file stamped from the terminal and one stamped from the UI are

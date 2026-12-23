@@ -1,15 +1,15 @@
 /*
- * The ONE resolve stage, in DEPENDENCY order (closes A10 + the DAG deferred from EXPR-3): gather →
- * order value-WRITING tokens by what other tokens' guards/values READ (the graph + ordering live
- * in ./dependency-graph) → evaluate guards against the progressively-resolved state → expand
- * `apply_condition` (nested to a fixpoint, guard-checked) → emit the guard-stripped effect list
- * every consumer reads, plus the ability scores as traced, clamped `Computed`s (through the same
- * fold/clamp pipeline as every other stat).
+ * The ONE resolve stage, in DEPENDENCY order: gather → order value-WRITING tokens by what other
+ * tokens' guards/values READ (the graph + ordering live in ./dependency-graph) → evaluate guards
+ * against the progressively-resolved state → expand `apply_condition` (nested to a fixpoint,
+ * guard-checked) → emit the guard-stripped effect list every consumer reads, plus the ability
+ * scores as traced, clamped `Computed`s (through the same fold/clamp pipeline as every other
+ * stat).
  *
  * A genuine CYCLE (an effect whose condition depends on its own output — "+10 max HP while below
  * half HP") has no unique answer: it is a CONTENT BUG, detected in the graph order, surfaced as a
  * derive issue, and its writers degrade to inert notes — never an iterate-to-fixpoint loop
- * (plugins.md §8.4, PLAN "State model").
+ * (plugins.md §8.4).
  */
 import { ISSUE_KEY, grantsExtraAttack } from './token-parser';
 import { recordOf } from '../util/records';
@@ -86,8 +86,8 @@ function keptTokens(list: Inst[]): string[] {
 	return kept;
 }
 
-/** The resolved effect list (base effects first, expansions after — the B21 contract; ONE expansion
- *  per condition id, attributed to the first applier that survived). */
+/** The resolved effect list (base effects first, expansions after; ONE expansion per condition id,
+ *  attributed to the first applier that survived). */
 function assembleResolved(
 	active: ActiveEffect[],
 	insts: Inst[],
@@ -287,7 +287,7 @@ class Resolver {
 	}
 
 	/** Condemn writers of cyclic nodes BEFORE processing: no fixpoint iteration, ever — the token
-	 *  stays visible as an inert note and the cycle is named in content-health (SPEC10 channel). */
+	 *  stays visible as an inert note and the cycle is named in content-health. */
 	private condemnCyclicWriters(): void {
 		for (const inst of this.insts) {
 			if (inst.writeKey === null) continue;

@@ -1,13 +1,12 @@
 /*
- * The dice-roll subsystem of the Combat view-model: the dice tray the overlay mounts, the roll log,
- * and the roll-execution methods. Split out of CombatVM so the roll concern is one cohesive unit;
- * CombatVM composes it as `combat.journal` and the higher-level actions (attack/cast/action) call into
- * it. Pure dice math lives in #lib/rules/dice, and the tray's own model in #lib/dice/roller.
+ * The dice-roll subsystem of the Combat view-model: the dice tray the overlay mounts, the roll
+ * log, and the roll-execution methods. CombatVM composes it as `combat.journal` and the
+ * higher-level actions (attack/cast/action) call into it. Pure dice math lives in #lib/rules/dice,
+ * and the tray's own model in #lib/dice/roller.
  *
- * The builder half used to live here as loose fields (`dice`, `rollMod`, `rollAdvantage`) plus a
- * `pendingDamage` queue that the tray could neither show nor edit — which is UBUG-21. It is now one
- * `DiceTray`: a test line and, when there IS damage, a damage line, both made of the same
- * editable pills, built from ONE `RollSpec` — a roll site says what it wants rolled once.
+ * The builder half is one `DiceTray`: a test line and, when there IS damage, a damage line, both
+ * made of the same editable pills, built from ONE `RollSpec` — a roll site says what it wants
+ * rolled once.
  */
 import {
 	advantageFromSign,
@@ -44,10 +43,9 @@ import {
 const ROLL_LOG_MAX = 100;
 
 /**
- * ONE roll request, carrying the whole action: what it is called, the d20 test, the damage it deals
- * and how many instances it fires. A roll site describes what it wants rolled ONCE — an attack used
- * to arrive in two calls (`prefill` then `queueDamage`), and the second call's label was dropped on
- * the floor because the roll already had one.
+ * ONE roll request, carrying the whole action: what it is called, the d20 test, the damage it
+ * deals and how many instances it fires. A roll site describes what it wants rolled ONCE, an
+ * attack and its damage in one call, so one label names both.
  *
  * The advantage axis stays NUMERIC here: a roll site gets it from `netAdvantage(fx)`, arithmetic
  * over effects that sums and clamps. It becomes the named `AdvantageMode` — "how this roll was
@@ -120,7 +118,7 @@ const entryOf = ({
 });
 
 /** A roll's card, except on the phone: there the last-roll strip under the thumb already says the
- *  result, and a card over it says the same thing twice (PHONE-TOAST). */
+ *  result, and a card over it says the same thing twice. */
 export function announceRoll(rolled: RollLogEntry | RollLogEntry[]): void {
 	if (playLayout.current !== PLAY_LAYOUT.phone) toastRoll(rolled);
 }
@@ -352,10 +350,10 @@ export class RollJournal {
 	};
 
 	/**
-	 * UX-3: change how a roll that already landed was rolled. First tap rolls one more d20 and keeps
-	 * the better; every tap after that switches between advantage and disadvantage, which only picks
-	 * the OTHER die of the pair already on the table — so the toggle can never manufacture a better
-	 * result, and a mis-tap is one tap from corrected.
+	 * Change how a roll that already landed was rolled. First tap rolls one more d20 and keeps the
+	 * better; every tap after that switches between advantage and disadvantage, which only picks
+	 * the OTHER die of the pair already on the table — so the toggle can never manufacture a
+	 * better result, and a mis-tap is one tap from corrected.
 	 *
 	 * The player rolls first and amends only if the roll turns out to have been advantaged, which is
 	 * how tables actually play ("that has advantage" once the die is down) and is RAW-exact rather
@@ -364,9 +362,9 @@ export class RollJournal {
 	 * The record stays truthful: the amended entry says it was changed after the fact and names the
 	 * die that lost, the same shape the Savage Attacker reroll writes.
 	 */
-	/** Re-read a landed roll's d20 (UX-3). With no `mode` it CYCLES (the d20 pill's one tap);
-	 *  with one it sets that mode outright, which is what spending 2014 Inspiration for advantage
-	 *  does — the same amendment, arrived at deliberately rather than by tapping around the cycle. */
+	/** Re-read a landed roll's d20. With no `mode` it CYCLES (the d20 pill's one tap); with one it
+	 *  sets that mode outright, which is what spending 2014 Inspiration for advantage does — the
+	 *  same amendment, arrived at deliberately rather than by tapping around the cycle. */
 	amendAdvantage = (entry: RollLogEntry, mode?: AdvantageMode) => {
 		const revised = mode ? setAdvantage(entry, mode) : cycleAdvantage(entry);
 		if (!revised) return;
@@ -401,8 +399,9 @@ export class RollJournal {
 		if (!events.length) return;
 		const entries = eventEntries(events, Date.now());
 		this.log = [...entries, ...this.log].slice(0, ROLL_LOG_MAX);
-		// persisted like any other line: a paralysed character's auto-failed save is part of the record,
-		// and a line that lived only until the reload was the log quietly editing itself
+		// persisted like any other line: a paralysed character's auto-failed save is part of the
+		// record, and a line that lived only until the reload would be the log quietly editing
+		// itself
 		for (const entry of entries) this.persist?.(entry);
 	};
 }

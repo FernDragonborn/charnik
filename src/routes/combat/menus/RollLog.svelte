@@ -2,12 +2,11 @@
 	// The roll-log history menu (overlay.kind === 'log'). Reads the shared combat view-model's roll
 	// subsystem (combat.journal.log).
 	//
-	// Each entry is the SAME `RollRow` the toast mounts, not a lookalike: the log used to print the
-	// roller's internal `expr` plus a dimmed "drop d20(N)" line, so the surface you go to precisely
-	// to re-read a roll was the worst rendering of the four. The attacks one action made share a
-	// card, a column each, and every throw keeps its OWN live controls: amend this d20, reroll this
-	// damage. An action and what followed from it share a bracket instead of each sitting under its
-	// own rule.
+	// Each entry is the SAME `RollRow` the toast mounts, not a lookalike: the log is the surface
+	// you go to precisely to re-read a roll, so it renders it whole. The attacks one action made
+	// share a card, a column each, and every throw keeps its OWN live controls: amend this d20,
+	// reroll this damage. An action and what followed from it share a bracket instead of each
+	// sitting under its own rule.
 	import { combat } from '../combat-view-model.svelte';
 	import { playLayout } from '../play-layout.svelte';
 	import { ROLL_LAYOUT, rollToastModel } from '#lib/dice/roll-toast.ts';
@@ -111,11 +110,12 @@
 		>
 			{#each cards as card, j (j)}
 				{@const reroll = rerollIn(card)}
-				<!-- the log carries the same live controls as the Playbar, on EVERY roll and forever: tap the
-			     d20 to apply advantage after the fact, tap a damage pill marked with the reroll icon to reroll it. N2 Savage
-			     Attacker's offer is one of those pills — the label comes from the granting feature
-			     (combat.savageLabel), never hardcoded — instead of the bar that used to sit under the row,
-			     which could not say WHICH damage it meant once a roll has several parts. -->
+				<!-- the log carries the same live controls as the Playbar, on EVERY roll and
+				     forever: tap the d20 to apply advantage after the fact, tap a damage pill marked
+				     with the reroll icon to reroll it. Savage Attacker's offer is one of those pills
+				     — the label comes from the granting feature (combat.savageLabel), never
+				     hardcoded — because a control under the row could not say WHICH damage it means
+				     once a roll has several parts. -->
 				<RollRow
 					model={rollToastModel(card, $_)}
 					layout={ROLL_LAYOUT.log}
@@ -142,8 +142,8 @@
 					{#if phrases.length || back}
 						<div class="delta-line">
 							{#if phrases.length}<p class="delta">{phrases.join(' · ')}</p>{/if}
-							<!-- any act on the log can be taken back, and an older one takes back everything after
-						     it too, newest first (work/ui.md ▸ LOG-REWIND) -->
+							<!-- any act on the log can be taken back, and an older one takes back
+							     everything after it too, newest first -->
 							{#if back}
 								<button
 									class="icon-button take-back"

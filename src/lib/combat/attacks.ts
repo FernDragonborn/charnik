@@ -1,6 +1,6 @@
 /*
  * Weapon/unarmed attack rows for the Combat view: parse a damage string, fold a weapon's own magic
- * bonus, and build the attack list from equipped inventory. Pure. Split out of combat/helpers.ts.
+ * bonus, and build the attack list from equipped inventory. Pure.
  */
 import type { Ability } from '#lib/rules/core.ts';
 import { matchesTarget } from '#lib/effects/facts.ts';
@@ -107,18 +107,18 @@ export interface Attack {
 	nameKey?: string;
 	toHit: number;
 	/** The structured damage the roll path rolls — one entry per damage type, each rolled + shown
-	 *  separately (BUG-DMG-1). The ability/magic mod is folded into the first (primary) part only. */
+	 *  separately. The ability/magic mod is folded into the first (primary) part only. */
 	damageParts: DamagePart[];
 	/** The tags behind the row's kind line — worded by `attackMeta`, because what a tag is CALLED is a
 	 *  catalog entry and this row is built with no locale. */
 	meta: AttackMeta;
-	/** §A/§B the weapon's tag NAMES, which the roll path matches a scoped effect against — Archery
+	/** The weapon's tag NAMES, which the roll path matches a scoped effect against — Archery
 	 *  (attack:ranged) and GWF (min_die:damage:two_handed,melee) read these. */
 	scopes: string[];
-	/** FINESSE-ABILITY — present only when the weapon HAS the choice, which is what the row renders a
-	 *  STR/DEX control from: `ability` is what this attack resolved with, `kindId` is where an answer
-	 *  is written. A weapon with no choice to make carries nothing, so the control cannot appear where
-	 *  pressing it would mean nothing. */
+	/** Present only when the weapon HAS the choice, which is what the row renders a STR/DEX control
+	 *  from: `ability` is what this attack resolved with, `kindId` is where an answer is written. A
+	 *  weapon with no choice to make carries nothing, so the control cannot appear where pressing
+	 *  it would mean nothing. */
 	finesse?: { kindId: string; ability: Ability };
 	/** The extra attacks this weapon's properties let the character make this turn — Light's with a
 	 *  second Light weapon in hand, Cleave's on a hit. Each is offered BESIDE the row, never rolled
@@ -128,8 +128,8 @@ export interface Attack {
 	 *  path adds to whatever the sheet's effects say. Each is on the row as a note. Omitted when
 	 *  there are none. */
 	rollModes?: AttackRollMode[];
-	/** D9 provenance — a magic weapon's own bonus folded into THIS attack ("+1 attack & damage"),
-	 *  or a visible degrade note for a bonus v1 can't fold yet (dice / expression). Read through
+	/** Provenance — a magic weapon's own bonus folded into THIS attack ("+1 attack & damage"), or a
+	 *  visible degrade note for a bonus the row cannot fold (dice / expression). Read through
 	 *  `attackNotes`. Omitted when the row has nothing to explain. */
 	notes?: AttackNote[];
 }
@@ -150,9 +150,10 @@ export function weaponBonus(
 ): {
 	attack: number;
 	damage: number;
-	/** D9-tail: typed extra damage a magic weapon adds as its OWN part(s) — a flaming sword's
-	 *  `flat_bonus:damage:fire+1d6`. Rolled + shown separately, never given the ability mod. Omitted
-	 *  (undefined) when there are none, so a plain weapon's return stays `{attack, damage}`. */
+	/** Typed extra damage a magic weapon adds as its OWN part(s) — a flaming sword's
+	 *  `flat_bonus:damage:fire+1d6`. Rolled + shown separately, never given the ability mod.
+	 *  Omitted (undefined) when there are none, so a plain weapon's return stays `{attack,
+	 *  damage}`. */
 	extraParts?: DamagePart[];
 	notes?: AttackNote[];
 } {
@@ -220,9 +221,9 @@ interface AttackMeta {
 	properties: [name: string, value: string][];
 	/** The rows that say what the weapon's plain properties do, for each one a pack describes. */
 	propertyRows: WeaponPropertyRow[];
-	/** The weapon's mastery property, set ONLY when this character has drilled this kind of
-	 *  weapon — RAW the property does nothing until a feature unlocks it, so a row that printed it
-	 *  unconditionally would be offering something the character cannot do (MASTERY-HALF). */
+	/** The weapon's mastery property, set ONLY when this character has drilled this kind of weapon
+	 *  — RAW the property does nothing until a feature unlocks it, so a row that printed it
+	 *  unconditionally would be offering something the character cannot do. */
 	mastery?: WeaponMastery;
 }
 
@@ -269,14 +270,14 @@ function metaTags(
 }
 
 /**
- * §A: the flat character-level bonuses this weapon's `attack` (or `damage`) actually takes — the
- * scoped ones whose every scope part matches (Archery `attack:ranged+2`, a Rage `damage.melee,str+2`),
- * the unscoped ones, and the group targets that fan out to this key (2024 exhaustion's `d20_tests-2`).
- * Only LITERAL `add` amounts fold; dice and expression bonuses ride the roll path and are said as
- * notes, because a row cannot print a die.
+ * The flat character-level bonuses this weapon's `attack` (or `damage`) actually takes — the
+ * scoped ones whose every scope part matches (Archery `attack:ranged+2`, a Rage
+ * `damage.melee,str+2`), the unscoped ones, and the group targets that fan out to this key (2024
+ * exhaustion's `d20_tests-2`). Only LITERAL `add` amounts fold; dice and expression bonuses ride
+ * the roll path and are said as notes, because a row cannot print a die.
  *
- * BOTH axes go through here so the row and the tap cannot disagree: the damage half used to fold
- * nowhere, so a raging barbarian's row printed a number two lower than the same row rolled.
+ * BOTH axes go through here so the row and the tap cannot disagree about a raging barbarian's
+ * damage.
  */
 function scopedFlatBonus(
 	facts: CharacterSheet['facts'],
@@ -306,11 +307,11 @@ function scopedFlatBonus(
 
 /**
  * The Unarmed Strike row. A melee attack that carries no weapon properties, so it reads the SAME
- * melee-scoped bonuses a weapon does — it is one of the attacks a scope names, and leaving it out made
- * a character's fists the one melee attack a melee bonus skipped. Its damage is `1 + STR` by the book.
- * It carries the ability it resolved from as a scope like any weapon — which is what makes 2024's
- * "with either a weapon or an Unarmed Strike" fall out — and that is Strength unless a feature lets
- * it be Dexterity (Martial Arts).
+ * melee-scoped bonuses a weapon does — it is one of the attacks a scope names, and leaving it out
+ * would make a character's fists the one melee attack a melee bonus skips. Its damage is `1 + STR`
+ * by the book. It carries the ability it resolved from as a scope like any weapon — which is what
+ * makes 2024's "with either a weapon or an Unarmed Strike" fall out — and that is Strength unless
+ * a feature lets it be Dexterity (Martial Arts).
  */
 function unarmedStrike(
 	character: Character,
@@ -435,8 +436,8 @@ export function computeAttacks(
 	// its to-hit (RAW). Grants come from the character's classes; lenient — a class (or set of
 	// classes) that declares no weapon_profs stays proficient with everything.
 	const weaponGrants = weaponProfGrants(character.build.classes, sheet.facts, graph);
-	// the weapon kinds this character has drilled (MASTERY-HALF) — by the BASE row's id, because that
-	// is the kind: a +1 Greataxe is still a Greataxe
+	// the weapon kinds this character has drilled — by the BASE row's id, because that is the kind:
+	// a +1 Greataxe is still a Greataxe
 	const masteries = new Set(character.build.masteries ?? []);
 	const propertyRows = weaponPropertyRows(graph, character.system);
 	const { wielded, isPaired } = wieldedWeapons(character, graph);
@@ -447,15 +448,15 @@ export function computeAttacks(
 		const { ability, mod, rules, finesse } = swingOf(character, sheet, w, wieldedScopes);
 		const proficient = isWeaponProficient(weaponGrants, weaponCategoryOf(item.tags), row.id);
 		// a magic weapon's OWN effect tokens fold into THIS attack only (a +1 sword must not grant
-		// +1 to every attack — so it can't ride gatherEffects/global facts). v1 folds LITERAL
+		// +1 to every attack — so it can't ride gatherEffects/global facts). It folds LITERAL
 		// flat_bonus:attack / flat_bonus:damage; a dice / expression bonus (a flaming +1d6) needs
 		// the roll path or a ctx and degrades to a VISIBLE note, never a silent drop.
-		// RAW, both editions: a magic item that REQUIRES attunement confers nothing until it is attuned.
-		// The weapon's own bonus never reaches the global facts (D9 keeps it on this row), so the gate
-		// the gather applies to every other item has to be applied here too — and SAID, because an
-		// inactive +1 is indistinguishable from a weapon that never had one.
+		// RAW, both editions: a magic item that REQUIRES attunement confers nothing until it is
+		// attuned. The weapon's own bonus never reaches the global facts (it stays on this row), so
+		// the gate the gather applies to every other item has to be applied here too — and SAID,
+		// because an inactive +1 is indistinguishable from a weapon that never had one.
 		const own = ownWeaponBonus(row.data.effects, item, inv);
-		// §A: character-level weapon-category-scoped attack bonuses (Archery → ranged weapons) fold
+		// character-level weapon-category-scoped attack bonuses (Archery → ranged weapons) fold
 		// into THIS weapon's to-hit only when it carries the matching category tag.
 		// a tag NAME is an effect scope — one vocabulary, so `mastery:nick` scopes as `mastery`
 		// …and so is the weapon's own id, which is what lets a bonus name ONE weapon
@@ -502,8 +503,8 @@ export function computeAttacks(
 			templateNote,
 			damageNote,
 		].filter((n) => n !== undefined);
-		// the character-level damage bonuses land on the PRIMARY part, where RAW puts them and where the
-		// roll path puts them too — the row and the tap now read the same number
+		// the character-level damage bonuses land on the PRIMARY part, where RAW puts them and
+		// where the roll path puts them too — the row and the tap read the same number
 		const baseParts = (parts.length ? parts : [{ pool: {}, mod: 0, type: '' }]).map((p, i) =>
 			i === 0
 				? {

@@ -66,8 +66,8 @@ export interface SheetRollsHost {
 }
 
 /** WHICH effects a roll picks up: its effect key (`save.dex`, `skill.stealth`, `attack`), and the
- *  scopes that narrow which of the matching ones apply. A bare string is the common case — a key with
- *  nothing to narrow — so most call sites read exactly as they did before scopes existed. */
+ *  scopes that narrow which of the matching ones apply. A bare string is the common case — a key
+ *  with nothing to narrow — so most call sites pass one. */
 export type RollTarget = string | { key: string; scopes?: Set<string> };
 
 /** Somebody waiting on the next roll the tray makes. */
@@ -345,10 +345,11 @@ export class SheetRolls {
 			});
 		});
 		this.host().journal.recordRolls(entries);
-		// N2 Savage Attacker: does THIS weapon damage qualify for a reroll? The offer itself is not
-		// attached to the toast — a toast expires mid-decision, so it announces and the always-visible
-		// Playbar (and the log, forever) carries the control, as the ↻ on the damage pill it rerolls.
-		// A multi-strike action arms on its FIRST strike, like a volley through the tray does.
+		// Savage Attacker: does THIS weapon damage qualify for a reroll? The offer itself is not
+		// attached to the toast — a toast expires mid-decision, so it announces and the
+		// always-visible Playbar (and the log, forever) carries the control, as the ↻ on the damage
+		// pill it rerolls. A multi-strike action arms on its FIRST strike, like a volley through
+		// the tray does.
 		const first = entries[0];
 		const savage = this.savageOffer(parts[0], first?.damage);
 		if (savage && first?.at !== undefined)
@@ -395,8 +396,9 @@ export class SheetRolls {
 	/** The effects and damage parts an attack rolls with — shared by the tap, the tray and the action
 	 *  executor, so the three can never disagree about what a weapon actually swings for. */
 	private attackSpec(at: Attack, ownTurn = true) {
-		// §A/§B: pass this weapon's category tags so a scoped effect (GWF's min_die on two-handed melee
-		// damage) applies only to matching weapons; unscoped effects (Bless, Rage) apply regardless.
+		// pass this weapon's category tags so a scoped effect (GWF's min_die on two-handed melee
+		// damage) applies only to matching weapons; unscoped effects (Bless, Rage) apply
+		// regardless.
 		const scopes = new Set(at.scopes);
 		if (ownTurn) scopes.add('own_turn');
 		const sheetFx = this.effectsFor('attack', scopes);
@@ -434,8 +436,8 @@ export class SheetRolls {
 		dmgRolls: TypedRoll[] | undefined,
 	): { spec: DamagePartSpec; roll: TypedRoll } | null {
 		const primaryRoll = dmgRolls?.[0];
-		// there must be DICE to reroll — a flat-damage attack (Unarmed Strike) now rolls and toasts its
-		// damage too, so "damage was rolled" no longer implies "dice were rolled" for this caller
+		// there must be DICE to reroll — a flat-damage attack (Unarmed Strike) rolls and toasts its
+		// damage too, so "damage was rolled" does not imply "dice were rolled" for this caller
 		if (!primary || !primaryRoll || Object.keys(primary.dice).length === 0) return null;
 		const label = this.host().sheet?.facts.damageReroll[0]?.source;
 		if (!label || this.savageUsedRound === this.host().round) return null;
@@ -452,9 +454,9 @@ export class SheetRolls {
 	 * flat modifier is identical on both sides and would only flatten the difference — and the kept
 	 * set is re-assembled with the effect dice that never moved.
 	 *
-	 * ponytail: a CRIT's twin of a Bless die carries `DIE_ROLE.crit`, so the split below counts it
-	 * with the weapon's dice. Fixing it wants the twin to remember which role it doubled; nothing
-	 * else needs that, and the case is a crit and an effect die and this feat at once.
+	 * a CRIT's twin of a Bless die carries `DIE_ROLE.crit`, so the split below counts it with the
+	 * weapon's dice. Fixing it wants the twin to remember which role it doubled; nothing else
+	 * needs that, and the case is a crit and an effect die and this feat at once.
 	 */
 	savageReroll = () => {
 		const p = this.savagePending;
@@ -485,8 +487,8 @@ export class SheetRolls {
 		const revised: RollLogEntry = {
 			...entry,
 			damage: [keep, ...(entry.damage ?? []).slice(1)],
-			// an amendment, not a note: overwriting `note` used to destroy whatever provenance the roll
-			// already carried (an upcast's "8d6 base + 1d6 @ slot 4")
+			// an amendment, not a note: overwriting `note` would destroy whatever provenance the
+			// roll already carries (an upcast's "8d6 base + 1d6 @ slot 4")
 			amendments: [
 				...(entry.amendments ?? []),
 				{

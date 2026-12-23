@@ -1,8 +1,8 @@
 <script lang="ts">
 	// Adding equipment. 773 items, so the same shape as the spell picker: category is the list's
-	// STRUCTURE (ui.md §4), sections start collapsed, and the toggle on the left carries the item
-	// while the row body opens its article. A second click puts it back — no confirm step over an act
-	// that is already one click to undo. Quantity and equipping stay on the sheet's own row.
+	// STRUCTURE (ui.md), sections start collapsed, and the toggle on the left carries the item
+	// while the row body opens its article. A second click puts it back — no confirm step over an
+	// act that is already one click to undo. Quantity and equipping stay on the sheet's own row.
 	import { _ } from '#lib/i18n/index.ts';
 	import { build } from '../build-view-model.svelte';
 	import { rowDetail } from '../rows';
@@ -17,8 +17,8 @@
 
 	let query = $state('');
 	let previewId = $state('' as string | null);
-	// the picker opens showing everything: a filter that starts narrowed hides rows the player never
-	// asked to hide (ui.md §4 — structure, not a filter, is what a list is grouped by)
+	// the picker opens showing everything: a filter that starts narrowed hides rows the player
+	// never asked to hide (ui.md — structure, not a filter, is what a list is grouped by)
 	let from = $state(WHOLE_BAND.from);
 	let to = $state(WHOLE_BAND.to);
 

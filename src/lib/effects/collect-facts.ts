@@ -29,9 +29,9 @@ import type {
 
 /**
  * Builds the typed-facts object in ONE pass over the resolved effect list. State (the facts + the
- * dedup pools/sets) lives in fields so each effect KIND is a small handler — was one complexity-76
- * for/for/switch. Numeric values (incl. L2 expressions) resolve HERE, once — a resolution failure
- * becomes an `error` fact + an `issues` entry, never a silent drop.
+ * dedup pools/sets) lives in fields so each effect KIND is a small handler. Numeric values (incl.
+ * L2 expressions) resolve HERE, once — a resolution failure becomes an `error` fact + an `issues`
+ * entry, never a silent drop.
  */
 class FactsCollector {
 	private readonly facts = emptyFacts();
@@ -60,7 +60,7 @@ class FactsCollector {
 		this.collectOtherFact(p, eff, token);
 	}
 
-	// B13 exhaustiveness: a KNOWN kind whose target no consumer reads would fold onto nothing and
+	// Exhaustiveness: a KNOWN kind whose target no consumer reads would fold onto nothing and
 	// vanish silently (`flat_bonus:armorclass+1`). The derive that owns the consumers passes a
 	// validator over the CLOSED-vocab targets; an unsupported one is kept inert AND surfaced as an
 	// issue (content-health) instead of dropped. Returns true = the token was rejected + reported.
@@ -122,7 +122,7 @@ class FactsCollector {
 		const v = resolveEffectValue(p, ctxOf(this.ctx, eff));
 		const fact: NumericFact = { target: p.target, op, layer: eff.layer, source: eff.source, token };
 		if (eff.origin !== undefined) fact.origin = eff.origin;
-		if (p.scope) fact.scope = p.scope; // §A: scoped per-weapon in computeAttacks
+		if (p.scope) fact.scope = p.scope; // scoped per-weapon in computeAttacks
 		if (v.amount !== undefined) fact.amount = v.amount;
 		else if (v.diceFormula && op === 'add') fact.diceFormula = v.diceFormula;
 		else if (v.diceFormula) fact.error = 'an override cannot be a dice value';
@@ -164,7 +164,7 @@ class FactsCollector {
 			list.push({
 				target: p.target,
 				value: p.amount,
-				...(p.scope ? { scope: p.scope } : {}), // §B per-weapon scope (GWF)
+				...(p.scope ? { scope: p.scope } : {}), // per-weapon scope (GWF)
 			});
 		return true;
 	}
@@ -307,7 +307,7 @@ class FactsCollector {
 
 	private pushRoll(p: ParsedEffect, eff: ActiveEffect, token: string): void {
 		// resolve the expr to a dice formula (or a flat number = a constant roll) for a rollable
-		// chip; dedupe by (id, source) like A11. An unresolvable expr → an issue, skipped.
+		// chip; dedupe by (id, source). An unresolvable expr → an issue, skipped.
 		if (!p.target || !p.valueExpr) return;
 		const rv = resolveEffectValue(p, ctxOf(this.ctx, eff));
 		const formula = rv.diceFormula ?? (rv.amount !== undefined ? String(rv.amount) : undefined);

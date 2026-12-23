@@ -1,8 +1,7 @@
 /*
- * The Combat view-model: all reactive state ($state), derived values ($derived) and
- * actions for the sheet, in one typed class. A single shared instance (`combat`) is
- * imported by +page.svelte and the area components, so they operate on one state without
- * prop-drilling. Split out of the old monolithic combat/+page.svelte — behaviour unchanged.
+ * The Combat view-model: all reactive state ($state), derived values ($derived) and actions for
+ * the sheet, in one typed class. A single shared instance (`combat`) is imported by +page.svelte
+ * and the area components, so they operate on one state without prop-drilling.
  *
  * Methods are arrow-function fields so they can be destructured / passed to markup with the
  * correct `this`. Pure helpers live in #lib/combat/helpers.
@@ -196,7 +195,7 @@ export class CombatVM {
 	openDice = (...a: Parameters<MenuOverlay['openDice']>) => this.menus.openDice(...a);
 	registerTray = () => this.menus.registerTray();
 	/** Roll semantics (effect pickup, forced outcomes, the attack roll, Savage Attacker) — see
-	 *  rolls.svelte.ts. */
+	 *  sheet-rolls.svelte.ts. */
 	rolls = new SheetRolls(() => this);
 	/* The roll verbs stay ON the view-model: every panel and the behavioural tests call them here,
 	   and casting reads `effectsFor`/`openRoll` through the same names (ui.md ▸ Splitting a large view). */
@@ -266,10 +265,10 @@ export class CombatVM {
 		return this.character?.play.round ?? 0;
 	}
 	/** Pools that come back at dawn / at dusk — each gates its own control in the time bar, so a
-	 *  character with no such pool never sees a button that would do nothing. The STEPS are not gated
-	 *  the same way: passing time always advances the round counter and always expires whatever is
-	 *  ticking, so the control is never a no-op — and a bar that appeared and vanished as buffs came
-	 *  and went was a control the player could not ask for when they wanted it. */
+	 *  character with no such pool never sees a button that would do nothing. The STEPS are not
+	 *  gated the same way: passing time always advances the round counter and always expires
+	 *  whatever is ticking, so the control is never a no-op — and a bar that appeared and vanished
+	 *  as buffs come and go would be a control the player could not ask for when they want it. */
 	hasDawnPool = $derived(this.resources.hasBoundaryPool('dawn'));
 	hasDuskPool = $derived(this.resources.hasBoundaryPool('dusk'));
 
@@ -315,7 +314,7 @@ export class CombatVM {
 	/** The rolls and spend-options features give — see granted-actions.svelte.ts. */
 	granted: GrantedActions = new GrantedActions(() => this);
 
-	/** The N2 action executor — spend-options, action verbs, and the two event boundaries. */
+	/** The action executor — spend-options, action verbs, and the two event boundaries. */
 	executor = new ActionExecutor(() => this);
 	/* These stay ON the view-model — SHEET verbs, not a subsystem's API; panels and tests call them. */
 	activateResourceOption = (...args: Parameters<ActionExecutor['activateResourceOption']>) =>
@@ -392,7 +391,7 @@ export class CombatVM {
 			: [],
 	);
 
-	/** Effects & conditions (catalog, durations, exhaustion) — see effects.svelte.ts. */
+	/** Effects & conditions (catalog, durations, exhaustion) — see effects-editor.svelte.ts. */
 	effects = new EffectsEditor(() => this);
 	/** Experience points, where this character counts them — see experience.svelte.ts. */
 	experience = new Experience(() => this);

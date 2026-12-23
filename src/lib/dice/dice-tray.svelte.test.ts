@@ -214,8 +214,9 @@ describe('editing pills', () => {
 	});
 
 	it('a damage part made only of EFFECT dice is still damage', () => {
-		// `dealsDamage` is asked after the effects fold in: a `+1d6` rider on a weapon whose own damage
-		// folds to zero (Unarmed Strike at STR 8, a Net at modifier 0) had no damage line at all
+		// `dealsDamage` is asked after the effects fold in: a `+1d6` rider on a weapon whose own
+		// damage folds to zero (Unarmed Strike at STR 8, a Net at modifier 0) still has its damage
+		// line
 		diceTray.prefill({
 			label: 'Strike',
 			test: { dice: { 20: 1 }, mod: 5 },
@@ -371,8 +372,8 @@ describe('prefill', () => {
 			ROLLER_ROLE.test,
 			ROLLER_ROLE.damage,
 		]);
-		// the damage half is real pills — a d6 added there goes to the DAMAGE and not to the d20, which
-		// is the whole of UBUG-21. It lands after the type pill, so it inherits `slashing`.
+		// the damage half is real pills — a d6 added there goes to the DAMAGE and not to the d20.
+		// It lands after the type pill, so it inherits `slashing`.
 		diceTray.focus = 1;
 		diceTray.addDie(6);
 		expect(damageParts(diceTray.lines[1] as RollerLine)).toMatchObject([
@@ -388,8 +389,8 @@ describe('prefill', () => {
 	});
 
 	it("carries the label's ICU VALUES into the entry it rolls, not only its key", () => {
-		// a numbered strike's name is a key plus its numbers; the tray used to forward the key alone, so
-		// the recorded row asked the catalog for a numbering frame with no numbers in it
+		// a numbered strike's name is a key plus its numbers; forwarding the key alone would have
+		// the recorded row ask the catalog for a numbering frame with no numbers in it
 		diceTray.prefill({
 			label: 'Unarmed Strike 1/2',
 			labelKey: 'combat.log.attackNumbered',

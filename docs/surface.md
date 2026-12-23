@@ -395,39 +395,39 @@ A shared class lives in exactly ONE place. Reuse before making a scoped lookalik
 | **CharacterTransferButtons** | — | Every character out as one file, and a file of them back in. |
 | **Chip** | `active`, `onclick`, `children` | A filter / tag chip. |
 | **ClassPicker** | `value`, `options`, `onChange` |  |
-| **CollisionManager** | — | Collision resolution (collisions.json, PLAN invariant). |
+| **CollisionManager** | — | Collision resolution (collisions.json). |
 | **CommandPalette** | — |  |
 | **ConfirmDialog** | `ask`, `title`, `message`, `confirmLabel`, `danger`, `onConfirm`, `onCancel` | The confirm dialog: an explicit yes before something that cannot be taken back. |
 | **ContentHealth** | — | Content-health diagnostics — surfaces the loader's findings to the USER (not just the dev |
-| **ContentMetaModal** | `issues`, `onFillAndSave`, `onSkip`, `onNeverAsk` | Full-screen, dark-backdrop modal that reviews content files with missing metadata (DATA-VER-1). |
+| **ContentMetaModal** | `issues`, `onFillAndSave`, `onSkip`, `onNeverAsk` | Full-screen, dark-backdrop modal that reviews content files with missing metadata. |
 | **D20Face** | `total`, `tone`, `lands` |  |
 | **DamageIcon** | `type`, `size` | A damage type's glyph. |
 | **DataConflictDialog** | `rows`, `currentPath`, `targetPath`, `onPickAnother`, `onRepoint`, `onMerge`, `onclose` | Shown when the folder chosen for a data move ISN'T empty (an automatic move needs an empty one). |
 | **DataMigrationDialog** | `title`, `detail`, `note`, `newDir`, `left`, `reason`, `retrying`, `onRetry`, `onReveal`, `onclose` | The result of a data-folder move that did not simply succeed. |
 | **DefenseStrip** | `sheet`, `graph`, `system`, `showArmorClass` |  |
-| **DiagnosticsModal** | `onDismiss` | The bug report (audit DIAG-1): one field for what happened and one button that opens a GitHub |
+| **DiagnosticsModal** | `onDismiss` | The bug report: one field for what happened and one button that opens a GitHub issue already |
 | **DialogShell** | `titleId`, `title`, `ask`, `sub`, `subIsPath`, `subtitle`, `width`, `bottom`, `initialFocus`, `onDismiss`, `onEscape`, `children` | The shared dialog shell: full-screen backdrop, the centred `.dialog` panel, and its head — the |
 | **DiceIcon** | `size` | The dice-roll glyph: a d20 (icosahedron, top-down) with a small d4 (tetrahedron) tucked at its |
 | **DraftsPane** | `graph`, `onResume`, `onResolveOrphans` | Pending-drafts list — the full-width pane that replaces the editing block in the compendium right |
 | **EditableTitle** | `value`, `placeholder` | The article title field shown in edit/translate mode. |
 | **EditContentForm** | `type`, `onsave`, `oncancel`, `resumeGuid`, `resumeDraft`, `editRow`, `ondelete` | Homebrew authoring — the compendium article, but its fields are editable. |
 | **EditContentFormHost.test-host** | `onsave` | The compendium's shape around the form: `onsave` flips the `{#if}` that holds it, so the form is |
-| **EntryList** | `groups`, `selectedId`, `onselect`, `searchValue`, `searchPlaceholder`, `showEdition`, `emptyHint`, `filters`, `leading`, `trailing` | Left-pane list (d-spellmgr design): search + optional filter chips + grouped rows. |
+| **EntryList** | `groups`, `selectedId`, `onselect`, `searchValue`, `searchPlaceholder`, `showEdition`, `emptyHint`, `filters`, `leading`, `trailing` | Left-pane list: search + optional filter chips + grouped rows. |
 | **EyeIcon** | `on` | The open/closed eye glyph, in `currentColor` — shared by EyeToggle (the spellbook show-on-sheet |
-| **EyeToggle** | `on`, `title`, `onclick` | Show-on-sheet toggle (d-spellmgr `.ic.eye`): open eye = on the sheet, closed = hidden. |
+| **EyeToggle** | `on`, `title`, `onclick` | Show-on-sheet toggle: open eye = on the sheet, closed = hidden. |
 | **FacetChips** | `type`, `graph`, `picks` | What the list is narrowed by, over the list itself: each one a press from gone. |
 | **FacetMenu** | `type`, `pool`, `graph`, `picks`, `shown`, `books`, `onshow` | The filters of one kind of article behind one press: every facet the list can be narrowed by, |
 | **FileCompare** | `left`, `right`, `groups`, `keepsLabel`, `toggleLabel` | One side of a compared file: when it was written, and anything else worth a glance. |
 | **GeneralSettings** | — |  |
 | **GenericHead** | `detail`, `editable`, `draft`, `titleAside` |  |
-| **HashDriftModal** | `items`, `onUpdate`, `onSkip`, `onNeverAsk` | The DATA-DRIFT question (DATA-VER-1): a file's body no longer matches its recorded |
+| **HashDriftModal** | `items`, `onUpdate`, `onSkip`, `onNeverAsk` | The DATA-DRIFT question: a file's body no longer matches its recorded #content-hash, i.e. |
 | **Icon** | `name`, `size`, `fill`, `label` | The app's icon set: Lucide (ISC), one component so a caller writes `<Icon name="x" />` and never |
 | **InstalledPack** | `pack`, `entry`, `expanded`, `head` | An installed pack on its row in the list of books: its own actions behind ⋯, and under the row |
 | **LangSwitcher** | — | The one canonical language switcher — reused everywhere (topbar, dialogs) so it looks and behaves |
 | **LanguagePicker** | `value`, `locales`, `allowAdd`, `accent` |  |
 | **LinkedRows** | `parent`, `graph`, `locale`, `onopen`, `onadd` | The linked half of an article that owns a second table (`linked-tables.ts` says which): the |
 | **Loading** | `message`, `error` | Full-view loading screen shown while the sheet/content is being loaded (the derive can take a |
-| **MissingContentModal** | — | The rules are gone (REL-4). |
+| **MissingContentModal** | — | The rules are gone. |
 | **MonsterHead** | `detail`, `monster`, `editable`, `draft`, `titleAside` |  |
 | **NoCharacter** | `body` | Shared empty state for the play views (Combat / Spellbook) and the roster when there's no character — |
 | **NumberPad** | `typed`, `signed` | One pad for every amount under a finger (`internals/ui.md` ▸ A narrow window): the hit points, |
@@ -436,13 +436,13 @@ A shared class lives in exactly ONE place. Reuse before making a scoped lookalik
 | **PackProblems** | — | What went wrong with the packs, between the list whose rows act on them and the panel that adds |
 | **PackTranslationBackups** | `pack`, `backups`, `onRestored` | The way back out of `content-backups/`, under the pack whose files a run copied aside before it |
 | **PackUndoDialog** | `pack`, `onChoose`, `onCancel` | "Undo this update" asks what becomes of what the player changed in the pack since the update: |
-| **PackUpdatesSettings** | — | Settings ▸ Updates — content packs (docs/plan.md · REL-4). |
+| **PackUpdatesSettings** | — | Settings ▸ Updates — content packs (docs/internals/packs.md). |
 | **Pin** | `on`, `title`, `onclick` | Pin toggle: a filled star is in Mine, an outline one is not. |
-| **PluginConsentDialog** | `plugin`, `codeChanged`, `neededFor`, `onAccept`, `onCancel` | Plugin consent: asked before a plugin is FIRST enabled, and again whenever its code hash changed |
+| **PluginConsentDialog** | `plugin`, `codeChanged`, `neededFor`, `onAccept`, `onCancel` | Plugin consent: asked before a plugin is FIRST enabled, and again whenever its code hash |
 | **PluginNeeds** | `issues` | The plugins a sheet counts on and is not getting, said where the sheet is read. |
-| **PluginsSettings** | — | Settings ▸ Plugins — the L3 sandbox lifecycle UI (docs/internals/plugins.md §6): discovered plugin list |
+| **PluginsSettings** | — | Settings ▸ Plugins — the L3 sandbox lifecycle UI (docs/internals/plugins.md §6): discovered |
 | **Portrait** | `source`, `size`, `alt` | A character's face, wherever a character is shown. |
-| **PreparedCaps** | `tallies` | A18-tail: the ONE prepared-spell cap readout, shared by the combat spells panel and the spellbook |
+| **PreparedCaps** | `tallies` | The ONE prepared-spell cap readout, shared by the combat spells panel and the spellbook so |
 | **RollButton** | `formula`, `label`, `variant`, `title`, `children` | The one shared roll affordance. |
 | **Roller** | `diceTray`, `onroll` | The dice tray — the whole of what a roll looks like while you are building it, and the app's |
 | **RollerLine** | `diceTray`, `index`, `line`, `roll` | ONE line of the dice tray: the role stripe, the pills, the caret, the suggestion menu that |
@@ -452,7 +452,7 @@ A shared class lives in exactly ONE place. Reuse before making a scoped lookalik
 | **SchemaDiscardDialog** | `drafts`, `unreadable`, `onDiscard`, `onKeep` |  |
 | **SegmentedChoice** | `label`, `choices`, `value`, `onpick` | One of several, joined: the shape itself says that taking one lets go of the other. |
 | **SlotPips** | `full`, `spent`, `title`, `onpick` | A spell-slot pool as pips: the ones left lit, the spent ones dim. |
-| **SourceManager** | — | Two-dimensional source filtering (PLAN invariant): a row shows iff its FILE is enabled AND its |
+| **SourceManager** | — | Two-dimensional source filtering: a row shows iff its FILE is enabled AND its SOURCE tag is |
 | **SpellHead** | `detail`, `spell`, `editable`, `draft`, `titleAside` |  |
 | **StorageSettings** | — | Where Charnik keeps your data (characters + content). |
 | **Switch** | `on`, `lock`, `title`, `onclick` |  |
@@ -727,7 +727,7 @@ A shared class lives in exactly ONE place. Reuse before making a scoped lookalik
 ### `src/lib/actions/countClipped.ts`
 
 - `const CLIP_COUNTED` — A child the row counts when it cannot be seen whole.
-- `const countClipped` — * Reports how many of a sideways-scrolling row's counted children are out of sight, past either * edge (P27's "+N ›").
+- `const countClipped` — * Reports how many of a sideways-scrolling row's counted children are out of sight, past either * edge (the "+N ›").
 
 ### `src/lib/actions/detailsMenu.ts`
 
@@ -776,7 +776,7 @@ A shared class lives in exactly ONE place. Reuse before making a scoped lookalik
 
 ### `src/lib/actions/phoneDrawer.ts`
 
-- `const phoneDrawer` — * A surface that opens as a drawer along the phone's bottom edge (PHONE-DRAWER): drawn down by a * finger from its to…
+- `const phoneDrawer` — * A surface that opens as a drawer along the phone's bottom edge: drawn down by a finger from its * top it follows an…
 
 ### `src/lib/actions/playFromStart.ts`
 
@@ -841,7 +841,7 @@ A shared class lives in exactly ONE place. Reuse before making a scoped lookalik
 ### `src/lib/actions/trapFocus.ts`
 
 - `const FOCUSABLE` — Elements that can hold keyboard focus — the tab ring a trapped dialog cycles within, and the * question `provenance` …
-- `const trapFocus` — * Trap keyboard focus inside a modal dialog — the accessibility half the `.dialog` shell was * missing: backdrop-clic…
+- `const trapFocus` — * Trap keyboard focus inside a modal dialog — the accessibility half the `.dialog` shell leaves * open: backdrop-clic…
 
 ### `src/lib/actions/wheelSideways.ts`
 
@@ -859,7 +859,7 @@ A shared class lives in exactly ONE place. Reuse before making a scoped lookalik
 - `function expertiseBudget` — How many skill-expertise choices the drafted character has unlocked — the sum of each class's * active features' `exp…
 - `function featureSkillSlots` — An empty list is an unrestricted slot.
 - `function skillsFitSlots` — Assign each pick to its own eligible slot, reassigning earlier picks if they can switch.
-- `function masteryBudget` — MASTERY-HALF: how many WEAPON KINDS the drafted character may use the mastery property of — the * same sum over `mast…
+- `function masteryBudget` — How many WEAPON KINDS the drafted character may use the mastery property of — the same sum over * `mastery_slots` tha…
 - `function masteryWeaponTags` — The item tags each mastery grant the drafted character has unlocked asks of a weapon — one list * per granting featur…
 - `function parseSpeciesBoostChoice` — Parse a species free-choice ASI spec ("1x2" = +1 to 2 abilities) → `{amount, count}`, or null.
 - `function speciesFixedAbilities` — Abilities raised by a species/sub-option's FIXED ASI (its flat_bonus effects) — excluded from the * free choice (5e H…
@@ -973,7 +973,7 @@ A shared class lives in exactly ONE place. Reuse before making a scoped lookalik
 
 ### `src/lib/character/derive-resource-options.ts`
 
-- `interface ResourceOption` — Piece 3: a spend-option on a granted resource, resolved for a specific character.
+- `interface ResourceOption` — A spend-option on a granted resource, resolved for a specific character.
 - `function resolveResourceOptions` — Gather the spend-options for the resources a character has (edition + source filtered).
 
 ### `src/lib/character/derive-setup.ts`
@@ -1001,7 +1001,7 @@ A shared class lives in exactly ONE place. Reuse before making a scoped lookalik
 - `interface CarriedLoad` — What the character carries against what they can carry, in pounds.
 - `const OVER_CAPACITY_SPEED_FT` — The most a character moves while dragging more than they can carry — the same in both SRDs.
 - `interface SpeedInputs` — What the walking speed is worked out from, besides the shared stat inputs.
-- `function deriveSpeed` — Speed from species base; A3: armor whose `str_min` exceeds the wearer's STR drops it 10 ft (RAW, * both editions), tr…
+- `function deriveSpeed` — Speed from species base; armor whose `str_min` exceeds the wearer's STR drops it 10 ft (RAW, * both editions), traced…
 - `function derivePassives` — Passive score of every skill (10 + mod ± adv/dis, `passive.<skill>` effects folded).
 - `function deriveSenses` — Every sense some effect grants, folded to its range.
 - `function deriveConditionImmunities` — Conditions the character cannot be given, deduped and in the order the facts arrived.
@@ -1016,7 +1016,7 @@ A shared class lives in exactly ONE place. Reuse before making a scoped lookalik
 - `const SENSE_PREFIX` — `senses.<name>` — a sense and how far it reaches.
 - `const INCOMING_ATTACK_TARGET` — The one target that is not a die this character throws: what an ATTACKER rolling at them gets.
 - `const isPluginContributionTarget` — * May a plugin `contributions` key name this target (plugins.md §4.4)?
-- `const isEffectTargetSupported` — B13 validator handed to collectFacts: is this (kind, target) pair consumed by some stat/roll?
+- `const isEffectTargetSupported` — The validator handed to collectFacts: is this (kind, target) pair consumed by some stat/roll?
 
 ### `src/lib/character/derive.ts`
 
@@ -1183,7 +1183,7 @@ A shared class lives in exactly ONE place. Reuse before making a scoped lookalik
 - `interface RosterEntry`
 - `function backupCharacter` — Snapshot the CURRENT `character.json` into the rotating ring for `tier`, then prune to the newest * N.
 - `interface CharacterBackup` — One snapshot the rings hold, as the restore UI needs it.
-- `function listCharacterBackups` — * Every snapshot of one character, both rings merged, newest first — the READER the two writers * never had.
+- `function listCharacterBackups` — * Every snapshot of one character, both rings merged, newest first — the READER of what the two * writers put aside.
 - `function restoreCharacterBackup` — * Put one snapshot back as the live save.
 - `function snapshotCharacterOnLaunch` — Take the once-per-session launch snapshot of a character.
 - `function enqueue`
@@ -1342,7 +1342,7 @@ A shared class lives in exactly ONE place. Reuse before making a scoped lookalik
 
 - `type MenuKind` — The anchored dropdown menus the Combat view can open (overlay.kind).
 - `const DEATH_CAUSE_LABEL` — Why the character died — the dead banner's subtitle, one key per `play.death.cause`.
-- `const ABIL` — Re-export of the ONE ability-id list — importers keep using `ABIL`.
+- `const ABIL` — Re-export of the ONE ability-id list, as `ABIL`.
 - `const MOD_TARGETS` — Targets a custom "+N" modifier can point at, grouped for a native <select> with optgroups.
 - `function modTargetKey` — The catalog key naming ONE modifier target.
 - `function modTargetLabel` — What a custom modifier is called when the player names it nothing: "+1 to AC", "+1 до КБ".
@@ -1402,8 +1402,8 @@ A shared class lives in exactly ONE place. Reuse before making a scoped lookalik
 
 ### `src/lib/combat/helpers.ts`
 
-- `re-export titleCase` — re-exported so existing importers (`#lib/combat/helpers.ts`) keep working after the F1/F2 dedup
-- `re-export signed` — re-exported so existing importers (`#lib/combat/helpers.ts`) keep working after the F1/F2 dedup
+- `re-export titleCase` — owned by the rules, re-exported for the views that read them beside the helpers
+- `re-export signed` — owned by the rules, re-exported for the views that read them beside the helpers
 
 ### `src/lib/combat/mine.ts`
 
@@ -1446,7 +1446,7 @@ A shared class lives in exactly ONE place. Reuse before making a scoped lookalik
 - `const sayRollName` — * What a roll is CALLED, in the language it is being READ in: the catalog key when it has one, its * recorded text ot…
 - `const nameFields` — A roll NAME as the fields a spec or a record carries — {@link rollNameOf}'s inverse, so the two * shapes convert in o…
 - `const rollNameOf` — A recorded row read back as a roll NAME, so a stored line says itself the same way a live one does.
-- `type RollLogEntry` — A roll-log row: a completed roll (the primary/to-hit) plus what it was for, and — for an attack — * the per-type dama…
+- `type RollLogEntry` — A roll-log row: a completed roll (the primary/to-hit) plus what it was for, and — for an attack * — the per-type dama…
 - `interface LogEvent` — A line that threw nothing — what an action was, what followed from it, what it said.
 - `function eventEntries` — * The lines one action left that threw nothing, as log entries: `at + i` each, because `at` is the * identity an amen…
 - `type StoredRollLogEntry` — A log row as it may come BACK off disk: a line written before `Rolled` carried its dice has only * the rendered `expr…
@@ -1507,7 +1507,7 @@ A shared class lives in exactly ONE place. Reuse before making a scoped lookalik
 
 ### `src/lib/combat/spells.ts`
 
-- `re-export casterForSpell` — re-exported so `#lib/combat/helpers.ts` (barrel) + existing importers keep the same import site
+- `re-export casterForSpell`
 - `const GROUP_MODES`
 - `type GroupMode`
 - `function enhancementTokens` — The effect tokens a magic-weapon buff (Magic Weapon) spawns for a `+n` enhancement bonus: `+n` to * attack AND damage…
@@ -1516,8 +1516,8 @@ A shared class lives in exactly ONE place. Reuse before making a scoped lookalik
 - `const castingIcon` — Casting-time → the icon shown before the level (↩ reaction, ⚡ bonus).
 - `interface PreparedClassTally` — A caster class's prepared-spell accounting: how many leveled spells are prepared AGAINST it vs its * own cap.
 - `const preparedTalliesOf` — The prepared tallies of a character as the sheet has them — what they chose and what a * feature grants (`spellEntrie…
-- `function preparedTalliesByClass` — Per-class prepared tallies (A18-tail): attribute each prepared leveled spell to the caster class * that grants it — v…
-- `interface PrepareToggleInput` — The prepared-toggle attempt for ONE spell, gated against the cap of the class that GRANTS it * (per-class — A18-tail).
+- `function preparedTalliesByClass` — Per-class prepared tallies: attribute each prepared leveled spell to the caster class that * grants it — via `casterF…
+- `interface PrepareToggleInput` — The prepared-toggle attempt for ONE spell, gated against the cap of the class that GRANTS it * (per class).
 - `function canTogglePreparedFor`
 - `interface SpellGroupsInput` — Group the character's spells for the spell block (Pinned first, then by level / prepared / school), * attaching the c…
 - `const atHand` — What the play list shows while nothing is being prepared: what can be cast as things stand, and what * the player pin…
@@ -1593,7 +1593,7 @@ A shared class lives in exactly ONE place. Reuse before making a scoped lookalik
 - `const SCHOOLS`
 - `const RESOLUTIONS` — `temp` = a spell that grants TEMPORARY HP (False Life): rolls like `auto` healing but is labelled "temp HP" and never…
 - `const RESOLUTION` — The same words by name, for code that compares against one.
-- `const ITEM_CATEGORIES` — The magic-item kinds were carried by `item_type` while `category` said only "gear" for all 380 of them; ITEM-TAGS fol…
+- `const ITEM_CATEGORIES` — The magic-item kinds.
 - `const WEAPON_LIKE_ITEM_CATEGORIES` — The categories whose row IS the thing you swing.
 - `const TOOL_ITEM_CATEGORY` — The category whose rows a tool proficiency can name (`grant_proficiency:tool.<id>`).
 - `const RARITIES`
@@ -1692,7 +1692,7 @@ A shared class lives in exactly ONE place. Reuse before making a scoped lookalik
 ### `src/lib/content/homebrew-fields.ts`
 
 - `interface FieldDesc`
-- `function fieldIssue` — One validation failure, said the way the FORM says it (UX-1): the field's own label plus what * that field will accep…
+- `function fieldIssue` — One validation failure, said the way the FORM says it: the field's own label plus what that * field will accept — nev…
 - `function columnsFor` — Canonical column order for a type = its schema's declared field order.
 - `function columnsWithExtras` — * Column order for a rewrite.
 - `function fieldsFor` — Every editable field for a type, in schema order, with the input kind the form should render.
@@ -1787,7 +1787,7 @@ A shared class lives in exactly ONE place. Reuse before making a scoped lookalik
 
 - `function collectTranslationGaps` — * Content-health: flag rows that are PARTIALLY translated into a locale — some `<base>_<loc>` prose is * filled but a…
 - `function validateSpellListJoins` — Validate additive spell_lists joins: an unknown class_id/spell_id (no such row in the row's * edition) is likely a ty…
-- `function validateItemTags` — Validate what folding item columns into `tags` took away from zod: a numeric tag's value, and the * existence of the …
+- `function validateItemTags` — Validate what zod cannot see inside an item's `tags`: a numeric tag's value, and the existence * of the row `base_ite…
 
 ### `src/lib/content/loader.ts`
 
@@ -1971,7 +1971,7 @@ A shared class lives in exactly ONE place. Reuse before making a scoped lookalik
 - `function discoverPacks` — * Ask a pasted repo URL what packs it holds.
 - `function installPack` — * Install one discovered pack.
 - `function renamePack` — * Move a pack into a different folder, files and bookkeeping together — the way a name chosen at * install time (or a…
-- `function uninstallPack` — * Uninstall a pack: revoke what its plugins were granted, delete its folder (which takes their code * with it — it li…
+- `function uninstallPack` — * Uninstall a pack: revoke what its plugins were granted, delete its folder (which takes their * code with it — it li…
 
 ### `src/lib/content/remote/pack-staging.ts`
 
@@ -2121,7 +2121,7 @@ A shared class lives in exactly ONE place. Reuse before making a scoped lookalik
 - `const hasProse` — A type whose rows carry TRANSLATABLE prose — a superset of the browsable ones.
 - `const PROSE_BASES` — The localizable prose bases that carry per-locale columns (`name_uk`, `text_de`, `material_fr`, * `higher_level_uk`).
 - `type ProseBase`
-- `type RowData` — The validated, coerced data a loaded row of type `T` carries: the zod-inferred model for `T` PLUS * the re-attached p…
+- `type RowData` — The validated, coerced data a loaded row of type `T` carries: the zod-inferred model for `T` * PLUS the re-attached p…
 - `type RowColumn` — A column name of type `T`'s model (used to type grouping/facet keys so `row.data[key]` is * provably safe — no cast).
 - `function parseRow` — Validate one raw CSV row for a given type.
 
@@ -2176,7 +2176,7 @@ A shared class lives in exactly ONE place. Reuse before making a scoped lookalik
 ### `src/lib/content/test-utils.ts`
 
 - `function makeRow` — * Build a `LoadedRow` of type `T` from partial data, for tests.
-- `function row` — * `makeRow` with the argument order tests actually want: data first, because the type and source are * usually defaul…
+- `function row` — * `makeRow` with the argument order tests actually want: data first, because the type and source * are usually defaul…
 
 ### `src/lib/content/translate.ts`
 
@@ -2316,7 +2316,7 @@ A shared class lives in exactly ONE place. Reuse before making a scoped lookalik
 - `function addToken` — Add a typed token to a line, resolving what it means first.
 - `const rollerNotes` — What the player CALLED the dice in these lines — the `note` pills, which carry no number and so * are the one contrib…
 - `function pillGroups` — * The line's pills as DAMAGE GROUPS, by index: everything left of a type pill belongs to it, so a * group is a run of…
-- `const volleyOf` — How many instances this line fires — the volley multiplier (§12: a volley rolls the SAME set N * times, so it is a co…
+- `const volleyOf` — How many instances this line fires — the volley multiplier (a volley rolls the SAME set N times, * so it is a count, …
 - `function testRoll` — A test line → what `rollPool` needs.
 - `function damageParts` — * A damage line → one part per damage type.
 - `interface RollerIssue` — Something the line cannot answer for.
@@ -2348,7 +2348,7 @@ A shared class lives in exactly ONE place. Reuse before making a scoped lookalik
 - `function findUnreadableDrafts` — Draft files that no longer parse (a truncated write, a hand-edit that broke the JSON).
 - `function deleteDraftFiles` — Delete draft files by PATH — the unreadable ones, which have no target to delete by.
 - `function listDrafts` — Every current-version draft on disk (for the pending-drafts / orphan surface).
-- `function findStaleDrafts` — Drafts saved under a DIFFERENT content-schema version — ephemeral WIP that can't be migrated, so it * will be discarded.
+- `function findStaleDrafts` — Drafts saved under a DIFFERENT content-schema version — ephemeral WIP that can't be migrated, so * it will be discarded.
 - `function discardDrafts` — Delete the given stale drafts (called after the user acknowledges the discard warning).
 
 ### `src/lib/effects/action-token.ts`
@@ -2356,7 +2356,7 @@ A shared class lives in exactly ONE place. Reuse before making a scoped lookalik
 - `function resolveActionFormula` — Resolve the L2 values inside an action token.
 - `const ROLL_TO_CONFIRM_SPEND` — WHICH verbs carry an L2 formula.
 - `const ROLL_WITH_SLOT`
-- `function actionFormulas` — Every L2 expression slot inside an action token (a `;`-separated multi-action carries one per verb).
+- `function actionFormulas` — Every L2 expression slot inside an action token (a `;`-separated multi-action carries one per * verb).
 - `const isResolvedFormula` — * Is this the formula of a `heal:` / `roll:` verb as the resolver left it — dice and numbers only?
 
 ### `src/lib/effects/apply.ts`
@@ -2375,15 +2375,15 @@ A shared class lives in exactly ONE place. Reuse before making a scoped lookalik
 ### `src/lib/effects/context.ts`
 
 - `re-export ExprContext`
-- `interface BuildVars` — Build-lifetime numbers (always available; the EXPR-2 subset of the ctx).
-- `interface PlayVars` — Play-lifetime state (the EXPR-3 half; optional so EXPR-2 can omit it entirely).
+- `interface BuildVars` — Build-lifetime numbers (always available).
+- `interface PlayVars` — Play-lifetime state (optional: a derive with no play state omits it entirely).
 - `function makeExprContext` — * Build the `ExprContext` the evaluator reads.
 - `function withCastSlot` — Wrap a sheet ctx with the CAST-EPHEMERAL upcast vars: the `slot` a spell is cast from and its * own `spell_level`.
 - `const NO_VARS` — A ctx that answers nothing — the base for a caller that has exactly one variable to supply * and no character state a…
 - `function withItemBonus` — The same ctx with `item_bonus` pointed at ONE carried item's answer — the `+1/+2/+3` rows, whose * number is the play…
 - `function withWalkingSpeed` — The same ctx with `speed` answered — the walking speed after effects, which only the assemble * stage knows.
 - `function withAttackMod` — The same ctx with `attack_mod` answered — the ability modifier one attack resolved from, which * exists only while th…
-- `function withSpellcastingMod` — The same ctx with `spellcasting_mod` re-pointed at a specific class's casting mod — SPEC4: a * token carried by a cla…
+- `function withSpellcastingMod` — The same ctx with `spellcasting_mod` re-pointed at a specific class's casting mod: a token * carried by a class's own…
 
 ### `src/lib/effects/dependency-graph.ts`
 
@@ -2403,12 +2403,12 @@ A shared class lives in exactly ONE place. Reuse before making a scoped lookalik
 ### `src/lib/effects/expression-evaluator.ts`
 
 - `interface DiceValue` — A dice quantity: a pool ({sides: count}) plus a flat modifier, mirroring rules/dice.ts so it * rides the existing rol…
-- `type ExprValue` — The result of evaluating an expression: a plain number OR a dice quantity (PLAN: "int OR dice * formula").
+- `type ExprValue` — The result of evaluating an expression: a plain number OR a dice quantity.
 - `interface ExprContext` — How the evaluator resolves variables.
 - `type EvalResult`
 - `function evaluate` — Evaluate a parsed expression against a context.
 - `function evalExpression` — Parse + evaluate in one step (convenience for callers that don't cache the AST).
-- `function lintExpression` — Authoring-slip warnings the spec promises content-health (PLAN EXPR): a mixed-type `if()` * (dice in one branch, numb…
+- `function lintExpression` — Authoring-slip warnings for content-health: a mixed-type `if()` (dice in one branch, number in * the other — legal bu…
 - `function collectExprVariables` — Variable names an expression READS (feeds the dependency-order DAG: a token whose expression * reads `str_mod` must r…
 - `function diceToFormula` — Serialize a dice value to a formula string the roller (rules/dice.ts) accepts: "2d6+1d4+3".
 
@@ -2460,7 +2460,7 @@ A shared class lives in exactly ONE place. Reuse before making a scoped lookalik
 ### `src/lib/effects/issues.ts`
 
 - `const ISSUE_KEY` — Catalog keys for the derive-time issues — the ONE owner, like `NOTE_KEY` for the engine's rule * notes, so the produc…
-- `interface EffectIssue` — A derive-time problem with one token — the SPEC10 shape ({token, reason} + the carrying source) * content-health merg…
+- `interface EffectIssue` — A derive-time problem with one token — {token, reason} + the carrying source — content-health * merges with loader is…
 
 ### `src/lib/effects/lint-effect-tokens.ts`
 
@@ -2601,7 +2601,7 @@ A shared class lives in exactly ONE place. Reuse before making a scoped lookalik
 - `function firstLocale` — The language a first launch opens in: the first of the system's own that Charnik speaks.
 - `function dirFor` — Text direction for a locale id (independent of svelte-i18n, which doesn't track it).
 - `function startI18n` — * Initialize the catalogs.
-- `const t` — as literals in `combat ` and `build `.
+- `const t` — * Translate from outside a component.
 - `const translator` — * The live catalog as a `Translate`, for handing to a pure formatter from outside a component.
 - `re-export locale`
 - `re-export waitLocale`
@@ -3039,7 +3039,7 @@ A shared class lives in exactly ONE place. Reuse before making a scoped lookalik
 
 ### `src/lib/schema/version.ts`
 
-- `const CONTENT_SCHEMA_VERSION` — v2 (ITEM-TAGS): eight sparse item columns fold into `tags`, and `base_item_id` replaces the prose parenthetical `item…
+- `const CONTENT_SCHEMA_VERSION` — v2: eight sparse item columns fold into `tags`, and `base_item_id` replaces the prose parenthetical `item_type` used …
 - `const CONTENT_SEED_VERSION` — Desktop content SEED version — bump whenever the shipped SRD CSVs change (data, ids, headers).
 - `const CHARACTER_SCHEMA_VERSION` — v2: content ids migrated kebab→snake, so saved character refs are rewritten forward.
 - `interface Versioned`
@@ -3120,7 +3120,7 @@ A shared class lives in exactly ONE place. Reuse before making a scoped lookalik
 - `function openExternalUrl`
 - `function repointDataDir` — Persist a chosen data folder WITHOUT moving anything — "just read from here now".
 - `function dirIsEmpty` — True when `dir` has no entries (or doesn't exist yet) — the precondition for an automatic move.
-- `function listDataDirFiles` — The current data folder's files — for the merge dialog's name table (see docs/plan.md).
+- `function listDataDirFiles` — The current data folder's files — for the merge dialog's name table.
 - `interface MigrateOutcome`
 - `interface LeftFolder` — A data folder a move could not remove: where it is and how much it still holds.
 - `function removeOldDataDir` — Remove a data folder the app no longer reads — the move's last step, and its retry.

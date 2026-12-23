@@ -52,7 +52,7 @@ export class FormPicks {
 	chosen = $derived(this.choices.reduce((n, c) => n + c.picks.length, 0));
 	cap = $derived(this.choices.reduce((n, c) => n + c.cap, 0));
 
-	/** Toggle one stat block. At the cap a click REPLACES the oldest pick (ui.md §10). */
+	/** Toggle one stat block. At the cap a click REPLACES the oldest pick (ui.md). */
 	toggle = (choice: KnownFormChoice, monster: string) => {
 		const draft = this.host().draft;
 		draft.forms = {

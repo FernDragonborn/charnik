@@ -1,7 +1,7 @@
 /*
  * Roll-time helpers for the Combat view: what an effect contributes to a roll, forced outcomes,
  * advantage math, pip click-to-set, and the small roll-UI constants. Pure — the caller gates on
- * the effects-auto toggle. Split out of the old combat/helpers.ts junk-drawer.
+ * the effects-auto toggle.
  */
 import {
 	ADVANTAGE_MODE,
@@ -31,7 +31,7 @@ import { LOG_KIND, type LogKind } from '#lib/character/log-kind.ts';
 import type { PlayDelta } from '#lib/play/delta.ts';
 
 /** A rolled damage slice carrying its damage type ("slashing", "radiant"). A single-type hit is one
- *  of these; a multi-type weapon rolls several, each shown separately with its own total (BUG-DMG-1). */
+ *  of these; a multi-type weapon rolls several, each shown separately with its own total. */
 export type TypedRoll = Rolled & { type: string };
 
 /** One damage part to roll: its dice pool + flat mod + type, plus any effect bonus dice / mods that
@@ -50,12 +50,13 @@ export interface DamagePartSpec {
 	crit?: CritMethod;
 }
 
-/** Does this set of parts actually deal damage? "Has a part" is NOT the question: `parseDamageParts`
- *  always yields at least one, falling back to an empty `{pool:{}, mod:0, type:''}` placeholder for a
- *  weapon with no damage line. Nor is "has dice" — Unarmed Strike's "1 + STR mod" is entirely FLAT,
- *  and gating on dice alone dropped it from the roll and the toast altogether. Dice, a flat value, or
- *  EFFECT dice: it is asked after the effects fold in, so a `+1d6` rider on a weapon whose own damage
- *  folds to zero is damage exactly as a flat `+1` from the same place is. */
+/** Does this set of parts actually deal damage? "Has a part" is NOT the question:
+ *  `parseDamageParts` always yields at least one, falling back to an empty `{pool:{}, mod:0,
+ *  type:''}` placeholder for a weapon with no damage line. Nor is "has dice" — Unarmed Strike's "1
+ *  + STR mod" is entirely FLAT, and gating on dice alone would drop it from the roll and the toast
+ *  altogether. Dice, a flat value, or EFFECT dice: it is asked after the effects fold in, so a
+ *  `+1d6` rider on a weapon whose own damage folds to zero is damage exactly as a flat `+1` from
+ *  the same place is. */
 export const dealsDamage = (parts: DamagePartSpec[]): boolean =>
 	parts.some(
 		(p) => Object.keys(p.dice).length > 0 || p.mod !== 0 || (p.bonusDice?.length ?? 0) > 0,
@@ -132,11 +133,11 @@ export const rollNameOf = (row: {
 	...(row.labelValues ? { values: row.labelValues } : {}),
 });
 
-/** A roll-log row: a completed roll (the primary/to-hit) plus what it was for, and — for an attack —
- *  the per-type damage rolls that follow it. Rendered as the roll, the dropped adv die, then one line
- *  per damage type plus a combined total. `note` is an optional provenance line (item 4): an upcast
- *  cast records "Xd base + Yd @ slot N" so the boosted dice are explained (value + provenance), not a
- *  bare bigger total. */
+/** A roll-log row: a completed roll (the primary/to-hit) plus what it was for, and — for an attack
+ *  — the per-type damage rolls that follow it. Rendered as the roll, the dropped adv die, then one
+ *  line per damage type plus a combined total. `note` is an optional provenance line: an upcast
+ *  cast records "Xd base + Yd @ slot N" so the boosted dice are explained (value + provenance), not
+ *  a bare bigger total. */
 export type RollLogEntry = Rolled & {
 	label: string;
 	/** The CATALOG KEY for `label`, when the roll's name is a closed vocabulary — a skill, an ability
@@ -152,8 +153,8 @@ export type RollLogEntry = Rolled & {
 	/** The PLAYER's own words for this roll — what they typed into a `note` pill. Data: it is their
 	 *  sentence and passes through untranslated, and no catalog knows it.
 	 *
-	 *  A row written before 2026-09-05 also carries the APP's provenance here as English prose; that
-	 *  is the legacy seam and still renders, but nothing writes it any more. */
+	 *  A row an older build wrote also carries the APP's provenance here as English prose; that is
+	 *  the legacy seam and still renders, but nothing writes it any more. */
 	note?: string;
 	/** The app's own provenance, as facts rather than as a sentence — an upcast's extra dice, a
 	 *  formula fragment the parser could not account for, the explanation a notice carried. Said by
@@ -163,10 +164,10 @@ export type RollLogEntry = Rolled & {
 	noteParts?: Said[];
 	/** What kind of line this is. Absent is a `roll`, which is every line written before kinds. */
 	kind?: LogKind;
-	/** When it was rolled (epoch ms), stamped by `pushRoll` — so it belongs to the ROLL rather than to
-	 *  how it happens to be stored. The persisted line used to invent its own timestamp at write time,
-	 *  which is part of how the two records drifted apart; it is also what an amendment matches on to
-	 *  rewrite its own line. Absent only on a view-model literal that is toasted but never logged. */
+	/** When it was rolled (epoch ms), stamped by `pushRoll` — so it belongs to the ROLL rather than
+	 *  to how it happens to be stored. One timestamp for the live row and the persisted line: it is
+	 *  what an amendment matches on to rewrite its own line. Absent only on a view-model literal
+	 *  that is toasted but never logged. */
 	at?: number;
 	/** What was changed about this roll after it landed, as facts rather than as a sentence. */
 	amendments?: RollAmendment[];
@@ -188,8 +189,8 @@ export type RollLogEntry = Rolled & {
 	 *  one line, and the roll log is a capped file that pays for every field on every roll.
 	 *
 	 *  Without it "one action fires N instances" — the thing the two-level model exists to state —
-	 *  survived only until the page reloaded, and three Eldritch Blast beams came back as three
-	 *  unrelated rolls. */
+	 *  would survive only until the page reloads, and three Eldritch Blast beams would come back as
+	 *  three unrelated rolls. */
 	group?: string;
 	/** What the act changed in play state — only the fields that moved, so the capped file pays for
 	 *  what the act touched. The line says it, and Undo applies it in reverse (`#lib/play/delta.ts`). */
@@ -308,21 +309,19 @@ export const NOTE_KEY = {
 /** What KIND of change was made to a roll after it landed. A named member, so a third kind has to be
  *  handled everywhere rather than falling through as an unrecognised string. */
 export const AMENDMENT_KIND = {
-	/** How the roll's d20 were read, changed after it landed (UX-3). */
+	/** How the roll's d20 were read, changed after it landed. */
 	advantage: 'advantage',
 	/** A damage part rolled again with the better kept (Savage Attacker). */
 	damageReroll: 'damageReroll',
-	/** The deciding d20 thrown again with the NEW one kept. Nothing PRODUCES this any more — the
-	 *  Heroic Inspiration control that did is gone — but a `log.jsonl` written before that still
-	 *  carries it, and a log must stay readable. */
+	/** The deciding d20 thrown again with the NEW one kept. LEGACY: nothing PRODUCES this, but a
+	 *  `log.jsonl` an older build wrote may carry it, and a log must stay readable. */
 	d20Reroll: 'd20Reroll',
 } as const;
 
 /**
- * One change made to a roll after it landed, as FACTS. It used to be an English sentence composed
- * into `note` and matched back out with a regex — which ate an upcast's provenance once and grew the
- * note a lap. Prose already written into `log.jsonl` also cannot be localised afterwards, so the
- * record keeps what happened and exactly one place (`describeAmendments`) turns it into words.
+ * One change made to a roll after it landed, as FACTS. Prose written into `log.jsonl` cannot be
+ * localised afterwards, nor matched back out safely, so the record keeps what happened and exactly
+ * one place (`describeAmendments`) turns it into words.
  *
  * Only what cannot be derived is stored: an advantage amendment does not carry the dice, because the
  * roll's own `d20s` are the record of those and a second copy could disagree with them.
@@ -360,8 +359,7 @@ export function amendedAdvantage(
 
 /** An amendment sentence a note written before amendments were structured still carries. LEGACY
  *  ONLY, the same seam `parseLegacyExpr` is for `expr`: it strips the old sentence the first time
- *  such a roll is amended, so the structured amendment does not land beside a prose copy of itself.
- *  Delete it once logs from before 2026-09-04 have rotated out. */
+ *  such a roll is amended, so the structured amendment does not land beside a prose copy of itself. */
 const AMEND_NOTE = /(?:^\s*|\s·\s)(?:(?:dis)?advantage after the roll|advantage cleared)[^·]*/;
 
 /** A roll's own note with any legacy amendment sentence removed — never the note itself, which is
@@ -472,7 +470,7 @@ export function rollEffectsFor(
 	);
 	for (const f of facts.numeric) {
 		if (f.op !== 'add' || !matchesTarget(f.target, key)) continue;
-		// §A: an ATTACK-scoped bonus is already in the row's to-hit (computeAttacks folds it there,
+		// an ATTACK-scoped bonus is already in the row's to-hit (computeAttacks folds it there,
 		// where the weapon is known), so picking it up again here would count it twice
 		if (f.scope && (key === 'attack' || !inScope(f.scope))) continue;
 		const value = atCast(f, cast);
@@ -482,7 +480,7 @@ export function rollEffectsFor(
 			if (die) out.bonusDice.push(die);
 		}
 	}
-	// §B: the same rule for a roll-MANIP (a scoped reroll / min-die).
+	// the same rule for a roll-MANIP (a scoped reroll / min-die).
 	const scopeOk = (mod: RollMod): boolean => inScope(mod.scope);
 	// several sources → the most generous single value applies (they don't stack — one reroll pass)
 	for (const r of facts.rerolls)
@@ -507,8 +505,8 @@ export const sheetRollEffects = (
  *  Talent — so expertise carries it and Jack of All Trades' partial rung does not (2024 says "uses one
  *  of your skill proficiencies", which an untrained skill is not).
  *
- *  Shared, because a Stealth check is the same check whether the player taps it in the skills panel or
- *  takes the Hide action: two call sites building this by hand is how one of them rolled with no
+ *  Shared, because a Stealth check is the same check whether the player taps it in the skills panel
+ *  or takes the Hide action: two call sites building this by hand is how one of them rolls with no
  *  effects at all. */
 export const skillRollTarget = (
 	skill: SkillId,

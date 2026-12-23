@@ -45,7 +45,7 @@
 		c: Character;
 		s: CharacterSheet;
 		arrangeTab?: string;
-		/** The phone's head (PHONE-HEAD): three tight lines, and the rests behind a button. */
+		/** The phone's head: three tight lines, and the rests behind a button. */
 		phone?: boolean;
 		/** The phone's tab has scrolled the head up to its one line, which now takes the presses. */
 		collapsed?: boolean;
@@ -298,8 +298,8 @@
 		</div>
 		<!-- what the line cannot show is counted at its end, and the count opens all of it -->
 		<span class="chips-end">
-			<!-- its room is kept while nothing is out of sight: a chip that came and went with the count
-			     changed the row's length under the finger, and every pill jumped (PHONE-PILLS) -->
+			<!-- its room is kept while nothing is out of sight: a chip that came and went with the
+			     count changed the row's length under the finger, and every pill jumped -->
 			{#if c.play.effects.length > 0}
 				<button
 					type="button"
@@ -665,8 +665,8 @@
 			min-block-size: 2.75rem;
 		}
 	}
-	/* the 0 hit point block lays its saves out by its own width, and a popover sized to its content
-	   gives it none: it takes the popover's whole width, as P25b draws it */
+	/* the 0 hit point block lays its saves out by its own width, and a popover sized to its
+	   content gives it none: it takes the popover's whole width */
 	.ac-total {
 		margin: 0 0 var(--space-1);
 		font-size: var(--font-size-sm);
@@ -717,8 +717,8 @@
 		font-size: var(--font-size-sm);
 		color: var(--color-text-muted);
 	}
-	/* PHONE-HEAD (design-preview/phone-head-variants.html): edge to edge, the class beside the name,
-	   the hit points' bar beside their number and the three numbers without their captions */
+	/* The phone's head: edge to edge, the class beside the name, the hit points' bar beside their
+	   number and the three numbers without their captions */
 	.narrow-head.phone {
 		position: relative;
 		padding: var(--space-1-5) var(--space-3);

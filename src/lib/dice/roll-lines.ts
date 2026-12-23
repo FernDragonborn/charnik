@@ -59,8 +59,7 @@ export function rollLines(roll: LineRoll, rng?: Rng): RollLogEntry[] {
 	// too, and reading it off the test line alone would silently drop that
 	const times = Math.max(1, ...roll.lines.map(volleyOf));
 	// what the player called their own dice rides the note beside whatever provenance the roll site
-	// already wrote there — the fold has no number to give those pills, and dropping them was the
-	// last of the four losses at that seam
+	// already wrote there — the fold has no number to give those pills
 	const note = [roll.note, ...rollerNotes(roll.lines)].filter(Boolean).join(' · ');
 	const at = Date.now();
 	const opts = poolOptions(spec, rng);

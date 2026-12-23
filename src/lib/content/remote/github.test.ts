@@ -1,8 +1,8 @@
 /*
- * REL-4 slice 2 — the GitHub adapter, driven through a FAKE fetcher (the real one is an HTTP client
- * in Rust and has no place in a unit test). What's pinned here is what a wrong answer costs: the
- * URLs we call, the "a pack is a top-level folder" rule applied to a tree listing, and the 304 path
- * that keeps steady-state checking free.
+ * the GitHub adapter, driven through a FAKE fetcher (the real one is an HTTP client in Rust and
+ * has no place in a unit test). What's pinned here is what a wrong answer costs: the URLs we call,
+ * the "a pack is a top-level folder" rule applied to a tree listing, and the 304 path that keeps
+ * steady-state checking free.
  */
 import { describe, it, expect } from 'vitest';
 import {

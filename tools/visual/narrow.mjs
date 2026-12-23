@@ -55,8 +55,8 @@ const findOverflow = () => {
 	const main = document.querySelector('main');
 	const viewport = document.documentElement.clientWidth;
 	const documentWidth = document.documentElement.scrollWidth;
-	// no <main> is not "nothing overflowed" — it is a route that did not render, and reporting that as
-	// a pass is how this probe once cleared /combat while measuring nothing at all.
+	// no <main> is not "nothing overflowed" — it is a route that did not render, and reporting that
+	// as a pass would clear a page while measuring nothing at all.
 	if (!main) return { viewport, documentWidth, offenders: [], noMain: true };
 	const bounds = main.getBoundingClientRect();
 	const escapes = (el) => {

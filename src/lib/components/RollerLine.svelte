@@ -62,9 +62,9 @@
 	/** Where the caret stands in this line — the pill index it is in front of. */
 	const caret = $derived(diceTray.caretAt(index));
 
-	/** Damage groups: everything left of a type pill is that type's, drawn as one figure. A group that
-	 *  does NOT end in a type is damage with no type — underlined, never blocked: a type is not
-	 *  arithmetic, and without one the number is still right (§7 / §10).
+	/** Damage groups: everything left of a type pill is that type's, drawn as one figure. A group
+	 *  that does NOT end in a type is damage with no type — underlined, never blocked: a type is
+	 *  not arithmetic, and without one the number is still right.
 	 *
 	 *  Split at the caret: the groups of the tokens before it, and of those after (their pill indices
 	 *  shifted back to absolute, since the pills they name are the same ones). */
@@ -118,8 +118,8 @@
 	 *  when walking left, its start when walking right, so the next arrow reads as one more character
 	 *  rather than a jump. `atEnd` overrides that for Ctrl+arrow, which lands on a whole token. */
 	async function step(left: boolean, atEnd = left): Promise<void> {
-		// a step that went nowhere leaves the text caret alone: re-placing it is what threw you to the
-		// end of the token you were already in when there was nothing to step into
+		// a step that went nowhere leaves the text caret alone: re-placing it would throw you to
+		// the end of the token you were already in when there was nothing to step into
 		if (!(left ? diceTray.caretLeft(index) : diceTray.caretRight(index))) return;
 		await tick();
 		// the caret MOVED in the markup, so this is a different input element than the one the key was
@@ -194,9 +194,9 @@
 		if (event.key === 'Enter' || (event.key === 'Tab' && diceTray.menu.length)) {
 			event.preventDefault();
 			// Enter FINISHES what is pending — the token being typed, or the suggestion under the
-			// highlight. With neither, it had nothing to finish and did nothing at all, which is the one
-			// state where the press obviously means "roll it" (playtest). Ctrl+Enter is unchanged: it
-			// rolls from anywhere, including a header die button with no line focused.
+			// highlight. With neither, there is nothing to finish, and the press obviously means
+			// "roll it". Ctrl+Enter rolls from anywhere, including a header die button with no line
+			// focused.
 			if (
 				event.key === 'Enter' &&
 				!diceTray.menu.length &&
@@ -306,7 +306,7 @@
 </script>
 
 <!-- one pill. A raw fragment is NOT drawn as a pill: it stays the text it was, underlined, because
-     that is exactly what it is — something the parser could not turn into a pill (§4). -->
+     that is exactly what it is — something the parser could not turn into a pill. -->
 {#snippet pillView(pill: RollerPill, at: number)}
 	{#if pill.kind === PILL_KIND.raw}
 		<span class="roller-raw" use:pointerHint={$_('roller.rawHeld')}>{pill.text}</span>
@@ -366,9 +366,9 @@
 				{:else}
 					<span class="roller-value muted-value">{pill.type}</span>
 				{/if}
-				<!-- the pill OPENS something, and nothing said so: the playtest found the type menu by
-				     accident. The same chevron every menu control in the app wears (the duration select,
-				     the base-item chooser) is what marks it, rather than a cue invented for one pill. -->
+				<!-- the pill OPENS something, and has to say so. The same chevron every menu control
+				     in the app wears (the duration select, the base-item chooser) is what marks it,
+				     rather than a cue invented for one pill. -->
 				<Icon name="chevron-down" size={10} />
 			{/if}
 			{#if pill.kind === PILL_KIND.damageType && !pill.inherited}
@@ -386,8 +386,8 @@
 			{/if}
 			{#if sourceOf(pill)}<span class="roller-source">{sourceOf(pill)}</span>{/if}
 			{#if pill.kind === PILL_KIND.dice || pill.kind === PILL_KIND.flat}
-				<!-- clicking the NUMBER has to stay a caret placement, or a pill can't be entered with a
-				     mouse at all — so the quantity gets its own two controls (§4) -->
+				<!-- clicking the NUMBER has to stay a caret placement, or a pill can't be entered
+				     with a mouse at all — so the quantity gets its own two controls -->
 				<!-- the two clicks stop here: they belong to the STEPPER, and letting them reach the pill
 				     would select it on the first and unfold it into text on the second — so nudging a
 				     modifier twice would throw you into editing it -->
@@ -639,9 +639,9 @@
 		min-height: var(--size-9);
 		padding: var(--space-1-5) var(--space-2);
 		background: transparent;
-		/* A field you can type into says so before you click it. It used to be transparent at rest, so
-		   the only way to find out there was a field here was to click where you guessed one was —
-		   `ui.md` ▸ Every interactive element says so. The edge is quiet; focus is what brightens it. */
+		/* A field you can type into says so before you click it. Transparent at rest, the only way
+		   to find out there is a field here would be to click where you guess one is — `ui.md` ▸
+		   Every interactive element says so. The edge is quiet; focus is what brightens it. */
 		border: var(--border-thin) solid var(--color-border);
 		border-radius: var(--radius);
 	}
@@ -680,7 +680,7 @@
 		background: color-mix(in srgb, var(--color-resource) 7%, transparent);
 	}
 	/* an inherited type is drawn as the same pill, muted — so inheritance is visible and editable
-	   rather than a silent assumption (§7) */
+	   rather than a silent assumption */
 	.roller-pill.inherited {
 		border-color: var(--color-text-muted);
 		opacity: 0.75;
@@ -705,7 +705,7 @@
 		color: var(--color-text-muted);
 	}
 	/* the provenance: present only when a real source exists — a die typed by hand has none, and a
-	   "by hand" marker would add nothing (§8) */
+	   "by hand" marker would add nothing */
 	.roller-source {
 		color: var(--color-text-muted);
 	}

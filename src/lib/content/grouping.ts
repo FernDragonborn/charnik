@@ -14,7 +14,7 @@ import { sourceLabel } from './detail';
 import { HOMEBREW_SOURCE } from './homebrew';
 
 /** A homebrew row ranks ABOVE a shipped one — so a fork-to-homebrew edit always sits above the SRD
- *  original it overrides (the decided collision default: coexist, don't hide — PLAN Editor mode). */
+ *  original it overrides (the collision default: coexist, don't hide). */
 const homebrewRank = (r: LoadedRow) => (r.source === HOMEBREW_SOURCE ? 0 : 1);
 
 /** Homebrew-first, then A–Z — for the flat "A–Z" grouping (which already sorted by name). */
@@ -35,13 +35,13 @@ const editionRank = (r: LoadedRow): number =>
 /**
  * Comparator for a BROWSE list: by displayed name, newest edition first within an article's pair.
  *
- * A list view must apply this itself. `groupRows` only sorts stably on one key, so a list that skips
- * it renders raw graph order — which is file order, and that looks alphabetical only by accident of
- * how the SRD CSVs happen to be written; a homebrew file (rows appended as authored) or any content
- * pack ordered differently renders unsorted. Newest-edition-first used to fall out of the order the
- * content roots happened to load in; it is said out loud here instead, in the layer that cares.
- * Sort the whole pool BEFORE any cap, so the visible window is the first N by name, not a slice of
- * an arbitrary order.
+ * A list view must apply this itself. `groupRows` only sorts stably on one key, so a list that
+ * skips it renders raw graph order — which is file order, and that looks alphabetical only by
+ * accident of how the SRD CSVs happen to be written; a homebrew file (rows appended as authored)
+ * or any content pack ordered differently renders unsorted. Newest-edition-first must not depend
+ * on the order the content roots happen to load in; it is said out loud here instead, in the layer
+ * that cares. Sort the whole pool BEFORE any cap, so the visible window is the first N by name,
+ * not a slice of an arbitrary order.
  */
 export const byDisplayName =
 	(nameOf: (row: LoadedRow) => string, locale?: string) =>
@@ -68,8 +68,8 @@ const GROUPINGS: Partial<Record<ContentType, Grouping[]>> = {
 		{ key: 'creature_type', labelKey: 'compendium.groupByType' },
 	],
 	item: [
-		// `category` carries the kind since ITEM-TAGS folded `item_type` away — and it groups better
-		// than that column ever did, which had 54 distinct values because magic rows held prose in it.
+		// `category` carries the kind, from a closed vocabulary — which is what makes it group
+		// well.
 		{ key: 'category', labelKey: 'compendium.groupByType' },
 		{ key: 'rarity', labelKey: 'contentField.rarity' },
 	],

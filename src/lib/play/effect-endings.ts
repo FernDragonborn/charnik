@@ -26,8 +26,8 @@ export function effectRow(effect: EffectInstance, graph: ContentGraph) {
 
 /**
  * Record a death on the play-state. The first cause sticks: a character already dead is returned
- * untouched. Nothing is SAID of it — the hit-point block is what says a character died and of what,
- * and a notice on top of that was a stand-in for a block that could not.
+ * untouched. Nothing is SAID of it — the hit-point block is what says a character died and of
+ * what.
  */
 export const markDead = (play: CharacterPlay, cause: DeathCause): CharacterPlay =>
 	play.death ? play : { ...play, death: { cause, exhaustion: play.exhaustion } };

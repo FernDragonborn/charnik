@@ -51,10 +51,10 @@
 			<span class="toggle-state">{state(shield.entry.equipped)}</span>
 		</button>
 	{/if}
-	<!-- A save a hit owes is asked under the hit points (`OwedSave`). The chip ROLLS the save the table asks for; ending the spell on purpose is the ✕ that drops out of it. The two are
-	     one press apart on purpose: a miss ends concentration, so the roll is the common act and the
-	     deliberate end is the rare one, and it used to be the other way round — a single stray press on
-	     this chip killed the spell with nothing to confirm it. -->
+	<!-- A save a hit owes is asked under the hit points (`OwedSave`). The chip ROLLS the save the
+	     table asks for; ending the spell on purpose is the ✕ that drops out of it. The two are one
+	     press apart on purpose: a miss ends concentration, so the roll is the common act and the
+	     deliberate end is the rare one: a single stray press on this chip must not kill the spell. -->
 	{#if conc && !compact}
 		<span class="conc-chip">
 			<button
@@ -221,9 +221,9 @@
 		transition: opacity 120ms ease;
 		z-index: 2;
 	}
-	/* `:focus-visible`, never `:focus-within`: a mouse CLICK leaves focus on the chip, so focus-within
-	   kept the ✕ standing open after the pointer had long gone — until you clicked something else. The
-	   keyboard still needs it, and only the keyboard does. */
+	/* `:focus-visible`, never `:focus-within`: a mouse CLICK leaves focus on the chip, so
+	   focus-within would keep the ✕ standing open long after the pointer has gone, until a click
+	   elsewhere. The keyboard still needs it, and only the keyboard does. */
 	.conc-chip:hover .conc-drop,
 	.conc-chip:has(:focus-visible) .conc-drop {
 		opacity: 1;

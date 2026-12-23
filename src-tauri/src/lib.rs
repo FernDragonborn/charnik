@@ -25,8 +25,8 @@ mod table_link;
 /// re-granted from our own persisted pointer at startup — the ONLY paths the fs scope may be
 /// extended to. The renderer never hands us a path to grant directly: granting flows only from a
 /// real OS dialog pick (`pick_data_dir`) or our Rust-owned pointer (`apply_saved_data_dir`), and
-/// `set_data_dir` refuses to persist anything not already in this set. So malicious page JS can no
-/// longer widen the sandbox to an arbitrary directory.
+/// `set_data_dir` refuses to persist anything not already in this set. So malicious page JS cannot
+/// widen the sandbox to an arbitrary directory.
 #[derive(Default)]
 struct GrantedDirs(Mutex<HashSet<PathBuf>>);
 
@@ -73,8 +73,8 @@ fn grant_and_record(app: &tauri::AppHandle, dir: PathBuf) -> Result<(), String> 
 }
 
 /// Our app-managed pointer file (`<appConfig>/config.json`) recording the chosen data dir. Written
-/// and read ONLY by Rust now, so page JS can't forge it (the renderer's appConfig WRITE capability is
-/// dropped) — closing the poisoned-pointer-across-relaunch path that a JS-owned pointer would leave.
+/// and read ONLY by Rust, and the renderer has no WRITE capability there, so page JS can't forge it:
+/// a pointer JS owned could be poisoned and granted at the next launch.
 fn pointer_path(app: &tauri::AppHandle) -> Result<PathBuf, String> {
     Ok(app
         .path()
@@ -148,7 +148,7 @@ fn pick_data_dir(app: tauri::AppHandle) -> Result<Option<String>, String> {
 /// for a silent startup grant next launch. The proposal is trusted because Rust computes it: the
 /// page can ask for that one folder and no other, and pressing Confirm on first run without opening
 /// the picker is asking for exactly it. The exact path (which may be a `<picked>/charnik` child) is
-/// also scoped now.
+/// scoped too.
 #[tauri::command]
 fn set_data_dir(app: tauri::AppHandle, path: String) -> Result<(), String> {
     let dir = PathBuf::from(&path);
@@ -239,7 +239,7 @@ fn write_file_durable(
 /// custom-protocol IPC a `Uint8Array` arrives raw; once that IPC has failed in a page, tauri sends
 /// everything through `postMessage` for the rest of the page's life, and there the same `Uint8Array`
 /// arrives as a JSON array of numbers. The Linux AppImage takes the second path, so accepting only
-/// the first refused every save there.
+/// the first would refuse every save there.
 fn body_bytes(body: &tauri::ipc::InvokeBody) -> Result<std::borrow::Cow<'_, [u8]>, String> {
     match body {
         tauri::ipc::InvokeBody::Raw(bytes) => Ok(std::borrow::Cow::Borrowed(bytes)),
@@ -250,8 +250,8 @@ fn body_bytes(body: &tauri::ipc::InvokeBody) -> Result<std::borrow::Cow<'_, [u8]
 }
 
 /// The log plugin's own line plus the record's key-values. The page logs its context — a failed
-/// write's `op`, `path` and `error` — as key-values, and the plugin's default format drops them, so
-/// the file said a write failed and never which or why.
+/// write's `op`, `path` and `error` — as key-values, and the plugin's default format drops them,
+/// leaving a line that says a write failed and never which or why.
 fn format_log_line(
     out: tauri_plugin_log::fern::FormatCallback,
     message: &std::fmt::Arguments,
@@ -567,9 +567,9 @@ pub fn run() {
         ])
         .setup(|app| {
             open_main_window(app.handle())?;
-            // Diagnostics logging (audit DIAG-1): a rotating file in the OS app-log dir (Win
+            // Diagnostics logging: a rotating file in the OS app-log dir (Win
             // %LOCALAPPDATA%\{bundleId}\logs) plus Stdout and the Webview devtools. Verbose in dev
-            // (Debug), quiet in release (Info+). The JS `$lib/diag` facade forwards through this;
+            // (Debug), quiet in release (Info+). The JS `#lib/diag` facade forwards through this;
             // `attachConsole()` on the JS side also routes third-party console here.
             app.handle().plugin(
                 tauri_plugin_log::Builder::new()
@@ -613,7 +613,7 @@ mod tests {
     use super::*;
     use tauri::ipc::InvokeBody;
 
-    /* `tauri.localhost` was the app's own on any scheme and port */
+    /* `tauri.localhost` is the app's own only on its scheme and port */
     #[test]
     fn only_the_app_s_own_pages_are_its_own() {
         let own = |text: &str| is_app_url(&tauri::Url::parse(text).expect("a url"));

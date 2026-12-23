@@ -3,11 +3,11 @@
  * casting profile and the shared/pact slot pools. This is the CONSUMER that feeds the pure rules
  * (rules/spellcasting) real data from the graph.
  *
- * Fixes L11 (multiclass has one DC PER caster class, not a single one). Slots follow L1: a single
- * caster class uses its own kind table at its level; 2+ casters share ONE pool from the full table
- * at the summed caster level; warlock Pact Magic is always its own short-rest pool (L2), and the
- * highest spell level a class can LEARN is its own single-class table's max (a Wizard 1 can't
- * prepare 3rd-level spells even if a Cleric multiclass grants 3rd-level slots).
+ * A multiclass has one DC PER caster class, not a single one. Slots: a single caster class uses
+ * its own kind table at its level; 2+ casters share ONE pool from the full table at the summed
+ * caster level; warlock Pact Magic is always its own short-rest pool, and the highest spell level
+ * a class can LEARN is its own single-class table's max (a Wizard 1 can't prepare 3rd-level spells
+ * even if a Cleric multiclass grants 3rd-level slots).
  */
 import type { ArmorCategory } from '#lib/content/item-tags.ts';
 import { ISSUE_KEY } from '#lib/effects/token-parser.ts';
@@ -55,8 +55,8 @@ export interface Spellcasting {
 	 *  spell may be cast as one is `canCastAsRitual`, asked of the class that spell is cast as. */
 	ritualCasting: boolean;
 	/** Set when the character wears armor they lack proficiency with — RAW you can't cast spells
-	 *  while doing so. The UI shows this as a rule-based block (the PLAN's canonical "why is
-	 *  casting blocked" hover). Absent = not blocked. */
+	 *  while doing so. The UI shows this as a rule-based block (the "why is casting blocked"
+	 *  hover). Absent = not blocked. */
 	/** The worn armor and its WEIGHT class — the sentence about it is the view's to say. */
 	armorBlock?: { source: string; category: ArmorCategory };
 	/** Set while the character is in a form that cannot cast (Wild Shape, before Beast Spells): the
@@ -301,7 +301,7 @@ export function deriveSpellcasting({
 
 	const ritualCasting = [...sources, ...otherProfiles].some((p) => p.ritualSource !== null);
 
-	// shared multiclass caster level (pact excluded) + shared leveled slot pool (L1 branch)
+	// shared multiclass caster level (pact excluded) + shared leveled slot pool
 	const shared = sources.filter((p) => p.caster !== 'pact');
 	const casterLevel = effectiveCasterLevel(shared.map((p) => ({ share: p.share, level: p.level })));
 	const pools: CastPool[] = sharedPools(sharedSlotCounts(graph, shared, casterLevel, systems));

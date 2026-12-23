@@ -72,9 +72,9 @@
 					<b class="val" use:provenance={comp ? why(comp, $_) : ''}>
 						{comp ? signed(comp.value) : ''}
 					</b>
-					<!-- every skill has a passive score, not just the three the old card listed (derive.ts
-					     `passives` is keyed by SkillId) — so it reads here, next to the check it belongs to,
-					     instead of in a separate card that could only ever show three of them. -->
+					<!-- every skill has a passive score, not just the three senses (derive.ts
+					     `passives` is keyed by SkillId) — so it reads here, next to the check it
+					     belongs to. -->
 					{#if pas}<span class="passive" use:provenance={whyPassive(pas, skill, $_)}>
 							{pas.value}
 						</span>{/if}

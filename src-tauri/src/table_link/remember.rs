@@ -6,8 +6,8 @@
 //! names, who the GM let in, and the records each app held — is a file only Rust writes, in the
 //! app's local data folder, which the page's file access is denied (`capabilities/default.json`).
 //!
-//! Where the OS offers no store this build can reach, nothing is remembered: a table there lives
-//! for one session, as it did before.
+//! Where the OS offers no store this build can reach, nothing is remembered: a table there lives for
+//! one session.
 
 use std::collections::HashMap;
 use std::fs::{self, OpenOptions};
@@ -543,7 +543,7 @@ mod tests {
         let _ = fs::remove_dir_all(folder);
     }
 
-    /* the remembered-table file alone decided who sat again */
+    /* the remembered-table file alone does not decide who sits again */
     #[test]
     fn a_let_in_the_gm_did_not_sign_is_not_seated_again() {
         let (shelf, folder) = shelf();

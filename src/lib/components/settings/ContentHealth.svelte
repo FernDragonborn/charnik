@@ -1,10 +1,10 @@
 <script lang="ts">
 	// Content-health diagnostics — surfaces the loader's findings to the USER (not just the dev
-	// previews): malformed rows, unresolved spell_lists joins, partial translations (LOC-CHECK),
-	// plus files missing metadata (source/license) or with a drifted #content-hash. Read-only; the
-	// loader already computes everything (graph.issues / metaIssues / driftItems), this just
-	// presents it. Two effect-token layers merge in: static authoring lint over every loaded row's
-	// tokens, and the OPEN character's derive-time issues published by the combat page.
+	// previews): malformed rows, unresolved spell_lists joins, partial translations, plus files
+	// missing metadata (source/license) or with a drifted #content-hash. Read-only; the loader
+	// already computes everything (graph.issues / metaIssues / driftItems), this just presents it.
+	// Two effect-token layers merge in: static authoring lint over every loaded row's tokens, and
+	// the OPEN character's derive-time issues published by the combat page.
 	import Icon from '../Icon.svelte';
 	import { _ } from '#lib/i18n/index.ts';
 	import { toastFailure } from '#lib/toast/toast.ts';
@@ -299,8 +299,8 @@
 
 		{#if deriveIssues.length}
 			<div class="group-label eyebrow warn plugin-retry-row">
-				<!-- not only EFFECT problems any more: a missing per-system data row (e.g. no class_casting
-			     for the active edition) is reported through the same channel -->
+				<!-- not only EFFECT problems: a missing per-system data row (e.g. no class_casting
+				     for the active edition) is reported through the same channel -->
 				<span>
 					{$_('settings.health.groupDerive', {
 						values: { name: deriveHealth.characterName },
@@ -442,7 +442,7 @@
 		margin-top: var(--space-0-5);
 	}
 	/* the exact token/column/id, demoted under the sentence: the panel is the homebrew author's
-	   debugger too, so the detail is quieter but never dropped (UX-1) */
+	   debugger too, so the detail is quieter but never dropped */
 	.row-detail {
 		font-family: var(--font-mono);
 		font-size: var(--font-size-xs);

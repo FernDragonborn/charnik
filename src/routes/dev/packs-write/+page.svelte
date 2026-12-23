@@ -1,13 +1,13 @@
 <script lang="ts">
-	// DEV-ONLY LIVE PROBE (REL-4) — the APPLY path, on a real filesystem.
+	// DEV-ONLY LIVE PROBE — the APPLY path, on a real filesystem.
 	//
 	// Its sibling `/dev/packs-live` proves the NETWORK half inside the desktop app. This one proves
-	// the half a fake `Storage` cannot speak for, and which is the
-	// last unverified piece of REL-4: the pack is rebuilt beside the live folder and swapped in by
-	// RENAME, the folder it replaced is kept one generation as `<pack>.prev`, an interrupted swap is
-	// settled at startup from the folders alone, and the diff is re-checked against disk immediately
-	// before the write. Every one of those is a directory rename over a real OS — and on Windows a
-	// directory rename onto an existing target FAILS, which no MemoryStorage will ever tell you.
+	// the half a fake `Storage` cannot speak for: the pack is rebuilt beside the live folder and
+	// swapped in by RENAME, the folder it replaced is kept one generation as `<pack>.prev`, an
+	// interrupted swap is settled at startup from the folders alone, and the diff is re-checked
+	// against disk immediately before the write. Every one of those is a directory rename over a
+	// real OS — and on Windows a directory rename onto an existing target FAILS, which no
+	// MemoryStorage will ever tell you.
 	//
 	// It WRITES, so it writes only inside a throwaway pack whose name pack discovery ignores (a
 	// leading dot, `isReservedPackName`), and deletes it at the end. Nothing the user owns is touched
@@ -172,7 +172,7 @@
 			`watcher fired ${watchHits}x for one apply (debounced downstream; a storm would be dozens)`,
 		);
 
-		// --- 2. rollback: the undo an applied update never had --------------------------------------
+		// --- 2. rollback: the undo of an applied update --------------------------------------
 		check('rollback reports it happened', (await rollbackPack(s, PACK)) !== null);
 		check('the CSV is the old one again', (await s.read(`${ROOT}/a.csv`)).includes('old'));
 		check('and there is nothing left to roll back to', !(await hasRollback(s, PACK)));
@@ -213,9 +213,9 @@
 		check('…with its bytes', (await s.read(`${ROOT}/a.csv`)).includes('rescued'));
 		check('…and the tree that never landed is gone', !(await s.exists(`${ROOT}.new`)));
 
-		// …and a `.prev` ALONE is not that state at all — it is a pack whose live folder left by some
-		// other route (a file manager, an older build's uninstall). Renaming it back handed the user a
-		// pack they had deleted, one launch later.
+		// …and a `.prev` ALONE is not that state at all — it is a pack whose live folder left by
+		// some other route (a file manager, an older build's uninstall). Renaming it back would
+		// hand the user a pack they had deleted, one launch later.
 		await cleanup();
 		await s.writeBytes(`${ROOT}.prev/a.csv`, enc('id\ndeleted on purpose'));
 		await recoverInterruptedApply(s, PACK);

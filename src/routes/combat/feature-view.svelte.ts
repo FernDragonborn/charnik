@@ -1,7 +1,7 @@
 /*
- * The Features-panel subsystem of the Combat view-model: which of a character's features are shown,
- * which a preset must leave shown, and the presets that decide both in one press. Split out of
- * CombatVM the way the inventory and the panel layout are; CombatVM composes it as
+ * The Features-panel subsystem of the Combat view-model: which of a character's features are
+ * shown, which a preset must leave shown, and the presets that decide both in one press. Apart
+ * from CombatVM the way the inventory and the panel layout are; CombatVM composes it as
  * `combat.featureView`, passing a getter for the reactive character and the gathered list.
  *
  * The rule the whole thing turns on: a preset WRITES the per-feature hidden list rather than

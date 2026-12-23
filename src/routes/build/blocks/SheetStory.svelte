@@ -108,7 +108,7 @@
 		font-size: var(--font-size-xs);
 		line-height: 1.55;
 	}
-	/* the bullet a `<li>` used to draw, on a span that is allowed inside a button */
+	/* the bullet a `<li>` draws, on a span that is allowed inside a button */
 	.notes .line::before {
 		content: '·';
 		color: var(--color-text-muted);

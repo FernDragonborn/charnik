@@ -57,7 +57,7 @@
 /* ============================================================================================
  * The two states every builder control speaks, in the ONE place that says what they look like.
  *
- * ui.md §11 pins the accent as taken and plain light as what you are looking at.
+ * ui.md pins the accent as taken and plain light as what you are looking at.
  * That is a contract across controls, so it cannot live as a copy per control: a cell, a list row,
  * an ASI card and a take button all wear the same two states, and a copy the eighth control forgot
  * is a contract broken with nothing to catch it. A control carries the class and adds only what is
@@ -151,7 +151,7 @@
 	background: var(--color-accent-soft);
 	color: var(--color-accent-bright);
 }
-/* pips — a countable resource. Available on the left, spent on the right (ui.md §7). */
+/* pips — a countable resource. Available on the left, spent on the right (ui.md). */
 .build-page .pips {
 	display: flex;
 	gap: var(--space-1);
@@ -365,9 +365,9 @@
 	outline-offset: 1px;
 }
 
-/* The round ✓ that TAKES a row, as opposed to reading it (ui.md §11: a row's own state sits on the
-   left). Shared by the sectioned picker's rows and the feat pane's ability-improvement row; where it
-   sits inside a row belongs to that row. */
+/* The round ✓ that TAKES a row, as opposed to reading it (ui.md: a row's own state sits on the
+   left). Shared by the sectioned picker's rows and the feat pane's ability-improvement row; where
+   it sits inside a row belongs to that row. */
 .build-page .addbtn {
 	all: unset;
 	box-sizing: border-box;

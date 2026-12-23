@@ -1,11 +1,11 @@
 /*
- * The seeded demo character — a warlock × barbarian multiclass (DEMO-1), built to be the WIDEST
- * single-sheet coverage of the system so first-run shows the scope at a glance: pact-magic pool,
- * a real data-driven class resource (Rage, from `barbarian_rage`'s grant_resource token), CON/STR
+ * The seeded demo character — a warlock × barbarian multiclass, built to be the WIDEST
+ * single-sheet coverage of the system so first-run shows the scope at a glance: pact-magic pool, a
+ * real data-driven class resource (Rage, from `barbarian_rage`'s grant_resource token), CON/STR
  * meets CHA casting across two classes, a multiclass save set (first class only), an attuned magic
- * item, a feat with a live effect token (Alert), an active concentration, a mixed Hit-Dice pool, and
- * runtime buffs/conditions on top. It references REAL shipped SRD 5.2.1 content only (no hand-authored
- * data), so the whole pipeline runs against the actual content graph.
+ * item, a feat with a live effect token (Alert), an active concentration, a mixed Hit-Dice pool,
+ * and runtime buffs/conditions on top. It references REAL shipped SRD 5.2.1 content only (no
+ * hand-authored data), so the whole pipeline runs against the actual content graph.
  *
  * It is just a normal seeded character, NOT a separate code path: it's saved to storage on first run
  * and edited/persisted like any other, so a user can freely play with it in the builder — and
@@ -110,8 +110,9 @@ export function demoCharacter(): Character {
 	c.build.saves = ['wis', 'cha']; // warlock (first class) saving-throw proficiencies
 	c.build.tools = ['gaming_set']; // Soldier's tool proficiency (RAW: one kind of Gaming Set)
 	// alert = a live derive token (flat_bonus:initiative+proficiency_bonus); savage_attacker = the
-	// Soldier background's origin feat (RAW) and the demo vehicle for the N2 once-per-turn weapon-damage
-	// reroll (its `damage_reroll` marker → the post-roll Savage Attacker offer in combat).
+	// Soldier background's origin feat (RAW) and the demo vehicle for the once-per-turn
+	// weapon-damage reroll (its `damage_reroll` marker → the post-roll Savage Attacker offer in
+	// combat).
 	c.build.feats = [`feat:${S}:alert`, `feat:${S}:savage_attacker`];
 	// Alert fills Warlock 4's Ability Score Improvement — "or another feat … for which you qualify"
 	c.build.slotPicks.feats = { [`${WARLOCK_ROW}:4`]: `feat:${S}:alert` };

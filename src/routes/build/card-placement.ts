@@ -7,8 +7,8 @@
  * is laid out against the viewport, so the pane's `overflow: hidden` never clips it.
  *
  * Horizontally they follow the PICKER, never the entry that was clicked. In a grid the clicked
- * cell's left edge is not the picker's, and anchoring to it would cover the cells to its left along
- * with their take toggles (ui.md §8).
+ * cell's left edge is not the picker's, and anchoring to it would cover the cells to its left
+ * along with their take toggles (ui.md).
  */
 
 /** Breathing room between the picker and its card, so the take toggle beside a row stays clickable. */

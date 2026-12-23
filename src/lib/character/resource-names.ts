@@ -1,12 +1,12 @@
 /*
- * What a resource pool is CALLED (RES-NAME).
+ * What a resource pool is CALLED.
  *
  * `grant_resource:<id>:…` names a pool by ID, and the id is identity: the key in
- * `play.resourcesSpent` on disk and what `resource_option.resource_id` joins to. It is NOT a name —
- * the engine only ever title-cased it, which is wrong the moment the two differ. In the shipped SRD
- * they already do: 2024's monk pool is granted as `focus` by the feature "Monk's Focus" and the
- * rules call it **Focus Points**; `bardic_inspiration` is granted by two different features, so no
- * granting feature can own the name either.
+ * `play.resourcesSpent` on disk and what `resource_option.resource_id` joins to. It is NOT a name
+ * — title-casing it is wrong the moment the two differ, and in the shipped SRD they do: 2024's
+ * monk pool is granted as `focus` by the feature "Monk's Focus" and the rules call it **Focus
+ * Points**; `bardic_inspiration` is granted by two different features, so no granting feature can
+ * own the name either.
  *
  * So the name comes from a `resource` content row, which also makes it translatable — a name
  * computed inside the engine never could be. The engine keeps its `titleCase(id)` as the fallback,

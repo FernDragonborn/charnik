@@ -1234,7 +1234,6 @@ impl GmTable {
         records::sign(&shared.key, &record)
     }
 
-    /// Take a seat away, and the key's right to sit again without being asked about.
     /// A participant as a question names them: the name they were let in under, else their key.
     pub fn participant_name(&self, participant: &str) -> String {
         participant
@@ -1244,6 +1243,7 @@ impl GmTable {
             .unwrap_or_else(|| participant.to_string())
     }
 
+    /// Take a seat away, and the key's right to sit again without being asked about.
     pub fn dismiss(&self, participant: &str) {
         if let Ok(player) = participant.parse::<EndpointId>() {
             locked(&self.shared.allowed).remove(&player);

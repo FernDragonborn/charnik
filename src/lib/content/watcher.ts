@@ -24,13 +24,12 @@ let timer: ReturnType<typeof setTimeout> | undefined;
  * for 2866 rows**, so reparsing only the changed FILE would save under a tenth of a second on an
  * action a human performs by hand, in exchange for rebuilding `articles`, `byEffectiveId`, locale
  * discovery and `resolveRefs` incrementally — every one of which spans files. That trade is not
- * worth it and the item says so now.
+ * worth it.
  *
- * What the watcher genuinely got wrong is cheaper and is here: it rebuilt on ANY path, so an
- * editor's temp and lock files (`~$…`, `.goutputstream-…`, `spells.csv~`, vim's `4913`) each cost a
- * full rebuild plus a full re-render, several times per save. The test is the ONE that already
- * decides what a pack ships (`isPackFile`), so the watcher and the pack differ can never disagree
- * about what counts as content.
+ * What is worth filtering is the PATH: an editor's temp and lock files (`~$…`, `.goutputstream-…`,
+ * `spells.csv~`, vim's `4913`) would each cost a full rebuild plus a full re-render, several times
+ * per save. The test is the ONE that already decides what a pack ships (`isPackFile`), so the
+ * watcher and the pack differ can never disagree about what counts as content.
  *
  * Anything with no extension passes: on some platforms removing a folder emits only the folder's own
  * path, and a hand-deleted pack must not stay on screen until the next launch.

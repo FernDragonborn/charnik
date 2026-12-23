@@ -1,24 +1,23 @@
 /*
  * L3 sandbox host — QuickJS-in-WASM (quickjs-ng, SYNC build) behind the `PluginEvaluator` seam.
  *
- * Proven container, zero DIY (PLAN "PLG design decisions"): limits are the library's own APIs
- * (`setInterruptHandler` / `setMemoryLimit` / `setMaxStackSize`); quickjs-NG is used specifically
- * because its regexp engine honours the interrupt (PLG-SEC 1b — the canonical handler pattern runs
- * a regexp over hostile `args`, so ReDoS must be interruptible).
+ * Proven container, zero DIY: limits are the library's own APIs (`setInterruptHandler` /
+ * `setMemoryLimit` / `setMaxStackSize`); quickjs-NG is used specifically because its regexp engine
+ * honours the interrupt (the canonical handler pattern runs a regexp over hostile `args`, so ReDoS
+ * must be interruptible).
  *
  * Containment model (docs/internals/plugins.md §5):
- * - one RUNTIME per plugin (PLG-SEC 14 — no shared globals between plugins);
+ * - one RUNTIME per plugin (no shared globals between plugins);
  * - zero-capability context: nothing injected; Date excluded via the intrinsics config;
  *   Math.random / WeakRef / FinalizationRegistry / performance / the `eval` binding neutered by
  *   the setup script (not intrinsic flags) — integration tests assert every removal;
- * - the boundary is ONE JSON string, built by `JSON.stringify` INSIDE the sandbox and length-capped
- *   by the registry BEFORE `JSON.parse` (PLG-SEC 1c) — the host never walks live sandbox objects,
+ * - the boundary is ONE JSON string, built by `JSON.stringify` INSIDE the sandbox and
+ *   length-capped by the registry BEFORE `JSON.parse` — the host never walks live sandbox objects,
  *   and a returned Promise is an invalid result (the job queue is never drained);
- * - fail-closed: any limit trip disposes the context; it is rebuilt lazily on the next call
- *   (PLG-SEC 8 "context recycled after any limit trip").
+ * - fail-closed: any limit trip disposes the context; it is rebuilt lazily on the next call.
  *
  * This module is imported DYNAMICALLY (plugin-host.ts) only when ≥1 plugin is enabled on desktop —
- * the web build never executes it (PLG-SEC 21).
+ * the web build never executes it.
  */
 import { asText } from '../util/format';
 import {
@@ -65,10 +64,10 @@ const STACK_LIMIT = 256 * 1024;
 /** `main.js` size cap (docs/internals/plugins.md §2) — enforced at discovery too; defense in depth here. */
 const MAX_MAIN_JS_BYTES = 256 * 1024;
 
-/** Neuter the non-intrinsic determinism/side-channel surfaces (PLG-SEC 1) and freeze the result so
- *  plugin code can't restore them. Runs BEFORE `main.js`. `Date` is excluded via the intrinsics
- *  config (the spec-preferred path where a flag exists); `eval`'s binding is nulled here because
- *  its intrinsic must stay on for the host's own `evalCode` boundary. */
+/** Neuter the non-intrinsic determinism/side-channel surfaces and freeze the result so plugin code
+ *  can't restore them. Runs BEFORE `main.js`. `Date` is excluded via the intrinsics config (the
+ *  spec-preferred path where a flag exists); `eval`'s binding is nulled here because its intrinsic
+ *  must stay on for the host's own `evalCode` boundary. */
 const SETUP_SCRIPT = `
 "use strict";
 // Steps for the work a native builtin does between two interrupt checks: QuickJS checks about once
@@ -228,7 +227,7 @@ function errText(context: QuickJSContext, handle: QuickJSHandle): string {
 export interface SandboxPluginSpec {
 	namespace: string;
 	/** The full `main.js` source (read ONCE by the host — the same buffer that was consent-hashed,
-	 *  closing TOCTOU; PLG-SEC 12). */
+	 *  closing TOCTOU). */
 	code: string;
 }
 
@@ -249,8 +248,8 @@ function getModuleSync(): QuickJSWASMModule {
 	return loadedModule;
 }
 
-/** Cap on the raw string leaving the sandbox, BEFORE `JSON.parse` (PLG-SEC 1c). Slightly above the
- *  registry's own 64 KB result cap so the registry's rejection message stays the visible one. */
+/** Cap on the raw string leaving the sandbox, BEFORE `JSON.parse`. Slightly above the registry's
+ *  own 64 KB result cap so the registry's rejection message stays the visible one. */
 const MAX_RAW_RESULT = 128 * 1024;
 
 const now = (): number => (typeof performance !== 'undefined' ? performance.now() : Date.now());
@@ -358,8 +357,8 @@ function callPlugin(
 	buildJson: string,
 	playJson: string,
 ): PluginCallOutcome {
-	// context recycled after a limit trip (PLG-SEC 8): rebuild lazily, and charge the rebuild to this
-	// call — a reboot paid for by nothing let a plugin that tripped cost seconds on every derive
+	// context recycled after a limit trip: rebuild lazily, and charge the rebuild to this call — a
+	// reboot paid for by nothing let a plugin that tripped cost seconds on every derive
 	let rebootSteps = 0;
 	if (!p.context) {
 		const err = (p.loadError = bootPlugin(getModuleSync(), p));
@@ -371,10 +370,10 @@ function callPlugin(
 	}
 	const context = p.context;
 
-	// The wrapper runs INSIDE the sandbox: it parses the ctx halves, tracks whether the
-	// handler touches `ctx.play` (the §4.2 memo split), rejects thenables (the host never
-	// drains the job queue), and stringifies the outcome — so exactly ONE string crosses
-	// the boundary (PLG-SEC 1c; `getString` on a primitive runs no sandbox getters).
+	// The wrapper runs INSIDE the sandbox: it parses the ctx halves, tracks whether the handler
+	// touches `ctx.play` (the §4.2 memo split), rejects thenables (the host never drains the job
+	// queue), and stringifies the outcome — so exactly ONE string crosses the boundary (`getString`
+	// on a primitive runs no sandbox getters).
 	const code = `(() => {
 		try {
 			const t = ${JSON.stringify(token)};
@@ -410,9 +409,9 @@ function callPlugin(
 		// an interrupt / OOM / stack trip lands here (the in-sandbox try can't catch those). The
 		// context is dropped rather than rebuilt in place: re-evaluating `main.js` is unbounded
 		// (QuickJS's interrupt handler does not cover parse or compile), so a legal 250 KB file
-		// cost ~65 ms charged to THIS derive, after the aggregate budget gate had already been
-		// passed. The next call boots it lazily — by which time the fail-closed counter may have
-		// disabled the handler instead (PLG-SEC 8).
+		// would cost ~65 ms charged to THIS derive, after the aggregate budget gate has already
+		// been passed. The next call boots it lazily — by which time the fail-closed counter may
+		// have disabled the handler instead.
 		res.error.dispose();
 		disposePlugin(p);
 		return { ok: false, reason: OVER_BUDGET, steps };

@@ -263,7 +263,7 @@ describe('deriveSpellcasting: a missing 5.5e casting table surfaces, never falls
 });
 
 /*
- * §D — a feat that teaches spells (Magic Initiate) is a caster profile of its own. RAW it names the
+ * a feat that teaches spells (Magic Initiate) is a caster profile of its own. RAW it names the
  * ability its spells are cast with, which is the whole of what a profile decides; modelled as one,
  * the picker, the caps and the DC attribution all come for free. Repeatable, so two instances are
  * two profiles with two lists.

@@ -54,7 +54,7 @@ describe('loader — logic (in-memory)', () => {
 			].join('\n'),
 		);
 		const g = await loadContent(s, ['a']);
-		// the message is prose for the user; the identifier that clashed is the durable part (UX-1)
+		// the message is prose for the user; the identifier that clashed is the durable part
 		expect(
 			g.issues.some((i) => i.level === 'error' && !!i.detail?.includes('spell:SRD 5.2.1:fireball')),
 		).toBe(true);
@@ -227,13 +227,12 @@ describe('loader — real content', () => {
 			// 5.1 = 201 chapter + 116 appendix; each edition + 1 for the Avatar of Death, the stat block
 			// its SRD prints inside the Deck of Many Things
 			expect(g.list('monster').length).toBe(331 + 318);
-			// 5.5e languages exist now (SRD 5.2.1: 10 Standard + 9 Rare) alongside 2014's 16 — and
-			// the two its classes teach and its table does not list, Druidic and Thieves' Cant
+			// 5.5e languages (SRD 5.2.1: 10 Standard + 9 Rare) alongside 2014's 16 — and the two
+			// its classes teach and its table does not list, Druidic and Thieves' Cant
 			expect(g.list('language').length).toBe(19 + 18);
 			expect(g.list('language', { system: '5.5e' }).length).toBe(19);
 
-			// every table in the packs' prose is Markdown: the last four HTML ones were the 2024
-			// ability-score blocks, whose header named nine columns over twelve cells
+			// every table in the packs' prose is Markdown, the 2024 ability-score blocks included
 			const htmlTables = g.rows.filter((r) => /<table/i.test(String(r.data.text_en ?? '')));
 			expect(htmlTables.map((r) => r.id)).toEqual([]);
 

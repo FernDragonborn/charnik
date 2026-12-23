@@ -1,5 +1,5 @@
 /*
- * ↑/↓/Home/End/Enter over a picker's options (ui.md §5).
+ * ↑/↓/Home/End/Enter over a picker's options (ui.md).
  *
  * Shared by every searched list — the builder's two pickers and the compendium/spellbook
  * `EntryList` — because it is the same contract in all of them: arrows move the HIGHLIGHT and never

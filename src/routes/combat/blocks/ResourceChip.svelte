@@ -18,7 +18,7 @@
 		row = false,
 	}: {
 		r: CharacterSheet['resources'][number];
-		/** A row the width of its list — the phone's Mine (PHONE-ROWS) — rather than a chip. */
+		/** A row the width of its list — the phone's Mine — rather than a chip. */
 		row?: boolean;
 	} = $props();
 	// Above this many pips a row is a wall of dots (and a garbage homebrew `max` could OOM the

@@ -1,7 +1,7 @@
 /*
- * B13 effect-target validation — the closed-vocabulary check `collectFacts` runs so a known-kind
- * token with an unconsumed target is surfaced (content-health) instead of folding onto nothing.
- * Split out of derive.ts; a pure leaf (skills + rules + effects vocab, no derive.ts import).
+ * Effect-target validation — the closed-vocabulary check `collectFacts` runs so a known-kind token
+ * with an unconsumed target is surfaced (content-health) instead of folding onto nothing. A pure
+ * leaf (skills + rules + effects vocab, no derive.ts import).
  */
 import { ABILITIES } from './schema';
 import { SKILL_ABILITY } from './skills';
@@ -67,10 +67,10 @@ const NUMERIC_TARGETS = new Set<string>([
 // out over — `damage` included for GWF-style `reroll:damage`.
 const ROLL_TARGETS = new Set<string>([
 	'attack',
-	// `attacked` is the one target that is NOT your roll: it is what an attacker rolling AT you gets
-	// (Cloak of Displacement). The sheet STATES it and the roller never folds it, because we do not
-	// roll the monster's dice — which is exactly why it needs a channel of its own rather than a
-	// scope on `attack`, where it would have landed on the dice you throw.
+	// `attacked` is the one target that is NOT your roll: it is what an attacker rolling AT you
+	// gets (Cloak of Displacement). The sheet STATES it and the roller never folds it, because we
+	// do not roll the monster's dice — which is exactly why it needs a channel of its own rather
+	// than a scope on `attack`, where it would land on the dice you throw.
 	'attacked',
 	'damage',
 	'initiative',
@@ -93,9 +93,9 @@ const PROFICIENCY_TARGETS = new Set<string>([
 	'saves', // the group: proficiency in ALL saving throws (Diamond Soul)
 	'skills', // the group: a rung on EVERY skill at once (2024 Jack of All Trades' half)
 	'ability_checks', // every skill and the six bare checks (2014 Jack of All Trades' "any ability check")
-	// `check.<ability>` — every check that ability makes, its BARE check and its skills alike, which
-	// is how 2014 Remarkable Athlete's "any Strength, Dexterity, or Constitution check" reads. A bare
-	// ability above means the SAVE, so the checks needed a prefix of their own.
+	// `check.<ability>` — every check that ability makes, its BARE check and its skills alike,
+	// which is how 2014 Remarkable Athlete's "any Strength, Dexterity, or Constitution check"
+	// reads. A bare ability above means the SAVE, so the checks have a prefix of their own.
 	...ABILITIES.map((a) => `check.${a}`),
 	...ABILITIES.map((a) => `save.${a}`),
 	...Object.keys(SKILL_ABILITY),
@@ -103,7 +103,7 @@ const PROFICIENCY_TARGETS = new Set<string>([
 	...WEAPON_CATEGORIES.map((c) => `${WEAPON_PREFIX}${c}`),
 ]);
 
-/** G4 `halve` targets — the only two stats RAW ever halves (2014 exhaustion L2 speed, L4 hp-max). */
+/** `halve` targets — the only two stats RAW ever halves (2014 exhaustion L2 speed, L4 hp-max). */
 const HALVE_TARGETS = new Set<string>(['speed', 'hp_max']);
 
 /** `double` targets — Haste's Speed. Walking only: doubling a movement mode the creature lacks would
@@ -111,8 +111,8 @@ const HALVE_TARGETS = new Set<string>(['speed', 'hp_max']);
 const DOUBLE_TARGETS = new Set<string>(['speed']);
 
 /** A kind whose targets are NOT a closed set (damage_sensitivity's types, grant_resource's ids):
- *  there is nothing to check against, so every target passes. Named rather than `null` (NULL-1) —
- *  "no candidate set" and "no valid targets" are opposite answers and must not share a spelling. */
+ *  there is nothing to check against, so every target passes. Named rather than `null`: "no
+ *  candidate set" and "no valid targets" are opposite answers and must not share a spelling. */
 const OPEN_VOCAB = 'open-vocab';
 
 /** The candidate target set a kind is checked against, or OPEN_VOCAB when it has no closed set. */
@@ -167,20 +167,18 @@ const SKILL_SCOPED_TARGET = /^(?:skill|passive)\.[a-z][a-z0-9_]{0,31}$/;
 /**
  * May a plugin `contributions` key name this target (plugins.md §4.4)?
  *
- * Answered HERE, off `NUMERIC_TARGETS`, because this file owns the vocabulary. The plugin host used
- * to carry a hand-written regex copy of it and the copy drifted: eight documented keys — `speed.fly`,
- * `speed.swim`, `spell_dc`, `spell_attack`, the action-economy three, `d20_tests` and any passive but
- * the three senses — were rejected, and a rejected key takes the whole result down with it, tokens
- * and notes included.
+ * Answered HERE, off `NUMERIC_TARGETS`, because this file owns the vocabulary. A second copy in
+ * the plugin host would drift, and a rejected key takes the whole result down with it, tokens and
+ * notes included.
  */
 export const isPluginContributionTarget = (key: string): boolean =>
 	SKILL_SCOPED_TARGET.test(key) ||
 	SENSE_TARGET.test(key) ||
 	(NUMERIC_TARGETS.has(key) && !CONTRIBUTION_GROUPS.has(key));
 
-/** B13 validator handed to collectFacts: is this (kind, target) pair consumed by some stat/roll?
+/** The validator handed to collectFacts: is this (kind, target) pair consumed by some stat/roll?
  *  Open-vocab kinds (damage_sensitivity, grant_resource, apply_condition) are always supported —
- *  validated elsewhere or unbounded. An unsupported target carries a PLG-9 "did you mean?" suffix. */
+ *  validated elsewhere or unbounded. An unsupported target carries a "did you mean?" suffix. */
 export const isEffectTargetSupported = (kind: string, target: string): TargetCheck => {
 	const candidates = targetCandidatesFor(kind, target);
 	if (candidates === OPEN_VOCAB || candidates.has(target)) return { supported: true };

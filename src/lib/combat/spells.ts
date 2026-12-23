@@ -15,7 +15,6 @@ import {
 	casterForSpell,
 	type SpellcastingClass,
 } from '#lib/character/spell-attribution.ts';
-// re-exported so `#lib/combat/helpers.ts` (barrel) + existing importers keep the same import site
 export { casterForSpell };
 import { parseDamageParts, type DamagePart } from './attacks';
 import {
@@ -54,7 +53,7 @@ export interface SpellRow {
 	 *  that class's rule about preparation (`canCastAsRitual`). What the row's control and the cast
 	 *  itself both ask, so the two cannot disagree. */
 	ritualCast: boolean;
-	/** The dice a cast rolls, as written (""2d10 fire""); empty for a spell that rolls none. */
+	/** The dice a cast rolls, as written ("2d10 fire"); empty for a spell that rolls none. */
 	summary: string;
 	/** The row's own effect tokens — what a spell that rolls nothing is captioned from
 	 *  (`effect-tags` ▸ `effectsCaption`). */
@@ -71,9 +70,9 @@ export interface SpellRow {
 	castTimeIcon: '' | 'react' | 'bonus'; // casting time → icon before the level
 	/** The spell's base damage/healing as typed parts (`parseDamageParts` of the `damage` column) —
 	 *  one per damage type so a multi-type spell (Ice Knife's piercing + cold) keeps its types
-	 *  through the cast (item 2). Each part carries its own dice pool, flat mod (Magic Missile's
-	 *  "+1", Heal's flat 70 — so upcast/effect flats fold onto it, not over it), and type. Empty =
-	 *  no damage. */
+	 *  through the cast. Each part carries its own dice pool, flat mod (Magic Missile's "+1",
+	 *  Heal's flat 70 — so upcast/effect flats fold onto it, not over it), and type. Empty = no
+	 *  damage. */
 	damageParts: DamagePart[];
 	/** The raw structured `upcast` cell (`kind[:type]:formula;…`), evaluated at cast time against the
 	 *  ephemeral slot ctx — NOT here (the slot isn't known until cast). Empty when the spell doesn't
@@ -128,10 +127,11 @@ const isCantripRef = (graph: ContentGraph | null, ref: string): boolean => {
 	return row?.type === 'spell' && Number(row.data.level) === 0;
 };
 
-/** Per-class prepared tallies (A18-tail): attribute each prepared leveled spell to the caster class
- *  that grants it — via `casterForSpell`, the SAME access-map binding the builder's picker uses — and
- *  count within that class, so a multiclass caster's prepared limit is enforced PER class instead of
- *  all against `classes[0]`. Always-prepared entries and cantrips never count. One tally per caster profile, in profile order. */
+/** Per-class prepared tallies: attribute each prepared leveled spell to the caster class that
+ *  grants it — via `casterForSpell`, the SAME access-map binding the builder's picker uses — and
+ *  count within that class, so a multiclass caster's prepared limit is enforced PER class instead
+ *  of all against `classes[0]`. Always-prepared entries and cantrips never count. One tally per
+ *  caster profile, in profile order. */
 export function preparedTalliesByClass(
 	spells: readonly { spell: string; prepared: boolean; alwaysPrepared: boolean }[],
 	sheet: CharacterSheet | null,
@@ -153,10 +153,10 @@ export function preparedTalliesByClass(
 }
 
 /** The prepared-toggle attempt for ONE spell, gated against the cap of the class that GRANTS it
- *  (per-class — A18-tail). The single seam the combat sheet AND the spellbook call, so their
- *  attribution + cap + count wiring can't drift apart: resolve the spell's class, read that class's
- *  tally (count vs cap), and defer the actual rule to `canTogglePrepared`. `entry` is the spell's
- *  play-state row (its prepared flags); a missing/always-prepared/cantrip entry is refused inside
+ *  (per class). The single seam the combat sheet AND the spellbook call, so their attribution + cap
+ *  + count wiring can't drift apart: resolve the spell's class, read that class's tally (count vs
+ *  cap), and defer the actual rule to `canTogglePrepared`. `entry` is the spell's play-state row
+ *  (its prepared flags); a missing/always-prepared/cantrip entry is refused inside
  *  `canTogglePrepared`. Falls back to the primary class + total count for a spell no class claims
  *  (mirrors casterForSpell's own fallback). */
 export interface PrepareToggleInput {
@@ -269,7 +269,7 @@ export interface SpellGroupsInput {
 	groupBy: GroupMode;
 	/** The active UI locale — a row's name is read in it, not in English. */
 	locale?: string;
-	/** effectiveIds hidden from the sheet via the spellbook eye (Issue #3) — filtered out entirely. */
+	/** effectiveIds hidden from the sheet via the spellbook eye — filtered out entirely. */
 	hidden?: readonly string[];
 }
 
@@ -358,11 +358,11 @@ const SP_RES_LABEL_KEY: Record<string, string> = {
 	temp: 'combat.spells.tempHp',
 };
 
-/** Casting dice for a spell: the STRUCTURED `damage` column (healing spells now carry their base dice
- *  there too — never scraped from prose). A DAMAGE cantrip scales its dice by `charLevel` (the 5/11/17
- *  steps — A15: Fire Bolt 1d10 → 2d10 at level 5). A COUNT cantrip (Eldritch Blast: scales BEAMS, not
- *  die size — `count:` upcast) must NOT die-multiply — its extra beams are separate rolls (item 9); its
- *  dice stay at the base 1d10 and the beam count surfaces as a chip + a cast reminder (the per-beam
+/** Casting dice for a spell: the STRUCTURED `damage` column (a healing spell's base dice are there
+ *  too — never scraped from prose). A DAMAGE cantrip scales its dice by `charLevel` (the 5/11/17
+ *  steps: Fire Bolt 1d10 → 2d10 at level 5). A COUNT cantrip (Eldritch Blast: scales BEAMS, not die
+ *  size — `count:` upcast) must NOT die-multiply — its extra beams are separate rolls; its dice
+ *  stay at the base 1d10 and the beam count surfaces as a chip + a cast reminder (the per-beam
  *  roller is deferred). */
 function castingDice(d: RowData<'spell'>, charLevel: number): string {
 	const dmg = d.damage ?? '';
@@ -402,8 +402,8 @@ export function spellRow(
 	return {
 		id: d.id,
 		ref,
-		// the ONE localized-name reader, as the attacks and features panels already use — the same
-		// spell was two different words on one screen
+		// the ONE localized-name reader, as the attacks and features panels use, so one spell is
+		// one word on a screen
 		name: localizedName(row, locale),
 		level: lvl,
 		summary: dmg,
@@ -414,7 +414,7 @@ export function spellRow(
 		levelTagKey: lvl === 0 ? 'spellLevel.cantrip' : 'spellLevel.nth',
 		...(lvl === 0 ? {} : { levelTagValues: { level: lvl } }),
 		castTimeIcon: castingIcon(d.casting_time ?? ''),
-		// typed parts keep a multi-type spell's types through the cast (Ice Knife piercing + cold, item 2)
+		// typed parts keep a multi-type spell's types through the cast (Ice Knife piercing + cold)
 		damageParts: dmg ? parseDamageParts(dmg) : [],
 		upcast: d.upcast ?? '',
 		healModifier: d.heal_modifier ?? '',

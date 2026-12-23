@@ -1,16 +1,16 @@
 /*
  * Reading an option, and reaching one with the keyboard — the half the grid and the sectioned list
- * had each written for themselves.
+ * share.
  *
  * Both pickers answer the same two questions: which option is the article card up for, and where do
  * the arrow keys go. They differ only in how they LAY OUT their options, so the answers live here
  * and each component keeps its own markup.
  *
- * The keyboard contract this enforces (ui.md §5) is the one a split brain gets wrong: the caret
- * stays in the search box, the highlight is what the arrows move, and the two must never point at
+ * The keyboard contract this enforces (ui.md) is the one a split brain gets wrong: the caret stays
+ * in the search box, the highlight is what the arrows move, and the two must never point at
  * different rows. An option is a real `<button>`, so it can also be tabbed to and hold focus — and
- * a walk started from there hands the caret back to the search box rather than leaving a focus ring
- * on one option while Enter takes another.
+ * a walk started from there hands the caret back to the search box rather than leaving a focus
+ * ring on one option while Enter takes another.
  */
 import { walkOptions, optionDomId } from '#lib/util/option-walk.ts';
 
@@ -84,8 +84,8 @@ export class PickerReading {
 	 * ↑/↓/Enter from the search box. Enter does to the highlighted option whatever a click on it
 	 * would — which is reading it, unless the picker says otherwise.
 	 *
-	 * A SECOND Enter on the row already being read takes it, mirroring the double-click that is the
-	 * take shortcut everywhere else (ui.md §6). Without it the double-click has no keyboard
+	 * A SECOND Enter on the row already being read takes it, mirroring the double-click that is
+	 * the take shortcut everywhere else (ui.md). Without it the double-click has no keyboard
 	 * counterpart at all: the only route to a take was tabbing past every rendered option to reach
 	 * the card's own button.
 	 *
@@ -134,9 +134,9 @@ export class PickerReading {
 	/**
 	 * Bring the highlighted option on screen.
 	 *
-	 * Nothing else does: focus never moves, so the browser has no reason to scroll, and holding ↓ ran
-	 * the highlight (and `aria-activedescendant`) off the bottom of a list that never moved — with the
-	 * card, if one is open, anchored to a row that is no longer in the viewport.
+	 * Nothing else does: focus never moves, so the browser has no reason to scroll, and holding ↓
+	 * would run the highlight (and `aria-activedescendant`) off the bottom of a list that never
+	 * moves — with the card, if one is open, anchored to a row outside the viewport.
 	 */
 	private revealActive(): void {
 		const { previewId } = this.host();

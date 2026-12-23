@@ -37,11 +37,11 @@ describe.runIf(hasContentRepo)('shipped content stamps', () => {
 });
 
 /*
- * The shipped SET, as one line: every pack's files with the hash each declares. A desktop install only
- * re-seeds when `CONTENT_SEED_VERSION` is HIGHER than the marker on disk, so shipped content that
- * changes without a bump can never reach an existing install — which has now happened twice, once for
- * a whole new file. The signature below is what makes the miss loud HERE instead of silent in the app:
- * when it changes, bump the constant and paste the new one in.
+ * The shipped SET, as one line: every pack's files with the hash each declares. A desktop install
+ * only re-seeds when `CONTENT_SEED_VERSION` is HIGHER than the marker on disk, so shipped content
+ * that changes without a bump can never reach an existing install. The signature below is what
+ * makes the miss loud HERE instead of silent in the app: when it changes, bump the constant and
+ * paste the new one in.
  */
 const SEEDED_CONTENT = { version: 98, signature: '26caf4725b3e5d16' };
 

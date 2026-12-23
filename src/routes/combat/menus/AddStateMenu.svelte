@@ -7,7 +7,7 @@
 	import { walkOptions } from '#lib/util/option-walk.ts';
 	import { combat } from '../combat-view-model.svelte';
 
-	/** The add-state menu's own filter. The catalog is user-extendable content AND now holds the
+	/** The add-state menu's own filter. The catalog is user-extendable content AND holds the
 	 *  conditions too, so the box beside it is the only way the list stays navigable at size. */
 	let stateQuery = $state('');
 	const matchingStates = $derived.by(() => {
@@ -16,7 +16,7 @@
 			? combat.effects.stateCatalog.filter((p) => foldForSearch(p.label).includes(q))
 			: combat.effects.stateCatalog;
 	});
-	/** The state the arrows stand on, walked from the search box; Enter is its click (ui.md §5). */
+	/** The state the arrows stand on, walked from the search box; Enter is its click (ui.md). */
 	let stateHighlight = $state<string | null>(null);
 	const stateKey = (p: (typeof matchingStates)[number]) => p.conditionId ?? p.ref ?? p.label;
 	function walkStates(event: KeyboardEvent): void {

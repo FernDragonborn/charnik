@@ -1,7 +1,7 @@
 /*
  * The Build draft MODEL — every user-editable creation choice as one typed object, plus its pure
- * factories (blank / from-an-existing-character) and the small pick helpers. Split out of the reactive
- * BuildVM so the draft shape + its construction are unit-testable with no Svelte runtime.
+ * factories (blank / from-an-existing-character) and the small pick helpers. Apart from the
+ * reactive BuildVM so the draft shape + its construction are unit-testable with no Svelte runtime.
  */
 import type { CharacterRules } from '#lib/character/rule-enforcement.ts';
 import type { SystemId } from '#lib/stores/app.svelte.ts';
@@ -46,11 +46,10 @@ export interface DraftClass {
 	/**
 	 * The ROW's identity, and the prefix of every slot key that belongs to it.
 	 *
-	 * A GUID rather than the row's position, because the position is not an identity: dropping a row
-	 * out of the middle used to move every row behind it onto keys belonging to somebody else, and
-	 * fifty lines existed to read the maps out and write them back under the indexes each row had
-	 * just inherited. An id nobody has to renumber is what makes that go away — and it is what an
-	 * `{#each}` needs to stop keying rows by their place in the list.
+	 * A GUID rather than the row's position, because the position is not an identity: keyed by
+	 * index, dropping a row out of the middle would move every row behind it onto keys belonging
+	 * to somebody else. An id nobody has to renumber is what makes that go away — and it is what
+	 * an `{#each}` needs to stop keying rows by their place in the list.
 	 */
 	rowId: string;
 	classId: string | null;
@@ -85,7 +84,7 @@ export const ORIGIN_SLOT_KEY = 'origin';
  */
 export const SPECIES_SLOT_KEY = 'species';
 
-/** What a spell-granting feat was answered with, in the slot it sits in (§D, Magic Initiate). */
+/** What a spell-granting feat was answered with, in the slot it sits in (Magic Initiate). */
 export type FeatSpellChoice = Pick<
 	Character['build']['featSpells'][number],
 	'list' | 'ability' | 'spells'
@@ -175,20 +174,21 @@ export interface DraftState {
 	/** Half-feat ability choice per slot: the +1 a feat like Grappler (STR/DEX) or an Epic Boon
 	 *  (any) grants, keyed by slot. Folds into `abilityBoosts` at assemble. */
 	slotFeatAbility: Record<string, Ability>;
-	/** §C skill choice-grant per slot: the chosen skill ids for a feat that grants N picks (Skilled),
+	/** Skill choice-grant per slot: the chosen skill ids for a feat that grants N picks (Skilled),
 	 *  keyed by slot (the origin feat's own picks live under {@link ORIGIN_SLOT_KEY}). Folds into
 	 *  `build.featSkills`. */
 	slotFeatSkills: Record<string, string[]>;
-	/** §D spell choice-grant per slot: which list a spell-teaching feat (Magic Initiate) draws from
-	 *  and which ability casts it. The spells it then teaches are picked in the Spells pane like any
-	 *  other, because the feat becomes a caster profile of its own. Folds into `build.featSpells`. */
+	/** Spell choice-grant per slot: which list a spell-teaching feat (Magic Initiate) draws from
+	 *  and which ability casts it. The spells it then teaches are picked in the Spells pane like
+	 *  any other, because the feat becomes a caster profile of its own. Folds into
+	 *  `build.featSpells`. */
 	slotFeatSpells: Record<string, FeatSpellChoice>;
 	selectedSpells: string[];
 	spellbook: Record<string, { caster: string; prepared: boolean; copied?: true | undefined }>;
-	/** Carried items, in the SAVE's own entry shape rather than a hand-listed copy of it: the copy had
-	 *  already dropped `attuned` once and `base` (which weapon a template magic item IS) once, and each
-	 *  loss was silent because the draft type agreed with the mapper. Borrowing the type makes a new
-	 *  REQUIRED column fail here; the round-trip test in `build.test.ts` covers the optional ones. */
+	/** Carried items, in the SAVE's own entry shape rather than a hand-listed copy of it: a
+	 *  field-by-field copy drops the next field added, silently, because the draft type agrees with
+	 *  the mapper. Borrowing the type makes a new REQUIRED column fail here; the round-trip test in
+	 *  `build.test.ts` covers the optional ones. */
 	inventory: Character['build']['inventory'];
 	/** The starting equipment taken from the class and the background, and the rows each put in
 	 *  `inventory` (`starting-kit.ts`). Creation only: a character already played has spent its kit. */
@@ -375,8 +375,9 @@ export interface EditContext {
 	 *  themselves — `AbilityAllocation.abilityBoosts` nets that back out. New picks add on top. */
 	boosts: Partial<Record<Ability, number>>;
 	feats: string[];
-	/** Feat-granted skill choices (§C) carried verbatim on edit — new slot picks add on top, mirroring
-	 *  `boosts` (feat sub-choices aren't reverse-mapped to slots, so they can't be re-picked, only kept). */
+	/** Feat-granted skill choices carried verbatim on edit — new slot picks add on top, mirroring
+	 *  `boosts` (feat sub-choices aren't reverse-mapped to slots, so they can't be re-picked, only
+	 *  kept). */
 	featSkills: string[];
 	/** Spells / skills the character already had — can't be undone in Strict edit. */
 	spells: Set<string>;

@@ -9,9 +9,9 @@
  * interface locale, so typing `fire` under a Ukrainian UI offers «вогонь». The key is what ends up in
  * the pill and in the log, which is why the record never depends on how it was typed.
  *
- * Ambiguity is never guessed. Two candidates matching one prefix stay two rows in the menu — the spec
- * is explicit that the menu stays open until a person picks (§6), which is the same rule as "never a
- * silently-wrong number", one floor up in the interaction.
+ * Ambiguity is never guessed. Two candidates matching one prefix stay two rows in the menu — the
+ * spec is explicit that the menu stays open until a person picks, which is the same rule as "never
+ * a silently-wrong number", one floor up in the interaction.
  */
 import { foldForSearch } from '#lib/util/search-fold.ts';
 import { localizedName } from '#lib/content/names.ts';
@@ -54,14 +54,14 @@ export interface RollerCandidate {
 	insert: ParsedRollerToken;
 	/** What the menu shows on the left — exactly what will be inserted, sign included. The sign is
 	 *  part of it on purpose: Bless gives `+1d4` and Bane `−1d4`, and without the sign written on
-	 *  both, two opposite effects are one row typed twice (§6). */
+	 *  both, two opposite effects are one row typed twice. */
 	preview: string;
 	active: boolean;
 }
 
 /** A source's first ROLL contribution, as the token it inserts. Only the first: an effect that
  *  touches several targets (Bless is attack AND saves) contributes the same die to each, and the
- *  line the cursor is in already says which roll it is going into (§8 — a mod belongs to its line). */
+ *  line the cursor is in already says which roll it is going into (a mod belongs to its line). */
 function contributionOf(source: NamedRollSource, label: string): ParsedRollerToken | null {
 	if (source.mode) return { kind: TOKEN_KIND.advantage, mode: source.mode };
 	if (source.damageType)
@@ -206,8 +206,8 @@ export function matchCandidates(
 
 /** The resolver a line uses when a token is SUBMITTED: an exact name, in any language the data
  *  carries, becomes that candidate's token. Exact only — a partial word is the menu's business, and
- *  completing it here would be the guess §6 forbids. An exact name shared by two candidates is left
- *  unresolved for the same reason: the menu is still open, and picking is the player's. */
+ *  completing it here would be a guess. An exact name shared by two candidates is left unresolved
+ *  for the same reason: the menu is still open, and picking is the player's. */
 export function candidateResolver(candidates: RollerCandidate[]): RollerResolver {
 	return (word) => {
 		const q = foldForSearch(word.trim());

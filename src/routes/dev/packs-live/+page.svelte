@@ -1,9 +1,10 @@
 <script lang="ts">
-	// DEV-ONLY LIVE PROBE (REL-4) — the one thing unit tests and `/dev/packs` can't do: run the pack
+	// DEV-ONLY LIVE PROBE — the one thing unit tests and `/dev/packs` can't do: run the pack
 	// updater's network path for real, inside the desktop app, through the RUST http client and the
 	// capability allowlist that only exist there. Everything else about this feature is verified
-	// against a fake fetcher (`tests/live-github.test.ts` covers GitHub itself from node); what this
-	// answers is "does the shipped binary actually reach GitHub, and does the diff agree with disk?".
+	// against a fake fetcher (`tests/live-github.test.ts` covers GitHub itself from node); what
+	// this answers is "does the shipped binary actually reach GitHub, and does the diff agree with
+	// disk?".
 	//
 	// It runs on mount and writes its report next to your data as `packs-live-probe.txt`, so a run
 	// can be inspected after the window is closed. It only READS — nothing is applied, nothing is

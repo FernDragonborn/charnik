@@ -3,21 +3,21 @@
  * CATEGORIES (weapon: simple/martial + specific weapon ids; armor: light/medium/heavy/shield);
  * the caller says which category the equipped item is in — reading that off the item is
  * `content/item-tags.ts`'s job, so nothing here knows what an item looks like on disk.
- * Feeds EFX-A7 (weapon attacks lose the proficiency bonus when non-proficient) and EFX-B9
- * (worn armor you lack proficiency with blocks spellcasting — the PLAN's canonical rule-block).
+ * Feeds two rules: a weapon attack loses the proficiency bonus when non-proficient, and worn armor
+ * you lack proficiency with blocks spellcasting.
  *
  * LENIENT by design (never wrong-downward): a class with NO declared prof column, or a character
- * with no classes at all, is treated as UNCONSTRAINED (proficient with everything) — old homebrew
- * that predates these columns keeps today's always-proficient behavior. Only a class that DOES
- * declare its grants can make a weapon/armor non-proficient — `none` included, which is how a
- * Wizard says it has no armour at all.
+ * with no classes at all, is treated as UNCONSTRAINED (proficient with everything) — homebrew
+ * without these columns stays always-proficient. Only a class that DOES declare its grants can
+ * make a weapon/armor non-proficient — `none` included, which is how a Wizard says it has no
+ * armour at all.
  */
 
 /**
  * What a character is proficient with — either the declared set, or `UNCONSTRAINED`.
  *
- * NAMED rather than `null` (NULL-1): the lenient state means "proficient with EVERYTHING", and
- * `null` reads as its opposite — no grants, i.e. proficient with nothing. A reader of
+ * NAMED rather than `null`: the lenient state means "proficient with EVERYTHING", and `null` reads
+ * as its opposite — no grants, i.e. proficient with nothing. A reader of
  * `isArmorProficient(grants, …)` should not have to look up which way round it is.
  */
 export const UNCONSTRAINED = 'unconstrained';

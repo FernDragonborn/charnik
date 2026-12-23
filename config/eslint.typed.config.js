@@ -1,6 +1,7 @@
 /*
- * THE TYPED PASS — everything in `eslint.config.js` plus the rules that need type information.
- * `pnpm lint` (pre-push) and CI run this one; the pre-commit hook runs the fast config.
+ * THE TYPED PASS — everything in `eslint.config.js` plus the rules that need type information. CI
+ * and `pnpm lint:typed` run this one, `pnpm lint:typed:changed` runs it over the changed files;
+ * `pnpm lint` and the hooks run the fast config.
  *
  * Why split at all: type-aware rules make ESLint build the whole TypeScript program before examining
  * a single file, ~17s measured — a FIXED cost that neither `--cache` nor linting fewer files
@@ -23,10 +24,10 @@ export default ts.config(...base, {
 		parserOptions: { projectService: true, tsconfigRootDir: join(import.meta.dirname, '..') },
 	},
 	rules: {
-		// Rule by rule rather than `recommendedTypeChecked`: that preset also drags in the `no-unsafe-*`
-		// family, which fires wherever `any` enters from an untyped boundary (papaparse, JSON.parse) and
-		// wants a pass of its own, plus `require-await`, which is style. Measured counts for the rest are
-		// in PLAN · LINT-1. These five name a BUG.
+		// Rule by rule rather than `recommendedTypeChecked`: that preset also drags in the
+		// `no-unsafe-*` family, which fires wherever `any` enters from an untyped boundary
+		// (papaparse, JSON.parse) and wants a pass of its own, plus `require-await`, which is
+		// style. These five name a BUG.
 		'@typescript-eslint/no-floating-promises': 'error',
 		'@typescript-eslint/await-thenable': 'error',
 		'@typescript-eslint/no-base-to-string': 'error',

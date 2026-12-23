@@ -1,9 +1,8 @@
 /*
- * Which arrangement a screen reads and writes (`internals/ui.md` ▸ A narrow window, the
- * maintainer's call): the wide and the narrow desktop share the character's row order and pins, and
- * the phone keeps its own, because a player does not carry one sheet from a phone to a desktop. The
- * phone's starts as a copy of the desktop's at its first change, so arranging on a phone never begins
- * from nothing.
+ * Which arrangement a screen reads and writes (`internals/ui.md` ▸ A narrow window): the wide and
+ * the narrow desktop share the character's row order and pins, and the phone keeps its own,
+ * because a player does not carry one sheet from a phone to a desktop. The phone's starts as a
+ * copy of the desktop's at its first change, so arranging on a phone never begins from nothing.
  */
 import type { CharacterUi } from './schema.ts';
 

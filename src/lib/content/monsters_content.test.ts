@@ -1,13 +1,12 @@
 /*
- * The shipped MONSTER data, and the two holes BEAST-DATA closed.
+ * The shipped MONSTER data, and two things it must state.
  *
- * 1. `attacks` — every other combat number a creature has was a declared column, and its attacks
- *    lived only in `text_en`, which nothing in `src/` may read a value out of. A form that REPLACES
- *    your attacks (Wild Shape) has no other source, so the column is asserted here literally: a
- *    converter that stops filling it fails, instead of shipping a druid who cannot bite.
- * 2. The 2014 pack shipped 201 creatures and four beasts — SRD 5.1's two appendices, where every
- *    ordinary animal lives, had never been converted. A 2014 druid had no legal Wild Shape form at
- *    levels 2-7, which is most of the game.
+ * 1. `attacks` — a form that REPLACES your attacks (Wild Shape) has no other source, so the column
+ *   is asserted here literally: a converter that stops filling it fails, instead of shipping a
+ *   druid who cannot bite.
+ * 2. The beasts of the 2014 pack — SRD 5.1's two appendices, where every ordinary animal lives.
+ *   Without them a 2014 druid has no legal Wild Shape form at levels 2-7, which is most of the
+ *   game.
  */
 import { describe, it, expect } from 'vitest';
 import { MemoryStorage } from '../storage/memory';
@@ -68,7 +67,7 @@ describe('shipped monsters', () => {
 		expect(rows).toHaveLength(318);
 		const beasts = rows.filter((r) => r.data.creature_type.includes('beast'));
 		const shapeable = beasts.filter((r) => ['0', '1/8', '1/4'].includes(r.data.cr ?? ''));
-		// RAW a 2014 druid takes CR 1/4 at level 2; the pack used to offer exactly none
+		// RAW a 2014 druid takes CR 1/4 at level 2; an empty offer is the failure
 		expect(shapeable.length).toBeGreaterThan(30);
 		expect(rows.map((r) => r.id)).toEqual(
 			expect.arrayContaining(['wolf', 'giant_eagle', 'crocodile', 'brown_bear', 'veteran']),

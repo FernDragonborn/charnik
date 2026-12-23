@@ -24,7 +24,7 @@
 	// it is for and where the rest is taken back
 	const nothingToReset = $derived(combat.economy.moveLeft >= combat.economy.moveMax);
 
-	// the narrow bar drops the words, so the readout can't be the accessible name any more
+	// the narrow bar drops the words, so the readout can't be the accessible name
 	const moveLabel = $derived(
 		$_('combat.turn.moveReading', {
 			values: { left: combat.economy.moveLeft, max: combat.economy.moveMax },
@@ -172,7 +172,7 @@
 		}
 	}
 	/* every pill in this bar is a button; they all signal it the same way (hover + pointer + the
-	   global focus ring) — a pill that looked inert was the UBUG-17 complaint */
+	   global focus ring) */
 	.turn-slot {
 		display: inline-flex;
 		align-items: center;

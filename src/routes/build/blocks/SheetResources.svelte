@@ -3,9 +3,9 @@
 	// divinity — whatever the class actually has, discovered from `grant_resource` effects, never a
 	// hardcoded list). Read-only here; they are spent in the combat view.
 	//
-	// Hit dice are NOT a pool here. Every character has them, so a card per die type said nothing
-	// about THIS character while taking a card's worth of room — and under the default ½-HP short
-	// rest they are not even spent. They read as one tile in the vitals strip instead.
+	// Hit dice are NOT a pool here. Every character has them, so a card per die type would say
+	// nothing about THIS character while taking a card's worth of room — and under the default ½-HP
+	// short rest they are not even spent. They read as one tile in the vitals strip instead.
 	import { _ } from '#lib/i18n/index.ts';
 	import { rechargeLabel } from '#lib/combat/helpers.ts';
 	import { sayText } from '#lib/util/say.ts';

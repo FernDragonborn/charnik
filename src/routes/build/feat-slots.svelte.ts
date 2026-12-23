@@ -250,7 +250,7 @@ export class FeatSlots {
 	);
 
 	/** Every slot key that can hold a feat right now — the levels', the features' and the species'.
-	 *  What `usedFeatRefs` and the §C fold walk, so a granted feat counts as taken exactly like a
+	 *  What `usedFeatRefs` and the fold walk, so a granted feat counts as taken exactly like a
 	 *  level's: a Fighting Style taken at 1st level is not offered again at 4th. */
 	choiceKeys = $derived.by<string[]>(() => [
 		...this.featSlots.map((s) => s.key),
@@ -283,10 +283,10 @@ export class FeatSlots {
 	/**
 	 * Feat refs already spent on slots that the character currently HAS (repeatable ones may recur).
 	 *
-	 * Read off `featSlots` rather than off the raw map, because lowering a class level takes a slot
-	 * off the sheet without taking its pick out of the draft — deliberately, so raising the level
-	 * again brings the feat back. Counting the orphan as spent removed it from every other slot's
-	 * menu, silently, with no way to find out where it had gone.
+	 * Read off `featSlots` rather than off the raw map, because lowering a class level takes a
+	 * slot off the sheet without taking its pick out of the draft — deliberately, so raising the
+	 * level again brings the feat back. Counted as spent, the orphan would vanish from every other
+	 * slot's menu, silently, with no way to find out where it had gone.
 	 */
 	// `.by` rather than plain `$derived(…)`: the bare form's argument is evaluated at field-init
 	// time, which is before the constructor has assigned `host`.
@@ -317,10 +317,10 @@ export class FeatSlots {
 			delete asi[key];
 			this.host().draft.slotAsi = asi;
 		}
-		// a half-feat defaults its +1 to the first offered ability; a non-half-feat clears any choice.
-		// A swap KEEPS a choice the new feat still offers and drops one it does not — the same kind of
-		// staleness §C clears below, and a kept ability the new feat never offered is silently ignored
-		// by every reader of it.
+		// a half-feat defaults its +1 to the first offered ability; a non-half-feat clears any
+		// choice. A swap KEEPS a choice the new feat still offers and drops one it does not — the
+		// same kind of staleness clears below, and a kept ability the new feat never offered is
+		// silently ignored by every reader of it.
 		const options = this.halfFeatOptionsFor(key);
 		const first = options[0];
 		const featAb = { ...this.host().draft.slotFeatAbility };
@@ -328,11 +328,11 @@ export class FeatSlots {
 		if (first) featAb[key] = kept && options.includes(kept) ? kept : first;
 		else delete featAb[key];
 		this.host().draft.slotFeatAbility = featAb;
-		// §C: a feat swap clears the slot's skill choice-grant picks (stale for the new feat)
+		// a feat swap clears the slot's skill choice-grant picks (stale for the new feat)
 		const featSk = { ...this.host().draft.slotFeatSkills };
 		delete featSk[key];
 		this.host().draft.slotFeatSkills = featSk;
-		// §D likewise: the list, ability and spells belong to this instance of the old feat.
+		// likewise: the list, ability and spells belong to this instance of the old feat.
 		const featSp = { ...this.host().draft.slotFeatSpells };
 		delete featSp[key];
 		this.host().draft.slotFeatSpells = featSp;
@@ -358,8 +358,8 @@ export class FeatSlots {
 	 * How many choices the granted origin feat still owes — its unpicked skills, plus its +1 if the
 	 * background handed over a half-feat and nothing has been assigned.
 	 *
-	 * A granted feat asks its questions exactly like a chosen one does, and a question nobody is told
-	 * about is a grant silently thrown away: Skilled's three skills never reached the character.
+	 * A granted feat asks its questions exactly like a chosen one does, and a question nobody is
+	 * told about is a grant silently thrown away, as Skilled's three skills would be.
 	 */
 	originChoicesOwed = $derived.by<number>(() => {
 		const ref = this.originFeatRef;
@@ -374,7 +374,8 @@ export class FeatSlots {
 			!this.host().draft.slotFeatAbility[ORIGIN_SLOT_KEY]
 				? 1
 				: 0;
-		// §D asks two questions of a granted feat as well, and an unanswered one grants no spells at all
+		// asks two questions of a granted feat as well, and an unanswered one grants no spells at
+		// all
 		const spellOwed =
 			this.spells.featSpellGrantsOf(ref).length && !this.spells.featSpellChoiceFor(ORIGIN_SLOT_KEY)
 				? 1

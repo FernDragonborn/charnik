@@ -17,7 +17,7 @@ export class FeatSpellChoices {
 		private feats: FeatSlots,
 	) {}
 
-	// --- §D spell choice-grant (Magic Initiate: a list, an ability, and N spells) ------
+	// --- spell choice-grant (Magic Initiate: a list, an ability, and N spells) ------
 	// The feat asks TWO questions here and the rest in the Spells pane: once a list is chosen the feat
 	// is a caster profile of its own (`character/spellcasting.ts`), so the ordinary picker offers its
 	// spells under its own caps. Data-driven off `spell_choice*`, so a homebrew feat of this shape
@@ -94,7 +94,7 @@ export class FeatSpellChoices {
 			([k, choice]) => k !== key && choice.list === list && this.feats.featRefFor(k) === ref,
 		);
 	};
-	/** Every answered §D feat, flattened for `build.featSpells` — the derive's view of them. A slot
+	/** Every answered feat, flattened for `build.featSpells` — the derive's view of them. A slot
 	 *  whose feat no longer teaches spells drops out here rather than lingering in the character. */
 	featSpellPicks = $derived.by<(FeatSpellChoice & { feat: string; key: string })[]>(() => {
 		const keys = [...this.feats.choiceKeys, ORIGIN_SLOT_KEY];

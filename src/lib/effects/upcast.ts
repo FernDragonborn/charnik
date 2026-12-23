@@ -1,5 +1,5 @@
 /*
- * UPCAST — the structured spell-upcasting layer (docs/UPCAST-PLAN.md).
+ * The structured spell-upcasting layer.
  *
  * A spell's `upcast` column is a `;`-list of `kind[:type]:formula` tokens (`damage:per_slot(1d6)`,
  * `count:slot+1`, `damage:bludgeoning:per_slot(1d8)`). Each formula is an L2 value expression that

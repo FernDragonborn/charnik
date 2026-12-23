@@ -4,8 +4,8 @@ import { page } from '$app/state';
 /*
  * While a drawer is open the history holds one step for it, so the system Back closes the drawer
  * before it leaves the page: on a phone a press beside a drawer lands on another control, and Back
- * is the one way out that touches nothing (PHONE-DRAWER). The step is SvelteKit's shallow routing,
- * so the URL and the page stay what they are.
+ * is the one way out that touches nothing. The step is SvelteKit's shallow routing, so the URL and
+ * the page stay what they are.
  */
 
 /** The open drawers, the last opened last: Back closes only the top one. */

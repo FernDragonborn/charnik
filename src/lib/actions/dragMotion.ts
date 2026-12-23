@@ -8,8 +8,8 @@ import { app } from '#lib/stores/app.svelte.ts';
  * The weight of a dragged block: the two beats `svelte-dnd-action` does not animate.
  *
  * The library moves the OTHER rows for us (its FLIP), and it lifts a clone under the pointer. What
- * it does not do is give the drag any mass — the clone is the same size it always was, and the gap
- * it will drop into appears at full height the instant the drag starts, so a row arrives in a hole
+ * it does not do is give the drag any mass — the clone keeps the row's own size, and the gap it
+ * will drop into appears at full height the instant the drag starts, so a row arrives in a hole
  * that was already waiting for it. Both read as a diagram of a drag rather than a drag.
  *
  * So: the gap GROWS to meet the block (the neighbours below it move because the gap moved them, not
@@ -171,10 +171,10 @@ export const dragMotion: Action<HTMLElement, boolean | undefined> = (zone, enabl
 	/** The gap this zone is currently showing, so a re-consider does not restart its animation. */
 	let slot: HTMLElement | null = null;
 
-	/** `tick` first: the event fires before Svelte has rendered the gap, so reading the DOM straight
-	 *  from the handler finds nothing on the FIRST consider — which is the one that matters, and the
-	 *  one that was silently arriving at full height. A tick resolves before paint, so the gap is
-	 *  still caught at zero. */
+	/** `tick` first: the event fires before Svelte has rendered the gap, so reading the DOM
+	 *  straight from the handler finds nothing on the FIRST consider — which is the one that
+	 *  matters, and the one that would silently arrive at full height. A tick resolves before
+	 *  paint, so the gap is still caught at zero. */
 	async function onConsider(): Promise<void> {
 		await tick();
 		const next = zone.querySelector<HTMLElement>(SHADOW_SELECTOR);

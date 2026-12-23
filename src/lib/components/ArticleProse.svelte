@@ -34,9 +34,9 @@
 	} = $props();
 
 	const bodyHtml = $derived(browser ? renderContentMarkdown(bodyMarkdown) : '');
-	// These two are prose out of the same CSV cells as the body and carry the same Markdown, so they
-	// go through the same seam. Interpolating them raw printed `**Ghouls**` and `_Magic Missile_`
-	// verbatim on every spell that used emphasis outside the body.
+	// These two are prose out of the same CSV cells as the body and carry the same Markdown, so
+	// they go through the same seam. Interpolated raw, they would print `**Ghouls**` and `_Magic
+	// Missile_` verbatim.
 	const higherHtml = $derived(browser ? renderContentMarkdownInline(higherLevel) : '');
 	const materialHtml = $derived(browser ? renderContentMarkdownInline(material) : '');
 </script>
@@ -95,8 +95,8 @@
 		margin: 0 0 var(--space-3);
 	}
 	/* A table may be wider than the column it is in — it scrolls in its OWN box (the wrapper the
-	   renderer puts around it) rather than dragging the page sideways. On a phone a class feature's
-	   spell table is 39px past a 320px screen, and every ancestor inherited that. */
+	   renderer puts around it) rather than dragging the page sideways. On a phone a class
+	   feature's spell table is 39px past a 320px screen, and every ancestor would inherit that. */
 	.body :global(.prose-table-scroll) {
 		max-width: 100%;
 		overflow-x: auto;

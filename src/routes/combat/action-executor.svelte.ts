@@ -1,9 +1,9 @@
 /*
- * The N2 action executor on the sheet: the names the panels call to use a feature's spend-option,
+ * The action executor on the sheet: the names the panels call to use a feature's spend-option,
  * enter combat and end a turn. What each DOES is a pure action in `#lib/play/options.ts` and
- * `#lib/play/events.ts` (docs/internals/actions.md §2); what stays here is what an action can only ASK
- * for — the strikes an `attack:` verb makes, rolled through the sheet's own attack path, and the
- * question an `assume_form:` verb puts before anything is paid.
+ * `#lib/play/events.ts` (docs/internals/actions.md §2); what stays here is what an action can only
+ * ASK for — the strikes an `attack:` verb makes, rolled through the sheet's own attack path, and
+ * the question an `assume_form:` verb puts before anything is paid.
  */
 import type { SpellCasting } from './spell-casting.svelte';
 import type { Character } from '#lib/character/schema.ts';

@@ -73,8 +73,9 @@ async function graphOf(): Promise<ContentGraph> {
 			`sculpt_spells,5.5e,${S},Sculpt Spells,flat_bonus:save.dex+1,wizard,2,evoker`,
 			`overchannel,5.5e,${S},Overchannel,flat_bonus:ac+3,wizard,14,evoker`,
 		].join('\n'),
-		// RES-NAME: a pool's display name comes from content. Deliberately NOT what `titleCase(id)` would
-		// produce, so a test can tell the two apart. `ki` below is left unnamed to exercise the fallback.
+		// a pool's display name comes from content. Deliberately NOT what `titleCase(id)` would
+		// produce, so a test can tell the two apart. `ki` below is left unnamed to exercise the
+		// fallback.
 		'resources_srd.csv': ['id,systems,source,name_en', `arcane_ward,5.5e,${S},Ward Charges`].join(
 			'\n',
 		),
@@ -227,7 +228,7 @@ describe('deriveSheet aggregator', () => {
 			},
 		];
 		const s = deriveSheet(characterSchema.parse(c), graph);
-		// an unconsumed target is what B13 reports; a supported one leaves the sheet clean
+		// an unconsumed target is reported; a supported one leaves the sheet clean
 		expect(s.deriveIssues.filter((i) => i.token.startsWith('grant_proficiency'))).toEqual([]);
 	});
 
@@ -942,7 +943,8 @@ describe('deriveSheet aggregator', () => {
 		];
 		const s = deriveSheet(characterSchema.parse(c), graph);
 		expect(s.tools.map((t) => t.id)).toEqual(['smiths_tools']);
-		// it must not leak into the skill ladder, which is where every non-equipment target used to land
+		// it must not leak into the skill ladder, where a non-equipment target would land by
+		// default
 		expect(Object.values(s.skills).every((sk) => sk.prof === 'none')).toBe(true);
 		expect(s.deriveIssues.filter((i) => i.token.startsWith('grant_proficiency'))).toEqual([]);
 	});
@@ -1341,7 +1343,7 @@ describe('deriveSheet · guard ctx is fail-closed (two-pass resolve)', () => {
 			{ iid: 'r', label: 'Raging', effects: ['apply_condition:rage'], positive: true },
 		];
 		const s = deriveSheet(c, g);
-		// the species' `is_raging ? flat_bonus:ac+2` now applies
+		// the species' `is_raging ? flat_bonus:ac+2` applies
 		expect(s.ac.trace.some((t) => t.source === 'Brute' && t.amount === 2)).toBe(true);
 		// and the rage condition's own tokens expanded
 		expect(s.abilities.str.save.trace.map((t) => t.source)).toContain('Raging → Rage');
@@ -1617,7 +1619,7 @@ describe('deriveSheet · ability-score effects through the DAG (A10)', () => {
 		const none = swung()[0];
 		const two = swung(2)[0];
 		expect(none && two && two.toHit - none.toHit).toBe(2);
-		// and the bonus reads as a number rather than the raw token it used to degrade to
+		// and the bonus reads as a number rather than a raw token
 		expect(JSON.stringify(two?.notes ?? [])).not.toContain('item_bonus');
 	});
 

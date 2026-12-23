@@ -30,7 +30,7 @@
 	const rowMenu = $derived(combat.menus.rowMenu);
 
 	let popEl = $state<HTMLDivElement>();
-	/** On the phone a menu opens as a drawer along the bottom edge (PHONE-DRAWER), placed by its style. */
+	/** On the phone a menu opens as a drawer along the bottom edge, placed by its style. */
 	const drawer = $derived(playLayout.current === PLAY_LAYOUT.phone);
 	const closeMenu = (): void => {
 		combat.overlay = null;
@@ -63,10 +63,10 @@
 	 * nothing. It scrolls off with its button instead.
 	 *
 	 * The HEIGHT is capped in BOTH modes, which is a different job from the clamp and the reason a
-	 * menu could still end up cut off at the bottom: hiding a row shortens the panel behind it, which
-	 * moves the anchor without the menu's own size changing, so neither the resize observer nor the
-	 * open-time clamp fired — only the scroll follow, which did not clamp. Capping the height instead
-	 * of the top cannot pin the menu anywhere: it just stops it being taller than the room it has.
+	 * menu could still end up cut off at the bottom: hiding a row shortens the panel behind it,
+	 * which moves the anchor without the menu's own size changing, so neither the resize observer
+	 * nor the open-time clamp fires — only the scroll follow. Capping the height instead of the
+	 * top cannot pin the menu anywhere: it just stops it being taller than the room it has.
 	 */
 	function place(clamp: boolean): void {
 		if (!overlay || !popEl || drawer) return;
@@ -107,10 +107,9 @@
 	 * not the window, so a bubbling listener would never hear it) rather than closed by one, because a
 	 * menu that vanishes the moment you scroll to look at what it is about is a menu you open twice.
 	 *
-	 * And it CLOSES on a pointer outside it. That used to be a full-screen transparent catcher, which
-	 * quietly ate the wheel: a fixed element's scroll parent is the viewport, and the viewport does not
-	 * scroll in this app — so the page froze under every open menu, and the old fix for THAT was to
-	 * close on wheel. A listener blocks nothing.
+	 * And it CLOSES on a pointer outside it. A full-screen transparent catcher would quietly eat
+	 * the wheel: a fixed element's scroll parent is the viewport, and the viewport does not scroll
+	 * in this app — so the page would freeze under every open menu. A listener blocks nothing.
 	 */
 	$effect(() => {
 		if (!overlay || !popEl) return;
@@ -288,9 +287,9 @@
 	.popup.wide {
 		width: min(440px, calc(100vw - 1.5rem));
 	}
-	/* the roller is a two-line tray with a header of dice buttons — at 300px the header wrapped onto
-	   three rows and a damage line with two types had nowhere to go. Same reasoning as the log above:
-	   the content is the fixed thing, the menu is what gives. */
+	/* the roller is a two-line tray with a header of dice buttons — at 300px the header would wrap
+	   onto three rows and a damage line with two types would have nowhere to go. Same reasoning as
+	   the log above: the content is the fixed thing, the menu is what gives. */
 	.popup.dice-tray {
 		width: min(560px, calc(100vw - 1.5rem));
 		/* the tray is two CARDS with a gap between them, each carrying its own edge and shadow — so the

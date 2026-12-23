@@ -129,8 +129,8 @@ describe('the dice tray (browser)', () => {
 	});
 
 	it('a finished formula with no trailing space still rolls from the MOUSE', async () => {
-		// the button used to be `disabled` here, and a disabled button takes no pointer events and
-		// moves no focus — so the blur that commits `2d6` never fired and no number of clicks helped
+		// the button is not `disabled` here: a disabled button takes no pointer events and moves no
+		// focus, so the blur that commits `2d6` would never fire, whatever the number of clicks
 		const { onroll, screen, caret } = await mount();
 		await typeInto(caret(), '2d6');
 		await screen.getByRole('button', { name: 'Roll' }).click();
@@ -171,7 +171,7 @@ describe('the dice tray (browser)', () => {
 		await userEvent.keyboard('{ArrowLeft}{ArrowLeft}{ArrowLeft}');
 		expect(diceTray.draft).toBe('d20');
 		expect(diceTray.lines[0]?.pills.map((p) => p.text)).toEqual(['+7']);
-		// what is typed now lands where the caret STANDS, not at the end of the line
+		// what is typed lands where the caret STANDS, not at the end of the line
 		await userEvent.keyboard(' 2d4 ');
 		expect(diceTray.lines[0]?.pills.map((p) => p.text)).toEqual(['d20', '2d4', '+7']);
 	});

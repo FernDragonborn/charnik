@@ -142,7 +142,7 @@ describe('character schema · an effect instance is one thing', () => {
 describe('character migration v1→v2 (E3 kebab→snake refs)', () => {
 	it('snakes content-ref id segments and skill ids on load, leaving source tags alone', async () => {
 		const s = new MemoryStorage();
-		// a v1 save written before the E3 id migration (kebab ids everywhere)
+		// a v1 save with kebab ids everywhere
 		const v1 = {
 			schemaVersion: 1,
 			id: 'grog',
@@ -466,7 +466,7 @@ describe('roll log (log.jsonl, out of character.json)', () => {
 
 		const log = await readLog(s, 'mirt');
 		const fresh = log.find((e) => e.label === 'Greataxe');
-		// the damage, the advantage pair and the note used to be dropped on the way to disk
+		// the damage, the advantage pair and the note reach the disk
 		expect(fresh?.roll).toEqual(roll);
 		expect(fresh?.t).toBe(roll.at); // the line's time IS the roll's, not one invented at write
 		expect(fresh?.result).toBe(20); // …and the flat summary an older build reads is still there
@@ -507,7 +507,7 @@ describe('roll log (log.jsonl, out of character.json)', () => {
 
 	it('BUG-4: concurrent appends all survive (per-slug serialization, no clobber)', async () => {
 		const s = new MemoryStorage();
-		// fire without awaiting each — the old read-modify-write would let later writes clobber earlier
+		// fire without awaiting each — a read-modify-write would let later writes clobber earlier
 		await Promise.all(
 			Array.from({ length: 20 }, (_, i) =>
 				appendLog(s, 'mirt', { t: i, kind: LOG_KIND.roll, label: `r${i}`, result: i }),
@@ -579,8 +579,8 @@ describe('rotating backups (B3)', () => {
 	});
 
 	it('lists both rings newest-first, and puts one back as the live save', async () => {
-		// the rings had two writers and no reader: five files per character that only a desktop user
-		// who knew the layout could reach by renaming one by hand, and nobody on the web could
+		// the reader of the backup rings: without it they are files only a desktop user who knows
+		// the layout can reach, and nobody on the web can
 		const s = new MemoryStorage();
 		const c = newCharacter('mirt', 'Mirt', '5e');
 		await saveCharacter(s, c);

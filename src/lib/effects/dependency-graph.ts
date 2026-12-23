@@ -96,7 +96,7 @@ export interface ResolveArgs {
 	makeCtx: (state: ResolveState) => EffectCtx;
 	/** A condition id → its content row's tokens (the graph lives in the caller). */
 	expandCondition: (condId: string) => { source: string; tokens: string[] } | undefined;
-	/** A10 seeds: base + allocated-boost contributions per ability (the score fold starts here). */
+	/** Seeds: base + allocated-boost contributions per ability (the score fold starts here). */
 	abilityBase?: Partial<Record<Ability, Contribution[]>>;
 	/** hp_max base contributions, computed once CON is final (the structural con→hp_max edge). */
 	hpMaxBase?: (conScore: number) => Contribution[];

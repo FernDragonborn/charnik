@@ -294,7 +294,7 @@ export class BuildVM {
 	kit: StartingKitPicks = new StartingKitPicks(() => this);
 
 	/** Feat / ASI slots (which levels grant one, what fills it, the choices it then asks for) — see
-	 *  feats.svelte.ts. */
+	 *  feat-slots.svelte.ts. */
 	feats: FeatSlots = new FeatSlots(() => this);
 	/** Ability scores + every boost layered on them — see ability-allocation.svelte.ts. Read as
 	 *  `b.abilities.*`: unlike the combat subsystems this one has a single consumer component, so it
@@ -318,11 +318,11 @@ export class BuildVM {
 	 * Running the REAL pipeline is the point: a hand-written "what a background gives you" summary
 	 * would drift from what the engine actually applies, and the drift would be invisible.
 	 *
-	 * It is a SEPARATE view-model rather than this one trial-mutated and put back. Mutating this one
-	 * meant writing `$state` from inside a `$derived` (`Inspector.changes`), which `ui.md` forbids
-	 * and Svelte guards against — and it meant the restore had to be perfect, which it was not: a
-	 * snapshot that is not a copy made every preview permanent outside the browser. A draft nobody
-	 * else holds cannot be restored wrongly, because it is never put back.
+	 * It is a SEPARATE view-model rather than this one trial-mutated and put back. Mutating this
+	 * one would mean writing `$state` from inside a `$derived` (`Inspector.changes`), which
+	 * `ui.md` forbids and Svelte guards against — and the restore would have to be perfect: a
+	 * snapshot that is not a copy makes every preview permanent. A draft nobody else holds cannot
+	 * be restored wrongly, because it is never put back.
 	 *
 	 * The clone is explicit for the reason `draft-history` states: `$state.snapshot` copies a PROXY,
 	 * and outside the browser there is none, so it hands back the object itself.
@@ -386,9 +386,9 @@ export class BuildVM {
 			await openCharacter(character.id);
 			return character.id;
 		} catch (e) {
-			// a full disk, a renamed data folder, a permission error — the one button that creates a
-			// character used to answer a rejected promise into an `onclick`: no toast, no error, and
-			// "Saving…" back to "Create" as if nothing had been asked of it
+			// a full disk, a renamed data folder, a permission error — a rejected promise out of an
+			// `onclick` says nothing: no toast, no error, and "Saving…" back to "Create" as if
+			// nothing had been asked of it
 			toast(t('build.notice.createFailed'), {
 				id: CREATE_FAILED_TOAST,
 				description: e instanceof Error ? e.message : String(e),

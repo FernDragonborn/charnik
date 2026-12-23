@@ -40,7 +40,7 @@ export const SCHOOLS = [
 	'transmutation',
 ] as const;
 // `temp` = a spell that grants TEMPORARY HP (False Life): rolls like `auto` healing but is labelled
-// "temp HP" and never adds the spellcasting mod (temp HP is a flat/dice value, no ability mod — item 3).
+// "temp HP" and never adds the spellcasting mod (temp HP is a flat/dice value, no ability mod).
 export const RESOLUTIONS = ['attack', 'save', 'auto', 'temp', 'none'] as const;
 /** The same words by name, for code that compares against one. */
 export const RESOLUTION = {
@@ -50,9 +50,8 @@ export const RESOLUTION = {
 	temp: 'temp',
 	none: 'none',
 } as const satisfies Record<string, (typeof RESOLUTIONS)[number]>;
-// The magic-item kinds were carried by `item_type` while `category` said only "gear" for all 380 of
-// them; ITEM-TAGS folded that column away, and a kind is what `category` is for. They sit beside the
-// mundane categories rather than under a "magic" one because `rarity` is what marks an item magical.
+// The magic-item kinds. They sit beside the mundane categories rather than under a "magic" one
+// because `rarity` is what marks an item magical.
 export const ITEM_CATEGORIES = [
 	'weapon',
 	'armor',

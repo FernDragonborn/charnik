@@ -168,8 +168,8 @@
 		const wasEdit = Boolean(build.edit);
 		const id = await build.save();
 		if (!id) return;
-		// a save that only navigates leaves the player guessing whether it took — the failure path has
-		// said so all along, and the success path said nothing (playtest feedback)
+		// a save that only navigates leaves the player guessing whether it took, so success is said
+		// as failure is
 		toast.success($_(wasEdit ? 'build.notice.saved' : 'build.notice.created'));
 		leaving = true;
 		void goto(resolve(`combat`));
@@ -275,10 +275,10 @@
 			grid-template-columns: minmax(0, 1fr);
 		}
 	}
-	/* A fixed-height box, NOT a scroll container: a wheel goes to the innermost scrollable ancestor
-	   under the pointer, so a scrolling column around a scrolling list makes "scroll the inspector"
-	   unreachable wherever the list happens to be (ui.md §1). Exactly one region inside the pane
-	   scrolls, and the pane picks which. */
+	/* A fixed-height box, NOT a scroll container: a wheel goes to the innermost scrollable
+	   ancestor under the pointer, so a scrolling column around a scrolling list makes "scroll the
+	   inspector" unreachable wherever the list happens to be (ui.md). Exactly one region inside
+	   the pane scrolls, and the pane picks which. */
 	.inspector {
 		border-inline-start: var(--border-thin) solid var(--color-border);
 		background: var(--color-bg);

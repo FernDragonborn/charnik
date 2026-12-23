@@ -1,7 +1,7 @@
 /*
  * The 18 SRD skills and their governing abilities — a leaf module (imports only rules/core) so the
  * derive pipeline's sub-modules (target validation, stat phases) can share it without importing
- * derive.ts (which would cycle). Re-exported from derive.ts for existing importers.
+ * derive.ts (which would cycle). Re-exported from derive.ts.
  */
 import type { Ability } from '../rules/core';
 

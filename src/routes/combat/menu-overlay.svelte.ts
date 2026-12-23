@@ -1,14 +1,13 @@
 /*
- * The Combat view's menus: where a dropdown opens, and the one dice-tray seam every roll in the app
- * can reach. Split out of the view-model, which is about the character, not about page geometry.
+ * The Combat view's menus: where a dropdown opens, and the one dice-tray seam every roll in the
+ * app can reach. Apart from the view-model, which is about the character, not about page geometry.
  *
- * Menus anchor under the button that opened them and are RE-MEASURED from it as the page scrolls, so
- * a dropdown travels with its button instead of hanging in the viewport. (Document coordinates were
- * the first answer and the wrong one: `main` is the scroll region here, not the document, so
- * `window.scrollY` is always 0 and an absolutely-placed menu never moved.) The tray seam is the other
- * half: a generic
- * `openDiceTray({label, formula})` raised anywhere in combat has to arrive at THIS tray (pool,
- * advantage, the attack→damage chain) rather than the instant-roll fallback.
+ * Menus anchor under the button that opened them and are RE-MEASURED from it as the page scrolls,
+ * so a dropdown travels with its button instead of hanging in the viewport. (Document coordinates
+ * are the wrong answer: `main` is the scroll region here, not the document, so `window.scrollY` is
+ * always 0 and an absolutely-placed menu would never move.) The tray seam is the other half: a
+ * generic `openDiceTray({label, formula})` raised anywhere in combat has to arrive at THIS tray
+ * (pool, advantage, the attack→damage chain) rather than the instant-roll fallback.
  *
  * The view-model keeps `overlay` / `openMenu` / `openDice` as its own names (ui.md ▸ Splitting a large view) — every panel and
  * both sibling subsystems are written against them.

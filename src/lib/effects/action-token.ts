@@ -49,9 +49,9 @@ function formulaOf(action: string, includeSlotRoll = false): string | null {
 		: null;
 }
 
-/** Every L2 expression slot inside an action token (a `;`-separated multi-action carries one per verb).
- *  Exported so the content-health linter asks the same question the evaluator does: this was the one L2
- *  slot nothing linted, and it went unlinted because the answer lived inside the resolver. */
+/** Every L2 expression slot inside an action token (a `;`-separated multi-action carries one per
+ *  verb). Exported so the content-health linter asks the same question the evaluator does: the
+ *  linter needs the answer as well as the resolver. */
 export function actionFormulas(action: string): string[] {
 	return action
 		.split(';')

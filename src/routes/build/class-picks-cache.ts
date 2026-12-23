@@ -1,10 +1,9 @@
 /*
  * What a class choice OWNS in the draft, stashed so switching away and back does not destroy it.
  *
- * Switching the class in a row used to null the subclass and leave every feat/ASI pick behind under
- * a key that names the ROW, not the class — so a Barbarian's level-4 feat stayed attached when the
- * row became a Wizard, and the Wizard's subclass was gone for good. Both are the same defect: the
- * draft has no idea which of its fields belong to which class.
+ * A pick's key names the ROW, not the class — so without this a Barbarian's level-4 feat would
+ * stay attached when the row becomes a Wizard, and the subclass would be gone for good. Both are
+ * the same defect: the draft has no idea which of its fields belong to which class.
  *
  * Pure and Svelte-free so it can be unit-tested without a runtime; the view-model owns the Map.
  */

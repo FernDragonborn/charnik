@@ -51,9 +51,9 @@ describe('restRecharge — which rest gives what back', () => {
 	});
 
 	it('a LONG-rest pool pays out its own amount there, rather than the whole pool', () => {
-		// "a long rest refills everything a short rest would" is about the SHORT-rest pool. A pool whose
-		// own boundary IS the long rest had its authored amount read for one trigger and ignored for the
-		// other, so `long(2)` handed back all of them.
+		// "a long rest refills everything a short rest would" is about the SHORT-rest pool. A pool
+		// whose own boundary IS the long rest keeps its authored amount: `long(2)` gives back two,
+		// not all of them.
 		const longTwo = { trigger: 'long', amount: '2' } as const;
 		expect(restRecharge(longTwo, 'long')).toBe('2');
 		expect(restRecharge(longTwo, 'short')).toBeNull();

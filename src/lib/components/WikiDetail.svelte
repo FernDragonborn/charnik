@@ -1,9 +1,9 @@
 <script lang="ts">
-	// Right-pane wiki detail: a thin DISPATCHER. It picks the per-type head (spell / monster / generic),
-	// then stacks the shared ArticleProse (body + higher-level + material) and the attribution line. The
-	// play-mode `actions` snippet (Spellbook) renders once under the head, type-independent — so it
-	// shows on spells too (it used to only render in the generic branch). Read-only by default;
-	// `editable` (translate) makes the title + prose editable via the bound `draft`.
+	// Right-pane wiki detail: a thin DISPATCHER. It picks the per-type head (spell / monster /
+	// generic), then stacks the shared ArticleProse (body + higher-level + material) and the
+	// attribution line. The play-mode `actions` snippet (Spellbook) renders once under the head,
+	// type-independent — so it shows on spells too. Read-only by default; `editable` (translate)
+	// makes the title + prose editable via the bound `draft`.
 	import { sayText } from '#lib/util/say.ts';
 	import type { Snippet } from 'svelte';
 	import { _ } from '#lib/i18n/index.ts';

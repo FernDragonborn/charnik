@@ -2,10 +2,10 @@
  * Skill proficiencies and expertise: what the class offers, what the background grants outright, and
  * the two capped pickers over them.
  *
- * Both caps follow the same rule and for the same reason (ui.md §10): at the cap a click REPLACES the
+ * Both caps follow the same rule and for the same reason (ui.md): at the cap a click REPLACES the
  * oldest pick rather than being ignored, because nothing on screen tells a player that the way
- * forward is to un-pick something first. What differs is the count — the class-skill cap counts only
- * non-background picks, since a background overlap frees a slot.
+ * forward is to un-pick something first. What differs is the count — the class-skill cap counts
+ * only non-background picks, since a background overlap frees a slot.
  */
 import { isStrictIn } from '#lib/character/rule-enforcement.ts';
 import { toast } from '#lib/toast/toast.ts';
@@ -94,8 +94,8 @@ export class SkillPicks {
 				0,
 		),
 	);
-	/** Toggle one of the species' own picks. Capped like every other capped picker here: at the cap a
-	 *  click REPLACES the oldest, because nothing on screen says to un-pick first (ui.md §10). */
+	/** Toggle one of the species' own picks. Capped like every other capped picker here: at the cap
+	 *  a click REPLACES the oldest, because nothing on screen says to un-pick first (ui.md). */
 	toggleSpeciesSkill = (skill: string) => {
 		const draft = this.host().draft;
 		draft.speciesSkills = toggleCapped(draft.speciesSkills, skill, this.speciesSkillCount);
@@ -167,7 +167,7 @@ export class SkillPicks {
 	chosenCount = $derived.by(
 		() => this.activeSkills.filter((s) => !this.autoSkills.includes(s)).length,
 	);
-	/** Proficient WITHOUT the §C feat grants — what a feat's OWN skill picker compares against, so its
+	/** Proficient WITHOUT the feat grants — what a feat's OWN skill picker compares against, so its
 	 *  own grant does not read back to it as "already proficient elsewhere". */
 	isProficientBeforeFeats = (skill: string): boolean =>
 		this.autoSkills.includes(skill) || this.activeSkills.includes(skill);

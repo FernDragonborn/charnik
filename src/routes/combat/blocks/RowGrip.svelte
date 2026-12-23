@@ -3,12 +3,12 @@
 	// wherever it stands in it, by Alt+↑/↓ as an editor moves a line, so the handle is no cell of its
 	// own: it is out of the Tab order and the row's arrow walk.
 	//
-	// It is NOT a `<button>`: `svelte-dnd-action` discards a press whose target carries a `value`, and
-	// every button does (`PanelCard`'s grip carries the whole story). It sits BESIDE a row that is
-	// itself one big button, because a control nested in a control is what cost the keyboard its walk
-	// the last time this shape was built — and INSIDE one that is not, so that a row which expands
-	// anchors the handle to its header rather than to everything the header opens. Hence the swallowed
-	// click: inside a <summary>, a press on the handle would otherwise toggle the row.
+	// It is NOT a `<button>`: `svelte-dnd-action` discards a press whose target carries a `value`,
+	// and every button does (`PanelCard`'s grip carries the whole story). It sits BESIDE a row that
+	// is itself one big button, because a control nested in a control costs the keyboard its walk —
+	// and INSIDE one that is not, so that a row which expands anchors the handle to its header
+	// rather than to everything the header opens. Hence the swallowed click: inside a <summary>, a
+	// press on the handle would otherwise toggle the row.
 	import { pointerHint } from '#lib/actions/provenance.ts';
 	import Icon from '#lib/components/Icon.svelte';
 	import { tick } from 'svelte';
@@ -73,9 +73,10 @@
 </span>
 
 <style>
-	/* INVISIBLE at rest. A list of things you own is not a list of handles, and a mark on every row was
-	   a mark on every line of the panel for an act most players do once. Its box stays — the target
-	   and the layout are the same — and the spine appears where a hand or the keyboard already is.
+	/* INVISIBLE at rest. A list of things you own is not a list of handles, and a mark on every
+	   row is a mark on every line of the panel for an act most players do once. Its box stays —
+	   the target and the layout are the same — and the spine appears where a hand or the keyboard
+	   already is.
 
 	   OUT OF FLOW, because the gutter is smaller than it looks: the card's padding is 17px but the row
 	   bleeds 8px of it (`.combat-row` in components.css), so a handle in the flex flow can only clear
@@ -83,8 +84,8 @@
 	   the handle back under the row's own hover fill. Absolute takes the handle out of that arithmetic:
 	   the row does not move and the 6px that are genuinely free are the handle's alone.
 
-	   DRAWN, never typed: a font character is at the mercy of whatever font resolves it, brings its own
-	   metrics and sits off the baseline (`Icon.svelte` ▸ UBUG-19). A 2px rule needs no glyph anyway. */
+	   DRAWN, never typed: a font character is at the mercy of whatever font resolves it, brings
+	   its own metrics and sits off the baseline. A 2px rule needs no glyph anyway. */
 	.row-grip {
 		position: absolute;
 		/* just outside the row's visible edge — `--row-bleed` is how far that edge overhangs its box */

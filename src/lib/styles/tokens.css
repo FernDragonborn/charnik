@@ -1,5 +1,5 @@
 /*
- * Design-token contract (pinned at P1; default values decided P1, see docs/PLAN.md #18).
+ * Design-token contract (docs/internals/ui.md ▸ Theming).
  *
  * Components MUST style only via these CSS custom properties — never hardcode a color,
  * radius, or spacing literal. Themes are switched by setting `data-theme` on <html>; a
@@ -88,9 +88,9 @@
 	--font-size-lg: calc(1.25rem * var(--text-scale)); /* 20px */
 	--font-size-xl: calc(1.75rem * var(--text-scale)); /* 28px */
 	--font-size-2xl: calc(2.75rem * var(--text-scale));
-	/* heading/display ramp — the sizes headers & big readouts actually use (ARCH-4: these
-	 * did not map onto the t-shirt body scale, so a literal px was the only way to hit them;
-	 * naming them as tokens lets the size-unit stylelint guard run and keeps themes overridable) */
+	/* heading/display ramp — the sizes headers & big readouts actually use (these do not map onto
+	 * the t-shirt body scale; naming them as tokens lets the size-unit stylelint guard run and
+	 * keeps themes overridable) */
 	--font-size-h6: calc(1.125rem * var(--text-scale)); /* 18px */
 	--font-size-h5: calc(1.375rem * var(--text-scale)); /* 22px */
 	--font-size-h4: calc(1.5rem * var(--text-scale)); /* 24px */

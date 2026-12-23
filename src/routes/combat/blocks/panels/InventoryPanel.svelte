@@ -402,9 +402,9 @@
 					{:else if column}
 						{@render columnRow(row)}
 					{:else}
-						<!-- a row the book prints once is asked which one it is when it is added; its own name is
-				     where that is asked again, holding the answers it has, which is the way back from a
-				     misclick (an item answered wrongly used to be a remove and a re-add) -->
+						<!-- a row the book prints once is asked which one it is when it is added;
+						     its own name is where that is asked again, holding the answers it has,
+						     which is the way back from a misclick -->
 						{#if asksWhichOne(row.questions)}
 							<button
 								type="button"
@@ -818,7 +818,7 @@
 		background: var(--color-surface);
 	}
 	/* the coins one line at any phone's width, as a column of the narrow desktop has them: a cell
-	   each, the name over the number, and the number the press that opens its pad (PHONE-COINS) */
+	   each, the name over the number, and the number the press that opens its pad */
 	.phone-holdings .purse {
 		flex-wrap: nowrap;
 		align-items: stretch;
@@ -1171,7 +1171,7 @@
 	.quantity-label {
 		margin-inline-end: auto;
 	}
-	/* P14's large quantity presses: a finger's width each, as every other phone control */
+	/* The large quantity presses: a finger's width each, as every other phone control */
 	.item-controls .stepper button {
 		inline-size: var(--size-touch);
 		block-size: var(--size-touch);

@@ -86,9 +86,9 @@ export class ClassRows {
 	 *  brings the level it left with, not the level the row shows now. */
 	private levelAfterTaking(i: number, id: string): number {
 		const row = this.host().draft.classes[i];
-		// summed here rather than borrowed from `totalLevel`, whose `|| 1` is a DISPLAY floor: with no
-		// class held anywhere it reads 1 instead of 0, so taking the first class computed as level + 1
-		// and a row the stepper had walked to 20 could never be filled at all
+		// summed here rather than borrowed from `totalLevel`, whose `|| 1` is a DISPLAY floor: with
+		// no class held anywhere it reads 1 instead of 0, so taking the first class would compute
+		// as level + 1 and a row the stepper had walked to 20 could never be filled at all
 		const others = this.host().draft.classes.reduce(
 			(n, c, j) => n + (c.classId && j !== i ? c.level : 0),
 			0,

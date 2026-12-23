@@ -1,8 +1,9 @@
 /*
- * L3 plugin PRE-PASS — stage 2½ of deriveSheet (between the resolve stage and the stat fold), split
- * out of derive.ts. Resolves `plugin:` tokens against the registry over the least-data ctx
- * (docs/internals/plugins.md §4.2) and merges the results into the typed facts. A no-op when no plugin token /
- * no registry is present (the removability invariant), so this file only runs for plugin-using builds.
+ * L3 plugin PRE-PASS — stage 2½ of deriveSheet (between the resolve stage and the stat fold).
+ * Resolves `plugin:` tokens against the registry over the least-data ctx
+ * (docs/internals/plugins.md §4.2) and merges the results into the typed facts. A no-op when no
+ * plugin token / no registry is present (the removability invariant), so this file only runs for
+ * plugin-using builds.
  */
 import { abilityModifier, effectiveHpMax, type Ability } from '../rules/core';
 import { ABILITIES } from './schema';
@@ -93,8 +94,8 @@ export function applyPluginPrePass(o: PluginPrePassInputs): void {
 	facts.numeric.push(...expansion.numeric);
 	facts.pluginNotes.push(...expansion.notes);
 	facts.unknown.push(...expansion.unknown);
-	// a condition already active pre-plugin was expanded by the resolve stage; only the newly-granted
-	// ones expand here (A11 once-per-id).
+	// a condition already active pre-plugin was expanded by the resolve stage; only the
+	// newly-granted ones expand here (once per id).
 	const condEffects: ActiveEffect[] = [];
 	for (const id of facts.conditions.filter((c) => !condsBefore.has(c))) {
 		const cond = o.expandCondition(id);

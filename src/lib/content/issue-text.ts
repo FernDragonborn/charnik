@@ -1,5 +1,5 @@
 /*
- * What a content problem SAYS to the person who owns the file (UX-1).
+ * What a content problem SAYS to the person who owns the file.
  *
  * The loader decides that something is wrong; this decides how to say it. Every entry answers the
  * same three things in the reader's words — what happened, what it means for their sheet, what to
@@ -100,7 +100,7 @@ export const issueText = {
 		detail: `#content-schema: ${declared}, this build reads ${supported} · ${error}`,
 	}),
 
-	/** Some prose translated, some not — the gap falls back to English (LOC-CHECK). */
+	/** Some prose translated, some not — the gap falls back to English. */
 	partialTranslation: (locale: string, missingColumns: string[]): IssueText => ({
 		key: key('partialTranslation'),
 		values: { language: languageName(locale) },
@@ -124,8 +124,8 @@ export const issueText = {
 		detail: `subclass_level ${level}, 0 subclasses`,
 	}),
 
-	/** A tag whose value has to be a number isn't one. Folding a column into `tags` cost zod's
-	 *  per-column validation of it, so this is where that check comes back (docs/plan.md). */
+	/** A tag whose value has to be a number isn't one. A tag is one string to zod, so this is where
+	 *  its value is checked. */
 	badTagValue: (tag: string, name: string): IssueText => ({
 		key: key('badTagValue'),
 		values: { name },
