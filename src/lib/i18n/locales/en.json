@@ -1494,7 +1494,7 @@
 			"moveReading": "Movement: {left} of {max} ft left — click to spend 5 ft",
 			"feet": "ft",
 			"resetMove": "Reset movement",
-			"resetMoveFull": "This resets movement only, and your movement is full. To take back an action, a bonus action or a reaction, press its dimmed sign.",
+			"resetMoveFull": "Resets movement only. For the rest, press its sign.",
 			"nextTurn": "Next turn"
 		},
 		"upcast": {

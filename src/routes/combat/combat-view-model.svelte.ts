@@ -91,7 +91,7 @@ const DEFAULT_PASSIVE_SKILLS: SkillId[] = ['perception', 'investigation', 'insig
  *
  * A subsystem reads back through a `() => this` host thunk. A `$derived` field CANNOT use it: field
  * initialisers run before the constructor assigns `host`, so anything reading the host is a getter.
- * That is why `hitDice`, `hpBar` and `damageTypeOptions` are getters and not `$derived` — they were
+ * That is why `hitDice` and `hpBar` are getters and not `$derived` — they were
  * `$derived` here, where `this` was already whole.
  *
  * Every carve ends with `shot.mjs`: a bound scalar moves fine, but only if its binding is retargeted
@@ -165,9 +165,6 @@ class CombatVM {
 	}
 	set damageType(v: string | null) {
 		this.hp.damageType = v;
-	}
-	get damageTypeOptions(): string[] {
-		return this.hp.damageTypeOptions;
 	}
 	get concentrationSaveMod(): number {
 		return this.hp.concentrationSaveMod;

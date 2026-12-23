@@ -43,20 +43,18 @@ export interface TypeMenu {
 	candidates: readonly RollerCandidate[];
 	/** Every type's key, in the order an unfiltered menu lists them. */
 	order: readonly string[];
-	/** The types this sheet has a defense for. */
-	defended: ReadonlySet<string>;
 	/** What the row that takes the type back off is called. */
 	untyped: string;
 }
 
 /**
- * The type menu's rows. With nothing typed it is every type in `order` — the sheet's defended types
- * first, since those change the number — and the row that says "untyped" last, which is the way
- * back out of a type. With a word typed it is the types that word finds, defended ones leading, and
- * no "untyped": that row is a choice, never a search result.
+ * The type menu's rows. With nothing typed it is every type in `order`, which is the same on every
+ * sheet: a type is found by where it stands, and a defense marks its row without moving it. The row
+ * that says "untyped" is last, the way back out of a type. With a word typed it is the types that word
+ * finds and no "untyped": that row is a choice, never a search result.
  */
 export function typeRows(word: string, menu: TypeMenu): TypeRow[] {
-	const { candidates, order, defended, untyped } = menu;
+	const { candidates, order, untyped } = menu;
 	if (!word.trim()) {
 		const labels = new Map(candidates.map((candidate) => [candidate.key, candidate.label]));
 		return [
@@ -64,14 +62,9 @@ export function typeRows(word: string, menu: TypeMenu): TypeRow[] {
 			{ key: null, label: untyped, at: -1, length: 0 },
 		];
 	}
-	const found = matchCandidates(word, [...candidates], candidates.length).map(
+	return matchCandidates(word, [...candidates], candidates.length).map(
 		({ candidate, at, length }) => ({ key: candidate.key, label: candidate.label, at, length }),
 	);
-	// a stable partition: the matcher's own order holds inside each half
-	return [
-		...found.filter((row) => defended.has(row.key)),
-		...found.filter((row) => !defended.has(row.key)),
-	];
 }
 
 /** What the first row would finish the typed word as — the grey completion after the caret. Empty

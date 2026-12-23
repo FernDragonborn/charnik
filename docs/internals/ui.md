@@ -332,7 +332,7 @@ The play screen chooses among three layouts live (`config/narrow-window.ts`, `pl
   its picker is an act in the row's menu, which every pointer and the keyboard reach. An amount is
   never typed on the phone's keyboard under a finger: it is the number pad (`NumberPad.svelte`, the
   keys' arithmetic in `number-pad.ts`), which a mouse never sees, because a keyboard types the number.
-  The hit line becomes a press that opens it (`HitPadButton`, `HpPad`): the amount with what it becomes
+  The hit points' presses open it (`HpActs`, `HpPad`): the amount with what it becomes
   after the character's defenses, every damage type as its glyph with its defense mark, and Damage,
   Heal and Temp HP, each press saying which the one amount is. A coin is a press that spends or gains
   an amount (`CoinPad`) — never across coins, since which coins pay is the player's call. On the phone its pad rises from the bottom edge as a drawer (`HeadPopover drawer`): keys are pressed by the thumb, which is down there. The tray's
@@ -462,7 +462,8 @@ and nothing in it waits for a press, since the strip turns over with every roll.
 the whole volley is its glyph once after the dice, the numbers bare; several put a glyph on each
 part, one over the other and never summed, since the DM applies a resistance per type. The columns keep
 one line, which scrolls sideways under a fading edge once it is full; the dice behind each are in the
-log. Every layout's last roll
+log. It offers a reroll only where something on the sheet grants one
+(Savage Attacker), and never repeats an attack, which is one press on its own row. Every layout's last roll
 is the whole action, every line that shares its `group`, never only the last beam. Beside it the
 log's press is a scroll and the tray's is the dice, so the two are told apart at a glance. While a
 concentration save is owed the head's chip says the spell is at stake. An act that put a catalog effect on — Dodge's
@@ -1183,8 +1184,8 @@ pad with all three acts on it, one press fewer.
 
 **The hit is said as the dice tray says a damage line** (`HitLine`): one field holding the amount
 and then the type that owns it — amount, type, press, the order a table says "12 fire" in, and one
-pass for a pointer. The type is the tray's own pill and opens the tray's two-column menu with the
-sheet's defended types leading, or is typed without leaving the field (`12 f ↵`) and found by the
+pass for a pointer. The type is the tray's own pill and opens the tray's two-column menu, in one
+order on every sheet with a defended type marked where it stands, or is typed without leaving the field (`12 f ↵`) and found by the
 tray's own matcher, in whatever language it is typed (`hit-line.ts` over `roller-vocabulary`). The
 pill and the menu rows are the tray's classes, shared in `components.css`; ←/→ in the menu cross
 its two columns, and the whole box of the amount takes the press that focuses it. The minus says a number

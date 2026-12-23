@@ -39,7 +39,7 @@ describe.each(SYSTEMS)('resetting movement in %s', (system) => {
 
 		await tick();
 		await reset.click();
-		expect(pinned()).toContain('resets movement only');
+		expect(pinned()).toContain('Resets movement only');
 		expect(c.play.turn.action).toBe(1);
 		await reset.click();
 		expect(pinned()).toBeNull();
