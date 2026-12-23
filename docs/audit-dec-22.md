@@ -30,8 +30,8 @@ A box is ticked by the rule in `internals/work-artifacts.md` and no other way.
   the Dock's Quit, a logout, a shutdown and a crash (`internals/characters.md`). The main window takes
   a table's open question down with it, so the app ends. The copy is driven on the Linux app: killed
   (`SIGKILL`) right after a hit, it had the hit points back at the next start. The menu is type-checked
-  for macOS and has not run there. **Left:** on a Mac, a hit then Cmd+Q within 800 ms, a hit then Quit
-  from the Dock, and Cmd+C and Cmd+V in a text field.
+  for macOS and has not run there. **Left:** the checks on a Mac, step by step in
+  `work/mac.md` ▸ MAC-QUIT.
 - [x] **B3 · Option+← and Option+→ left the page while typing** — medium · macOS. Fixed:
   `historyStepOf` takes Alt+arrow for history only off a Mac. A shortcut hint says ⌘ there where its
   handler takes Cmd (`util/key-chord.ts`). Held by `history-keys.test.ts` and `key-chord.test.ts`.
