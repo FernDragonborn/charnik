@@ -27,6 +27,7 @@ export interface CharacterBoundParts {
 
 export function forgetCharacterState(parts: CharacterBoundParts): void {
 	parts.hp.owedConcentrationSaves = [];
+	parts.hp.concentrationAnswer = null;
 	parts.rolls.forgetSavage();
 	parts.rests.hdPick = {};
 	parts.casting.upcastSpell = null;

@@ -8,6 +8,7 @@
 	// two for a critical. The healing control stays as the way back up.
 	import { untrack, type Snippet } from 'svelte';
 	import Icon from '#lib/components/Icon.svelte';
+	import D20Face, { D20_TONE } from '#lib/components/D20Face.svelte';
 	import DiceIcon from '#lib/components/DiceIcon.svelte';
 	import { _ } from '#lib/i18n/index.ts';
 	import { provenance } from '#lib/actions/provenance.ts';
@@ -96,6 +97,10 @@
 	/** The number the save came up as stands on the press that threw it. A motion being chosen on a
 	 *  character who is up (no hit points of its own to say) has no roll behind it. */
 	const thrown = $derived(shown?.hitPoints === null ? null : combat.hp.lastDeathSave);
+	const thrownTone = $derived.by(() => {
+		if (thrown?.natural === 20) return D20_TONE.natural20;
+		return (thrown?.total ?? 0) >= DEATH_SAVE_DC ? D20_TONE.success : D20_TONE.failure;
+	});
 	const playing = $derived(settled ? 'none' : motion);
 </script>
 
@@ -145,16 +150,9 @@
 {#snippet face()}
 	{#if thrown}
 		{#key thrown}
-			<b
-				class="d20-face"
-				class:good={thrown.total >= DEATH_SAVE_DC}
-				class:bad={thrown.total < DEATH_SAVE_DC}
-				class:nat-20={thrown.natural === 20}
-				class:nat-1={thrown.natural === 1}
-				aria-hidden="true"
-			>
-				{thrown.total}
-			</b>
+			<span class="thrown" aria-hidden="true">
+				<D20Face total={thrown.total} tone={thrownTone} lands />
+			</span>
 		{/key}
 	{/if}
 {/snippet}
@@ -367,16 +365,9 @@
 		margin-inline: calc(var(--space-1-5) / 2);
 	}
 	/* the face stands where the die did, in the die's own room, so the press never changes size */
-	.roll .d20-face {
+	.roll .thrown {
 		margin-block: calc(-1 * var(--space-1-5));
 		margin-inline: calc(-1 * var(--space-1-5)) 0;
-		animation: face-lands 0.45s cubic-bezier(0.3, 1.6, 0.5, 1);
-	}
-	@keyframes face-lands {
-		from {
-			opacity: 0;
-			transform: rotate(-120deg) scale(0.4);
-		}
 	}
 	/* the dice glyph fills its small die with the ground it stands on, so the two do not cross */
 	.roll :global(path:last-child) {
@@ -432,13 +423,13 @@
 		text-transform: uppercase;
 	}
 	/* the roll that ended it, in the corner across from the way to take it back */
-	.verdict .d20-face {
+	.verdict .thrown {
 		position: absolute;
 		top: var(--space-2);
 		inset-inline-start: var(--space-2);
 	}
 	/* on rescue's own ground its own colour would not be seen */
-	.verdict.stable .d20-face {
+	.verdict.stable .thrown :global(.d20-face) {
 		background: var(--color-bg);
 		color: var(--color-good);
 	}

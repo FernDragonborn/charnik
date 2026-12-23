@@ -1249,11 +1249,18 @@ strip and a row in the log, but the card would land on the block that is lightin
 same reason dying, stabilising, a natural 1 or 20 and a revival raise no notice — each stood in for
 a block that could not say it.
 
-**A death save's number stands on the press that threw it**, on the d20's own hexagon (`.d20-face`, the
+**A death save's number stands on the press that threw it**, on the d20's own hexagon (`D20Face`, the
 last roll's): teal from 10 up, red under it, gold on a natural 20. It replaces the die sign in the same
 room, so the press keeps its size, and under a verdict it moves to the corner across from the take-back
 arrow. It says the LAST save alone, and only while the track stands where that roll left it
 (`HitPoints.lastDeathSave`); the ones before are in the log.
+
+**A concentration save is answered where it was asked.** `OwedSave` turns into the same hexagon, the spell
+and whether it holds, in the question's own height, and goes after a moment; with another save owed the
+next question takes the line at once and carries the number at its start. So the roll raises no card and a
+held save no notice; a lost one keeps its notice, since the spell is gone after the line is. The hexagon
+tumbles in (`lands`) only for a save that decides something; the last roll's stays still, because it turns
+over all fight long.
 
 **Getting back up is played too, as a wipe.** A natural 20, a heal and a revival are one way back.
 The face the character just left — the fight, `Stabilized`, `Dead` on black — is wiped away from

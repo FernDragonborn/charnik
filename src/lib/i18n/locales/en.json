@@ -1192,7 +1192,6 @@
 			"actionUsed": "{name} — action used",
 			"concentrationEnded": "Concentration ended — {spell}",
 			"concentrationMoved": "Concentration moved from {lost} to {spell}",
-			"concentrationHeld": "Concentration held — {total} ≥ DC {dc}",
 			"concentrationFailed": "Concentration save failed — {total} < DC {dc}",
 			"concentrationFailedBody": "The spell ends.",
 			"attunementFull": "Attuned to {cap} items already",
@@ -1535,7 +1534,9 @@
 			"keep": "Keep {spell}?",
 			"roll": "Roll {mod}",
 			"saveOwed": "{spell} · save owed",
-			"dc": "DC"
+			"dc": "DC",
+			"held": "holds",
+			"lost": "is lost"
 		},
 		"bio": {
 			"about": "About",

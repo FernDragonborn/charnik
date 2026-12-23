@@ -575,33 +575,6 @@ svg.hand-drawn {
 	scrollbar-gutter: stable;
 }
 
-/* the d20 as it fell: a hexagon with its result on it. A natural 20 and a natural 1 take the colours
-   every roll gives them, here as the face itself; `good` and `bad` are a save's own answer */
-.d20-face {
-	width: 1.875rem;
-	height: 1.875rem;
-	display: grid;
-	place-items: center;
-	clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%);
-	background: var(--color-border-strong);
-	font-size: var(--font-size-body);
-}
-.d20-face.good {
-	background: var(--color-good);
-	color: var(--color-bg);
-}
-.d20-face.bad,
-.d20-face.nat-1,
-.nat-1 .d20-face {
-	background: var(--color-danger);
-	color: var(--color-bg);
-}
-.d20-face.nat-20,
-.nat-20 .d20-face {
-	background: var(--color-resource);
-	color: var(--color-bg);
-}
-
 /* --- content-detail layout (WikiDetail render + EditContentForm edit) --- */
 /* An article renders at very different widths — a compendium half-screen, a builder inspector —
    so its heads size against THIS box, never the viewport. A viewport media query got the builder's
