@@ -165,6 +165,32 @@ describe('prose the renderer cannot be trusted with', () => {
 		expect(fast(() => renderContentMarkdownInline(run))).toContain('***');
 	});
 
+	it('emphasis marks and table cells past what a page can hold are shown as text, quickly', () => {
+		const marks = '*a_'.repeat(20_000);
+		expect(fast(() => renderContentMarkdown(marks))).toContain('a_');
+		expect(fast(() => renderContentMarkdownInline(marks))).toContain('a_');
+		const table = `${'|a'.repeat(5_000)}|\n${'|-'.repeat(5_000)}|\n${'|\n'.repeat(500)}`;
+		expect(fast(() => renderContentMarkdown(table))).not.toContain('<table>');
+		// a page of prose over the length limit, spaces and all
+		expect(fast(() => renderContentMarkdown(`a${' '.repeat(400_000)}b`))).toContain('b');
+		// just under it, the slowest shape known: a bare link with entities after it
+		fast(() => renderContentMarkdown(`http://a${'&a;'.repeat(10_800)}!`));
+	});
+
+	it('an embedded image does not count toward the length of its article', () => {
+		const image = `data:image/png;base64,${'A'.repeat(300_000)}`;
+		const html = fast(() => renderContentMarkdown(`**A map**\n\n![map](${image})`));
+		expect(html).toContain('<strong>A map</strong>');
+		expect(html).toContain('<img');
+	});
+
+	it('a long article of ordinary density still renders as Markdown', () => {
+		const article = Array.from({ length: 200 }, (_, i) => `**Step ${i}.** _Do_ it.`).join('\n\n');
+		expect(renderContentMarkdown(article)).toContain('<strong>Step 199.</strong>');
+		const table = `| a | b |\n|---|---|\n${'| 1 | 2 |\n'.repeat(300)}`;
+		expect(renderContentMarkdown(table)).toContain('<table>');
+	});
+
 	it('drops id and name, which would shadow a window global the app reads', () => {
 		const html = renderContentMarkdown('<a id="isTauri" name="x" href="#a">link</a>');
 		expect(html).not.toContain('id=');

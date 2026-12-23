@@ -17,6 +17,7 @@ import {
 	spellbookCopyCost,
 	type CastPool,
 	type SlotTable,
+	withGainedSlots,
 } from './spellcasting';
 
 /** A long-rest slot pool at one spell level, and the three-level ladder both slot suites read. */
@@ -159,6 +160,13 @@ describe('slots + caps', () => {
 			recharge: 'short',
 			forcedUpcast: true,
 		});
+	});
+});
+
+describe('slots a feature gave on top of the table', () => {
+	it('join their level, and a level holds a bounded number whatever a file says', () => {
+		expect(withGainedSlots([4, 3], { '2': 1, '3': 1 })).toEqual([4, 4, 1]);
+		expect(withGainedSlots([4], { '1': 2 ** 32 })).toEqual([50]);
 	});
 });
 

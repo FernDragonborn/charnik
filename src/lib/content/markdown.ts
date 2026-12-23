@@ -69,6 +69,43 @@ const MAX_PROSE_NESTING = 16;
  *  delimiters in time that grows faster than its length. */
 const MAX_EMPHASIS_RUN = 32;
 
+/** How many emphasis characters one block of prose may hold, and how many cells its table may come to
+ *  (its widest line by its lines, since `marked` fills every row up to the header's width), before the
+ *  cell is shown as plain text. `marked` pairs each closing mark by walking back over the ones before
+ *  it, so sixty thousand characters of `*a_` hold the page for a minute, and thirty of a table do for
+ *  nine seconds. The densest SRD block holds a few hundred of either. */
+const MAX_BLOCK_EMPHASIS = 600;
+/** A cell longer than this, its embedded images apart, is plain text: what `marked` and the sanitiser
+ *  still do in more than linear time (a run of spaces, entities after a bare link, tags that never
+ *  close) stays about a second below it. The longest SRD article is a quarter of it. */
+const MAX_PROSE_LENGTH = 32 * 1024;
+const EMBEDDED_IMAGE = /data:image\/[\w+.-]+;base64,[\w+/=]+/g;
+const MAX_BLOCK_CELLS = 20_000;
+
+const countOf = (text: string, chars: string): number => {
+	let count = 0;
+	for (const char of text) if (chars.includes(char)) count++;
+	return count;
+};
+
+/** Is some block, the prose between two blank lines, denser than `marked` reads in good time? */
+function isTooDense(md: string): boolean {
+	let emphasis = 0;
+	let lines = 0;
+	let widest = 0;
+	for (const line of md.split('\n')) {
+		if (!line.trim()) {
+			emphasis = lines = widest = 0;
+			continue;
+		}
+		emphasis += countOf(line, '*_~');
+		lines += 1;
+		widest = Math.max(widest, countOf(line, '|'));
+		if (emphasis > MAX_BLOCK_EMPHASIS || widest * lines > MAX_BLOCK_CELLS) return true;
+	}
+	return false;
+}
+
 /** A line's container prefix — the `>`, list markers and spaces before its text. */
 const CONTAINER_PREFIX = /^(?:[ \t]*(?:>|[-*+](?=[ \t])|\d{1,9}[.)](?=[ \t])))+/;
 
@@ -94,9 +131,13 @@ const asPlainText = (md: string): string =>
 /** Run `marked` on prose it can be trusted with, else show it as plain text. A throw is caught too:
  *  one row's prose must not take the article down with it. */
 function parseBounded(md: string, parse: (md: string) => string): string {
-	if (nestsTooDeep(md)) return asPlainText(md);
+	const tooLong =
+		md.length > MAX_PROSE_LENGTH && md.replace(EMBEDDED_IMAGE, '').length > MAX_PROSE_LENGTH;
+	if (tooLong || nestsTooDeep(md)) return asPlainText(md);
+	const calm = md.replace(longEmphasisRun, literalRun);
+	if (isTooDense(calm)) return asPlainText(md);
 	try {
-		return parse(md.replace(longEmphasisRun, literalRun));
+		return parse(calm);
 	} catch {
 		return asPlainText(md);
 	}
