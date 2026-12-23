@@ -10,7 +10,9 @@ import { assets, immutable, prerendered } from '$app/manifest';
 import { version } from '$app/env';
 import { TAKE_OVER } from '#lib/web/web-update-message.ts';
 
-const CACHE = `charnik-${version}`;
+// other sites on the same origin keep caches of their own beside this one, so ours go by their name
+const CACHE_PREFIX = 'charnik-';
+const CACHE = `${CACHE_PREFIX}${version}`;
 // the worker is served from the base path, so its scope is where every manifest path starts
 const at = (path: string): string =>
 	new URL(path.replace(/^\//, ''), self.registration.scope).pathname;
@@ -35,7 +37,11 @@ self.addEventListener('activate', (event) => {
 		caches
 			.keys()
 			.then((keys) =>
-				Promise.all(keys.filter((key) => key !== CACHE).map((key) => caches.delete(key))),
+				Promise.all(
+					keys
+						.filter((key) => key.startsWith(CACHE_PREFIX) && key !== CACHE)
+						.map((key) => caches.delete(key)),
+				),
 			),
 	);
 });

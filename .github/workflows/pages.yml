@@ -29,23 +29,31 @@ jobs:
   build:
     # gate: run only when CI passed (workflow_run) or on a manual dispatch — a failed CI run
     # still fires workflow_run (with conclusion 'failure'), so this skips the deploy on red.
-    if: ${{ github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success' }}
+    # `branches: [main]` above reads the name of the run's own branch, and a fork may call its branch
+    # `main`: only a push to this repository's main deploys.
+    if: >-
+      ${{ github.event_name == 'workflow_dispatch' || (github.event.workflow_run.conclusion == 'success'
+      && github.event.workflow_run.event == 'push'
+      && github.event.workflow_run.head_repository.full_name == github.repository) }}
     runs-on: ubuntu-latest
     # the SRD content is its own repo — the build VENDORS it into static/ (see ci.yml for why the
     # checkout lands inside the workspace rather than beside it)
     env:
       CHARNIK_CONTENT: .content-srd
     steps:
-      - uses: actions/checkout@v7
+      # the commit whose checks passed, not whatever main holds by now
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
 
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           repository: FernDragonborn/charnik-content-srd
           path: .content-srd
 
-      - uses: pnpm/action-setup@v6 # version comes from packageManager in package.json
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6 — version comes from packageManager in package.json
 
-      - uses: actions/setup-node@v7
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
         with:
           node-version: 24
           cache: pnpm
@@ -55,11 +63,11 @@ jobs:
       # The player's seat at a table (`src-tauri/table-link-web`), which the page fetches from
       # `table-seat/`; without that folder the demo has no table. `ring`'s C needs clang's wasm
       # backend, which the runner has. The CLI must be the version the lockfile holds.
-      - uses: dtolnay/rust-toolchain@stable
+      - uses: dtolnay/rust-toolchain@e3de266d830a87de7ef0d2a8fd0427848d6e58f1 # stable
         with:
           targets: wasm32-unknown-unknown
 
-      - uses: swatinem/rust-cache@v2
+      - uses: swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2
         with:
           workspaces: src-tauri/table-link-web
 
@@ -88,11 +96,11 @@ jobs:
           BASE_PATH: /${{ github.event.repository.name }}
         run: pnpm build
 
-      - uses: actions/configure-pages@v6
+      - uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6
 
       # upload-pages-artifact and deploy-pages are a PAIR — the upload side changed artifact
       # backends, so a v3 upload with a v5 deploy fails to find the artifact. Bump them together.
-      - uses: actions/upload-pages-artifact@v5
+      - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5
         with:
           path: build
 
@@ -104,4 +112,4 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - id: deployment
-        uses: actions/deploy-pages@v5
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5
