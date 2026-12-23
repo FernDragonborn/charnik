@@ -8,7 +8,9 @@
 
 - [ ] **UI-STUDY · where the interface stands in a player's way.** The study is
   `design-preview/ui-study.html` (Ukrainian, every entry with its marked screenshot, its fix, its price
-  and its source). **Left:** the entries below, the first group first.
+  and its source). The open choices are rendered in
+  `design-preview/combat-variants.html` and `design-preview/builder-variants.html`; a variant is picked there
+  before it is built. **Left:** the entries below, the first group first.
   - **A path started and not finished:** the guided build's Next drops the option being read.
   - **The phone's play screen:** a way to the compendium, search and other characters; words under the tabs'
     icons; a roll line that says hit and damage; the spell's text in the held sheet; larger targets and text.
