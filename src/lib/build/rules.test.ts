@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import fc from 'fast-check';
+import * as fc from 'fast-check';
 import {
 	pointBuyCost,
 	pointsSpent,
@@ -46,9 +46,9 @@ describe('point_buy', () => {
 		expect(canLower({ ...baseAbilities(), str: 12 }, 'str')).toBe(true);
 	});
 
-	it('never lets a legal buy exceed the budget (invariant)', () => {
+	it('never lets a legal buy exceed the budget (invariant)', async () => {
 		const score = fc.integer({ min: POINT_BUY_MIN, max: POINT_BUY_MAX });
-		fc.assert(
+		await fc.assert(
 			fc.property(fc.tuple(score, score, score, score, score, score), (vals) => {
 				const a = Object.fromEntries(ABILITIES.map((ab, i) => [ab, vals[i]])) as Record<
 					(typeof ABILITIES)[number],

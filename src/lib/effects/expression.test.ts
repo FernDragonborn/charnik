@@ -357,8 +357,8 @@ describe('EXPR-1 · property-based invariants', () => {
 		),
 	})).expr;
 
-	it('never throws over the whitelisted domain (ok or structured error only)', () => {
-		fc.assert(
+	it('never throws over the whitelisted domain (ok or structured error only)', async () => {
+		await fc.assert(
 			fc.property(
 				genExpr,
 				fc.dictionary(fc.constantFrom(...NUMERIC), fc.integer({ min: -5, max: 30 })),
@@ -371,8 +371,8 @@ describe('EXPR-1 · property-based invariants', () => {
 		);
 	});
 
-	it('is deterministic — same (expr, ctx) yields the same result', () => {
-		fc.assert(
+	it('is deterministic — same (expr, ctx) yields the same result', async () => {
+		await fc.assert(
 			fc.property(
 				genExpr,
 				fc.dictionary(fc.constantFrom(...NUMERIC), fc.integer({ min: -5, max: 30 })),
@@ -571,8 +571,8 @@ describe('EXPR · numeric quirks (pinned, incl. hostile CSV shapes)', () => {
 });
 
 describe('EXPR · fuzz — arbitrary raw input never throws (returns {ok:boolean})', () => {
-	it('random unicode/byte junk parses to a structured result, never a throw', () => {
-		fc.assert(
+	it('random unicode/byte junk parses to a structured result, never a throw', async () => {
+		await fc.assert(
 			fc.property(fc.string({ maxLength: 200, unit: 'binary' }), (src) => {
 				const p = parseExpression(src);
 				expect(typeof p.ok).toBe('boolean');
@@ -582,11 +582,11 @@ describe('EXPR · fuzz — arbitrary raw input never throws (returns {ok:boolean
 			{ numRuns: 500 },
 		);
 	});
-	it('near-miss expression noise (real authoring surface) never throws', () => {
+	it('near-miss expression noise (real authoring surface) never throws', async () => {
 		// a curated alphabet of every operator + identifier fragment → dense malformed input that
 		// exercises the tokenizer/parser far harder than random unicode
 		const alphabet = fc.constantFrom(...'0123456789+-*/%()<>=!,._ dlevwisxyz'.split(''));
-		fc.assert(
+		await fc.assert(
 			fc.property(fc.string({ maxLength: 80, unit: alphabet }), (src) => {
 				const e = evalExpression(src, ctx({ numbers: { level: 5, wis_mod: 2 } }));
 				expect(typeof e.ok).toBe('boolean');
@@ -594,9 +594,9 @@ describe('EXPR · fuzz — arbitrary raw input never throws (returns {ok:boolean
 			{ numRuns: 1000 },
 		);
 	});
-	it('a successful numeric result is ALWAYS finite (no NaN/Infinity ever escapes)', () => {
+	it('a successful numeric result is ALWAYS finite (no NaN/Infinity ever escapes)', async () => {
 		const alphabet = fc.constantFrom(...'0123456789+-*/%()levwis_mod '.split(''));
-		fc.assert(
+		await fc.assert(
 			fc.property(fc.string({ maxLength: 60, unit: alphabet }), (src) => {
 				const e = evalExpression(src, ctx({ numbers: { level: 9, wis_mod: 3 } }));
 				if (e.ok && e.value.type === 'number') expect(Number.isFinite(e.value.value)).toBe(true);

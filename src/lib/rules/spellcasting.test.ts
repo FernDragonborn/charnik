@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import fc from 'fast-check';
+import * as fc from 'fast-check';
 import {
 	shareContribution,
 	shareFromCaster,
@@ -91,9 +91,9 @@ describe('caster level (multiclass)', () => {
 		expect(effectiveCasterLevel([{ share: shareFromCaster('pact'), level: 9 }])).toBe(0);
 	});
 
-	it('effective level never exceeds total level (invariant)', () => {
+	it('effective level never exceeds total level (invariant)', async () => {
 		const share = fc.constantFrom('full', 'half', 'half_up', 'third', 'none');
-		fc.assert(
+		await fc.assert(
 			fc.property(fc.array(fc.record({ share, level: fc.integer({ min: 1, max: 20 }) })), (es) => {
 				const total = es.reduce((n, e) => n + e.level, 0);
 				return effectiveCasterLevel(es) <= total;

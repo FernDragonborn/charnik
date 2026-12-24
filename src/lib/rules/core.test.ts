@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import fc from 'fast-check';
+import * as fc from 'fast-check';
 import {
 	abilityModifier,
 	proficiencyBonus,
@@ -221,8 +221,8 @@ describe('edition divergence', () => {
 });
 
 describe('invariants (fast-check)', () => {
-	it('ability modifier matches floor((s-10)/2) and is monotonic over 1..30', () => {
-		fc.assert(
+	it('ability modifier matches floor((s-10)/2) and is monotonic over 1..30', async () => {
+		await fc.assert(
 			fc.property(fc.integer({ min: 1, max: 30 }), (s) => {
 				expect(abilityModifier(s)).toBe(Math.floor((s - 10) / 2));
 			}),
@@ -231,8 +231,8 @@ describe('invariants (fast-check)', () => {
 			expect(abilityModifier(s)).toBeGreaterThanOrEqual(abilityModifier(s - 1));
 	});
 
-	it('proficiency bonus stays in +2..+6 for levels 1..20', () => {
-		fc.assert(
+	it('proficiency bonus stays in +2..+6 for levels 1..20', async () => {
+		await fc.assert(
 			fc.property(fc.integer({ min: 1, max: 20 }), (lvl) => {
 				const p = proficiencyBonus(lvl);
 				expect(p).toBeGreaterThanOrEqual(2);
@@ -241,8 +241,8 @@ describe('invariants (fast-check)', () => {
 		);
 	});
 
-	it('a proficient save always equals mod + proficiency', () => {
-		fc.assert(
+	it('a proficient save always equals mod + proficiency', async () => {
+		await fc.assert(
 			fc.property(
 				fc.integer({ min: 1, max: 30 }),
 				fc.integer({ min: 1, max: 20 }),

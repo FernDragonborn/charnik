@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import fc from 'fast-check';
+import * as fc from 'fast-check';
 import {
 	rollPool,
 	rollFormula,
@@ -644,8 +644,8 @@ describe('rollPool · properties', () => {
 	const seed = fc.array(fc.double({ min: 0, max: 0.999, noNaN: true }), { minLength: 300 });
 	const cycled = (r: Rolled) => r.d20s.map((d) => d.value).sort((a, b) => a - b);
 
-	it('a total is its dice plus the one d20 that counts plus the modifier — nothing else', () => {
-		fc.assert(
+	it('a total is its dice plus the one d20 that counts plus the modifier — nothing else', async () => {
+		await fc.assert(
 			fc.property(pool, mod, seed, (dice, m, values) => {
 				const r = rollPool(dice, { mod: m, rng: rngSequence(...values) });
 				const fromDice = r.dice.reduce((n, d) => n + d.sign * d.value, 0);
@@ -654,8 +654,8 @@ describe('rollPool · properties', () => {
 		);
 	});
 
-	it('cycling the advantage state never changes the dice that were drawn', () => {
-		fc.assert(
+	it('cycling the advantage state never changes the dice that were drawn', async () => {
+		await fc.assert(
 			fc.property(mod, seed, (m, values) => {
 				const rng = rngSequence(...values);
 				const first = rollPool({ 20: 1, 6: 2 }, { mod: m, rng });
@@ -672,8 +672,8 @@ describe('rollPool · properties', () => {
 		);
 	});
 
-	it('the d20 that counts is never worse than the one that did not', () => {
-		fc.assert(
+	it('the d20 that counts is never worse than the one that did not', async () => {
+		await fc.assert(
 			fc.property(seed, (values) => {
 				const rng = rngSequence(...values);
 				const advantaged = setAdvantage(
@@ -689,8 +689,8 @@ describe('rollPool · properties', () => {
 		);
 	});
 
-	it('a full lap of the cycle returns the roll exactly as it landed', () => {
-		fc.assert(
+	it('a full lap of the cycle returns the roll exactly as it landed', async () => {
+		await fc.assert(
 			fc.property(mod, seed, (m, values) => {
 				const rng = rngSequence(...values);
 				const landed = rollPool({ 20: 1, 8: 1 }, { mod: m, rng });
