@@ -47,8 +47,10 @@
   Releases, so users install and update the native way. Target set:
   - **AUR** (Arch) — `packaging/aur/PKGBUILD`, the `charnik-bin` package: the release's `.deb`
     unpacked, with the app's own updater standing back for pacman (`self_update.rs`). `git push` to
-    `aur.archlinux.org`, no review, cheapest channel. **Left:** the maintainer's AUR account and SSH
-    key, and the first push, with 0.9.1: `updpkgsums` for the two sums, then
+    `aur.archlinux.org`, no review, cheapest channel. **Blocked: the AUR takes no
+    new accounts** after its wave of malicious packages, and Arch names no day it reopens. Until then,
+    from 0.9.1 on, the recipe builds from this repository with `makepkg -si`. **Left:** the maintainer's AUR account
+    with an SSH key, and the first push after the next release: `updpkgsums` for the two sums, then
     `makepkg --printsrcinfo > .SRCINFO`.
   - **Flathub** (Linux) — Flatpak manifest; widest cross-distro reach, one channel for all Linux.
     Note the **sandbox**: Charnik reads/writes arbitrary content dataDirs, so wire XDG **portals** /
@@ -65,7 +67,7 @@
   Flathub last because its cost is not the manifest but the sandbox: arbitrary dataDirs need portals
   or a broad `--filesystem`, which is exactly what reviewers push back on.
   **Not before the 1.0.0 pre-release**: no channel is opened, and no manifest
-  written ahead, while the version is below 1.0.0.
+  written ahead, while the version is below 1.0.0. The AUR is the exception.
   **Then it is its own session, and it is blocked on ACCOUNTS, not on code.** Every manifest can be
   written and validated ahead of time; what cannot be done for the maintainer is registering on AUR
   (account + SSH key), Chocolatey (API key) and Flathub, and opening the `winget-pkgs` PR from a
