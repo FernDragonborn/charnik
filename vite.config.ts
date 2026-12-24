@@ -4,11 +4,13 @@ import { defineConfig, type Plugin } from 'vite';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { requireContentRepo } from './tools/content-repo.mjs';
+import { buildCommit, shownVersion } from './tools/app-version.mjs';
 import { vendorContent } from './tools/build-static-content.mjs';
 
 // The shipped app version, read from package.json at build time and exposed as the compile-time
 // constant `__APP_VERSION__` (see src/app.d.ts). The diagnostics bundle stamps it so a bug report
-// says which build it came from, without a runtime Tauri call on web.
+// says which build it came from, without a runtime Tauri call on web. A build from main adds its commit;
+// the dev server does not, as the tree moves on under it.
 const appVersion: string = JSON.parse(
 	readFileSync(new URL('./package.json', import.meta.url), 'utf8'),
 ).version;
@@ -67,9 +69,11 @@ function basePath(): '' | `/${string}` {
 	return raw.startsWith('/') ? (raw as `/${string}`) : `/${raw}`;
 }
 
-export default defineConfig({
+export default defineConfig(({ command }) => ({
 	define: {
-		__APP_VERSION__: JSON.stringify(appVersion),
+		__APP_VERSION__: JSON.stringify(
+			command === 'build' ? shownVersion(appVersion, buildCommit()) : appVersion,
+		),
 		__SRD_ATTRIBUTION__: JSON.stringify(
 			readFileSync(join(requireContentRepo(), 'ATTRIBUTION.md'), 'utf8'),
 		),
@@ -111,4 +115,4 @@ export default defineConfig({
 			},
 		}),
 	],
-});
+}));

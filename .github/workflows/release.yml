@@ -2,6 +2,7 @@ name: Release desktop
 
 # Manual only — daily pushes never trigger a release. Ship a real build like this:
 #   1. Bump the version in package.json, src-tauri/tauri.conf.json and src-tauri/Cargo.toml.
+#      A `-pre` is refused (tools/app-version.mjs).
 #   2. Write the new section at the top of docs/changelog.md (its top block becomes the release notes).
 #   3. Actions tab → this workflow → "Run workflow".
 # It builds + signs the installers (Windows NSIS + Linux AppImage/.deb), emits latest.json (the
@@ -88,6 +89,10 @@ jobs:
           key: ${{ matrix.os }}
 
       - run: pnpm install --frozen-lockfile
+
+      # before the long build: what may not be published stops here
+      - name: Refuse a version that may not be released
+        run: node tools/app-version.mjs
 
       # Release notes = the top docs/changelog.md section (its first "## …" header through the line before
       # the next "## "). Manual bump means CHANGELOG's top block already describes this version.

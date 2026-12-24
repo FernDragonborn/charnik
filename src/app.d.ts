@@ -1,7 +1,8 @@
 // See https://svelte.dev/docs/kit/types#app.d.ts
 // for information about these interfaces
 declare global {
-	/** Shipped app version, injected by Vite's `define` from package.json (see vite.config.ts). */
+	/** Shipped app version, injected by Vite's `define` from package.json, with its commit on a
+	 *  build from main (see vite.config.ts). */
 	const __APP_VERSION__: string;
 	const __SRD_ATTRIBUTION__: string;
 

@@ -9,6 +9,7 @@
 - **On Linux the installed program is called `charnik`**, and menus list it among the role-playing games. If you
   installed 0.9.0 from the `.deb`, the update closes the app without opening it again, this one time.
 - **The log file holds each line once.**
+- **A build between releases names its commit** beside its version, in Settings and in a bug report.
 
 ## 0.9.0
 

@@ -247,11 +247,29 @@ position and are given per wave, because most of them were learned the hard way.
   `src-tauri/tauri.conf.json`, `src-tauri/Cargo.toml`, with `Cargo.lock` following) and the
   changelog's top heading. Open work a release ships without is named in that release's changelog,
   where a player would look for it.
-  **Between releases the version is the next one's pre-release** (`0.9.0-pre` after 0.8.3), so a
-  build from `main` and its bug reports do not claim to be the release before it, and semver still
-  ranks it below the release it leads to, which the updater then offers. Cutting a release sets the
-  plain version; the commit after it sets the next `-pre`. `release.yml` publishes whatever version
-  it finds as a full release, so it is never run on a `-pre`.
+  **A version is a release or a `-pre`** (`tools/app-version.mjs`; `tests/app-version.test.ts` holds the
+  files and the changelog's top heading to it):
+  - **`0.10.0`, a release**: one commit, for everyone. A patch number carries fixes and small
+    improvements, a minor one new things for the player. There is no beta: a fault found after a
+    release is the next patch.
+  - **`0.10.0-pre`, every other commit of `main`**, the web demo and any trial file: named by the
+    release it leads to, so it never claims to be the one before, and semver ranks it below the one
+    the updater then offers. `release.yml` refuses it. Settings and a bug report show its commit,
+    `0.10.0-pre (1a2b3c4d)`, with `changed` where the tree held more than the commit.
+
+  The commit after a release sets the next patch's `-pre`, and the first new thing for the player to
+  land raises it to the next minor's.
+
+  **An urgent fix while `main` says `0.10.0-pre`.** Where what `main` holds is fit to ship, release it
+  as `0.10.0`; the plan for that number moves to the next. Where it is half-built, the fix is
+  committed to `main` as always and released from a branch that lives for that one release:
+  1. `git switch -c patch-0.9.2 v0.9.1`, then `git cherry-pick <the fix>`.
+  2. Version `0.9.2` and a `## 0.9.2` changelog section there; the gate; push the branch.
+  3. `release.yml` run on that branch. It takes the content repo's newest commit, so where the packs
+     moved on in a way the old app cannot read, pin the `ref` of that checkout on the branch.
+  4. The `## 0.9.2` section copied into `main`'s changelog under `0.10.0`. The branch is deleted, never
+     merged: the tag keeps its commits, and `main` has the fix and stays `0.10.0-pre`.
+
 - **0.9.0 · a table can play levels 1–4 together.** Every SRD class and
   subclass works through level 4 in both editions, and players can sit at one table across their
   own apps. **The UI comes first**: the table is built on screens that have
