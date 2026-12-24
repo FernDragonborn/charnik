@@ -27,6 +27,9 @@ Grab the latest build from the [Releases](https://github.com/FernDragonborn/char
 the `*-setup.exe` installer on Windows, the `.AppImage` or the `.deb` on Linux. macOS isn't packaged
 yet — build from source (see below) in the meantime.
 
+On Linux, [AppMan](https://github.com/ivan-hc/AM) installs the AppImage without root and puts it in the
+menu: `appman -i charnik`, and `appman -u charnik` to update.
+
 > **Prefer the `.exe` (NSIS) installer.** If Releases also list an `.msi`, pick the `*-setup.exe`
 > instead — it installs per-user without admin rights and gets auto-updates. The `.msi` is a
 > system-wide package that needs admin and doesn't auto-update.

@@ -62,10 +62,11 @@ jobs:
   # The table link's Rust is behind a Cargo feature a plain build leaves out, so before a release
   # nothing but this compiles it — the transport, its commands, and the capability file that is read
   # only with the feature on — and nothing but this runs its tests, which no `pnpm` gate reaches.
+  # macOS is `ci-mac.yml`.
   table-link:
     strategy:
       matrix:
-        os: [ubuntu-latest, windows-latest, macos-latest]
+        os: [ubuntu-latest, windows-latest]
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v7
@@ -99,16 +100,3 @@ jobs:
           rustup target add wasm32-unknown-unknown
           export AR_wasm32_unknown_unknown="$(command -v llvm-ar || ls /usr/bin/llvm-ar-* | sort -V | tail -1)"
           cargo check --target wasm32-unknown-unknown
-
-      # The store test is ignored off Windows because it needs an unlocked store; a runner's login
-      # keychain is locked, so the test gets a throwaway keychain of its own as the default.
-      - name: Test the macOS Keychain store (table-link)
-        if: runner.os == 'macOS'
-        working-directory: src-tauri
-        run: |
-          security create-keychain -p ci charnik-ci.keychain
-          security set-keychain-settings charnik-ci.keychain
-          security unlock-keychain -p ci charnik-ci.keychain
-          security list-keychains -d user -s charnik-ci.keychain
-          security default-keychain -d user -s charnik-ci.keychain
-          cargo test --features table-link -- --ignored the_os_store_keeps_a_key_and_lets_it_go

@@ -120,8 +120,8 @@ release workflow passes it; `pnpm tauri dev` and `pnpm tauri build` leave it out
 carries the transport and its commands (`src-tauri/src/table_link/`), their entries in `build.rs`,
 the crates only they use, and their capability file, which sits in a folder of its own
 (`capabilities/table-link/`) and is read only when the feature is on — a capability naming a
-permission the build does not declare fails the build. CI builds the feature and runs its tests (`ci.yml` ▸
-`table-link`), since no `pnpm` gate does. The page learns which build it is in by CALLING: a command
+permission the build does not declare fails the build. CI builds the feature and runs its tests (`ci.yml` and
+`ci-mac.yml` ▸ `table-link`), since no `pnpm` gate does. The page learns which build it is in by CALLING: a command
 that is not there is refused, and `lib/table-link/tauri.ts` reads the refusal as no table, the
 same answer `noop.ts` gives the web build. There is no second switch to keep true to Cargo's.
 `/dev/table-link?expect=on|off` asks the running webview in either build.

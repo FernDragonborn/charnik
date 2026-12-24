@@ -240,7 +240,8 @@ Not held by any test: a relay, two networks, and a dropped connection dialled ag
 
 ## CI
 GitHub Actions (free for public repos), **in place**: `ci.yml` (lint + test, and the table link's
-Rust tests in a job of their own, since the feature is in no other build), `codeql.yml`,
+Rust tests in a job of their own, since the feature is in no other build), `ci-mac.yml` (those tests on
+macOS, apart so that a missing Mac runner does not hold the web demo back), `codeql.yml`,
 `pages.yml` (the web demo) and `release.yml` (the desktop matrix). All three of the workflows that
 need rules data check the CONTENT repo out into `.content-srd/` and set `CHARNIK_CONTENT` —
 `actions/checkout` refuses a path outside the workspace, so the sibling-folder layout that needs no
