@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- the surface colour of the built-in dark theme (src/lib/styles/tokens.css) -->
+<resources>
+    <color name="behind_system_bars">#171A21</color>
+</resources>

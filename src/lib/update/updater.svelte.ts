@@ -5,7 +5,7 @@
 // The page holds no update handle and passes no arguments: which release, from where, and whether an
 // older one counts are decided in Rust (`src-tauri/src/self_update.rs`), and progress comes back as
 // events. Neither the updater plugin's nor the process plugin's own commands are granted.
-import { detectPlatform, Platform } from '#lib/storage/provider.ts';
+import { detectPlatform, isMobileOs, Platform } from '#lib/storage/platform.ts';
 
 export type UpdateStatus = 'idle' | 'available' | 'downloading' | 'installing' | 'error';
 
@@ -38,7 +38,8 @@ export const updater: {
 /** Ask the release endpoint whether a newer signed build exists. Silent + non-fatal: a failed check
  *  (offline, endpoint down) leaves the app fully usable, just without an update prompt. */
 export async function checkForUpdate(): Promise<void> {
-	if (detectPlatform() !== Platform.Desktop) return; // no self-update on web/headless
+	// the web always serves its newest build, and on a mobile OS a store brings the update
+	if (detectPlatform() !== Platform.Desktop || isMobileOs()) return;
 	try {
 		const { invoke } = await import('@tauri-apps/api/core');
 		const version = await invoke<string | null>('check_app_update');

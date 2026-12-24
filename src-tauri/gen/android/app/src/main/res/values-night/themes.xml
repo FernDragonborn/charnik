@@ -1,0 +1,7 @@
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <!-- Base application theme. -->
+    <style name="Theme.app" parent="Theme.Material3.DayNight.NoActionBar">
+        <!-- what shows behind the status bar and the gesture strip, and before the page paints -->
+        <item name="android:windowBackground">@color/behind_system_bars</item>
+    </style>
+</resources>

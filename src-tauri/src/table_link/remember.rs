@@ -32,6 +32,7 @@ use dbus_secret_service_keyring_store::Store as NativeStore;
 use windows_native_keyring_store::Store as NativeStore;
 
 /// The credential store's service name; the user is the table's id.
+#[cfg(any(windows, target_os = "linux", target_os = "macos"))]
 const VAULT_SERVICE: &str = "charnik-table";
 const TABLE_SUFFIX: &str = ".json";
 const RECORDS_SUFFIX: &str = ".records.jsonl";

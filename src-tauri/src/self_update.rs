@@ -21,9 +21,24 @@ const PROGRESS_EVENT: &str = "app-update-progress";
 const INSTALLING_EVENT: &str = "app-update-installing";
 const MAIN_WINDOW: &str = "main";
 
+/// Does another package manager own this install? The AUR package is the published `.deb` unpacked,
+/// so the binary still says it came as one, and the updater would hand the next `.deb` to `dpkg` on
+/// a system that has none. dpkg lists every package it installed; one it does not list is updated
+/// by whatever put it there.
+#[cfg(target_os = "linux")]
+fn is_updated_by_its_packager() -> bool {
+    use tauri::utils::{config::BundleType, platform::bundle_type};
+    matches!(bundle_type(), Some(BundleType::Deb))
+        && !std::path::Path::new("/var/lib/dpkg/info/charnik.list").exists()
+}
+
 /// Ask the release endpoint whether a newer signed build exists; its version, or None.
 #[tauri::command]
 pub async fn check_app_update(app: tauri::AppHandle) -> Result<Option<String>, String> {
+    #[cfg(target_os = "linux")]
+    if is_updated_by_its_packager() {
+        return Ok(None);
+    }
     let found = app
         .updater()
         .map_err(|e| e.to_string())?

@@ -410,6 +410,23 @@ Windows binaries, so vite does not run there — but the app does not need it to
   a `$` inside that string can be expanded or refused before bash sees it: put anything with a
   variable in a script file and run `bash <file>`.
 
+**The Android app, built and started locally.** Needs a JDK 21, the Android SDK (platform 36, build
+tools, an emulator image), NDK r28 and the Rust targets `aarch64-linux-android` and
+`x86_64-linux-android`; none of it needs root. `JAVA_HOME`, `ANDROID_HOME` and `NDK_HOME` point at
+them.
+
+- `pnpm tauri android build --apk --target x86_64 --debug --ci --features table-link` for the
+  emulator, `--target aarch64` without `--debug` for a phone. A release APK comes out unsigned:
+  `zipalign`, then `apksigner`.
+- `src-tauri/gen/android` is the project's own shell and is tracked: `MainActivity.kt` keeps the page
+  out from under the status bar, the gesture strip and the keyboard, and the icons are drawn from
+  `src/lib/assets/favicon.svg` by `pnpm tauri icon`. What a build writes there is ignored.
+- A debug build's page answers devtools: `adb forward tcp:9333
+  localabstract:webview_devtools_remote_<pid>`, then `Runtime.evaluate` over the page's socket.
+  Playwright's `connectOverCDP` does not attach to a WebView this way.
+- `adb shell am force-stop` within a moment of a press proves nothing about saving: send the app
+  to the background first (`input keyevent 3`), as a person does.
+
 **The AppImage, built and started locally**, is how the release's Linux leg is checked without a
 release, since every run of `release.yml` publishes one. Nothing here needs root:
 

@@ -7,18 +7,24 @@
 //! app's page has no permission to hide, move or open a window, so it cannot press, cover or forge
 //! this one — it can destroy it, through `core:window:allow-destroy`, which only answers no; and
 //! the window loads one static page that renders the words as text.
+//!
+//! A mobile OS gives an app no second window, so there the system's own dialog asks the same words:
+//! drawn outside the page as well, and answered to Rust alone.
 
 use std::sync::Mutex;
 
 use serde::Serialize;
+#[cfg(desktop)]
 use tauri::{Manager, WebviewUrl, WebviewWindowBuilder, WindowEvent};
 use tokio::sync::oneshot;
 
 /// The question window's label: what the answer command checks, and what its capability names.
 pub const LABEL: &str = "table-question";
+#[cfg(desktop)]
 const PAGE: &str = "table-question.html";
 const WIDTH: f64 = 480.0;
 /// The height it opens at, before its page has measured its words.
+#[cfg(desktop)]
 const HEIGHT: f64 = 300.0;
 /// The heights its page may ask for: enough for a title and two buttons, and no taller than a
 /// small laptop's screen.
@@ -75,8 +81,33 @@ fn is_question(label: &str) -> bool {
     label == LABEL
 }
 
+/// Ask in the system's dialog, and wait for the person's answer. One put away without an answer is
+/// a no.
+#[cfg(mobile)]
+pub async fn ask(app: &tauri::AppHandle, words: Words) -> bool {
+    use tauri_plugin_dialog::{DialogExt, MessageDialogButtons};
+    let _one_at_a_time = ASKING.lock().await;
+    let code = words
+        .code
+        .map(|code| format!("{}\n{}", code.label, code.value));
+    let said = [Some(words.ask), Some(words.fact), code, Some(words.body)];
+    let (answer, answered) = oneshot::channel();
+    app.dialog()
+        .message(said.into_iter().flatten().collect::<Vec<_>>().join("\n\n"))
+        .title(words.title)
+        .buttons(MessageDialogButtons::OkCancelCustom(
+            words.allow,
+            words.deny,
+        ))
+        .show(move |allow| {
+            let _ = answer.send(allow);
+        });
+    answered.await.unwrap_or(false)
+}
+
 /// Ask, and wait for the person's answer. A window that could not be opened, or was closed
 /// without an answer, is a no.
+#[cfg(desktop)]
 pub async fn ask(app: &tauri::AppHandle, words: Words) -> bool {
     let _one_at_a_time = ASKING.lock().await;
     let (answer, answered) = oneshot::channel();
@@ -95,6 +126,7 @@ pub async fn ask(app: &tauri::AppHandle, words: Words) -> bool {
     allow
 }
 
+#[cfg(desktop)]
 fn open(app: &tauri::AppHandle) -> tauri::Result<tauri::WebviewWindow> {
     let title = pending()
         .as_ref()
@@ -149,8 +181,11 @@ pub fn table_question_words(webview: tauri::Webview) -> Option<Words> {
     // the keyboard stays outside its webview until a click, so Enter and the arrows would go
     // nowhere. Best-effort: a system that refuses the focus still shows the window, and a click
     // answers it.
-    let _ = webview.window().set_focus();
-    let _ = webview.set_focus();
+    #[cfg(desktop)]
+    {
+        let _ = webview.window().set_focus();
+        let _ = webview.set_focus();
+    }
     pending().as_ref().map(|asked| asked.words.clone())
 }
 
@@ -175,6 +210,7 @@ pub fn table_question_answer(webview: tauri::Webview, allow: bool) {
 }
 
 /// Where a page is served from: its scheme, host and port.
+#[cfg(any(desktop, test))]
 fn served_from(url: &tauri::Url) -> (String, Option<String>, Option<u16>) {
     (
         url.scheme().to_string(),

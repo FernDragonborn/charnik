@@ -31,26 +31,6 @@
   reputation from EV, by Microsoft's own page). Azure Artifact Signing (about $10 a month) is ruled out: it takes an
   individual only in the US or Canada and an organisation only in a listed dozen countries (the US,
   Canada, the EU, the UK and a few more), and the maintainer meets neither condition.
-- [ ] **APPIMAGE-UPDATE-INFO · the AppImage carries no update information — 0.9.0.** The AppImage
-  catalog (appimage.github.io) lists Charnik and its test asks for embedded update information and a
-  `.zsync` beside the AppImage, so AppImageUpdate and similar tools can update it. Tauri's own
-  updater (`latest.json`) is unaffected. The string is
-  `gh-releases-zsync|FernDragonborn|charnik|latest|charnik_*_amd64.AppImage.zsync`. It is embedded
-  at build time, before the updater signs the file, because editing the AppImage afterwards breaks
-  the `.sig`. Tauri bundles through linuxdeploy's AppImage plugin, which reads
-  `LDAI_UPDATE_INFORMATION` and writes the `.zsync` into the directory tauri runs it in, which is
-  `src-tauri/` and not `bundle/appimage/`; `release.yml` sets the variable on the build step and
-  uploads the `.zsync` from there after it, since `tauri-action` uploads only the files it knows.
-  A local build in WSL (`../internals/tooling.md` ▸ The AppImage, built and started locally) reads
-  the string back from `--appimage-updateinformation`, and its `.zsync` names the AppImage's own
-  length and SHA-1.
-  **Left:** the release run, which only CI makes: that the variable reaches the plugin through
-  `tauri-action` (the string reads back empty if it does not) and the `.zsync` stands among the
-  release's assets. `release.yml` runs only by hand and every run publishes a full release with
-  `latest.json`, which every installed app is then offered — so there is no test release short of
-  a real one, and this closes on 0.9.0's own run, checked before it is announced.
-  The same report says the AppImage links the system's glibc 2.35. That is the 22.04 runner's
-  deliberate floor (`release.yml`), and the catalog lists it without asking for a change.
 - [ ] **CATALOG-SCREENSHOT · the AppImage catalog's screenshot shows the main window — 0.9.0.**
   The catalog asks for its screenshot to show the main window. Its shot of 0.8.3 shows two layers
   over it: the mobile warning, which 0.8.3 showed on any window up to 800px and which the app no
@@ -65,8 +45,11 @@
   **Left:** the catalog's own test of the 0.9.0 build.
 - [ ] **DISTRIBUTION-EXPANSION · ship through the platform package managers**, beyond GitHub
   Releases, so users install and update the native way. Target set:
-  - **AUR** (Arch) — a `charnik-bin` PKGBUILD pulling the Release AppImage; `git push` to
-    `aur.archlinux.org`, no review, cheapest channel.
+  - **AUR** (Arch) — `packaging/aur/PKGBUILD`, the `charnik-bin` package: the release's `.deb`
+    unpacked, with the app's own updater standing back for pacman (`self_update.rs`). `git push` to
+    `aur.archlinux.org`, no review, cheapest channel. **Left:** the maintainer's AUR account and SSH
+    key, and the first push, with 0.9.1: `updpkgsums` for the two sums, then
+    `makepkg --printsrcinfo > .SRCINFO`.
   - **Flathub** (Linux) — Flatpak manifest; widest cross-distro reach, one channel for all Linux.
     Note the **sandbox**: Charnik reads/writes arbitrary content dataDirs, so wire XDG **portals** /
     `--filesystem` perms or the data-move + custom roots break.
@@ -282,12 +265,26 @@
   can tell it. **Left:** the state carried over the link from the GM's order, and what a sheet does in it:
   the rows keep their places, what is not a reaction dims, and a reaction already spent dims too
   (`design-preview/archive/combat-third-round.html`, entry 6).
+- **ANDROID-DATA · a player's data gets in and out of the Android app as files.** The system gives
+  the app one data folder, no file manager shows it, and uninstalling the app deletes it, so
+  "the data belongs to the user" does not hold there until both ways exist. **It gates the first
+  store release.** **Left:** a content pack brought in from a file (a zip, or its CSVs), beside the
+  GitHub address that works everywhere; and all of the data folder — characters, homebrew, packs,
+  settings — taken out as one file and read back. Both serve the web build too, which has no folder
+  either. Until then Export characters does nothing on Android and says nothing: a WebView has no
+  downloads, so the file has to go through the system's own save dialog.
 - **TABLE-LINK-PHONE · a player joins from a phone or a tablet.** After the engine carries the
   SRD through level 20 (`../plan.md` ▸ Levels 11–20). What reading could settle is in the design
   review ▸ 7 and 11: iroh on Android and iOS, the iOS local-network prompt, backgrounding, key
   storage. What only a device can: `keyring` inside a Tauri mobile build, a restore onto a second
   phone, App Review's answer to an endpoint that accepts connections.
-  **Android ships through Google Play and F-Droid**. A bare APK is not a
+  **Android builds and runs** (`../internals/tooling.md` ▸ The Android app): in an emulator it seeds
+  the packs, plays a character, keeps it through a forced end, looks a pack up on GitHub and opens a
+  table, asked in the system's dialog. Still open there: a table is not remembered, as no Android
+  credential store is wired (`table_link/remember.rs`); what the system's own backup may carry
+  (`allowBackup`); a real phone. The APK for a phone (arm64) is 28 MB, of which the Rust library is
+  26, under the 30 MB IzzyOnDroid takes.
+  **Android ships through Google Play and F-Droid**, once ANDROID-DATA is in. A bare APK is not a
   channel: Google's developer verification covers apps installed outside Play too (enforced in
   Brazil, Indonesia, Singapore and Thailand since 2026-09-30, everywhere from 2027), and an
   unverified app then installs only through the "advanced flow" — developer mode, a restart, a

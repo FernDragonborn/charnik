@@ -3,6 +3,12 @@
 ## 0.9.1
 
 - **On a phone, the folded head marks effects with the effects icon**, not with the one the Spells tab wears.
+- **In a phone's browser, the last change is saved the moment you leave the page for another app**, since the
+  phone may close it unseen.
+- **An edit made at the very moment of a save survives a crash** right after it.
+- **On Linux the installed program is called `charnik`**, and menus list it among the role-playing games. If you
+  installed 0.9.0 from the `.deb`, the update closes the app without opening it again, this one time.
+- **The log file holds each line once.**
 
 ## 0.9.0
 

@@ -6,7 +6,7 @@
 	// anything. Desktop-only: on the web build the browser owns storage, so this just explains
 	// that.
 	import { onMount } from 'svelte';
-	import { detectPlatform, Platform } from '#lib/storage/provider.ts';
+	import { detectPlatform, isMobileOs, Platform } from '#lib/storage/platform.ts';
 	import {
 		currentDataDir,
 		openDataDir,
@@ -311,17 +311,19 @@
 		<span class="setting-label">{$_('settings.storage.folder')}</span>
 		<code class="mono-path" title={path}>{path}</code>
 	</div>
-	<div class="setting-row">
-		<span class="setting-label"></span>
-		<div class="setting-options">
-			<button class="pill-btn" onclick={openDataDir} disabled={busy}>
-				{$_('settings.storage.open')}
-			</button>
-			<button class="pill-btn" onclick={changeFolder} disabled={busy}>
-				{$_('settings.storage.change')}
-			</button>
+	{#if !isMobileOs()}
+		<div class="setting-row">
+			<span class="setting-label"></span>
+			<div class="setting-options">
+				<button class="pill-btn" onclick={openDataDir} disabled={busy}>
+					{$_('settings.storage.open')}
+				</button>
+				<button class="pill-btn" onclick={changeFolder} disabled={busy}>
+					{$_('settings.storage.change')}
+				</button>
+			</div>
 		</div>
-	</div>
+	{/if}
 {:else}
 	<p class="sec-note">{$_('settings.storage.webNote')}</p>
 	<BrowserStorageKeeping />

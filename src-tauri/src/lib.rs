@@ -2,6 +2,7 @@ use std::collections::HashSet;
 use std::path::{Component, PathBuf};
 use std::sync::Mutex;
 use tauri::Manager;
+#[cfg(desktop)]
 use tauri_plugin_dialog::DialogExt;
 use tauri_plugin_fs::FsExt;
 use tauri_plugin_opener::OpenerExt;
@@ -112,6 +113,7 @@ fn proposed_data_dir(app: tauri::AppHandle) -> Result<String, String> {
 }
 
 /// The folder a data folder lives in is always one of Charnik's own name inside what was picked.
+#[cfg(desktop)]
 const DATA_DIR_NAME: &str = "charnik";
 
 /// Make `dir` a folder, or find it already one. A file, or anything else that is not a directory,
@@ -129,6 +131,7 @@ fn ensure_data_folder(dir: &std::path::Path) -> Result<(), String> {
 /// that and return its path (None on cancel). The picked folder itself is never granted: it may be
 /// the home folder, and a recursive grant on it would hand page script everything in it. The dialog
 /// runs in Rust so the returned path is a genuine user choice, not renderer-supplied.
+#[cfg(desktop)]
 #[tauri::command]
 fn pick_data_dir(app: tauri::AppHandle) -> Result<Option<String>, String> {
     let Some(picked) = app.dialog().file().blocking_pick_folder() else {
@@ -511,6 +514,8 @@ pub fn run() {
         .manage(GrantedDirs::default())
         .manage(plugin_consent::PluginRecord::default())
         .invoke_handler(tauri::generate_handler![
+            // a mobile OS has no folder picker: it gives the app one data folder of its own
+            #[cfg(desktop)]
             pick_data_dir,
             set_data_dir,
             saved_data_dir,
@@ -589,15 +594,15 @@ pub fn run() {
                             || target.starts_with(env!("CARGO_CRATE_NAME"))
                     })
                     .format(format_log_line)
-                    .target(tauri_plugin_log::Target::new(
-                        tauri_plugin_log::TargetKind::Stdout,
-                    ))
-                    .target(tauri_plugin_log::Target::new(
-                        tauri_plugin_log::TargetKind::Webview,
-                    ))
-                    .target(tauri_plugin_log::Target::new(
-                        tauri_plugin_log::TargetKind::LogDir { file_name: None },
-                    ))
+                    // the whole list: `target` adds to the builder's own stdout and file, and every
+                    // line would be written twice
+                    .targets([
+                        tauri_plugin_log::Target::new(tauri_plugin_log::TargetKind::Stdout),
+                        tauri_plugin_log::Target::new(tauri_plugin_log::TargetKind::Webview),
+                        tauri_plugin_log::Target::new(tauri_plugin_log::TargetKind::LogDir {
+                            file_name: None,
+                        }),
+                    ])
                     .max_file_size(5_000_000 /* 5 MB per file before rotating */)
                     .rotation_strategy(tauri_plugin_log::RotationStrategy::KeepSome(5))
                     .build(),

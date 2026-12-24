@@ -151,8 +151,11 @@
 		saveTimer = setTimeout(() => {
 			pendingSave = null;
 			void saveCharacterGuarded(c).then((landed) => {
-				// an edit made since has put its own copy aside, and its own save forgets it
-				if (landed && keepsUnsavedCopy && !pendingSave) forgetUnsaved();
+				if (!landed || !keepsUnsavedCopy) return;
+				// an edit made while this save ran put its copy aside under the `rev` the file has just
+				// left behind, and the next start would refuse it: put it aside again under the new one
+				if (pendingSave) putAsideUnsaved(pendingSave);
+				else forgetUnsaved();
 			});
 		}, 800);
 	});

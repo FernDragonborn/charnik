@@ -75,6 +75,7 @@
 		getUserStorage,
 		resetUserStorage,
 	} from '#lib/storage/provider.ts';
+	import { isMobileOs } from '#lib/storage/platform.ts';
 
 	import {
 		applySavedDataDir,
@@ -264,6 +265,11 @@
 		};
 	});
 
+	/** A mobile OS may end a hidden app without a `pagehide`, so hiding it is the last moment to save. */
+	function saveWhenHidden(): void {
+		if (document.visibilityState === 'hidden') void flushPendingWrites();
+	}
+
 	// Content loads once at startup so the review of file headers surfaces app-wide. On desktop the
 	// FIRST launch starts in the proposed folder without asking, and the Roster says where it is; a
 	// saved custom folder is re-granted fs-scope each start. Web/headless just load. Cached — a
@@ -329,7 +335,8 @@
 			});
 		} else {
 			const proposed = await defaultDataDir();
-			app.dataFolderNotice = proposed;
+			// the line offers the folder to be opened and moved, and a mobile OS allows neither
+			if (!isMobileOs()) app.dataFolderNotice = proposed;
 			await adoptDataDir(proposed);
 		}
 	});
@@ -614,6 +621,7 @@
 <!-- Translate + the compendium editor (3-column views) need the full viewport width; other routes stay
      centred to 1040px. A view flips `ui.fullBleed` while it needs the width. -->
 <svelte:document
+	onvisibilitychange={saveWhenHidden}
 	{@attach () => keepFocusOnPage()}
 	{@attach () => watchInputModality()}
 	{@attach () => scrollUnderToast()}

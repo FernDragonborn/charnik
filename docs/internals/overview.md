@@ -62,6 +62,12 @@ cycle.
 
 - **Desktop** — Tauri fs, scoped by capabilities to the data directory and content roots, with
   traversal rejected.
+- **Android** — the same Tauri fs over the one folder the system gives the app
+  (`Android/data/<id>/files/Documents/charnik`). No picker, no file manager shows it, and it goes
+  with the app, so what the player owns has to leave by export (`../work/release.md` ▸
+  ANDROID-DATA). `isMobileOs()` (`storage/platform.ts`) and Rust's `cfg(mobile)` draw the same line:
+  the operating system, never the size of the screen. The system may end a hidden app without
+  another event, so hiding it writes what is pending, there and in a phone's browser.
 - **Tests** — a node and in-memory implementation.
 - **Web** — IndexedDB or OPFS, never `localStorage` (a 5 MB cap is not a storage story). The shipped
   packs are fetched as static assets once and seeded into IndexedDB, as the desktop seeds them onto

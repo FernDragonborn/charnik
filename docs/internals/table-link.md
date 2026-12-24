@@ -68,6 +68,9 @@ follows from the answer (`body`). The refusal stands on one edge and the yes on 
 page measures its words and asks to be that tall (`table_question_fit`, the question window's own
 command, held between 200 and 640 px), so a longer locale is never cut off.
 
+On a phone there is no second window to open: Rust asks the same words in the system's own dialog,
+which the page can neither press nor cover.
+
 | the question | who is asked | what it names |
 | --- | --- | --- |
 | open this table? | the GM, on `host` | the table's name and the relay it is reached through |

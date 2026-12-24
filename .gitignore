@@ -24,7 +24,7 @@ vite.config.ts.timestamp-*
 
 # Rust / Tauri build artifacts
 src-tauri/target/
-src-tauri/gen/
+src-tauri/gen/schemas/
 # the AppImage plugin writes it into the folder tauri runs it in, when LDAI_UPDATE_INFORMATION is set
 src-tauri/*.AppImage.zsync
 

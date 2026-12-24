@@ -32,3 +32,11 @@ export function detectPlatform(): Platform {
 		typeof internals === 'object' && internals !== null ? Reflect.get(internals, 'invoke') : null;
 	return typeof invoke === 'function' ? Platform.Desktop : Platform.Web;
 }
+
+/**
+ * Is the operating system Android or iOS? The line Rust draws with `cfg(mobile)`, and it is about the
+ * system, never the size or the kind of the device. There the system gives an app one data folder of
+ * its own, with no picker, and a store brings its updates; Windows, macOS and Linux leave both to
+ * the app.
+ */
+export const isMobileOs = (): boolean => /Android|iPhone|iPad/.test(navigator.userAgent);

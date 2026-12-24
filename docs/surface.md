@@ -3095,6 +3095,7 @@ A shared class lives in exactly ONE place. Reuse before making a scoped lookalik
 
 - `enum Platform` — * The one runtime environment the app can be executing in.
 - `function detectPlatform` — * Detect the current runtime.
+- `const isMobileOs` — * Is the operating system Android or iOS?
 
 ### `src/lib/storage/provider.ts`
 
@@ -3464,4 +3465,4 @@ A shared class lives in exactly ONE place. Reuse before making a scoped lookalik
 - `function offerWebUpdates` — Offer the waiting version now and whenever one finishes installing; ask for one on every return.
 
 ---
-_69 tokens · 132 global classes · 76 components · 2042 exports across 318 modules · 173 duplicate suspects._
+_69 tokens · 132 global classes · 76 components · 2043 exports across 318 modules · 173 duplicate suspects._

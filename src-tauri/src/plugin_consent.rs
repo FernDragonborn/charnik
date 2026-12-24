@@ -154,7 +154,7 @@ fn ask_consent(app: &tauri::AppHandle, namespace: &str, hash: &str, locale: &str
 }
 
 fn ask(app: &tauri::AppHandle, strings: &ConsentStrings, body: String) -> bool {
-    let mut dialog = app
+    let dialog = app
         .dialog()
         .message(body)
         .title(strings.title)
@@ -163,9 +163,11 @@ fn ask(app: &tauri::AppHandle, strings: &ConsentStrings, body: String) -> bool {
             strings.allow.into(),
             strings.deny.into(),
         ));
-    if let Some(window) = app.get_webview_window("main") {
-        dialog = dialog.parent(&window);
-    }
+    #[cfg(desktop)]
+    let dialog = match app.get_webview_window("main") {
+        Some(window) => dialog.parent(&window),
+        None => dialog,
+    };
     dialog.blocking_show()
 }
 

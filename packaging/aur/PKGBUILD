@@ -1,0 +1,25 @@
+# Maintainer: Fern Dragonborn <48766349+FernDragonborn@users.noreply.github.com>
+# The binary package: the .deb the release run builds and publishes, unpacked. pacman brings its
+# updates, so the app offers none of its own here (src-tauri/src/self_update.rs).
+pkgname=charnik-bin
+pkgver=0.9.1
+pkgrel=1
+pkgdesc='D&D 5e (2014) and 5.5e (2024) character tracker: build, play and browse, over content you own as plain CSV'
+arch=('x86_64')
+url='https://github.com/FernDragonborn/charnik'
+license=('MIT' 'CC-BY-4.0')
+depends=('cairo' 'dbus' 'gcc-libs' 'gdk-pixbuf2' 'glib2' 'glibc' 'gtk3' 'libsoup3' 'webkit2gtk-4.1')
+optdepends=('org.freedesktop.secrets: remember a table between sessions')
+provides=('charnik')
+conflicts=('charnik')
+options=('!strip' '!debug')
+source=("$url/releases/download/v$pkgver/charnik_${pkgver}_amd64.deb"
+        "LICENSE-$pkgver::https://raw.githubusercontent.com/FernDragonborn/charnik/v$pkgver/LICENSE")
+noextract=("charnik_${pkgver}_amd64.deb")
+sha256sums=('SKIP'
+            'SKIP')
+
+package() {
+  bsdtar -xOf "charnik_${pkgver}_amd64.deb" data.tar.gz | bsdtar -xf - -C "$pkgdir"
+  install -Dm644 "LICENSE-$pkgver" "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
+}
